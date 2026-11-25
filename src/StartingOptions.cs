@@ -101,7 +101,7 @@ namespace TraitsProbablyFun
         public const string PerkRatInfestation = "dsp_rat_infestation";     // 鼠患 +1（红，每天垃圾桶里堆老鼠屎）
         public const string PerkColdShop = "dsp_cold_shop";                 // 冷品店 -2（破旧冰箱+冰镇啤酒冰淇淋）
         public const string PerkGodzilla = "dsp_godzilla";                  // 哥斯拉 -4（吃核废料换夜间行动）
-        public const string PerkStrictCrackdown = "dsp_strict_crackdown";    // 严厉追查 +1（红，无腐败警+热度减半）
+        public const string PerkStrictCrackdown = "dsp_strict_crackdown";    // 严厉追查 +2（红，无腐败警+热度减半；owner 2026-11-26 由 +1 调为 +2）
         public const string PerkNeverEmptyHanded = "dsp_never_empty_handed"; // 贼不走空 -1（绿，空手而归 +15）
         public const string PerkPatienceLimit = "dsp_patience_limit";        // 耐心有限 +1（红，顾客只留 1 分钟）
         public const string PerkHeroHistory = "dsp_hero_history";            // 英雄史观 -1（绿，剧情人物双倍声望）
@@ -494,8 +494,9 @@ namespace TraitsProbablyFun
             AddPerk(PerkColdShop, 2, StartingPerk.StartingPerkType.POSITIVE);
             // 哥斯拉：-3 绿（吃核废料 → 额外 3 次夜间行动，等同短眠者不流失顾客）
             AddPerk(PerkGodzilla, 3, StartingPerk.StartingPerkType.POSITIVE);
-            // 严厉追查：+1 红（不再出现腐败警察 + 赃物热度消退减半；与心照不宣互斥）
-            AddPerk(PerkStrictCrackdown, -1, StartingPerk.StartingPerkType.NEGATIVE,
+            // 严厉追查：+2 红（不再出现腐败警察 + 赃物热度消退减半；与心照不宣互斥）
+            // ⚠ owner 2026-11-26：由 +1 调为 +2 —— cost 从 -1 改成 -2（界面显示 = -cost = +2，框色仍 NEGATIVE 红）
+            AddPerk(PerkStrictCrackdown, -2, StartingPerk.StartingPerkType.NEGATIVE,
                 new[] { PerkTacit });
 
             // 贼不走空：-1 绿（空手离开地点得 15 信用点）
