@@ -192,7 +192,13 @@ namespace TraitsProbablyFun
         //   现在补丁整段删除：金额 = 原版对应日期的原值。
         // ---------------------------------------------------------------- 贿赂累加额：按「等价原版日期」重算
         //
-        // owner 2026-11-26 更正：`RNG.ModuloWithCount`（RNG.cs:221-235）返回 **(商, 余数)**，
+        // 证据（两条独立样本，语义无歧义）：
+        //   · `RNG.ModuloWithCount`（RNG.cs:221-235）原文 `return (num, value)`，`num` 是 while 里减掉的
+        //     `modulo` 个数 ⇒ **Item1 = ⌊value/modulo⌋（商）**，Item2 = 余数；
+        //   · 原版 `PlayerStore.cs:4040-4046`（脏水追踪）：`var (num, tracker) = ModuloWithCount(tracker, 500)`
+        //     然后 `CommitCrime("ENDANGERMENT", num * 20)` 且 `tracker = 余数` 写回 ——
+        //     只有「num = 商」才说得通（余数写回才不会被清零、犯罪值才随凑够的 500 递增）。
+        // owner 2026-11-26 更正：
         // `GetBribeAmount()` 用的是 `Item1` = **商** ⌊day/7⌋ ⇒ 公式 `25 + ⌊day/7⌋*10`，随周数单调增长。
         // 提前 35 天（35 = 5*7）后同一周数要 +5，所以等价写法是：
         //     等价原版日 = dayCounter + 35;  金额 = 25 + ⌊等价原版日 / 7⌋ * 10
