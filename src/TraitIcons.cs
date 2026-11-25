@@ -17,6 +17,18 @@ namespace TraitsProbablyFun
     {
         private static readonly Dictionary<string, Sprite> Registered = new Dictionary<string, Sprite>();
 
+        /// <summary>
+        /// **原版特质**里我们要换图标的那几个：id 就是原版 `StartingPerk.id`，
+        /// 图标文件名也用同一个 id（放在本 mod 的 `Textures/Items/<id>.png`）。
+        /// 原版取值优先级见 `StartingPerkIconLoader.GetIcon`（StartingPerkIconLoader.cs:12-33）：
+        /// `perk.iconKey`（本类没有）→ **`perkIcons[perk.id]`** → `perkIcons["default"]`，
+        /// 且原版这几个特质的定义里没有 `iconKey`（如 `StartingPerkList.cs:706-711`），
+        /// 所以**覆盖 `perkIcons[id]` 就够了**。
+        /// 时机：`perkIcons` 只在 `StartingPerkIconLoader.Start()`（:35-45）里 Clear + 灌入，
+        /// 此后全仓再无写入（只有 `GetIcon` 读它），我们的 Postfix 在其之后执行 ⇒ 不会被再覆盖。
+        /// </summary>
+        private static readonly string[] VanillaOverrideIds = { "revolution_sympathizer" };
+
         internal static void Register()
         {
             if (CustomUIManager.Instance == null) return;
@@ -29,6 +41,19 @@ namespace TraitsProbablyFun
                 if (sprite == null) continue;
                 perkIcons[id] = sprite;
                 Registered[id] = sprite;
+            }
+
+            // 原版特质的图标覆盖（见 VanillaOverrideIds 注释）：同样的口径写进 perkIcons[<原版id>]
+            foreach (var vid in VanillaOverrideIds)
+            {
+                var vsprite = CustomUIManager.Instance.GetModSprite(Plugin.ModId, vid, quiet: true);
+                if (vsprite == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 原版特质图标覆盖：找不到 Textures/Items/" + vid + ".png");
+                    continue;
+                }
+                perkIcons[vid] = vsprite;
+                Registered[vid] = vsprite;
             }
 
             // 已经摆在界面上的元素顺手刷新一下（新游戏界面可能先建好了）
