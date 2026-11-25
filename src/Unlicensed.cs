@@ -21,9 +21,13 @@ namespace TraitsProbablyFun
     ///   · 首次上门：38 → **3**，之后每 7 天（3、10、17、24、31、38、45…）。
     ///     相位仍是 `day % 7 == 3`，所以第 38 天起和原版同一天，靠 identifier 去重不会出两个人。
     ///   · 贿赂开始累加：45 → **10**（= 原版第一次累加日 45 减 35）。
-    ///   · 每次累加额 `StoreClientList.GetBribeAmount()`：原版 `25 + 10*⌊day/7⌋`，
-    ///     挪前后 = `25 + 10*⌊(day+35)/7⌋` = 原式 **+50**（35 是 7 的整数倍，所以正好差 5 个"周"）。
-    ///   · 逃税犯罪值：原版 `50 + 20*⌊day/7⌋`，挪前后 = 原式 **+100**。
+    ///   · 每次累加额 `StoreClientList.GetBribeAmount()` = `25 + (dayCounter mod 7 的轮转值) * 10`
+    ///     （StoreClientList.cs:4211-4215，**循环 25..85，不随周数单调增长**）。
+    ///     因为提前量 35 ≡ 0 (mod 7)，相位不变 ⇒ **提前后同一天的金额与原版那天本来就相等**，
+    ///     所以**不需要任何补偿**（2026-11-26 已删掉原先错误的 +50）。
+    ///   · 逃税犯罪值：原版 `CommitCrime("OPERATING_WITHOUT_LICENSE", item*20 + 50)`，
+    ///     `item` 同样是 `dayCounter mod 7` 的轮转值 ⇒ 按同一数学，**也不该补偿**；
+    ///     但 owner 未授权，暂保持现状（+100 待拍板）。
     /// </summary>
     internal static class Unlicensed
     {
@@ -134,7 +138,7 @@ namespace TraitsProbablyFun
                                     try { ModData.SetInt(OfficialDayKey, day); } catch { }
 
                                     // 贿赂也从原版第 45 天挪到第 10 天（BribeStartDay）。
-                                    // 第 38 天往后由原版那段自己累加（`GetBribeAmount` 已被我们挪前 +50），
+                                    // 第 45 天往后由原版那段自己累加（`GetBribeAmount` 已是原值，相位相同、金额等价），
                                     // 这里只补原版还不管的那些早日期，避免重复累加。
                                     if (day >= BribeStartDay && day < VanillaFirstDay)
                                     {
