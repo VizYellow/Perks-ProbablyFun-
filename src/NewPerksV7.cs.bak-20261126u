@@ -1,0 +1,586 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 夏威夷之旅（-1 绿，owner 设计稿 v7；文案 2026-11-12 定稿）：
+    ///   「开局时获得3个随机特质，它们的特性点数总和为-2。在夏威夷学的东西并不只有好的。」
+    ///
+    /// owner 2026-11-11 补充口径：
+    ///   · 候选只要**技能类和缺陷类** —— 效果作用于玩家自身能力/钱包的；
+    ///     不收作用在世界或物品上的（点名排除：建在垃圾场上、禁酒令、魅惑菇）；红黄绿都行；
+    ///   · **不算槽位**（不额外给槽，占用本体已有的槽位结算）；
+    ///   · 时点 = 开局（选完特质、`StartNewGame` 之前塞进列表）；
+    ///   · **不能抽互斥组合**（候选之间、以及和玩家已选的特质之间都不能互斥）。
+    ///
+    /// 实现方式照抄 `Cyberpsychosis`：Prefix `PlayerStore.StartNewGame`，
+    /// 此时 `NewGameData.Instance.startingPerks` 就是玩家选好的那份，
+    /// 直接往里 `Add` 三个 → 引擎后半段消费列表时就会把它们一起生效。
+    /// </summary>
+    internal static class HawaiiTraining
+    {
+        internal const int PickCount = 3;
+        /// <summary>三个特质**显示点数**之和。</summary>
+        internal const int TargetShownSum = -2;
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkHawaiiTraining);
+
+        /// <summary>
+        /// 候选池：只收「技能 / 缺陷」类。
+        /// 排除（写在这里免得以后又被加回来）：`dsp_built_on_dump`（建在垃圾场上，改的是店/垃圾桶）、
+        /// `dsp_prohibition`（全球酒水判定）、`dsp_charm_mushroom`（物品标签）、
+        /// `dsp_ecommerce`/`dsp_stable_partnership`/`dsp_lucky_supply`（改的是市场与别人上门）、
+        /// `dsp_gathering_storm`/`dsp_tacit_understanding`（改的是通缉犯/盘查这些世界规则）、
+        /// `dsp_self_built`（改的是房产与服务费，属于店铺而不是本人）。
+        /// </summary>
+        private static readonly string[] Pool =
+        {
+            // -1 / 收益型（技能）
+            "dsp_smelting", "dsp_former_assistant", "dsp_cellar", "dsp_newspaper_recipe", "dsp_wild_favor",
+            "dsp_wall_expansion", "dsp_better_broker", "dsp_foreknowledge",
+            "dsp_silvertongue", "dsp_hero_history", "dsp_never_empty_handed", "dsp_fruit_battery",
+            "dsp_scav_drone", "dsp_trust_fund", "dsp_speculator", "dsp_newspaper_stand", "dsp_mutual_choice",
+            // 0
+            "dsp_byproduct",          // owner 2026-11-12：-1 → 0（绿）
+            "dsp_snake_oil", "dsp_watermelon_merge", "dsp_revolutionary_influence", "dsp_blood_donor",
+            "dsp_tobacco_tax", "dsp_poet_admirer", "dsp_force_open", "dsp_wanderlust", "dsp_wild_lover",
+            "dsp_phone_frugal", "dsp_share_cigarette", "dsp_no_questions", "dsp_cyberpsychosis",
+            "dsp_opening_bonus", "dsp_former_geologist", "dsp_magician_piper",
+            // 缺陷
+            "dsp_presbyopia", "dsp_snack_addiction", "dsp_picky_customers", "dsp_unlicensed",
+            "dsp_strict_crackdown", "dsp_rat_infestation", "dsp_careless_tutor", "dsp_vendetta",
+            "dsp_patience_limit", "dsp_harsh_bargain", "dsp_meeting_room", "dsp_jane_smith",
+            "dsp_notorious_villain", "dsp_zero_cost", "dsp_mortgage",
+            // 大件技能（点数高，靠组合凑 -2）
+            "dsp_godzilla", "dsp_no_trash", "dsp_water_vending", "dsp_cold_shop", "dsp_hydro_question",
+        };
+
+        // ⚠ 必须是 **Postfix**，不能是 Prefix —— 玩家反馈（2026-11-11，澈伊）：
+        //    「夏威夷培训不生效，开局后没有替换」。
+        // 反编译依据：PlayerStore.StartNewGame（PlayerStore.cs:844）在**方法体内部**才执行
+        //    startingPerks = NewGameData.Instance.startingPerks;
+        // 而 StartingOptions.Has() → ModHelper.IsStartingPerkActive() 要求
+        //    PlayerStore.Instance.startingPerks != null 才算激活（ModHelper.cs:438-445）。
+        // 所以 Prefix 阶段 Active 永远是 false → 直接 return，三个特质一个都没加。
+        // 改成 Postfix：此时列表已经挂好，而且仍然早于 StartingPerkContent.HandleNewGamePerk*
+        //（EmporiumEntry 里的调用顺序：StartNewGame → HandleNewGamePerkBeforeItems → AddStartingItem →
+        //  HandleSkipIntro → HandleNewGamePerk → InitialSave），加进去的特质能正常生效并落盘。
+        /// <summary>
+        /// 「注入点」：把一个存档标记 + 双入口调用，保证无论哪个时机先到都能拿到正确的特质列表。
+        /// owner 2026-11-11 复测仍报「没修好」，所以不再赌单一钩子的时序：
+        ///   ① PlayerStore.StartNewGame 的 Postfix（列表刚绑定完）；
+        ///   ② ModHook.OnNewGameStarted（StartingOptions.OnNewGame 的第一行，玩家选好的特质一定已生效，
+        ///      而且早于我们自己的发放逻辑和原版 HandleNewGamePerk）。
+        /// 两处都走同一个幂等入口，靠 mod data 标记 dsp_hawaii_injected 防重复。
+        /// </summary>
+        internal static void InjectIfNeeded(string reason)
+        {
+            try
+            {
+                // ⚠ 照抄「赛博精神病」（Cyberpsychosis.BeforeRunStarts，实测可用）的取列表方式：
+                //   开局那一刻要看的是**开局界面那份 NewGameData.Instance.startingPerks**，
+                //   而不是 PlayerStore.Instance.startingPerks —— 后者要到 StartNewGame 方法体
+                //   中段（PlayerStore.cs:844）才赋值，Prefix 阶段还是空的。
+                // （赛博精神病能生效、我们之前不生效，差的就是这一条；也因此千万不能用
+                //   StartingOptions.Has() 当开关，它读的正是 PlayerStore 那份。）
+                List<StartingPerk> list = null;
+                try { list = NewGameData.Instance != null ? NewGameData.Instance.startingPerks : null; } catch { }
+                if (list == null || list.Count == 0)
+                {
+                    try { list = PlayerStore.Instance != null ? PlayerStore.Instance.startingPerks : null; } catch { }
+                }
+                if (list == null || list.Count == 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 两份 startingPerks 都拿不到，跳过");
+                    return;
+                }
+
+                bool hasSelf = false;
+                string ids0 = "";
+                foreach (var p in list)
+                {
+                    if (p == null) continue;
+                    ids0 += p.id + " ";
+                    if (p.id == StartingOptions.PerkHawaiiTraining) hasSelf = true;
+                }
+                if (!hasSelf)
+                {
+                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 本局没选这个特质（" + ids0.Trim() + "）");
+                    return;
+                }
+                int done = 0;
+                try { done = ModData.GetInt(InjectedKey, 0); } catch { }
+                if (done == 1)
+                {
+                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 已经注入过了，跳过");
+                    return;
+                }
+
+                var chosen = new List<string>();
+                foreach (var p in list) if (p != null && !string.IsNullOrEmpty(p.id)) chosen.Add(p.id);
+
+                var picked = Pick(list, chosen);
+                if (picked == null || picked.Count == 0)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 没抽到合法组合（候选不够 / 全互斥）");
+                    return;
+                }
+                foreach (var p in picked) if (!list.Contains(p)) list.Add(p);
+                try { ModData.SetInt(InjectedKey, 1); } catch { }
+
+                string ids = "";
+                foreach (var p in picked) ids += p.id + " ";
+                Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 开局额外获得 " + picked.Count
+                          + " 个特质 → " + ids.Trim() + "（原列表：" + ids0.Trim() + " → 现在 " + list.Count + " 个）");
+
+                // 记进存档：开门时用游戏内通知把这三条告诉玩家（不然只有日志里有，玩家一脸懵）
+                try { ModData.Set(PickedKey, ids.Trim()); } catch { }
+                try { ModData.SetInt(AnnounceKey, 1); } catch { }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 注入失败 " + e);
+            }
+        }
+
+        private const string InjectedKey = "dsp_hawaii_injected";
+        /// <summary>抽到的三个特质 id（空格分隔），给开门通知用。</summary>
+        private const string PickedKey = "dsp_hawaii_picked";
+        private const string AnnounceKey = "dsp_hawaii_announce";
+
+        /// <summary>
+        /// 开门兜底：如果这个存档选了「夏威夷之旅」却一直没注入成功（玩家反馈 0.9.46x：
+        /// 「应该是根本没出特质」），就在开门这天补注入。
+        ///
+        /// 为什么这个时点最可靠：`PlayerStore.startingPerks` 一定已经从存档里读好了，
+        /// `StartingOptions.Has()` 也一定准确。缺点是「一次性发放」类特质的效果不会重跑
+        ///（它们在开局那一刻已经跑完），但绝大多数特质是运行时 Harmony 钩子，注入后立刻生效。
+        /// </summary>
+        internal static void EnsureInjectedAtDay(string reason)
+        {
+            try
+            {
+                if (!StartingOptions.Has(StartingOptions.PerkHawaiiTraining))
+                {
+                    return;
+                }
+                int done = 0;
+                try { done = ModData.GetInt(InjectedKey, 0); } catch { }
+                if (done == 1) return;
+
+                Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 存档选了特质但没有注入记录，现在补注入");
+                InjectIfNeeded(reason + "-兜底");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 兜底注入失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 开门时把「夏威夷之旅送你哪 3 个特质」用游戏内通知告诉玩家（每个存档只弹一次）。
+        /// 玩家反馈（2026-11-11，Eagle-Six）：「开始后也只有夏威夷之旅，我开出啥随机特质都不知道」。
+        /// </summary>
+        internal static void AnnounceIfPending(string reason)
+        {
+            try
+            {
+                int pending = 0;
+                try { pending = ModData.GetInt(AnnounceKey, 0); } catch { }
+                if (pending != 1) return;
+
+                string ids = null;
+                try { ids = ModData.Get(PickedKey, ""); } catch { }
+                if (string.IsNullOrEmpty(ids))
+                {
+                    try { ModData.SetInt(AnnounceKey, 0); } catch { }
+                    return;
+                }
+
+                string names = "";
+                foreach (var raw in ids.Split(' '))
+                {
+                    string id = raw != null ? raw.Trim() : "";
+                    if (id.Length == 0) continue;
+                    string name = id;
+                    try
+                    {
+                        string k = id + "_name";
+                        string v = Txt.Get(k);
+                        if (!string.IsNullOrEmpty(v) && v != k) name = v;
+                    }
+                    catch { }
+                    names += (names.Length > 0 ? "、" : "") + name;
+                }
+
+                try
+                {
+                    string text = Txt.Get("dsp_hawaii_announce");
+                    if (string.IsNullOrEmpty(text) || text == "dsp_hawaii_announce")
+                        text = "夏威夷之旅：获得 {0}";
+                    text = text.Replace("{0}", names);
+                    StoreUIManager.Instance?.Notify(text);
+                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：已通知玩家获得 " + names + "（" + reason + "）");
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：通知失败 " + e.Message); }
+
+                try { ModData.SetInt(AnnounceKey, 0); } catch { }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：通知流程失败 " + e.Message); }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.StartNewGame))]
+        internal static class StartNewGamePatch
+        {
+            // 与「赛博精神病」同样的时点：Prefix 里就地改开局界面那份列表。
+            private static void Prefix()
+            {
+                try { InjectIfNeeded("Prefix"); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：Prefix 注入异常 " + e.Message); }
+            }
+
+            private static void Postfix()
+            {
+                try { InjectIfNeeded("Postfix"); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：Postfix 注入异常 " + e.Message); }
+            }
+        }
+
+        /// <summary>随机凑三个「显示点数之和 = -2」且互不互斥的特质。</summary>
+        private static List<StartingPerk> Pick(List<StartingPerk> already, List<string> chosen)
+        {
+            try
+            {
+                var cand = new List<StartingPerk>();
+                // ⚠ 玩家反馈（2026-11-14）：「夏威夷只会随机 mod 内的特质」—— 以前池子只有
+                //   我们自己的 `Pool`（全是 dsp_*）。这里把原版 48 个（StartingOptions.VanillaPerkIds）
+                //   也并进来，变成「原版 + mod 全量」一起抽，再按下面的互斥 / 点数之和过滤。
+                var poolIds = new List<string>(Pool);
+                foreach (var vid in StartingOptions.VanillaPerkIds)
+                    if (!string.IsNullOrEmpty(vid) && !poolIds.Contains(vid)) poolIds.Add(vid);
+                // owner 2026-11-24：「夏威夷、雄心壮志抽到 mod 新增的开局生效的特质的话，好像无法生效。
+                // 包括获得 300 元赃物、高炉、80 天环游世界。」→「**不允许抽到这一类效果**」。
+                // 开局一次性发货的特质（见 StartOnlyPerks）中途给到玩家等于空气，直接不进候选池。
+                var skippedStartOnly = new List<string>();
+                foreach (var id in poolIds)
+                {
+                    if (chosen.Contains(id)) continue;          // 玩家已经选了
+                    if (StartOnlyPerks.Contains(id)) { skippedStartOnly.Add(id); continue; }
+                    // 查定义统一走 PerkDefs.Find（原版 + 本 mod）：之前用
+                    // `StartingPerk.GetPerkById` → `AllPerkDefinitions()`（只有原版），
+                    // 我们自己的 dsp_* 全都查不到，只能按 PoolCost 硬造（type 恒 POSITIVE、互斥信息丢失）。
+                    // 2026-11-13 审查后：**查不到就跳过这个候选**，不再硬造 —— 候选少一个不影响抽取，
+                    // 塞假定义进去反而会显示成「0 点 / 错误框色」。
+                    StartingPerk p = PerkDefs.Find(id);
+                    if (p == null)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：特质 " + id
+                                         + " 在定义表里查不到（原版 + mod 都查了）→ 从候选池跳过");
+                        continue;
+                    }
+                    if (Conflicts(p, chosen)) continue;         // 和已选特质互斥
+                    cand.Add(p);
+                }
+                if (cand.Count < PickCount)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：候选只有 " + cand.Count + " 个（需要 " + PickCount
+                                     + " 个），放弃抽取");
+                    return null;
+                }
+                if (skippedStartOnly.Count > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：候选池跳过 " + skippedStartOnly.Count
+                              + " 个「开局一次性生效」特质（抽到也无法生效）："
+                              + string.Join("、", skippedStartOnly.ConvertAll(StartOnlyPerks.Describe).ToArray()));
+                }
+
+                // 目标：Σ cost = 2（因为显示值 = -cost，显示之和 -2）
+                int targetCost = -TargetShownSum;
+
+                for (int attempt = 0; attempt < 800; attempt++)
+                {
+                    var a = cand[UnityEngine.Random.Range(0, cand.Count)];
+                    var b = cand[UnityEngine.Random.Range(0, cand.Count)];
+                    var c = cand[UnityEngine.Random.Range(0, cand.Count)];
+                    if (ReferenceEquals(a, b) || ReferenceEquals(a, c) || ReferenceEquals(b, c)) continue;
+                    // 玩家反馈（2026-11-13，可爱的星星雨）：「随机出来的两个特性可能是重复的」——
+                    // 同一 id 解析出两个不同实例时 ReferenceEquals 拦不住，这里再按 id 兜一遍。
+                    if (a.id == b.id || a.id == c.id || b.id == c.id) continue;
+                    if (a.cost + b.cost + c.cost != targetCost) continue;
+
+                    var triple = new List<StartingPerk> { a, b, c };
+                    var ids = new List<string> { a.id, b.id, c.id };
+                    if (Conflicts(a, ids) || Conflicts(b, ids) || Conflicts(c, ids)) continue;
+                    return triple;
+                }
+                Debug.LogWarning(Plugin.LogTag + " 夏威夷培训：800 次都没抽到点数之和 = " + TargetShownSum + " 的组合");
+                return null;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 夏威夷培训：候选池构建失败 " + e.Message);
+                return null;
+            }
+        }
+
+        /// <summary>这个特质和这批 id 里任何一个是否互斥（双向都查）。</summary>
+        private static bool Conflicts(StartingPerk p, List<string> others)
+        {
+            try
+            {
+                if (p == null) return true;
+                // ⚠ 玩家「未有归期」（2026-11-19）：「那个夏威夷随机特性还是会随到互斥的特性」。
+                //   根因：反向检查（对方声明排斥我）原来被套在 `if (p.incompatiblePerks != null)` 里面，
+                //   候选自己没有互斥列表时，反向那一半整段被跳过 —— 例如 `maimed` 声明排斥
+                //   `proficient_scavenger` / `careful_scavenger` / `degenerative_osteoarthritis`，
+                //   但球在候选那边看（候选列表为 null）就永远判「不冲突」，于是照样抽出来。
+                //   现在两个方向各自独立跑。
+                if (p.incompatiblePerks != null)
+                {
+                    foreach (var o in others)
+                    {
+                        if (string.IsNullOrEmpty(o) || o == p.id) continue;
+                        if (p.incompatiblePerks.Contains(o)) return true;
+                    }
+                }
+                foreach (var o in others)
+                {
+                    if (string.IsNullOrEmpty(o) || o == p.id) continue;
+                    StartingPerk other = PerkDefs.Find(o);
+                    if (other != null && other.incompatiblePerks != null && other.incompatiblePerks.Contains(p.id)) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 付费深造（2 绿，owner 设计稿 v7）：
+    ///   「初始特性槽位上限增加 3 个。开局获得 648 信用点债务。由于赞助商的广告，本特质显示为正面特质。」
+    ///
+    /// owner 2026-11-11：债务**按周还**；与「赛博精神病」的 +3 槽位**叠加**；
+    /// 「显示为正面」= 绿框 + 显示 -2（`cost = 2` + `POSITIVE`，槽位由 `extraPerkSlots` 给）。
+    ///
+    /// owner 2026-11-12 定案（玩家反馈「648 债务到底体现在哪，看不到欠钱」）：
+    ///   「做成无法取消的夜间服务，每周一显示并扣款100，第七次只扣48。」
+    ///
+    /// 为什么不用原版按揭那套（`isPayingMortgage` / `mortgageWeeklyPayment`）：
+    ///   原版的「债务」只有店铺按揭一种语义，它的终点写死是 `OnMortgagePaidOff()` → `IsPropertyPaid = true`
+    ///   → 房契 + `ExecuteGameOver("buyout_mortgage")`（`StoreClientList.cs:3035-3058`），
+    ///   而且收债 NPC `loan_shark_collect` 是 `dismissable = false`、付不出就 `Repo()` 抽货。
+    ///   648 挂过去 = 还完直接通关、和「房贷」特质抢同一批字段。
+    ///
+    /// 现在的做法（全部借原版夜间服务那套，不碰按揭字段）：
+    ///   · 往 `PlayerStore.storeService` 里放一条 `DSP_PAID_TRAINING_DEBT`，`isMandatory = true`
+    ///     → `EndOfDayUIManager.BuildServiceRow` 会强制 `isUsing = true` 且复选框不可点（`:198-215`）
+    ///     → 这就是「无法取消」；
+    ///   · **只在周一**（`dayCounter % 7 == 1`，和「哥斯拉」周一送货同一判定）`unlocked = true`，
+    ///     平时 `unlocked = false` → `InitUI` 只给 `unlocked` 的服务建行（`:179-186`）→ 平时不显示；
+    ///   · 金额写进 `cost`，行程右侧直接显示 100 / 48；扣款由原版 `PlayerStore.EndNight` 的服务循环
+    ///     （`:1710-1721` 的 `playerCash -= item.cost`）完成，我们只记账，不重复扣；
+    ///   · 7 期：100×6 + 48 = 648（`Math.Min(100, 648 - 已还)`）。
+    /// </summary>
+    internal static class PaidTraining
+    {
+        internal const int DebtTotal = 648;   // owner 2026-11-12：首期 48 + 之后每期 100 × 6 = 648
+        internal const int WeeklyPay = 100;
+        internal const int FirstPay = 48;     // owner 2026-11-12：「付费服务第一天-48，后面每次100」
+
+        /// <summary>周一：`dayCounter % 7 == 1`（和哥斯拉周一送货、卡特尔来访同一判定）。</summary>
+        private const int MondayMod = 1;
+
+        internal const string ServiceId = "DSP_PAID_TRAINING_DEBT";
+        private const string ServiceNameKey = "dsp_service_paid_training";
+        private const string ServiceTooltipKey = "dsp_service_paid_training_tooltip";
+
+        private const string PaidKey = "dsp_paid_training_paid";
+        private const string LastPayKey = "dsp_paid_training_last_day";
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkPaidTraining);
+
+        /// <summary>
+        /// 这一期该扣多少：**首期 48，之后每期 100**（48 + 100×6 = 648）。
+        /// owner 2026-11-12：「付费服务第一天-48，后面每次100」——注意是**第一次**只扣 48，
+        /// 最后一期仍然是 100（和 0.9.487/0.9.488 那版「最后一期 48」正好反过来）。
+        /// </summary>
+        private static int CurrentInstallment(out int paid)
+        {
+            paid = ModData.GetInt(PaidKey, 0);
+            if (paid < 0) paid = 0;
+            if (paid > DebtTotal) paid = DebtTotal;
+            if (paid == 0) return Math.Min(FirstPay, DebtTotal);
+            return Math.Min(WeeklyPay, DebtTotal - paid);
+        }
+
+        /// <summary>幂等：缺就补一条，然后按「是不是周一 / 还完没有」刷新显示与金额。</summary>
+        internal static void Refresh(string reason)
+        {
+            try
+            {
+                var services = PlayerStore.Instance?.storeService;
+                var station = StoreStation.Instance;
+                if (services == null || station == null) return;
+
+                StoreService svc = null;
+                foreach (var s in services)
+                {
+                    if (s != null && s.id == ServiceId) { svc = s; break; }
+                }
+                if (svc == null)
+                {
+                    if (!Active) return;   // 没这个特质就别往存档里塞
+                    svc = new StoreService
+                    {
+                        id = ServiceId,
+                        displayName = Txt.Get(ServiceNameKey),
+                        tooltip = ServiceTooltipKey,
+                    };
+                    services.Add(svc);
+                    Debug.Log(Plugin.LogTag + " 付费深造：夜间服务已挂上「深造还款」（周一 100，最后 48）");
+                }
+
+                int paid, pay = CurrentInstallment(out paid);
+                bool done = paid >= DebtTotal;
+                bool monday = station.dayCounter % 7 == MondayMod;
+                int left = Math.Max(0, DebtTotal - paid);
+
+                // 名字后面直接挂「还剩多少」：owner 2026-11-12 定稿显示成「学前贷:648」
+                // （数字与语言无关，所以不分语种写死冒号）
+                svc.displayName = Txt.Get(ServiceNameKey) + (done ? "" : ":" + left);
+
+                svc.isMandatory = true;      // 不可取消
+                svc.cost = pay;              // 这一期照扣（owner 2026-11-13：现金不够就扣成负数）
+                svc.totalCooldown = 0;
+                svc.currentCooldown = 0;
+                svc.unlocked = Active && monday && !done;   // 只在周一出现
+                svc.isUsing = svc.unlocked;                 // 非周一不扣
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 付费深造：刷新服务失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// owner 2026-11-13：「不能扣到负数吗」—— 这条**照扣**，现金不够就扣成负数（真·债务）。
+        /// 但原版 `EndOfDayUIManager.RefreshUI`（EndOfDayUIManager.cs:108-130）在「总额 &gt; 现金」时
+        /// 会把「结束营业」按钮禁用 —— 那就是卡死点。
+        /// 这里在原版判定之后补一刀：只要**去掉我们这条**其它服务都付得起，就强制放行按钮，
+        /// 让玩家把这一天结掉、现金扣成负数。别的服务自己付不起时保持原版拦截不变。
+        /// </summary>
+        private static AccessTools.FieldRef<EndOfDayUIManager, TabletButton> _endDayButton;
+
+        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.RefreshUI))]
+        internal static class EndOfDayRefreshPatch
+        {
+            private static void Postfix(EndOfDayUIManager __instance)
+            {
+                if (!Active || __instance == null) return;
+                try
+                {
+                    var services = PlayerStore.Instance?.storeService;
+                    if (services == null) return;
+                    int total = 0, ours = 0;
+                    bool hasOurs = false;
+                    foreach (var s in services)
+                    {
+                        if (s == null || !s.unlocked || !s.isUsing) continue;
+                        if (s.id == ServiceId) { hasOurs = true; ours = s.cost; }
+                        total += s.cost;
+                    }
+                    if (!hasOurs || ours <= 0) return;
+                    int cash = PlayerStore.Instance.playerCash;
+                    if (total <= cash) return;            // 本来就付得起，别动
+                    if (total - ours > cash) return;      // 其它服务自己都付不起，保持原版拦截
+
+                    if (_endDayButton == null)
+                        _endDayButton = AccessTools.FieldRefAccess<EndOfDayUIManager, TabletButton>("endDayButton");
+                    var btn = _endDayButton(__instance);
+                    if (btn != null)
+                    {
+                        btn.SetInteractable(true);
+                        Debug.Log(Plugin.LogTag + " 付费深造：现金 " + cash + " 不够这期 " + ours
+                                  + " → 允许扣成负数，放行「结束营业」");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 付费深造：放行结束营业失败 " + e.Message);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayPatch
+        {
+            private static void Postfix() { Refresh("换天"); }
+        }
+
+        /// <summary>夜里那张「结束营业」表每次打开都重刷一次，免得跨天之后状态没跟上。</summary>
+        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.InitUI))]
+        internal static class EndOfDayInitPatch
+        {
+            private static void Prefix() { Refresh("夜间服务表"); }
+        }
+
+        // ---------------------------------------------------------------- 记账
+        private static bool _chargedTonight;
+        /// <summary>今晚这条服务实际被扣了多少（= 现金封顶后的 cost，见 ClampToCash）。</summary>
+        private static int _chargedAmount;
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]
+        internal static class EndNightPatch
+        {
+            /// <summary>原版服务循环就在 EndNight 里扣钱，先记住今晚这条服务会不会被扣。</summary>
+            private static void Prefix()
+            {
+                _chargedTonight = false;
+                _chargedAmount = 0;
+                try
+                {
+                    if (!Active) return;
+                    var services = PlayerStore.Instance?.storeService;
+                    if (services == null) return;
+                    foreach (var s in services)
+                    {
+                        if (s == null || s.id != ServiceId) continue;
+                        // 只认「实际会被扣的钱」：原版 `playerCash -= item.cost` 扣的就是 cost
+                        _chargedAmount = s.unlocked && s.isUsing ? Math.Max(0, s.cost) : 0;
+                        _chargedTonight = _chargedAmount > 0;
+                        return;
+                    }
+                }
+                catch { }
+            }
+
+            private static void Postfix()
+            {
+                if (!_chargedTonight) return;
+                _chargedTonight = false;
+                try
+                {
+                    var station = StoreStation.Instance;
+                    var store = PlayerStore.Instance;
+                    if (station == null) return;
+
+                    int today = station.dayCounter;
+                    if (ModData.GetInt(LastPayKey, -1) == today) return;   // 同一晚只记一次账
+
+                    int paid, _ = CurrentInstallment(out paid);
+                    int pay = _chargedAmount;
+                    _chargedAmount = 0;
+                    if (pay <= 0) return;
+
+                    ModData.SetInt(LastPayKey, today);
+                    ModData.SetInt(PaidKey, paid + pay);
+                    Debug.Log(Plugin.LogTag + " 付费深造：周一还款 -" + pay + "（累计 " + (paid + pay) + "/" + DebtTotal
+                              + "，剩 " + Math.Max(0, DebtTotal - paid - pay) + "）"
+                              + (store != null ? "，现金 " + store.playerCash : ""));
+                    if (paid + pay >= DebtTotal)
+                    {
+                        Debug.Log(Plugin.LogTag + " 付费深造：648 已还清，夜间服务行之后不再出现");
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 付费深造：记账失败 " + e.Message); }
+            }
+        }
+    }
+}

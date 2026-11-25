@@ -247,6 +247,23 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>随机凑三个「显示点数之和 = -2」且互不互斥的特质。</summary>
+        /// <summary>
+        /// 「**选点前置**」表：候选特质 → 它必须在 `chosen` 里已存在，才允许被夏威夷抽中。
+        ///
+        /// ⚠ 这是**前置**，语义与 `Conflicts` 的**互斥**相反，别混：
+        ///   · 原版特质面板没有「前置」概念（`StartingPerk` 只有 `incompatiblePerks`）；
+        ///     「诗人仰慕者」的前置是我们自己实现的（`PoetAdmirer.IsLocked / LockedBy / OnSlotClicked`，
+        ///     PoetAdmirer.cs:114-196：没选原版《秘密仰慕者》`secret_admirer` 时，面板直接锁住不可选）。
+        ///   · 而夏威夷的 `Pick()` 早先只判 `StartOnlyPerks` / 定义查不到 / `Conflicts`，
+        ///     **绕过了面板那道锁** → owner 2026-11-26 报「没有仰慕者特质，却靠『夏威夷』抽到了诗人仰慕者」。
+        /// 目前全仓只有这一条（`grep 'Active && StartingOptions.Has|=> Active && Has'` 只命中 PoetAdmirer.cs:39）；
+        /// 以后若再加「面板锁住型」特质，往这张表补一行即可（并同步确认它的 IsLocked 补丁点）。
+        /// </summary>
+        private static readonly Dictionary<string, string> Prerequisites = new Dictionary<string, string>
+        {
+            { StartingOptions.PerkPoetAdmirer, PoetAdmirer.AdmirerPerkId },   // dsp_poet_admirer → secret_admirer
+        };
+
         private static List<StartingPerk> Pick(List<StartingPerk> already, List<string> chosen)
         {
             try
@@ -262,6 +279,7 @@ namespace TraitsProbablyFun
                 // 包括获得 300 元赃物、高炉、80 天环游世界。」→「**不允许抽到这一类效果**」。
                 // 开局一次性发货的特质（见 StartOnlyPerks）中途给到玩家等于空气，直接不进候选池。
                 var skippedStartOnly = new List<string>();
+                var skippedPrereq = new List<string>();
                 foreach (var id in poolIds)
                 {
                     if (chosen.Contains(id)) continue;          // 玩家已经选了
@@ -278,6 +296,12 @@ namespace TraitsProbablyFun
                                          + " 在定义表里查不到（原版 + mod 都查了）→ 从候选池跳过");
                         continue;
                     }
+                    // 「选点前置」不满足 → 跳过（见 Prerequisites；这是前置、不是互斥）
+                    if (Prerequisites.TryGetValue(id, out string need) && !chosen.Contains(need))
+                    {
+                        skippedPrereq.Add(id + "（需 " + need + "）");
+                        continue;
+                    }
                     if (Conflicts(p, chosen)) continue;         // 和已选特质互斥
                     cand.Add(p);
                 }
@@ -286,6 +310,11 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：候选只有 " + cand.Count + " 个（需要 " + PickCount
                                      + " 个），放弃抽取");
                     return null;
+                }
+                if (skippedPrereq.Count > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：候选池因「选点前置」不满足跳过 "
+                              + skippedPrereq.Count + " 个：" + string.Join("、", skippedPrereq.ToArray()));
                 }
                 if (skippedStartOnly.Count > 0)
                 {
