@@ -173,19 +173,18 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>贿赂累加额挪前：原版 `25 + 10*⌊day/7⌋` 对应原版日期；
-        /// 我们把整条线提前 35 天（= 5 个 7 天周期），同一个"周数"要往后数 5 周，
-        /// 所以每次累加额 **+50**。这个方法只被 `businessPermitBribeAmount +=` 那一处调用。</summary>
-        [HarmonyPatch(typeof(StoreClientList), nameof(StoreClientList.GetBribeAmount))]
-        internal static class BribeAmountShiftPatch
-        {
-            private static void Postfix(ref int __result)
-            {
-                if (!Active) return;
-                try { __result += 50; } catch { }
-            }
-        }
-
+        // ⚠ 2026-11-26 修正（owner 报「该缴的钱被不符合原本意思抵扣」）：
+        //   这里原本有一个 `BribeAmountShiftPatch`，给 `StoreClientList.GetBribeAmount()` **+50**，
+        //   推断依据是「提前 35 天 = 少 5 个周 ⇒ 每次 +50」。**这个推断是错的**：
+        //   `GetBribeAmount()`（StoreClientList.cs:4211-4215）实际是
+        //       `25 + RNG.ModuloWithCount(StoreClient.Instance.dayCounter, 7).Item1 * 10`
+        //   —— `day mod 7` 的**轮转值**（25/35/…/85 循环），不随周数单调增长。
+        //   而提前量 35 ≡ 0 (mod 7)，所以 `(day+35) mod 7 == day mod 7` ⇒
+        //   **提前 35 天后，同一天的贿赂额与原版那一天本来就相等，不需要任何补偿**。
+        //   那个 +50 反而把「我们第 10~37 天的累加」和「原版第 45 天起它自己的累加」一起抬高了 50
+        //   （这个 Postfix 是全局的），再叠加 `businessPermitBribeAmount -= (int)item.GetNegociatedValue()`
+        //   的按物品协商价抵扣（StoreClientList.cs:4173-4179），玩家实际缴纳量级就偏离原版。
+        //   现在补丁整段删除：金额 = 原版对应日期的原值。
         /// <summary>逃税犯罪值挪前：原版 `50 + 20*⌊day/7⌋` → 提前 35 天后 = **+100**（多 5 周 × 20）。</summary>
         [HarmonyPatch(typeof(SecData), nameof(SecData.CommitCrime))]
         internal static class CrimeValueShiftPatch
