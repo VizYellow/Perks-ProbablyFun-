@@ -444,6 +444,39 @@ namespace TraitsProbablyFun
                         // 工厂只设了前者，不补的话暴露之后 -25% 会悄悄变回原价。
                         try { f.SetValueModifier(-FriendDiscount); } catch { }
                         item.AddItemFeature(f);
+
+                        // ⚠ 2026-11-26 owner：「梵妮莎现在会受到游戏难度等级的供货商加价影响」。
+                        //   直接挂**原版那件「供货商加价」特征** `ItemFeatureList.PremiumBuy()`
+                        //   （ItemFeatureList.cs:709-722）：
+                        //     identifier/category = "premiumBuy"、valueStage = Market、
+                        //     显示标签 = LocHelper.GetLocalizedMechanic("item_feature_supplier_markup")、
+                        //     数值 = SupplierMarkup(50) = Mathf.RoundToInt(50 * Difficulty.Rules.supplierMarkupMultiplier)
+                        //     （:779-782；难度规则表里 1f / 2f / 3f）。
+                        //   ⇒ 难度倍数**自动生效**，不用我们自己乘。
+                        try
+                        {
+                            var markup = ItemFeatureList.PremiumBuy();
+                            if (markup != null)
+                            {
+                                // ⚠ 同技能 §46.1 补一刀：工厂只设了 `preExposeValueModifier`（:719），
+                                //   被顾客/放大镜**暴露后** `GetCurrentValueMod`（ItemFeature.cs:380-399）
+                                //   改读 `valueModifier`（默认 0）—— 不补的话供货商加价会悄悄消失。
+                                int pct = 50;
+                                float mult = 1f;
+                                try
+                                {
+                                    mult = Difficulty.Rules.supplierMarkupMultiplier;
+                                    pct = Mathf.RoundToInt(50f * mult);
+                                }
+                                catch { }
+                                try { markup.SetValueModifier(pct); } catch { }
+                                item.AddItemFeature(markup);
+                                Debug.Log(Plugin.LogTag + " 梵妮莎：" + moduleIds[i] + " 已挂供货商加价 " + pct
+                                          + "%（含难度供货商加价 ×" + mult + "）；当前议价 "
+                                          + item.GetNegociatedValue());
+                            }
+                        }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：挂供货商加价失败 " + e.Message); }
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：挂友情价失败 " + e.Message); }
                     // ⚠ 2026-11-16 修（玩家 Тыква + owner 截图）：她的货以前摆到**前面那张柜台**（frontInvinvElement），
