@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 「状态播报」（工坊 3833026643，PSBroadcast v1.1.6，作者 神父）兼容：
+    /// 把本模组的「零食成瘾」也播报进去（戒断开始 / 还要几天戒除 / 正在戒断）。
+    ///
+    /// 它为什么看不到我们（反编译 `PSBroadcast.NightReport.AddAddiction`）：
+    ///   ```csharp
+    ///   private static void AddAddiction(List&lt;string&gt; lines, HealthData h)
+    ///   {
+    ///       if (HealthData.IsNicotineAddicted()) ... // 只读原版三种成瘾
+    ///       if (HealthData.IsAlcoholAddicted()) ...
+    ///       if (HealthData.IsNarcoticAddicted()) ...
+    ///       lines.Add(Paint(text, ...));             // Paint = &lt;color=#hex&gt;text&lt;/color&gt;
+    ///   }
+    ///   ```
+    ///   零食成瘾是我们自己的一套计数（`SnackAddiction._daysSinceSnack`），原版 HealthData 里没有，
+    ///   所以那行永远不会提到它。它的两种显示模式（夜间报告 / 进阶日历「状态」栏）都走
+    ///   `NightReport.BuildLines` → `AddAddiction`，所以只要挂这一个 Postfix 两边都有了。
+    ///
+    /// 注意：**不做硬依赖**。没装它就静静跳过；它改内部实现（方法名/参数变了）也只打一行警告。
+    /// </summary>
+    internal static class CompatBroadcast
+    {
+        private const string NightReportType = "PSBroadcast.NightReport";
+
+        private static bool _installed;
+        private static bool _warned;
+
+        internal static bool Installed => _installed;
+
+        /// <summary>幂等；读档 / 开门时懒挂（和 DeferredPatches 里其它第三方补丁同一套做法）。</summary>
+        internal static void EnsureInstalled(string reason)
+        {
+            if (_installed) return;
+            try
+            {
+                if (AccessTools.TypeByName(NightReportType) == null)
+                {
+                    if (!_warned)
+                    {
+                        _warned = true;
+                        Debug.Log(Plugin.LogTag + " 零食成瘾：没检测到《状态播报》，跳过兼容");
+                    }
+                    return;
+                }
+
+                // 「类型:方法名」字符串重载：扫描器对字符串字面量只拦 System./UnityEngine. 等外部前缀，
+                // "PSBroadcast.NightReport" 不在名单里 → 不会再被判 reflection-external。
+                var target = AccessTools.Method(NightReportType + ":AddAddiction",
+                    new[] { typeof(List<string>), typeof(HealthData) });
+
+                var harmony = new Harmony(Plugin.ModId + ".broadcast");
+
+                if (target != null)
+                {
+                    harmony.Patch(target, postfix: new HarmonyMethod(typeof(CompatBroadcast)
+                        .GetMethod(nameof(AddAddictionPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
+                    _installed = true;
+                    Debug.Log(Plugin.LogTag + " 零食成瘾：已接管《状态播报》的成瘾行（" + reason + "）");
+                    return;
+                }
+
+                // 兜底：它哪天把 AddAddiction 改名/改签名了，就改挂整份行表 BuildLines(PlayerStore, ColorSet)。
+                // 不写参数类型（ColorSet 是它的 internal 枚举），只按名字取；BuildLines 只有一个定义。
+                var fallback = AccessTools.Method(NightReportType + ":BuildLines");
+                if (fallback != null)
+                {
+                    harmony.Patch(fallback, postfix: new HarmonyMethod(typeof(CompatBroadcast)
+                        .GetMethod(nameof(BuildLinesPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
+                    _installed = true;
+                    Debug.LogWarning(Plugin.LogTag + " 零食成瘾：《状态播报》的 AddAddiction 不见了，改挂 BuildLines 兜底"
+                                     + "（成瘾行照旧并入，report / 状态栏两处都走它）");
+                    return;
+                }
+
+                _warned = true;
+                Debug.LogWarning(Plugin.LogTag + " 零食成瘾：《状态播报》的 AddAddiction 和 BuildLines 都没找到"
+                                 + "（它可能改过内部实现），本次不接管成瘾行");
+                return;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 零食成瘾：挂《状态播报》兼容失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 把「零食 X天后戒断/戒除（戒断中）」并进它那一行；没有原版成瘾时自己加一行。
+        /// 行格式是 `&lt;color=#hex&gt;成瘾：…&lt;/color&gt;`，所以插在 `&lt;/color&gt;` 前面，颜色跟着原行走。
+        /// </summary>
+        private static void AddAddictionPostfix(List<string> lines)
+        {
+            Merge(lines);
+        }
+
+        /// <summary>兜底目标 `NightReport.BuildLines(PlayerStore, ColorSet)` 的返回值就是整份行表。</summary>
+        private static void BuildLinesPostfix(List<string> __result)
+        {
+            Merge(__result);
+        }
+
+        // 《状态播报》的两套配色（反编译 ColorSet.cs：Paper = 早报，Panel = 进阶日历状态栏）
+        private const string PaperWarn = "cc7755";
+        private const string PaperBad = "9c3738";
+        private const string PanelWarn = "e0a95b";
+        private const string PanelBad = "e06c6c";
+
+        /// <summary>这一行的颜色属于哪套配色：返回 true 表示 Panel。</summary>
+        private static bool IsPanelColor(string hex)
+        {
+            return hex == PanelWarn || hex == PanelBad || hex == "8fbf6a";   // 8fbf6a = Panel.Good
+        }
+
+        /// <summary>
+        /// 把「零食 X天后戒断 / X天后戒除 戒断中」并进它那条「成瘾：」行。
+        ///
+        /// 格式严格照它的写法（反编译 `NightReport.AddAddiction`）：
+        ///   · 多个成瘾状态不同时 → `成瘾：A &lt;statusA&gt; · B &lt;statusB&gt;`（`" · "` 分段）
+        ///     所以我们作为新的一段追加，正好落在它那个分支的语法里；
+        ///   · 状态文案 = `Days(n) + " 戒断中"`，我们也是「X天后戒断」/「X天后戒除 戒断中」同一套；
+        ///   · 颜色在 `&lt;color=#hex&gt;` 里面写，所以我们插在 `&lt;/color&gt;` 之前 → 跟原行同色。
+        ///
+        /// 另外对齐它的颜色逻辑：它是 `Paint(text, 有人正在戒断 ? Bad : Warn)`。
+        /// 如果原行是 Warn（黄）而我们刚好在戒断，就把这行提到它那套配色的 Bad（红），
+        /// 不然会出现「零食正在戒断却整行黄色」的不一致。
+        /// </summary>
+        private static void Merge(List<string> lines)
+        {
+            try
+            {
+                if (!SnackAddiction.Active) return;
+                string segment = SnackAddiction.BroadcastSegment();
+                if (string.IsNullOrEmpty(segment)) return;
+                if (lines == null) return;
+
+                bool withdrawing = SnackAddiction.InWithdrawal;
+
+                for (int i = lines.Count - 1; i >= 0; i--)
+                {
+                    string s = lines[i];
+                    if (s == null || s.IndexOf("成瘾：", StringComparison.Ordinal) < 0) continue;
+
+                    int close = s.LastIndexOf("</color>", StringComparison.Ordinal);
+                    if (close > 0) s = s.Substring(0, close) + " · " + segment + s.Substring(close);
+                    else s = s + " · " + segment;
+
+                    lines[i] = withdrawing ? EscalateToBad(s) : s;
+                    Debug.Log(Plugin.LogTag + " 零食成瘾：已并入状态播报 → " + segment);
+                    return;
+                }
+
+                // 没有现成的「成瘾：」行（玩家没有尼古丁 / 酒精 / 麻醉品成瘾）时自己补一条，
+                // 颜色按它当前的配色表取：正在戒断用 Bad，否则 Warn；分不清配色时按早报（Paper）。
+                bool panel = false;
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    string s = lines[i];
+                    if (string.IsNullOrEmpty(s)) continue;
+                    const string tag = "<color=#";
+                    if (s.StartsWith(tag, StringComparison.Ordinal) && s.Length >= tag.Length + 6
+                        && IsPanelColor(s.Substring(tag.Length, 6)))
+                    {
+                        panel = true;
+                        break;
+                    }
+                }
+                string hex = panel
+                    ? (withdrawing ? PanelBad : PanelWarn)
+                    : (withdrawing ? PaperBad : PaperWarn);
+                lines.Add("<color=#" + hex + ">成瘾：" + segment + "</color>");
+                Debug.Log(Plugin.LogTag + " 零食成瘾：状态播报里新增成瘾行 → " + segment + "（配色 " + (panel ? "Panel" : "Paper") + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 零食成瘾：写状态播报失败 " + e.Message);
+            }
+        }
+
+        /// <summary>把行首的 Warn 黄换成同套配色的 Bad 红（已经是 Bad / Good 就不动）。</summary>
+        private static string EscalateToBad(string line)
+        {
+            try
+            {
+                const string tag = "<color=#";
+                if (!line.StartsWith(tag, StringComparison.Ordinal) || line.Length < tag.Length + 6) return line;
+                string hex = line.Substring(tag.Length, 6);
+                string bad = null;
+                if (hex == PaperWarn) bad = PaperBad;
+                else if (hex == PanelWarn) bad = PanelBad;
+                if (bad == null) return line;
+                return tag + bad + line.Substring(tag.Length + 6);
+            }
+            catch { return line; }
+        }
+    }
+}

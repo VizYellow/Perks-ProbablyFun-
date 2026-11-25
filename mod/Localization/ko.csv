@@ -1,0 +1,740 @@
+# Starting specialization: Distributor
+# 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
+dsp_distributor_name,유통업자
+dsp_distributor_description,"스승 밑에서 수련하던 시절 당신은 이미 공급업자 담당자들을 상대해 왔습니다. 공급망을 쥐고 있으면 한발 앞서 나갈 수 있습니다."
+dsp_distributor_tag,특성 추가: 아마도 괴짜
+
+# Starting perks
+dsp_wanderlust_name,방랑벽
+dsp_wanderlust_description,가게를 닫을 때 대기 중인 손님이 한 명이라도 남아 있으면 야간 행동이 한 번 늘어납니다. 야간 행동이 남아 있는 한 손님을 잃지 않습니다.
+dsp_smelting_name,제련
+dsp_smelting_description,"고로 모듈을 단 허름한 용광로와 고철 6점을 가지고 시작합니다."
+dsp_ecommerce_name,전자상거래
+dsp_ecommerce_description,시작부터 시장 주문이 해금됩니다. 매일 구매자가 한 명 줄어들지만 시장 주문은 이틀에 하나 더 받습니다. 추가 주문은 이미 있는 종류와 겹치지 않습니다.
+dsp_built_on_dump_name,쓰레기장 위에 세운 가게
+dsp_built_on_dump_description,"쓰레기통에 넣은 물건이 곧바로 쓰레기장 바닥으로 옮겨지고 밤이 끝나기 전에 되찾을 수 있습니다. 야간 청소 서비스와 거기에 연결된 모든 기능이 작동하지 않습니다. 청소는 직접 하셔야 합니다."
+dsp_tacit_understanding_name,암묵적 이해
+dsp_tacit_understanding_description,"검문이 더 자주 이루어집니다. 치안부 평판이 0보다 높으면 검문은 항상 부패한 검문관이 나옵니다. 도둑과 소매치기와 음식 도둑이 조금 더 자주 찾아옵니다."
+dsp_no_trash_name,밀수 쓰레기통
+dsp_no_trash_description,쓰레기통이 밀수 은닉처로 개조되어 청소 서비스가 더 이상 비우지 않는다. 폐점 전에 카운터 밖에 물건을 두면 그대로 가져가진다.
+dsp_former_assistant_name,전직 비서
+dsp_former_assistant_discount_name,전직 비서
+dsp_former_assistant_description,시작부터 잭슨 투자 I이 해금됩니다. 잭슨 박사와 거래할 때 10% 거래 보너스를 받습니다. 3일마다 한 번 그를 불러 가게로 오게 할 수 있습니다.
+dsp_former_assistant_contact,잭슨 박사
+dsp_former_assistant_bonus_buy,"잭슨 박사와 거래: 구매가 -10%"
+dsp_former_assistant_bonus_sell,"잭슨 박사와 거래: 판매가 +10%"
+dsp_former_assistant_call_1,"나야. 박사님 내일 가게에 들러 주실 수 있나요? 보여 드리고 싶은 게 있습니다."
+dsp_former_assistant_call_2,좋아. 내일 봐.
+dsp_phone_frugal_name,뼈아픈 전화요금
+dsp_phone_frugal_description,통화에 10 크레딧이 듭니다. 전화로 부르는 모든 서비스는 물건이 50% 더 많이 예산이 25% 더 많이 옵니다(올림).
+dsp_presbyopia_name,난시
+dsp_presbyopia_description,돋보기 때문에 물건이 잘 보이지 않습니다.
+dsp_zero_cost_name,손버릇
+dsp_zero_cost_description,범죄 의심도 150을 가지고 시작합니다. 장물 300 크레딧어치를 가지고 시작합니다.
+dsp_shawshank_name,쇼생크 탈출
+dsp_shawshank_description,벽 구멍을 넓히다가 그대로 뚫고 나갔습니다. 벽 구멍이 4×4가 되고 은밀한 칸이 아니라 진열장으로 취급됩니다. 진열장은 구매자를 한 명 더 끌어들입니다.
+dsp_wanderlust_nightlog,"어젯밤 외출 때문에 오늘 문을 늦게 열었습니다. 방랑벽 덕분에 손님을 잃지 않았습니다."
+dsp_newspaper_recipe_name,신문 안내서
+dsp_newspaper_recipe_description,"신문이 이제 조제제와 합성 효모 그리고 먹기 힘든 X 음식(75kcal)으로 취급됩니다."
+dsp_newspaper_recipe_taste,맛없음
+dsp_newspaper_recipe_tooltip_flux,"조제제(기본): 제련할 때 쓰면 금속 광석의 순도를 높여 주는 실용적인 첨가물입니다. 사용하면 소모됩니다."
+dsp_newspaper_recipe_tooltip_yeast,"합성 효모: 효모 대신 써서 발암성이 약간 있는 술을 아주 싸게 빚을 수 있는 불법 물질입니다. 물만 있으면 됩니다."
+dsp_mortgage_description,"시작할 때 7,000의 빚을 지고 가게를 삽니다.\n\n경고: 극도로 어려운 시작입니다."
+dsp_self_built_name,"자가 건축"
+dsp_self_built_description,"시작부터 건물을 소유하고 있지만 전력과 청소 서비스의 기본 비용이 10 크레딧이 되고, 기본 난이도보다 한 단계 높을 때마다 5 크레딧이 추가됩니다. 부동산 분쟁을 해결해 등기를 받으려면 2000 크레딧이 필요합니다."
+dsp_selfbuilt_dispute_paid,여기 2000 크레딧입니다. 등기는 제 겁니다.
+dsp_selfbuilt_dispute_choice,부동산 분쟁 해결 (2000)
+dsp_selfbuilt_dispute_poor,현금이 부족해 부동산 분쟁(2000)을 해결할 수 없습니다.
+dsp_cellar_name,천연 와인 저장고
+dsp_wild_favor_description,"와일드의 전화가 시작부터 해금되고 와일드의 호의 300을 얻습니다."
+dsp_wild_favor_name,"와일드의 호의"
+dsp_cellar_description,"양조 기간이 1일 줄고, 완성된 술은 3일 숙성된다."
+dsp_stable_partnership_name,안정적인 파트너십
+dsp_stable_partnership_description,모든 딜러가 전화로 주문하는 대신 화요일과 금요일에 직접 가게로 옵니다. 전화로 예약 상태를 변경할 수 있습니다.
+dsp_stable_partnership_phone_bye,다 됐어요.
+dsp_stable_partnership_phone_order,주문할게요.
+dsp_sp_option_stop,주문 중지
+dsp_sp_option_resume,주문 재개
+dsp_sp_option_tier,주문량 변경
+dsp_sp_tier_ask,현재 배송량: {0}. 바꿀까요?
+dsp_sp_tier_small,소량
+dsp_sp_tier_bulk,대량
+dsp_sp_tier_done,"알겠습니다, 이제 배송량은 {0}입니다."
+dsp_sp_redimp_hello,"안녕하십니까, 레드 임프 양조장 영업부입니다…"
+dsp_sp_redimp_ask_off,배달을 취소하시겠습니까?
+dsp_sp_redimp_off_done,"알겠습니다, 배달 서비스를 취소했습니다."
+dsp_sp_redimp_ask_on,배달을 다시 시작하시겠습니까?
+dsp_sp_redimp_on_done,"알겠습니다, 준비해서 사람을 보내겠습니다."
+dsp_sp_ashish_hello,"어이, 나야 아시시."
+dsp_sp_ashish_ask_off,당분간 드림 더스트는 안 시킬 거야?
+dsp_sp_ashish_off_done,"좋아, 안 가도 되겠네."
+dsp_sp_ashish_ask_on,드림 더스트 다시 시킬 거야?
+dsp_sp_ashish_on_done,"좋아, 내가 직접 갖다 줄게."
+dsp_sp_caulson_hello,GP 광업입니다.
+dsp_sp_caulson_ask_off,이제 광석은 안 필요해?
+dsp_sp_caulson_off_done,"알았어, 적어 둘게."
+dsp_sp_caulson_ask_on,광석을 주문할 거야?
+dsp_sp_caulson_on_done,"좋아, 다시 이름 올려 둘게."
+dsp_sp_dale_hello,우리 얘기 듣는 세 번째 귀는 없겠지?
+dsp_sp_dale_ask_off,중단?
+dsp_sp_dale_off_done,알았어.
+dsp_sp_dale_ask_on,계속?
+dsp_sp_dale_on_done,물건은 받을 거야.
+dsp_mortgage_name,저당
+dsp_no_questions_name,"묻지도 따지지도 않음"
+dsp_no_questions_description,"모든 물건에서 장물과 밀수품 태그가 제거됩니다. 검문이 사라집니다. 이 세이브에서는 ""깨끗한 손"" 업적을 달성할 수 없습니다."
+dsp_share_cigarette_name,"담배 한 대 나눔"
+dsp_share_cigarette_description,손님에게 담배 한 갑을 권해 예산과 거래 평판 배율을 높이고 약간의 거래 보너스를 얻습니다. 진짜 담배는 가짜 담배의 두 배 효과를 냅니다.
+dsp_share_cigarette_bonus_buy,"담배 한 대 나눔: 구매가"
+dsp_share_cigarette_bonus_sell,"담배 한 대 나눔: 판매가"
+dsp_share_cigarette_no_customer,먼저 손님을 응대한 뒤 담배를 권하세요.
+dsp_share_cigarette_already,이 손님은 이미 당신과 담배를 나눴습니다.
+dsp_share_cigarette_line_genuine_1,"이거야 진짜 좋은 거. 고마워 — 오늘은 좀 더 쓸 수 있겠어."
+dsp_share_cigarette_line_genuine_2,"흠 진품이네. 안목도 있고 씀씀이도 좋아."
+dsp_share_cigarette_line_genuine_3,"딱 맞는 맛이야. 신세 하나 졌어."
+dsp_share_cigarette_line_fake_1,"...맛이 좀 이상한데."
+dsp_share_cigarette_line_fake_2,"뭐 공짜니까. 불평은 안 해."
+dsp_share_cigarette_line_fake_3,"이거... 뭐 그럭저럭이네."
+dsp_share_cigarette_menu,담배 권하기
+dsp_distributor_supplies_1,"레드 임프 양조장과 하층 화학자와 상층 약사와 GP 광업 협동조합이 해금됩니다."
+dsp_distributor_supplies_2,"쇼케이스 확장 I이 해금됩니다."
+dsp_distributor_supplies_3,추가 설비: 창고
+dsp_distributor_supplies_5,"시작 크레딧: 200."
+dsp_distributor_supplies_4,각 업체의 무료 샘플은 창고에 보관되어 있습니다.
+dsp_better_broker_name,성실한 중개인
+dsp_better_broker_description,"시장 주문과 손님이 당신이 이미 가진 부피 큰 물건을 더 자주 찾습니다. 특히 월세 날에 그렇습니다. 시장 주문은 같은 물건을 두 번 요구하지 않습니다."
+dsp_notorious_villain_name,악명 높은 악당
+dsp_notorious_villain_description,고른 중립 또는 부정 특성 하나마다 시작 크레딧이 30 늘어납니다. 이 특성도 부정 특성으로 칩니다.
+dsp_cyberpsychosis_name,사이버 사이코시스
+dsp_cyberpsychosis_description,"시작 특성 슬롯 한도가 3 늘어납니다. 시작할 때 이 특성은 무작위 1포인트 부정 특성으로 교체됩니다."
+dsp_no_trash_janitor_1,네가 그 쓰레기통에 뭔가 한 거 다 알아.
+dsp_no_trash_janitor_2,엄밀히 말하면 쓰레기통에 물건을 담는 순간 그건 더는 쓰레기통이 아니야.
+dsp_no_trash_janitor_3,"장사는 장사니까 우리가 네 ""쓰레기통""을 치워 주진 않아. 청소는 직접 하면 돼."
+dsp_no_trash_janitor_4,"그건 그렇고 지하 거래에 끼고 싶다면 언제든 환영이야."
+dsp_underground_trade_name,지하 거래
+dsp_snack_addiction_name,간식 중독
+dsp_snack_addiction_description,"간식을 꾸준히 먹지 않으면 8% 거래 페널티를 받습니다. 중독은 치료할 수 있습니다... 하지만 정말 그럴 필요가 있을까요?"
+dsp_snack_addiction_log_start,간식 중독: {0}일 후 금단 증상이 시작됩니다
+dsp_snack_addiction_log_cure,"간식 중독: 또 금단 증상, 거래가 불리합니다({0}일 후 치유)"
+dsp_snack_addiction_withdrawal,"간식 중독: 또 당깁니다. 거래에 지장이 생깁니다."
+dsp_snack_addiction_cured,"간식 중독: 간식 없이 충분히 버텼습니다. 완치되었습니다."
+dsp_snack_addiction_suppressed,"간식을 씹자 손 떨림이 멈춥니다."
+dsp_trashcan_name_notrash,"""쓰레기통"""
+dsp_trashcan_desc_notrash,"실은 쓰레기통이 아니라 은밀한 보관칸입니다. 경찰은 안에 뭐가 있는지 볼 수 없습니다."
+dsp_trashcan_desc_ondump,"이 쓰레기통은 바닥이 없어 넣은 물건이 곧바로 쓰레기장 바닥으로 떨어집니다. 밤이 끝나기 전에 되찾을 수 있습니다."
+dsp_opening_bonus_name,개업 보너스
+dsp_opening_bonus_description,7% 거래 보너스를 얻습니다. 효과가 사라질 때까지 매일 1%씩 줄어듭니다.
+dsp_opening_bonus_bonus_buy,개업 보너스: 구매가 -X%
+dsp_opening_bonus_bonus_sell,개업 보너스: 판매가 +X%
+dsp_byproduct_name,공급업자의 부업
+dsp_byproduct_description,거래가 성사되면 모든 공급업체가 주력 상품과 비슷한 물건을 들고 한 번 더 찾아옵니다. 그 물건들의 총가치는 날이 갈수록 올라가며 항상 도매가입니다.
+dsp_byproduct_wholesale,도매가: 구매가 -X%
+dsp_byproduct_return_brewer,대표가 남는 물건도 가져오라고 했습니다. 한번 보시죠.
+dsp_byproduct_return_chemist,만드는 김에 만든 거야. 좀 할래?
+dsp_byproduct_return_pharma,아시는 분이 전해 달라고 하셨습니다. 캐묻지 마시라고요.
+dsp_byproduct_return_miner,"광산 로트의 끝물이야. 원하는 거 골라, 응?"
+dsp_byproduct_return_done,이게 전부다. 간다.
+dsp_pharma_courier_name,약국 배달원
+dsp_wild_lover_name,와일드의 정보원
+dsp_wild_lover_description,"시작부터 와일드의 전화가 해금됩니다. 하루에 한 번 와일드에게 전화해 암호로 정보를 교환하고 와일드의 호의 10을 얻습니다."
+dsp_wild_lover_contact,와일드
+dsp_wall_expansion_name,벽 확장
+dsp_wall_expansion_description,벽 구멍이 4×4가 됩니다.
+dsp_built_on_dump_serpico,쓰레기장에서 먹을 걸 잔뜩 주웠어. 이게 어떻게 여기까지 내려왔는지는 모르겠지만.
+# foreknowledge / speculator / picky customers / harsh bargain
+dsp_foreknowledge_name,정보통
+dsp_foreknowledge_description,내일 어떤 이벤트가 일어나는지 알게 됩니다.
+dsp_foreknowledge_log,예정된 이벤트: 정보통: 내일 이벤트: X
+dsp_foreknowledge_odds,일반 이벤트: 내일 X% 확률로 발생
+dsp_foreknowledge_none,"지금 예정된 이벤트가 없습니다. 정보통: 내일 예정된 일은 없습니다."
+dsp_speculator_name,군중 심리
+dsp_speculator_description,모든 가격 관련 이벤트의 효과가 50% 증가합니다.
+dsp_picky_customers_name,화려한 진열
+dsp_picky_customers_description,손님들이 더 특이한 요구를 내놓는다.
+dsp_harsh_bargain_name,손님 괴롭히기
+dsp_harsh_bargain_description,손님을 불러들여 거래를 성사시키지 못하면 평판을 2 잃습니다.
+dsp_wild_lover_remark,라오왕
+dsp_silvertongue_name,유창한 언변
+dsp_silvertongue_description,흥정 성공률이 올라갑니다. 흥정으로 잃는 평판이 절반으로 줄고, 흥정에서 양보하면 더 많은 평판을 얻습니다.
+dsp_snack_addiction_menu,먹기
+# 王尔德的线人：电话台词（重建）
+# 王尔德的线人：电话台词（重建）
+# 王尔德的线人：电话台词（重建）
+dsp_wild_lover_line_news_harvest_1,또 흉작이래. 이상한 해야.
+dsp_wild_lover_line_news_harvest_2,아래층 과수원이 다 썩었어. 올해는 기대하지 마.
+dsp_wild_lover_line_news_harvest_3,글로우베리 술 값 오른다. 지금 마시든가 아니면 더 내든가.
+dsp_wild_lover_line_news_harvest_4,날씨 탓이라더군. 날씨가 무슨. 아무도 안 믿어.
+dsp_wild_lover_line_news_harvest_5,사재기꾼들은 웃고 있겠지. 너는 아닐 테고.
+dsp_wild_lover_line_news_build_1,윗동네가 또 길을 뜯어. 벌써 반년째야.
+dsp_wild_lover_line_news_build_2,거리 절반이 막혔어. 돌아가.
+dsp_wild_lover_line_news_build_3,밤새 항타기 소리야. 너는 잤어? 난 못 잤어.
+dsp_wild_lover_line_news_build_4,그 현장에 벌써 세 번째 작업반이야. 매번 더 나빠져.
+dsp_wild_lover_line_news_build_5,대체 누구 주자고 짓는 거야. 나도 모르겠어.
+dsp_wild_lover_line_news_evidence_1,증거물 보관소가 털렸어. 어젯밤에.
+dsp_wild_lover_line_news_evidence_2,치안부가 뭘 잃어버렸대. 뭔지는 안 알려줘.
+dsp_wild_lover_line_news_evidence_3,며칠은 거기 근처에 가지 마. 알았어?
+dsp_wild_lover_line_news_evidence_4,자물쇠가 안쪽에서 열렸어. 그쪽 사람이야.
+dsp_wild_lover_line_news_evidence_5,지금 파고 있어. 급하게. 마주치지 마.
+dsp_wild_lover_line_news_med_1,의약품이 동이 났어. 붕대가 이제 금이야.
+dsp_wild_lover_line_news_med_2,붕대 값이 세 배야. 사든가 말든가.
+dsp_wild_lover_line_news_med_3,병원이 배급 중이야. 한 명당 두 통까지야.
+dsp_wild_lover_line_news_med_4,혈액팩이 부족해. 줄이 거리까지 늘어섰어.
+dsp_wild_lover_line_news_med_5,암시장엔 재고 있어. 값은 미쳤고. 알아서 해.
+dsp_wild_lover_line_news_meteor_1,오늘 밤 유성우야. 창가에 서 있지 마.
+dsp_wild_lover_line_news_meteor_2,외벽 봉합 중이야. 일찍 들어와.
+dsp_wild_lover_line_news_meteor_3,유성이 지나가면 전력이 깜빡여. 늘 있는 일이지.
+dsp_wild_lover_line_news_meteor_4,누가 이걸 빌미로 값을 올렸어. 장사 수완 좋네.
+dsp_wild_lover_line_news_meteor_5,올려다봐. 공짜 쇼야. 오늘 밤만.
+dsp_wild_lover_line_after_burglary_1,어젯밤 위탁 판매점이 털렸어. 문도 안 잠겨 있었대.
+dsp_wild_lover_line_after_burglary_2,자물쇠는 멀쩡해. 아는 사람 짓이야. 조용히 해.
+dsp_wild_lover_line_after_burglary_3,작은 것만 없어졌어. 이게 이상하지 않다고 말해 봐.
+dsp_wild_lover_line_after_burglary_4,주인이 아침 내내 욕을 했어. 목이 쉬었더라.
+dsp_wild_lover_line_after_burglary_5,네 진열장은 괜찮아? 그냥 물어본 거야.
+dsp_wild_lover_line_after_freshdump_1,쓰레기장에 새 물량 들어왔어. 큰 거야.
+dsp_wild_lover_line_after_freshdump_2,오늘 아침에 버렸어. 손 안 댔어.
+dsp_wild_lover_line_after_freshdump_3,누가 거기 자리 잡고 있어. 밤새.
+dsp_wild_lover_line_after_freshdump_4,고철 속에 통주괴가 있어. 진짜배기야.
+dsp_wild_lover_line_after_freshdump_5,정오 전에 가. 그 뒤엔 고철의 고철만 남아.
+dsp_wild_lover_line_after_restock_1,재입고 됐어. 자정에 들어왔는데 아무도 못 봤대.
+dsp_wild_lover_line_after_restock_2,도매상이 굴복했어. 될 만큼 챙겨.
+dsp_wild_lover_line_after_restock_3,네 진열대도 이제야 채워지겠네.
+dsp_wild_lover_line_after_restock_4,늦게 가면 남은 것만 받아. 그 뒤엔 나한테 뭐라 하지 마.
+dsp_wild_lover_line_after_georgio_1,조르지오가 어젯밤 너 도와줬어. 못 본 척하지 마.
+dsp_wild_lover_line_after_georgio_2,그 자리에 있었어. 너만 못 본 거야.
+dsp_wild_lover_line_after_georgio_3,그 호의는 외상이야. 갚아야 해.
+dsp_wild_lover_line_after_georgio_4,말이 많은 놈이지만 믿을 만해.
+dsp_wild_lover_line_after_jackclosed_1,잭슨이 문을 닫았어. 셔터가 끝까지 내려가 있어.
+dsp_wild_lover_line_after_jackclosed_2,월세를 못 냈어. 도망갔어. 그날 밤에.
+dsp_wild_lover_line_after_jackclosed_3,찾으러 가지 마. 못 찾을 거야. 시간 낭비야.
+dsp_wild_lover_line_after_jackclosed_4,가게는 비었는데 불은 켜져 있어. 으스스해.
+dsp_wild_lover_line_after_jackdiscount_1,잭슨이 재고 정리 세일 중이야. 70% 할인.
+dsp_wild_lover_line_after_jackdiscount_2,가게를 정리하는 거야. 이유는 묻지 마. 의미 없어.
+dsp_wild_lover_line_after_jackdiscount_3,늦게 가면 다 쓰레기야. 건질 게 없어.
+dsp_wild_lover_line_after_jackdiscount_4,그 가격이면 손해인데. 이유는 모르겠어.
+dsp_wild_lover_line_after_specialstock_1,화물 들어왔어. 진열대에 못 올리는 종류야.
+dsp_wild_lover_line_after_specialstock_2,벽 구멍에 뭔가 밀어 넣었어. 직접 가서 봐.
+dsp_wild_lover_line_after_specialstock_3,눈에 안 띄게 해. 무슨 말인지 알지.
+dsp_wild_lover_line_after_specialstock_4,이 물량이 어디서 왔는지는 묻지 마. 나도 안 알려줄 거야.
+dsp_wild_lover_line_money_broke_1,계좌가 거의 바닥이네. 며칠 남았어.
+dsp_wild_lover_line_money_broke_2,그렇게 빈털터리면서 아직도 전화를 걸어. 뭐 하려고.
+dsp_wild_lover_line_money_broke_3,일단 살아남아. 사지 마. 알겠어.
+dsp_wild_lover_line_money_broke_4,월세가 위태롭겠네. 힘든 달이야.
+dsp_wild_lover_line_money_broke_5,쯧. 그게 돈이라고. 그걸로 뭘 사.
+dsp_wild_lover_line_money_broke_6,얼마나 모자라. 숫자로 말해.
+dsp_wild_lover_line_money_tight_1,빠듯하지. 알아. 다들 그래.
+dsp_wild_lover_line_money_tight_2,빠듯하면 주문을 줄여. 무리하지 마.
+dsp_wild_lover_line_money_tight_3,이번 달은 되겠어? 안 되면 말해.
+dsp_wild_lover_line_money_tight_4,영웅 놀이 하지 마. 봤어. 안 통해.
+dsp_wild_lover_line_money_tight_5,모자라면 연락해. 혼자 끙끙대지 마.
+dsp_wild_lover_line_money_tight_6,아껴 써. 그게 전부야. 오래 가게 해.
+dsp_wild_lover_line_money_normal_1,평범해. 그 정도면 됐어. 욕심내지 마.
+dsp_wild_lover_line_money_normal_2,겨우야. 굶지는 않겠지만 모으지도 못해.
+dsp_wild_lover_line_money_normal_3,월세는 나가. 남는 건 없어.
+dsp_wild_lover_line_money_normal_4,괜찮네. 다 써 버리지 마. 좀 남겨 둬.
+dsp_wild_lover_line_money_normal_5,늘 그 정도지? 뭐 예상했어.
+dsp_wild_lover_line_money_ok_1,이제 좀 여유가 생겼어? 그래 보이네.
+dsp_wild_lover_line_money_ok_2,여윳돈이군. 자랑하지 마. 눈에 띄어.
+dsp_wild_lover_line_money_ok_3,좋네. 나한테 한잔 사줄래?
+dsp_wild_lover_line_money_ok_4,그 정도면 한동안은 말썽 부려도 되겠어.
+dsp_wild_lover_line_money_rich_1,쯧. 넉넉하네. 숨기지도 못하고.
+dsp_wild_lover_line_money_rich_2,그런 숫자는 눈에 띄어. 조심해.
+dsp_wild_lover_line_money_rich_3,부자든 아니든 밤에 돌아다니지 마. 이 정거장은 험해.
+dsp_wild_lover_line_money_rich_4,그렇게 부자면서 아직도 이렇게 짜네. 존경할 만해.
+dsp_wild_lover_line_svc_insurance_1,보험 들어놨어. 버텨 줄 거야. 기적은 기대하지 마.
+dsp_wild_lover_line_svc_insurance_2,무슨 일 생기면 나한테 먼저 전화해. 혼자 처리하지 마.
+dsp_wild_lover_line_svc_insurance_3,약관 읽었어. 함정은 많지 않아. 두 개.
+dsp_wild_lover_line_svc_janitorial_1,오늘 밤 청소부가 와. 조금 치워 둬.
+dsp_wild_lover_line_svc_janitorial_2,통로는 비워 둬. 지나갈 수가 없어.
+dsp_wild_lover_line_svc_janitorial_3,바닥이 네 얼굴보다 깨끗해질 거야. 믿어.
+dsp_wild_lover_line_svc_wildfixer_1,오늘 밤 수리공이 와. 문 하나 열어 둬.
+dsp_wild_lover_line_svc_wildfixer_2,그는 물건을 고쳐. 어디서 났는지 안 물어. 입이 무거워.
+dsp_wild_lover_line_svc_wildfixer_3,고장 난 거. 보여 줘. 직접 뜯어보지 말고.
+dsp_wild_lover_line_svc_cartel_1,카르텔이 네 문 앞에 왔어. 두 명이야.
+dsp_wild_lover_line_svc_cartel_2,돈 냈으니까 고개 숙여. 낮게 있어.
+dsp_wild_lover_line_svc_cartel_3,누가 문 앞에 있어. 자. 창문 열지 마.
+dsp_wild_lover_line_svc_crimnet_1,네트워크 열렸어. 써. 요란하게 굴지 말고.
+dsp_wild_lover_line_svc_crimnet_2,소문은 사람보다 빨라. 써. 조심하고.
+dsp_wild_lover_line_svc_crimnet_3,이름은 안 올라가. 그래도 기억해.
+dsp_wild_lover_line_svc_power_1,전력 연결됐어. 다 켜 놓고 쓰진 마.
+dsp_wild_lover_line_svc_power_2,한꺼번에 다 돌리지 마. 차단기 내려가.
+dsp_wild_lover_line_chain_ship_1,밖에 배가 떠 있어. 명부에도 없어. 아무도 주인이라고 안 해.
+dsp_wild_lover_line_chain_ship_2,밤에 접안했어. 소리도 없이. 이상해.
+dsp_wild_lover_line_chain_ship_3,화물 절반이 내려졌어. 나머지는 그냥 거기 있어.
+dsp_wild_lover_line_chain_ship_4,배 안에 시신이 하나 있어. 아무도 신고 안 했고 아무도 묻지 않았어.
+dsp_wild_lover_line_chain_ship_5,치안부가 올라탔어. 세 명. 제복은 없었어.
+dsp_wild_lover_line_chain_ship_6,배는 밤새 달아났어. 화물은 아직 여기 쌓여 있어.
+dsp_wild_lover_line_chain_ship_7,화물 사이에 상자가 있어. 잠겨 있고. 무거워.
+dsp_wild_lover_line_chain_ship_8,상자가 열려 있어. 비었어. 아무것도 없어.
+dsp_wild_lover_line_chain_necklace_1,누가 목걸이를 전당포에 맡기러 왔어. 말은 별로 안 했어.
+dsp_wild_lover_line_chain_necklace_2,펜던트 뒷면에 이름이 새겨져 있어. 깊게.
+dsp_wild_lover_line_chain_necklace_3,그 이름은 치안부 간부 거야. 한번 생각해 봐.
+dsp_wild_lover_line_chain_necklace_4,찾으러 안 왔어. 한 번도.
+dsp_wild_lover_line_chain_necklace_5,그러다 누가 물으러 왔어. 집요하게. 내 면전에서.
+dsp_wild_lover_line_chain_necklace_6,본 적 없다고 했어. 그걸로 끝이야. 잊어.
+dsp_wild_lover_line_chain_debt_1,이제 네 빚을 받으러 다녀. 누가 왔었어.
+dsp_wild_lover_line_chain_debt_2,새 추심원이야. 말하기 싫어해. 건드리지 마.
+dsp_wild_lover_line_chain_debt_3,날짜를 줬어. 월말이야.
+dsp_wild_lover_line_chain_debt_4,날짜가 앞당겨졌어. 이번 주. 며칠 안이야.
+dsp_wild_lover_line_chain_debt_5,돈 됐든 안 됐든 말해. 죽은 척하지 마.
+dsp_wild_lover_line_chain_uniform_1,누가 낡은 제복을 팔고 있어. 꽤 낡았어.
+dsp_wild_lover_line_chain_uniform_2,계급장은 떼어냈어. 바느질 자국이 남아. 숨길 수 없어.
+dsp_wild_lover_line_chain_uniform_3,사는 사람은 노인이야. 윗동네. 옷을 잘 입어.
+dsp_wild_lover_line_chain_uniform_4,찾으러 안 왔어. 벌써 이틀이야.
+dsp_wild_lover_line_chain_uniform_5,안쪽에 종이가 꿰매져 있어. 빽빽하게.
+dsp_wild_lover_line_chain_uniform_6,그냥 일련번호야. 다른 건 없어.
+dsp_wild_lover_line_chain_sting_1,치안부가 함정 수사를 벌여. 바보짓 하지 마.
+dsp_wild_lover_line_chain_sting_2,가짜 구매자를 심었어. 연기 좋아. 말이 너무 많아.
+dsp_wild_lover_line_chain_sting_3,질문이 너무 많은 놈이야. 이상해. 멀리 해.
+dsp_wild_lover_line_chain_sting_4,이미 한 명이 걸렸어. 어젯밤에 잡혀갔어.
+dsp_wild_lover_line_chain_sting_5,하루이틀 안에 그물이 좁혀져. 조용히 있어. 화물은 없다.
+dsp_wild_lover_line_chain_sting_6,아무것도 팔지 마. 문 닫아. 며칠 쉬어.
+dsp_wild_lover_line_chain_sign_1,네 간판이 기울었어. 누가 손댄 거야.
+dsp_wild_lover_line_chain_sign_2,어젯밤에 누가 떼어냈어. 나사가 새것이야.
+dsp_wild_lover_line_chain_sign_3,뒤에 뭔가 끼워져 있어. 만지면 단단해.
+dsp_wild_lover_line_chain_sign_4,빼내. 문 앞 말고. 안에서.
+dsp_wild_lover_line_chain_sign_5,읽고 태워. 묻지 마. 갖고 있지 마.
+dsp_wild_lover_line_chain_letter_1,네 가게로 편지가 몇 통 왔어. 우표는 없어.
+dsp_wild_lover_line_chain_letter_2,반송 주소도 없어. 번지기도 했고.
+dsp_wild_lover_line_chain_letter_3,전부 같은 필체야. 딱딱한 글씨.
+dsp_wild_lover_line_chain_letter_4,마지막 건 비어 있어. 안에 아무것도 없어.
+dsp_wild_lover_line_mix_broke_build_1,돈도 없고 공사까지. 당연하지. 타이밍 완벽해.
+dsp_wild_lover_line_mix_broke_build_2,공사장이 손님을 막아. 더 나빠졌네. 빈털터리는 더 힘들어져.
+dsp_wild_lover_line_mix_med_noins_1,약품은 부족하고 보험도 없고. 잘했네. 대담해.
+dsp_wild_lover_line_mix_med_noins_2,일 생기면 붕대 하나 못 사. 약은 꿈도 꾸지 마.
+dsp_wild_lover_line_mix_meteor_free_1,유성우인데 현금도 있네. 더 안쪽으로 들어가. 고개 숙이고.
+dsp_wild_lover_line_mix_meteor_free_2,그 돈이면 더 안쪽으로 방을 잡아. 여기서 아끼지 마. 목숨이 먼저야.
+dsp_wild_lover_line_mix_harvest_rich_1,흉작인데 현금은 있네. 사재기해. 남들보다 먼저.
+dsp_wild_lover_line_mix_evidence_crim_1,보관소는 열렸는데 너는 네트워크에 돈을 내고 있지. 돈이 물로 나가는 거야.
+dsp_wild_lover_line_daily_1,오늘 아무도 전화 안 했어. 너뿐이야.
+dsp_wild_lover_line_daily_2,정거장이 으스스하게 조용해. 뭔가 이상해.
+dsp_wild_lover_line_daily_3,방금 먹었어. 너무 일찍 걸었네. 나중에 걸어.
+dsp_wild_lover_line_daily_4,아직 불 켜 있어? 이게 몇 시라고 전화를 해.
+dsp_wild_lover_line_daily_5,신문 봤어? 상관없어. 실을 게 없어.
+dsp_wild_lover_line_daily_6,이 빌어먹을 전화기. 늘 지지직거려. 안 들려.
+dsp_wild_lover_line_daily_7,누굴 기다리는 중이야. 아직 기다려. 안 올 거야.
+dsp_wild_lover_line_daily_8,진정해. 말은 도망 안 가. 천천히 해.
+dsp_wild_lover_line_daily_9,잘 자? 나는 요즘 이틀째 못 자.
+dsp_wild_lover_line_daily_10,그 냄새 아직도 가게에 남아 있어? 머리가 아찔해.
+dsp_wild_lover_line_daily_11,오늘은 아무도 안 만나고 싶어. 아무도 보내지 마.
+dsp_wild_lover_line_daily_12,누가 내 돈을 빚졌어. 죽은 척이야. 전화를 안 받아.
+dsp_wild_lover_line_daily_13,담배 다 떨어졌어. 열 받네. 한 개도 없어.
+dsp_wild_lover_line_daily_14,여기 사람들은 날마다 이상해져. 하나같이 더 심해.
+dsp_wild_lover_line_daily_15,오늘 오후에 나가야 해. 아니 내일.
+dsp_wild_lover_line_daily_16,내가 누굴 만났게. 못 맞힐걸.
+dsp_wild_lover_line_daily_17,시작하지 마. 짜증 나. 나 이미 열 받았어.
+dsp_wild_lover_line_daily_18,거기 빈 병 아직 있어? 내가 부족해.
+dsp_wild_lover_line_daily_19,이 일은 쓸모없어. 돈은 적고 일은 많고.
+dsp_wild_lover_line_daily_20,며칠 뒤에 들를게. 괜찮아?
+dsp_wild_lover_line_daily_21,오늘 신문 절반이 광고야. 나머지 절반은 쓰레기고.
+dsp_wild_lover_line_daily_22,배고파. 나중에. 그때 얘기하자.
+dsp_wild_lover_line_daily_23,목소리가 이상해. 무슨 일이야.
+dsp_wild_lover_line_daily_24,알았어. 끊는다. 바빠.
+dsp_wild_lover_greet_1,말해.
+dsp_wild_lover_greet_2,음. 해 봐.
+dsp_wild_lover_greet_3,또 너야.
+dsp_wild_lover_greet_4,뭐.
+dsp_wild_lover_greet_5,그래 말해.
+dsp_wild_lover_greet_6,듣고 있어.
+dsp_wild_lover_greet_7,서둘러. 바빠.
+dsp_wild_lover_greet_8,빨리 받았네.
+dsp_wild_lover_greet_9,돈이 부족해?
+dsp_wild_lover_greet_10,적어도 시간은 맞췄네.
+dsp_wild_lover_greet_11,늦었어.
+dsp_wild_lover_greet_12,좋아 말해 봐.
+dsp_wild_lover_opt_1,여기서 뭔가 있었어
+dsp_wild_lover_opt_2,들었어?
+dsp_wild_lover_opt_3,돈이 없어
+dsp_wild_lover_opt_4,네게 할 말이 있어
+dsp_wild_lover_opt_5,어젯밤 일로
+dsp_wild_lover_opt_6,아무것도. 심심해
+dsp_wild_lover_reply_1_1,어느 거. 말해 봐.
+dsp_wild_lover_reply_1_2,음. 그럴 줄 알았어.
+dsp_wild_lover_reply_1_3,돌려 말하지 마. 사실만.
+dsp_wild_lover_reply_2_1,뭘 들었는데.
+dsp_wild_lover_reply_2_2,나도 먼저 알았어.
+dsp_wild_lover_reply_2_3,계속해.
+dsp_wild_lover_reply_3_1,얼마나 빠듯한데.
+dsp_wild_lover_reply_3_2,그러면 주문 줄여.
+dsp_wild_lover_reply_3_3,월말까지 버티겠어?
+dsp_wild_lover_reply_4_1,누구한테.
+dsp_wild_lover_reply_4_2,재미있게 굴지 마.
+dsp_wild_lover_reply_4_3,됐어. 기억해 둘게.
+dsp_wild_lover_reply_5_1,무슨 일.
+dsp_wild_lover_reply_5_2,나 어젯밤에 거기 없었어.
+dsp_wild_lover_reply_5_3,네가 거기 연루되지 않았으면 좋겠네.
+dsp_wild_lover_reply_6_1,그럼 왜 전화했어.
+dsp_wild_lover_reply_6_2,그럼 끊어.
+dsp_wild_lover_reply_6_3,심심해. 그래.
+dsp_meeting_room_name,낮은 천장
+dsp_meeting_room_description,주 진열장이 두 줄 줄어듭니다.
+dsp_rat_infestation_name,쥐 떼
+dsp_rat_infestation_description,청소 서비스 비용이 10 크레딧 늘어납니다. 매일 주 진열장이... 쥐똥으로 채워집니다. 야간 서비스에서 방역업자를 고용하면 이 특성을 제거할 수 있습니다.
+dsp_cold_shop_name,냉장 가게
+dsp_cold_shop_description,"허름한 냉장고 1대와 레드 임프 맥주 1상자, 베이스 프리미엄 바닐라 아이스크림 2통을 가지고 시작합니다."
+dsp_godzilla_name,고질라
+dsp_godzilla_description,하루에 한 번 핵 폐기물을 먹으면 야간 행동력 3을 얻습니다. 매주 월요일 기업 폐기물 담당자가 핵 폐기물 한 캔을 문 앞에 가져다줍니다.
+dsp_godzilla_menu,먹기
+dsp_godzilla_eaten,핵 폐기물 한 캔을 삼켰습니다. 오늘 밤은 무적일 것 같습니다.
+dsp_godzilla_already,오늘은 이미 핵 폐기물을 먹었습니다.
+dsp_godzilla_nightlog,핵 폐기물 덕분에 밤새 각성 상태입니다.
+dsp_godzilla_energized,핵 폐기물이 각성 상태를 유지합니다 - 오늘 손님을 한 명 더 응대합니다.
+dsp_godzilla_delivery,기업 폐기물 담당자가 핵 폐기물 한 캔을 두고 가며 가져가라고 100 크레딧을 줍니다.
+dsp_service_exterminator,방역업자
+dsp_rat_infestation_removed,방역업자가 쥐를 처리했습니다 ~ 어젯밤에 그가 넘어뜨린 유리병은 생각하지 마세요.
+dsp_strict_crackdown_name,철저한 단속
+dsp_strict_crackdown_description,부패 경찰이 나타나지 않습니다. 장물의 열기가 절반의 속도로만 식습니다.
+dsp_never_empty_handed_name,빈손으로는 안 끝남
+dsp_never_empty_handed_description,주머니가 하나 이상 비어 있는 상태로 장소를 떠나면 15 크레딧을 얻는다.
+dsp_never_empty_log,빈손으로 돌아왔지만 그래도 15 크레딧을 챙겼습니다.
+dsp_never_empty_notify,빈손으로는 안 끝남: +15 크레딧
+dsp_patience_limit_name,짧은 인내심
+dsp_patience_limit_description,손님은 1분만 머뭅니다.
+dsp_patience_limit_timeout,손님이 인내심을 잃었습니다.
+dsp_hero_history_name,위인론
+dsp_hero_history_description,유명 인물과 거래하면 평판을 두 배로 얻습니다.
+dsp_gathering_storm_name,몰려오는 폭풍
+dsp_gathering_storm_description,현상범 등장 확률을 크게 높인다. 모든 현상범을 만나거나 현상범을 신고하거나 사살하면 끝난다.
+dsp_gathering_done,몰려오는 폭풍: 지명 수배자들이 조용해졌습니다.
+dsp_former_geologist_name,전직 지질학자
+dsp_former_geologist_description,어떤 물질이든 맛을 보고 성분을 판별할 수 있습니다.
+dsp_former_geologist_menu,한 모금 마시기
+dsp_former_geologist_too_little,한 모금 마시기엔 너무 적습니다.
+dsp_fruit_battery_name,과일 전지
+dsp_fruit_battery_description,영양과일을 배터리로 쓸 수 있습니다: 전력 1kJ마다 영양 10kcal가 소모됩니다. 배터리로는 여전히 팔 수 없습니다.
+dsp_godzilla_visit_line,이번 달 폐기물 할당량이 또 들어왔군요. 이 캔 좀 가져가 주시겠습니까.
+dsp_godzilla_visit_offer,핵 폐기물 한 캔입니다. 받아가시면 100 크레딧을 드리겠습니다.
+dsp_godzilla_visit_buy,좋습니다. 캔은 제가 받죠.
+dsp_foreknowledge_when_today,오늘
+dsp_foreknowledge_when_tomorrow,내일
+dsp_foreknowledge_when_after, 일 뒤
+dsp_foreknowledge_price_tag,가격
+dsp_foreknowledge_price_name,가격 변동
+dsp_prohibition_name,금주법
+dsp_prohibition_description,모든 술이 초급 밀수품으로 취급된다. 발효 중인 술은 50에 팔리며 주류·담배류로 취급된다.
+dsp_tobacco_tax_name,담배세
+dsp_tobacco_tax_description,담배에 소매가 50% 할증이 붙는다. 다만 그 할증분의 20%만 받는다.
+dsp_blood_donor_name,헌혈소
+dsp_blood_donor_description,"하루에 한 번, 혈액팩을 사용해 헌혈하면 혈액팩을 하나 더 받습니다. 그 대신 다음 날 손님 한 명을 놓습니다."
+dsp_force_open_name,강제 개봉
+dsp_force_open_description,플라즈마 커터나 크로우바로 보급 상자를 강제로 열 수 있습니다. 크로우바는 이 과정에서 부러지지만 안에 있는 물건은 덜 망가집니다.
+dsp_vendetta_name,원한
+dsp_vendetta_description,무기를 지니고 있지 않으면 야간 행동을 할 수 없습니다. 야간 서비스에서 "전문가"를 고용하면 이 특성을 제거할 수 있습니다.
+dsp_service_professional,전문가
+dsp_vendetta_no_weapon,원한: 들고 나갈 가방에 무기가 없어 오늘 밤에는 나갈 수 없습니다.
+dsp_vendetta_removed,원한: 전문가가 알아서 처리했습니다. 이 특성은 제거되었습니다.
+dsp_blood_donor_menu,헌혈하기
+dsp_blood_donor_daily,하루 한 번
+dsp_blood_donor_done,"헌혈 완료: 혈액팩이 하나 늘고, 내일은 손님 한 명을 놓칩니다."
+dsp_blood_donor_already,오늘은 이미 헌혈했습니다.
+dsp_blood_donor_no_space,혈액팩을 둘 자리가 없습니다.
+dsp_revolutionary_influence_name,혁명군의 영향력
+dsp_revolutionary_influence_description,"혁명군 평판이 20 이상이 되면 오딘은 거래 후 3일 안에 혁명군이 꾸미는 이벤트를 알려줍니다."
+dsp_cracker_name,상자깡꾼
+dsp_cracker_description,스승 밑에서 수련하는 동안 당신은 상자 여는 버릇이 들었습니다. 대개는 이득이 큽니다 — 상자를 열 수단만 있다면요.
+dsp_cracker_tag,특성 추가: 아마도 괴짜
+dsp_cracker_supplies_1,"추가 장비(밀수꾼 은닉처, 개량형)."
+dsp_cracker_supplies_2,낡은 코드 해독기.
+dsp_cracker_supplies_3,빈 출입 카드 3장과 지휘 출입 카드 1장.
+dsp_cracker_supplies_4,서로 다른 보급 상자 2개와 각 유형에 맞는 출입 카드 칩.
+dsp_cracker_supplies_5,친구와 다른 판매자들이 보급 상자를 내놓는다.
+dsp_cracker_supplies_6,운이 조금 나쁘다
+dsp_revolutionary_influence_slip_title,혁명군의 정보
+dsp_revolutionary_influence_slip_body,오딘은 떠나기 전 목소리를 낮췄습니다. 3일 안에 혁명군이 움직입니다 — “{0}”. 달력에 이미 표시되어 있습니다.
+dsp_service_professional_tooltip,원한이 더 이상 당신을 괴롭히지 않습니다.
+dsp_scav_drone_name,고물 수집 드론
+dsp_scav_drone_description,주머니가 두 개 늘어난다. 탐색할 때 쓰레기를 얻을 확률이 낮아진다.
+dsp_trust_fund_name,키스톤 자선 재단
+dsp_trust_fund_description,매주 목요일에 50 크레딧을 받는다.
+dsp_snake_oil_name,뱀기름
+dsp_snake_oil_description,전분 계열 꿈가루 20병을 가지고 시작한다. 이들은 밀수품으로 취급되지 않는다.
+dsp_charm_mushroom_name,매혹 버섯
+dsp_charm_mushroom_description,꿈 버섯과 악몽 버섯은 음식과 마약으로 모두 취급됩니다.
+dsp_jane_smith_male_name,홍길동
+dsp_jane_smith_name,홍길순
+dsp_jane_smith_description,모든 이름이 홍길동 / 홍길순으로 표시됩니다.
+dsp_scav_drone_extra,고물 수집 드론: 조금 더 챙겨 왔습니다.
+dsp_trust_fund_paid,키스톤 자선 재단: 목요일 몫 {0} 크레딧이 도착했다.
+dsp_share_cigarette_not_cig,이 선택지는 담배에만 쓸 수 있습니다.
+dsp_share_cigarette_not_owned,그 담배는 지금 손에 없습니다.
+dsp_mutual_choice_name,상호 선택
+dsp_mutual_choice_description,"하루 2번, 거래 없이 떠난 손님 1명이 대기열에 1명을 추가한다."
+dsp_snake_oil_item_name,뱀기름
+dsp_newspaper_stand_name,신문 가판대
+dsp_newspaper_stand_description,야간 서비스에서 10 크레딧을 지불하면 신문 4부를 더 받습니다. 언제든지 손님마다 당일 신문 한 부를 8 크레딧에 팔 수 있습니다.
+dsp_newspaper_stand_menu,팔기
+dsp_service_paper_delivery,신문 배달
+dsp_service_paper_delivery_tooltip,10 크레딧: 이튿날 아침 당일 신문이 4부 더 도착합니다
+dsp_newspaper_stand_sold,신문 한 부를 팔았습니다. +8 크레딧
+dsp_newspaper_stand_already,오늘은 이미 신문을 샀어.
+dsp_newspaper_stand_lou_line,난 신문은 안 읽어. 보통은 사람들이 신문에서 나를 보지.
+dsp_newspaper_stand_delivered,당일 신문이 {0}부 도착했습니다
+dsp_watermelon_merge_name,과일 합성
+dsp_watermelon_merge_description,"같은 크기의 같은 작물 2개를 더 큰 하나로 합칠 수 있다. 블룸베리는 오히려 작아진다. 가치와 열량, 성분이 모두 합산된다."
+dsp_watermelon_merge_menu,합성 (동일 작물 1개 소모)
+dsp_watermelon_merge_done,더 큰 {0}(으)로 합성되었습니다. 가치 {1} 크레딧.
+dsp_watermelon_merge_max,더 이상 커질 수 없습니다.
+dsp_hydro_question_name,배관 수경재배
+dsp_hydro_question_description,"수도꼭지에서 식물 2그루를 기를 수 있고, 이 식물들은 미네랄 농도의 영향을 무시합니다. 배관을 개조하면 최대 6그루까지 기를 수 있습니다. 시작 시 종류마다 씨앗을 하나씩 받습니다."
+dsp_hydro_need_tap,배관 수경: 식물은 슬롯에 있지만 수도꼭지가 아직 연결되지 않아 자라지 않습니다. 수도꼭지 업그레이드(도랑수·녹물)를 해금하면 바로 다시 자랍니다.
+dsp_poet_admirer_name,시인 같은 애모자
+dsp_poet_admirer_description,추종자의 쪽지는 가치 50 크레딧의 사치품이 된다.
+dsp_admirer_poem_1,강물 섬에서 물수리가 꽥꽥 운다. 조용하고 어진 아가씨는 군주에게 좋은 짝. — 시경 「관저」
+dsp_admirer_poem_2,갈대와 억새는 짙푸르고 흰 이슬은 서리로 변했다. 내가 생각하는 사람은 물가 어딘가에 있다. — 시경 「겸가」
+dsp_admirer_poem_3,"살아서든 죽어서든, 헤어져 있어도 아내들에게 맹세했다. 그들의 손을 잡았다. 함께 늙어가자. — 시경 「격고」"
+dsp_admirer_poem_4,그리움 속에 언제 다시 만날까. 오늘 이 시간은 견딜 수 없다. — 이백 「추풍사」
+dsp_admirer_poem_5,그리움의 문에 들어선 사람은 그리움이 얼마나 쓰라린지 안다. — 이백 「추풍사」
+dsp_admirer_poem_6,땅의 끝에는 끝이 있다. 오직 그리움만이 끝이 없다. — 안수 「춘한」
+dsp_admirer_poem_7,허리띠는 느슨해지고 그래도 후회 없다. 그녀 때문에 닳아서. — 유영 「접련화」
+dsp_admirer_poem_8,바다를 본 사람은 다시 어떤 물로도 만족하지 못한다. 무산을 본 사람은 구름을 구름이라 여기지 않는다. — 원진 「이사오수」
+dsp_admirer_poem_9,봄 마음이 꽃과 함께 달리게 두지 마라. 한 치의 그리움은 한 치의 재가 된다. — 이상은 「무제」
+dsp_admirer_poem_10,언제 서쪽 창에서 심지를 자르고 파 땅의 비 오는 밤 이야기를 나눌까. — 이상은 「야우기북」
+dsp_admirer_poem_11,봉황의 날개는 없다. 그래도 한 가닥 실이 마음과 마음을 잇는다. — 이상은 「무제」
+dsp_admirer_poem_12,이 마음은 기억으로 남을 수 있었을 텐데. 다만 그때 나는 이미 길을 잃었지. — 이상은 「금슬」
+dsp_admirer_poem_13,"양쪽의 사랑이 영원히 간다면, 어찌 밤낮으로 함께 있어야 하는가. — 진관 「작교선」"
+dsp_admirer_poem_14,수천 명 속에서 몇 번이고 그녀를 찾는다. 돌아보니 불빛이 흐린 곳에 그녀가 있다. — 신기질 「청옥안」
+dsp_admirer_poem_15,"십 년, 삶과 죽음이 갈려 흐릿하고 멀어졌다. 생각하지 않는데도 잊을 수 없다. — 소식 「강성자」"
+dsp_admirer_poem_16,"봄밤 한 시각은 천금의 값. 꽃에는 향기가, 달에는 그림자가 있다. — 소식 「춘야」"
+dsp_admirer_poem_17,"나는 별이, 그대는 달이 되게 하여 밤마다 서로를 비추자. — 범성대 「거요요」"
+dsp_admirer_poem_18,다만 그대 마음이 내 마음 같기를 바란다. 그러면 그리움은 배신당하지 않으리. — 이지의 「복산자」
+dsp_admirer_poem_19,내 마음과 그대 마음을 바꾸어 보라. 그제야 이 그리움이 얼마나 깊은지 알 것이다. — 고형 「소충정」
+dsp_admirer_poem_20,그대를 향한 생각은 서쪽 강물처럼 흐른다. 하루 종일 동쪽으로 쉬지 않고. — 어현기 「강을 보며」
+dsp_admirer_poem_21,초록 비단 치마가 기억난다. 그리고 이제는 풀잎 하나하나가 사랑스럽다. — 우희제 「생사자」
+dsp_admirer_poem_22,꽃이 딸 때가 되면 따라. 빈 가지를 기다리지 마라. — 두추랑 「금루의」
+dsp_admirer_poem_23,만나기 어렵고 헤어지기 어렵다. 동풍은 힘이 없고 백 가지 꽃이 진다. — 이상은 「무제」
+dsp_admirer_poem_24,그대는 대나무 말을 타고 놀며 와서 내 자리 주위를 푸른 매실을 가지고 놀며 걸었다. — 이백 「장간행」
+dsp_admirer_poem_25,"하늘에서는 나란히 나는 새가, 땅에서는 한 나무의 가지가 되어 이어지리. — 백거이 「장한가」"
+dsp_admirer_poem_26,하늘과 땅은 이어지지만 결국 끝난다. 이 슬픔만은 끝이 없다. — 백거이 「장한가」
+dsp_admirer_poem_27,모두가 장수하여 천 리 떨어져 있어도 같은 달빛을 나눌 수 있기를. — 소식 「수조가두」
+dsp_admirer_poem_28,"늙어 백발이 되고 졸려서 난롯가에서 끄덕일 때, 이 책을 펴 보아요. — W. B. 예이츠 「그대 늙었을 때」"
+dsp_admirer_poem_29,"그러나 한 사람은 그대 안의 순례자 영혼을 사랑했고, 변해가는 얼굴의 슬픔을 사랑했다. — W. B. 예이츠 「그대 늙었을 때」"
+dsp_admirer_poem_30,"그 놀라운 순간을 기억한다. 그대가 내 앞에 나타났다, 덧없는 환영, 순수한 아름다움의 정령. — A. S. 푸시킨 「케른에게」"
+dsp_admirer_poem_31,한때 그대를 사랑했다. 그 사랑이 아직 내 영혼에서 다 꺼지지 않았는지도 모른다. — A. S. 푸시킨 「그대를 사랑했노라」
+dsp_admirer_poem_32,그대를 여름날에 비할까. 그대는 더 사랑스럽고 더 온화하다. — W. 셰익스피어 소네트 18
+dsp_admirer_poem_33,내 평생의 숨결과 미소와 눈물로 그대를 사랑한다. — E. B. 브라우닝 「포르투갈 소네트」
+dsp_admirer_poem_34,그녀는 아름다움 속을 걷는다. 구름 없는 하늘의 별밤처럼. — 바이런 「그녀는 아름답게 걷는다」
+dsp_admirer_poem_35,"노래의 날개를 타고, 그대여, 함께 가자. — H. 하이네 「노래의 날개 위에」"
+dsp_admirer_poem_36,"내 사랑은 빨갛고 빨간 장미, 유월에 막 피어난. — R. 번스 「빨간 빨간 장미」"
+dsp_admirer_poem_37,"그대는 웃으며 아무 말도 하지 않았고, 나는 이것을 오래 기다렸음을 느꼈다. — R. 타고르 「방랑의 새」"
+dsp_admirer_poem_38,그대가 조용하기를 바란다. 마치 없는 것처럼. — P. 네루다 「스무 편의 사랑의 시」
+dsp_admirer_poem_39,"초록, 내가 그대를 얼마나 원하는지, 초록. — F. G. 로르카 「잠자는 로만세」"
+dsp_admirer_poem_40,"나는 급류가 되고 싶다, 산의 시내가 되어 험한 길과 바위를 넘어 흐르고 싶다. — S. 페퇴피 「강이 되고 싶다」"
+dsp_magician_piper_name,피리 부는 사나이
+dsp_magician_piper_description,쓰레기장에 데려가는 쥐 한 마리당 추가로 한 번 탐색할 수 있다.
+dsp_careless_tutor_name,덜렁대는 스승
+dsp_careless_tutor_description,스승은 샀다고 믿지만 신문을 사지 않았다. 신문은 오지 않고 이벤트는 일어나지만 달력에 뜨지 않는다. 야간 서비스에서 구독하면 해제된다.
+dsp_service_newspaper_subscription,신문 구독
+dsp_scav_drone_pocket3,주머니 #3
+dsp_scav_drone_pocket4,주머니 #4
+dsp_newspaper_stand_no_customer_hint, (지금 손님이 없음)
+dsp_blood_donor_row_done,오늘은 이미 헌혈했다
+dsp_hydro_open_menu,열기
+dsp_hydro_manual_name,수도 수경의 비결
+dsp_hydro_manual_desc,이것이 없으면 수도꼭지에서 식물을 기를 수 없다.\n이 문서를 더블 클릭해도 수도 수경 화면을 열 수 있다.\n수경 재배를 하려면 수도관을 개방해야 한다.
+dsp_unlicensed_name,무허가 영업
+dsp_unlicensed_description,무역 위원회 담당자가 3일째에 방문합니다.
+dsp_water_vending_name,자동 물 판매기
+dsp_water_vending_description,가게 밖에 자동 물 판매기가 함께 제공됩니다. 영업시간 외에도 손님이 직접 식수를 살 수 있습니다.
+dsp_lucky_supply_name,행운 보급
+dsp_lucky_supply_description,조르지오는 매주 액체 행운 1병과 완전히 무작위인 물건 4개를 가지고 거래하러 옵니다.
+dsp_thousand_miles_name,천천정청
+dsp_thousand_miles_description,음악을 재생하는 동안 거래 보너스 5%를 얻습니다.
+dsp_thousand_miles_bonus_buy,음악 재생 중: 거래 보너스 +X%
+dsp_thousand_miles_bonus_sell,음악 재생 중: 거래 보너스 +X%
+dsp_one_for_ten_thousand_name,만인일심
+dsp_one_for_ten_thousand_description,모든 파벌의 평판이 동시에 같은 폭으로 변합니다.
+dsp_buddy_hi_1,"이봐 친구, 나 또 왔어."
+dsp_buddy_hi_2,"운은 어때, 친구."
+dsp_buddy_hi_3,"친구 친구, 내가 뭘 찾았는지 봐!"
+dsp_buddy_hi_4,"악수 한번 하자, 내게도 운이 붙게, 친구."
+dsp_buddy_hi_5,네가 대박 나는 걸 보면 참 기쁘다!
+dsp_buddy_intro_1,"친구, 내가 새로 찾은 상자 좀 봐. 분명 좋은 게 나올 거야!"
+dsp_buddy_choice_yes,"나도 그렇게 생각해."
+dsp_buddy_choice_no,"난 아니라고 봐."
+dsp_buddy_intro_2,"좋아, 두고 보자고."
+dsp_buddy_end_1,"안 돼!"
+dsp_buddy_end_2,"운도 없지."
+dsp_buddy_end_3,"그런데 좋은 생각이 있어. 네가 상자를 열면 어떨까?"
+dsp_buddy_end_4,"우린 친구잖아, 네가 꺼낸 것도 내가 꺼낸 거지."
+dsp_buddy_end_5,"좋아, 그렇게 하자!"
+dsp_phone_bill_half_1,광석의 절반이다. 이걸 다 사면 나머지를 올리지.
+dsp_phone_bill_half_2,나머지 절반이다.
+
+dsp_buddy_end_choice_yes,좋아, 내가 열지.
+dsp_buddy_end_choice_no,왜 내가 열어야 해?
+dsp_hawaii_training_name,하와이에서 배운 것
+dsp_hawaii_training_description,게임 시작 시 특성 포인트 합이 -2인 무작위 특성 3개를 얻습니다. 하와이에서 배운 것이라고 다 좋은 건 아닙니다.
+dsp_hawaii_announce,하와이에서 배운 것: {0} 습득
+dsp_paid_training_name,유료 진학
+dsp_paid_training_description,시작 특성 슬롯 상한이 3개 늘어납니다. 시작 시 648 크레딧의 진학 전 대출을 집니다. 후원사의 광고 덕분에 이 특성은 긍정 특성으로 표시됩니다.
+dsp_startrak_name,스타트랙
+dsp_startrak_description,특성 슬롯 3개가 줄어듭니다. 시작 시 무작위 강력 특성 세트를 얻습니다. 다른 모든 특성과 상호 배타.
+dsp_startrak_announce,스타트랙: {0} 획득
+dsp_star_crossed_name,스타크로스
+dsp_star_crossed_description,매주 시작 시 200크레딧과 무작위 특성 1개를 얻습니다. 총 4주. 특성 포인트는 0점에서 -3점까지 차례로 내려갑니다.
+dsp_star_crossed_week,"스타크로스: {0}주차, +{1}크레딧, {2} 획득"
+dsp_theyre_millions_name,그들은 수백만
+dsp_theyre_millions_description,개조체의 수가 두 배가 되지만, 개조체를 처치해 얻는 치안부 평판과 크레딧 보상은 절반으로 줄어듭니다.\n개조체가 등장한 다음 날부터 1주일간 개조체 광풍 이벤트가 시작됩니다.\n2026/11/7 본 게임 100만 장 판매 기념.
+dsp_millions_start,"개조체 광풍 시작: 이번 주 무기·탄약·방어구 +25%, 모듈 +50%, 개조체가 매일 옵니다."
+dsp_millions_end,개조체 광풍이 끝났습니다.
+dsp_vanessa_name,바네사
+dsp_vanessa_1_1,내 이름은 {vanessa}.
+dsp_vanessa_1_2,"고맙다, 모듈 좀 팔아라, 고맙다."
+dsp_vanessa_1_3,"고맙다, 공존파가 너를 높이 산다."
+dsp_vanessa_2_1,내 이름은 {vanessa}.
+dsp_vanessa_2_2,"모듈 필요해, 가공된 모듈 판매해."
+dsp_vanessa_2_3,"고마워, 친구. 많이 먹어."
+dsp_vanessa_friend_price,친구 가격
+dsp_vanessa_captured,개조체가 붙잡혔다.
+dsp_service_paid_training,학자금 대출
+dsp_service_paid_training_tooltip,"유료 연수의 대가: 매주 월요일 현금에서, 첫 회 48, 이후 100씩, 총 648크레딧. 스폰서의 조건이라 취소할 수 없습니다."
+dsp_preset_save,프리셋 저장
+dsp_preset_load,프리셋 불러오기
+dsp_preset_export,내보내기
+dsp_preset_rename,이름 변경
+dsp_preset_open,프리셋
+dsp_preset_window_title,시작 프리셋
+dsp_preset_thanks,플레이 감사합니다
+dsp_preset_unnamed,이름 없음
+dsp_preset_default2,암시장
+dsp_preset_default3,야간 채집꾼
+dsp_preset_numeral_label,칸 번호를 로마 숫자로
+dsp_preset_numeral_tooltip,프리셋 창에서 I, II, III… 로 표시. 끄면 1, 2, 3…
+dsp_preset_preview,특성 ({0})
+dsp_preset_preview_more,+{0}개
+dsp_preset_preview_empty,(이 프리셋은 비어 있음)
+dsp_preset_delete,삭제
+dsp_preset_delete_ask,삭제 확인
+dsp_preset_deleted,삭제됨
+dsp_preset_prev,이전
+dsp_preset_next,다음
+dsp_preset_close,닫기
+dsp_preset_row_save,저장
+dsp_preset_row_load,불러오기
+dsp_perk_search_placeholder,특성 검색 (이름 / 설명 / id)…
+dsp_option_ui_scale,UI 확대
+dsp_option_ui_scale_tooltip,특성 선택·전문화 선택 화면을 15% 확대합니다. 끄면 원래 크기.
+dsp_option_ui_scale_percent,확대 비율
+dsp_option_ui_scale_percent_tooltip,특성 선택·전문화 선택 화면의 확대 비율 (100% = 원래 크기).
+dsp_hydro_tt_upgrade,업그레이드:
+dsp_hydro_tt_up_output,출력 ({0}): {1}/{2}
+dsp_hydro_tt_up_seeds,씨앗 슬롯 ({0}): {1}/{2}
+dsp_wild_ration_name,와일드의 배급소
+dsp_wild_ration_description,배급권은 와일드의 은혜로 교환된다. 배급소에서 쇼핑할 때 와일드의 은혜를 사용한다.
+dsp_service_underground_trade,지하 거래
+dsp_service_underground_trade_tooltip,매일 밤 쓰레기통 안의 물건으로 지하 거래를 한다. 청소 서비스를 켜야만 쓸 수 있다.
+dsp_service_underground_trade_hint,먼저 청소 서비스를 켜야 합니다.
+dsp_service_stable_partnership,안정적인 거래
+dsp_sunday_name,일요일
+dsp_sunday_description,"매일 손님이 한 명 더 오지만, 일요일에는 일반 손님이 오지 않습니다. 일요일에는 와인 한 병을 받고 축복을 받습니다."
+dsp_career_advice_name,진로 상담 서비스
+dsp_career_advice_description,시작 특성 슬롯 상한이 1개 줄어듭니다. 전문 상담사가 당신의 경력에서 모든 잘못된 갈림길을 없애줬기 때문입니다. 후원사의 광고 덕분에 이 특성은 긍정 특성으로 표시됩니다.
+dsp_millions_event_name,개조체 광풍
+dsp_millions_event_desc,"개조체가 몰려옵니다. 무기·탄약·방어구 +25%, 모듈 +50%."
+
+dsp_vanessa_1_4,"이건 우리에게 필요 없다, 가져라."
+dsp_hydro_alcohol_smooth_name,알코올 순조
+dsp_hydro_alcohol_smooth_description,파이프 수경 재배의 유행으로 수도 시스템은 갈대·영양과일·발효된 블룸베리로 뒤덮였다. 파이프 물의 불순물 대부분이 전분과 알코올로 대체되었다.
+dsp_blood_donor_redeem,교환
+dsp_blood_donor_redeem_done,교환 완료: 혈액팩이 40 액면가의 식량 배급권이 되었다.
+dsp_around_world_80_name,80일간의 세계 일주
+dsp_around_world_80_description,80일차부터 게임이 시작된다. 이후 일주일 동안 처음 80일 동안 일어난 모든 이벤트를 겪는다. 시작 시 1000 크레딧과 모든 파벌 평판 15를 얻는다. 경고: 버그가 있을 수 있음.
+dsp_universal_liquid_name,만능 액체
+dsp_universal_liquid_description,"누드카를 드라이버, 플라즈마 커터, 와이어 커터, 모듈 추출기로 쓸 수 있다. 시작 시 누드카 한 병을 갖는다."
+dsp_beer_hall_orator_name,비어홀 연설가
+dsp_beer_hall_orator_description,시작 시 Red Imp 맥주 한 상자를 가진다. 맥주를 한 병 팔 때마다 평판 0.1을 얻는다.
+dsp_manifest_destiny_name,명백한 운명
+dsp_manifest_destiny_description,현재 일수와 같은 만큼의 행운을 얻는다(최대 50). 시작 시 모든 단 것을 하나씩 가진다.
+dsp_tokyo_3_name,제3신도쿄시
+dsp_tokyo_3_description,"집세가 절반 오르고, 부동산 가격이 두 배가 된다. 시작 시 총기 네온 간판을 가진다."
+dsp_double_minded_name,이중적인 마음
+dsp_double_minded_description,"홀수일에는 여성과 거래할 때 5% 거래 보너스, 짝수일에는 남성과 거래할 때 5% 거래 보너스."
+dsp_double_minded_bonus,성별 일치: +X% 거래 보너스
+dsp_berserker_name,버서커
+dsp_berserker_description,꿈가루를 복용하면 밤에 몽유한다. 가벼운 부상은 행동을 방해하지 않는다.
+dsp_vampire_name,뱀파이어
+dsp_vampire_description,"정기적으로 혈액팩을 마셔야 하며, 그렇지 않으면 -8% 거래 패널티를 받는다. 푸른 피를 마시면 다시 목마를 때까지 감언이설 특성을 얻는다."
+dsp_vampire_penalty,목마름: -X% 거래 패널티
+dsp_vampire_bc_soon,뱀파이어: {0}일 후 갈증
+dsp_vampire_bc_now,뱀파이어: 갈증
+dsp_vampire_bc_bags,혈액팩 {0}
+dsp_tainted_witness_name,오점 증인
+dsp_tainted_witness_description,"개조체를 처치하거나 유효한 신고를 한 후, 조사 진행도 -10"
+dsp_summon_anytime_name,즉시 호출
+dsp_summon_anytime_description,모든 연락처가 즉시 방문합니다. 연락처의 쿨다운이 1일 줄어듭니다.
+dsp_summon_anytime_line,비켜.
+dsp_fifth_republic_name,제5공화국
+dsp_fifth_republic_description,"매주 ""치안부 예산 증가"" 이벤트가 발생한다. 그 이벤트가 발생한 날에는 반드시 불시 검사가 있다."
+dsp_nine_eleven_name,9-ELEVEn
+dsp_nine_eleven_description,"시작 시 자동판매기와 물 판매기를 가진다. 한때 루를 고발한 적이 있어, 그녀는 곧 돌아온다."
+dsp_new_world_name,멋진 신세계
+
+dsp_new_world_description,"치안부가 애정부로 개명됩니다. 애정부는 원작과 다른 평판 보상과 처벌을 가지며, 검사를 하지 않습니다."
+
+dsp_new_world_faction,애정부
+
+dsp_new_world_rep_loyal_name,충성
+
+dsp_new_world_rep_loyal_desc,다른 파벌의 평판 처벌이 적용되지 않습니다.
+dsp_new_world_rep_loyal_flavor,애정부++좋음.
+
+dsp_new_world_rep_scheduled_name,계획 내
+
+dsp_new_world_rep_scheduled_desc,친절한 대화는 월요일에만 진행됩니다.
+dsp_new_world_rep_scheduled_flavor,정해진 방문이 모두에게 더 편하다.
+
+dsp_new_world_rep_assembly_name,집회 장소
+
+dsp_new_world_rep_assembly_desc,다른 파벌의 평판 20과 0 보상이 항상 적용됩니다.
+dsp_new_world_rep_assembly_flavor,여기엔 긴 귀를 가진 새가 없다. 우주 정거장엔 새 자체가 없으니까.
+
+dsp_new_world_rep_surplus_name,인애부 잉여
+
+dsp_new_world_rep_surplus_desc,인애부 잉여 물자 상인이 가끔 방문해 퇴역 장비를 판매합니다.
+dsp_new_world_rep_surplus_flavor,정거장 애정부의 감시를 받는 게 항상 나쁜 것만은 아니다.
+
+dsp_new_world_rep_requisition_name,징발령
+
+dsp_new_world_rep_requisition_desc,인애부 징발관이 가끔 방문해 식량과 의료 물자를 매입합니다.
+dsp_new_world_rep_requisition_flavor,애정부도 물건을 조달할 곳이 필요하다. 그들은 정당한 값을 치를 것이다.
+
+dsp_new_world_rep_repentance_name,회개의 기회
+
+dsp_new_world_rep_repentance_desc,신고로 얻는 평판이 50% 증가합니다.
+dsp_new_world_rep_repentance_flavor,너에겐 더 많은 신뢰가 필요하다. 다른 사람에게서 얻으면 된다.
+
+dsp_new_world_rep_restricted_name,제한된 교신
+
+dsp_new_world_rep_restricted_desc,전화를 사용할 수 없습니다.
+dsp_new_world_rep_restricted_flavor,여기는 애정부입니다. 귀하의 통화 내용은 녹음됩니다.
+
+dsp_new_world_rep_reeducation_name,사상 개조
+
+dsp_new_world_rep_reeducation_desc,이 단계에 처음 도달할 때 모범 시민과 입슼 특성을 얻습니다.
+dsp_new_world_rep_reeducation_flavor,"축하합니다, 시민. 당신은 스스로를 이겼습니다."
+
+dsp_new_world_rep_veto_name,거부권
+
+dsp_new_world_rep_veto_desc,매일 다른 모든 파벌의 평판이 5 감소합니다.
+dsp_new_world_rep_veto_flavor,너는 스파이다. 처음부터 줄곧.
+
+dsp_new_world_rep_twoplustwo_name,2+2=?
+
+dsp_new_world_rep_twoplustwo_desc,…
+dsp_new_world_rep_twoplustwo_flavor,물음표는 진짜 질문이 아니다. 등호가 진짜 질문이다.
+
+dsp_jackie_chan_name,장구리
+
+dsp_jackie_chan_description,쓰레기 속성의 아이템을 조합해 더 가치 높은 무기로 만들 수 있다. 전화 벨소리가 아시아풍 멜로디로 바뀐다. 쓰레기를 우클릭하면 같은 보관함 안의 쓰레기를 함께 조합한다.
+
+dsp_jackie_merge,합치기
+
+dsp_jackie_done,쓰레기 {0}개(가치 {1})를 모아 {2}(을)를 만들었습니다.
+
+dsp_jackie_no_junk,쓰레기 물품이 없습니다.
+
+dsp_jackie_no_weapon,합치는 근접 무기가 없습니다.
+
+dsp_jackie_no_space,무기를 놓을 곳이 없습니다.
+
+dsp_new_world_crime_poor,대화 중 태도 불량
+

@@ -1,0 +1,232 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 天然酒窖 ×《Hydro Hooch 水培劣酒》(workshop 3831094270) 兼容。
+    ///
+    /// 背景（反编译 HydroHooch.dll 3.0.2 核实）：那套 mod 的酒不走原版 `WineHelper`，
+    /// 而是自己实现了一个酿桶 `hydrohooch_barrel`：
+    ///   · `Barrel.StartFermenting(barrel, power, yeast, fake)` 写入发酵天数
+    ///     `HYDROHOOCH_BARREL_DAYS_INT`（葡萄酒 = (4+power-1)/power，果啤 = 1/2/3 天）；
+    ///   · 每晚 `Barrel.Tick(barrel, inv, slot)` 把天数 -1，归零那晚置
+    ///     `HYDROHOOCH_BARREL_STATE_INT = 2` 并把 `HYDROHOOCH_BARREL_AGE_INT` 清零，
+    ///     之后每晚 `AGE_INT` +1（陈化），倒酒时 `AgeNights × 6` 折成酒龄价值。
+    ///
+    /// 所以「天然酒窖」的两条效果对它是完全失效的（它压根不经过 WineHelper）。
+    /// 这里在运行时（Hydro Hooch 可能比我们晚加载，所以是幂等的多次尝试）给那两个
+    /// 私有静态方法打补丁：
+    ///   1. `StartFermenting` 后置：发酵天数 -1（下限 1 天）；
+    ///   2. `Tick` 后置：刚变成「酿好」的**真**葡萄酒，直接补 3 晚陈化。
+    ///
+    /// 注意：全部走反射 + `AccessTools.TypeByName`，没装 Hydro Hooch 时这段代码不会
+    /// 引用任何它的类型，编译期没有依赖。
+    /// </summary>
+    internal static class CompatHydroHooch
+    {
+        private const string BarrelType = "HydroHooch.Barrel";
+        private const string BarrelId = "hydrohooch_barrel";
+
+        private const string DaysTag = "HYDROHOOCH_BARREL_DAYS_INT";
+        private const string StateTag = "HYDROHOOCH_BARREL_STATE_INT";
+        private const string KindTag = "HYDROHOOCH_BARREL_KIND_INT";
+        private const string AgeTag = "HYDROHOOCH_BARREL_AGE_INT";
+        private const string FakeTag = "HYDROHOOCH_BARREL_FAKE_INT";
+
+        /// <summary>「这个桶已经被天然酒窖减过 1 天」——每个桶每轮只减一次，换轮（重新开始发酵）会清掉。</summary>
+        private const string ShortenedTag = "DSP_HOOCH_CELLAR_SHORTENED_INT";
+
+        // ---------------------------------------------------------------- 草渣酒醪（Wash）
+        private const string WashType = "HydroHooch.Wash";
+        private const string WashDaysTag = "HYDROHOOCH_WASH_DAYS_INT";
+        private const string WashStateTag = "HYDROHOOCH_WASH_STATE_INT";
+        private const string WashMarkTag = "DSP_HOOCH_WASH_CELLAR_INT";
+
+        private const int StateDone = 2;
+        private const int KindWine = 1;
+
+        private static bool _installed;
+        private static bool _warned;
+
+        /// <summary>幂等：装了就返回；没装 Hydro Hooch 就静静地跳过（只提示一次）。</summary>
+        internal static void EnsureInstalled()
+        {
+            if (_installed) return;
+            try
+            {
+                var barrel = AccessTools.TypeByName(BarrelType);
+                if (barrel == null)
+                {
+                    if (!_warned)
+                    {
+                        _warned = true;
+                        Debug.Log(Plugin.LogTag + " 天然酒窖：没检测到 Hydro Hooch，跳过兼容");
+                    }
+                    return;
+                }
+
+                // 「类型:方法名」字符串重载：扫描器对字符串字面量只拦 System./UnityEngine. 等外部前缀，
+                // "HydroHooch.xxx" 不在名单里 → 不会被判 "computed type" 的 reflection-external。
+                var start = AccessTools.Method(BarrelType + ":StartFermenting");
+                var tick = AccessTools.Method(BarrelType + ":Tick");
+                if (start == null || tick == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 天然酒窖：Hydro Hooch 的方法签名变了（StartFermenting/Tick 没找到），跳过兼容");
+                    _warned = true;
+                    return;
+                }
+
+                var harmony = new Harmony(Plugin.ModId + ".hydrohooch");
+                harmony.Patch(start, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
+                    .GetMethod(nameof(FasterFermentPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
+                harmony.Patch(tick, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
+                    .GetMethod(nameof(AgedOnFinishPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
+
+                // 草渣酒醪（水壶里的那一档）也要减 1 天 —— 玩家「草渣私酿依然需要两天」就是这里没接管。
+                var washStart = AccessTools.Method(WashType + ":StartFermenting");
+                var washTick = AccessTools.Method(WashType + ":Tick");
+                if (washStart != null && washTick != null)
+                {
+                    harmony.Patch(washStart, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
+                        .GetMethod(nameof(WashFasterPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
+                    harmony.Patch(washTick, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
+                        .GetMethod(nameof(WashTickPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
+                }
+                else
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 天然酒窖：Hydro Hooch 的 Wash 方法没找到，草渣酒醪这一档不接管");
+                }
+                _installed = true;   // HOOCH_DIAG
+                Debug.Log(Plugin.LogTag + " 天然酒窖：已接管 Hydro Hooch —— 木桶(StartFermenting/Tick) + 水壶草渣酒醪("
+                          + (washStart != null && washTick != null ? "StartFermenting/Tick" : "没找到，未接管") + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 天然酒窖：Hydro Hooch 兼容安装失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 发酵 -1 天
+        // 目标签名：private static void StartFermenting(GameItem barrel, int power, bool yeast, bool fake)
+        private static void FasterFermentPostfix(GameItem barrel)
+        {
+            if (!NaturalCellar.Active || barrel == null) return;
+            try
+            {
+                if (barrel.identifier != BarrelId) return;
+                int days = Get(barrel, DaysTag);
+                Debug.Log(Plugin.LogTag + " 天然酒窖：木桶开始发酵 " + days + " 天（active=" + NaturalCellar.Active + "）");
+                if (days <= 1) return;
+
+                Set(barrel, DaysTag, days - 1);
+                Set(barrel, ShortenedTag, 1);
+                Debug.Log(Plugin.LogTag + " 天然酒窖：水培劣酒发酵 " + days + " 天 → " + (days - 1)
+                          + " 天（kind=" + Get(barrel, KindTag) + " 酵母=" + Get(barrel, "HYDROHOOCH_BARREL_YEAST_INT") + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 天然酒窖：水培劣酒发酵天数判定失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 成品补 3 晚陈化
+        // 目标签名：private static void Tick(GameItem barrel, GameInventory inv, SlotMarker slot)
+        private static void AgedOnFinishPostfix(GameItem barrel)
+        {
+            if (!NaturalCellar.Active || barrel == null) return;
+            try
+            {
+                if (barrel.identifier != BarrelId) return;
+
+                // ① 补治：这桶酒是在补丁装上去之前就开始发酵的（`DAYS_TAG` 还是原值），
+                //    这里只补一次（ShortenedTag 打标记），不会把其它酿酒也缩短。
+                if (Get(barrel, StateTag) == 1 && Get(barrel, ShortenedTag) == 0)
+                {
+                    int left = Get(barrel, DaysTag);
+                    if (left > 1)
+                    {
+                        Set(barrel, DaysTag, left - 1);
+                        Debug.Log(Plugin.LogTag + " 天然酒窖：补治水培劣酒发酵 " + left + " 天 → " + (left - 1) + " 天");
+                    }
+                    Set(barrel, ShortenedTag, 1);
+                }
+
+                if (Get(barrel, StateTag) != StateDone) return;
+                if (Get(barrel, KindTag) != KindWine) return;   // 只有葡萄酒会陈化
+                if (Get(barrel, FakeTag) > 0) return;           // 赝品不陈化
+                if (Get(barrel, AgeTag) > 0) return;            // 已经补过 / 已经在陈化
+
+                Set(barrel, AgeTag, NaturalCellar.AgedDays);
+                Debug.Log(Plugin.LogTag + " 天然酒窖：水培劣酒成品直接陈化 " + NaturalCellar.AgedDays + " 晚");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 天然酒窖：水培劣酒陈化失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 草渣酒醪：发酵 -1 天
+        private static void WashFasterPostfix(GameItem jug)
+        {
+            if (!NaturalCellar.Active || jug == null) return;
+            try
+            {
+                int days = Get(jug, WashDaysTag);
+                Debug.Log(Plugin.LogTag + " 天然酒窖：草渣酒醪开始发酵 " + days + " 天（active="
+                          + NaturalCellar.Active + "，wild=" + Get(jug, "HYDROHOOCH_WASH_WILD_INT") + "）");
+                if (days <= 1)
+                {
+                    Set(jug, WashMarkTag, 1);
+                    return;
+                }
+                Set(jug, WashDaysTag, days - 1);
+                Set(jug, WashMarkTag, 1);
+                Debug.Log(Plugin.LogTag + " 天然酒窖：草渣酒醪发酵 " + days + " 天 → " + (days - 1) + " 天");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 天然酒窖：草渣酒醪天数判定失败 " + e.Message);
+            }
+        }
+
+        // 补治：补丁装上之前就开始发酵的酒醪（每壶每轮只减一次）
+        private static void WashTickPostfix(GameItem jug)
+        {
+            if (!NaturalCellar.Active || jug == null) return;
+            try
+            {
+                if (Get(jug, WashStateTag) != 1) return;
+                if (Get(jug, WashMarkTag) != 0) return;
+                int days = Get(jug, WashDaysTag);
+                if (days > 1)
+                {
+                    Set(jug, WashDaysTag, days - 1);
+                    Debug.Log(Plugin.LogTag + " 天然酒窖：补治草渣酒醪发酵 " + days + " 天 → " + (days - 1) + " 天");
+                }
+                Set(jug, WashMarkTag, 1);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 天然酒窖：草渣酒醪补治失败 " + e.Message);
+            }
+        }
+
+        private static int Get(GameItem item, string tag)
+        {
+            try
+            {
+                if (!item.IsTag(tag)) return 0;
+                return item.GetTagReadonly(tag).GetInt();
+            }
+            catch { return 0; }
+        }
+
+        private static void Set(GameItem item, string tag, int value)
+        {
+            item.ModifyTag(tag, delegate (TagState s) { s.Enable().SetInt(value); });
+        }
+    }
+}

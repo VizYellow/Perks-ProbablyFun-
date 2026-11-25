@@ -1,0 +1,184 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 摇摆（-1，绿，花 1 点）—— 2026-11-21 国家特质设计稿「法国」。
+    ///
+    /// owner 原文（照抄）：
+    ///   摇摆 Double-minded -1
+    ///   在奇数日和女性交易时获得5%交易奖励，在偶数日则改为和男性。
+    ///
+    /// 反编译核实：
+    ///   · 顾客性别 = `LocGenderHelper.GetCurrentClientGender()`（LocGender.cs:258-265）→
+    ///     `GetClientGender(StoreClient)`（:249-256）→ 按 `GetSprite()` 的贴图名判 Male/Female/Neutral。
+    ///   · 「5% 交易奖励」照抄本模组「千千静听」同一套：物品摆进客户区那一刻挂
+    ///     `TemporaryBuying`/`TemporarySelling` 特性，`SetPreExposedValueMod(±5)` + `SetValueModifier(±5)`
+    ///     双设（暴露之后才不回原价）；卖出方向 +5%、买入方向 −5%，与原版加价/让价同一机制。
+    ///   · 触发三处 + 内柜台 add 钩子（同千千静听，因为「先摆货后叫顾客」「顾客在场再放货」都要兜住）：
+    ///     ① `GameItem.OnAddedToClientArea`；② `PlayerStore.GetNextClient`；③ `PlayerStore.SetupWaitingClient`。
+    ///   · 判定：奇数日（dayCounter%2==1）命中女性、偶数日命中男性（Neutral 都不算）。
+    /// </summary>
+    internal static class DoubleMinded
+    {
+        internal const int BonusPercent = 5;
+        private const string FeatureBuy = "dspDoubleMindedBuy";
+        private const string FeatureSell = "dspDoubleMindedSell";
+        private const string BonusKey = "dsp_double_minded_bonus";
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkDoubleMinded);
+
+        private static int Today
+        {
+            get { try { return StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 0; } catch { return 0; } }
+        }
+
+        /// <summary>奇数日 ↔ 女性、偶数日 ↔ 男性；Neutral / 无顾客一律不命中。</summary>
+        private static bool BonusMatches()
+        {
+            try
+            {
+                var g = LocGenderHelper.GetCurrentClientGender();
+                if (g == LocGenderHelper.LocGender.Neutral) return false;
+                int day = Today;
+                if (day % 2 == 1) return g == LocGenderHelper.LocGender.Female;
+                return g == LocGenderHelper.LocGender.Male;
+            }
+            catch { return false; }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToClientArea))]
+        internal static class AddedToClientPatch
+        {
+            private static void Postfix(GameItem __instance) { ApplyOne(__instance, "摆上客户区"); }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetNextClient))]
+        internal static class NextClientPatch
+        {
+            private static void Postfix() { RescanFront("叫下一位顾客"); }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.SetupWaitingClient))]
+        internal static class WaitingClientPatch
+        {
+            private static void Postfix() { RescanFront("早晨客户到场"); }
+        }
+
+        private static GameInventory _hookedBackInv;
+
+        /// <summary>内柜台「放上去立刻挂标签」钩子（幂等，换实例重挂；原版对该回调是赋值式）。</summary>
+        internal static void EnsureBackHook()
+        {
+            if (!Active) return;
+            try
+            {
+                var back = EmporiumEntry.Instance?.backInvinvElement;
+                if (back == null) return;
+                if (ReferenceEquals(_hookedBackInv, back)) return;
+                back.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(
+                    back.onSlotAddItemEndFunc,
+                    (Action<GameItem, GameInventory, SlotMarker>)((it, inv, mk) => ApplyOne(it, "摆上内柜台")));
+                _hookedBackInv = back;
+                Debug.Log(Plugin.LogTag + " 摇摆：已挂内柜台 add 钩子");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 摇摆：挂内柜台钩子失败 " + e.Message);
+            }
+        }
+
+        private static void RescanFront(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                EnsureBackHook();
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                int n = ScanCounter(entry.frontInvinvElement, reason, "外柜台")
+                      + ScanCounter(entry.backInvinvElement, reason, "内柜台");
+                if (n > 0)
+                    Debug.Log(Plugin.LogTag + " 摇摆：[" + reason + "] 重算柜台 " + n + " 件（命中=" + BonusMatches() + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 摇摆：重算柜台失败 " + e.Message);
+            }
+        }
+
+        private static int ScanCounter(GameInventory inv, string reason, string where)
+        {
+            try
+            {
+                if (inv == null || inv.childItems == null) return 0;
+                var items = new List<GameItem>(inv.childItems);
+                int n = 0;
+                foreach (var it in items)
+                {
+                    if (it == null) continue;
+                    ApplyOne(it, reason + "/" + where);
+                    n++;
+                }
+                return n;
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>给一件物品挂 / 摘 5% 交易奖励（幂等）。</summary>
+        private static void ApplyOne(GameItem item, string reason)
+        {
+            if (item == null || !Active) return;
+
+            if (!BonusMatches())
+            {
+                try
+                {
+                    item.RemoveItemFeatureByID(FeatureBuy);
+                    item.RemoveItemFeatureByID(FeatureSell);
+                }
+                catch { }
+                return;
+            }
+
+            try
+            {
+                var blueprint = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
+                if (blueprint == null) return;
+
+                bool buying = !GeneralHelper.IsItemOwned(item)
+                              && (blueprint.clientIntent == StoreClient.ClientIntent.SELL
+                                  || blueprint.clientIntent == StoreClient.ClientIntent.SELLNBUY);
+
+                string id = buying ? FeatureBuy : FeatureSell;
+                item.RemoveItemFeatureByID(id);
+
+                var feature = new ItemFeature(buying
+                    ? ItemFeature.FeatureType.TemporaryBuying
+                    : ItemFeature.FeatureType.TemporarySelling);
+                feature.identifier = id;
+                feature.category = id;
+                feature.valueStage = ItemFeature.ValueStage.Market;
+
+                string display = Txt.Get(BonusKey).Replace("X", BonusPercent.ToString());
+                feature.SetPublicDisplay(display);
+                feature.SetActualDisplay(display);
+                feature.isFeatureMatch = true;
+                // ⚠ 双设（同千千静听教训）：暴露之后只读 valueModifier，只设前者会悄悄变回原价。
+                feature.SetPreExposedValueMod(buying ? -BonusPercent : BonusPercent);
+                feature.SetValueModifier(buying ? -BonusPercent : BonusPercent);
+
+                item.AddItemFeature(feature);
+                Debug.Log(Plugin.LogTag + " 摇摆：[" + reason + "] " + item.identifier
+                          + " 带 " + BonusPercent + "% 交易奖励（" + (buying ? "买入" : "卖出") + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 摇摆：加交易奖励失败 " + e.Message);
+            }
+        }
+    }
+}

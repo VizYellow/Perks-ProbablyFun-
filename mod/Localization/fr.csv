@@ -1,0 +1,732 @@
+# Spécialité de départ : Distributeur
+# Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
+dsp_distributor_name,Distributeur
+dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
+dsp_distributor_tag,Plus de traits : probablement un dingue
+
+# Atouts de départ
+dsp_wanderlust_name,Envie d'ailleurs
+dsp_wanderlust_description,"S'il reste au moins un client dans la file quand vous fermez la boutique, vous gagnez une action nocturne supplémentaire. Tant qu'il vous reste des actions nocturnes, vous ne perdez aucun client."
+dsp_smelting_name,Fonte
+dsp_smelting_description,"Vous commencez avec un four délabré, équipé d'un module de haut fourneau, et 6 ferrailles."
+dsp_ecommerce_name,E-commerce
+dsp_ecommerce_description,Les demandes du marché sont débloquées dès le début. Un acheteur en moins chaque jour, mais une demande supplémentaire tous les deux jours. Les demandes supplémentaires ne répètent jamais un type que vous avez déjà.
+dsp_built_on_dump_name,Construit sur la décharge
+dsp_built_on_dump_description,"Les objets placés dans la poubelle tombent aussitôt au sol de la décharge ; vous pouvez les récupérer avant la fin de la nuit. Le service d'entretien nocturne et tout ce qui en dépend cessent de fonctionner. C'est vous qui faites le ménage."
+dsp_tacit_understanding_name,Entente tacite
+dsp_tacit_understanding_description,"Les inspections sont plus fréquentes. Tant que votre réputation auprès de la Sécurité est supérieure à 0, les inspections sont toujours menées par l'inspecteur corrompu. Les voleurs, les pickpockets et les voleurs de nourriture passent un peu plus souvent."
+dsp_no_trash_name,Poubelle de contrebande
+dsp_no_trash_description,La poubelle devient une cache de contrebandier que le service de nettoyage ne vide plus. Vous pouvez toujours laisser des objets hors du comptoir avant la fermeture pour qu'ils soient emportés.
+dsp_former_assistant_name,Ancien assistant
+dsp_former_assistant_discount_name,Ancien assistant
+dsp_former_assistant_description,Débloque Investissement I dès le départ. Vous obtenez un bonus commercial de 10 % avec le Dr Jackson. Tous les 3 jours, vous pouvez l'appeler pour qu'il vienne commercer dans votre boutique.
+dsp_former_assistant_contact,Dr Jackson
+dsp_former_assistant_bonus_buy,"Commerce avec le Dr Jackson : prix d'achat -10 %"
+dsp_former_assistant_bonus_sell,"Commerce avec le Dr Jackson : prix de vente +10 %"
+dsp_former_assistant_call_1,"C'est moi. Docteur, vous pouvez passer à la boutique demain ? J'aimerais que vous jetiez un œil à quelque chose."
+dsp_former_assistant_call_2,Entendu. À demain.
+dsp_phone_frugal_name,Facture téléphonique douloureuse
+dsp_phone_frugal_description,"Les appels coûtent 10 crédits. Chaque service appelé par téléphone apporte 50 % de marchandises en plus et 25 % de budget en plus, arrondis au supérieur."
+dsp_presbyopia_name,Astigmatisme
+dsp_presbyopia_description,La loupe rend les choses difficiles à voir.
+dsp_zero_cost_name,Remise à cinq doigts
+dsp_zero_cost_description,Vous commencez avec 150 points de suspicion criminelle. Vous commencez avec l'équivalent de 300 crédits de marchandises volées.
+dsp_shawshank_name,La rédemption de Shawshank
+dsp_shawshank_description,Vous avez creusé trop loin en agrandissant le trou dans le mur. Le trou passe à 4×4 et compte comme une vitrine au lieu d'un compartiment secret. La vitrine attire un acheteur supplémentaire.
+dsp_wanderlust_nightlog,"Votre sortie d'hier soir vous a fait ouvrir en retard aujourd'hui. Grâce à Envie d'ailleurs, vous n'avez perdu aucun client."
+dsp_newspaper_recipe_name,Guide du journal
+dsp_newspaper_recipe_description,"Les journaux comptent désormais comme fondant, levure synthétique et aliment de fadeur X (75 kcal)."
+dsp_newspaper_recipe_taste,Fadeur
+dsp_newspaper_recipe_tooltip_flux,"Fondant (basique) : un additif pratique qui augmente la pureté du minerai métallique lorsqu'il est utilisé pendant la fonte. Il est consommé dans l'opération."
+dsp_newspaper_recipe_tooltip_yeast,"Levure synthétique : une substance illégale qui remplace la levure pour brasser à très bas prix un vin légèrement cancérigène. Il ne lui faut que de l'eau."
+dsp_mortgage_description,Vous achetez la boutique au départ avec une dette de 7 000.\n\nAvertissement : un départ extrêmement difficile.
+dsp_self_built_name,"Autoconstruit"
+dsp_self_built_description,"Vous êtes propriétaire des lieux dès le départ, mais le coût de base de l'électricité et de l'entretien passe à 10 crédits, plus 5 par niveau de difficulté au-dessus de la difficulté de base. Il vous faut 2000 crédits pour régler le litige immobilier et obtenir l'acte de propriété."
+dsp_selfbuilt_dispute_paid,Voici 2000 crédits. L'acte est à moi.
+dsp_selfbuilt_dispute_choice,Régler le litige immobilier (2000)
+dsp_selfbuilt_dispute_poor,Pas assez d'argent pour régler le litige immobilier (2000).
+dsp_cellar_name,Cave à vin naturelle
+dsp_wild_favor_description,"Le téléphone de Wild est débloqué dès le départ et vous gagnez 300 faveurs de Wild."
+dsp_wild_favor_name,"Faveurs de Wild"
+dsp_cellar_description,"Le brassage prend 1 jour de moins, le vin fini vieillit 3 jours."
+dsp_stable_partnership_name,Partenariat stable
+dsp_stable_partnership_description,"Tous les fournisseurs viennent dans votre boutique les mardis et vendredis, au lieu que vous les commandiez par téléphone. Vous pouvez changer le statut du rendez-vous par téléphone."
+dsp_stable_partnership_phone_bye,C'est tout.
+dsp_stable_partnership_phone_order,Je voudrais commander.
+dsp_sp_option_stop,Arrêter les commandes
+dsp_sp_option_resume,Reprendre les commandes
+dsp_sp_option_tier,Changer la quantité
+dsp_sp_tier_ask,Taille de livraison actuelle : {0}. Changer ?
+dsp_sp_tier_small,petit lot
+dsp_sp_tier_bulk,gros lot
+dsp_sp_tier_done,C'est noté - taille de livraison : {0}.
+dsp_sp_redimp_hello,Ici le service commercial de Red Imp Brewery...
+dsp_sp_redimp_ask_off,Vous voulez annuler les livraisons ?
+dsp_sp_redimp_off_done,"Entendu, nous avons annulé votre service de livraison."
+dsp_sp_redimp_ask_on,Vous voulez reprendre les livraisons ?
+dsp_sp_redimp_on_done,"Très bien, on s'en occupe et on vous envoie quelqu'un."
+dsp_sp_ashish_hello,"Salut, c'est Ashish."
+dsp_sp_ashish_ask_off,Pas de Poussière onirique pour le moment ?
+dsp_sp_ashish_off_done,"Très bien, ça m'évite le déplacement."
+dsp_sp_ashish_ask_on,Vous reprenez le Poussière onirique ?
+dsp_sp_ashish_on_done,"Bien, je vous l'apporte moi-même."
+dsp_sp_caulson_hello,GP Mining à l'appareil.
+dsp_sp_caulson_ask_off,"Plus de minerai, alors ?"
+dsp_sp_caulson_off_done,C'est noté.
+dsp_sp_caulson_ask_on,Vous voulez du minerai ?
+dsp_sp_caulson_on_done,"Bien, je vous remets sur la liste."
+dsp_sp_dale_hello,"Pas de troisième oreille qui nous écoute, j'espère ?"
+dsp_sp_dale_ask_off,Arrêter ?
+dsp_sp_dale_off_done,Compris.
+dsp_sp_dale_ask_on,Continuer ?
+dsp_sp_dale_on_done,Vous recevrez la marchandise.
+dsp_mortgage_name,Hypothèque
+dsp_no_questions_name,"Sans poser de questions"
+dsp_no_questions_description,"Les étiquettes « volé » et « contrebande » sont retirées de tous les objets. Les inspections sont supprimées. Cette partie ne peut pas débloquer le succès « Clean Hands »."
+dsp_share_cigarette_name,"Partage de clope"
+dsp_share_cigarette_description,Proposez un paquet de cigarettes à un client pour augmenter son budget et son multiplicateur de réputation commerciale, et gagner un léger bonus commercial. Les vraies cigarettes offrent deux fois les bénéfices des contrefaçons.
+dsp_share_cigarette_bonus_buy,"Partage de clope : prix d'achat"
+dsp_share_cigarette_bonus_sell,"Partage de clope : prix de vente"
+dsp_share_cigarette_no_customer,Servez d'abord un client, puis partagez une cigarette.
+dsp_share_cigarette_already,Ce client a déjà fumé une cigarette avec vous.
+dsp_share_cigarette_line_genuine_1,"Ça, c'est de la bonne. Merci, je peux me permettre un peu plus aujourd'hui."
+dsp_share_cigarette_line_genuine_2,"Hmm, des vraies. Vous avez du goût, et vous êtes généreux."
+dsp_share_cigarette_line_genuine_3,"Voilà le bon goût. Je vous en dois une."
+dsp_share_cigarette_line_fake_1,"...Ce truc a un goût bizarre."
+dsp_share_cigarette_line_fake_2,"Bof, c'est gratuit. Je ne vais pas me plaindre."
+dsp_share_cigarette_line_fake_3,"Ce machin... bon, ça fera l'affaire."
+dsp_share_cigarette_menu,Proposer une cigarette
+dsp_distributor_supplies_1,"Débloque la Brasserie du Diable carmin, le Labo de chimie des strates inférieures, la Pharmacie des strates supérieures et la Coopérative minière GP."
+dsp_distributor_supplies_2,"Débloque Agrandissement de vitrine I."
+dsp_distributor_supplies_3,Équipement en plus : réserve
+dsp_distributor_supplies_5,"Crédits de départ : 200."
+dsp_distributor_supplies_4,Les échantillons de chaque fournisseur sont déjà dans la réserve.
+dsp_better_broker_name,Courtier consciencieux
+dsp_better_broker_description,"Les demandes du marché et les clients réclament plus volontiers les marchandises encombrantes que vous possédez déjà, surtout le jour du loyer. Les demandes du marché ne réclament jamais deux fois le même objet."
+dsp_notorious_villain_name,Célèbre scélérat
+dsp_notorious_villain_description,Chaque atout neutre ou négatif choisi vous rapporte 30 crédits supplémentaires au départ. Cet atout compte comme négatif.
+dsp_cyberpsychosis_name,Cyberpsychose
+dsp_cyberpsychosis_description,"La limite d'emplacements d'atouts de départ augmente de 3. Au début de la partie, cet atout est remplacé par un atout négatif aléatoire de 1 point."
+dsp_no_trash_janitor_1,Je sais que vous avez trafiqué quelque chose à votre poubelle.
+dsp_no_trash_janitor_2,À vrai dire, dès qu'une poubelle sert à stocker de la marchandise, ce n'est plus une poubelle.
+dsp_no_trash_janitor_3,"Les affaires sont les affaires, donc on ne videra pas votre « poubelle » : vous avez le droit de faire le ménage vous-même."
+dsp_no_trash_janitor_4,"Cela dit, si vous voulez rejoindre le commerce souterrain, vous êtes toujours le bienvenu."
+dsp_underground_trade_name,Commerce souterrain
+dsp_snack_addiction_name,Accro aux snacks
+dsp_snack_addiction_description,"Si vous ne mangez pas de snacks régulièrement, vous subissez une pénalité commerciale de 8 %. L'addiction peut être soignée... mais est-ce vraiment nécessaire ?"
+dsp_snack_addiction_log_start,Accoutumance aux snacks : le manque commence dans {0} jour(s)
+dsp_snack_addiction_log_cure,"Accoutumance aux snacks : envie de nouveau, échanges dégradés (guéri dans {0} jour(s))"
+dsp_snack_addiction_withdrawal,"Accro aux snacks : l'envie revient. Les échanges en pâtissent."
+dsp_snack_addiction_cured,"Accro aux snacks : vous êtes resté assez longtemps sans snacks. Vous êtes guéri."
+dsp_snack_addiction_suppressed,"Vous croquez un snack. Vos mains cessent de trembler."
+dsp_trashcan_name_notrash,"« Poubelle »"
+dsp_trashcan_desc_notrash,"C'est en fait un compartiment secret, pas une poubelle. Les flics ne voient pas ce qu'il y a dedans."
+dsp_trashcan_desc_ondump,"Cette poubelle n'a pas de fond : tout ce que vous y mettez tombe directement au sol de la décharge. Vous pouvez le récupérer avant la fin de la nuit."
+dsp_opening_bonus_name,Bon démarrage
+dsp_opening_bonus_description,Gagnez un bonus commercial de 7 %. Il diminue de 1 % par jour jusqu'à ce que l'effet disparaisse.
+dsp_opening_bonus_bonus_buy,Bon démarrage : prix d'achat -X %
+dsp_opening_bonus_bonus_sell,Bon démarrage : prix de vente +X %
+dsp_byproduct_name,Activité annexe des fournisseurs
+dsp_byproduct_description,"Après une transaction réussie, tous les fournisseurs reviennent une fois de plus avec des articles proches de leur gamme principale. La valeur totale de ces articles augmente avec les jours et ils sont toujours au prix de gros."
+dsp_byproduct_wholesale,Prix de gros : prix d'achat -X %
+dsp_byproduct_return_brewer,Le représentant m'a demandé d'apporter aussi le reste de la marchandise. Jetez-y un œil.
+dsp_byproduct_return_chemist,Fait en passant. Tu en veux ?
+dsp_byproduct_return_pharma,Un de vos amis m'a chargé de vous dire : ne posez pas de questions.
+dsp_byproduct_return_miner,"La fin d'un lot de la mine. Prends ce qui te plaît, hein ?"
+dsp_byproduct_return_done,C'est tout. Je m'en vais.
+dsp_pharma_courier_name,Coursier de la pharmacie
+dsp_wild_lover_name,Informateur de Wilde
+dsp_wild_lover_description,"Débloque le téléphone de Wilde dès le départ. Une fois par jour, appeler Wilde vous permet d'échanger des renseignements en code et vous accorde 10 faveurs de Wilde."
+dsp_wild_lover_contact,Wilde
+dsp_wall_expansion_name,Agrandissement du mur
+dsp_wall_expansion_description,Le trou dans le mur passe à 4×4.
+dsp_built_on_dump_serpico,J'ai ramassé plein de nourriture à la décharge. Aucune idée de comment vous l'avez fait descendre jusqu'ici.
+# présage / spéculateur / clients exigeants / marchandage brutal
+dsp_foreknowledge_name,Bien informé
+dsp_foreknowledge_description,Vous apprenez quels événements auront lieu demain.
+dsp_foreknowledge_log,Bien informé : événements prévus demain : X
+dsp_foreknowledge_odds,Événement ordinaire : X % de chances qu'il en survienne un demain
+dsp_foreknowledge_none,"Aucun événement prévu pour le moment. Bien informé : rien de prévu demain."
+dsp_speculator_name,Mentalité de troupeau
+dsp_speculator_description,Tous les événements qui influent sur les prix voient leur effet augmenté de 50 %.
+dsp_picky_customers_name,Étalage éblouissant
+dsp_picky_customers_description,Les clients font plus souvent des demandes inhabituelles.
+dsp_harsh_bargain_name,Malmener les clients
+dsp_harsh_bargain_description,Vous perdez 2 points de réputation lorsque vous faites venir un client et ne parvenez pas à conclure la vente.
+dsp_wild_lover_remark,Lao Wang
+dsp_silvertongue_name,Langue d'argent
+dsp_silvertongue_description,"Améliore votre taux de réussite au marchandage. La réputation perdue en marchandant est réduite de moitié, et les concessions que vous offrez rapportent plus de réputation."
+dsp_snack_addiction_menu,Manger
+# L'informateur de Wilde : répliques téléphoniques (reconstruites)
+# L'informateur de Wilde : répliques téléphoniques (reconstruites)
+# L'informateur de Wilde : répliques téléphoniques (reconstruites)
+dsp_wild_lover_line_news_harvest_1,Encore une récolte trop courte. Drôle d'année.
+dsp_wild_lover_line_news_harvest_2,Les vergers des strates inférieures ont pourri. Ne comptez pas dessus cette année.
+dsp_wild_lover_line_news_harvest_3,La bière de floraisin va grimper. Buvez maintenant ou payez plus cher.
+dsp_wild_lover_line_news_harvest_4,Ils accusent le temps. Le temps, mon œil. Personne n'y croit.
+dsp_wild_lover_line_news_harvest_5,Les accapareurs se frottent les mains. Pas vous, j'imagine.
+dsp_wild_lover_line_news_build_1,En haut, ils défoncent encore la route. Ça fait bien six mois.
+dsp_wild_lover_line_news_build_2,La moitié de la rue est barrée. Faites le tour.
+dsp_wild_lover_line_news_build_3,Des marteaux-piqueurs toute la nuit. Vous dormez, vous ? Moi non.
+dsp_wild_lover_line_news_build_4,Troisième équipe sur ce chantier. De pire en pire.
+dsp_wild_lover_line_news_build_5,Pour qui ils construisent, d'ailleurs. Dieu sait.
+dsp_wild_lover_line_news_evidence_1,Le local à preuves a été cambriolé. Cette nuit.
+dsp_wild_lover_line_news_evidence_2,La Sécurité a perdu quelque chose. Quoi, ils ne le disent pas.
+dsp_wild_lover_line_news_evidence_3,Évitez le coin pendant deux jours. Vous m'entendez ?
+dsp_wild_lover_line_news_evidence_4,La serrure a été ouverte de l'intérieur. Un des leurs.
+dsp_wild_lover_line_news_evidence_5,Ils creusent. Et vite. Ne leur rentrez pas dedans.
+dsp_wild_lover_line_news_med_1,Les fournitures médicales sont à sec. Les bandages valent de l'or.
+dsp_wild_lover_line_news_med_2,Les bandages ont triplé. À prendre ou à laisser.
+dsp_wild_lover_line_news_med_3,Les cliniques rationnent. Deux rouleaux chacun, pas plus.
+dsp_wild_lover_line_news_med_4,Manque de poches de sang. La file s'étend sur toute la rue.
+dsp_wild_lover_line_news_med_5,Le marché noir en a. Prix déments. À vous de voir.
+dsp_wild_lover_line_news_meteor_1,Pluie de météores cette nuit. Ne restez pas à la fenêtre.
+dsp_wild_lover_line_news_meteor_2,Ils scellent la coque. Rentrez tôt.
+dsp_wild_lover_line_news_meteor_3,Les météores passent, le courant clignote. Comme d'habitude.
+dsp_wild_lover_line_news_meteor_4,Quelqu'un grimpe ses prix à cause de ça. Bon sens commercial.
+dsp_wild_lover_line_news_meteor_5,Levez les yeux. Spectacle gratuit. Une nuit seulement.
+dsp_wild_lover_line_after_burglary_1,Le dépôt-vente a été cambriolé cette nuit. La porte n'était même pas fermée à clé.
+dsp_wild_lover_line_after_burglary_2,La serrure est intacte. Quelqu'un qu'ils connaissent. Gardez ça pour vous.
+dsp_wild_lover_line_after_burglary_3,Il ne manque que des petites choses. Dites-moi que ce n'est pas louche.
+dsp_wild_lover_line_after_burglary_4,Le patron jure depuis ce matin. Il en a perdu la voix.
+dsp_wild_lover_line_after_burglary_5,Votre caisse va bien ? Simple question.
+dsp_wild_lover_line_after_freshdump_1,Nouvelle cargaison à la décharge. Une grosse.
+dsp_wild_lover_line_after_freshdump_2,Déchargée ce matin. Personne n'y a touché.
+dsp_wild_lover_line_after_freshdump_3,Quelqu'un squatte là-bas. Toute la nuit.
+dsp_wild_lover_line_after_freshdump_4,Des lingots entiers dans la ferraille. Des vrais.
+dsp_wild_lover_line_after_freshdump_5,Allez-y avant midi. Après, ce ne sont plus que des restes de restes.
+dsp_wild_lover_line_after_restock_1,Le réappro est arrivé. Au milieu de la nuit. Personne n'a vu.
+dsp_wild_lover_line_after_restock_2,Le grossiste a cédé. Prenez ce que vous pouvez.
+dsp_wild_lover_line_after_restock_3,Vos étagères peuvent enfin se remplir.
+dsp_wild_lover_line_after_restock_4,Allez-y tard, vous n'aurez que les restes. Ne vous plaignez pas après.
+dsp_wild_lover_line_after_georgio_1,Georgio vous a rendu service cette nuit. Ne faites pas comme si vous n'aviez rien remarqué.
+dsp_wild_lover_line_after_georgio_2,Il était là. Vous ne l'avez simplement pas vu.
+dsp_wild_lover_line_after_georgio_3,Ce service est sur son compte. Vous le rembourserez.
+dsp_wild_lover_line_after_georgio_4,Il parle trop, mais il est fiable.
+dsp_wild_lover_line_after_jackclosed_1,Jackson a fermé. Le rideau est baissé jusqu'en bas.
+dsp_wild_lover_line_after_jackclosed_2,Loyer impayé. Il s'est barré. Parti dans la nuit.
+dsp_wild_lover_line_after_jackclosed_3,Ne le cherchez pas. Vous ne le trouverez pas. Perte de temps.
+dsp_wild_lover_line_after_jackclosed_4,L'endroit est vide. Les lumières sont encore allumées. Flippant.
+dsp_wild_lover_line_after_jackdiscount_1,Jackson fait une promo. Moins 70 %, déstockage.
+dsp_wild_lover_line_after_jackdiscount_2,Il vide les lieux. Ne demandez pas pourquoi. Aucun intérêt.
+dsp_wild_lover_line_after_jackdiscount_3,Allez-y tard, ce n'est que de la camelote. Rien qui vaille le coup.
+dsp_wild_lover_line_after_jackdiscount_4,À ces prix, il perd de l'argent. Aucune idée de pourquoi.
+dsp_wild_lover_line_after_specialstock_1,La cargaison est arrivée. Le genre qui ne va pas sur les étagères.
+dsp_wild_lover_line_after_specialstock_2,Quelque chose est fourré dans le trou du mur. Allez voir vous-même.
+dsp_wild_lover_line_after_specialstock_3,Gardez-le hors de vue. Vous voyez ce que je veux dire.
+dsp_wild_lover_line_after_specialstock_4,Ne demandez pas d'où vient ce lot. Je ne vous le dirais pas.
+dsp_wild_lover_line_money_broke_1,Votre compte est presque à sec. Il vous reste combien de jours ?
+dsp_wild_lover_line_money_broke_2,Fauché à ce point et vous appelez encore. Pour quoi faire ?
+dsp_wild_lover_line_money_broke_3,Survivez d'abord. Achetez rien. Vous m'entendez ?
+dsp_wild_lover_line_money_broke_4,Le loyer s'annonce mal, hein. Mois difficile.
+dsp_wild_lover_line_money_broke_5,Tss. Vous appelez ça de l'argent. Ça achète quoi ?
+dsp_wild_lover_line_money_broke_6,Il vous manque combien ? Donnez-moi un chiffre.
+dsp_wild_lover_line_money_tight_1,Serré. Je comprends. Tout le monde en est là.
+dsp_wild_lover_line_money_tight_2,Serré, ça veut dire commander moins. Ne forcez pas.
+dsp_wild_lover_line_money_tight_3,Vous tenez le mois ? Dites-le si ce n'est pas le cas.
+dsp_wild_lover_line_money_tight_4,Ne jouez pas au héros. J'ai déjà vu. Ça ne marche pas.
+dsp_wild_lover_line_money_tight_5,Si vous êtes court, faites-moi signe. Ne gardez pas ça pour vous.
+dsp_wild_lover_line_money_tight_6,Faites durer. C'est tout ce que vous avez. Étalez-le.
+dsp_wild_lover_line_money_normal_1,Moyen. Assez, c'est assez. Ne soyez pas gourmand.
+dsp_wild_lover_line_money_normal_2,À peine. Vous ne mourrez pas de faim, vous n'économiserez pas.
+dsp_wild_lover_line_money_normal_3,De quoi payer le loyer. Rien de plus.
+dsp_wild_lover_line_money_normal_4,Correct. Ne claquez pas tout. Gardez-en sous la main.
+dsp_wild_lover_line_money_normal_5,Comme d'habitude ? Évidemment.
+dsp_wild_lover_line_money_ok_1,Un peu d'air maintenant ? On dirait bien.
+dsp_wild_lover_line_money_ok_2,De l'argent de côté. Ne l'étalez pas. Ça attire les regards.
+dsp_wild_lover_line_money_ok_3,Bien. Vous m'offrez un verre ?
+dsp_wild_lover_line_money_ok_4,Avec ça, vous pouvez vous payer des ennuis un moment.
+dsp_wild_lover_line_money_rich_1,Tss. Vous êtes blindé. Vous ne pouvez même pas le cacher.
+dsp_wild_lover_line_money_rich_2,Des chiffres comme ça, ça se remarque. Faites attention.
+dsp_wild_lover_line_money_rich_3,Riche ou pas, ne marchez pas la nuit. La station est dure.
+dsp_wild_lover_line_money_rich_4,Aussi riche et toujours aussi radin. Je respecte.
+dsp_wild_lover_line_svc_insurance_1,L'assurance est active. Ça devrait tenir. N'attendez pas de miracles.
+dsp_wild_lover_line_svc_insurance_2,S'il arrive quelque chose, appelez-moi d'abord. Ne gérez pas ça seul.
+dsp_wild_lover_line_svc_insurance_3,J'ai lu les conditions. Peu de pièges. Deux.
+dsp_wild_lover_line_svc_janitorial_1,Les techniciens de surface passent cette nuit. Rangez un peu.
+dsp_wild_lover_line_svc_janitorial_2,Laissez le passage libre. Ils ne peuvent pas passer.
+dsp_wild_lover_line_svc_janitorial_3,Le sol sera plus propre que votre visage. Croyez-moi.
+dsp_wild_lover_line_svc_wildfixer_1,Le réparateur passe cette nuit. Laissez une porte ouverte.
+dsp_wild_lover_line_svc_wildfixer_2,Il répare des choses. Il ne demande pas d'où elles viennent. Il reste discret.
+dsp_wild_lover_line_svc_wildfixer_3,Le cassé. Montrez-le-lui. Ne le démontez pas vous-même.
+dsp_wild_lover_line_svc_cartel_1,Le cartel est à votre porte. Deux hommes.
+dsp_wild_lover_line_svc_cartel_2,Vous avez payé. Baissez la tête. Restez discret.
+dsp_wild_lover_line_svc_cartel_3,Quelqu'un monte la garde. Allez dormir. N'ouvrez pas la fenêtre.
+dsp_wild_lover_line_svc_crimnet_1,Le réseau est actif. Servez-vous. Ne faites pas de bruit.
+dsp_wild_lover_line_svc_crimnet_2,Les nouvelles vont plus vite que les gens. Servez-vous. Prudence.
+dsp_wild_lover_line_svc_crimnet_3,Pas de noms dessus. Ils se souviennent.
+dsp_wild_lover_line_svc_power_1,L'électricité est branchée. Ne faites pas tout tourner.
+dsp_wild_lover_line_svc_power_2,Ne lancez pas tout en même temps. Ça va disjoncter.
+dsp_wild_lover_line_chain_ship_1,Un vaisseau dérive dehors. Pas sur le manifeste. Personne ne le réclame.
+dsp_wild_lover_line_chain_ship_2,Il s'est amarré cette nuit. Sans un bruit. Bizarre.
+dsp_wild_lover_line_chain_ship_3,La moitié de la cargaison est débarquée. Le reste traîne là.
+dsp_wild_lover_line_chain_ship_4,Un mort à bord. Personne ne l'a signalé. Personne n'a demandé.
+dsp_wild_lover_line_chain_ship_5,La Sécurité est montée à bord. Trois. Sans uniforme.
+dsp_wild_lover_line_chain_ship_6,Le vaisseau est parti dans la nuit. La cargaison est encore empilée ici.
+dsp_wild_lover_line_chain_ship_7,Il y a une caisse dans le lot. Verrouillée. Lourde.
+dsp_wild_lover_line_chain_ship_8,La caisse est ouverte. Vide. Rien dedans.
+dsp_wild_lover_line_chain_necklace_1,Quelqu'un a apporté un collier pour le mettre en gage. N'a pas dit grand-chose.
+dsp_wild_lover_line_chain_necklace_2,Un nom gravé au dos du pendentif. Entaille profonde.
+dsp_wild_lover_line_chain_necklace_3,Le nom est celui d'un chef de la Sécurité. Réfléchissez.
+dsp_wild_lover_line_chain_necklace_4,Il n'est jamais revenu le chercher. Pas une seule fois.
+dsp_wild_lover_line_chain_necklace_5,Puis quelqu'un est venu poser des questions. Beaucoup de questions. Droit dans les yeux.
+dsp_wild_lover_line_chain_necklace_6,J'ai dit que je ne l'avais jamais vu. Point final. Laissez tomber.
+dsp_wild_lover_line_chain_debt_1,Ils commencent à recouvrer votre dette. Quelqu'un est passé.
+dsp_wild_lover_line_chain_debt_2,Nouveau collecteur. Il n'aime pas parler. Ne le poussez pas.
+dsp_wild_lover_line_chain_debt_3,Ils vous ont donné une date. Fin du mois.
+dsp_wild_lover_line_chain_debt_4,La date a avancé. Cette semaine. Ces jours-ci.
+dsp_wild_lover_line_chain_debt_5,L'argent prêt ou non. Parlez. Ne faites pas le mort.
+dsp_wild_lover_line_chain_uniform_1,Quelqu'un vend un vieil uniforme. Il fait ancien.
+dsp_wild_lover_line_chain_uniform_2,L'insigne a été retiré. Les trous de couture restent. Impossible de les cacher.
+dsp_wild_lover_line_chain_uniform_3,L'acheteur est un vieil homme. En haut. Il s'habille bien.
+dsp_wild_lover_line_chain_uniform_4,Il n'est jamais venu le récupérer. Deux jours, maintenant.
+dsp_wild_lover_line_chain_uniform_5,Il y a du papier cousu à l'intérieur. Cousez serré.
+dsp_wild_lover_line_chain_uniform_6,Juste un numéro de série. Rien d'autre.
+dsp_wild_lover_line_chain_sting_1,La Sécurité monte un coup. Ne soyez pas l'idiot de service.
+dsp_wild_lover_line_chain_sting_2,Ils ont placé un faux acheteur. Bon numéro. Il parle trop.
+dsp_wild_lover_line_chain_sting_3,Le type pose trop de questions. Pas net. Tenez-vous à l'écart.
+dsp_wild_lover_line_chain_sting_4,Quelqu'un a mordu. Embarqué cette nuit.
+dsp_wild_lover_line_chain_sting_5,Le filet se referme dans un jour ou deux. Restez tranquille. Aucune livraison.
+dsp_wild_lover_line_chain_sting_6,Ne vendez rien. Fermez la porte. Reposez-vous deux jours.
+dsp_wild_lover_line_chain_sign_1,Votre enseigne est de travers. Quelqu'un y a touché.
+dsp_wild_lover_line_chain_sign_2,Quelqu'un l'a démontée cette nuit. Vis neuves.
+dsp_wild_lover_line_chain_sign_3,Quelque chose est coincé derrière. Ça a l'air dur.
+dsp_wild_lover_line_chain_sign_4,Sortez-le. Pas devant la porte. À l'intérieur.
+dsp_wild_lover_line_chain_sign_5,Lisez-le, brûlez-le. Ne demandez pas. Ne le gardez pas.
+dsp_wild_lover_line_chain_letter_1,Quelques lettres sont arrivées à votre boutique. Sans timbre.
+dsp_wild_lover_line_chain_letter_2,Pas d'adresse d'expéditeur. Et barbouillées, en plus.
+dsp_wild_lover_line_chain_letter_3,La même main les a toutes écrites. Écriture raide.
+dsp_wild_lover_line_chain_letter_4,La dernière est vide. Rien à l'intérieur.
+dsp_wild_lover_line_mix_broke_build_1,Fauché, et des travaux en plus. Évidemment. Timing parfait.
+dsp_wild_lover_line_mix_broke_build_2,Le chantier bloque les clients. Vous êtes encore plus mal loti. Et fauché, tout devient plus dur.
+dsp_wild_lover_line_mix_med_noins_1,Fournitures en pénurie, pas d'assurance. Beau travail. Audacieux.
+dsp_wild_lover_line_mix_med_noins_2,S'il arrive quelque chose, vous ne pouvez même pas acheter de bandages. Les médicaments, n'en parlons pas.
+dsp_wild_lover_line_mix_meteor_free_1,Des météores, et vous avez du liquide. Rentrez plus profond. Baissez la tête.
+dsp_wild_lover_line_mix_meteor_free_2,Avec ce liquide, louez plus profond. Ne lésinez pas là-dessus. La vie d'abord.
+dsp_wild_lover_line_mix_harvest_rich_1,La récolte est maigre. Vous avez du liquide. Faites des stocks. Avant eux.
+dsp_wild_lover_line_mix_evidence_crim_1,Le local à preuves est ouvert, et vous payez le réseau. Argent foutu en l'air.
+dsp_wild_lover_line_daily_1,Personne n'a appelé aujourd'hui. Juste vous.
+dsp_wild_lover_line_daily_2,La station est d'un calme flippant. Quelque chose cloche.
+dsp_wild_lover_line_daily_3,Je viens de manger. Vous appelez tôt. Rappelez plus tard.
+dsp_wild_lover_line_daily_4,Vous êtes encore debout ? À cette heure-ci ?
+dsp_wild_lover_line_daily_5,Vous avez lu le journal ? Peu importe. Il n'y a rien.
+dsp_wild_lover_line_daily_6,Ce satané téléphone. Toujours des parasites. On n'entend rien.
+dsp_wild_lover_line_daily_7,J'attends quelqu'un. Toujours en train d'attendre. Il ne viendra pas.
+dsp_wild_lover_line_daily_8,Détendez-vous. Les mots ne vont pas s'envoler. Doucement.
+dsp_wild_lover_line_daily_9,Vous dormez, vous ? Pas moi, ces deux derniers jours.
+dsp_wild_lover_line_daily_10,Cette odeur est encore dans votre boutique ? Elle monte à la tête.
+dsp_wild_lover_line_daily_11,Je ne veux voir personne aujourd'hui. N'envoyez personne ici.
+dsp_wild_lover_line_daily_12,Quelqu'un me doit de l'argent. Il fait le mort. Il ne répond pas.
+dsp_wild_lover_line_daily_13,Plus de clopes. Furieux. Il n'en reste pas une.
+dsp_wild_lover_line_daily_14,Les gens d'ici deviennent de plus en plus bizarres. Chacun pire que le précédent.
+dsp_wild_lover_line_daily_15,Je dois sortir cet après-midi. Non, demain.
+dsp_wild_lover_line_daily_16,Devinez sur qui je suis tombé. Vous ne devinerez jamais.
+dsp_wild_lover_line_daily_17,Ne commencez pas. Ça m'énerve. Je suis déjà furieux.
+dsp_wild_lover_line_daily_18,Il vous reste encore des bouteilles vides, là-bas ? J'en manque.
+dsp_wild_lover_line_daily_19,Ce boulot est un poids mort. Mal payé, plus de travail.
+dsp_wild_lover_line_daily_20,Je passerai dans quelques jours. Ça vous va ?
+dsp_wild_lover_line_daily_21,La moitié du journal, c'est de la pub aujourd'hui. L'autre moitié, de la cochonnerie.
+dsp_wild_lover_line_daily_22,J'ai faim. Plus tard. On parlera à ce moment-là.
+dsp_wild_lover_line_daily_23,Vous n'avez pas l'air bien. Qu'est-ce qui s'est passé ?
+dsp_wild_lover_line_daily_24,Bon. Je raccroche. Occupé.
+dsp_wild_lover_greet_1,Parlez.
+dsp_wild_lover_greet_2,Mm. Vas-y.
+dsp_wild_lover_greet_3,Encore toi.
+dsp_wild_lover_greet_4,Quoi ?
+dsp_wild_lover_greet_5,Ouais, parle.
+dsp_wild_lover_greet_6,J'écoute.
+dsp_wild_lover_greet_7,Vite. Occupé.
+dsp_wild_lover_greet_8,T'as décroché vite.
+dsp_wild_lover_greet_9,Court d'argent ?
+dsp_wild_lover_greet_10,À l'heure, au moins.
+dsp_wild_lover_greet_11,En retard.
+dsp_wild_lover_greet_12,Bon, accouche.
+dsp_wild_lover_opt_1,Il s'est passé un truc ici
+dsp_wild_lover_opt_2,T'as entendu ?
+dsp_wild_lover_opt_3,Je suis à court
+dsp_wild_lover_opt_4,Message pour toi
+dsp_wild_lover_opt_5,À propos d'hier soir
+dsp_wild_lover_opt_6,Rien. Je m'ennuie
+dsp_wild_lover_reply_1_1,Laquelle. Accouche.
+dsp_wild_lover_reply_1_2,Mm. J'm'en doutais.
+dsp_wild_lover_reply_1_3,Arrête de tourner autour. Des faits.
+dsp_wild_lover_reply_2_1,Entendu quoi ?
+dsp_wild_lover_reply_2_2,Je le savais avant toi.
+dsp_wild_lover_reply_2_3,Continue.
+dsp_wild_lover_reply_3_1,À quel point t'es court ?
+dsp_wild_lover_reply_3_2,Alors commande moins.
+dsp_wild_lover_reply_3_3,Tu tiens jusqu'à la fin du mois ?
+dsp_wild_lover_reply_4_1,De qui ?
+dsp_wild_lover_reply_4_2,Fais pas le malin.
+dsp_wild_lover_reply_4_3,Laisse tomber. Je m'en souviendrai.
+dsp_wild_lover_reply_5_1,Quel truc ?
+dsp_wild_lover_reply_5_2,Je n'y étais pas hier soir.
+dsp_wild_lover_reply_5_3,J'espère que t'es pas dans le coup.
+dsp_wild_lover_reply_6_1,Alors pourquoi tu appelles ?
+dsp_wild_lover_reply_6_2,Raccroche, alors.
+dsp_wild_lover_reply_6_3,Ennui. Ouais.
+dsp_meeting_room_name,Plafond bas
+dsp_meeting_room_description,Votre inventaire principal perd deux rangées.
+dsp_rat_infestation_name,Infestation de rats
+dsp_rat_infestation_description,Le service d'entretien coûte 10 crédits de plus. Chaque jour, votre inventaire principal se remplit de... crottes de rat. Vous pouvez engager un exterminateur via les services de nuit pour retirer cet atout.
+dsp_cold_shop_name,Boutique du froid
+dsp_cold_shop_description,"Vous commencez avec 1 réfrigérateur délabré, 1 caisse de bière Red Imp et 2 boîtes de glace à la vanille Beis premium."
+dsp_godzilla_name,Godzilla
+dsp_godzilla_description,"Une fois par jour, manger des déchets nucléaires vous accorde 3 actions nocturnes supplémentaires. Chaque lundi, le Gestionnaire des déchets vous apporte une boîte de déchets nucléaires."
+dsp_godzilla_menu,Manger
+dsp_godzilla_eaten,"Vous avalez une boîte de déchets nucléaires. Cette nuit, vous vous sentez invincible."
+dsp_godzilla_already,Vous avez déjà mangé des déchets nucléaires aujourd'hui.
+dsp_godzilla_nightlog,Les déchets nucléaires vous tiennent éveillé toute la nuit.
+dsp_godzilla_energized,Les déchets nucléaires vous survoltent : vous servez un client supplémentaire aujourd’hui.
+dsp_godzilla_delivery,Le Gestionnaire des déchets dépose une boîte de déchets nucléaires et vous paye 100 crédits pour la prendre.
+dsp_service_exterminator,Exterminateur
+dsp_rat_infestation_removed,L'exterminateur s'est occupé des rats ~ essayez de ne pas penser au verre qu'il a renversé cette nuit.
+dsp_strict_crackdown_name,Répression stricte
+dsp_strict_crackdown_description,Aucun policier corrompu n'apparaît. Les marchandises volées refroidissent deux fois moins vite.
+dsp_never_empty_handed_name,Jamais les mains vides
+dsp_never_empty_handed_description,"Si vous quittez un lieu avec au moins une poche libre, vous gagnez 15 crédits."
+dsp_never_empty_log,Vous êtes revenu les mains vides et avez quand même empôché 15 crédits.
+dsp_never_empty_notify,Jamais les mains vides : +15 crédits
+dsp_patience_limit_name,Patience limitée
+dsp_patience_limit_description,Les clients ne restent qu'une minute.
+dsp_patience_limit_timeout,Le client a perdu patience.
+dsp_hero_history_name,Théorie du grand homme
+dsp_hero_history_description,Commercer avec des personnes célèbres accorde le double de réputation.
+dsp_gathering_storm_name,Tempête qui monte
+dsp_gathering_storm_description,"Augmente fortement les chances de voir des criminels recherchés, jusqu'à ce que vous les ayez tous rencontrés ou que vous en ayez dénoncé ou abattu un."
+dsp_gathering_done,Tempête qui monte : les criminels recherchés se sont calmés.
+dsp_former_geologist_name,Ancien géologue
+dsp_former_geologist_description,Vous pouvez goûter n'importe quelle substance pour déterminer ce que c'est.
+dsp_former_geologist_menu,Prendre une gorgée
+dsp_former_geologist_too_little,Il n'y en a pas assez pour une gorgée.
+dsp_fruit_battery_name,Batterie de Nutrifruit
+dsp_fruit_battery_description,Le Nutrifruit peut servir de batterie : chaque 1 kJ d'électricité consommé draine 10 kcal de sa valeur nutritive. Il ne peut toujours pas être vendu comme batterie.
+dsp_godzilla_visit_line,Le quota mensuel de déchets est encore arrivé. Rendez-moi service et débarrassez-moi de cette boîte.
+dsp_godzilla_visit_offer,Une boîte de déchets nucléaires. Prenez-la et je vous paye 100 crédits.
+dsp_godzilla_visit_buy,Marché conclu. La boîte est à moi.
+dsp_foreknowledge_when_today,aujourd'hui
+dsp_foreknowledge_when_tomorrow,demain
+dsp_foreknowledge_when_after, jours plus tard
+dsp_foreknowledge_price_tag,prix
+dsp_foreknowledge_price_name,Changement de prix
+dsp_prohibition_name,Prohibition
+dsp_prohibition_description,Tout alcool compte comme contrebande de niveau faible. Le vin en fermentation se vend 50 et compte comme produit alcoolisé et tabac.
+dsp_tobacco_tax_name,Taxe sur le tabac
+dsp_tobacco_tax_description,Les cigarettes gagnent 50% de marge au détail. Mais vous n'en touchez que 20%.
+dsp_blood_donor_name,Station de don du sang
+dsp_blood_donor_description,"Une fois par jour, vous pouvez utiliser une poche de sang pour donner du sang et recevoir une poche de sang supplémentaire. Cela vous fera manquer un client le lendemain."
+dsp_force_open_name,Force brute
+dsp_force_open_description,"Vous pouvez forcer les caisses de ravitaillement avec une torche à plasma ou un pied-de-biche. Le pied-de-biche se casse au passage, mais détruit moins de ce qu'elles contiennent."
+dsp_vendetta_name,Vendetta
+dsp_vendetta_description,"Sans arme sur vous, vous ne pouvez pas faire d'actions nocturnes. Vous pouvez engager un « professionnel » via les services de nuit pour retirer cet atout."
+dsp_service_professional,Professionnel
+dsp_vendetta_no_weapon,"Vendetta : il n'y a pas d'arme dans le sac que vous prenez, vous ne sortirez pas ce soir."
+dsp_vendetta_removed,Vendetta : un professionnel s'est occupé de tout. Cet atout a disparu.
+dsp_blood_donor_menu,Donner du sang
+dsp_blood_donor_daily,Une fois par jour
+dsp_blood_donor_done,"Don effectué : une poche de sang en plus, et un client en moins demain."
+dsp_blood_donor_already,Vous avez déjà donné votre sang aujourd'hui.
+dsp_blood_donor_no_space,Plus de place pour une autre poche de sang.
+dsp_revolutionary_influence_name,Influence de la Révolution
+dsp_revolutionary_influence_description,"Si votre réputation auprès de la Révolution atteint 20 ou plus, Odin vous indiquera, après une transaction, l'événement que la Révolution prépare dans les trois jours."
+dsp_cracker_name,Casseur de caisses
+dsp_cracker_description,"Pendant votre formation auprès du Mentor, vous avez pris goût à ouvrir les caisses. La plupart du temps ça rapporte bien — à condition d'avoir de quoi les ouvrir."
+dsp_cracker_tag,Plus de traits : probablement un dingue
+dsp_cracker_supplies_1,"Un appareil supplémentaire (cache de contrebandier, améliorée)."
+dsp_cracker_supplies_2,Un séquenceur de codes usé.
+dsp_cracker_supplies_3,3 cartes d'accès vierges et 1 carte d'accès de commandement.
+dsp_cracker_supplies_4,2 caisses de ravitaillement différentes et une puce de carte d'accès du type correspondant.
+dsp_cracker_supplies_5,Ton ami et les autres vendeurs te proposent des caisses de ravitaillement.
+dsp_cracker_supplies_6,Un peu moins de chance
+dsp_revolutionary_influence_slip_title,Renseignements de la Révolution
+dsp_revolutionary_influence_slip_body,"Odin a baissé la voix avant de partir : dans les trois jours, la Révolution passe à l'action — « {0} ». C'est déjà coché sur le calendrier."
+dsp_service_professional_tooltip,Votre Vendetta ne vous dérangera plus.
+dsp_scav_drone_name,Drone de récupération
+dsp_scav_drone_description,Vous disposez de deux poches supplémentaires. Vous trouvez moins souvent des déchets en fouillant.
+dsp_trust_fund_name,Fondation caritative Keystone
+dsp_trust_fund_description,"Chaque jeudi, vous recevez 50 crédits."
+dsp_snake_oil_name,Huile de serpent
+dsp_snake_oil_description,Vous commencez avec 20 flacons de Poussière onirique à base d'amidon ; ils ne comptent pas comme contrebande.
+dsp_charm_mushroom_name,Champignon charmeur
+dsp_charm_mushroom_description,L'Amanite onirique et l'Amanite cauchemardesque comptent à la fois comme nourriture et comme stupéfiant.
+dsp_jane_smith_male_name,Jean Dupont
+dsp_jane_smith_name,Jeanne Dupont
+dsp_jane_smith_description,Tous les noms s'affichent comme Jean Dupont / Jeanne Dupont.
+dsp_scav_drone_extra,Drone de récupération : vous avez ramené un petit extra.
+dsp_trust_fund_paid,Fondation caritative Keystone : {0} crédits sont arrivés pour jeudi.
+dsp_share_cigarette_not_cig,Cette option ne fonctionne que sur les cigarettes.
+dsp_share_cigarette_not_owned,Ce paquet n'est pas dans vos mains.
+dsp_mutual_choice_name,Choix mutuel
+dsp_mutual_choice_description,"Deux fois par jour, un client qui part sans acheter ajoute 1 client à la file."
+dsp_snake_oil_item_name,Huile de serpent
+dsp_newspaper_stand_name,Kiosque à journaux
+dsp_newspaper_stand_description,Payez 10 crédits dans les services de nuit pour recevoir 4 journaux supplémentaires. Vous pouvez toujours vendre un exemplaire du journal du jour à chaque client pour 8 crédits.
+dsp_newspaper_stand_menu,Vendre
+dsp_service_paper_delivery,Livraison de journaux
+dsp_service_paper_delivery_tooltip,10 crédits : 4 exemplaires supplémentaires du journal du jour arrivent pendant la nuit
+dsp_newspaper_stand_sold,"Journal vendu, +8 crédits"
+dsp_newspaper_stand_already,J'ai déjà acheté un journal aujourd'hui.
+dsp_newspaper_stand_lou_line,Je ne lis pas les journaux. D'habitude, c'est dans les journaux que les gens lisent sur moi.
+dsp_newspaper_stand_delivered,{0} exemplaires du journal du jour sont arrivés
+dsp_watermelon_merge_name,Fusion de fruits
+dsp_watermelon_merge_description,"Vous pouvez fusionner deux fruits identiques en un plus gros. Les floraisins deviennent plus petits. Leur valeur, leurs calories et leur composition s’additionnent."
+dsp_watermelon_merge_menu,Fusionner (consomme un identique)
+dsp_watermelon_merge_done,"Fusionné en un {0} plus gros, valeur {1} crédits."
+dsp_watermelon_merge_max,Impossible de faire plus gros.
+dsp_hydro_question_name,Hydroponie sur tuyau
+dsp_hydro_question_description,"Vous pouvez cultiver 2 plantes dans le robinet d'eau, et ces plantes ignorent la concentration en minéraux. En améliorant le tuyau, vous pouvez cultiver jusqu'à 6 plantes. Vous commencez avec une graine de chaque type."
+dsp_hydro_need_tap,"Hydroponie sur tuyau : les plantes sont dans les emplacements mais le robinet n'est pas encore raccordé, elles ne poussent donc pas. Débloquez une amélioration de robinet (caniveau ou eau rouillée) et elles reprennent aussitôt."
+dsp_poet_admirer_name,Admirateur poète
+dsp_poet_admirer_description,Les billets de votre admirateur sont des objets de luxe d'une valeur de 50 crédits.
+dsp_admirer_poem_1,"Kwan-kwan crient les aigles sur l'îlot du fleuve. La jeune fille discrète et vertueuse est une bonne épouse pour le prince. — Livre des Odes, Guan Ju"
+dsp_admirer_poem_2,"Les roseaux sont d'un vert profond, la rosée blanche est devenue givre. Celui à qui je pense est quelque part au bord de l'eau. — Livre des Odes, Jian Jia"
+dsp_admirer_poem_3,"Pour la vie ou la mort, si séparés que nous soyons, nous avons donné notre parole à nos épouses. Nous leur avons tenu la main ; nous vieillirons ensemble. — Livre des Odes, Ji Gu"
+dsp_admirer_poem_4,"Quand nous reverrons-nous dans le désir ? Aujourd'hui, à cette heure, je ne le supporte pas. — Li Bai, Chant du vent d'automne"
+dsp_admirer_poem_5,"Qui franchit la porte du désir apprend combien le désir est amer. — Li Bai, Chant du vent d'automne"
+dsp_admirer_poem_6,"Les confins du monde ont une fin ; seul le désir n'en a pas. — Yan Shu, Chagrin de printemps"
+dsp_admirer_poem_7,"Ma ceinture se desserre et je ne le regrette jamais — usée pour elle. — Liu Yong, Die Lian Hua"
+dsp_admirer_poem_8,"Qui a vu l'océan ne se contente plus d'eau ; qui a vu le mont Wu ne voit plus de nuage. — Yuan Zhen, Cinq poèmes du désir"
+dsp_admirer_poem_9,"Ne laisse pas le cœur de printemps courir avec les fleurs : chaque pouce de désir brûle jusqu'à un pouce de cendre. — Li Shangyin, Sans titre"
+dsp_admirer_poem_10,"Quand taillerons-nous la chandelle à la fenêtre ouest et parlerons-nous de cette nuit de pluie à Ba ? — Li Shangyin, Écrit par une nuit de pluie"
+dsp_admirer_poem_11,"Pas d'ailes de phénix pour voler vers toi — mais un fil relie cœur à cœur. — Li Shangyin, Sans titre"
+dsp_admirer_poem_12,"Ce sentiment aurait pu rester un souvenir ; seulement, j'étais déjà perdu. — Li Shangyin, La cithare ornée"
+dsp_admirer_poem_13,"Si l'amour partagé peut durer toujours, pourquoi rester ensemble nuit et jour ? — Qin Guan, Immortels au Pont des Pies"
+dsp_admirer_poem_14,"Mille fois je la cherche dans la foule ; je me retourne, et elle est là, où les lumières sont troubles. — Xin Qiji, La fête des lanternes"
+dsp_admirer_poem_15,"Dix ans, morts et vivants, ternes et lointains ; je ne pense pas à toi, mais je ne peux oublier. — Su Shi, Ville au bord du fleuve"
+dsp_admirer_poem_16,"Une heure de nuit de printemps vaut mille pièces d'or ; les fleurs ont leur parfum, la lune son ombre. — Su Shi, Nuit de printemps"
+dsp_admirer_poem_17,"Laisse-moi être l'étoile et toi la lune, nous éclairant nuit après nuit. — Fan Chengda, La charrette lointaine"
+dsp_admirer_poem_18,"Je souhaite seulement que ton cœur soit comme le mien ; alors le désir ne serait jamais trahi. — Li Zhiyi, Bu Suan Zi"
+dsp_admirer_poem_19,"Échange mon cœur contre le tien, et alors seulement tu sauras la profondeur de ce souvenir. — Gu Xiong, Dire l'intime"
+dsp_admirer_poem_20,"Mes pensées pour toi coulent comme le fleuve de l'ouest : tout le jour vers l'est, sans repos. — Yu Xuanji, Regard sur le fleuve"
+dsp_admirer_poem_21,"Je me souviens d'une jupe de soie verte, et maintenant j'aime chaque brin d'herbe. — Niu Xiji, Sheng Cha Zi"
+dsp_admirer_poem_22,"Quand la fleur est mûre, cueille-la ; n'attends pas la branche vide. — Du Qiuniang, Robe de fils d'or"
+dsp_admirer_poem_23,"Dur de se rencontrer et dur de se quitter ; le vent d'est est sans force et cent fleurs se fanent. — Li Shangyin, Sans titre"
+dsp_admirer_poem_24,"Tu venais sur des échasses de bambou en jouant au cheval, tu tournais autour de ma place en jouant avec des prunes vertes. — Li Bai, La femme du marchand de rivière"
+dsp_admirer_poem_25,"Au ciel nous serions oiseaux volant côte à côte ; sur terre, branches d'un même arbre soudées. — Bai Juyi, Le chagrin éternel"
+dsp_admirer_poem_26,"Le ciel et la terre durent, mais ils finiront ; ce chagrin s'étend et n'a pas de fin. — Bai Juyi, Le chagrin éternel"
+dsp_admirer_poem_27,"Que la longévité nous soit donnée à tous et qu'à mille lieues nous partagions le même clair de lune. — Su Shi, Prélude à la mélodie de l'eau"
+dsp_admirer_poem_28,"Quand tu seras vieille et grise et pleine de sommeil, somnolant près du feu, prends ce livre. — W. B. Yeats, When You Are Old"
+dsp_admirer_poem_29,"Mais un homme aima l'âme pèlerine en toi et aima les chagrins de ton visage changeant. — W. B. Yeats, When You Are Old"
+dsp_admirer_poem_30,"Je me souviens de l'instant merveilleux : devant moi tu parus, vision fugitive, génie de pure beauté. — A. S. Pouchkine, À Kern"
+dsp_admirer_poem_31,"Je t'ai aimée ; peut-être cet amour n'est pas tout à fait éteint en mon âme. — A. S. Pouchkine, Je t'ai aimée"
+dsp_admirer_poem_32,"Te comparerai-je à un jour d'été ? Tu es plus aimable et plus tempérée. — W. Shakespeare, Sonnet 18"
+dsp_admirer_poem_33,"Je t'aime du souffle, des sourires et des larmes de toute ma vie. — E. B. Browning, Sonnets portugais"
+dsp_admirer_poem_34,"Elle marche dans la beauté, comme la nuit des climats sans nuages et des ciels étoilés. — Lord Byron, She Walks in Beauty"
+dsp_admirer_poem_35,"Sur les ailes du chant, ma bien-aimée, partons. — H. Heine, Sur les ailes du chant"
+dsp_admirer_poem_36,"Mon amour est comme une rose rouge, rouge, qui vient d'éclore en juin. — R. Burns, A Red, Red Rose"
+dsp_admirer_poem_37,"Tu souris et ne me dis rien, et je sentis que j'avais longtemps attendu cela. — R. Tagore, Oiseaux errants"
+dsp_admirer_poem_38,"J'aime que tu te taises : comme si tu étais absente. — P. Neruda, Vingt poèmes d'amour"
+dsp_admirer_poem_39,"Vert, comme je te veux, vert. — F. G. Lorca, Romance du sommeil"
+dsp_admirer_poem_40,"Je voudrais être un torrent, un ruisseau de montagne, passant sur le chemin rude et les rochers. — S. Petőfi, Je voudrais être un torrent"
+dsp_magician_piper_name,Joueur de flûte
+dsp_magician_piper_description,"Pour chaque rat emmené à la décharge, vous pouvez fouiller une fois de plus."
+dsp_careless_tutor_name,Tuteur négligent
+dsp_careless_tutor_description,"Votre mentor n'a pas acheté le journal, même s'il le croit. Vous ne le recevez pas ; les événements ont lieu mais n'apparaissent pas au calendrier. Un abonnement dans les services nocturnes retire ce trait."
+dsp_service_newspaper_subscription,Abonnement au journal
+dsp_scav_drone_pocket3,Poche n° 3
+dsp_scav_drone_pocket4,Poche n° 4
+dsp_newspaper_stand_no_customer_hint, (aucun client pour le moment)
+dsp_blood_donor_row_done,Déjà donné aujourd'hui
+dsp_hydro_open_menu,Ouvrir
+dsp_hydro_manual_name,Le secret de l'hydroponie sur tuyau
+dsp_hydro_manual_desc,"Sans elle, impossible de cultiver des plantes dans le robinet.\nUn double-clic sur ce document ouvre aussi l'hydroponie sur tuyau.\nVous devez débloquer la conduite d'eau pour pouvoir cultiver."
+dsp_unlicensed_name,Commerce sans licence
+dsp_unlicensed_description,Le fonctionnaire de la commission arrive le troisième jour.
+dsp_water_vending_name,Distributeur d'eau
+dsp_water_vending_description,Vous commencez avec un distributeur d'eau devant la boutique. Les clients peuvent acheter de l'eau seuls hors des heures d'ouverture.
+dsp_lucky_supply_name,Ravitaillement chanceux
+dsp_lucky_supply_description,"Chaque semaine, Georgio passe pour commercer et apporte 1 bouteille de Chance Liquide ainsi que 4 objets totalement aléatoires."
+dsp_thousand_miles_name,A Thousand Miles
+dsp_thousand_miles_description,"Pendant la musique, vous gagnez 5% de bonus de commerce."
+dsp_thousand_miles_bonus_buy,Musique en cours : +X% de bonus
+dsp_thousand_miles_bonus_sell,Musique en cours : +X% de bonus
+dsp_one_for_ten_thousand_name,Un pour dix mille
+dsp_one_for_ten_thousand_description,La réputation de toutes les factions change en même temps et de la même façon.
+dsp_buddy_hi_1,"Salut l'ami, me revoilà."
+dsp_buddy_hi_2,"Alors, la chance, l'ami ?"
+dsp_buddy_hi_3,"L'ami, l'ami, regarde ce que j'ai trouvé !"
+dsp_buddy_hi_4,"Serre-moi la main pour que ta chance me porte, l'ami."
+dsp_buddy_hi_5,Toujours un plaisir de te voir tomber sur une perle !
+dsp_buddy_intro_1,"L'ami, regarde la nouvelle caisse que j'ai trouvée. Je parie qu'il y a du bon dedans !"
+dsp_buddy_choice_yes,"Je pense aussi."
+dsp_buddy_choice_no,"Je ne crois pas."
+dsp_buddy_intro_2,"Bon, voyons voir."
+dsp_buddy_end_1,"Non !"
+dsp_buddy_end_2,"Quelle malchance."
+dsp_buddy_end_3,"Mais j'ai une idée. Et si c'était toi qui ouvrais les caisses ?"
+dsp_buddy_end_4,"On est amis, ce que tu sors compte aussi pour moi."
+dsp_buddy_end_5,"C'est dit !"
+dsp_phone_bill_half_1,"Voici la moitié du minerai. Quand tu auras écoulé ce lot, je sortirai le reste."
+dsp_phone_bill_half_2,Voici l'autre moitié.
+
+dsp_buddy_end_choice_yes,Bon, je l'ouvre.
+dsp_buddy_end_choice_no,Pourquoi ce serait moi ?
+dsp_hawaii_training_name,Ce que j'ai appris à Hawaï
+dsp_hawaii_training_description,"Au début de la partie, vous gagnez 3 avantages aléatoires dont les points totalisent -2. Tout ce qu'on apprend à Hawaï n'est pas bon."
+dsp_hawaii_announce,Ce que j'ai appris à Hawaï : vous gagnez {0}
+dsp_paid_training_name,Formation payante
+dsp_paid_training_description,"Votre limite d'emplacements d'avantages augmente de 3. Vous commencez avec un prêt pré-études de 648 crédits. Grâce à la publicité du sponsor, cet avantage est présenté comme positif."
+dsp_startrak_name,Startrak
+dsp_startrak_description,"3 emplacements de perk en moins. Au début de la partie, vous recevez un ensemble aléatoire de perks puissants. Incompatible avec tous les autres perks."
+dsp_startrak_announce,Startrak : obtenu {0}
+dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_description,"Au début de chaque semaine, vous gagnez 200 crédits et un perk aléatoire, pendant 4 semaines. Les perks passent de 0 point à -3 points."
+dsp_star_crossed_week,"Star-crossed : semaine {0}, +{1} crédits, obtenu {2}"
+dsp_theyre_millions_name,They're Millions
+dsp_theyre_millions_description,"Le nombre d'augmentés double, mais les récompenses en réputation SEC et en crédits pour avoir tué des augmentés sont réduites de moitié.\nLe lendemain de l'apparition des augmentés, un événement d'une semaine d'euphorie commence.\nCommémore 1 000 000 d'exemplaires vendus le 07/11/2026."
+dsp_millions_start,"L'euphorie des augmentés commence : cette semaine armes, munitions et armures +25%, modules +50%."
+dsp_millions_end,L'euphorie des augmentés est terminée.
+dsp_vanessa_name,Vanessa
+dsp_vanessa_1_1,Je m'appelle {vanessa}.
+dsp_vanessa_1_2,"Merci, vends-moi des modules, merci."
+dsp_vanessa_1_3,"Merci, la faction de coexistence t'apprécie."
+dsp_vanessa_2_1,Je suis {vanessa}.
+dsp_vanessa_2_2,"Besoin de modules, je vends des modules traités."
+dsp_vanessa_2_3,"Merci, ami. Mange bien."
+dsp_vanessa_friend_price,Prix d'ami
+dsp_vanessa_captured,L'augmenté a été capturé.
+dsp_service_paid_training,Prêt étudiant
+dsp_service_paid_training_tooltip,"Le coût de la formation payante : prélevé chaque lundi - 48 pour la première mensualité, 100 ensuite, 648 au total. Une condition du sponsor, non annulable."
+dsp_preset_save,Enregistrer le préréglage
+dsp_preset_load,Charger le préréglage
+dsp_preset_export,Exporter
+dsp_preset_rename,Renommer
+dsp_preset_open,Presets
+dsp_preset_window_title,Préréglages
+dsp_preset_thanks,Merci d'avoir joué
+dsp_preset_unnamed,Sans nom
+dsp_preset_default2,Marché noir
+dsp_preset_default3,Fouilleur nocturne
+dsp_preset_numeral_label,Numéros en chiffres romains
+dsp_preset_numeral_tooltip,Affiche I, II, III... dans la fenêtre ; désactivé = 1, 2, 3...
+dsp_preset_preview,Atouts ({0})
+dsp_preset_preview_more,+{0} de plus
+dsp_preset_preview_empty,(ce préréglage est vide)
+dsp_preset_delete,Supprimer
+dsp_preset_delete_ask,Confirmer
+dsp_preset_deleted,Supprimé
+dsp_preset_prev,Préc.
+dsp_preset_next,Suiv.
+dsp_preset_close,Fermer
+dsp_preset_row_save,Enr.
+dsp_preset_row_load,Charger
+dsp_perk_search_placeholder,Rechercher des perks (nom / texte / id)...
+dsp_option_ui_scale,Agrandissement de l'interface
+dsp_option_ui_scale_tooltip,Agrandit les écrans de perks et de spécialisation de 15 %. Désactivé = taille d'origine.
+dsp_option_ui_scale_percent,Pourcentage d'agrandissement
+dsp_option_ui_scale_percent_tooltip,Échelle des écrans de perks et de spécialisation (100 % = taille d'origine).
+dsp_hydro_tt_upgrade,Améliorations :
+dsp_hydro_tt_up_output,Sortie ({0}) : {1}/{2}
+dsp_hydro_tt_up_seeds,Emplacements de graines ({0}) : {1}/{2}
+dsp_wild_ration_name,Station de rations de Wilde
+dsp_wild_ration_description,Les coupons de ration sont convertis en la faveur de Wilde. Vous ferez vos achats à la station de rations avec la faveur de Wilde.
+dsp_service_underground_trade,Marché noir
+dsp_service_underground_trade_tooltip,Lance chaque nuit le marché noir avec les objets de la poubelle. Disponible uniquement si le service de nettoyage est actif.
+dsp_service_underground_trade_hint,Activez d'abord le service de nettoyage.
+dsp_service_stable_partnership,Partenariat stable
+dsp_sunday_name,Dimanche
+dsp_sunday_description,"Vous avez un client de plus chaque jour, mais le dimanche aucun client normal ne viendra. Le dimanche, vous recevez une bouteille de vin et vous êtes béni."
+dsp_career_advice_name,Service d'orientation professionnelle
+dsp_career_advice_description,"Votre limite d'emplacements d'avantages diminue de 1, car le conseiller professionnel vous a écarté de toutes les mauvaises voies de votre carrière. Grâce à la publicité du sponsor, cet avantage est présenté comme positif."
+dsp_millions_event_name,Euphorie des augmentés
+dsp_millions_event_desc,"Les augmentés affluent ; armes, munitions et armures +25%, modules +50%."
+
+dsp_vanessa_1_4,"On n'a pas besoin de ça, prends-le."
+dsp_hydro_alcohol_smooth_name,Débit d'alcool
+dsp_hydro_alcohol_smooth_description,"Grâce à l'essor de l'hydroponie sur tuyau, les canalisations ont été envahies par les roseaux, le Nutrifruit et les baies de floraison fermentées. La plupart des impuretés de l'eau des canalisations ont été remplacées par de l'amidon et de l'alcool."
+dsp_blood_donor_redeem,Échanger
+dsp_blood_donor_redeem_done,Échangé : la poche de sang est devenue un bon alimentaire d'une valeur de 40.
+dsp_around_world_80_name,Le Tour du monde en 80 jours
+dsp_around_world_80_description,"Vous commencez au jour 80. La semaine suivante, vous vivez tous les événements des 80 premiers jours. Vous commencez avec 1000 crédits et 15 de réputation auprès de chaque faction. Avertissement : peut être bogué."
+dsp_universal_liquid_name,Liquide universel
+dsp_universal_liquid_description,"Vous pouvez utiliser le Nudka comme tournevis, torche à plasma, coupe-fil ou extracteur de modules. Vous commencez avec une bouteille de Nudka."
+dsp_beer_hall_orator_name,Orateur de brasserie
+dsp_beer_hall_orator_description,"Vous commencez avec un pack de bières du Diable carmin. Chaque bouteille de bière vendue rapporte 0,1 de réputation."
+dsp_manifest_destiny_name,Destinée manifeste
+dsp_manifest_destiny_description,"Vous gagnez une chance égale au jour actuel, jusqu'à 50. Vous commencez avec un exemplaire de chaque friandise."
+dsp_tokyo_3_name,Tokyo-3
+dsp_tokyo_3_description,Votre loyer augmente de moitié et les prix de l'immobilier doublent. Vous commencez avec une enseigne néon d'armes à feu.
+dsp_double_minded_name,Double jeu
+dsp_double_minded_description,"Les jours impairs, vous gagnez un bonus de commerce de 5% en commerçant avec les femmes ; les jours pairs, il s'applique aux hommes."
+dsp_double_minded_bonus,Genre correspondant : +X% de bonus de commerce
+dsp_berserker_name,Berserker
+dsp_berserker_description,La poussière de rêve vous fait somnambuler la nuit. Les blessures légères ne gênent pas vos actions.
+dsp_vampire_name,Vampire
+dsp_vampire_description,"Vous devez régulièrement boire des poches de sang, sinon vous subissez une pénalité de commerce de -8%. Boire du sang bleu vous confère le trait Langue d'argent jusqu'à votre prochaine soif."
+dsp_vampire_penalty,Assoiffé : -X% de pénalité de commerce
+dsp_vampire_bc_soon,Vampire : soif dans {0} jour(s)
+dsp_vampire_bc_now,Vampire : assoiffé
+dsp_vampire_bc_bags,poches de sang {0}
+dsp_tainted_witness_name,Témoin compromis
+dsp_tainted_witness_description,Après avoir tué un augmenté ou fait un signalement valide : progression de l'enquête -10
+dsp_summon_anytime_name,Toujours disponible
+dsp_summon_anytime_description,Tous les contacts viennent immédiatement. Le délai de rappel des contacts est réduit d'un jour.
+dsp_summon_anytime_line,Pousse-toi.
+dsp_fifth_republic_name,La 5e République
+dsp_fifth_republic_description,"Chaque semaine, un événement « Augmentation du budget de la sécurité » apparaît. Le jour où il apparaît, il y a toujours une inspection surprise."
+dsp_nine_eleven_name,9-ELEVEn
+dsp_nine_eleven_description,"Vous commencez avec un distributeur automatique et un distributeur d'eau. Vous avez autrefois dénoncé Lou, et elle reviendra bientôt."
+dsp_new_world_name,Le Meilleur des mondes
+
+dsp_new_world_description,Le Département de la Sécurité devient le Ministère de l'Amour. Le Ministère a des récompenses et pénalités de réputation différentes de l'original et n'inspecte jamais.
+
+dsp_new_world_faction,Ministère de l'Amour
+
+dsp_new_world_rep_loyal_name,Loyauté
+
+dsp_new_world_rep_loyal_desc,Les pénalités de réputation des autres factions ne peuvent pas s'appliquer.
+dsp_new_world_rep_loyal_flavor,Ministère de l'Amour ++bien.
+
+dsp_new_world_rep_scheduled_name,Au programme
+
+dsp_new_world_rep_scheduled_desc,Les conversations amicales n'ont lieu que le lundi.
+dsp_new_world_rep_scheduled_flavor,Une visite programmée est plus pratique pour tout le monde.
+
+dsp_new_world_rep_assembly_name,Lieu de rassemblement
+
+dsp_new_world_rep_assembly_desc,Les récompenses de réputation à 20 et 0 des autres factions sont toujours actives.
+dsp_new_world_rep_assembly_flavor,"Il n'y a pas d'oiseaux aux longues oreilles ici, parce qu'il n'y a pas d'oiseaux du tout sur la station."
+
+dsp_new_world_rep_surplus_name,Excédent du Ministère
+
+dsp_new_world_rep_surplus_desc,Des marchands d'excédent du Ministère passent parfois vendre de l'équipement réformé.
+dsp_new_world_rep_surplus_flavor,Être surveillé par l'Amour de la station n'est pas toujours une mauvaise chose.
+
+dsp_new_world_rep_requisition_name,Ordre de réquisition
+
+dsp_new_world_rep_requisition_desc,Des officiers de réquisition du Ministère passent parfois acheter nourriture et fournitures médicales.
+dsp_new_world_rep_requisition_flavor,Même l'Amour de la station doit s'approvisionner quelque part. Ils te paieront un prix honnête.
+
+dsp_new_world_rep_repentance_name,Chance de se repentir
+
+dsp_new_world_rep_repentance_desc,Gagnez 50 % de réputation en plus en dénonçant.
+dsp_new_world_rep_repentance_flavor,Tu as besoin de plus de confiance. Tu peux la prendre aux autres.
+
+dsp_new_world_rep_restricted_name,Communication restreinte
+
+dsp_new_world_rep_restricted_desc,Le téléphone est indisponible.
+dsp_new_world_rep_restricted_flavor,Ici le Ministère de l'Amour. Votre message sera enregistré.
+
+dsp_new_world_rep_reeducation_name,Rééducation
+
+dsp_new_world_rep_reeducation_desc,"La première fois que vous atteignez ce niveau, vous obtenez les traits Citoyen modèle et Grande gueule."
+dsp_new_world_rep_reeducation_flavor,"Félicitations, citoyen. Vous vous êtes vaincu vous-même."
+
+dsp_new_world_rep_veto_name,Veto
+
+dsp_new_world_rep_veto_desc,Perdez 5 de réputation avec toutes les autres factions chaque jour.
+dsp_new_world_rep_veto_flavor,Tu es un espion. Depuis le début.
+
+dsp_new_world_rep_twoplustwo_name,2+2=?
+
+dsp_new_world_rep_twoplustwo_desc,…
+dsp_new_world_rep_twoplustwo_flavor,Le point d'interrogation n'est pas la vraie question. Le signe égal l'est.
+
+dsp_jackie_chan_name,Jackie Chan
+dsp_jackie_chan_description,Vous pouvez combiner des objets ayant la propriété « déchet » en armes plus précieuses. La sonnerie de téléphone est remplacée par une mélodie à thème asiatique. Un clic droit sur un déchet combine les déchets du même conteneur.
+dsp_jackie_merge,Combiner
+dsp_jackie_done,Combinaison de {0} objet(s) déchet (valeur {1}) en {2}.
+dsp_jackie_no_junk,Vous n'avez aucun objet déchet.
+dsp_jackie_no_weapon,Aucune arme de mêlée ne peut être combinée.
+dsp_jackie_no_space,Pas de place pour l'arme.
+dsp_new_world_crime_poor,Mauvaise attitude pendant la conversation

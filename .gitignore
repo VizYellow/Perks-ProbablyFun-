@@ -1,0 +1,14 @@
+# 编译产物
+src/bin/
+src/obj/
+mod/TraitsProbablyFun.dll
+
+# 旧发布包
+*.zip
+
+# 误建的 workshop 副本（正牌上传目录在工程外 D:\psmod\workshop\DeepSpacePawnshop\）
+workshop/
+
+# 误产物（空输出重定向残留）
+()
+0

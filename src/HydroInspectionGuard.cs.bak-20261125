@@ -1,0 +1,88 @@
+using System;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 盘查守卫：**盘查不进水管水培纸条机器**（2026-11-24）。
+    ///
+    /// owner 报的 bug：「懒惰的搜查员上门搜查被我幸运顶过去了，然后水龙头里所有种子输入里面
+    /// 进度为 0 的种子就会转移到作物输出里」。
+    /// 真正搬东西的是我们自己的盘查联动（`HydroQuestion.OnInspectionStart/OnInspectionEnd`），
+    /// 已在那边修掉（只搬产出斗、按原容器放回）。这里再做一层兜底：让原版盘查整棵跳过纸条机器。
+    ///
+    /// 反编译依据：
+    ///   · `ContrabandHelper.StartInspection`（ContrabandHelper.cs:117-295）本身**不搬物品**：
+    ///     只把命中项收进 `list`，幸运挡下时 `list.Clear()`（:175-181），
+    ///     最后 `DisposeContraband(list)`（:290、:530-541）对非 LOW 的违禁品 `Destroy()`。
+    ///   · 它扫 `invElement` / `frontInvinvElement` / `backInvinvElement` / `showcaseElement` /
+    ///     `hiddenElement` / `trashInvElement`（:132-165）。
+    ///   · `RecursiveInspect`（:355-374）用 `GraphUtils.FindChildrenType&lt;GameItem&gt;`（:370）
+    ///     钻进容器内部；`IsBlockSearchContainer`（:826-833）为真时只把内容记成 concealed、不没收。
+    ///   · 纸条现在放在**主物品栏 `invElement`**（HydroQuestion.EnsureInStorage，HydroQuestion.cs:1994-2037），
+    ///     正是被扫的容器之一，所以原版确实会钻进纸条窗口碰槽里的种子/产出。
+    ///
+    /// 处理（只影响带 `DSP_HYDRO_NOTE_MACHINE` 的纸条及其子物件，`HydroQuestion.Active` 才生效）：
+    ///   1) `IsBlockSearchContainer` → true：纸条机器判定为阻断搜索的容器；
+    ///   2) `RecursiveInspect` → 直接跳过：连 concealed 都不记。
+    /// 产出斗里的违禁品仍由 `HydroQuestion.OnInspectionStart` 在盘查前挪进后仓，照常被原版查到；
+    /// 种子槽里的种子/苗则完全不受盘查影响（槽位归属不会被改）。
+    /// </summary>
+    internal static class HydroInspectionGuard
+    {
+        private static bool _loggedBlock;
+        private static bool _loggedSkip;
+
+        [HarmonyPatch(typeof(ContrabandHelper), nameof(ContrabandHelper.IsBlockSearchContainer))]
+        internal static class BlockSearchPatch
+        {
+            private static void Postfix(GameItem gameItem, ref bool __result)
+            {
+                if (__result || gameItem == null) return;
+                try
+                {
+                    if (!HydroQuestion.Active) return;
+                    if (!HydroQuestion.IsInNoteMachineScope(gameItem)) return;
+                    __result = true;
+                    if (!_loggedBlock)
+                    {
+                        _loggedBlock = true;
+                        Debug.Log(Plugin.LogTag + " 水管水培：盘查把纸条机器判定为阻断搜索（不碰槽位，内容只记 concealed）");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 水管水培：盘查阻断判定失败 " + e.Message);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(ContrabandHelper), nameof(ContrabandHelper.RecursiveInspect))]
+        internal static class RecursiveInspectPatch
+        {
+            private static bool Prefix(GameItem gameItem)
+            {
+                if (gameItem == null) return true;
+                try
+                {
+                    if (!HydroQuestion.Active) return true;
+                    if (!HydroQuestion.IsInNoteMachineScope(gameItem)) return true;
+                    if (!_loggedSkip)
+                    {
+                        _loggedSkip = true;
+                        string id = null;
+                        try { id = gameItem.identifier; } catch { }
+                        Debug.Log(Plugin.LogTag + " 水管水培：盘查跳过纸条机器作用域（" + (id ?? "?") + "）");
+                    }
+                    return false;   // 不搜、不记 concealed、不没收
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 水管水培：盘查跳过失败 " + e.Message);
+                    return true;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,739 @@
+# Стартовая специализация: Дистрибьютор
+# Термины по официальной английской локализации: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
+dsp_distributor_name,Дистрибьютор
+dsp_distributor_description,"Пока вы учились у Наставника, вы уже работали с представителями поставщиков. Контроль над цепочкой поставок ставит вас на шаг впереди."
+dsp_distributor_tag,Больше черт: наверное, чудик
+
+# Стартовые перки
+dsp_wanderlust_name,Страсть к странствиям
+dsp_wanderlust_description,"Если на момент закрытия магазина в очереди остаётся хотя бы один клиент, вы получаете одно дополнительное ночное действие. Пока у вас остаются ночные действия, вы не теряете клиентов."
+dsp_smelting_name,Плавка
+dsp_smelting_description,"На старте у вас есть потрёпанная печь с установленным модулем доменной печи и 6 металлолома."
+dsp_ecommerce_name,Электронная торговля
+dsp_ecommerce_description,Заказы рынка открыты с самого начала. Каждый день на одного покупателя меньше, но раз в два дня приходит дополнительный заказ. Дополнительные заказы никогда не повторяют уже имеющийся тип.
+dsp_built_on_dump_name,Построен на свалке
+dsp_built_on_dump_description,"Предметы, положенные в мусорный бак, сразу оказываются на земле Свалки; до конца ночи вы можете забрать их обратно. Ночная уборка и всё, что с ней связано, перестают работать. Убираться придётся самому."
+dsp_tacit_understanding_name,Молчаливое понимание
+dsp_tacit_understanding_description,"Проверки случаются чаще. Пока ваша репутация в Службе безопасности выше 0, проверки всегда проводит коррумпированный инспектор. Воры, карманники и воришки еды заходят чуть чаще."
+dsp_no_trash_name,Контрабандный бак
+dsp_no_trash_description,"Мусорный бак переделан в тайник контрабандиста, и служба уборки больше его не очищает. Вы по-прежнему можете оставить вещи за прилавком до закрытия, чтобы их забрали."
+dsp_former_assistant_name,Бывший ассистент
+dsp_former_assistant_discount_name,Бывший ассистент
+dsp_former_assistant_description,«Инвестиции Джексона I» открыты с самого начала. При торговле с доктором Джексоном вы получаете 10% бонус к торговле. Раз в 3 дня вы можете позвонить ему, чтобы он пришёл и поторговал с вашим магазином.
+dsp_former_assistant_contact,Доктор Джексон
+dsp_former_assistant_bonus_buy,"Торговля с доктором Джексоном: цена покупки -10%"
+dsp_former_assistant_bonus_sell,"Торговля с доктором Джексоном: цена продажи +10%"
+dsp_former_assistant_call_1,"Это я. Доктор, вы можете зайти в магазин завтра? Есть кое-что, на что я хотел бы, чтобы вы взглянули."
+dsp_former_assistant_call_2,Договорились. До завтра.
+dsp_phone_frugal_name,Болезненный счёт за телефон
+dsp_phone_frugal_description,"Звонки стоят 10 кредитов. Каждая услуга, вызванная по телефону, приносит на 50% больше товаров и на 25% больше бюджета, с округлением вверх."
+dsp_presbyopia_name,Астигматизм
+dsp_presbyopia_description,С лупой всё плохо видно.
+dsp_zero_cost_name,Скидка пятью пальцами
+dsp_zero_cost_description,На старте у вас 150 очков подозрений в преступлении. На старте у вас краденый товар на 300 кредитов.
+dsp_shawshank_name,Искупление Шоушенка
+dsp_shawshank_description,Расширяя дыру в стене, вы прокопали её насквозь. Дыра становится 4×4 и считается витриной, а не тайником. Витрина привлекает одного дополнительного покупателя.
+dsp_wanderlust_nightlog,"Ночная вылазка заставила вас открыться сегодня позже. Благодаря страсти к странствиям вы не потеряли из-за этого клиентов."
+dsp_newspaper_recipe_name,Газетный справочник
+dsp_newspaper_recipe_description,"Газеты теперь считаются флюсом, синтетическими дрожжами и труднопроглатываемой едой X (75 ккал)."
+dsp_newspaper_recipe_taste,Неаппетитно
+dsp_newspaper_recipe_tooltip_flux,"Флюс (базовый): практичная добавка, которая повышает чистоту металлической руды при плавке. Расходуется в процессе."
+dsp_newspaper_recipe_tooltip_yeast,"Синтетические дрожжи: нелегальное вещество, способное заменить дрожжи, чтобы очень дёшево сварить слегка канцерогенное вино. Нужна только вода."
+dsp_mortgage_description,Вы покупаете магазин на старте с долгом 7 000.\n\nВнимание: крайне тяжёлое начало.
+dsp_self_built_name,"Своё помещение"
+dsp_self_built_description,"Помещение принадлежит вам с самого начала, но базовая стоимость электричества и уборки составляет 10 кредитов плюс 5 за каждую ступень сложности выше базовой. Вам нужно 2000 кредитов, чтобы уладить спор о недвижимости и получить документ."
+dsp_selfbuilt_dispute_paid,Вот 2000 кредитов. Документ мой.
+dsp_selfbuilt_dispute_choice,Уладить спор о недвижимости (2000)
+dsp_selfbuilt_dispute_poor,Недостаточно денег, чтобы уладить спор о недвижимости (2000).
+dsp_cellar_name,Винный погреб
+dsp_wild_favor_description,"Телефон Уайльда разблокирован с самого начала, и вы получаете 300 единиц благосклонности Уайльда."
+dsp_wild_favor_name,"Благосклонность Уайльда"
+dsp_cellar_description,"Пивоварение на 1 день быстрее, готовое вино выдерживается 3 дня."
+dsp_stable_partnership_name,Стабильное партнёрство
+dsp_stable_partnership_description,Все дилеры сами приходят в ваш магазин по вторникам и пятницам — заказывать их по телефону больше не нужно. Вы можете изменить статус записи по телефону.
+dsp_stable_partnership_phone_bye,Это всё.
+dsp_stable_partnership_phone_order,Хочу сделать заказ.
+dsp_sp_option_stop,Остановить заказ
+dsp_sp_option_resume,Возобновить заказ
+dsp_sp_option_tier,Изменить объём
+dsp_sp_tier_ask,Текущий объём поставки: {0}. Изменить?
+dsp_sp_tier_small,малая партия
+dsp_sp_tier_bulk,крупная партия
+dsp_sp_tier_done,Готово - объём поставки: {0}.
+dsp_sp_redimp_hello,"Здравствуйте, это отдел продаж Red Imp Brewery…"
+dsp_sp_redimp_ask_off,Хотите отменить доставку?
+dsp_sp_redimp_off_done,"Хорошо, мы отменили вашу доставку."
+dsp_sp_redimp_ask_on,Хотите возобновить доставку?
+dsp_sp_redimp_on_done,"Хорошо, мы всё устроим и пришлём кого-нибудь."
+dsp_sp_ashish_hello,"Привет, это Ашиш."
+dsp_sp_ashish_ask_off,Пока без пыли сновидений?
+dsp_sp_ashish_off_done,"Ладно, хоть ехать не надо."
+dsp_sp_ashish_ask_on,Возобновляем пыль сновидений?
+dsp_sp_ashish_on_done,"Хорошо, я сам привезу."
+dsp_sp_caulson_hello,GP Mining слушает.
+dsp_sp_caulson_ask_off,Больше не нужна руда?
+dsp_sp_caulson_off_done,"Понял, запишу."
+dsp_sp_caulson_ask_on,Хотите заказать руду?
+dsp_sp_caulson_on_done,"Хорошо, впишу вас обратно."
+dsp_sp_dale_hello,"Третьего уха, которое нас слушает, нет?"
+dsp_sp_dale_ask_off,Стоп?
+dsp_sp_dale_off_done,Понял.
+dsp_sp_dale_ask_on,Продолжаем?
+dsp_sp_dale_on_done,Товар получите.
+dsp_mortgage_name,Ипотека
+dsp_no_questions_name,"Без лишних вопросов"
+dsp_no_questions_description,"С всех предметов снимаются метки «краденое» и «контрабанда». Проверки отключены. В этом сохранении нельзя получить достижение ""Clean Hands""."
+dsp_share_cigarette_name,"Угостить сигареткой"
+dsp_share_cigarette_description,Угостите клиента пачкой сигарет: это повысит его бюджет и множитель торговой репутации, а также даст вам небольшой бонус к торговле. Настоящие сигареты дают вдвое больший эффект, чем поддельные.
+dsp_share_cigarette_bonus_buy,"Угостить сигареткой: цена покупки"
+dsp_share_cigarette_bonus_sell,"Угостить сигареткой: цена продажи"
+dsp_share_cigarette_no_customer,Сначала обслужите клиента, а потом угощайте сигаретой.
+dsp_share_cigarette_already,Этот клиент уже получал от вас сигарету.
+dsp_share_cigarette_line_genuine_1,"Вот это хорошая вещь. Спасибо — сегодня я могу позволить себе чуть больше."
+dsp_share_cigarette_line_genuine_2,"Хм, настоящие. У вас есть вкус, и вы щедры."
+dsp_share_cigarette_line_genuine_3,"То, что надо. С меня причитается."
+dsp_share_cigarette_line_fake_1,"...Вкус какой-то не такой."
+dsp_share_cigarette_line_fake_2,"Да ладно, за бесплатно. Не жалуюсь."
+dsp_share_cigarette_line_fake_3,"Эта штука... ладно, сойдёт."
+dsp_share_cigarette_menu,Угостить сигаретой
+dsp_distributor_supplies_1,"Открывает поставщиков: пивоварня «Красный бес», химик нижних уровней, фармацевт верхнего уровня и горнодобывающий кооператив GP."
+dsp_distributor_supplies_2,"Открывает «Расширение витрины I»."
+dsp_distributor_supplies_3,Доп. оборудование: склад
+dsp_distributor_supplies_5,"Стартовые кредиты: 200."
+dsp_distributor_supplies_4,Бесплатные образцы всех поставщиков уже лежат на складе.
+dsp_better_broker_name,Добросовестный брокер
+dsp_better_broker_description,"Рыночные заказы и клиенты чаще спрашивают громоздкие товары, которые у вас уже есть, особенно в день оплаты аренды. Рыночные заказы никогда не просят один и тот же предмет дважды."
+dsp_notorious_villain_name,Известный злодей
+dsp_notorious_villain_description,Каждый выбранный нейтральный или отрицательный перк даёт вам 30 дополнительных кредитов на старте. Этот перк считается отрицательным.
+dsp_cyberpsychosis_name,Киберпсихоз
+dsp_cyberpsychosis_description,"Лимит стартовых ячеек перков увеличен на 3. В начале забега этот перк заменяется случайным отрицательным перком на 1 очко."
+dsp_no_trash_janitor_1,Я знаю, что вы что-то сделали со своим мусорным баком.
+dsp_no_trash_janitor_2,Строго говоря, как только мусорный бак начинают использовать для товара, он перестаёт быть мусорным баком.
+dsp_no_trash_janitor_3,"Бизнес есть бизнес, так что ваш ""мусорный бак"" мы убирать не будем — убираться можете сами."
+dsp_no_trash_janitor_4,"Тем не менее, если вы захотите присоединиться к подпольной торговле, вам по-прежнему рады."
+dsp_underground_trade_name,Подпольная торговля
+dsp_snack_addiction_name,Зависимость от снеков
+dsp_snack_addiction_description,"Если вы не едите снеки регулярно, вы получаете 8% штраф к торговле. Зависимость можно вылечить... но так ли это необходимо?"
+dsp_snack_addiction_log_start,Зависимость от снеков: ломка начнётся через {0} дн.
+dsp_snack_addiction_log_cure,"Зависимость от снеков: снова тяга, сделки хуже (вылечено через {0} дн.)"
+dsp_snack_addiction_withdrawal,"Зависимость от снеков: вас снова тянет. Торговля страдает."
+dsp_snack_addiction_cured,"Зависимость от снеков: вы достаточно долго обходились без снеков. Вы излечились."
+dsp_snack_addiction_suppressed,"Вы жуёте снек. Руки перестают дрожать."
+dsp_trashcan_name_notrash,"""Мусорный бак"""
+dsp_trashcan_desc_notrash,"На самом деле это тайник, а не мусорный бак. Полиция не видит, что внутри."
+dsp_trashcan_desc_ondump,"У этого мусорного бака нет дна — всё, что вы положите внутрь, падает прямо на пол Свалки. До конца ночи вы можете это забрать."
+dsp_opening_bonus_name,Стартовый бонус
+dsp_opening_bonus_description,Получите 7% бонус к торговле. Он уменьшается на 1% в день, пока эффект не исчезнет.
+dsp_opening_bonus_bonus_buy,Стартовый бонус: цена покупки -X%
+dsp_opening_bonus_bonus_sell,Стартовый бонус: цена продажи +X%
+dsp_byproduct_name,Побочный бизнес поставщиков
+dsp_byproduct_description,"После успешной сделки каждый поставщик приходит ещё раз с товаром, похожим на его основной ассортимент. Общая стоимость этих товаров растёт со днями, и они всегда идут по оптовой цене."
+dsp_byproduct_wholesale,Оптовая цена: цена покупки -X%
+dsp_byproduct_return_brewer,Представитель попросил меня привезти и остатки товара. Взгляните.
+dsp_byproduct_return_chemist,Сделал по-быстрому. Нужно?
+dsp_byproduct_return_pharma,Один ваш знакомый просил передать: не спрашивайте.
+dsp_byproduct_return_miner,"Хвост партии с шахты. Бери, что хочешь, а?"
+dsp_byproduct_return_done,Вот и всё. Я пошёл.
+dsp_pharma_courier_name,Курьер аптеки
+dsp_wild_lover_name,Информатор Уайльда
+dsp_wild_lover_description,"Телефон Уайльда разблокирован с самого начала. Раз в день звонок Уайльду позволяет обменяться сведениями иносказательно и даёт 10 единиц благосклонности Уайльда."
+dsp_wild_lover_contact,Уайльд
+dsp_wall_expansion_name,Расширение стены
+dsp_wall_expansion_description,Дыра в стене становится 4×4.
+dsp_built_on_dump_serpico,Я набрал кучу еды на свалке. Понятия не имею, как ты её сюда спустил.
+# предвидение / спекулянт / придирчивые клиенты / жёсткий торг
+dsp_foreknowledge_name,Осведомлённость
+dsp_foreknowledge_description,Вы узнаёте, какие события принесёт завтрашний день.
+dsp_foreknowledge_log,Осведомлённость: запланированные события на завтра: X
+dsp_foreknowledge_odds,"Обычное событие: X% шанс, что завтра оно произойдёт"
+dsp_foreknowledge_none,"Сейчас запланированных событий нет. «Осведомлённость»: на завтра ничего не запланировано."
+dsp_speculator_name,Стадное чувство
+dsp_speculator_description,Все события, влияющие на цены, действуют на 50% сильнее.
+dsp_picky_customers_name,Богатый ассортимент
+dsp_picky_customers_description,Клиенты чаще выдвигают необычные требования.
+dsp_harsh_bargain_name,Запугивание клиентов
+dsp_harsh_bargain_description,Вы теряете 2 репутации, если подзываете клиента и не заключаете сделку.
+dsp_wild_lover_remark,Лао Ван
+dsp_silvertongue_name,Красноречие
+dsp_silvertongue_description,"Повышает успешность торга. Потеря репутации при торге уменьшается вдвое, а уступки, которые вы предлагаете при торге, приносят больше репутации."
+dsp_snack_addiction_menu,Съесть
+# Информатор Уайльда: телефонные реплики (пересобрано)
+# Информатор Уайльда: телефонные реплики (пересобрано)
+# Информатор Уайльда: телефонные реплики (пересобрано)
+dsp_wild_lover_line_news_harvest_1,Урожай снова скудный. Странный год.
+dsp_wild_lover_line_news_harvest_2,Сады внизу сгнили. Не рассчитывай на них в этом году.
+dsp_wild_lover_line_news_harvest_3,Настойка из цветоягоды дорожает. Пей сейчас или плати больше.
+dsp_wild_lover_line_news_harvest_4,Они валят всё на погоду. Погода, ага. Никто в это не верит.
+dsp_wild_lover_line_news_harvest_5,Скупщики довольно ухмыляются. Спорим, тебе не до смеха.
+dsp_wild_lover_line_news_build_1,В верхнем городе опять вскрывают дорогу. Уже полгода.
+dsp_wild_lover_line_news_build_2,Половина улицы огорожена. Обходи.
+dsp_wild_lover_line_news_build_3,Сваебои всю ночь. Ты спишь? А я нет.
+dsp_wild_lover_line_news_build_4,Третья бригада на этой стройке. С каждым разом хуже.
+dsp_wild_lover_line_news_build_5,И для кого это вообще строят. Чёрт знает.
+dsp_wild_lover_line_news_evidence_1,Хранилище улик вскрыли. Прошлой ночью.
+dsp_wild_lover_line_news_evidence_2,У Службы безопасности что-то пропало. Что — не говорят.
+dsp_wild_lover_line_news_evidence_3,Пару дней туда не суйся. Слышишь?
+dsp_wild_lover_line_news_evidence_4,Замок открыли изнутри. Кто-то из своих.
+dsp_wild_lover_line_news_evidence_5,Они копают. В спешке. Не попадайся им на глаза.
+dsp_wild_lover_line_news_med_1,Медикаменты кончились. Бинты теперь на вес золота.
+dsp_wild_lover_line_news_med_2,Бинты подорожали втрое. Бери или уходи.
+dsp_wild_lover_line_news_med_3,Клиники выдают по норме. Два рулона на человека, не больше.
+dsp_wild_lover_line_news_med_4,Пакетов крови не хватает. Очередь через всю улицу.
+dsp_wild_lover_line_news_med_5,На чёрном рынке товар есть. Цены безумные. Решай сам.
+dsp_wild_lover_line_news_meteor_1,Сегодня метеорный поток. Не стой у окна.
+dsp_wild_lover_line_news_meteor_2,Они герметизируют оболочку. Возвращайся пораньше.
+dsp_wild_lover_line_news_meteor_3,Метеоры проходят — свет мигает. Всё как всегда.
+dsp_wild_lover_line_news_meteor_4,Кто-то на этом задирает цены. Деловая хватка.
+dsp_wild_lover_line_news_meteor_5,Посмотри вверх. Бесплатное шоу. Только сегодня.
+dsp_wild_lover_line_after_burglary_1,Комиссионку вскрыли прошлой ночью. Дверь даже не была заперта.
+dsp_wild_lover_line_after_burglary_2,Замок цел. Кто-то из знакомых. Держи язык за зубами.
+dsp_wild_lover_line_after_burglary_3,Пропала только мелочь. Скажи, что это не странно.
+dsp_wild_lover_line_after_burglary_4,Хозяин ругается всё утро. Уже голос сорвал.
+dsp_wild_lover_line_after_burglary_5,С твоим делом всё в порядке? Просто спрашиваю.
+dsp_wild_lover_line_after_freshdump_1,На свалке свежий завоз. Большой.
+dsp_wild_lover_line_after_freshdump_2,Свалили сегодня утром. Ещё никто не трогал.
+dsp_wild_lover_line_after_freshdump_3,Кто-то там торчит. Всю ночь.
+dsp_wild_lover_line_after_freshdump_4,В металлоломе целые слитки. Настоящие.
+dsp_wild_lover_line_after_freshdump_5,Иди до полудня. После — только объедки от объедков.
+dsp_wild_lover_line_after_restock_1,Товар завезли. Пришёл в полночь. Никто не видел.
+dsp_wild_lover_line_after_restock_2,Оптовики сдались. Бери, сколько сможешь.
+dsp_wild_lover_line_after_restock_3,Твои полки наконец-то можно забить.
+dsp_wild_lover_line_after_restock_4,Придёшь поздно — получишь остатки. Потом не жалуйся.
+dsp_wild_lover_line_after_georgio_1,Джорджио вчера ночью тебе подсобил. Не делай вид, что не заметил.
+dsp_wild_lover_line_after_georgio_2,Он там был. Ты просто его не видел.
+dsp_wild_lover_line_after_georgio_3,Этот должок записан на его счёт. Ты его вернёшь.
+dsp_wild_lover_line_after_georgio_4,Болтает много, но мужик надёжный.
+dsp_wild_lover_line_after_jackclosed_1,Джексон закрылся. Ворота опущены до конца.
+dsp_wild_lover_line_after_jackclosed_2,Задолжал за аренду. Сбежал. Уехал в ту же ночь.
+dsp_wild_lover_line_after_jackclosed_3,Не ищи. Не найдёшь. Пустая трата времени.
+dsp_wild_lover_line_after_jackclosed_4,Внутри пусто. Свет всё ещё горит. Жутко.
+dsp_wild_lover_line_after_jackdiscount_1,У Джексона распродажа. Скидка семьдесят, всё под ноль.
+dsp_wild_lover_line_after_jackdiscount_2,Распродаёт всё. Не спрашивай зачем. Бесполезно.
+dsp_wild_lover_line_after_jackdiscount_3,Придёшь поздно — останется хлам. Брать нечего.
+dsp_wild_lover_line_after_jackdiscount_4,С такими ценами он в убыток. Понятия не имею зачем.
+dsp_wild_lover_line_after_specialstock_1,Пришла партия. Такая, что на полки не ставят.
+dsp_wild_lover_line_after_specialstock_2,В дыре в стене что-то запихнули. Сходи посмотри сам.
+dsp_wild_lover_line_after_specialstock_3,Держи это подальше от глаз. Ты понял, о чём я.
+dsp_wild_lover_line_after_specialstock_4,Не спрашивай, откуда эта партия. Я бы тебе не сказал.
+dsp_wild_lover_line_money_broke_1,Счёт у тебя почти пуст. Сколько дней осталось.
+dsp_wild_lover_line_money_broke_2,Такой безденежный, а всё равно звонишь. Зачем.
+dsp_wild_lover_line_money_broke_3,Сначала выживи. Не закупайся. Слышишь.
+dsp_wild_lover_line_money_broke_4,С арендой шатко, да. Тяжёлый месяц.
+dsp_wild_lover_line_money_broke_5,Тц. И это ты называешь деньгами. Что на это купишь.
+dsp_wild_lover_line_money_broke_6,Сколько не хватает. Назови цифру.
+dsp_wild_lover_line_money_tight_1,Туговато. Понимаю. У всех так.
+dsp_wild_lover_line_money_tight_2,Туговато — значит заказывай меньше. Не насилуй себя.
+dsp_wild_lover_line_money_tight_3,Месяц вытягиваешь? Скажи, если нет.
+dsp_wild_lover_line_money_tight_4,Не играй в героя. Я видел. Не работает.
+dsp_wild_lover_line_money_tight_5,Будет не хватать — дай знать. Не тяни.
+dsp_wild_lover_line_money_tight_6,Растяни. Больше у тебя нет. Пусть хватит.
+dsp_wild_lover_line_money_normal_1,Средне. Достаточно — это достаточно. Не жадничай.
+dsp_wild_lover_line_money_normal_2,Еле-еле. С голоду не умрёшь, но и не скопишь.
+dsp_wild_lover_line_money_normal_3,На аренду хватает. Больше ничего не остаётся.
+dsp_wild_lover_line_money_normal_4,Неплохо. Не спускай всё. Оставь на руках.
+dsp_wild_lover_line_money_normal_5,Как всегда, да? Логично.
+dsp_wild_lover_line_money_ok_1,Появилась свобода? Похоже на то.
+dsp_wild_lover_line_money_ok_2,Лишние деньги. Не свети ими. Привлекают взгляды.
+dsp_wild_lover_line_money_ok_3,Красиво. Купишь мне выпить?
+dsp_wild_lover_line_money_ok_4,С такими деньгами какое-то время можно позволить себе проблемы.
+dsp_wild_lover_line_money_rich_1,Тц. Ты при деньгах. Даже скрыть не можешь.
+dsp_wild_lover_line_money_rich_2,На такие суммы обращают внимание. Держи ухо востро.
+dsp_wild_lover_line_money_rich_3,Богат ты или нет, ночью не гуляй. На станции неспокойно.
+dsp_wild_lover_line_money_rich_4,Такой богатый, а всё ещё такой жадный. Уважаю.
+dsp_wild_lover_line_svc_insurance_1,Страховка оформлена. Должна сработать. Чудес не жди.
+dsp_wild_lover_line_svc_insurance_2,Если что-то случится, сначала звони мне. Не разбирайся сам.
+dsp_wild_lover_line_svc_insurance_3,Я прочитал условия. Ловушек немного. Две.
+dsp_wild_lover_line_svc_janitorial_1,Уборщики придут сегодня. Хоть немного приберись.
+dsp_wild_lover_line_svc_janitorial_2,Освободи проход. Они не проберутся.
+dsp_wild_lover_line_svc_janitorial_3,Пол будет чище твоего лица. Поверь.
+dsp_wild_lover_line_svc_wildfixer_1,Мастер придёт сегодня. Оставь дверь открытой.
+dsp_wild_lover_line_svc_wildfixer_2,Он всё чинит. Не спрашивает, откуда. Молчит.
+dsp_wild_lover_line_svc_wildfixer_3,Сломанную вещь. Покажи ему. Не разбирай сам.
+dsp_wild_lover_line_svc_cartel_1,Картель у твоей двери. Двое.
+dsp_wild_lover_line_svc_cartel_2,Ты заплатил. Не высовывайся. Сиди тихо.
+dsp_wild_lover_line_svc_cartel_3,Кто-то дежурит у двери. Иди спать. Не открывай окно.
+dsp_wild_lover_line_svc_crimnet_1,Сеть работает. Пользуйся. Не шуми.
+dsp_wild_lover_line_svc_crimnet_2,Слухи бегут быстрее людей. Пользуйся. Осторожно.
+dsp_wild_lover_line_svc_crimnet_3,Имён там нет. Но они помнят.
+dsp_wild_lover_line_svc_power_1,Электричество подключили. Не включай всё сразу.
+dsp_wild_lover_line_svc_power_2,Не запускай всё разом. Выбьет.
+dsp_wild_lover_line_chain_ship_1,Снаружи дрейфует корабль. Не в манифесте. Никто его не признаёт.
+dsp_wild_lover_line_chain_ship_2,Пристыковался ночью. Не издал ни звука. Странно.
+dsp_wild_lover_line_chain_ship_3,Половину груза выгрузили. Остальное просто стоит.
+dsp_wild_lover_line_chain_ship_4,Один мёртвый на борту. Никто не сообщил. Никто не спрашивал.
+dsp_wild_lover_line_chain_ship_5,Служба безопасности поднялась на борт. Трое. Без формы.
+dsp_wild_lover_line_chain_ship_6,Корабль ушёл за ночь. Груз так и лежит здесь.
+dsp_wild_lover_line_chain_ship_7,В грузе есть ящик. Заперт. Тяжёлый.
+dsp_wild_lover_line_chain_ship_8,Ящик открыт. Пусто. Ничего внутри.
+dsp_wild_lover_line_chain_necklace_1,Кто-то принёс колье в ломбард. Говорил мало.
+dsp_wild_lover_line_chain_necklace_2,На обратной стороне подвески вырезано имя. Глубокая гравировка.
+dsp_wild_lover_line_chain_necklace_3,Имя принадлежит начальнику Службы безопасности. Подумай об этом.
+dsp_wild_lover_line_chain_necklace_4,Так за ним и не пришёл. Ни разу.
+dsp_wild_lover_line_chain_necklace_5,Потом кто-то пришёл и начал расспрашивать. Много. Прямо мне в лицо.
+dsp_wild_lover_line_chain_necklace_6,Я сказал, что ничего не видел. Всё. Закроем тему.
+dsp_wild_lover_line_chain_debt_1,Теперь они выбивают твой долг. Кто-то заходил.
+dsp_wild_lover_line_chain_debt_2,Новый вышибала. Не любит разговаривать. Не зли его.
+dsp_wild_lover_line_chain_debt_3,Тебе назвали дату. Конец месяца.
+dsp_wild_lover_line_chain_debt_4,Дату сдвинули. На эту неделю. На ближайшие дни.
+dsp_wild_lover_line_chain_debt_5,Есть деньги или нет. Говори. Не притворяйся мёртвым.
+dsp_wild_lover_line_chain_uniform_1,Кто-то продаёт старую форму. Выглядит старой.
+dsp_wild_lover_line_chain_uniform_2,Знаки отличия сняты. Остались дырки от ниток. Их не спрячешь.
+dsp_wild_lover_line_chain_uniform_3,Покупатель — старик. Из верхнего города. Хорошо одет.
+dsp_wild_lover_line_chain_uniform_4,Он так и не забрал её. Уже два дня.
+dsp_wild_lover_line_chain_uniform_5,Внутри зашита бумага. Зашито наглухо.
+dsp_wild_lover_line_chain_uniform_6,Всего лишь серийный номер. Больше ничего.
+dsp_wild_lover_line_chain_sting_1,Служба безопасности устраивает облаву. Не будь идиотом.
+dsp_wild_lover_line_chain_sting_2,Они подослали подставного покупателя. Хорошо играет. Слишком много говорит.
+dsp_wild_lover_line_chain_sting_3,Парень задаёт слишком много вопросов. Странно. Держись от него подальше.
+dsp_wild_lover_line_chain_sting_4,Кто-то уже попался. Его забрали прошлой ночью.
+dsp_wild_lover_line_chain_sting_5,Сеть закроется через день-два. Сиди тихо. Никаких поставок.
+dsp_wild_lover_line_chain_sting_6,Ничего не продавай. Закрой дверь. Отдохни пару дней.
+dsp_wild_lover_line_chain_sign_1,Твоя вывеска повисла криво. Кто-то её трогал.
+dsp_wild_lover_line_chain_sign_2,Кто-то снимал её прошлой ночью. Новые шурупы.
+dsp_wild_lover_line_chain_sign_3,За ней что-то спрятано. На ощупь твёрдое.
+dsp_wild_lover_line_chain_sign_4,Вытащи это. Только не у двери. Внутри.
+dsp_wild_lover_line_chain_sign_5,Прочитай и сожги. Не спрашивай. Не храни.
+dsp_wild_lover_line_chain_letter_1,В твой магазин пришло несколько писем. Без марок.
+dsp_wild_lover_line_chain_letter_2,Без обратного адреса. И размазано.
+dsp_wild_lover_line_chain_letter_3,Все написаны одним почерком. Жёсткий почерк.
+dsp_wild_lover_line_chain_letter_4,Последнее пустое. Внутри ничего.
+dsp_wild_lover_line_mix_broke_build_1,Без денег, да ещё и стройка. Конечно. Идеальное время.
+dsp_wild_lover_line_mix_broke_build_2,Стройка отпугивает клиентов. Тебе только хуже. Без денег станет ещё тяжелее.
+dsp_wild_lover_line_mix_med_noins_1,Товара не хватает, страховки нет. Молодец. Смело.
+dsp_wild_lover_line_mix_med_noins_2,Если что-то случится, ты даже бинты не купишь. Про лекарства вообще молчу.
+dsp_wild_lover_line_mix_meteor_free_1,Метеоры, а у тебя есть деньги. Забирайся глубже. Не высовывайся.
+dsp_wild_lover_line_mix_meteor_free_2,С такими деньгами снимай жильё глубже. На этом не экономь. Жизнь важнее.
+dsp_wild_lover_line_mix_harvest_rich_1,Урожай скудный. У тебя есть деньги. Закупись. Пока это не сделали другие.
+dsp_wild_lover_line_mix_evidence_crim_1,Хранилище вскрыто, а ты ещё платишь за сеть. Деньги на ветер.
+dsp_wild_lover_line_daily_1,Сегодня никто не звонил. Только ты.
+dsp_wild_lover_line_daily_2,На станции жутко тихо. Что-то не так.
+dsp_wild_lover_line_daily_3,Только поел. Ты рано звонишь. Позвони позже.
+dsp_wild_lover_line_daily_4,У тебя ещё свет горит? Это во сколько ты звонишь.
+dsp_wild_lover_line_daily_5,Читал газету? Неважно. Там ничего нет.
+dsp_wild_lover_line_daily_6,Этот чёртов телефон. Вечно трещит. Ничего не слышно.
+dsp_wild_lover_line_daily_7,Жду одного человека. Всё ещё жду. Он не придёт.
+dsp_wild_lover_line_daily_8,Расслабься. Слова никуда не денутся. Помедленнее.
+dsp_wild_lover_line_daily_9,Спишь нормально? А я вот нет, уже два дня.
+dsp_wild_lover_line_daily_10,Этот запах всё ещё в твоём магазине? Голова кругом идёт.
+dsp_wild_lover_line_daily_11,Сегодня никого не хочу видеть. Никого ко мне не присылай.
+dsp_wild_lover_line_daily_12,Кто-то мне должен. Притворяется мёртвым. Не берёт трубку.
+dsp_wild_lover_line_daily_13,Сигареты кончились. Злой. Ни одной не осталось.
+dsp_wild_lover_line_daily_14,Народ здесь с каждым днём всё страннее. Один другого хуже.
+dsp_wild_lover_line_daily_15,Надо будет выйти после обеда. Нет, завтра.
+dsp_wild_lover_line_daily_16,Угадай, кого я встретил. Не угадаешь.
+dsp_wild_lover_line_daily_17,Не начинай. Меня это бесит. Я и так злой.
+dsp_wild_lover_line_daily_18,У тебя ещё остались пустые бутылки? Мне не хватает.
+dsp_wild_lover_line_daily_19,Эта работа — сплошной балласт. Платят мало, работы больше.
+dsp_wild_lover_line_daily_20,Загляну через пару дней. Подходит?
+dsp_wild_lover_line_daily_21,Сегодня в газете половина — реклама. Вторая половина — мусор.
+dsp_wild_lover_line_daily_22,Я голоден. Позже. Тогда и поговорим.
+dsp_wild_lover_line_daily_23,Голос у тебя не тот. Что случилось.
+dsp_wild_lover_line_daily_24,Ладно. Кладу трубку. Занят.
+dsp_wild_lover_greet_1,Говори.
+dsp_wild_lover_greet_2,Мм. Давай.
+dsp_wild_lover_greet_3,Опять ты.
+dsp_wild_lover_greet_4,Что.
+dsp_wild_lover_greet_5,Да, говори.
+dsp_wild_lover_greet_6,Слушаю.
+dsp_wild_lover_greet_7,Быстрее. Занят.
+dsp_wild_lover_greet_8,Быстро взял.
+dsp_wild_lover_greet_9,Денег не хватает?
+dsp_wild_lover_greet_10,Хоть вовремя.
+dsp_wild_lover_greet_11,Поздно.
+dsp_wild_lover_greet_12,Ладно, валяй.
+dsp_wild_lover_opt_1,Тут кое-что случилось
+dsp_wild_lover_opt_2,Слышал?
+dsp_wild_lover_opt_3,С деньгами туго
+dsp_wild_lover_opt_4,Есть сообщение для тебя
+dsp_wild_lover_opt_5,Насчёт прошлой ночи
+dsp_wild_lover_opt_6,Ничего. Скучно
+dsp_wild_lover_reply_1_1,Какое именно. Выкладывай.
+dsp_wild_lover_reply_1_2,Мм. Так и думал.
+dsp_wild_lover_reply_1_3,Без кругов. Факты.
+dsp_wild_lover_reply_2_1,Слышал что.
+dsp_wild_lover_reply_2_2,Я узнал первым.
+dsp_wild_lover_reply_2_3,Продолжай.
+dsp_wild_lover_reply_3_1,Насколько туго.
+dsp_wild_lover_reply_3_2,Тогда заказывай меньше.
+dsp_wild_lover_reply_3_3,Дотянешь до конца месяца?
+dsp_wild_lover_reply_4_1,От кого.
+dsp_wild_lover_reply_4_2,Не выпендривайся.
+dsp_wild_lover_reply_4_3,Оставь. Я запомню.
+dsp_wild_lover_reply_5_1,Какое дело.
+dsp_wild_lover_reply_5_2,Меня там вчера не было.
+dsp_wild_lover_reply_5_3,Лучше бы тебя там не было.
+dsp_wild_lover_reply_6_1,Тогда зачем звонишь.
+dsp_wild_lover_reply_6_2,Тогда клади трубку.
+dsp_wild_lover_reply_6_3,Скучно. Ну конечно.
+dsp_meeting_room_name,Низкий потолок
+dsp_meeting_room_description,Основной склад теряет два ряда.
+dsp_rat_infestation_name,Нашествие крыс
+dsp_rat_infestation_description,Уборка стоит на 10 кредитов дороже. Каждый день ваш основной склад заполняется... крысиным помётом. Вы можете нанять крысолова в ночных услугах, чтобы избавиться от этого перка.
+dsp_cold_shop_name,Магазин-холодильник
+dsp_cold_shop_description,"На старте у вас 1 потрёпанный холодильник, 1 ящик пива «Красный бес» и 2 коробки ванильного мороженого Beis премиум."
+dsp_godzilla_name,Годзилла
+dsp_godzilla_description,Раз в день поедание ядерных отходов даёт вам 3 дополнительных ночных действия. Каждый понедельник менеджер по корпоративным отходам приносит к вашей двери одну банку ядерных отходов.
+dsp_godzilla_menu,Съесть
+dsp_godzilla_eaten,Вы проглатываете банку ядерных отходов. Сегодня ночью вы чувствуете себя неудержимым.
+dsp_godzilla_already,Вы уже ели ядерные отходы сегодня.
+dsp_godzilla_nightlog,Радиоактивные отходы держат вас на взводе всю ночь.
+dsp_godzilla_energized,Радиоактивные отходы держат вас на взводе — сегодня вы обслуживаете одного дополнительного клиента.
+dsp_godzilla_delivery,"Менеджер по корпоративным отходам привозит банку ядерных отходов и платит вам 100 кредитов, чтобы вы её забрали."
+dsp_service_exterminator,Крысолов
+dsp_rat_infestation_removed,Крысолов разобрался с крысами ~ постарайтесь не думать о стекле, которое они разбили прошлой ночью.
+dsp_strict_crackdown_name,Строгие облавы
+dsp_strict_crackdown_description,Коррумпированные полицейские не появляются. Краденый товар остывает вдвое медленнее.
+dsp_never_empty_handed_name,Не с пустыми руками
+dsp_never_empty_handed_description,"Если при уходе с локации хотя бы один карман пуст, вы получаете 15 кредитов."
+dsp_never_empty_log,Вы вернулись ни с чем и всё равно положили в карман 15 кредитов.
+dsp_never_empty_notify,Не с пустыми руками: +15 кредитов
+dsp_patience_limit_name,Короткое терпение
+dsp_patience_limit_description,Клиенты ждут всего одну минуту.
+dsp_patience_limit_timeout,У клиента закончилось терпение.
+dsp_hero_history_name,Теория великого человека
+dsp_hero_history_description,Торговля со знаменитостями даёт двойную репутацию.
+dsp_gathering_storm_name,Поднимающаяся буря
+dsp_gathering_storm_description,"Сильно повышает шанс появления разыскиваемых преступников, пока вы не встретите всех или не донесёте на одного из них либо не застрелите его."
+dsp_gathering_done,Поднимающаяся буря: разыскиваемые преступники затихли.
+dsp_former_geologist_name,Бывший геолог
+dsp_former_geologist_description,"Вы можете попробовать любое вещество, чтобы определить его состав."
+dsp_former_geologist_menu,Отпить глоток
+dsp_former_geologist_too_little,Там слишком мало для глотка.
+dsp_fruit_battery_name,Фруктовая батарейка
+dsp_fruit_battery_description,Нутрифрукты можно использовать как батарейку: каждый 1 кДж энергии расходует 10 ккал его питательности. Продать его как батарейку всё равно нельзя.
+dsp_godzilla_visit_line,Месячная норма отходов снова пришла. Сделай одолжение и забери у меня эту банку.
+dsp_godzilla_visit_offer,"Одна банка ядерных отходов. Забери её, и я заплачу тебе 100 кредитов."
+dsp_godzilla_visit_buy,Договорились. Банка моя.
+dsp_foreknowledge_when_today,сегодня
+dsp_foreknowledge_when_tomorrow,завтра
+dsp_foreknowledge_when_after, дней спустя
+dsp_foreknowledge_price_tag,цена
+dsp_foreknowledge_price_name,Изменение цены
+dsp_prohibition_name,Сухой закон
+dsp_prohibition_description,Весь алкоголь считается контрабандой низкой категории. Бражка стоит 50 и считается алкоголем и табаком.
+dsp_tobacco_tax_name,Налог на табак
+dsp_tobacco_tax_description,Сигареты получают 50% розничной наценки. Но вам достаётся только 20% этой наценки.
+dsp_blood_donor_name,Пункт сдачи крови
+dsp_blood_donor_description,"Раз в день вы можете сдать кровь, использовав пакет с кровью, и получить ещё один пакет с кровью. Из-за этого на следующий день вы потеряете одного клиента."
+dsp_force_open_name,Грубая сила
+dsp_force_open_description,"Вы можете вскрыть ящики с припасами плазменным резаком или ломом. Лом при этом сломается, но уничтожит меньше содержимого."
+dsp_vendetta_name,Вендетта
+dsp_vendetta_description,"Без оружия вы не можете совершать ночные действия. Вы можете нанять «профессионала» в ночных услугах, чтобы избавиться от этого перка."
+dsp_service_professional,Профессионал
+dsp_vendetta_no_weapon,"Вендетта: в рюкзаке, который вы берёте, нет оружия - сегодня вечером вы никуда не пойдёте."
+dsp_vendetta_removed,Вендетта: профессионал всё уладил. Перк снят.
+dsp_blood_donor_menu,Сдать кровь
+dsp_blood_donor_daily,Раз в день
+dsp_blood_donor_done,"Донорство завершено: на один пакет с кровью больше, а завтра вы упустите одного клиента."
+dsp_blood_donor_already,Вы уже сдавали кровь сегодня.
+dsp_blood_donor_no_space,Для ещё одного пакета с кровью нет места.
+dsp_revolutionary_influence_name,Влияние Революции
+dsp_revolutionary_influence_description,"Если ваша репутация с Революцией составляет 20 или выше, Один после сделки расскажет вам о событии, которое Революция задумала в ближайшие три дня."
+dsp_cracker_name,Взломщик
+dsp_cracker_description,"Пока вы учились у Наставника, вы пристрастились вскрывать ящики. Чаще всего это окупается — если у вас есть чем их открыть."
+dsp_cracker_tag,Больше черт: наверное, чудик
+dsp_cracker_supplies_1,"Дополнительное устройство (тайник контрабандиста, улучшенный)."
+dsp_cracker_supplies_2,Изношенный дешифратор кодов.
+dsp_cracker_supplies_3,3 пустые карты доступа и 1 карта доступа командования.
+dsp_cracker_supplies_4,2 разные ящика снабжения и чип карты доступа под каждый тип.
+dsp_cracker_supplies_5,Твой друг и другие продавцы предлагают тебе ящики снабжения.
+dsp_cracker_supplies_6,Чуть меньше удачи
+dsp_revolutionary_influence_slip_title,Сведения Революции
+dsp_revolutionary_influence_slip_body,Перед уходом Один понизил голос: в течение трёх дней Революция нанесёт удар — «{0}». В календаре это уже отмечено.
+dsp_service_professional_tooltip,Вендетта больше не будет вас беспокоить.
+dsp_scav_drone_name,Дрон-мусорщик
+dsp_scav_drone_description,У вас два лишних кармана. Мусор при поиске попадается реже.
+dsp_trust_fund_name,Фонд милосердия Keystone
+dsp_trust_fund_description,Каждый четверг вы получаете 50 кредитов.
+dsp_snake_oil_name,Змеиное масло
+dsp_snake_oil_description,На старте 20 флаконов крахмальной пыли сновидений; они не считаются контрабандой.
+dsp_charm_mushroom_name,Очаровательный гриб
+dsp_charm_mushroom_description,Сонник и Кошмарник считаются одновременно едой и наркотиком.
+dsp_jane_smith_male_name,Иван Иванов
+dsp_jane_smith_name,Мария Иванова
+dsp_jane_smith_description,Все имена показываются как Иван Иванов / Мария Иванова.
+dsp_scav_drone_extra,Дрон-мусорщик: вы притащили немного лишнего.
+dsp_trust_fund_paid,Фонд милосердия Keystone: за четверг пришло {0} кредитов.
+dsp_share_cigarette_not_cig,Этот вариант срабатывает только с сигаретами.
+dsp_share_cigarette_not_owned,Этой пачки у вас в руках нет.
+dsp_mutual_choice_name,Взаимный выбор
+dsp_mutual_choice_description,2 раза в день: клиент ушёл без сделки — в очередь добавляется 1 клиент.
+dsp_snake_oil_item_name,Змеиное масло
+dsp_newspaper_stand_name,Газетный киоск
+dsp_newspaper_stand_description,"Заплатите 10 кредитов в ночных услугах, чтобы получить 4 дополнительных газеты. Вы всегда можете продать каждому клиенту один экземпляр сегодняшней газеты по 8 кредитов."
+dsp_newspaper_stand_menu,Продать
+dsp_service_paper_delivery,Доставка газет
+dsp_service_paper_delivery_tooltip,10 кредитов: 4 дополнительных экземпляра сегодняшней газеты прибудут ночью
+dsp_newspaper_stand_sold,"Газета продана, +8 кредитов"
+dsp_newspaper_stand_already,Я уже купил сегодня газету.
+dsp_newspaper_stand_lou_line,Я не читаю газеты. Обычно это в газетах люди читают обо мне.
+dsp_newspaper_stand_delivered,Прибыло {0} экземпляров сегодняшней газеты
+dsp_watermelon_merge_name,Слияние фруктов
+dsp_watermelon_merge_description,"Два одинаковых по виду и размеру плода можно слить в один крупнее. Цветоягоды, наоборот, становятся мельче. Их ценность, калории и состав складываются."
+dsp_watermelon_merge_menu,Объединить (тратит такой же плод)
+dsp_watermelon_merge_done,"Объединено в более крупный {0}, стоимость {1} кредитов."
+dsp_watermelon_merge_max,Больше уже не станет.
+dsp_hydro_question_name,Гидропоника в трубах
+dsp_hydro_question_description,"Вы можете выращивать 2 растения прямо в водопроводном кране, и эти растения игнорируют концентрацию минералов. Улучшая трубу, можно выращивать до 6 растений. В начале даётся по одному семени каждого вида."
+dsp_hydro_need_tap,"Гидропоника в трубе: растения стоят в слотах, но кран ещё не подключён, поэтому они не растут. Откройте улучшение крана (сточная или ржавая вода), и они сразу продолжат расти."
+dsp_poet_admirer_name,Влюблённый поэт
+dsp_poet_admirer_description,Записки вашего поклонника — предметы роскоши стоимостью 50 кредитов.
+dsp_admirer_poem_1,"Кря-кря кричат скопы на речном островке. Скромная, добрая дева — пара для нашего князя. — Ши цзин, «Гуань цзюй»"
+dsp_admirer_poem_2,"Камыш и тростник густо зелены, белая роса стала инеем. Тот, о ком я думаю, где-то у воды. — Ши цзин, «Цзянь цзя»"
+dsp_admirer_poem_3,"В жизни и в смерти, в разлуке — мы дали слово нашим жёнам. Мы держали их за руки; нам суждено состариться вместе. — Ши цзин, «Цзи гу»"
+dsp_admirer_poem_4,"Когда же мы снова свидимся в тоске? Сегодня, в этот час — я не вынесу. — Ли Бо, «Песня осеннего ветра»"
+dsp_admirer_poem_5,"Кто входит в ворота тоски — узнаёт, как горька тоска. — Ли Бо, «Песня осеннего ветра»"
+dsp_admirer_poem_6,"У края земли есть конец; у тоски одной конца нет. — Янь Шу, «Весенняя грусть»"
+dsp_admirer_poem_7,"Пояс мой стал свободен, и я не жалею — он стёрт ради неё. — Лю Юн, «Ди лянь хуа»"
+dsp_admirer_poem_8,"Увидел океан — и никакая вода уже не вода; увидел гору У — и облако уже не облако. — Юань Чжэнь, «Пять стихов о тоске»"
+dsp_admirer_poem_9,"Не дай весеннему сердцу бежать за цветами — каждый цунь тоски сгорает в цунь пепла. — Ли Шанъинь, «Без названия»"
+dsp_admirer_poem_10,"Когда же мы срежем свечу у западного окна и поговорим об этой дождливой ночи в Ба? — Ли Шанъинь, «Написано дождливой ночью»"
+dsp_admirer_poem_11,"Нет крыльев феникса долететь до тебя — но одна нить связывает сердце с сердцем. — Ли Шанъинь, «Без названия»"
+dsp_admirer_poem_12,"Это чувство могло бы остаться памятью; но тогда я уже потерялся. — Ли Шанъинь, «Украшенная цитра»"
+dsp_admirer_poem_13,"Если любовь с двух сторон может длиться вечно — зачем им быть вместе день и ночь? — Цинь Гуань, «Бессмертные на Сорочьем мосту»"
+dsp_admirer_poem_14,"Тысячу раз ищу её в толпе; обернулся — а она там, где огни уже погасли. — Синь Цицзи, «Праздник фонарей»"
+dsp_admirer_poem_15,"Десять лет — живые и мёртвые тускнеют и отдаляются; я не думаю о тебе, но не могу забыть. — Су Ши, «Прибрежный город»"
+dsp_admirer_poem_16,"Час весенней ночи стоит тысячи золотых; у цветов есть аромат, у луны — тень. — Су Ши, «Весенняя ночь»"
+dsp_admirer_poem_17,"Позволь мне быть звездой, а тебе — луной, и освещать друг друга ночь за ночью. — Фань Чэнда, «Дальняя повозка»"
+dsp_admirer_poem_18,"Хочу лишь, чтобы твоё сердце было как моё; тогда тоска никогда не будет обманута. — Ли Чжии, «Бу суань цзы»"
+dsp_admirer_poem_19,"Обменяй моё сердце на своё — и только тогда узнаешь, как глубока эта память. — Гу Сюн, «Высказать сокровенное»"
+dsp_admirer_poem_20,"Мои мысли о тебе текут, как западная река: весь день на восток и без отдыха. — Юй Сюаньцзи, «Взгляд на реку»"
+dsp_admirer_poem_21,"Помню зелёную шёлковую юбку — и теперь люблю каждую травинку. — Ню Сицзи, «Шэн ча цзы»"
+dsp_admirer_poem_22,"Когда цветок созрел для сбора — сорви его; не жди пустой ветки. — Ду Цюнян, «Платье из золотых нитей»"
+dsp_admirer_poem_23,"Трудно встретиться и трудно расстаться; восточный ветер бессилен, и сотня цветов увядает. — Ли Шанъинь, «Без названия»"
+dsp_admirer_poem_24,"Ты приходил на ходулях, играя в коня, ты ходил вокруг моего места, играя с зелёными сливами. — Ли Бо, «Жена речного торговца»"
+dsp_admirer_poem_25,"На небе мы были бы птицами, летящими рядом; на земле — ветвями одного дерева. — Бо Цзюйи, «Вечная печаль»"
+dsp_admirer_poem_26,"Небо и земля переживут века — но и они кончатся; а эта печаль тянется и конца не имеет. — Бо Цзюйи, «Вечная печаль»"
+dsp_admirer_poem_27,"Пусть всем нам будет даровано долголетие — и за тысячу ли мы разделим один и тот же лунный свет. — Су Ши, «Прелюдия к водной мелодии»"
+dsp_admirer_poem_28,"Когда ты станешь стара, седа и сонна и, дремля у огня, возьмёшь эту книгу... — У. Б. Йейтс, «Когда ты будешь старой»"
+dsp_admirer_poem_29,"Но один человек любил в тебе душу странницы и любил печали твоего меняющегося лица. — У. Б. Йейтс, «Когда ты будешь старой»"
+dsp_admirer_poem_30,"Я помню чудное мгновенье: передо мной явилась ты, как мимолётное виденье, как гений чистой красоты. — А. С. Пушкин"
+dsp_admirer_poem_31,"Я вас любил: любовь ещё, быть может, в душе моей угасла не совсем. — А. С. Пушкин, «Я вас любил»"
+dsp_admirer_poem_32,"Её глаза на звёзды не похожи, нельзя уста кораллами назвать... — У. Шекспир, сонет 18"
+dsp_admirer_poem_33,"Я люблю тебя дыханием, улыбкой и слезами всей моей жизни. — Э. Б. Браунинг, «Сонеты с португальского»"
+dsp_admirer_poem_34,"Она идёт во всей красе, как ночь безоблачных краёв, в сиянье звёзд. — Дж. Байрон, «Она идёт во всей красе»"
+dsp_admirer_poem_35,"На крыльях песни, дорогая, умчимся мы с тобой. — Г. Гейне, «На крыльях песни»"
+dsp_admirer_poem_36,"Любовь моя — как красная роза, что в июне только расцвела. — Р. Бёрнс, «Красная, красная роза»"
+dsp_admirer_poem_37,"Ты улыбнулась и не сказала мне ничего — и я почувствовал, что долго ждал именно этого. — Р. Тагор, «Странствующие птицы»"
+dsp_admirer_poem_38,"Я хочу, чтобы ты была тихой: словно тебя нет. — П. Неруда, «Двадцать стихотворений о любви»"
+dsp_admirer_poem_39,"Зелёный, как я хочу тебя, зелёный. — Ф. Г. Лорка, «Сонный романс»"
+dsp_admirer_poem_40,"Я хотел бы потоком быть, горной рекой — пройти над камнями и крутизной. — Ш. Петёфи, «Будь рекой»"
+dsp_magician_piper_name,Крысолов
+dsp_magician_piper_description,"За каждую крысу, принесённую на свалку, вы можете обыскать её ещё один раз."
+dsp_careless_tutor_name,Рассеянный наставник
+dsp_careless_tutor_description,"Наставник не купил вам газету, хотя уверен, что купил. Газеты нет; события идут, но в календаре их нет. Подписка в ночных услугах снимает эту черту."
+dsp_service_newspaper_subscription,Подписка на газету
+dsp_scav_drone_pocket3,Карман №3
+dsp_scav_drone_pocket4,Карман №4
+dsp_newspaper_stand_no_customer_hint, (сейчас нет покупателя)
+dsp_blood_donor_row_done,Сегодня уже сдавали кровь
+dsp_hydro_open_menu,Открыть
+dsp_hydro_manual_name,Секрет гидропоники в кране
+dsp_hydro_manual_desc,"Без неё выращивать растения в водопроводном кране нельзя.\nДвойной щелчок по этому документу тоже открывает гидропонию в кране.\nЧтобы выращивать растения, нужно открыть водопровод."
+dsp_unlicensed_name,Работа без лицензии
+dsp_unlicensed_description,Чиновник торговой комиссии приходит на третий день.
+dsp_water_vending_name,Автомат с водой
+dsp_water_vending_description,Вы начинаете с автоматом с водой у входа в магазин. Клиенты могут сами покупать питьевую воду в нерабочее время.
+dsp_lucky_supply_name,Поставка удачи
+dsp_lucky_supply_description,Каждую неделю Джорджио приходит торговать и приносит 1 бутылку Жидкой удачи и 4 совершенно случайных предмета.
+dsp_thousand_miles_name,A Thousand Miles
+dsp_thousand_miles_description,"Пока играет музыка, вы получаете 5% бонуса к сделкам."
+dsp_thousand_miles_bonus_buy,Играет музыка: +X% к сделкам
+dsp_thousand_miles_bonus_sell,Играет музыка: +X% к сделкам
+dsp_one_for_ten_thousand_name,Один за десять тысяч
+dsp_one_for_ten_thousand_description,Репутация всех фракций меняется одновременно и одинаково.
+dsp_buddy_hi_1,"Здорово, приятель, это снова я."
+dsp_buddy_hi_2,"Как удача, приятель?"
+dsp_buddy_hi_3,"Приятель, приятель, глянь, что я нашёл!"
+dsp_buddy_hi_4,"Дай мне руку, пусть твоя удача ко мне перейдёт, приятель."
+dsp_buddy_hi_5,"Всегда рад видеть, как ты вытаскиваешь хорошее!"
+dsp_buddy_intro_1,"Приятель, глянь, какой новый ящик я нашёл. Спорим, там что-то стоящее!"
+dsp_buddy_choice_yes,"Я тоже так думаю."
+dsp_buddy_choice_no,"Не думаю."
+dsp_buddy_intro_2,"Ладно, посмотрим."
+dsp_buddy_end_1,"Нет!"
+dsp_buddy_end_2,"Вот невезение."
+dsp_buddy_end_3,"Но у меня есть идея. Может, ящики будешь открывать ты?"
+dsp_buddy_end_4,"Мы же друзья, что достал ты — то достал и я."
+dsp_buddy_end_5,"Договорились!"
+dsp_phone_bill_half_1,Это половина руды. Распродашь эту партию — выложу остальное.
+dsp_phone_bill_half_2,А вот вторая половина.
+
+dsp_buddy_end_choice_yes,Ладно, я открою.
+dsp_buddy_end_choice_no,С чего бы это мне?
+dsp_hawaii_training_name,Чему я научился на Гавайях
+dsp_hawaii_training_description,"В начале игры вы получаете 3 случайных перка, сумма очков которых равна -2. Не всё, чему учат на Гавайях, идёт на пользу."
+dsp_hawaii_announce,Чему я научился на Гавайях: получено {0}
+dsp_paid_training_name,Платное обучение
+dsp_paid_training_description,"Предел ячеек перков на старте увеличен на 3. Вы начинаете с предучебного кредита на 648 кредитов. Благодаря рекламе спонсора этот перк показывается как положительный."
+dsp_startrak_name,Startrak
+dsp_startrak_description,На 3 слота перков меньше. В начале игры вы получаете случайный набор сильных перков. Несовместим со всеми остальными перками.
+dsp_startrak_announce,Startrak: получено {0}
+dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_description,"В начале каждой недели вы получаете 200 кредитов и случайный перк, всего 4 недели. Перки идут от 0 очков до -3 очков."
+dsp_star_crossed_week,"Star-crossed: неделя {0}, +{1} кредитов, получено {2}"
+dsp_theyre_millions_name,They're Millions
+dsp_theyre_millions_description,"Количество аугментированных удваивается, но награды репутацией SEC и кредитами за убийство аугментированных уменьшаются вдвое.\nНа следующий день после появления аугментированных начинается недельное событие лихорадки.\nВ память о 1 000 000 проданных копий 7 ноября 2026."
+dsp_millions_start,"Лихорадка аугментированных началась: на этой неделе оружие, патроны и броня +25%, модули +50%."
+dsp_millions_end,Лихорадка аугментированных закончилась.
+dsp_vanessa_name,Ванесса
+dsp_vanessa_1_1,Меня зовут {vanessa}.
+dsp_vanessa_1_2,"Спасибо, продай мне модулей, спасибо."
+dsp_vanessa_1_3,"Спасибо, фракция сосуществования тебя ценит."
+dsp_vanessa_2_1,Я {vanessa}.
+dsp_vanessa_2_2,"Нужны модули, продаю обработанные модули."
+dsp_vanessa_2_3,"Спасибо, друг. Ешь."
+dsp_vanessa_friend_price,Дружеская цена
+dsp_vanessa_captured,Аугментированную поймали.
+dsp_service_paid_training,Студенческий кредит
+dsp_service_paid_training_tooltip,"Стоимость платного обучения: списывается каждый понедельник - 48 за первый платёж, затем по 100, всего 648. Условие спонсора, отменить нельзя."
+dsp_preset_save,Сохранить пресет
+dsp_preset_load,Загрузить пресет
+dsp_preset_export,Экспорт
+dsp_preset_rename,Переименовать
+dsp_preset_open,Пресеты
+dsp_preset_window_title,Стартовые пресеты
+dsp_preset_thanks,Спасибо за игру
+dsp_preset_unnamed,Без названия
+dsp_preset_default2,Чёрный рынок
+dsp_preset_default3,Ночной собиратель
+dsp_preset_numeral_label,Номера римскими цифрами
+dsp_preset_numeral_tooltip,Номера в окне как I, II, III…; выкл = 1, 2, 3…
+dsp_preset_preview,Перки ({0})
+dsp_preset_preview_more,+{0} ещё
+dsp_preset_preview_empty,(этот пресет пуст)
+dsp_preset_delete,Удалить
+dsp_preset_delete_ask,Подтвердить
+dsp_preset_deleted,Удалено
+dsp_preset_prev,Назад
+dsp_preset_next,Вперёд
+dsp_preset_close,Закрыть
+dsp_preset_row_save,Сохр.
+dsp_preset_row_load,Загр.
+dsp_perk_search_placeholder,Поиск перков (название / текст / id)...
+dsp_option_ui_scale,Увеличение интерфейса
+dsp_option_ui_scale_tooltip,Увеличивает экраны перков и специализации на 15%. Выключено — исходный размер.
+dsp_option_ui_scale_percent,Процент увеличения
+dsp_option_ui_scale_percent_tooltip,Масштаб экранов перков и специализации (100% — исходный размер).
+dsp_hydro_tt_upgrade,Улучшения:
+dsp_hydro_tt_up_output,Выход ({0}): {1}/{2}
+dsp_hydro_tt_up_seeds,Слоты семян ({0}): {1}/{2}
+dsp_wild_ration_name,Пункт выдачи пайков Уайльда
+dsp_wild_ration_description,Паёчные талоны обмениваются на расположение Уайльда. В пункте выдачи пайков вы покупаете за расположение Уайльда.
+dsp_service_underground_trade,Чёрный рынок
+dsp_service_underground_trade_tooltip,Каждую ночь проводит чёрный рынок с предметами из мусорки. Доступно только при включённой уборке.
+dsp_service_underground_trade_hint,Сначала включите уборку.
+dsp_service_stable_partnership,Стабильное партнёрство
+dsp_sunday_name,Воскресенье
+dsp_sunday_description,"Каждый день приходит на одного клиента больше, но по воскресеньям обычные клиенты не приходят. В воскресенье вы получаете бутылку вина и благословлены."
+dsp_career_advice_name,Служба консультации по карьере
+dsp_career_advice_description,"Предел ячеек перков на старте снижен на 1, потому что профессиональный консультант отвёл вас от всех неверных путей в карьере. Благодаря рекламе спонсора этот перк показывается как положительный."
+dsp_millions_event_name,Лихорадка аугментированных
+dsp_millions_event_desc,"Аугментированные идут потоком; оружие, патроны и броня +25%, модули +50%."
+
+dsp_vanessa_1_4,"Это нам не нужно, забирай."
+dsp_hydro_alcohol_smooth_name,Алкогольный поток
+dsp_hydro_alcohol_smooth_description,"Благодаря популярности гидропоники в трубах водопровод заполонили тростник, питафрукт и забродившие блумберри. Большинство примесей в воде из труб заменено крахмалом и спиртом."
+dsp_blood_donor_redeem,Обменять
+dsp_blood_donor_redeem_done,Обменяно: пакет с кровью стал продуктовой карточкой номиналом 40.
+dsp_around_world_80_name,Вокруг света за 80 дней
+dsp_around_world_80_description,Вы начинаете на 80-й день. В течение следующей недели вы столкнётесь со всеми событиями первых 80 дней. Вы начинаете с 1000 кредитов и 15 репутации у каждой фракции. Внимание: возможны ошибки.
+dsp_universal_liquid_name,Универсальная жидкость
+dsp_universal_liquid_description,"Вы можете использовать Нудку как отвёртку, плазменный резак, кусачки для проводов или извлекатель модулей. Вы начинаете с одной бутылкой Нудки."
+dsp_beer_hall_orator_name,Пивной оратор
+dsp_beer_hall_orator_description,"Вы начинаете с ящика пива «Красный бес». Каждая проданная бутылка пива приносит 0,1 репутации."
+dsp_manifest_destiny_name,Явное предначертание
+dsp_manifest_destiny_description,"Вы получаете удачу, равную текущему дню, до 50. Вы начинаете с одной единицей каждого лакомства."
+dsp_tokyo_3_name,Токио-3
+dsp_tokyo_3_description,"Ваша аренда увеличена наполовину, а цены на недвижимость удвоены. Вы начинаете с неоновой вывеской «Оружие»."
+dsp_double_minded_name,Двойственность
+dsp_double_minded_description,В нечётные дни вы получаете 5% торгового бонуса при торговле с женщинами; в чётные — с мужчинами.
+dsp_double_minded_bonus,Совпадение пола: +X% торгового бонуса
+dsp_berserker_name,Берсерк
+dsp_berserker_description,Приём пыльцы снов заставляет вас лунатить ночью. Лёгкие ранения не мешают вашим действиям.
+dsp_vampire_name,Вампир
+dsp_vampire_description,"Вы должны регулярно пить пакеты с кровью, иначе получаете -8% торгового штрафа. Синяя кровь даёт вам черту «Серебряный язык», пока вы снова не почувствуете жажду."
+dsp_vampire_penalty,Жажда: -X% торгового штрафа
+dsp_vampire_bc_soon,Вампир: жажда через {0} дн.
+dsp_vampire_bc_now,Вампир: жажда
+dsp_vampire_bc_bags,пакеты крови {0}
+dsp_tainted_witness_name,Запятнанный свидетель
+dsp_tainted_witness_description,После убийства аугментированного или подачи действительного доноса: прогресс расследования -10
+dsp_summon_anytime_name,Всегда на связи
+dsp_summon_anytime_description,Все контакты приходят немедленно. Задержка контактов сокращена на один день.
+dsp_summon_anytime_line,Не мешай.
+dsp_fifth_republic_name,Пятая республика
+dsp_fifth_republic_description,Каждую неделю появляется событие «Увеличение бюджета службы безопасности». В день его появления всегда проходит внезапная проверка.
+dsp_nine_eleven_name,9-ELEVEn
+dsp_nine_eleven_description,"Вы начинаете с торговым автоматом и автоматом по продаже воды. Вы когда-то донесли на Лу, и она скоро вернётся."
+dsp_new_world_name,О дивный новый мир
+
+dsp_new_world_description,"Департамент безопасности переименовывается в Министерство любви. У Министерства другие награды и штрафы репутации, и оно никогда не проверяет."
+
+dsp_new_world_faction,Министерство любви
+
+dsp_new_world_rep_loyal_name,Лояльность
+
+dsp_new_world_rep_loyal_desc,Штрафы репутации других фракций не действуют.
+dsp_new_world_rep_loyal_flavor,Министерство любви ++хорошо.
+
+dsp_new_world_rep_scheduled_name,По плану
+
+dsp_new_world_rep_scheduled_desc,Дружеские беседы проходят только по понедельникам.
+dsp_new_world_rep_scheduled_flavor,Запланированный визит удобнее для всех.
+
+dsp_new_world_rep_assembly_name,Место собраний
+
+dsp_new_world_rep_assembly_desc,Награды репутации 20 и 0 других фракций действуют всегда.
+dsp_new_world_rep_assembly_flavor,"Здесь нет длинноухих птиц, потому что на станции вообще нет птиц."
+
+dsp_new_world_rep_surplus_name,Излишки Министерства
+
+dsp_new_world_rep_surplus_desc,Торговцы излишками Министерства иногда заходят и продают списанное снаряжение.
+dsp_new_world_rep_surplus_flavor,Когда за тобой следит Любовь станции — это не всегда плохо.
+
+dsp_new_world_rep_requisition_name,Приказ о реквизиции
+
+dsp_new_world_rep_requisition_desc,Офицеры реквизиции Министерства иногда заходят и скупают еду и медикаменты.
+dsp_new_world_rep_requisition_flavor,Даже Любви станции нужно где-то закупаться. Тебе заплатят честную цену.
+
+dsp_new_world_rep_repentance_name,Шанс на раскаяние
+
+dsp_new_world_rep_repentance_desc,Вы получаете на 50% больше репутации за доносы.
+dsp_new_world_rep_repentance_flavor,Тебе нужно больше доверия. Его можно взять у других.
+
+dsp_new_world_rep_restricted_name,Ограниченная связь
+
+dsp_new_world_rep_restricted_desc,Телефон недоступен.
+dsp_new_world_rep_restricted_flavor,Это Министерство любви. Ваше сообщение будет записано.
+
+dsp_new_world_rep_reeducation_name,Перевоспитание
+
+dsp_new_world_rep_reeducation_desc,При первом достижении этого уровня вы получаете черты «Образцовый гражданин» и «Болтун».
+dsp_new_world_rep_reeducation_flavor,"Поздравляем, гражданин. Вы победили самого себя."
+
+dsp_new_world_rep_veto_name,Вето
+
+dsp_new_world_rep_veto_desc,Каждый день вы теряете 5 репутации у всех остальных фракций.
+dsp_new_world_rep_veto_flavor,Ты шпион. С самого начала.
+
+dsp_new_world_rep_twoplustwo_name,2+2=?
+
+dsp_new_world_rep_twoplustwo_desc,…
+dsp_new_world_rep_twoplustwo_flavor,Вопросительный знак — не настоящий вопрос. Настоящий — знак равенства.
+
+dsp_jackie_chan_name,Джеки Чан
+
+dsp_jackie_chan_description,Вы можете объединять предметы со свойством «мусор» в более ценное оружие. Рингтон телефона заменяется мелодией в азиатском стиле. Щелчок правой кнопкой по мусору объединяет мусор в том же контейнере.
+
+dsp_jackie_merge,Собрать
+
+dsp_jackie_done,Собрано из {0} мусорных предметов (стоимость {1}) — {2}.
+
+dsp_jackie_no_junk,У вас нет мусорных предметов.
+
+dsp_jackie_no_weapon,Из этого нельзя собрать оружие ближнего боя.
+
+dsp_jackie_no_space,Нет места для оружия.
+
+dsp_new_world_crime_poor,Плохое поведение во время беседы

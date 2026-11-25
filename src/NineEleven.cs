@@ -1,0 +1,94 @@
+using System;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 9-ELEVEn（-2，绿，花 2 点）—— 2026-11-21 国家特质设计稿「中东」。
+    ///
+    /// owner 原文（照抄）：
+    ///   9-ELEVEn -2
+    ///   初始获得自动售货机、售水机。你曾经举报过卢，她会在不久后回来。
+    ///
+    /// 反编译核实：
+    ///   · 自动售货机 = `VendingMachineHelper.UnlockVendingMachine()`（VendingMachineHelper.cs:50，解锁 +
+    ///     生 `vending_machine` + `vending_machine_core` + 电池并摆进 vendingMachineElement）。
+    ///   · 售水机 = `VendingFountainHelper.UnlockVendingFountain()`（同 WaterVending.cs:64 用的那套）。
+    ///     两者都依赖场景物件（`StoreVendingMachine.Instance` / `StoreVendingFountain.Instance`），
+    ///     所以用「开局/开门/读档 三处幂等 Ensure」：场景没就绪就下次开门再补。
+    ///   · 「举报过卢，她不久后回来」= 把 `storeClientData.louArrestedDay` 设成当前天（同原版举报那一刻
+    ///     `StoreClientListWanted.cs:563` 的做法），`StoreClientData.CanLouMorningVisit(day)`
+    ///     （StoreClientData.cs:557-569）就会在 `day >= louArrestedDay + LouDelay(3)` 时放卢回来
+    ///     （`SetupWaitingClient("lou")` → `CreateWanted5Morning()`，PlayerStore.cs:1281-1285）。
+    ///     同时把 `louFirstVisitDay/louMetDay` 补成 0，表示「早就认识卢」这个背景（设计稿说“曾经举报过”）。
+    /// </summary>
+    internal static class NineEleven
+    {
+        private const string DoneKey = "dsp_nine_eleven_granted";
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkNineEleven);
+
+        /// <summary>开局 / 开门 / 读档都调：幂等发机器 + 卢的状态。</summary>
+        internal static void Ensure(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+
+                // 卢：举报已发生 → 她 3 天后回来（这段不依赖场景，先落地）
+                try
+                {
+                    var data = store.storeClientData;
+                    if (data != null)
+                    {
+                        if (data.louFirstVisitDay < 0) data.louFirstVisitDay = 0;
+                        if (data.louMetDay < 0) data.louMetDay = 0;
+                        if (data.louArrestedDay < 0) data.louArrestedDay = StoreStation.Instance.dayCounter;
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：设卢的状态失败 " + e.Message); }
+
+                if (ModData.GetBool(DoneKey, false)) return;
+
+                // 两台机器都依赖场景物件，缺一个就下次开门再补
+                if (StoreVendingMachine.Instance == null || StoreVendingFountain.Instance == null)
+                {
+                    Debug.Log(Plugin.LogTag + " 9-ELEVEn：机器场景还没就绪，下次开门再补（" + reason + "）");
+                    return;
+                }
+
+                int done = 0;
+                try
+                {
+                    if (!store.isVendingMachineUnlocked)
+                    {
+                        VendingMachineHelper.UnlockVendingMachine();
+                        Debug.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁");
+                    }
+                    done++;
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：解锁自动售货机失败 " + e.Message); }
+
+                try
+                {
+                    if (!store.isVendingFountainUnlocked)
+                    {
+                        VendingFountainHelper.UnlockVendingFountain();
+                        Debug.Log(Plugin.LogTag + " 9-ELEVEn：售水机已解锁");
+                    }
+                    done++;
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：解锁售水机失败 " + e.Message); }
+
+                if (done >= 2) ModData.SetBool(DoneKey, true);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：开局发放失败 " + e.Message);
+            }
+        }
+    }
+}

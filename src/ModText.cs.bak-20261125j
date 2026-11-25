@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// mod 自己的本地化取值。游戏的 LocHelper 走 Unity Localization，
+    /// 不会读 mod 的 Localization/*.csv —— 所以 mod 文案一律走 ModHelper.GetLocalized。
+    ///
+    /// 繁体中文（正體）：游戏本身把 Steam 的 schinese / tchinese 都映射成同一个
+    /// locale "zh"（LocHelper.SteamLanguageToLocale），也就是说官方只发简体文案，
+    /// 加载器只按 locale code 取表 —— 所以「繁中玩家自动拿到繁体」这件事必须我们在
+    /// 取值这一层自己做：
+    ///   1. 玩家系统语言是繁中（ChineseTraditional / ChineseHongKong / ChineseTaiwan），
+    ///      而且游戏内语言确实是中文 → 改用 Localization/zh-Hant.csv；
+    ///   2. 游戏的中文字体是老字体、可能没有繁体字模 → 逐字查字模，
+    ///      缺字就用简体表里同一个字顶上，宁可「繁简混排」也不出豆腐块。
+    /// </summary>
+    public static class Txt
+    {
+        /// <summary>繁体表文件名（Localization/zh-Hant.csv）。</summary>
+        private const string HantKey = "zh-Hant";
+        /// <summary>用来判断当前游戏内语言是不是中文的探针键（所有语言都有）。</summary>
+        private const string ProbeKey = "dsp_distributor_tag";
+
+        private static bool _init;
+        private static bool _useHant;
+        private static Dictionary<string, string> _hant;
+        private static Dictionary<string, string> _simp;
+        private static Dictionary<string, string> _cache;
+        private static TMP_FontAsset _font;
+        private static int _glyphFallbacks;
+        private static bool _loggedFontless;
+
+        public static string Get(string key)
+        {
+            if (UseHant() && TryHant(key, out var hant)) return RenameFaction(key, hant, true);
+            try
+            {
+                var v = ModHelper.GetLocalized(Plugin.ModId, key);
+                if (!string.IsNullOrEmpty(v) && v != key) return RenameFaction(key, v, false);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " localization lookup failed for '" + key + "': " + e.Message);
+            }
+            // 拿不到就退回 en.csv（第二参数是 key，游戏侧没有英文兜底表）
+            return key;
+        }
+
+        /// <summary>
+        /// owner 2026-11-23：选了美丽新世界之后，各出现「治安部」的地方要改成「仁爱部」
+        /// （各语种用 1984 官方译本的译名）。这里管的是**我们自己的**文案（mod CSV），
+        /// 具体词表在 `NewWorld.RenameFactionInText`，游戏本体文案也走同一张表。
+        /// 「美丽新世界」自己那几条保留原文（描述写的就是「治安部更名为仁爱部」）。
+        /// </summary>
+        private static string RenameFaction(string key, string value, bool hant)
+        {
+            if (string.IsNullOrEmpty(value) || string.IsNullOrEmpty(key)) return value;
+            try
+            {
+                if (!NewWorld.ActiveCached) return value;   // 只读缓存，别碰 PlayerStore（见 NewWorld.ActiveCached 注释）
+                if (key.StartsWith("dsp_new_world", StringComparison.Ordinal)) return value;
+                return NewWorld.RenameFactionForText(value);
+            }
+            catch { return value; }
+        }
+
+        public static string Fmt(string key, params object[] args)
+        {
+            var s = Get(key);
+            try { return string.Format(s, args); }
+            catch { return s; }
+        }
+
+        // ---------------------------------------------------------------- 繁体
+
+        private static bool UseHant()
+        {
+            if (!_init) InitHant();
+            return _useHant;
+        }
+
+        private static void InitHant()
+        {
+            _init = true;
+            try
+            {
+                _cache = new Dictionary<string, string>(StringComparer.Ordinal);
+                if (!IsTraditionalSystem()) return;
+
+                // 游戏内语言必须是中文（玩家可能把游戏切成英文，那就别硬塞中文）
+                string code = "";
+                try { code = LocHelper.GetCurrentLocaleCode() ?? ""; } catch { }
+                if (!code.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) return;
+
+                Dictionary<string, Dictionary<string, string>> loc = null;
+                try
+                {
+                    var mods = ModLoader.Mods;
+                    if (mods != null)
+                    {
+                        foreach (var m in mods)
+                        {
+                            if (m == null || m.Manifest == null) continue;
+                            if (m.Manifest.ID != Plugin.ModId) continue;
+                            loc = m.Localization;
+                            break;
+                        }
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 繁体：取本地化表失败 " + e.Message); }
+
+                if (loc == null) return;
+                loc.TryGetValue(HantKey, out _hant);
+                loc.TryGetValue("zh", out _simp);
+                if (_hant == null || _hant.Count == 0)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 繁体：没找到 Localization/" + HantKey + ".csv，继续用简体");
+                    return;
+                }
+
+                try { _font = FontLoader.Instance != null ? FontLoader.Instance.simplifiedChineseFont : null; } catch { }
+
+                _useHant = true;
+                Debug.Log(Plugin.LogTag + " 繁体：系统语言=" + Application.systemLanguage
+                          + "，已切到正體中文文案（" + _hant.Count + " 条，字体=" + (_font != null ? "有" : "无") + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 繁体初始化失败，继续用简体：" + e.Message);
+                _useHant = false;
+            }
+        }
+
+        private static bool IsTraditionalSystem()
+        {
+            try
+            {
+                string lang = Application.systemLanguage.ToString();
+                return lang == "ChineseTraditional" || lang == "ChineseHongKong" || lang == "ChineseTaiwan";
+            }
+            catch { return false; }
+        }
+
+        private static bool TryHant(string key, out string text)
+        {
+            text = null;
+            if (string.IsNullOrEmpty(key)) return false;
+            try
+            {
+                if (_cache != null && _cache.TryGetValue(key, out text)) return true;
+                string raw;
+                if (_hant == null || !_hant.TryGetValue(key, out raw) || string.IsNullOrEmpty(raw)) return false;
+                text = GlyphSafe(raw, key);
+                if (_cache != null) _cache[key] = text;
+                return true;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// 逐字确认字体里有字模；没有就把简体表里同一个位置的字换上来。
+        /// （游戏的中文字体是给简体做的静态图集，繁体专属字形不一定在里面。）
+        /// </summary>
+        private static string GlyphSafe(string text, string key)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            if (_font == null)
+            {
+                if (!_loggedFontless)
+                {
+                    _loggedFontless = true;
+                    Debug.LogWarning(Plugin.LogTag + " 繁体：拿不到中文字体，跳过缺字检查");
+                }
+                return text;
+            }
+            string simp = null;
+            try { if (_simp != null) _simp.TryGetValue(key, out simp); } catch { }
+
+            StringBuilder sb = null;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c < 0x2000) { sb?.Append(c); continue; }
+                bool has;
+                try { has = _font.HasCharacter(c, true, true); }
+                catch { has = true; }
+                if (has) { sb?.Append(c); continue; }
+
+                // 缺字 → 找简体同位置的字顶上
+                _glyphFallbacks++;
+                char repl = c;
+                if (simp != null && simp.Length == text.Length) repl = simp[i];
+                if (sb == null)
+                {
+                    sb = new StringBuilder(text.Length);
+                    sb.Append(text, 0, i);
+                }
+                sb.Append(repl);
+            }
+            if (sb == null) return text;
+            if (_glyphFallbacks > 0 && _glyphFallbacks < 5)
+                Debug.LogWarning(Plugin.LogTag + " 繁体：字体缺字，已回落到简体（累计 " + _glyphFallbacks + " 次，最近一条 key=" + key + "）");
+            return sb.ToString();
+        }
+    }
+}

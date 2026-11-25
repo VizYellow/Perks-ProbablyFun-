@@ -1,0 +1,731 @@
+# Starting specialization: Distributor
+# 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
+dsp_distributor_name,Distributor
+dsp_distributor_description,"While training under The Mentor you already worked the supplier reps. Controlling the supply chain puts you a step ahead."
+dsp_distributor_tag,Perks: Probably Fun
+# Starting perks
+dsp_wanderlust_name,Wanderlust
+dsp_wanderlust_description,"If at least one customer is still queued when you close the shop, you get one extra night action. As long as you have night actions left, you do not lose customers."
+dsp_smelting_name,Smelting
+dsp_smelting_description,"Start with a shabby Furnace fitted with a Blast Furnace Module and 6 scrap metal."
+dsp_ecommerce_name,E-commerce
+dsp_ecommerce_description,Unlocks Marketplace Requests from the start. One fewer buyer arrives each day, but you receive one extra marketplace request every two days. Extra requests never duplicate a type you already have.
+dsp_built_on_dump_name,Built on the Dumping Grounds
+dsp_built_on_dump_description,"Items put in the Trash Can are moved onto the ground at the Dumping Grounds right away; you can take them back before the night ends. The nightly cleaning service and everything tied to it stop working. You clean up yourself."
+dsp_tacit_understanding_name,Tacit Understanding
+dsp_tacit_understanding_description,"Inspections are more frequent. As long as your Security reputation is above 0, inspections are always carried out by the corrupt inspector. Thieves, pickpockets and food thieves visit slightly more often."
+dsp_no_trash_name,Smuggling Trash Can
+dsp_no_trash_description,The trash can is converted into a smuggler stash that the janitorial service no longer cleans. You can still leave items outside the counter before closing so that they get picked up.
+dsp_former_assistant_name,Former Assistant
+dsp_former_assistant_discount_name,Former Assistant
+dsp_former_assistant_description,Unlocks Jackson Investment I from the start. You get a 10% trade bonus when dealing with Dr. Jackson. Once every 3 days you can call him to come and trade with your store.
+dsp_former_assistant_contact,Dr. Jackson
+dsp_former_assistant_bonus_buy,"Trading with Dr. Jackson: buy price -10%"
+dsp_former_assistant_bonus_sell,"Trading with Dr. Jackson: sell price +10%"
+dsp_former_assistant_call_1,"It's me. Doctor, can you drop by the store tomorrow? There is something I would like you to look at."
+dsp_former_assistant_call_2,Deal. See you tomorrow.
+dsp_phone_frugal_name,Painful Phone Bill
+dsp_phone_frugal_description,"Calls cost 10 credits. Every phone-summoned service brings 50% more goods and 25% more budget, rounded up."
+dsp_presbyopia_name,Astigmatism
+dsp_presbyopia_description,The magnifying glass makes things hard to see.
+dsp_zero_cost_name,Five-Finger Discount
+dsp_zero_cost_description,You start with 150 points of crime suspicion. You start with 300 credits worth of stolen goods.
+dsp_shawshank_name,Shawshank Redemption
+dsp_shawshank_description,You dug straight through while expanding the wall hole. The wall hole becomes 4×4 and counts as a display case instead of a hidden compartment. The display case attracts one extra buyer.
+dsp_wanderlust_nightlog,"Last night's trip made you open late today. Wanderlust meant you lost no customers over it."
+dsp_newspaper_recipe_name,Newspaper Guide
+dsp_newspaper_recipe_description,"Newspapers now count as a flux agent, synthetic yeast, and a hard-to-swallow X food (75 kcal)."
+dsp_newspaper_recipe_taste,Unappetizing
+dsp_newspaper_recipe_tooltip_flux,"Flux agent (Basic): a practical additive that raises the purity of metal ore when used while smelting. It is consumed in the process."
+dsp_newspaper_recipe_tooltip_yeast,"Synthetic yeast: an illegal substance that can replace yeast to brew slightly carcinogenic wine very cheaply. Water is all it needs."
+dsp_mortgage_description,"You buy the store at the start with a debt of 7,000.\n\nWarning: an extremely difficult start."
+dsp_self_built_name,"Self-Built"
+dsp_self_built_description,"You own the property from the start, but the base cost of power and janitorial services becomes 10 credits, plus 5 more for each difficulty step above the base difficulty. You need 2000 credits to settle the property dispute and obtain the deed."
+dsp_selfbuilt_dispute_paid,Here are 2000 credits. The deed is mine.
+dsp_selfbuilt_dispute_choice,Settle the property dispute (2000)
+dsp_selfbuilt_dispute_poor,Not enough cash to settle the property dispute (2000).
+dsp_cellar_name,Natural Wine Cellar
+dsp_wild_favor_description,"Wild's phone is unlocked from the start and you gain 300 Wild's Favor."
+dsp_wild_favor_name,"Wild's Favor"
+dsp_cellar_description,"Brewing takes 1 day less, and finished wine ages for 3 days."
+dsp_stable_partnership_name,Stable Partnership
+dsp_stable_partnership_description,All dealers come to your store on Tuesdays and Fridays instead of you ordering them by phone. You can change the appointment status by phone.
+dsp_stable_partnership_phone_bye,That's all.
+dsp_stable_partnership_phone_order,I'd like to place an order.
+dsp_sp_option_stop,Stop ordering
+dsp_sp_option_resume,Resume ordering
+dsp_sp_option_tier,Change order size
+dsp_sp_tier_ask,Current delivery size: {0}. Change it?
+dsp_sp_tier_small,small batch
+dsp_sp_tier_bulk,big batch
+dsp_sp_tier_done,Done - delivery size: {0}.
+dsp_sp_redimp_hello,"Hello, Red Imp Brewery sales..."
+dsp_sp_redimp_ask_off,You want to cancel the deliveries?
+dsp_sp_redimp_off_done,"Alright, we have cancelled your delivery service."
+dsp_sp_redimp_ask_on,You want to resume the deliveries?
+dsp_sp_redimp_on_done,"Sure, we'll arrange it and send someone over."
+dsp_sp_ashish_hello,"Hey, it's Ashish."
+dsp_sp_ashish_ask_off,Not ordering Dream Dust for now?
+dsp_sp_ashish_off_done,"Fine, saves me the trip."
+dsp_sp_ashish_ask_on,Back on the Dream Dust?
+dsp_sp_ashish_on_done,"Good, I'll bring it over myself."
+dsp_sp_caulson_hello,GP Mining here.
+dsp_sp_caulson_ask_off,"No more ore, then?"
+dsp_sp_caulson_off_done,"Got it, I'll make a note."
+dsp_sp_caulson_ask_on,Want the ore again?
+dsp_sp_caulson_on_done,"Good, I'll put your name back down."
+dsp_sp_dale_hello,"No third ear listening in on us, right?"
+dsp_sp_dale_ask_off,Stop?
+dsp_sp_dale_off_done,Understood.
+dsp_sp_dale_ask_on,Continue?
+dsp_sp_dale_on_done,You'll get your goods.
+dsp_mortgage_name,Mortgage
+dsp_no_questions_name,"No Questions Asked"
+dsp_no_questions_description,"Stolen and contraband tags are removed from every item. Inspections are removed. This save cannot complete the ""Clean Hands"" achievement."
+dsp_share_cigarette_name,"Share the Smoke"
+dsp_share_cigarette_description,Offer a customer a pack of cigarettes to raise their budget and their trade reputation multiplier and gain a slight trade bonus. Genuine cigarettes give twice the benefits of counterfeits.
+dsp_share_cigarette_bonus_buy,"Share the Smoke: buy price"
+dsp_share_cigarette_bonus_sell,"Share the Smoke: sell price"
+dsp_share_cigarette_no_customer,Serve a customer first, then share a cigarette.
+dsp_share_cigarette_already,This customer already had a smoke with you.
+dsp_share_cigarette_line_genuine_1,"Now that's the good stuff. Thanks - I can afford a bit more today."
+dsp_share_cigarette_line_genuine_2,"Hm, genuine. You have taste, and you're generous."
+dsp_share_cigarette_line_genuine_3,"That's the right taste. I owe you one."
+dsp_share_cigarette_line_fake_1,"...This tastes a bit off."
+dsp_share_cigarette_line_fake_2,"Whatever, it's free. Not complaining."
+dsp_share_cigarette_line_fake_3,"This thing... fine, it'll do."
+dsp_share_cigarette_menu,Offer a Cigarette
+dsp_distributor_supplies_1,"Unlocks Red Imp Brewery, Lower Levels Chemist, Upper Level Pharmacist and GP Mining Coop."
+dsp_distributor_supplies_2,"Unlocks Showcase Expansion I."
+dsp_distributor_supplies_3,Extra equipment (back storage).
+dsp_distributor_supplies_5,Starting credits: only 200.
+dsp_distributor_supplies_4,Free samples from every supplier are already in the back storage.
+dsp_better_broker_name,Dutiful Broker
+dsp_better_broker_description,"Market requests and customers are more likely to ask for bulky goods you already own, especially on rent day."
+dsp_notorious_villain_name,Notorious Villain
+dsp_notorious_villain_description,Each neutral or negative perk you picked gives you 30 extra credits at the start. This perk counts as negative.
+dsp_cyberpsychosis_name,Cyberpsychosis
+dsp_cyberpsychosis_description,"Your starting perk slot limit is increased by 3. At the start of the run this perk is replaced by a random 1-point negative perk."
+dsp_no_trash_janitor_1,I know you did something to that trash can of yours.
+dsp_no_trash_janitor_2,Strictly speaking, once a trash can is used to hold goods it stops being a trash can.
+dsp_no_trash_janitor_3,"Business is business, so we won't clean your ""trash can"" - you are allowed to clean up yourself."
+dsp_no_trash_janitor_4,"That said, if you would like to join the underground trade, you are still welcome."
+dsp_underground_trade_name,Underground Trade
+dsp_snack_addiction_name,Snack Addiction
+dsp_snack_addiction_description,"If you do not eat snacks regularly, you suffer an 8% trade penalty. The addiction can be cured... but is that really necessary?"
+dsp_snack_addiction_log_start,Snack Addiction: withdrawal starts in {0} day(s)
+dsp_snack_addiction_log_cure,"Snack Addiction: craving again, trades suffer (cured in {0} day(s))"
+dsp_snack_addiction_withdrawal,"Snack Addiction: you are craving again. Trades suffer."
+dsp_snack_addiction_cured,"Snack Addiction: you have gone long enough without snacks. You are cured."
+dsp_snack_addiction_suppressed,"You chew on a snack. Your hands stop shaking."
+dsp_trashcan_name_notrash,"""Trash Can"""
+dsp_trashcan_desc_notrash,"It is actually a hidden compartment, not a trash can. The cops cannot see what is inside."
+dsp_trashcan_desc_ondump,"This trash can has no bottom - anything you put in drops straight to the dumping grounds floor. You can take it back before the night ends."
+dsp_opening_bonus_name,Opening Bonus
+dsp_opening_bonus_description,Gain a 7% trade bonus. It drops by 1% per day until the effect is gone.
+dsp_opening_bonus_bonus_buy,Opening Bonus: buy price -X%
+dsp_opening_bonus_bonus_sell,Opening Bonus: sell price +X%
+dsp_byproduct_name,Supplier Side Business
+dsp_byproduct_description,"After a successful deal, every supplier comes back once more with goods similar to their main line. The total value of those goods grows with the days, and they are always at wholesale price."
+dsp_byproduct_wholesale,Wholesale price: buy price -X%
+dsp_byproduct_return_brewer,The rep asked me to bring the leftover goods over too. Take a look.
+dsp_byproduct_return_chemist,Made it on the side. Want some?
+dsp_byproduct_return_pharma,A friend of yours asked me to tell you: do not ask.
+dsp_byproduct_return_miner,"Tail end of a mine batch. Take whatever you fancy, huh?"
+dsp_byproduct_return_done,That's all. I'm off.
+dsp_pharma_courier_name,Pharma Courier
+dsp_wild_lover_name,Wilde's Informant
+dsp_wild_lover_description,"Unlocks Wilde's phone from the start. Once a day, calling Wilde lets you trade intel in code and grants 10 Wilde's Favor."
+dsp_wild_lover_contact,Wilde
+dsp_wall_expansion_name,Wall Expansion
+dsp_wall_expansion_description,The wall hole becomes 4×4.
+dsp_built_on_dump_serpico,I picked up a lot of food at the dumping ground. I have no idea how you got it down here.
+# foreknowledge / speculator / picky customers / harsh bargain
+dsp_foreknowledge_name,Well Informed
+dsp_foreknowledge_description,You learn which events tomorrow brings.
+dsp_foreknowledge_log,Scheduled events: Well Informed: tomorrow's events: X
+dsp_foreknowledge_odds,Ordinary event: X% chance one happens tomorrow
+dsp_foreknowledge_none,"No scheduled events right now. Well Informed: nothing scheduled for tomorrow."
+dsp_speculator_name,Herd Mentality
+dsp_speculator_description,All price-affecting events have their effects increased by 50%.
+dsp_picky_customers_name,Dazzling Array
+dsp_picky_customers_description,Customers make more unusual demands.
+dsp_harsh_bargain_name,Bully the Customers
+dsp_harsh_bargain_description,Lose 2 reputation when you call a customer over and fail to close a deal.
+dsp_wild_lover_remark,Lao Wang
+dsp_silvertongue_name,Silver Tongue
+dsp_silvertongue_description,"Improves your bargaining success rate. Reputation lost from bargaining is halved, and concessions you offer in bargaining earn more reputation."
+dsp_snack_addiction_menu,Eat
+# 王尔德的线人：电话台词（重建）
+# 王尔德的线人：电话台词（重建）
+# 王尔德的线人：电话台词（重建）
+dsp_wild_lover_line_news_harvest_1,Crop's short again. Weird year.
+dsp_wild_lover_line_news_harvest_2,Downstairs orchards rotted out. Don't count on them this year.
+dsp_wild_lover_line_news_harvest_3,Bloomberry brew's going up. Drink now or pay more.
+dsp_wild_lover_line_news_harvest_4,They blame the weather. Weather, my ass. Nobody buys it.
+dsp_wild_lover_line_news_harvest_5,Hoarders are grinning. Bet you're not.
+dsp_wild_lover_line_news_build_1,Uptown's tearing up the road again. Half a year now.
+dsp_wild_lover_line_news_build_2,Half the street's fenced off. Walk around.
+dsp_wild_lover_line_news_build_3,Pile drivers all night. You sleeping? I'm not.
+dsp_wild_lover_line_news_build_4,Third crew on that site. Worse every time.
+dsp_wild_lover_line_news_build_5,Who's that building even for. Hell knows.
+dsp_wild_lover_line_news_evidence_1,Evidence locker got popped. Last night.
+dsp_wild_lover_line_news_evidence_2,Security lost something. What, they won't say.
+dsp_wild_lover_line_news_evidence_3,Stay clear of there a couple days. Hear me?
+dsp_wild_lover_line_news_evidence_4,Lock was opened from inside. One of theirs.
+dsp_wild_lover_line_news_evidence_5,They're digging. In a hurry. Don't bump into them.
+dsp_wild_lover_line_news_med_1,Medical supplies dried up. Bandages are gold now.
+dsp_wild_lover_line_news_med_2,Bandages tripled. Take it or leave it.
+dsp_wild_lover_line_news_med_3,Clinics rationing. Two rolls each, no more.
+dsp_wild_lover_line_news_med_4,Short on blood bags. Line's down the street.
+dsp_wild_lover_line_news_med_5,Black market's got stock. Insane prices. Your call.
+dsp_wild_lover_line_news_meteor_1,Meteor shower tonight. Don't stand at the window.
+dsp_wild_lover_line_news_meteor_2,They're sealing the shell. Get back early.
+dsp_wild_lover_line_news_meteor_3,Meteors pass, power flickers. Same old.
+dsp_wild_lover_line_news_meteor_4,Someone's hiking prices over it. Good business sense.
+dsp_wild_lover_line_news_meteor_5,Look up. Free show. Tonight only.
+dsp_wild_lover_line_after_burglary_1,Consignment shop got popped last night. Door wasn't even locked.
+dsp_wild_lover_line_after_burglary_2,Lock's fine. Someone they know. Keep it quiet.
+dsp_wild_lover_line_after_burglary_3,Only small stuff gone. Tell me that's not weird.
+dsp_wild_lover_line_after_burglary_4,Owner's been cursing all morning. Lost his voice.
+dsp_wild_lover_line_after_burglary_5,Your case okay? Just asking.
+dsp_wild_lover_line_after_freshdump_1,Fresh load at the dump. Big one.
+dsp_wild_lover_line_after_freshdump_2,Dropped this morning. Untouched.
+dsp_wild_lover_line_after_freshdump_3,Someone's squatting out there. All night.
+dsp_wild_lover_line_after_freshdump_4,Whole ingots in the scrap. Real ones.
+dsp_wild_lover_line_after_freshdump_5,Go before noon. After that, scraps of scraps.
+dsp_wild_lover_line_after_restock_1,Restock's in. Came at midnight. Nobody saw.
+dsp_wild_lover_line_after_restock_2,Wholesale caved. Take what you can.
+dsp_wild_lover_line_after_restock_3,Those shelves of yours can finally fill up.
+dsp_wild_lover_line_after_restock_4,Go late, you get leftovers. Don't blame me after.
+dsp_wild_lover_line_after_georgio_1,Georgio did you a solid last night. Don't act like you didn't notice.
+dsp_wild_lover_line_after_georgio_2,He was there. You just didn't see him.
+dsp_wild_lover_line_after_georgio_3,That favor's on his tab. You'll pay it back.
+dsp_wild_lover_line_after_georgio_4,Talks too much, but he's solid.
+dsp_wild_lover_line_after_jackclosed_1,Jackson shuttered. Gate's all the way down.
+dsp_wild_lover_line_after_jackclosed_2,Owed rent. Bolted. Left that night.
+dsp_wild_lover_line_after_jackclosed_3,Don't go looking. You won't find him. Waste of time.
+dsp_wild_lover_line_after_jackclosed_4,Place is empty. Lights still on. Creepy.
+dsp_wild_lover_line_after_jackdiscount_1,Jackson's running a sale. Seventy off, clearance.
+dsp_wild_lover_line_after_jackdiscount_2,Clearing out. Don't ask why. No point.
+dsp_wild_lover_line_after_jackdiscount_3,Go late, it's all junk. Nothing worth grabbing.
+dsp_wild_lover_line_after_jackdiscount_4,Those prices, he's losing money. No idea why.
+dsp_wild_lover_line_after_specialstock_1,Shipment's in. The kind that doesn't go on shelves.
+dsp_wild_lover_line_after_specialstock_2,Something's stuffed in the wall hole. Go look yourself.
+dsp_wild_lover_line_after_specialstock_3,Keep it out of sight. You know what I mean.
+dsp_wild_lover_line_after_specialstock_4,Don't ask where this lot came from. I wouldn't tell you.
+dsp_wild_lover_line_money_broke_1,Your account's about dry. How many days left.
+dsp_wild_lover_line_money_broke_2,Broke as that, and you still call. What for.
+dsp_wild_lover_line_money_broke_3,Stay alive first. Don't buy. Hear me.
+dsp_wild_lover_line_money_broke_4,Rent's looking shaky, huh. Rough month.
+dsp_wild_lover_line_money_broke_5,Tsk. You call that money. What's it buy.
+dsp_wild_lover_line_money_broke_6,How short. Give me a number.
+dsp_wild_lover_line_money_tight_1,Tight. I get it. Everyone's like this.
+dsp_wild_lover_line_money_tight_2,Tight means order less. Don't force it.
+dsp_wild_lover_line_money_tight_3,You making the month? Say if you're not.
+dsp_wild_lover_line_money_tight_4,Don't play hero. I've seen it. Doesn't work.
+dsp_wild_lover_line_money_tight_5,Short, give me a shout. Don't sit on it.
+dsp_wild_lover_line_money_tight_6,Stretch it. That's all you got. Make it last.
+dsp_wild_lover_line_money_normal_1,Average. Enough's enough. Don't get greedy.
+dsp_wild_lover_line_money_normal_2,Barely. Won't starve, won't save.
+dsp_wild_lover_line_money_normal_3,Covers rent. Nothing left over.
+dsp_wild_lover_line_money_normal_4,Decent. Don't blow it. Keep some on hand.
+dsp_wild_lover_line_money_normal_5,Same as always? Figures.
+dsp_wild_lover_line_money_ok_1,Got some slack now? Looks like it.
+dsp_wild_lover_line_money_ok_2,Spare cash. Don't flash it. Draws eyes.
+dsp_wild_lover_line_money_ok_3,Nice. Buy me a drink?
+dsp_wild_lover_line_money_ok_4,That much, you can afford trouble for a while.
+dsp_wild_lover_line_money_rich_1,Tsk. You're flush. Can't even hide it.
+dsp_wild_lover_line_money_rich_2,Numbers like that get noticed. Watch yourself.
+dsp_wild_lover_line_money_rich_3,Rich or not, don't walk at night. Station's rough.
+dsp_wild_lover_line_money_rich_4,That rich, still this cheap. I respect it.
+dsp_wild_lover_line_svc_insurance_1,Insurance is in. Should hold. Don't expect miracles.
+dsp_wild_lover_line_svc_insurance_2,Something happens, call me first. Don't handle it alone.
+dsp_wild_lover_line_svc_insurance_3,I read the terms. Not many traps. Two.
+dsp_wild_lover_line_svc_janitorial_1,Cleaners come tonight. Tidy up a little.
+dsp_wild_lover_line_svc_janitorial_2,Keep the aisle clear. They can't get through.
+dsp_wild_lover_line_svc_janitorial_3,Floor'll be cleaner than your face. Believe it.
+dsp_wild_lover_line_svc_wildfixer_1,Fixer's in tonight. Leave a door open.
+dsp_wild_lover_line_svc_wildfixer_2,He fixes things. Doesn't ask where from. Keeps quiet.
+dsp_wild_lover_line_svc_wildfixer_3,The broken one. Show him. Don't take it apart yourself.
+dsp_wild_lover_line_svc_cartel_1,Cartel's at your door. Two of them.
+dsp_wild_lover_line_svc_cartel_2,You paid. Keep your head down. Stay low.
+dsp_wild_lover_line_svc_cartel_3,Someone's on the door. Go sleep. Don't open the window.
+dsp_wild_lover_line_svc_crimnet_1,Network's up. Use it. Don't get loud.
+dsp_wild_lover_line_svc_crimnet_2,Word moves faster than people. Use it. Careful.
+dsp_wild_lover_line_svc_crimnet_3,No names on it. They remember.
+dsp_wild_lover_line_svc_power_1,Power's hooked up. Don't run everything.
+dsp_wild_lover_line_svc_power_2,Don't run it all at once. It'll trip.
+dsp_wild_lover_line_chain_ship_1,Ship drifting outside. Not on the manifest. Nobody claims it.
+dsp_wild_lover_line_chain_ship_2,Docked at night. Didn't make a sound. Weird.
+dsp_wild_lover_line_chain_ship_3,Half the cargo's off. Rest just sits there.
+dsp_wild_lover_line_chain_ship_4,One dead aboard. Nobody reported it. Nobody asked.
+dsp_wild_lover_line_chain_ship_5,Security boarded. Three of them. No uniforms.
+dsp_wild_lover_line_chain_ship_6,Ship bolted overnight. Cargo's still stacked here.
+dsp_wild_lover_line_chain_ship_7,There's a box in the load. Locked. Heavy.
+dsp_wild_lover_line_chain_ship_8,Box is open. Empty. Nothing in it.
+dsp_wild_lover_line_chain_necklace_1,Someone brought a necklace in to pawn. Didn't say much.
+dsp_wild_lover_line_chain_necklace_2,Name carved on the back of the pendant. Deep cut.
+dsp_wild_lover_line_chain_necklace_3,Name belongs to a Security chief. Think about that.
+dsp_wild_lover_line_chain_necklace_4,Never came back for it. Not once.
+dsp_wild_lover_line_chain_necklace_5,Then someone came asking. Asking a lot. Right to my face.
+dsp_wild_lover_line_chain_necklace_6,I said I never saw it. That's that. Drop it.
+dsp_wild_lover_line_chain_debt_1,They're collecting on your debt now. Someone came by.
+dsp_wild_lover_line_chain_debt_2,New collector. Doesn't like talking. Don't push him.
+dsp_wild_lover_line_chain_debt_3,They gave you a date. End of the month.
+dsp_wild_lover_line_chain_debt_4,Date moved up. This week. These few days.
+dsp_wild_lover_line_chain_debt_5,Money ready or not. Talk. Don't play dead.
+dsp_wild_lover_line_chain_uniform_1,Someone's selling an old uniform. Looks old.
+dsp_wild_lover_line_chain_uniform_2,Insignia's off. Stitch holes left. Can't hide those.
+dsp_wild_lover_line_chain_uniform_3,Buyer's an old man. Uptown. Dresses well.
+dsp_wild_lover_line_chain_uniform_4,He never picked it up. Two days now.
+dsp_wild_lover_line_chain_uniform_5,There's paper sewn inside. Stitched up tight.
+dsp_wild_lover_line_chain_uniform_6,Just a serial number. Nothing else on it.
+dsp_wild_lover_line_chain_sting_1,Security's running a sting. Don't be the idiot.
+dsp_wild_lover_line_chain_sting_2,They planted a fake buyer. Good act. Talks too much.
+dsp_wild_lover_line_chain_sting_3,Guy asks too many questions. Off. Stay away.
+dsp_wild_lover_line_chain_sting_4,Someone already bit. Took him last night.
+dsp_wild_lover_line_chain_sting_5,Net closes in a day or two. Sit tight. No shipments.
+dsp_wild_lover_line_chain_sting_6,Sell nothing. Shut the door. Rest a couple days.
+dsp_wild_lover_line_chain_sign_1,Your sign's crooked. Someone's been at it.
+dsp_wild_lover_line_chain_sign_2,Someone had it off last night. New screws.
+dsp_wild_lover_line_chain_sign_3,Something's tucked behind it. Feels hard.
+dsp_wild_lover_line_chain_sign_4,Pull it out. Not at the door. Inside.
+dsp_wild_lover_line_chain_sign_5,Read it, burn it. Don't ask. Don't keep it.
+dsp_wild_lover_line_chain_letter_1,A few letters came to your shop. No stamps.
+dsp_wild_lover_line_chain_letter_2,No return address. Smudged, too.
+dsp_wild_lover_line_chain_letter_3,Same hand wrote them all. Stiff writing.
+dsp_wild_lover_line_chain_letter_4,Last one's empty. Nothing inside.
+dsp_wild_lover_line_mix_broke_build_1,Broke, and construction too. Of course. Perfect timing.
+dsp_wild_lover_line_mix_broke_build_2,Site blocks customers. You're worse off. Broke only gets harder.
+dsp_wild_lover_line_mix_med_noins_1,Supplies short, no insurance. Nice work. Bold.
+dsp_wild_lover_line_mix_med_noins_2,Something happens, you can't even buy bandages. Forget meds.
+dsp_wild_lover_line_mix_meteor_free_1,Meteors, and you've got cash. Get deeper inside. Keep your head down.
+dsp_wild_lover_line_mix_meteor_free_2,With that cash, rent deeper in. Don't skimp on this. Life first.
+dsp_wild_lover_line_mix_harvest_rich_1,Harvest's short. You've got cash. Stock up. Before they do.
+dsp_wild_lover_line_mix_evidence_crim_1,Locker's open, and you're paying for the network. Money down the drain.
+dsp_wild_lover_line_daily_1,Nobody called today. Just you.
+dsp_wild_lover_line_daily_2,Station's creepy quiet. Something's off.
+dsp_wild_lover_line_daily_3,Just ate. You called early. Call later.
+dsp_wild_lover_line_daily_4,Your lights still on? What time do you call this.
+dsp_wild_lover_line_daily_5,Read the paper? Doesn't matter. Nothing in it.
+dsp_wild_lover_line_daily_6,This damn phone. Always static. Can't hear.
+dsp_wild_lover_line_daily_7,Waiting on someone. Still waiting. He's not coming.
+dsp_wild_lover_line_daily_8,Relax. Words aren't going anywhere. Slow down.
+dsp_wild_lover_line_daily_9,Sleeping okay? I'm not, these two days.
+dsp_wild_lover_line_daily_10,That smell still in your shop? Goes to your head.
+dsp_wild_lover_line_daily_11,Don't want to see anyone today. Don't send anyone over.
+dsp_wild_lover_line_daily_12,Someone owes me. Playing dead. Won't pick up.
+dsp_wild_lover_line_daily_13,Out of smokes. Pissed. Not one left.
+dsp_wild_lover_line_daily_14,People here get weirder every day. Each one worse.
+dsp_wild_lover_line_daily_15,Gotta go out this afternoon. No, tomorrow.
+dsp_wild_lover_line_daily_16,Guess who I ran into. You won't guess.
+dsp_wild_lover_line_daily_17,Don't start. Gets me mad. I'm already pissed.
+dsp_wild_lover_line_daily_18,Still got empty bottles over there? I'm short.
+dsp_wild_lover_line_daily_19,This job's dead weight. Bad pay, more work.
+dsp_wild_lover_line_daily_20,I'll come by in a couple days. That work?
+dsp_wild_lover_line_daily_21,Half the paper's ads today. Other half's garbage.
+dsp_wild_lover_line_daily_22,I'm hungry. Later. Talk then.
+dsp_wild_lover_line_daily_23,You don't sound right. What happened.
+dsp_wild_lover_line_daily_24,Fine. Hanging up. Busy.
+dsp_wild_lover_greet_1,Talk.
+dsp_wild_lover_greet_2,Mm. Go.
+dsp_wild_lover_greet_3,You again.
+dsp_wild_lover_greet_4,What.
+dsp_wild_lover_greet_5,Yeah, talk.
+dsp_wild_lover_greet_6,I'm listening.
+dsp_wild_lover_greet_7,Hurry. Busy.
+dsp_wild_lover_greet_8,Fast pickup.
+dsp_wild_lover_greet_9,Short on cash?
+dsp_wild_lover_greet_10,On time, at least.
+dsp_wild_lover_greet_11,Late.
+dsp_wild_lover_greet_12,Fine, shoot.
+dsp_wild_lover_opt_1,Something happened here
+dsp_wild_lover_opt_2,You hear?
+dsp_wild_lover_opt_3,I'm strapped
+dsp_wild_lover_opt_4,Message for you
+dsp_wild_lover_opt_5,About last night
+dsp_wild_lover_opt_6,Nothing. Bored
+dsp_wild_lover_reply_1_1,Which one. Spit it out.
+dsp_wild_lover_reply_1_2,Mm. Figured.
+dsp_wild_lover_reply_1_3,Skip the circle. Facts.
+dsp_wild_lover_reply_2_1,Heard what.
+dsp_wild_lover_reply_2_2,I knew first.
+dsp_wild_lover_reply_2_3,Keep going.
+dsp_wild_lover_reply_3_1,How tight.
+dsp_wild_lover_reply_3_2,Then order less.
+dsp_wild_lover_reply_3_3,Make it to month end?
+dsp_wild_lover_reply_4_1,From who.
+dsp_wild_lover_reply_4_2,Don't be cute.
+dsp_wild_lover_reply_4_3,Leave it. I'll remember.
+dsp_wild_lover_reply_5_1,Which thing.
+dsp_wild_lover_reply_5_2,I wasn't there last night.
+dsp_wild_lover_reply_5_3,You better not be in it.
+dsp_wild_lover_reply_6_1,Then why call.
+dsp_wild_lover_reply_6_2,Hang up then.
+dsp_wild_lover_reply_6_3,Bored. Sure.
+dsp_meeting_room_name,Low Ceiling
+dsp_meeting_room_description,Your main inventory loses two rows.
+dsp_rat_infestation_name,Rat Infestation
+dsp_rat_infestation_description,Cleaning service costs 10 more credits. Every day your main inventory fills up with... rat droppings. You can hire an exterminator from the nightly services to remove this trait.
+dsp_cold_shop_name,Cold Storage Shop
+dsp_cold_shop_description,"Start with 1 shabby fridge, 1 case of Red Imp beer and 2 boxes of Beis premium vanilla ice cream."
+dsp_godzilla_name,Godzilla
+dsp_godzilla_description,"Once a day, eating Nuclear Waste gives you 3 extra night actions. Every Monday, the Corporate Waste Manager brings one can of Nuclear Waste to your door."
+dsp_godzilla_menu,Eat
+dsp_godzilla_eaten,You swallow a can of Nuclear Waste. Tonight you feel unstoppable.
+dsp_godzilla_already,You have already eaten Nuclear Waste today.
+dsp_godzilla_nightlog,The Nuclear Waste keeps you wired all night.
+dsp_godzilla_energized,The Nuclear Waste keeps you wired - you serve one extra customer today.
+dsp_godzilla_delivery,The Corporate Waste Manager drops off a can of Nuclear Waste and pays you 100 credits to take it.
+dsp_service_exterminator,Exterminator
+dsp_rat_infestation_removed,The exterminator dealt with the rats ~ try not to think about the glass they knocked over last night.
+dsp_strict_crackdown_name,Strict Crackdown
+dsp_strict_crackdown_description,No corrupt police appear. Stolen goods lose heat half as fast.
+dsp_never_empty_handed_name,Never Empty-Handed
+dsp_never_empty_handed_description,"If you leave a location with at least one empty pocket, you gain 15 credits."
+dsp_never_empty_log,You came back empty-handed and pocketed 15 credits anyway.
+dsp_never_empty_notify,Never Empty-Handed: +15 credits
+dsp_patience_limit_name,Short Patience
+dsp_patience_limit_description,Customers only stay for one minute.
+dsp_patience_limit_timeout,The customer ran out of patience.
+dsp_hero_history_name,Great Man Theory
+dsp_hero_history_description,Trading with famous people grants double reputation.
+dsp_gathering_storm_name,Rising Storm
+dsp_gathering_storm_description,"Greatly increases the chance of wanted criminals showing up, until you have met every wanted criminal or reported or shot any one of them."
+dsp_gathering_done,Rising Storm: the wanted criminals have gone quiet.
+dsp_former_geologist_name,Former Geologist
+dsp_former_geologist_description,You can taste any substance to identify what it is.
+dsp_former_geologist_menu,Take a sip
+dsp_former_geologist_too_little,Not enough in there for a sip.
+dsp_fruit_battery_name,Fruit Battery
+dsp_fruit_battery_description,Nutrifruit can be used as a battery: every 1 kJ of power drains 10 kcal of its nutrition. It still cannot be sold as a battery.
+dsp_godzilla_visit_line,The monthly waste quota is in again. Do me a favour and take this can off my hands.
+dsp_godzilla_visit_offer,One can of Nuclear Waste. Take it and I will pay you 100 credits.
+dsp_godzilla_visit_buy,Deal. The can is mine.
+dsp_foreknowledge_when_today,today
+dsp_foreknowledge_when_tomorrow,tomorrow
+dsp_foreknowledge_when_after, days out
+dsp_foreknowledge_price_tag,price
+dsp_foreknowledge_price_name,Price change
+dsp_prohibition_name,Prohibition
+dsp_prohibition_description,All alcohol counts as low-level contraband. Wine that is still fermenting sells for 50 credits and counts as liquor-and-tobacco goods.
+dsp_tobacco_tax_name,Tobacco Tax
+dsp_tobacco_tax_description,Cigarettes get a 50% retail mark-up. But you only get 20% of that extra mark-up.
+dsp_blood_donor_name,Blood Donation Station
+dsp_blood_donor_description,"Once per day, you can use a blood bag to donate blood and receive one extra blood bag. This makes you miss one customer the next day."
+dsp_force_open_name,Brute Force
+dsp_force_open_description,Force supply crates open with a welder, wire cutter or crowbar; the crowbar breaks but ruins less inside.
+dsp_vendetta_name,Vendetta
+dsp_vendetta_description,No weapon, no night actions. A professional can remove this perk.
+dsp_service_professional,Professional
+dsp_vendetta_no_weapon,"Vendetta: there is no weapon in the backpack you take, so you cannot go out tonight."
+dsp_vendetta_removed,Vendetta: a professional sorted it out. The perk is gone.
+dsp_blood_donor_menu,Donate blood
+dsp_blood_donor_daily,Once per day
+dsp_blood_donor_done,Donation done: one more blood bag, and you will miss one customer tomorrow.
+dsp_blood_donor_already,You already donated blood today.
+dsp_blood_donor_no_space,No room for another blood bag.
+dsp_revolutionary_influence_name,Revolutionary Influence
+dsp_revolutionary_influence_description,"If Revolutionary reputation is above 20, Odin will tell you about an event the Revolution is planning within three days after trading with him."
+dsp_cracker_name,Cracker
+dsp_cracker_description,During your training under The Mentor you picked up a taste for cracking crates. Most of the time it pays well - as long as you have the means to open them.
+dsp_cracker_tag,Perks: Probably Fun
+dsp_cracker_supplies_1,"An extra device (smuggler's stash, upgraded)."
+dsp_cracker_supplies_2,A worn-out code sequencer.
+dsp_cracker_supplies_3,3 blank access cards and 1 command access card.
+dsp_cracker_supplies_4,2 different supply crates and an access-card chip matching each type.
+dsp_cracker_supplies_5,Your friend and other sellers offer you supply crates.
+dsp_cracker_supplies_6,Slightly worse luck
+dsp_revolutionary_influence_slip_title,Revolution Intel
+dsp_revolutionary_influence_slip_body,Odin lowered his voice before leaving: within three days the Revolution moves - "{0}". It is already marked on the calendar.
+dsp_service_professional_tooltip,Your vendetta will not bother you any more.
+dsp_scav_drone_name,Scavenger Drone
+dsp_scav_drone_description,You have two extra pockets. You are less likely to pick up junk while scavenging.
+dsp_trust_fund_name,Keystone Foundation for Charity
+dsp_trust_fund_description,You get 50 credits every Thursday.
+dsp_snake_oil_name,Snake Oil
+dsp_snake_oil_description,Start with 20 bottles of starch dream dust. They do not count as contraband.
+dsp_charm_mushroom_name,Charming Mushroom
+dsp_charm_mushroom_description,"Dream Cap and Nightmare Cap count as both food and narcotics."
+dsp_jane_smith_male_name,John Smith
+dsp_jane_smith_name,Jane Smith
+dsp_jane_smith_description,Every name shows as John Smith / Jane Smith.
+dsp_scav_drone_extra,Scavenger Drone: you brought a little extra back.
+dsp_trust_fund_paid,Keystone Foundation for Charity: {0} credits arrived for Thursday.
+dsp_share_cigarette_not_cig,This option only works on cigarettes.
+dsp_share_cigarette_not_owned,That pack is not in your hands.
+dsp_mutual_choice_name,Mutual Choice
+dsp_mutual_choice_description,"Twice per day, a customer who leaves without trading adds 1 customer to the queue."
+dsp_snake_oil_item_name,Snake Oil
+dsp_newspaper_stand_name,Newsstand
+dsp_newspaper_stand_description,Pay 10 credits in the nightly services to get 4 extra newspapers. You can always sell one copy of today's newspaper to every customer for 8 credits each and gain a little reputation.
+dsp_newspaper_stand_menu,Sell
+dsp_service_paper_delivery,Newspaper Delivery
+dsp_service_paper_delivery_tooltip,10 credits: 4 extra copies of today's newspaper arrive overnight
+dsp_newspaper_stand_sold,"Sold one newspaper, +8 credits"
+dsp_newspaper_stand_already,I already bought a newspaper today.
+dsp_newspaper_stand_lou_line,I don't read the papers. Usually people read about me in them.
+dsp_newspaper_stand_delivered,{0} copies of today's newspaper arrived
+dsp_watermelon_merge_name,Fruit Merge
+dsp_watermelon_merge_description,You can merge two crops of the same kind and size into a bigger one of the same kind (Bloomberries instead become smaller). Their value, calories and composition are added together.
+dsp_watermelon_merge_menu,Merge (uses one identical crop)
+dsp_watermelon_merge_done,"Merged into a bigger {0}, worth {1} credits"
+dsp_watermelon_merge_max,This one is already as big as it gets.
+dsp_hydro_question_name,Pipe Hydroponics
+dsp_hydro_question_description,"You can grow 2 plants in the water pipe, and these plants ignore mineral concentration. By upgrading the pipe, you can grow up to 6 plants. You start with one seed of each kind."
+dsp_hydro_need_tap,"Pipe Hydroponics: the plants are in the slots but the water tap is not connected yet, so they will not grow. Unlock a water tap upgrade (Gutterflow Tap or Rustwater Tap) and they continue right away."
+dsp_poet_admirer_name,Poet Admirer
+dsp_poet_admirer_description,Your admirer's notes are luxury items worth 50 credits.
+dsp_admirer_poem_1,"Kwan-kwan go the ospreys, on the islet in the river. The modest, retiring, virtuous, young lady: for our prince a good mate she. - Book of Songs, Guan Ju (tr. James Legge)"
+dsp_admirer_poem_2,"The reeds and rushes are deeply green, and the white dew is turned into hoarfrost. The man of whom I think is somewhere about the water. - Book of Songs, Jian Jia (tr. James Legge)"
+dsp_admirer_poem_3,"For life or for death, however separated, to our wives we pledged our word. We held their hands; we are to grow old together. - Book of Songs, Ji Gu (tr. James Legge)"
+dsp_admirer_poem_4,"When shall we meet again in longing? Tonight, this hour, I cannot bear it. - Li Bai, Autumn Wind Ci (tr. Xu Yuanchong)"
+dsp_admirer_poem_5,"Whoever enters the gate of longing learns how bitter longing is. - Li Bai, Autumn Wind Ci (tr. Xu Yuanchong)"
+dsp_admirer_poem_6,"The corners of the earth have an end; longing alone has none. - Yan Shu, Spring Regret (tr. Xu Yuanchong)"
+dsp_admirer_poem_7,"My belt grows loose and I never regret it - worn thin for her sake. - Liu Yong, Die Lian Hua (tr. Xu Yuanchong)"
+dsp_admirer_poem_8,"Once you have seen the ocean, no water will do; once you have seen Mount Wu, no cloud is a cloud. - Yuan Zhen, Five Poems of Longing (tr. Xu Yuanchong)"
+dsp_admirer_poem_9,"Do not let the spring heart race with the flowers - every inch of longing burns to an inch of ash. - Li Shangyin, Untitled (tr. Xu Yuanchong)"
+dsp_admirer_poem_10,"When shall we trim the candle by the west window, and speak of this rainy night in Ba? - Li Shangyin, Written on a Rainy Night (tr. Xu Yuanchong)"
+dsp_admirer_poem_11,"No phoenix wings to fly to you - yet one thread links heart to heart. - Li Shangyin, Untitled (tr. Xu Yuanchong)"
+dsp_admirer_poem_12,"This feeling could have been a memory to keep; only then, I was already lost. - Li Shangyin, The Jeweled Zither (tr. Xu Yuanchong)"
+dsp_admirer_poem_13,"If love between both sides can last for aye, why need they stay together night and day? - Qin Guan, Immortals at the Magpie Bridge (tr. Xu Yuanchong)"
+dsp_admirer_poem_14,"A thousand times I seek her in the crowd; I turn, and there she is, where the lights are dim. - Xin Qiji, The Lantern Festival (tr. Xu Yuanchong)"
+dsp_admirer_poem_15,"Ten years, dead and living dim and draw apart; I do not think of you, yet cannot forget. - Su Shi, Riverside Town (tr. Xu Yuanchong)"
+dsp_admirer_poem_16,"One hour of a spring night is worth a thousand gold; flowers have fragrance, the moon has shadow. - Su Shi, Spring Night (tr. Xu Yuanchong)"
+dsp_admirer_poem_17,"Let me be the star and you the moon, brightening each other night after night. - Fan Chengda, The Distant Cart (tr. Xu Yuanchong)"
+dsp_admirer_poem_18,"I only wish your heart were like mine; then longing would never be betrayed. - Li Zhiyi, Bu Suan Zi (tr. Xu Yuanchong)"
+dsp_admirer_poem_19,"Trade my heart for yours, and only then you will know how deep this remembering is. - Gu Xiong, Telling Innermost Feeling (tr. Xu Yuanchong)"
+dsp_admirer_poem_20,"My thoughts of you run like the west river, flowing east all day and never resting. - Yu Xuanji, Gazing at the River (tr. Xu Yuanchong)"
+dsp_admirer_poem_21,"I remember a green silk skirt, and now I love every blade of grass. - Niu Xiji, Sheng Cha Zi (tr. Xu Yuanchong)"
+dsp_admirer_poem_22,"When the flower is ripe for picking, pick it; do not wait for an empty branch. - Du Qiuniang, Robe of Gold Thread (tr. Xu Yuanchong)"
+dsp_admirer_poem_23,"Hard to meet and hard to part; the east wind has no strength and a hundred flowers fade. - Li Shangyin, Untitled (tr. Xu Yuanchong)"
+dsp_admirer_poem_24,"You came by on bamboo stilts, playing horse, you walked about my seat, playing with blue plums. - Li Bai, The River Merchant's Wife (tr. Ezra Pound, after Arthur Waley)"
+dsp_admirer_poem_25,"In heaven we would be birds flying side by side; on earth, branches of one tree grown together. - Bai Juyi, The Everlasting Wrong (tr. Herbert A. Giles)"
+dsp_admirer_poem_26,"Heaven and earth endure, yet they shall end; this sorrow stretches on and has no end. - Bai Juyi, The Everlasting Wrong (tr. Herbert A. Giles)"
+dsp_admirer_poem_27,"May we all be blessed with longevity, though a thousand miles apart, to share the same moonlight. - Su Shi, Prelude to Water Melody (tr. Lin Yutang)"
+dsp_admirer_poem_28,"When you are old and grey and full of sleep, and nodding by the fire, take down this book. - W. B. Yeats, When You Are Old (tr. Yuan Kejia)"
+dsp_admirer_poem_29,"But one man loved the pilgrim soul in you, and loved the sorrows of your changing face. - W. B. Yeats, When You Are Old (tr. Yuan Kejia)"
+dsp_admirer_poem_30,"I remember that wondrous moment: before me you appeared, a fleeting vision, a spirit of pure beauty. - Pushkin, To Kern (tr. Zha Liangzheng)"
+dsp_admirer_poem_31,"I loved you once; perhaps that love has not quite died in my soul. - Pushkin, I Loved You (tr. Zha Liangzheng)"
+dsp_admirer_poem_32,"Shall I compare thee to a summer day? Thou art more lovely and more temperate. - Shakespeare, Sonnet 18 (tr. Liang Zongdai)"
+dsp_admirer_poem_33,"I love thee with the breath, smiles, tears, of all my life. - Elizabeth Barrett Browning, Sonnets from the Portuguese (tr. Zha Liangzheng)"
+dsp_admirer_poem_34,"She walks in beauty, like the night of cloudless climes and starry skies. - Byron, She Walks in Beauty (tr. Zha Liangzheng)"
+dsp_admirer_poem_35,"On the wings of song, my darling, let us go. - Heine, On Wings of Song (tr. Feng Zhi)"
+dsp_admirer_poem_36,"O my Luve is like a red, red rose, that is newly sprung in June. - Robert Burns, A Red, Red Rose (tr. Wang Zuoliang)"
+dsp_admirer_poem_37,"You smiled and talked to me of nothing and I felt that for this I had been waiting long. - Tagore, Stray Birds (tr. Zheng Zhenduo)"
+dsp_admirer_poem_38,"I like for you to be still: it is as though you were absent. - Neruda, Twenty Love Poems (tr. Li Zongrong)"
+dsp_admirer_poem_39,"Green, how I want you, green. - Lorca, Romance Sonambulo (tr. Dai Wangshu)"
+dsp_admirer_poem_40,"I would be a torrent, a mountain stream, passing over the rugged road and the rocks. - Petofi, I Would Be a Torrent (tr. Sun Yong)"
+dsp_magician_piper_name,Pied Piper
+dsp_magician_piper_description,For every rat you carry into the dumping grounds you may scavenge one extra time.
+dsp_careless_tutor_name,Careless Tutor
+dsp_careless_tutor_description,"Your mentor forgot to buy you a newspaper, though he believes he did. You get no newspaper; events still happen but are not shown on the calendar. You can order a newspaper in the night services to remove this trait."
+dsp_service_newspaper_subscription,Newspaper Subscription
+dsp_scav_drone_pocket3,Pocket #3
+dsp_scav_drone_pocket4,Pocket #4
+dsp_newspaper_stand_no_customer_hint, (no customer right now)
+dsp_blood_donor_row_done,Already donated today
+dsp_hydro_open_menu,Open
+dsp_hydro_manual_name,The Secret of Pipe Hydroponics
+dsp_hydro_manual_desc,Without it you cannot grow plants in the water pipe.\nDouble-clicking this document also opens the pipe hydroponics screen.\nYou need to unlock the water pipe before you can grow anything.
+dsp_unlicensed_name,Unlicensed Operation
+dsp_unlicensed_description,The trade commission officer visits on day three.
+dsp_water_vending_name,Water Vending Machine
+dsp_water_vending_description,You start with a water vending machine outside the shop. Customers can buy drinking water on their own outside business hours.
+dsp_lucky_supply_name,Lucky Supply
+dsp_lucky_supply_description,"Every week Georgio comes by to trade, bringing 1 bottle of Liquid Luck and 4 completely random items."
+dsp_thousand_miles_name,A Thousand Miles
+dsp_thousand_miles_description,"While music is playing you gain a 5% trade bonus."
+dsp_thousand_miles_bonus_buy,Music playing: +X% trade bonus
+dsp_thousand_miles_bonus_sell,Music playing: +X% trade bonus
+dsp_one_for_ten_thousand_name,One for Ten Thousand
+dsp_one_for_ten_thousand_description,"Every faction's reputation changes by the same amount at the same time."
+dsp_buddy_hi_1,"Hey pal, it's me again."
+dsp_buddy_hi_2,"How is your luck, pal?"
+dsp_buddy_hi_3,"Pal, pal, look what I found!"
+dsp_buddy_hi_4,"Shake my hand so some of your luck rubs off on me, pal."
+dsp_buddy_hi_5,Always a joy to see you hit big!
+dsp_buddy_intro_1,"Pal, look at this new crate I found. I bet it has something good in it!"
+dsp_buddy_choice_yes,"I think so too."
+dsp_buddy_choice_no,"I don't think so."
+dsp_buddy_intro_2,"Well, let us see."
+dsp_buddy_end_1,"No!"
+dsp_buddy_end_2,"What rotten luck."
+dsp_buddy_end_3,"But I have an idea. How about you open the crates instead?"
+dsp_buddy_end_4,"We are friends, so your haul is my haul."
+dsp_buddy_end_5,"Then it's settled!"
+dsp_phone_bill_half_1,"This is half of the ore. Once you clear this batch, I will put the rest out."
+dsp_phone_bill_half_2,Here is the other half.
+
+dsp_buddy_end_choice_yes,Fine, I will open it.
+dsp_buddy_end_choice_no,Why should I be the one?
+dsp_hawaii_training_name,What I Learned in Hawaii
+dsp_hawaii_training_description,At the start of the game you gain 3 random perks whose perk points add up to -2. Not everything you learn in Hawaii is good.
+dsp_hawaii_announce,What I Learned in Hawaii: gained {0}
+dsp_paid_training_name,Paid Training
+dsp_paid_training_description,"Your starting perk slot limit is increased by 3. You start with a 648-credit pre-study loan. Thanks to the sponsor's ads, this perk is shown as a positive one."
+dsp_startrak_name,Startrak
+dsp_startrak_description,Lose 3 perk slots. At the start of the game you gain a random set of powerful perks. Mutually exclusive with every other perk.
+dsp_startrak_announce,Startrak: you gained {0}
+dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_description,"At the start of every week you gain 200 credits and a random perk, for 4 weeks. The perks go from 0 points to -3 points."
+dsp_star_crossed_week,"Star-crossed: week {0}, +{1} credits, gained {2}"
+dsp_theyre_millions_name,They're Millions
+dsp_theyre_millions_description,"The number of augs is doubled, but the SEC reputation and credit rewards for killing augs are halved.\nThe day after augs show up, a one-week Aug Frenzy event begins.\nCommemorates 1,000,000 copies sold on 2026/11/7."
+dsp_millions_start,"The Aug Frenzy has begun: this week weapons, ammo and armor sell for +25%, modules +50%, and augs keep coming."
+dsp_millions_end,The Aug Frenzy is over.
+dsp_vanessa_name,Vanessa
+dsp_vanessa_1_1,My name is {vanessa}.
+dsp_vanessa_1_2,"Thanks, sell me some modules, thanks."
+dsp_vanessa_1_3,"Thanks, the coexistence faction appreciates you."
+dsp_vanessa_2_1,I am {vanessa}.
+dsp_vanessa_2_2,Need modules. Selling processed modules.
+dsp_vanessa_2_3,"Thanks, friend. Eat up."
+dsp_vanessa_friend_price,Friend price
+dsp_vanessa_captured,The aug has been captured.
+dsp_service_paid_training,Student Loan
+dsp_service_paid_training_tooltip,"The cost of Paid Training: charged from your cash every Monday - 48 for the first installment, 100 each after that, 648 in total. Part of the sponsor deal, cannot be cancelled."
+dsp_preset_save,Save preset
+dsp_preset_load,Load preset
+dsp_preset_export,Export
+dsp_preset_rename,Rename
+dsp_preset_open,Presets
+dsp_preset_window_title,Starting presets
+dsp_preset_thanks,Thanks for playing
+dsp_preset_unnamed,Unnamed
+dsp_preset_default2,Black Market
+dsp_preset_default3,Night Scavenger
+dsp_preset_numeral_label,Slot numbers in Roman numerals
+dsp_preset_numeral_tooltip,Show slot numbers as I, II, III... in the preset window; turn off for 1, 2, 3...
+dsp_preset_preview,Perks ({0})
+dsp_preset_preview_more,+{0} more
+dsp_preset_preview_empty,(this preset is empty)
+dsp_preset_delete,Delete
+dsp_preset_delete_ask,Confirm delete
+dsp_preset_deleted,Deleted
+dsp_preset_prev,Prev
+dsp_preset_next,Next
+dsp_preset_close,Close
+dsp_preset_row_save,Save
+dsp_preset_row_load,Load
+dsp_perk_search_placeholder,Search perks (name / text / id)...
+dsp_option_ui_scale,UI scale
+dsp_option_ui_scale_tooltip,Enlarges the perk and specialization screens by 15%. Turn it off for the vanilla size.
+dsp_option_ui_scale_percent,UI scale percent
+dsp_option_ui_scale_percent_tooltip,Scale of the perk and specialization screens (100% = vanilla size).
+dsp_hydro_tt_upgrade,Upgrades:
+dsp_hydro_tt_up_output,Output ({0}): {1}/{2}
+dsp_hydro_tt_up_seeds,Seed slots ({0}): {1}/{2}
+dsp_wild_ration_name,Wilde's Ration Station
+dsp_wild_ration_description,Ration stamps are converted into Wilde's favor. You shop at the ration station with Wilde's favor.
+dsp_service_underground_trade,Underground Trade
+dsp_service_underground_trade_tooltip,Runs the underground trade each night using items left in the trash can. Only available while the janitorial service is on.
+dsp_service_underground_trade_hint,Turn on the janitorial service first.
+dsp_service_stable_partnership,Stable Partnership
+dsp_sunday_name,Sunday
+dsp_sunday_description,"You get one more customer every day, but on Sundays no normal customers will visit. On Sunday, you receive a bottle of wine and are blessed."
+dsp_career_advice_name,Career Counseling Service
+dsp_career_advice_description,"Your starting perk slot limit is reduced by 1, because the professional counselor steered you clear of every wrong path in your career. Thanks to the sponsor's ads, this perk is shown as a positive one."
+dsp_millions_event_name,Aug Frenzy
+dsp_millions_event_desc,"Augs pour in, and weapons, ammo and armor sell for +25% while modules sell for +50%."
+
+dsp_vanessa_1_4,"We don't need this, take it."
+dsp_hydro_alcohol_smooth_name,Alcohol Flow
+dsp_hydro_alcohol_smooth_description,"Thanks to the rise of pipe hydroponics, the water mains have been overrun by reeds, nutrifruit and fermented bloomberries. Most of the impurities in the pipe water have been replaced by starch and alcohol."
+dsp_blood_donor_redeem,Redeem
+dsp_blood_donor_redeem_done,Redeemed: the blood bag became a food stamp worth 40.
+dsp_around_world_80_name,Around the World in 80 Days
+dsp_around_world_80_description,You start on day 80. Over the following week you will encounter all the events of the first 80 days. You start with 1000 credits and 15 reputation with every faction. Warning: may be buggy.
+dsp_universal_liquid_name,Universal Liquid
+dsp_universal_liquid_description,"You can use Nudka as a screwdriver, plasma cutter, wire cutter, or module extractor. Start with one bottle of Nudka."
+dsp_beer_hall_orator_name,Beer Hall Orator
+dsp_beer_hall_orator_description,Start with a case of Red Imp Beer. Each bottle of beer you sell grants 0.1 reputation.
+dsp_manifest_destiny_name,Manifest Destiny
+dsp_manifest_destiny_description,"You gain luck equal to the current day, up to 50. Start with one of every treat."
+dsp_tokyo_3_name,Tokyo-3
+dsp_tokyo_3_description,Your rent is increased by half and property prices are doubled. Start with a firearm neon sign.
+dsp_double_minded_name,Double-minded
+dsp_double_minded_description,On odd days you gain a 5% trade bonus when trading with women; on even days it switches to men.
+dsp_double_minded_bonus,Gender match: +X% trade bonus
+dsp_berserker_name,Berserker
+dsp_berserker_description,Taking dream dust makes you sleepwalk at night. Light injuries do not hinder your actions.
+dsp_vampire_name,Vampire
+dsp_vampire_description,"You must regularly drink blood bags, or suffer a -8% trade penalty. Drinking blue blood grants you the Silvertongue trait until you are thirsty again."
+dsp_vampire_penalty,Thirsty: -X% trade penalty
+dsp_vampire_bc_soon,Vampire: thirsty in {0} day(s)
+dsp_vampire_bc_now,Vampire: thirsty
+dsp_vampire_bc_bags,blood bags {0}
+dsp_tainted_witness_name,Tainted Witness
+dsp_tainted_witness_description,"After killing an augmented or filing a valid report, investigation progress -10"
+dsp_summon_anytime_name,Summon Anytime
+dsp_summon_anytime_description,All contacts come over immediately. Contact cooldowns are reduced by one day.
+dsp_summon_anytime_line,Move it.
+dsp_fifth_republic_name,The 5th Republic
+dsp_fifth_republic_description,"A ""Security Budget Increase"" event appears every week. On the day that event appears, there is always a surprise inspection."
+dsp_nine_eleven_name,9-ELEVEn
+dsp_nine_eleven_description,"Start with a vending machine and a water vending machine. You once reported Lou, and she will come back soon."
+dsp_new_world_name,Brave New World
+
+dsp_new_world_description,"The Security Department is renamed the Ministry of Love. The Ministry has different reputation rewards and penalties than vanilla, and it never inspects."
+
+dsp_new_world_faction,Ministry of Love
+
+dsp_new_world_rep_loyal_name,Loyalty
+
+dsp_new_world_rep_loyal_desc,Reputation penalties from other factions cannot take effect.
+dsp_new_world_rep_loyal_flavor,Love Dept. ++good.
+
+dsp_new_world_rep_scheduled_name,On Schedule
+
+dsp_new_world_rep_scheduled_desc,Friendly talks only happen on Mondays.
+dsp_new_world_rep_scheduled_flavor,A scheduled visit is more convenient for everyone.
+
+dsp_new_world_rep_assembly_name,Assembly Grounds
+
+dsp_new_world_rep_assembly_desc,Other factions' 20 and 0 reputation rewards are always active.
+dsp_new_world_rep_assembly_flavor,"There are no long-eared birds here, because there are no birds on the station at all."
+
+dsp_new_world_rep_surplus_name,Ministry Surplus
+
+dsp_new_world_rep_surplus_desc,"Ministry surplus merchants occasionally visit, selling decommissioned equipment."
+dsp_new_world_rep_surplus_flavor,Being watched by Station Love isn't always a bad thing.
+
+dsp_new_world_rep_requisition_name,Requisition Order
+
+dsp_new_world_rep_requisition_desc,"Ministry requisition officers occasionally visit, buying food and medical supplies."
+dsp_new_world_rep_requisition_flavor,Even Station Love has to source its goods somewhere. They'll pay you a fair price.
+
+dsp_new_world_rep_repentance_name,Chance to Repent
+
+dsp_new_world_rep_repentance_desc,Gain 50% more reputation from reporting.
+dsp_new_world_rep_repentance_flavor,You need more trust. You can get it from others.
+
+dsp_new_world_rep_restricted_name,Restricted Communication
+
+dsp_new_world_rep_restricted_desc,The telephone is unavailable.
+dsp_new_world_rep_restricted_flavor,This is the Ministry of Love. Your message will be recorded.
+
+dsp_new_world_rep_reeducation_name,Reeducation
+
+dsp_new_world_rep_reeducation_desc,"The first time you reach this level, you gain the Model Citizen and Blabbermouth perks."
+dsp_new_world_rep_reeducation_flavor,"Congratulations, citizen. You have conquered yourself."
+
+dsp_new_world_rep_veto_name,Veto
+
+dsp_new_world_rep_veto_desc,Lose 5 reputation with every other faction each day.
+dsp_new_world_rep_veto_flavor,"You are a spy. You always have been, from the very beginning."
+
+dsp_new_world_rep_twoplustwo_name,2+2=?
+
+dsp_new_world_rep_twoplustwo_desc,…
+dsp_new_world_rep_twoplustwo_flavor,The question mark is not the real question. The equals sign is.
+
+dsp_jackie_chan_name,Jackie Chan
+dsp_jackie_chan_description,You can combine junk items into more valuable weapons. The phone ringtone is replaced with an Asian-themed melody. Right-click junk to combine the junk in the same container.
+dsp_jackie_merge,Combine
+dsp_jackie_done,Combined {0} junk item(s) (worth {1}) into {2}.
+dsp_jackie_no_junk,You have no junk items.
+dsp_jackie_no_weapon,No melee weapon can be combined from this.
+dsp_jackie_no_space,No room for the weapon.
+dsp_new_world_crime_poor,Poor Conduct During the Talk

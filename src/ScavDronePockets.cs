@@ -1,0 +1,511 @@
+using System;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 拾荒无人机「多两只手」= 夜里多两个口袋：口袋#3 在 口袋1 下面、口袋#4 在 口袋2 下面。
+    ///
+    /// 做法（owner 定稿的方案 A：**一次性接管构建**，不做任何事后拆改）：
+    ///   · `EmporiumEntry.SetupAfterhourInv`（EmporiumEntry.cs:1952-1979）用 Prefix 整段接管、返回 false，
+    ///     原版那段构建**根本不执行**；我们照着它的写法一次建出最终形态：
+    ///       地面 | 口袋1 + 口袋#3 | 背包 | 口袋2 + 口袋#4
+    ///     （后两列是 `GridPixelElement(1,2)` 竖叠两个口袋面板，行顺序 = 原版 地面/口袋1/背包/口袋2）。
+    ///   · 可见性只在**特质确定生效后的那个官方生命周期点判一次**：
+    ///     新局 `ModHook.OnNewGameStarted`、读档 `ModHook.OnGameLoadedLate`（两者都经由 StartingOptions / Plugin）。
+    ///     没这个特质就把 #3/#4 两个面板从格子里摘掉 —— 布局与没有这个特质时一致。
+    ///     之后再没有任何补挂、自我修复、每次打开切换。
+    ///   · 回店结算：原版 `TransferAfterhourToInv`（:1852）只搬 背包/口袋2/口袋1，我们补搬 #3、#4。
+    /// </summary>
+    internal static class ScavDronePockets
+    {
+        private const string Pocket3Key = "dsp_scav_drone_pocket3";
+        private const string Pocket4Key = "dsp_scav_drone_pocket4";
+        /// <summary>存档内标记：这个档到底「要不要多口袋」（1/0）。用来区分换档和天赋商店重放。</summary>
+        private const string WantKey = "dsp_scav_drone_want";
+
+        private static MachineryPanelRow _row;
+        private static MachineryPanel _panel1;
+        private static MachineryPanel _panel2;
+        private static GridPixelElement _col1;
+        private static GridPixelElement _col2;
+        /// <summary>两个「列外壳」面板（外面再包一层，里面才是竖叠的两个口袋）。</summary>
+        private static GameSlotInventory _pocket3;
+        private static GameSlotInventory _pocket4;
+        private static GameSlotInventory _pocket1;
+        private static GameSlotInventory _pocket2;
+        private static GameGridInventory _ground;
+        private static GameSlotInventory _bag;
+        private static PixelWindow _window;
+        /// <summary>本次会话接管构建的次数（诊断用）。</summary>
+        private static int _builds;
+        /// <summary>#3/#4 是否已挂进格子：1=挂 0=摘 -1=还没决定。</summary>
+        private static int _state = -1;
+        /// <summary>特质是否已经问过一次（生命周期点到了）。</summary>
+        private static bool _decided;
+        private static bool _want;
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkScavDrone);
+
+        /// <summary>口袋 #3 / #4（没这个特质 / 还没建时为 null）。给「贼不走空」数空口袋用。</summary>
+        internal static GameSlotInventory ExtraPocket3 => _pocket3;
+        internal static GameSlotInventory ExtraPocket4 => _pocket4;
+
+        /// <summary>
+        /// 官方生命周期点（新局 / 读档）各调一次：这时特质一定已生效，判一次就定，之后不再变。
+        ///
+        /// ⚠ 玩家反馈（2026-11-13，随遇无烟）：「一个档选了四个口袋后，再开新档不选，还是四个口袋」。
+        ///   旧代码只靠内存里的 `_want` 判断，而同一会话里开新档时 `_want` 还是上个档留下的 true，
+        ///   于是走进「瞬态重放」分支把口袋保留了。
+        ///   现在用存档里的 ModData 标记区分「换档」和「天赋商店重放」：
+        ///     · 标记不存在 = 新档（或老存档第一次跑）→ 按当前特质重新定，并写标记；
+        ///     · 标记存在 = 同一存档内的重放 → 沿用已定的状态，不摘口袋。
+        /// </summary>
+        internal static void OnGameReady()
+        {
+            try
+            {
+                _decided = true;
+                bool active = Active;
+
+                // ⚠ 诊断（2026-11-24 玩家「公孙老面包」报「更新后无人机的额外背包又没了」）：
+                //   打印这一刻 `Active` 的值和 `startingPerks` 原始 id 列表，用来区分三种情况：
+                //   ① 列表里有 dsp_scav_drone 但 Active=false → Has()/PlayerStoreReady 判错了；
+                //   ② 列表里没有 dsp_scav_drone → 特质根本没被选进/被别的系统剥掉了；
+                //   ③ 列表里有、Active=true → 判定没问题，问题在 SetupAfterhourInv / ApplyState 那一环。
+                try
+                {
+                    var ps = PlayerStore.Instance != null ? PlayerStore.Instance.startingPerks : null;
+                    string ids = ps == null ? "（null）" : (ps.Count == 0 ? "（空）" : string.Join("、", ps.ConvertAll(p => p != null ? p.id : "null").ToArray()));
+                    Debug.Log(Plugin.LogTag + " 拾荒无人机诊断：Active=" + active + "，startingPerks=" + ids);
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机诊断：读列表失败 " + e.Message); }
+
+                int stored = -1;
+                try { stored = ModData.GetInt(WantKey, -1); } catch { }
+
+                if (active)
+                {
+                    // ⚠ 2026-11-14 玩家集体报「额外两个口袋失效了，新旧存档都不生效」（Godbaiyi /
+                    //   熬夜不睡觉 / SummersSirius / DeadRus GoodRus / изобретатель дживика）。
+                    //   根因：0.9.500 起 `ApplySinglePerkStartEffect` 有一条 `StoreReadyRetry` 重试
+                    //   （scav_drone 在白名单里），第一次调用发生在**特质还没进 `startingPerks`** 的时刻
+                    //   → 那时 `Active` 是 false → 把存档标记 `WantKey` 写成 0；
+                    //   等重试调用时标记已是 0，走进「按存档记录恢复」分支把 `_want` 改成 false
+                    //   → 口袋被摘掉，而且标记一直是 0，**老存档再也回不来**。
+                    //   现在：**只要特质在身就以特质为准**，并把标记自愈成 1。
+                    bool healed = stored == 0;
+                    _want = true;
+                    if (stored != 1) { try { ModData.SetInt(WantKey, 1); } catch { } }
+                    Debug.Log(Plugin.LogTag + " 拾荒无人机：夜间多口袋=True"
+                              + (healed ? "（自愈：存档标记是 0，按特质改回 1）"
+                                        : (stored < 0 ? "（新存档判定，已记入存档）" : "")));
+                }
+                else if (stored == 1)
+                {
+                    // ⚠ 这里**不能摘口袋**。天赋商店（PerkShop）买天赋时会 `NewGameReplay`：
+                    //   它把 `PlayerStore.startingPerks` 临时换成「只含新买那个天赋」的列表，
+                    //   然后重放我们挂在开局管线 / 载入钩子上的回调（见 PerkShop 的
+                    //   `NewGameReplay.Replay` + `PerkActivationPump.Announce`）。
+                    //   所以在那一刻 `Has(dsp_scav_drone)` 必然是 false。
+                    //   存档标记说「这个档确实有口袋」→ 这是瞬态，保留。
+                    _want = true;
+                    Debug.Log(Plugin.LogTag + " 拾荒无人机：这次判定是瞬态的（天赋商店重放），保留已挂上的口袋");
+                }
+                else
+                {
+                    _want = false;
+                    if (stored < 0) { try { ModData.SetInt(WantKey, 0); } catch { } }
+                    Debug.Log(Plugin.LogTag + " 拾荒无人机：夜间多口袋=False（本档没有这个特质）");
+                }
+
+                if (_row != null) ApplyState();
+                else RetryTakeover("判定完成");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：判定失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 判定结果是「要口袋」，但夜间面板是**原版**建的（原版 `SetupAfterhourInv` 跑在
+        /// 开局特质结算之前，那一刻 `Active` 还是 false）→ 再触发一次 `SetupAfterhourInv`，
+        /// 这次我们的 Prefix 判据已经为真，会把面板换成 4 列（口袋1+#3 / 口袋2+#4）。
+        ///
+        /// 只在**地面容器是空的**时候重触发：原版这个方法会把窗口和几个容器整个重建，
+        /// 地面有玩家留下的东西时重建会把它们弄丢，所以那种情况放弃并打日志（下次重建再接管）。
+        /// </summary>
+        private static void RetryTakeover(string reason)
+        {
+            if (!_want || _row != null) return;
+            var entry = EmporiumEntry.Instance;
+            if (entry == null || entry.afterhourWindow == null) return;
+            if (Alive(_window)) return;      // 我们的窗口还活着，不需要重建
+
+            int groundItems = -1;
+            try
+            {
+                var items = GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourInventory);
+                groundItems = items != null ? items.Count : 0;
+            }
+            catch { groundItems = -1; }
+            if (groundItems > 0)
+            {
+                Debug.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（地面还有 " + groundItems
+                          + " 件），这次不重建（免得丢东西），下次重建时接管");
+                return;
+            }
+
+            Debug.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（特质在身）→ 重新触发一次 SetupAfterhourInv 接管（"
+                      + reason + "）");
+            try { entry.SetupAfterhourInv(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：重触发夜间面板失败 " + e.Message); }
+        }
+
+        private static GameSlotInventory NewPocket(string label)
+        {
+            var slot = new GameSlotInventory();
+            try { slot.SetTooltipName("[" + label + "]"); } catch { }
+            try { slot.SetBackgroundFadeSprite("Items/items_container", "pouch"); } catch { }
+            try { ContainerHelper.AllowOnlyOwnedItems(slot); } catch { }
+            // 玩家 2026-11-14「两个格子变成蓝色了还有红框」：自建槽的高亮层会残留
+            // （HighlightManager 只清它自己记录过的节点），这里显式复位一次。
+            // ⚠ 2026-11-17 owner 截图：只调 ClearHighlight() 还是会红 —— 它内部走
+            //   `RenderHandler.current`，那个为空时静默失败。改用反射直关（见 SlotHighlightFix）。
+            try { SlotHighlightFix.Clear(slot); } catch { }
+            return slot;
+        }
+
+        /// <summary>
+        /// 幂等：原版 `SetupAfterhourInv` 在装了「改夜间窗口/改天赋」的 mod 时会被重跑。
+        /// 我们以前每次都 `new PixelWindow(...)` 重建一整张窗口，旧窗口留在界面上没人收 →
+        /// 玩家反馈（2026-11-12，green light）：「配给站兑换一个天赋，拾荒的面板就往上加一块，
+        /// 不加格子只是黑色的面板，现在完全看不见拾荒的格子」。
+        /// 现在：窗口还活着就**复用**（只把原版那几个字段补回去），一张窗口都不多建。
+        /// </summary>
+        private static bool ReuseExisting(EmporiumEntry entry)
+        {
+            if (!Alive(_window)) return false;
+            try
+            {
+                // 原版字段可能被别的东西重置/清空过 → 一律指回我们这套
+                if (!ReferenceEquals(entry.afterhourWindow, _window)) entry.afterhourWindow = _window;
+                if (!ReferenceEquals(entry.afterhourInventory, _ground)) entry.afterhourInventory = _ground;
+                if (!ReferenceEquals(entry.afterhourPocketSlotInvLeft, _pocket1)) entry.afterhourPocketSlotInvLeft = _pocket1;
+                if (!ReferenceEquals(entry.afterhourPocketSlotInvRight, _pocket2)) entry.afterhourPocketSlotInvRight = _pocket2;
+                if (!ReferenceEquals(entry.afterhourPocketSlotInvBackpack, _bag)) entry.afterhourPocketSlotInvBackpack = _bag;
+                if (_decided) ApplyState();
+                Debug.Log(Plugin.LogTag + " 拾荒无人机：复用已有夜间窗口（第 " + _builds + " 次接管之后，没有再新建）");
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：复用窗口失败，改为重建 " + e.Message);
+                return false;
+            }
+        }
+
+        private static bool Alive(PixelWindow w)
+        {
+            try { return w != null && w.handler != null && w.handler.gameObject != null; }
+            catch { return false; }
+        }
+
+        /// <summary>照抄原版 `SetupAfterhourInv` 的构建，外加两格口袋。返回 false 让原版那段不执行。</summary>
+        private static bool BuildInstead(EmporiumEntry entry)
+        {
+            if (ReuseExisting(entry)) return true;
+            // 复用失败但旧窗口还活着（字段被人重置过的情况）→ 重建之后要把旧窗口藏掉，
+            // 否则它会一直留在界面上，就是玩家说的那块「黑色的面板」。
+            var stale = Alive(_window) ? _window : null;
+            string labelPocket1 = Loc.Item("item_expedition_box_label_pocket1", "Pocket 1");
+            string labelPocket2 = Loc.Item("item_expedition_box_label_pocket2", "Pocket 2");
+            string labelBackpack = Loc.Item("item_expedition_box_label_backpack", "Backpack");
+
+            var window = new PixelWindow(canMove: false, Loc.Ui("ui_afterhour_ground_title", "Dumping Grounds"), WindowStyle.Machinery);
+
+            var ground = new GameGridInventory(12, 9);
+
+            var p1 = new GameSlotInventory();
+            p1.SetTooltipName("[" + labelPocket1 + "]");
+            p1.SetBackgroundFadeSprite("Items/items_container", "pouch");
+
+            var bag = new GameSlotInventory(3, 3, stealUI: true);
+            bag.SetBackgroundFadeSprite("Items/items_backpack2", "simple_backpack_medium");
+
+            var p2 = new GameSlotInventory();
+            p2.SetTooltipName("[" + labelPocket2 + "]");
+            p2.SetBackgroundFadeSprite("Items/items_container", "pouch");
+
+            try { SlotHighlightFix.Clear(p1); } catch { }
+            try { SlotHighlightFix.Clear(bag); } catch { }
+            try { SlotHighlightFix.Clear(p2); } catch { }
+
+            ContainerHelper.AllowOnlyOwnedItems(ground);
+            ContainerHelper.AllowOnlyOwnedItems(p1);
+            ContainerHelper.AllowOnlyTaggedItem(bag, "BACKPACK_TAG", ownedOnly: true);
+            ContainerHelper.AllowOnlyOwnedItems(p2);
+
+            var p3 = NewPocket(Txt.Get(Pocket3Key));
+            var p4 = NewPocket(Txt.Get(Pocket4Key));
+
+            // ⚠ 玩家反馈（2026-11-14，DeadRus GoodRus）：「两个额外口袋会遮挡商店的一部分货物（1080p）」。
+            //   以前每边是**两个独立面板竖叠**（口袋1 面板 + 口袋#3 面板），两层标题 + 两层外框把这一列
+            //   顶得比地面（12×9）还高；而 `MachineryPanel.heightPixels = max(自然高度, requestedHeight)`
+            //   **只能长不能缩**，行高一旦被撑大就回不去 → 整个夜间窗口变高、压住了后面的商店货架。
+            //   现在每边只留**一个面板**，里面是 1×2 的格子（上=口袋1、下=口袋#3）：
+            //   标题/外框只有一层，列的自然高度远小于地面，行高不会再被撑大。
+            var slotCol1 = new GridPixelElement(1, 2);
+            var slotCol2 = new GridPixelElement(1, 2);
+            bool okP1 = slotCol1.Attach(p1);
+            bool okP2 = slotCol2.Attach(p2);
+            MachineryPanel panel1, panel2;
+            if (!okP1 || !okP2)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：口袋格子没挂上，退回原版四列布局");
+                panel1 = MachineHelper.Panel(labelPocket1, p1, "pocket1");
+                panel2 = MachineHelper.Panel(labelPocket2, p2, "pocket2");
+                window.Attach(new MachineryPanelRow(
+                    MachineHelper.Panel(null, ground, "ground"),
+                    panel1,
+                    MachineHelper.Panel(labelBackpack, bag, "backpack"),
+                    panel2));
+                _col1 = null; _col2 = null;
+            }
+            else
+            {
+                panel1 = MachineHelper.Panel(labelPocket1, slotCol1, "pocket1");
+                panel2 = MachineHelper.Panel(labelPocket2, slotCol2, "pocket2");
+                window.Attach(new MachineryPanelRow(
+                    MachineHelper.Panel(null, ground, "ground"),
+                    panel1,
+                    MachineHelper.Panel(labelBackpack, bag, "backpack"),
+                    panel2));
+                _col1 = slotCol1;
+                _col2 = slotCol2;
+            }
+
+            // 原版剩下的那两段
+            ground.mayInventoryAddItemFunc = delegate(GameItem item, GameInventory inv)
+            {
+                if (GeneralHelper.IsHazardousWaste(item)
+                    && (MapUIManager.Instance.Current == null || !MapUIManager.Instance.Current.AllowsHazardousWaste))
+                {
+                    return false;
+                }
+                return GeneralHelper.IsItemOwned(item);
+            };
+            window.Validate();
+            ground.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+
+            // 回填到原版字段（后面所有原版代码都读这些）
+            entry.afterhourWindow = window;
+            entry.afterhourInventory = ground;
+            entry.afterhourPocketSlotInvLeft = p1;
+            entry.afterhourPocketSlotInvBackpack = bag;
+            entry.afterhourPocketSlotInvRight = p2;
+
+            _row = window.childElement as MachineryPanelRow;
+            _panel1 = panel1;
+            _panel2 = panel2;
+            _pocket1 = p1;
+            _pocket2 = p2;
+            _pocket3 = p3;
+            _pocket4 = p4;
+            _ground = ground;
+            _bag = bag;
+            _window = window;
+            _builds++;
+            // 诊断（只打一次）：把口袋槽每个渲染节点的 sprite/颜色打出来，定位「红框是谁画的」
+            try { SlotHighlightFix.DumpAll("夜间面板"); } catch { }
+            if (stale != null && !ReferenceEquals(stale, window))
+            {
+                try
+                {
+                    stale.rectTransform.gameObject.SetActive(false);
+                    Debug.Log(Plugin.LogTag + " 拾荒无人机：旧的夜间窗口已隐藏（防止黑面板叠在界面上）");
+                }
+                catch (Exception se) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：隐藏旧窗口失败 " + se.Message); }
+            }
+
+            // 默认先摘掉 #3/#4；特质状态由 OnGameReady 在官方生命周期点判一次
+            _state = 1;
+            SetAttached(false);
+
+            Debug.Log(Plugin.LogTag + " 拾荒无人机：夜间面板一次建好 地面 | 口袋1+#3 | 背包 | 口袋2+#4"
+                      + "（本次会话第 " + _builds + " 次接管）");
+            if (_builds > 4)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：夜间窗口已被重建 " + _builds
+                                 + " 次。原版 SetupAfterhourInv 反复被调用（多半是别的 mod 在重载店铺/天赋），"
+                                 + "多出来的旧窗口有可能就是玩家看到的「多一块黑面板」。");
+            }
+
+            // 生命周期点已经过了（顺序相反的情况）：当场落定
+            if (_decided) ApplyState();
+            return true;
+        }
+
+        [HarmonyPatch(typeof(EmporiumEntry), nameof(EmporiumEntry.SetupAfterhourInv))]
+        internal static class SetupPrefix
+        {
+            private static bool _loggedFirst;
+
+            private static bool Prefix(EmporiumEntry __instance)
+            {
+                if (__instance == null) return true;
+                // ⚠ 没选这个特质的玩家原样走原版构建：以前是无条件接管（手抄原版逻辑再外挂口袋），
+                // 等于让所有玩家都跑我们的复制品（2026-11-13 审查 B9）—— 现在「判定完成且不要口袋」才让路。
+                //
+                // ⚠ 2026-11-14 第二次修「口袋失效」（owner 实测 0.9.504 仍然只有两个口袋）：
+                //   日志证据：`拾荒无人机：夜间多口袋=True（新存档判定，已记入存档）` 有打，
+                //   但 `夜间面板一次建好` **一次都没有** → 说明 SetupPrefix 根本没接管。
+                //   原因是**原版建窗口比「开局特质结算」更早**：`OnNewGame`（我们的生命周期点）在
+                //   `OnGameReady` 之后才跑，而 `startingPerks` 那一刻还没填 → `Active` 和 `_want` 同时为假，
+                //   于是 `!Active && !_want` 直接放行，原版建成 4 列、我们的 `_row` 永远是 null，
+                //   而且**原版不会为了我们再建一次**窗口 → 口袋整局都挂不上。
+                //
+                // ⚠ 2026-11-14 第三次修：owner 实测「**没选**拾荒无人机的情况下也用了我们的布局」——
+                //   上一版判据 `!_decided || Active || _want` 会在「还没判定」时无条件接管，
+                //   没有这个特质的玩家也一样跑我们的复制品（等于把 B9 又推回去了）。
+                //   现在判据只认「特质在身 / 存档说要」；「原版建得比判定更早」这个时序问题
+                //   改由 `RetryTakeover()` 在判定完成后补一刀（见 OnGameReady 末尾）。
+                bool takeOver = Active || _want;
+                if (!_loggedFirst)
+                {
+                    _loggedFirst = true;
+                    int perkCount = -1;
+                    try { perkCount = PlayerStore.Instance?.startingPerks?.Count ?? -1; } catch { }
+                    Debug.Log(Plugin.LogTag + " 拾荒无人机：SetupAfterhourInv 判据 Active=" + Active
+                              + " _want=" + _want + " _decided=" + _decided
+                              + " startingPerks=" + perkCount + " → " + (takeOver ? "接管构建" : "让原版建"));
+                }
+                if (!takeOver) return true;
+                try
+                {
+                    BuildInstead(__instance);
+                    return false;     // 原版构建不执行
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：接管构建失败，退回原版构建 " + e.Message);
+                    _row = null; _col1 = null; _col2 = null;
+                    return true;
+                }
+            }
+        }
+
+        /// <summary>官方生命周期点到了就直接落定；没到就等它。</summary>
+        internal static void ApplyIfDecided()
+        {
+            if (!_decided || _row == null) return;
+            ApplyState();
+        }
+
+        private static void ApplyState()
+        {
+            if (_row == null || _col1 == null) return;
+            SetAttached(_want);
+            FitColumnHeights();
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry != null && entry.afterhourWindow != null) entry.afterhourWindow.Validate();
+            }
+            catch { }
+        }
+
+        /// <summary>没有这个特质时把 #3/#4 这两个槽格从 1×2 的列里摘掉（不是只隐藏，见类注释）。</summary>
+        private static void SetAttached(bool on)
+        {
+            if (_col1 == null || _col2 == null) return;
+            int want = on ? 1 : 0;
+            if (_state == want) return;
+            try
+            {
+                if (on)
+                {
+                    bool a = AttachedIn(_col1, _pocket3) || _col1.Attach(_pocket3);
+                    bool b = AttachedIn(_col2, _pocket4) || _col2.Attach(_pocket4);
+                    _state = (a && b) ? 1 : 0;
+                    // ⚠ 排查用：a≠b 说明有一侧没挂上（格子被占 / parent 没清），按未生效处理。
+                    if (a != b)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：口袋只挂上一侧（#3=" + a + " #4=" + b
+                                         + "），按未生效处理");
+                    }
+                }
+                else
+                {
+                    try { _col1.Detach(_pocket3); } catch { }
+                    try { _col2.Detach(_pocket4); } catch { }
+                    _state = 0;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：切换口袋失败 " + e.Message);
+            }
+        }
+
+        /// <summary>这个东西（面板或槽格）现在是不是真的挂在这个 1×2 列里（不看 <c>_state</c> 缓存）。</summary>
+        private static bool AttachedIn(GridPixelElement col, PixelElement item)
+        {
+            if (col == null || item == null) return false;
+            try
+            {
+                return ReferenceEquals(col.GetElement(0, 0), item)
+                       || ReferenceEquals(col.GetElement(0, 1), item);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// 每边现在是「**一个面板 + 1×2 的槽格**」，列的自然高度远小于地面（12×9），
+        /// 所以不需要再像以前那样把两个独立面板各切成半个地面高。这里只把新挂上 / 摘掉的槽格
+        /// 重排一次，其余交给 `MachineryPanelRow.Validate()`。
+        ///
+        /// ⚠ `MachineryPanel.heightPixels = max(自然高度, requestedHeight)` —— **只能长不能缩**。
+        /// 所以这里**绝不**拿 `_row.heightPixels` 反喂 `ResizePixels`（以前那样会形成棘轮，行高只涨不跌）。
+        /// </summary>
+        private static void FitColumnHeights()
+        {
+            if (_row == null) return;
+            try
+            {
+                try { if (_col1 != null) _col1.Validate(); } catch { }
+                try { if (_col2 != null) _col2.Validate(); } catch { }
+                _row.Validate();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：调整口袋高度失败 " + e.Message);
+            }
+        }
+
+        /// <summary>回店结算：原版只搬 背包/口袋2/口袋1，这里补搬 #3、#4。</summary>
+        [HarmonyPatch(typeof(EmporiumEntry), nameof(EmporiumEntry.TransferAfterhourToInv))]
+        internal static class TransferPatch
+        {
+            private static void Postfix()
+            {
+                TryReturn(_pocket3);
+                TryReturn(_pocket4);
+            }
+
+            private static void TryReturn(GameSlotInventory slot)
+            {
+                if (slot == null || slot.childItem == null) return;
+                var item = slot.childItem;
+                try { EmporiumEntry.Instance.TryAddToPlayerInv(item); } catch { }
+                if (item != null && item.parentInventory == slot)
+                {
+                    try { GraphUtils.EmporiumTryAdd(item); } catch { }
+                }
+                if (item != null && item.parentInventory != slot)
+                {
+                    Debug.Log(Plugin.LogTag + " 拾荒无人机：口袋里带回 " + item.identifier);
+                }
+            }
+        }
+    }
+}
