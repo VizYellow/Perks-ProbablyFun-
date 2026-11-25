@@ -21,13 +21,14 @@ namespace TraitsProbablyFun
     ///   · 首次上门：38 → **3**，之后每 7 天（3、10、17、24、31、38、45…）。
     ///     相位仍是 `day % 7 == 3`，所以第 38 天起和原版同一天，靠 identifier 去重不会出两个人。
     ///   · 贿赂开始累加：45 → **10**（= 原版第一次累加日 45 减 35）。
-    ///   · 每次累加额 `StoreClientList.GetBribeAmount()` = `25 + (dayCounter mod 7 的轮转值) * 10`
-    ///     （StoreClientList.cs:4211-4215，**循环 25..85，不随周数单调增长**）。
-    ///     因为提前量 35 ≡ 0 (mod 7)，相位不变 ⇒ **提前后同一天的金额与原版那天本来就相等**，
-    ///     所以**不需要任何补偿**（2026-11-26 已删掉原先错误的 +50）。
-    ///   · 逃税犯罪值：原版 `CommitCrime("OPERATING_WITHOUT_LICENSE", item*20 + 50)`，
-    ///     `item` 同样是 `dayCounter mod 7` 的轮转值 ⇒ 按同一数学，**也不该补偿**；
-    ///     但 owner 未授权，暂保持现状（+100 待拍板）。
+    ///   · 每次累加额 `StoreClientList.GetBribeAmount()`：`RNG.ModuloWithCount(value, modulo)`
+    ///     （RNG.cs:221-235）返回 **(商, 余数)**，所以 `Item1` 是**商**：
+    ///     实际公式 = `25 + ⌊dayCounter / 7⌋ * 10`（**随周数单调增长**；原版第 45 天 = 85）。
+    ///     提前 35 天（= 5 个 7 天周期）后，同一周数要 +5 ⇒ 每次累加额 = **原式 +50**
+    ///     （等价写成「等价原版日期」：`25 + ⌊(day+35)/7⌋ * 10`）。
+    ///   · 逃税犯罪值：原版 `CommitCrime("OPERATING_WITHOUT_LICENSE", item*20 + 50)`（StoreClientList.cs:4158-4159），
+    ///     `item` 同样是**商** ⌊day/7⌋ ⇒ 提前 35 天（+5 周）本应补 `5*20 = 100` ⇒
+    ///     所以现有 `CrimeValueShiftPatch` 的 **+100 是对的**（owner 未授权，保持现状不动）。
     /// </summary>
     internal static class Unlicensed
     {
@@ -138,7 +139,7 @@ namespace TraitsProbablyFun
                                     try { ModData.SetInt(OfficialDayKey, day); } catch { }
 
                                     // 贿赂也从原版第 45 天挪到第 10 天（BribeStartDay）。
-                                    // 第 45 天往后由原版那段自己累加（`GetBribeAmount` 已是原值，相位相同、金额等价），
+                                    // 第 45 天往后由原版那段自己累加（`GetBribeAmount` 已被补丁按「等价原版日期」重算），
                                     // 这里只补原版还不管的那些早日期，避免重复累加。
                                     if (day >= BribeStartDay && day < VanillaFirstDay)
                                     {
@@ -189,6 +190,35 @@ namespace TraitsProbablyFun
         //   （这个 Postfix 是全局的），再叠加 `businessPermitBribeAmount -= (int)item.GetNegociatedValue()`
         //   的按物品协商价抵扣（StoreClientList.cs:4173-4179），玩家实际缴纳量级就偏离原版。
         //   现在补丁整段删除：金额 = 原版对应日期的原值。
+        // ---------------------------------------------------------------- 贿赂累加额：按「等价原版日期」重算
+        //
+        // owner 2026-11-26 更正：`RNG.ModuloWithCount`（RNG.cs:221-235）返回 **(商, 余数)**，
+        // `GetBribeAmount()` 用的是 `Item1` = **商** ⌊day/7⌋ ⇒ 公式 `25 + ⌊day/7⌋*10`，随周数单调增长。
+        // 提前 35 天（35 = 5*7）后同一周数要 +5，所以等价写法是：
+        //     等价原版日 = dayCounter + 35;  金额 = 25 + ⌊等价原版日 / 7⌋ * 10
+        // （因为 35 是 7 的整数倍，`⌊(day+35)/7⌋ = ⌊day/7⌋ + 5`，数值上等于原先的「+50」，但不写魔法数。）
+        [HarmonyPatch(typeof(StoreClientList), nameof(StoreClientList.GetBribeAmount))]
+        internal static class BribeAmountVanillaDayPatch
+        {
+            private static void Postfix(ref int __result)
+            {
+                if (!Active) return;
+                try
+                {
+                    int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
+                    if (day < 0) return;
+                    int equivalent = day + ShiftDays;          // 等价原版日期
+                    __result = 25 + (equivalent / 7) * 10;     // 整型除 = ⌊…⌋
+                    if (day % 7 == 3)
+                    {
+                        Debug.Log(Plugin.LogTag + " 无证经营：贿赂额按等价原版日计（第 " + day + " 天 ≈ 原版第 "
+                                  + equivalent + " 天 → " + __result + "）");
+                    }
+                }
+                catch { }
+            }
+        }
+
         /// <summary>逃税犯罪值挪前：原版 `50 + 20*⌊day/7⌋` → 提前 35 天后 = **+100**（多 5 周 × 20）。</summary>
         [HarmonyPatch(typeof(SecData), nameof(SecData.CommitCrime))]
         internal static class CrimeValueShiftPatch
