@@ -313,7 +313,13 @@ namespace TraitsProbablyFun
                 //   这样 `StoreClient.IsClientBuyingThisItem` 对任何物品都返回 false，她什么都不收。
                 c.clientIntent = StoreClient.ClientIntent.SELLNBUY;
                 c.cooldown = 3;
-                c.SetBudget(1800 + StoreStation.Instance.dayCounter * 40);
+                c.SetBudget(600 + StoreStation.Instance.dayCounter * 10);
+                    // owner 2026-11-26：原本 1800+40d / 2500+30d 是普通顾客（250~300+2d）的**约 10 倍**，
+                    // 砍到「大商人」档（参照：普通顾客 RNG.GetRandomInt(250,300)+day*2、富客 750+rand(250)+day、
+                    // 大商人档 500~750、卡特尔 200+day*4）。
+                    try { Debug.Log(Plugin.LogTag + " 梵妮莎：首次登门收购预算 "
+                              + (600 + StoreStation.Instance.dayCounter * 10)
+                              + "（第 " + StoreStation.Instance.dayCounter + " 天）"); } catch { }
                 ConfigureBuying(c);
 
                 var line2 = new Dialogue();
@@ -343,7 +349,11 @@ namespace TraitsProbablyFun
                 // owner 2026-11-17：她不再收购模组 → `SELLNBUY` 改成 `SELL`，收掉 buying 列表。
                 c.clientIntent = StoreClient.ClientIntent.SELLNBUY;
                 c.cooldown = 3;
-                c.SetBudget(2500 + StoreStation.Instance.dayCounter * 30);
+                c.SetBudget(800 + StoreStation.Instance.dayCounter * 12);
+                    // owner 2026-11-26：同上，砍到大商人档（800+12d）。
+                    try { Debug.Log(Plugin.LogTag + " 梵妮莎：周四上门收购预算 "
+                              + (800 + StoreStation.Instance.dayCounter * 12)
+                              + "（第 " + StoreStation.Instance.dayCounter + " 天）"); } catch { }
                 ConfigureBuying(c);
 
                 var line2 = new Dialogue();
