@@ -171,7 +171,7 @@ namespace TraitsProbablyFun
         public const string PerkWildRation = "dsp_wild_ration";
         // 污点证人 0（绿）：击杀改造体或有效举报后，调查进度 -10（owner 2026-11-25 拍板；一次性结算，不叠）
         public const string PerkTaintedWitness = "dsp_tainted_witness";
-        // 随叫随到 +1（红）：所有联系人立刻上门 + 联系人冷却 -1 天（owner 2026-11-25）
+        // 随叫随到 -1（绿）：所有联系人立刻上门 + 联系人冷却 -1 天（owner 2026-11-25；2026-11-26 改为正面/绿）
         public const string PerkSummonAnytime = "dsp_summon_anytime";
         // ---- 纪念特质（owner 2026-11-12）----
         public const string PerkThousandMiles = "dsp_thousand_miles";            // 千千静听 -2（绿，放音乐时 +5% 交易奖励）
@@ -467,7 +467,7 @@ namespace TraitsProbablyFun
         // 9-ELEVEn -2（绿，花 2 点）：初始自动售货机+售水机；举报过卢，她不久后回来
         AddPerk(PerkNineEleven, 2, StartingPerk.StartingPerkType.POSITIVE);
         // 成龙 0（中性）：垃圾拼合成近战武器
-        AddPerk(PerkJackieChan, 0, StartingPerk.StartingPerkType.NEUTRAL);
+        AddPerk(PerkJackieChan, 0, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-26：应为**正面（绿）**，不是负面红
         // 美丽新世界 2（设计稿写 2 = 送 2 点，红框、界面显示 +2）：
         // 治安部改名仁爱部 + 全新 10 档声望奖惩 + 不再检查
         AddPerk(PerkNewWorld, -2, StartingPerk.StartingPerkType.NEGATIVE);
@@ -557,9 +557,9 @@ namespace TraitsProbablyFun
             // 污点证人：0 点、绿框（owner 2026-11-25 拍板）。效果由 TaintedWitness 懒挂的
             // 两个 Postfix 实现（击杀改造体 / 有效举报 → 调查进度 -10，一次性结算不叠加）
             AddPerk(PerkTaintedWitness, 0, StartingPerk.StartingPerkType.POSITIVE);
-            // 随叫随到：+1 红框（owner 2026-11-25）。效果由 SummonAnytime 懒挂的两个补丁实现
+            // 随叫随到：-1 绿框（owner 2026-11-25；2026-11-26 owner 明确改为正面/绿）。效果由 SummonAnytime 懒挂的两个补丁实现
             // （联系人冷却 -1 天 / 叫了立刻上门，有顾客时先赶走并播「别挡道。」）
-            AddPerk(PerkSummonAnytime, 1, StartingPerk.StartingPerkType.NEGATIVE);
+            AddPerk(PerkSummonAnytime, 1, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-26：应为**正面（绿）**，不是负面红
             // 张娟 / Jane Smith：+1 红（所有人名字都变成张伟/张娟）
             AddPerk(PerkJaneSmith, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 双向选择：-1 绿（未成交顾客离店 → 队列补一名顾客，每天一次）
