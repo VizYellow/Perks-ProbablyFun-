@@ -401,7 +401,7 @@ namespace TraitsProbablyFun
             // owner 2026-11-16：「改为 +3 点数」——界面显示 +3，即 cost = -3（本模组 cost 取反）；
             // 框色仍为中性（橙/黄），互斥关系不变（房贷 ↔ 自建房）。
             AddPerk(PerkMortgage, -3, StartingPerk.StartingPerkType.NEUTRAL,
-                new[] { PerkSelfBuilt });
+                new[] { PerkSelfBuilt, "prime_real_estate", "bad_lease" });   // owner 2026-11-26：房贷 ↔ 自建房 / 高昂房租(bad_lease) / 黄金地段(prime_real_estate)
             AddPerk(PerkWildFavor, 1, StartingPerk.StartingPerkType.POSITIVE);   // 显示 -1（花 1 点，绿框）
             // 自建房：设计稿 -4，但 owner 定成中性（橙框、仍花 4 点）
             AddPerk(PerkSelfBuilt, 4, StartingPerk.StartingPerkType.NEUTRAL,

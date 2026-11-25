@@ -319,7 +319,7 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>发 n 份当日报纸（塞主物品栏，塞不下就退回店里），返回**真正落地**的份数。</summary>
+        /// <summary>发 n 份当日报纸（放柜台外地面，绝不上柜台），返回**真正落地**的份数。</summary>
         internal static int GrantPapers(int n)
         {
             int made = 0;
@@ -335,35 +335,10 @@ namespace TraitsProbablyFun
                     //   塞不进去只是不落地），以前无条件 `placed = true` → 日志写「配送了 4 份」，
                     //   玩家手里却没有。这里直接看 `TryAcceptAll` 的返回值：
                     //   **返回「没塞进去的件数」，0 = 全部落地**（合并进现有堆也算落地）。
-                    bool placed = false;
-                    try
-                    {
-                        var inv = EmporiumEntry.Instance?.invElement;
-                        if (inv != null) placed = GraphUtils.TryAcceptAll(inv, paper) == 0;
-                    }
-                    catch { placed = false; }
-                    if (!placed)
-                    {
-                        try { GraphUtils.EmporiumTryAdd(paper); placed = paper.parentInventory != null; } catch { }
-                    }
+                    bool placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
  if (!placed)
  {
- // 2026-11-25 玩家反馈：主仓库没空间时，这份报纸既不进买卖区也不补发，直接被吞。
- // 改成：塞不进玩家身上就放进店里后仓（明早照样盖章当日、可以卖），实在不行才销毁。
- try
- {
- var back = EmporiumEntry.Instance == null ? null : EmporiumEntry.Instance.backInvinvElement;
- if (back != null) placed = GraphUtils.TryAcceptAll(back, paper) == 0;
- }
- catch { placed = false; }
- if (placed)
- {
- Debug.Log(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸塞不进玩家，已放进店里后仓 ");
- }
- }
- if (!placed)
- {
-                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸没能塞进任何容器（"
+                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸柜台外地面放不下（"
                                          + PaperId + "），停止发放，避免凭空计数");
                         try { paper.Destroy(); } catch { }
                         break;

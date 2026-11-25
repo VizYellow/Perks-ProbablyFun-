@@ -544,7 +544,7 @@ namespace TraitsProbablyFun
                                             BloodDonor.DonateRowText(item), BloodDonor.CanDonate(item));
                     if (Alive(BloodDonor.RedeemButton))
                         changed |= ApplyRow(BloodDonor.RedeemButton, BloodDonor.RedeemRowVisible(item),
-                                            BloodDonor.RedeemRowText(item), BloodDonor.CanDonate(item));
+                                            BloodDonor.RedeemRowText(item), BloodDonor.RedeemRowEnabled(item));   // 4 参是 enabled(只影响颜色)；兑换只与「是血袋+特质生效」有关，与今天是否已献血无关
                     if (Alive(NewspaperStand.SellButton))
                         changed |= ApplyRow(NewspaperStand.SellButton, NewspaperStand.SellRowVisible(item), NewspaperStand.SellRowText(item));
                     if (Alive(WatermelonMerge.MergeButton))
@@ -945,6 +945,13 @@ namespace TraitsProbablyFun
                 AttachOne(grid, ref Godzilla.EatButton, Godzilla.EatButtonName, Txt.Get(Godzilla.ButtonTextKey), godzilla, color);
                 AttachOne(grid, ref FormerGeologist.SipButton, FormerGeologist.SipButtonName, Txt.Get(FormerGeologist.ButtonTextKey), sip, color);
                 AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), donor, color);
+                // ⚠ 2026-11-26 owner 实测「血袋右键没有兑换」的真因：这条补挂路径只建了 DonateButton，
+                //   而 `ApplyAllRows`（:545）只在 `Alive(BloodDonor.RedeemButton)` 时才去刷那一行 →
+                //   兑换行**永远不会出现**。这里补建 Redeem（献血 Donate 仍按 2026-11-22 的决定留空，
+                //   已移到配给站窗口；兑换是本轮 owner 要求「任何容器都能右键」的）。
+                AttachOne(grid, ref BloodDonor.RedeemButton, BloodDonor.RedeemButtonName,
+                          Txt.Get(BloodDonor.RedeemTextKey),
+                          StartingOptions.Has(StartingOptions.PerkBloodDonor), color);
                 AttachOne(grid, ref NewspaperStand.SellButton, NewspaperStand.ButtonName, Txt.Get(NewspaperStand.ButtonTextKey), paper, color);
                 AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey),
                           StartingOptions.Has(StartingOptions.PerkJackieChan), color);
@@ -984,6 +991,7 @@ namespace TraitsProbablyFun
                 if (ReferenceEquals(e, Godzilla.EatButton)) return true;
                 if (ReferenceEquals(e, FormerGeologist.SipButton)) return true;
                 if (ReferenceEquals(e, BloodDonor.DonateButton)) return true;
+                if (ReferenceEquals(e, BloodDonor.RedeemButton)) return true;   // 2026-11-26 加固
                 if (ReferenceEquals(e, NewspaperStand.SellButton)) return true;
                 if (ReferenceEquals(e, WatermelonMerge.MergeButton)) return true;
                 if (ReferenceEquals(e, Jackie.MergeButton)) return true;
@@ -1004,6 +1012,7 @@ namespace TraitsProbablyFun
             Godzilla.EatButtonName,
             FormerGeologist.SipButtonName,
             BloodDonor.ButtonName,
+            BloodDonor.RedeemButtonName,   // 2026-11-26 加固：兑换行也是我们自己的行
             NewspaperStand.ButtonName,
             WatermelonMerge.ButtonName,
             Jackie.ButtonName,
@@ -1020,6 +1029,7 @@ namespace TraitsProbablyFun
                 if (StartingOptions.Has(StartingOptions.PerkGodzilla) && !InGrid(grid, Godzilla.EatButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkFormerGeologist) && !InGrid(grid, FormerGeologist.SipButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkBloodDonor) && !InGrid(grid, BloodDonor.DonateButton)) return true;
+                if (StartingOptions.Has(StartingOptions.PerkBloodDonor) && !InGrid(grid, BloodDonor.RedeemButton)) return true;   // 2026-11-26 加固：兑换行丢了也要能补挂
                 if (StartingOptions.Has(StartingOptions.PerkNewspaperStand) && !InGrid(grid, NewspaperStand.SellButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkJackieChan) && !InGrid(grid, Jackie.MergeButton)) return true;
                 return false;

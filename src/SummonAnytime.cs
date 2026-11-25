@@ -164,32 +164,56 @@ namespace TraitsProbablyFun
  if (!_inPhoneCall && !IsPhoneAlias(storeClientId)) return true;
  _inPhoneCall = false;
 
+            // ⚠ 中危修复（程序审计 2026-11-26）：`clientStack` 是 [ES3NonSerializable]
+            //   （StoreClientManager.cs:7-8）→ 只在内存里，夜里/早晨召唤后**过夜或读档就丢**；
+            //   而原版 `QueueFuturClient` 写的是 `futurStoreClientIdQueue/DayQueue`，那两个是
+            //   [ES3Serializable]（PlayerStore.cs:155-159）会落盘。
+            //   所以只在「店里营业中(OPEN)」时才就地招；其它状态一律 return true 交还原版持久队列。
             try
             {
-                Func<StoreClient> make;
-                if (!StoreClientListDict.storeClientDict.TryGetValue(storeClientId, out make) || make == null)
+                if (__instance.storeState != PlayerStore.StoreState.OPEN)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 随叫随到：工厂表里没有 " + storeClientId + "，退回原版排队");
+                    Debug.Log(Plugin.LogTag + " 随叫随到：当前不是营业中（" + __instance.storeState
+                              + "），改回原版排队（会落盘）");
                     return true;
                 }
+            }
+            catch { }
 
-                var client = make();
+            try
+            {
+                // ⚠ 2026-11-26 玩家 MacReval 报「经销商立刻到了但大概率空手」——
+                //   原版造人走的**不是**裸工厂，而是 `StoreClientListDict.CreateStoreClient(id)`
+                //   （PlayerStore.cs:1449 的 HandleFutureClientQueue 就是这么造的），它比裸工厂多一步
+                //   `ModSourceHelper.MarkFromFactory(...)`（StoreClientListDict.cs:1120-1124）。
+                //   所以这里改回复用原版入口，别再自己 `storeClientDict[id]()`。
+                //   （货本身在经销商工厂里生（StoreClientListSupplier.cs:28-40 读 stockType/amountSpent），
+                //    这一步只是把「来源标记」补回来；若玩家仍偶发空手，下一步要查的是「造人时机」是否早于
+                //    电话那单状态落地，见本文件末尾的 TODO 注。）
+                var client = StoreClientListDict.CreateStoreClient(storeClientId);
                 if (client == null) return true;
 
                 var mgr = __instance.storeClientManager;
                 if (mgr == null) return true;
 
-                // 当前有顾客 → 先按原版赶走（同「举报改造体」那条路的用法，PlayerStore.cs:3490）
+                // owner 2026-11-25 修正：被叫来的人要插到队首（原版 AddClient 是压队尾），
+                // 上一单客人一走就直接轮到他（callNextWhenPossible: true）。
                 bool hadCustomer = false;
                 try { hadCustomer = __instance.currentClientInstance != null; } catch { }
+                mgr.AddNextClient(client);
                 if (hadCustomer)
                 {
-                    try { __instance.DismissCurrentClient(callNextWhenPossible: false); } catch { }
+                    try { __instance.DismissCurrentClient(callNextWhenPossible: true); } catch { }
                 }
-
-                mgr.AddClient(client);
-                Debug.Log(Plugin.LogTag + " 随叫随到：立刻上门 " + storeClientId
-                          + (hadCustomer ? "（先赶走了当前顾客）" : ""));
+                else
+                {
+                    // 走到这里一定是 OPEN（非营业中已在函数开头 return true 交还原版）
+                    try { __instance.TryCallNextClient(); } catch { }
+                }
+                Debug.Log(Plugin.LogTag + " 随叫随到：插到队首 " + storeClientId
+                          + "（stockType=" + StockTypeOf(storeClientId) + ", amountSpent=" + AmountSpentOf(storeClientId) + "）"
+                          
+                          + (hadCustomer ? "（上一单赶走后立刻轮到他）" : "（当场叫上来）"));
 
                 if (hadCustomer)
                 {
@@ -219,6 +243,104 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 随叫随到：立刻上门失败（退回原版排队）" + e.Message);
                 return true;
+            }
+        }
+
+        // ---------------------------------------------------------------- _inPhoneCall 兜底复位（程序审计 2026-11-26）
+        //
+        // `_inPhoneCall` 只在 `StartPhoneDialog` 置位、`OnPhoneDialogEnd` 清位（本文件 :126-142）。
+        // 对话框**异常退出**（睡觉 / 切场景 / 抛异常）走不到结束回调时它会永久为 true，
+        // 之后**任意** `QueueFuturClient`（包括 `NetworkUpgradeList` 那批剧情排队）都会在 Active
+        // 下被误判成「电话联系人」而当场召唤。补两个兜底：
+        //   · 电话 UI 一关就清（`PhoneUIManager.CloseUI`，PhoneUIManager.cs:255）；
+        //   · 每次换天复位（跨局静态字段口径，见 §54）。
+        [HarmonyPatch(typeof(PhoneUIManager), nameof(PhoneUIManager.CloseUI))]
+        internal static class PhoneCloseResetPatch
+        {
+            private static void Postfix()
+            {
+                try { _inPhoneCall = false; } catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class DayResetPatch
+        {
+            private static void Postfix()
+            {
+                try { _inPhoneCall = false; } catch { }
+            }
+        }
+
+        // ---------------------------------------------------------------- 前柜满兜底（2026-11-26）
+
+        /// <summary>经销商那单的档位（0=小份/1=大份）；不是电话联系人返回 -1。</summary>
+        private static int StockTypeOf(string id)
+        {
+            try
+            {
+                var dict = PlayerStore.Instance != null ? PlayerStore.Instance.PhoneClientDict : null;
+                if (dict == null) return -1;
+                foreach (var pair in dict)
+                {
+                    var c = pair.Value;
+                    if (c != null && c.alias != null && c.alias.Contains(id)) return c.stockType;
+                }
+            }
+            catch { }
+            return -1;
+        }
+
+        /// <summary>这单已经累计花了多少（原版用它决定档位）。</summary>
+        private static int AmountSpentOf(string id)
+        {
+            try
+            {
+                var dict = PlayerStore.Instance != null ? PlayerStore.Instance.PhoneClientDict : null;
+                if (dict == null) return -1;
+                foreach (var pair in dict)
+                {
+                    var c = pair.Value;
+                    if (c != null && c.alias != null && c.alias.Contains(id)) return c.amountSpent;
+                }
+            }
+            catch { }
+            return -1;
+        }
+
+        /// <summary>
+        /// **经销商的货是到场后 mainDialogue 的 EndAction 里摆的**（`StoreClientListSupplier.cs`
+        /// 红魔鬼 / 矿业 / 化学 / 医药：`AddDirectSellingItemToTable(FullBeer())` / `"common_ore"` …），
+        /// 而那个函数摆的是**前柜** `frontInvinvElement`；前柜满了原版就
+        /// `"front counter full, offer skipped"`（PlayerStore.cs:2534）**直接跳过** →
+        /// 玩家看到「人立刻来了但空手」。0.9.741 起我方报纸也落前柜，会长期占位，所以更容易撞上。
+        ///
+        /// 兜底（owner 2026-11-26 允许的最低风险写法）：只有**前柜真的塞不下**、且这件**不是报纸**时，
+        /// 改放店内地面 `invElement`（24×10，永远有位置）—— 绝不丢货、也不冒充玩家自己的待售货。
+        /// 前柜还有位置时一律放行，原版行为完全不变。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.TryAddDirectSellingItemToTable),
+            new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) })]
+        internal static class FrontCounterOverflowPatch
+        {
+            private static bool Prefix(GameItem gameItem, ref bool __result)
+            {
+                try
+                {
+                    if (gameItem == null || !Active) return true;
+                    if (NewspaperStand.IsPaper(gameItem)) return true;   // 报纸走报亭自己那条路
+                    var entry = EmporiumEntry.Instance;
+                    var front = entry == null ? null : entry.frontInvinvElement;
+                    var floor = entry == null ? null : entry.invElement;
+                    if (front == null || floor == null) return true;
+                    if (front.CanTakeAnything()) return true;            // 前柜还有位置 → 原版放
+                    if (GraphUtils.TryAcceptAll(floor, gameItem) != 0) return true;
+                    if (gameItem.parentInventory == null) return true;
+                    __result = true;
+                    Debug.Log(Plugin.LogTag + " 随叫随到：前柜满，" + gameItem.identifier + " 改放店内地面（没丢）");
+                    return false;
+                }
+                catch { return true; }
             }
         }
     }

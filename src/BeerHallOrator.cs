@@ -130,26 +130,39 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>每卖出一瓶红魔鬼啤酒，给买家派系额外 +0.1 声望。</summary>
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.SellItem))]
+        [HarmonyPatch(typeof(StoreReputation), nameof(StoreReputation.OnItemTraded))]
+        [HarmonyPriority(Priority.Low)]
         internal static class BeerSoldPatch
         {
-            private static void Postfix(GameItem item)
+            /// <summary>
+            /// 挂在 `StoreReputation.OnItemTraded` 的 **Prefix**（原来是 `SellItem` 的 Postfix）——
+            /// 为了让「声望飘字 Reputation Pop」（工坊 3829053332）这类显示模组能看见我们这一笔。
+            ///
+            /// 那类模组是 **Prefix 快照 + Postfix 取差值**（它 DLL 里就是 `Prefix`/`Postfix`/`Delta`/
+            /// `GetReputation` 这些字符串），而原来我们是在 `SellItem` 的 Postfix 里调 `ModReputationRaw`
+            /// —— 那时它已经算完差值、字也弹过了，永远看不到。
+            /// 现在挪到 `OnItemTraded` 的 Prefix 里加，并用 `Priority.Low` 让它的快照 Prefix **先**跑：
+            /// 于是它的「后 - 前」差值会把我们这 +0.8 和原版 `value/400` 那一笔算进同一个数 → 飘字里就有。
+            /// 附带好处：`factionId` / `gameItem` 都是原版直接传进来的，不再依赖 `currentClientInstance`
+            /// （举报改造体的路径会把当前客户清空）。
+            /// </summary>
+            private static void Prefix(string factionId, StoreClient storeClient, bool isPlayerSold, GameItem gameItem)
             {
-                if (!Active || item == null) return;
+                if (!Active || !isPlayerSold || gameItem == null) return;
                 try
                 {
-                    int bottles = CountBeers(item);
+                    int bottles = CountBeers(gameItem);
                     if (bottles <= 0) return;
 
-                    var store = PlayerStore.Instance;
-                    if (store == null) return;
-                    var bp = store.currentClientInstance != null ? store.currentClientInstance.GetClientBlueprint() : null;
-                    string faction = bp != null ? bp.clientFaction : null;
+                    string faction = factionId;
+                    if (string.IsNullOrEmpty(faction) && storeClient != null) faction = storeClient.clientFaction;
                     if (string.IsNullOrEmpty(faction)) return;
 
-                    double gain = RepPerBeer * bottles;
-                    var list = store.storeReputations;
+                    var store = PlayerStore.Instance;
+                    var list = store != null ? store.storeReputations : null;
                     if (list == null) return;
+
+                    double gain = RepPerBeer * bottles;
                     foreach (var rep in list)
                     {
                         if (rep != null && string.Equals(rep.factionId, faction, StringComparison.Ordinal))
@@ -178,10 +191,25 @@ namespace TraitsProbablyFun
             ///   这里按**实际的子物品**数（`GameItem.FindAllChildItems()` → `GameItem.cs:1523` /
             ///   `GraphUtils.FindAllChildrenType`，逐个子物品比 id），这样原版改箱内瓶数也不用改代码。
             /// </summary>
+            /// <summary>
+            /// 把 identifier 的 `#N` 唯一化后缀剥掉再比对。
+            ///
+            /// ⚠ 2026-11-26 玩家复测「成箱卖还是不加声望」的根因：这游戏的物品 identifier 在
+            /// 克隆 / 读档 / 复合物品实例化之后会带上 `#序号`（技能笔记里就有 `wire#171` 这种），
+            /// 而 `CountBeers` 原来用 `string.Equals(item.identifier, "beerCase")` **精确比对** ——
+            /// 箱子一旦变成 `beerCase#12` 就立刻失配、返回 0，连「数不到就当 8 瓶」的兜底都进不去。
+            /// 单瓶能加声望正是因为散瓶的 id 没被唯一化。这里统一剥后缀，两边都稳。
+            /// </summary>
+            private static string BaseId(string id)
+            {
+                if (string.IsNullOrEmpty(id)) return id;
+                int cut = id.IndexOf('#');
+                return cut > 0 ? id.Substring(0, cut) : id;
+            }
             private static int CountBeers(GameItem item)
             {
-                if (string.Equals(item.identifier, BeerBottleId, StringComparison.Ordinal)) return 1;
-                if (!string.Equals(item.identifier, BeerCaseItemId, StringComparison.Ordinal)) return 0;
+                if (string.Equals(BaseId(item.identifier), BeerBottleId, StringComparison.Ordinal)) return 1;
+                if (!string.Equals(BaseId(item.identifier), BeerCaseItemId, StringComparison.Ordinal)) return 0;
 
                 int n = 0;
                 try
@@ -192,7 +220,7 @@ namespace TraitsProbablyFun
                         for (int i = 0; i < kids.Count; i++)
                         {
                             var kid = kids[i];
-                            if (kid != null && string.Equals(kid.identifier, BeerBottleId, StringComparison.Ordinal)) n++;
+                            if (kid != null && string.Equals(BaseId(kid.identifier), BeerBottleId, StringComparison.Ordinal)) n++;
                         }
                     }
                 }

@@ -414,7 +414,7 @@ dsp_prohibition_description,Todo álcool conta como contrabando de nível baixo.
 dsp_tobacco_tax_name,Imposto sobre o Tabaco
 dsp_tobacco_tax_description,Os cigarros recebem 50% de acréscimo no varejo. Mas você só recebe 20% desse acréscimo.
 dsp_blood_donor_name,Posto de doação de sangue
-dsp_blood_donor_description,"Uma vez por dia, você pode usar uma bolsa de sangue para doar sangue e receber uma bolsa de sangue extra. Isso fará você perder um cliente no dia seguinte."
+dsp_blood_donor_description,"Você pode doar sangue na estação de rações para receber uma bolsa de sangue, mas isso fará você perder um cliente. Uma bolsa de sangue pode ser trocada por um saldo de 40 cupons de comida."
 dsp_force_open_name,Força Bruta
 dsp_force_open_description,"Você pode arrombar caixas de suprimentos com um cortador de plasma ou um pé de cabra. O pé de cabra quebra no processo, mas destrói menos do que há lá dentro."
 dsp_vendetta_name,Vingança
@@ -635,7 +635,7 @@ dsp_vanessa_1_4,"Isso nós não precisamos, fique com."
 dsp_hydro_alcohol_smooth_name,Fluxo alcoólico
 dsp_hydro_alcohol_smooth_description,"Graças à ascensão da hidroponia em canos, os encanamentos foram tomados por juncos, Nutrifruta e bloomberries fermentadas. A maioria das impurezas na água dos canos foi substituída por amido e álcool."
 dsp_blood_donor_redeem,Trocar
-dsp_blood_donor_redeem_done,Trocado: a bolsa de sangue virou um cupom de comida no valor de 40.
+dsp_blood_donor_redeem_done,Trocado: a bolsa de sangue virou um saldo de 40 cupons de comida.
 dsp_around_world_80_name,A volta ao mundo em 80 dias
 dsp_around_world_80_description,Você começa no dia 80. Na semana seguinte você vive todos os eventos dos primeiros 80 dias. Você começa com 1000 créditos e 15 de reputação com cada facção. Aviso: pode ter bugs.
 dsp_universal_liquid_name,Líquido universal

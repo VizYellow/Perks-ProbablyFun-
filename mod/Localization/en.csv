@@ -413,7 +413,7 @@ dsp_prohibition_description,All alcohol counts as low-level contraband. Wine tha
 dsp_tobacco_tax_name,Tobacco Tax
 dsp_tobacco_tax_description,Cigarettes get a 50% retail mark-up. But you only get 20% of that extra mark-up.
 dsp_blood_donor_name,Blood Donation Station
-dsp_blood_donor_description,"Once per day, you can use a blood bag to donate blood and receive one extra blood bag. This makes you miss one customer the next day."
+dsp_blood_donor_description,"You can donate blood at the ration station to get one blood bag, but this makes you miss one customer. A blood bag can be redeemed for 40 food stamp credit."
 dsp_force_open_name,Brute Force
 dsp_force_open_description,Force supply crates open with a welder, wire cutter or crowbar; the crowbar breaks but ruins less inside.
 dsp_vendetta_name,Vendetta
@@ -634,7 +634,7 @@ dsp_vanessa_1_4,"We don't need this, take it."
 dsp_hydro_alcohol_smooth_name,Alcohol Flow
 dsp_hydro_alcohol_smooth_description,"Thanks to the rise of pipe hydroponics, the water mains have been overrun by reeds, nutrifruit and fermented bloomberries. Most of the impurities in the pipe water have been replaced by starch and alcohol."
 dsp_blood_donor_redeem,Redeem
-dsp_blood_donor_redeem_done,Redeemed: the blood bag became a food stamp worth 40.
+dsp_blood_donor_redeem_done,Redeemed: the blood bag became 40 food stamp credit.
 dsp_around_world_80_name,Around the World in 80 Days
 dsp_around_world_80_description,You start on day 80. Over the following week you will encounter all the events of the first 80 days. You start with 1000 credits and 15 reputation with every faction. Warning: may be buggy.
 dsp_universal_liquid_name,Universal Liquid

@@ -414,7 +414,7 @@ dsp_prohibition_description,Każdy alkohol to kontrabanda niskiego stopnia. Ferm
 dsp_tobacco_tax_name,Podatek od tytoniu
 dsp_tobacco_tax_description,Papierosy mają 50% narzutu detalicznego. Ale dostajesz tylko 20% tego narzutu.
 dsp_blood_donor_name,Stacja krwiodawstwa
-dsp_blood_donor_description,"Raz dziennie możesz oddać krew, używając torby na krew, i otrzymać dodatkową torbę na krew. Sprawi to, że następnego dnia stracisz jednego klienta."
+dsp_blood_donor_description,"Możesz oddać krew w stacji racji i otrzymać torbę na krew, ale ominie cię przez to jeden klient. Torbę na krew można wymienić na saldo 40 kartek żywnościowych."
 dsp_force_open_name,Brutalna siła
 dsp_force_open_description,"Możesz otworzyć skrzynie z zapasami przecinakiem plazmowym albo łomem. Łom przy tym pęknie, ale zniszczy mniej zawartości."
 dsp_vendetta_name,Wendeta
@@ -635,7 +635,7 @@ dsp_vanessa_1_4,"Tego nie potrzebujemy, weź to."
 dsp_hydro_alcohol_smooth_name,Przepływ alkoholu
 dsp_hydro_alcohol_smooth_description,"Dzięki popularności hydroponiki w rurach wodociągi zostały opanowane przez trzciny, Nutriowoc i sfermentowane bluberries. Większość zanieczyszczeń w wodzie z rur zastąpiono skrobią i alkoholem."
 dsp_blood_donor_redeem,Wymień
-dsp_blood_donor_redeem_done,Wymieniono: torba na krew stała się kartką żywnościową o wartości 40.
+dsp_blood_donor_redeem_done,Wymieniono: torba na krew stała się saldem 40 kartek żywnościowych.
 dsp_around_world_80_name,W 80 dni dookoła świata
 dsp_around_world_80_description,Zaczynasz w 80. dniu. W kolejnym tygodniu przeżyjesz wszystkie wydarzenia z pierwszych 80 dni. Zaczynasz z 1000 kredytów i 15 reputacji u każdej frakcji. Uwaga: może zawierać błędy.
 dsp_universal_liquid_name,Uniwersalny płyn

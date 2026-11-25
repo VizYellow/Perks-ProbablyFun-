@@ -1,0 +1,59 @@
+﻿using System; 
+using HarmonyLib; 
+using UnityEngine; 
+ 
+namespace TraitsProbablyFun 
+{ 
+    // 报亭：报纸统一放到「柜台外」（owner 2026-11-25）。 
+    // 
+    // 柜台有两个：frontInvinvElement（前柜，顾客看的）/ backInvinvElement（后柜）。 
+    // 原版每天的报纸走 PlayerStore.AddDirectSellingItemToTable(newspaper) 塞前柜； 
+    // 我们原来的配送塞 invElement（店内地面 = 柜台外），塞不下还会退到后柜 —— 
+    // 于是同一天既有柜台上的也有地上的，朝向还不一致。 
+    // 
+    // 现在两条路收口到这里：只放 invElement，放不下就不发/不搬，绝不上柜台。 
+    // 朝向：新建物品 shape.orientation 都是 0，走同一个 TryAcceptAll 落位自然一致。 
+    internal static class NewspaperStandPlacement 
+    { 
+        internal static bool PlaceOutsideCounter(GameItem paper) 
+        { 
+            if (paper == null) return false; 
+            try 
+            { 
+                var entry = EmporiumEntry.Instance; 
+                var ground = entry == null ? null : entry.invElement; 
+                if (ground == null) return false; 
+                try { if (!ground.CanTakeAnything()) return false; } catch { } 
+                if (GraphUtils.TryAcceptAll(ground, paper) != 0) return false; 
+                return paper.parentInventory != null; 
+            } 
+            catch (Exception e) 
+            { 
+                Debug.LogWarning(Plugin.LogTag + " 报亭：放柜台外失败 " + e.Message); 
+                return false; 
+            } 
+        } 
+ 
+        // 原版每天的报纸：从「前柜」挪到「柜台外地面」。只在报亭特质生效时改。 
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.TryAddDirectSellingItemToTable), new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) })] 
+        internal static class MorningPaperPatch 
+        { 
+            private static bool Prefix(GameItem gameItem, bool isOwend) 
+            { 
+                try 
+                { 
+                    if (!NewspaperStand.Active) return true;
+                    if (gameItem == null) return true;
+                    if (!NewspaperStand.IsPaper(gameItem)) return true; 
+                    try { GeneralHelper.SetItemOwned(gameItem, isOwend); } catch { } 
+                    if (PlaceOutsideCounter(gameItem)) return false; 
+                } 
+                catch (Exception e) 
+                { 
+                    Debug.LogWarning(Plugin.LogTag + " 报亭：当天报纸改放柜台外失败，交还原版 " + e.Message); 
+                } 
+                return true; 
+            } 
+        } 
+    } 
+} 

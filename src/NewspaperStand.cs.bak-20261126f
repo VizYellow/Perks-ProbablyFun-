@@ -1,0 +1,887 @@
+﻿using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 报亭（-1，黄）：设计稿 v5
+    ///   · 夜间服务「报纸配送」花 10 信用点 → 明早多送 4 份**当日**报纸；
+    ///   · 每名顾客每天可以用 8 信用点买一份当日报纸（右键报纸 → 卖一份）；
+    ///   · 非当天的报纸没有价值：owner 2026-11-14 定「报纸过夜自毁、不存在隔夜报纸」，
+    ///     卖的时候**不弹任何文案**，直接静默拒绝（`SellFromMenu` 里 `!IsTodayPaper` 就 return）。
+    ///
+    /// 原版口径（反编译核实）：
+    ///   · 报纸 = `newspaper`（MiscItemDirectory.cs:300+）：`unitValue = 0`、
+    ///     `DOCUMENT` + `IMPORTANT_TAG`、`onCycleEndSlotItemFunc → Destroy`（周期结束自毁）；
+    ///   · 每天开门 `StoreShutterButton.OnShutterDoorOpenMorning()` 发 1 份
+    ///     （`AddDirectSellingItemToTable("newspaper", isOwend: true)`，或按设置塞垃圾桶）；
+    ///   · 报纸**没有日期字段** → 我们用物品 tag `DSP_PAPER_DAY_INT` 记「这是第几批报纸」：
+    ///     换天（`PlayerStore.BeginDay`）批次 +1，没标记的报纸盖成新批次，旧批次自动作废。
+    ///     **不再记录「第几天」** —— 盖章与卖出的时刻如果 `dayCounter` 不一致（跨天时序/读档），
+    ///     整批报纸会被误判过期（玩家反馈「买来的报纸全说过期」，0.9.324）。
+    ///     发报纸时把 `onCycleEndSlotItemFunc` 清空，否则过期报纸留不到第二天，永远看不到「过期」台词；
+    ///   · 夜间服务的收费与 `isUsing` 由原版 `PlayerStore.EndNight` 处理（和「专业人士」「捕鼠人」同一套）。
+    ///
+    /// 每名顾客每天一份：mod data 里记 `day:id1,id2,…`（`dsp_paper_sold`），换天自动失效。
+    /// </summary>
+    internal static class NewspaperStand
+    {
+        internal const string PaperId = "newspaper";
+        internal const string ServiceId = "DSP_PAPER_DELIVERY";
+
+        /// <summary>夜间服务价格（设计稿：10）。</summary>
+        internal const int ServiceCost = 10;
+
+        /// <summary>每晚额外送几份（设计稿：4）。</summary>
+        internal const int PapersPerNight = 4;
+
+        /// <summary>每份卖多少钱（设计稿：8）。</summary>
+        internal const int SellPrice = 8;
+
+        /// <summary>「这是第几天的报纸」物品 tag。</summary>
+        internal const string DayTag = "DSP_PAPER_DAY_INT";
+
+        private const string SoldKey = "dsp_paper_sold";     // "day:id,id,id"
+        /// <summary>
+        /// 每卖一份报纸的声望（0.05）。
+        ///
+        /// ⚠ 以前用「攒 100 个百分位再给 1 点」的累加器 —— 玩家 2026-11-16 报的
+        /// 「卖报纸没加声望」就是它：声望面板显示的是 `GetReputationExact().ToString("F2")`
+        /// （ReputationElement.cs:56，形如 `0.05/200`），而攒着不给的那 19 份在界面上一点变化都没有。
+        /// 现在每份**真的**加 0.05（走原版 `StoreReputation.ModReputation(double)`，
+        /// 难度加成 / 花言巧语 / 谄媚这些特性倍率都由原版算）。
+        /// </summary>
+        private const double RepPerSale = 0.05;
+        private const string ServiceTooltipKey = "dsp_service_paper_delivery_tooltip";
+
+        // ---------------- 右键菜单 ----------------
+        internal static RichTextElement SellButton;
+        internal const string ButtonName = "nodeButtonSellPaper";
+        internal const string ButtonTextKey = "dsp_newspaper_stand_menu";
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkNewspaperStand);
+
+        private static int Today()
+        {
+            var station = StoreStation.Instance;
+            return station != null ? station.dayCounter : -1;
+        }
+
+        // ---------------------------------------------------------------- 当日报纸
+        internal static bool IsPaper(GameItem item)
+        {
+            return item != null && item.identifier == PaperId;
+        }
+
+        /// <summary>「今晚送到、明早才算今天」的待盖章标记。</summary>
+        internal const int PendingDay = -1;
+        /// <summary>报纸「第几批」的序号（存在 mod data 里，每次换天才 +1）。</summary>
+        private const string EpochKey = "dsp_paper_epoch";
+        /// <summary>上一次换批时的日期（只用来防止同一天重复换批）。</summary>
+        private const string EpochDayKey = "dsp_paper_epoch_day";
+
+        /// <summary>当前这一批的序号；没初始化过就设成 1。</summary>
+        private static int Epoch()
+        {
+            try
+            {
+                int e = ModData.GetInt(EpochKey, 0);
+                if (e <= 0) { e = 1; ModData.SetInt(EpochKey, e); }
+                return e;
+            }
+            catch { return 1; }
+        }
+
+        /// <summary>
+        /// 把一份报纸盖成「这一批新到的」。
+        ///
+        /// 为什么不再用「第几天」当标记：玩家反馈（0.9.324 创意工坊，Earl Sneaktington）
+        /// 「用报亭特质时，**买来的**报纸全都显示过期、卖不出去」。
+        /// 只要盖章时刻的 `dayCounter` 和卖报纸时刻的 `dayCounter` 对不上一天
+        /// （跨天时序、读档、夜→日切换都可能差一），昨天盖的章今天就不认了，整批报纸全废。
+        /// 现在改成**自己的批次号**：每换一次天序号 +1（`PlayerStore.BeginDay`），
+        /// 报纸记的序号等于当前序号 = 当日；旧序号 = 过期。全程不依赖 `dayCounter`。
+        /// </summary>
+        internal static void MarkFresh(GameItem paper)
+        {
+            SetState(paper, Epoch(), "新到");
+        }
+
+        private static void SetState(GameItem paper, int value, string what)
+        {
+            if (paper == null) return;
+            try
+            {
+                paper.ModifyTag(DayTag, delegate (TagState state) { state.Enable().SetInt(value); });
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报亭：打「" + what + "」标记失败 " + e.Message); }
+            // ⚠ owner 2026-11-12：「报纸过夜就要消失」——所以**不再解掉原版的自毁回调**
+            //   （`onCycleEndSlotItemFunc`，`PlayerStore.EndNight()` 收尾会逐个调它）。
+            //   报纸只活到它标的那一天：早上发的、夜里补送的、白天买到的，过夜统统消失。
+            //   卖还是当天卖（右键「出售」或直接摆柜台，每名顾客每天一份）。
+        }
+
+        /// <summary>兼容旧接口：以前叫 MarkToday，现在等价于 MarkFresh。</summary>
+        internal static void MarkToday(GameItem paper) { MarkFresh(paper); }
+
+        /// <summary>
+        /// 报纸配送是**夜里结算时**发的，那一刻还没换天 ——
+        /// 所以绝不能当场盖章，否则第二天一开门，玩家手里那份**刚到的**报纸就被判成过期。
+        /// 玩家反馈（0.9.322）：「我刚定的报纸他就说过期阿」。
+        /// 现在先打成待盖章，换天时再翻成「这一批」。
+        /// </summary>
+        internal static void MarkPending(GameItem paper)
+        {
+            SetState(paper, PendingDay, "待盖章");
+        }
+
+        /// <summary>
+        /// 这份报纸算不算「当日」。
+        ///   没有标记 → 算（原版今早刚发的、买来的、老存档的都没标记）；
+        ///   待盖章 → 算；
+        ///   记的批次号 == 当前批次 → 算；
+        ///   其它（旧批次）→ 不算。
+        /// 只有明确属于旧批次才拒收 —— 宁可多卖几份，也不能把新报纸判死。
+        /// </summary>
+        internal static bool IsTodayPaper(GameItem paper)
+        {
+            if (!IsPaper(paper)) return false;
+            try
+            {
+                if (!paper.IsTag(DayTag)) return true;
+                int state = paper.GetTagReadonly(DayTag).GetInt();
+                if (state == PendingDay) return true;
+                if (state == Epoch()) return true;
+                // 0.9.323 及以前存的是「第几天」，那天正好就是今天才算当日
+                return state > 0 && state == Today();
+            }
+            catch { return true; }
+        }
+
+        /// <summary>换天：批次号 +1，然后把店里还没盖章的报纸（今晚送达 / 今早发的）盖成新批次。</summary>
+        internal static void BeginNewPaperDay(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                int today = Today();
+                // 换天先把「今天卖给谁」的按天缓存作废（跨局/换天都不该沿用上一局的名单）
+                ResetSessionCache();
+                int lastDay;
+                try { lastDay = ModData.GetInt(EpochDayKey, int.MinValue); } catch { lastDay = int.MinValue; }
+
+                // 同一天被调了第二次（例如开门/读档又走了一遍 BeginDay）→ 只补盖章，不换批，
+                // 否则会把今天刚盖好的报纸全判成过期。
+                if (today >= 0 && lastDay == today)
+                {
+                    int n0 = StampUnmarked(Epoch());
+                    if (n0 > 0) Debug.Log(Plugin.LogTag + " 报亭：同日补盖章 " + n0 + " 份（批次 " + Epoch() + "）");
+                    return;
+                }
+
+                int e = Epoch() + 1;
+                ModData.SetInt(EpochKey, e);
+                if (today >= 0) ModData.SetInt(EpochDayKey, today);
+                int stamped = StampUnmarked(e);
+                Debug.Log(Plugin.LogTag + " 报亭：换天（" + reason + "）→ 报纸批次 " + e
+                          + "，盖章 " + stamped + " 份；上一批自动作废");
+            }
+            catch (Exception ex) { Debug.LogWarning(Plugin.LogTag + " 报亭：换天失败 " + ex.Message); }
+        }
+
+        /// <summary>把店里「没标记 / 待盖章」的报纸盖成指定批次，返回份数。</summary>
+        private static int StampUnmarked(int epoch)
+        {
+            int n = 0;
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return 0;
+                foreach (var item in entry.GetAllItems())
+                {
+                    if (!IsPaper(item)) continue;
+                    int state = 0;
+                    bool hasTag = false;
+                    try { hasTag = item.IsTag(DayTag); } catch { }
+                    try { if (hasTag) state = item.GetTagReadonly(DayTag).GetInt(); } catch { }
+                    if (hasTag && state != PendingDay) continue;      // 已经盖过章的不动
+                    SetState(item, epoch, "新到");
+                    n++;
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报亭：批量盖章失败 " + e.Message); }
+            return n;
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayEpochPatch
+        {
+            private static void Postfix()
+            {
+                BeginNewPaperDay("换天");
+            }
+        }
+
+        // ---------------------------------------------------------------- 夜间服务
+        internal static void EnsureSetup()
+        {
+            if (!Active) return;
+            try
+            {
+                var services = PlayerStore.Instance?.storeService;
+                if (services == null || services.Count == 0) return;
+
+                foreach (var s in services)
+                {
+                    if (s == null || s.id != ServiceId) continue;
+                    if (s.cost != ServiceCost) { s.cost = ServiceCost; }
+                    if (!s.unlocked) s.unlocked = true;
+                    return;
+                }
+
+                services.Add(new StoreService
+                {
+                    id = ServiceId,
+                    displayName = Txt.Get("dsp_service_paper_delivery"),
+                    cost = ServiceCost,
+                    unlocked = true,
+                    isUsing = false,
+                    isMandatory = false,
+                    tooltip = ServiceTooltipKey,
+                });
+                Debug.Log(Plugin.LogTag + " 报亭：夜间服务挂上「报纸配送」（" + ServiceCost + " 信用点 → "
+                          + PapersPerNight + " 份）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 报亭：挂服务失败 " + e.Message);
+            }
+        }
+
+        private static bool _orderedTonight;
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]
+        internal static class EndNightPatch
+        {
+            /// <summary>先记住今晚有没有勾「报纸配送」——原版结算可能会把 isUsing 清掉。</summary>
+            private static void Prefix()
+            {
+                _orderedTonight = false;
+                if (!Active) return;
+                try
+                {
+                    var services = PlayerStore.Instance?.storeService;
+                    if (services == null) return;
+                    foreach (var s in services)
+                    {
+                        if (s != null && s.id == ServiceId && s.isUsing) { _orderedTonight = true; return; }
+                    }
+                }
+                catch { }
+            }
+
+            private static void Postfix()
+            {
+                if (!_orderedTonight) return;
+                _orderedTonight = false;
+                try
+                {
+                    var services = PlayerStore.Instance?.storeService;
+                    if (services != null)
+                    {
+                        foreach (var s in services)
+                        {
+                            if (s != null && s.id == ServiceId) { s.isUsing = false; break; }
+                        }
+                    }
+                    int made = GrantPapers(PapersPerNight);
+                    int pending = CountPendingPapers();
+                    try
+                    {
+                        PlayerStore.Instance?.AddNightLog(
+                            Txt.Fmt("dsp_newspaper_stand_delivered", made), "8ab6c2");
+                    }
+                    catch { }
+                    Debug.Log(Plugin.LogTag + " 报亭：报纸配送，+" + made + " 份（待明早开门盖章为当日报纸）"
+                              + "；店里实际待盖章 " + pending + " 份");
+                    if (made < PapersPerNight)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 报亭：应送 " + PapersPerNight + " 份，实际只落地 "
+                                         + made + " 份 —— 主物品栏塞不下或创建失败（待玩家日志确认）");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 报亭：配送失败 " + e.Message);
+                }
+            }
+        }
+
+        /// <summary>发 n 份当日报纸（放柜台外地面，绝不上柜台），返回**真正落地**的份数。</summary>
+        internal static int GrantPapers(int n)
+        {
+            int made = 0;
+            for (int i = 0; i < n; i++)
+            {
+                try
+                {
+                    var paper = DirectoryMaster.Item(PaperId);
+                    if (paper == null) break;
+                    MarkPending(paper);          // 夜里发的不盖「今天」，第二天开门再盖章
+                    // ⚠ 玩家反馈「报纸没给 4 份」：`ModHelper.MoveItemToInventory` 是 **void**
+                    //   （内部就是 `GraphUtils.TryAcceptAll(EmporiumEntry.invElement, item)`，
+                    //   塞不进去只是不落地），以前无条件 `placed = true` → 日志写「配送了 4 份」，
+                    //   玩家手里却没有。这里直接看 `TryAcceptAll` 的返回值：
+                    //   **返回「没塞进去的件数」，0 = 全部落地**（合并进现有堆也算落地）。
+                    bool placed = NewspaperStandPlacement.PlaceOutsideCounter(paper);
+ if (!placed)
+ {
+                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸柜台外地面放不下（"
+                                         + PaperId + "），停止发放，避免凭空计数");
+                        try { paper.Destroy(); } catch { }
+                        break;
+                    }
+                    made++;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 报亭：发第 " + (i + 1) + " 份失败 " + e.Message);
+                    break;
+                }
+            }
+            return made;
+        }
+
+        /// <summary>
+        /// 店里还有几份「今晚送达、待明早盖章」的报纸（诊断用：配送日志里对照 `made`，
+        /// 用来分辨「没发出来」还是「发出来但被别的东西吞了」）。
+        /// </summary>
+        private static int CountPendingPapers()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return 0;
+                int n = 0;
+                foreach (var it in entry.GetAllItems())
+                {
+                    if (!IsPaper(it)) continue;
+                    try
+                    {
+                        if (it.IsTag(DayTag) && it.GetTagReadonly(DayTag).GetInt() == PendingDay) n++;
+                    }
+                    catch { }
+                }
+                return n;
+            }
+            catch { return 0; }
+        }
+
+        // ---------------------------------------------------------------- 卖给顾客
+        private static StoreClient CurrentClient()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var instance = store != null ? store.currentClientInstance : null;
+                return instance != null ? instance.GetClientBlueprint() : null;
+            }
+            catch { return null; }
+        }
+
+        // 「今天已经卖给谁」的缓存 —— `SoldToday` 会被 UI 的行渲染反复调（`CachedRow.GetNotBuyingReason`
+        // 每行每帧都判一次），每次都读 mod data + 切字符串太浪费，所以按天缓存。
+        private static string _soldIdsCache;
+        private static int _soldCacheDay = int.MinValue;
+
+        /// <summary>作废「今天卖给谁」的按天缓存（换天 / 新开局调用）。</summary>
+        internal static void ResetSessionCache()
+        {
+            _soldCacheDay = int.MinValue;
+            _soldIdsCache = null;
+        }
+
+        private static string SoldIdsToday()
+        {
+            try
+            {
+                int today = Today();
+                if (_soldCacheDay == today && _soldIdsCache != null) return _soldIdsCache;
+                string result = "";
+                string raw = ModData.Get(SoldKey, "");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    int cut = raw.IndexOf(':');
+                    if (cut > 0)
+                    {
+                        int day;
+                        if (int.TryParse(raw.Substring(0, cut), out day) && day == today)
+                            result = raw.Substring(cut + 1);
+                    }
+                }
+                _soldCacheDay = today;
+                _soldIdsCache = result;
+                return result;
+            }
+            catch { return ""; }
+        }
+
+        private static bool SoldToday(StoreClient client)
+        {
+            if (client == null || string.IsNullOrEmpty(client.identifier)) return false;
+            string ids = SoldIdsToday();
+            if (string.IsNullOrEmpty(ids)) return false;
+            foreach (var part in ids.Split(','))
+            {
+                if (part == client.identifier) return true;
+            }
+            return false;
+        }
+
+        private static void MarkSold(StoreClient client)
+        {
+            try
+            {
+                string ids = SoldIdsToday();
+                string next = string.IsNullOrEmpty(ids) ? client.identifier : ids + "," + client.identifier;
+                ModData.Set(SoldKey, Today() + ":" + next);
+                _soldCacheDay = Today();
+                _soldIdsCache = next;
+            }
+            catch { }
+        }
+
+        /// <summary>这一行显不显示：有顾客、手里是报纸、而且这位今天还没买过。</summary>
+        internal static bool CanSell(GameItem item)
+        {
+            if (!Active || !IsPaper(item)) return false;
+            var client = CurrentClient();
+            if (client == null) return false;
+            return !SoldToday(client);
+        }
+
+        /// <summary>
+        /// 右键「卖一份」这一行**始终显示**（只要是报纸），文案说明当前为什么不能卖。
+        ///
+        /// 玩家反馈（英文区）：「Newsstand doesn't seem to work. Customers are not buying them.」
+        /// 实际是这一行以前在「没顾客 / 今天他已经买过」时**整行隐藏**，玩家根本不知道有这个功能。
+        ///
+        /// 口径（设计稿）：「你总是可以按每份 8 信用点的价格对每名顾客出售一份当日的报纸」——
+        /// 是「每名顾客最多买一份、你随时可以卖」，**不是**「保证每个顾客都买到」：
+        /// 报纸是有限供给（夜间服务每晚 4 份 + 原版早上 1 份 = 每天最多 5 份），顾客通常多于 5 个。
+        /// </summary>
+        internal static string SellRowText(GameItem item)
+        {
+            // owner 定稿：菜单名**永远**是「出售」，不随状态变
+            return Txt.Get(ButtonTextKey);
+        }
+
+        /// <summary>只要是报纸就显示这一行（能不能卖由文案与点击时的校验说明）。</summary>
+        internal static bool SellRowVisible(GameItem item)
+        {
+            return Active && IsPaper(item);
+        }
+
+        internal static void SellFromMenu(GameItem item)
+        {
+            if (!Active || !IsPaper(item)) return;
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+                var client = CurrentClient();
+
+                if (!IsTodayPaper(item))
+                {
+                    // owner 2026-11-14：报纸过夜就自毁，不存在「隔夜的报纸」——
+                    // **取消所有非当天报纸的文案**（不再弹「这报纸过期了。」），只静默返回。
+                    Debug.Log(Plugin.LogTag + " 报亭：这份报纸不是当天的，顾客不收（按 owner 要求不弹文案）");
+                    return;
+                }
+                if (client == null)
+                {
+                    StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_no_customer_hint"));
+                    Debug.Log(Plugin.LogTag + " 报亭：现在没有顾客，卖不了报纸");
+                    return;
+                }
+                // 卢不买报纸（右键这条路不经过 IsClientBuyingThisItem，得单独拦）
+                if (IsLou(client))
+                {
+                    LouRefuse(client);
+                    return;
+                }
+                // 每名顾客每天只收一份：第二份时**由顾客自己说**这句话
+                if (SoldToday(client))
+                {
+                    StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_already"));
+                    Debug.Log(Plugin.LogTag + " 报亭：这位顾客今天已经买过了");
+                    return;
+                }
+
+                store.ModCash(SellPrice);
+                MarkSold(client);
+                try { item.Destroy(); } catch { }
+
+                // Do NOT touch the client blueprint's budget here: the blueprint is shared across
+                // visits, so deducting it permanently drove later customers' budget to 0
+                // (bug reported by player "空", 2026-11-21).
+
+                // owner：卖报纸 **+0.05 声望**（和柜台正常卖出那条路共用这段逻辑）
+                GrantSaleReputation();
+
+                StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_sold"));
+                Debug.Log(Plugin.LogTag + " 报亭：卖给 " + client.identifier + " 一份当日报纸，+"
+                          + SellPrice + " 信用点（今天已卖 " + SoldIdsToday() + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 报亭：卖报纸失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 每天开门时，原版会发 1 份报纸（`StoreShutterButton.OnShutterDoorOpenMorning`）。
+        /// 那份报纸也要算「当日」的，否则玩家早上拿到手的第一份就是「过期报纸」，卖不掉。
+        /// 做法：开门后扫一遍，把所有还没打日期标记的报纸补上今天的标记。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreShutterButton), nameof(StoreShutterButton.OnShutterDoorOpenMorning))]
+        internal static class MorningPaperPatch
+        {
+            private static void Postfix()
+            {
+                if (!Active) return;
+                try
+                {
+                    var entry = EmporiumEntry.Instance;
+                    if (entry == null) return;
+                    int n = StampUnmarked(Epoch());
+                    if (n > 0)
+                    {
+                        Debug.Log(Plugin.LogTag + " 报亭：开门盖章 " + n + " 份（批次 " + Epoch() + "）");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 报亭：标记当日报纸失败 " + e.Message);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 每卖一份报纸 **+0.05 声望**（右键「出售」和柜台正常卖出两条路共用）。
+        ///
+        /// 做法：找到当前顾客所属势力的 `StoreReputation`，直接调它的
+        /// `ModReputation(double)`（StoreReputation.cs:88-116）—— 原版会自己叠难度系数
+        /// （`reputationGainMultiplier`，舒适 1.5 / 标准 1 …）和花言巧语、谄媚这类特性倍率，
+        /// 并且 `CheckReputation()` 会立刻刷新界面。
+        /// ⚠ 不要再用「攒够 1 点再加」的累加器：界面是两位小数（`F2/200`），攒着不给 = 界面上没变化。
+        /// </summary>
+        private static void GrantSaleReputation()
+        {
+            try
+            {
+                var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
+                if (client == null) return;
+                string faction = client.clientFaction;
+                if (string.IsNullOrEmpty(faction)) return;
+
+                var all = PlayerStore.Instance.storeReputations;
+                if (all == null) return;
+                foreach (var rep in all)
+                {
+                    if (rep == null || !faction.Equals(rep.factionId)) continue;
+
+                    double before = rep.GetReputationExact();
+                    rep.ModReputation(RepPerSale);
+                    double after = rep.GetReputationExact();
+
+                    // 原版那个提示条只显示「声望提升：<势力>」，不带数字，不会骗人
+                    try { ReputationUIManager.Instance?.NotifyReputation(faction, 1); } catch { }
+
+                    Debug.Log(Plugin.LogTag + " 报亭：声望 " + before.ToString("0.00") + " → "
+                              + after.ToString("0.00") + "（" + faction + "，一份报纸 +"
+                              + RepPerSale.ToString("0.00") + "）");
+                    return;
+                }
+                Debug.LogWarning(Plugin.LogTag + " 报亭：找不到势力 " + faction + " 的声望记录，这次没加声望");
+            }
+            catch (Exception re) { Debug.LogWarning(Plugin.LogTag + " 报亭：加声望失败 " + re.Message); }
+        }
+
+        /// <summary>顾客已经买过一份时的台词（菜单行被隐藏了，这里给个兜底提示入口）。</summary>
+        internal static void NotifyAlready()
+        {
+            StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_already"));
+        }
+
+        // ---------------------------------------------------------------- 让顾客真的愿意买报纸
+        //
+        /// <summary>
+        /// 玩家反馈（2026-11-12，Hua_28328）：「刚开局，报纸是不是卖不出去了」「顾客对报纸不感兴趣」。
+        ///
+        /// 原版为啥不收：报纸（`MiscItemDirectory.cs:304-323`）是 `DOCUMENT` + `IMPORTANT_TAG`、
+        /// **`unitValue = 0`**，而顾客收不收由 `StoreClient.IsClientBuyingThisItem()` 按
+        /// `clientBuyingTagList` / `clientBuyingIdList` 判 —— 报纸既不在里面、价值又是 0，
+        /// 所以拖到柜台上永远显示「不感兴趣」（`ui_nego_row_not_interested`）。
+        /// 我们的「报亭」本来只提供右键「出售」这一条路，玩家按正常方式卖自然就撞墙。
+        ///
+        /// 现在把正常交易这条路也打通（**只在装了「报亭」时**）：
+        ///   · 当日报纸的协商价 = 8 信用点（`GetNegociatedValue` Postfix）；
+        ///   · 顾客愿意收当日报纸（`IsClientBuyingThisItem` Postfix），但**每名顾客每天一份**
+        ///     （用 `SoldToday` 去重，和右键卖的那条路共用一个计数）；
+        ///   · 卖出后记账（`SellItem` Postfix），第二份就会被正常拒收。
+        /// </summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
+        internal static class PaperPricePatch
+        {
+            private static void Postfix(GameItem __instance, ref long __result)
+            {
+                if (!Active || !IsPaper(__instance)) return;
+                try
+                {
+                    if (!IsTodayPaper(__instance)) return;      // 过期报纸没有价值
+                    __result = SellPrice;
+                }
+                catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(StoreClient), nameof(StoreClient.IsClientBuyingThisItem),
+            new[] { typeof(GameItem), typeof(bool) })]
+        internal static class PaperWantedPatch
+        {
+            // 界面每帧都会反复调 IsClientBuyingThisItem，这里只记「上一次打过日志的顾客 id」，
+            // 避免同一状态每次轮询都刷一行日志（不同顾客照常各打一次）。
+            private static string _loggedClientId;
+
+            private static void Postfix(StoreClient __instance, GameItem gameItem, ref bool __result)
+            {
+                if (__result || !Active || !IsPaper(gameItem)) return;
+                try
+                {
+                    if (!IsTodayPaper(gameItem)) return;
+                    var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
+                    if (client == null) return;
+                    if (SoldToday(client)) return;              // 这位今天已经买过一份
+                    // ⚠ 2026-11-17（玩家 Hua_28328：「卢的玩具箱里为什么会有报纸」）：
+                    //   卢 = `wanted5`（StoreClientListWanted.cs:499-517），她的 `onItemBought`
+                    //   会把**买过的每一件东西**记进 `storeClientData.louBoughtItemIds`；
+                    //   而玩具箱和结局判定用的是这份列表（LouToyBoxHelper.cs:57-58 / Outcome.cs:57-58）：
+                    //     louBoughtItemIds 非空就**完全取代** DEFAULT_TOYS（老虎钳/焊枪/电击器/菜刀），
+                    //   所以卖她一份报纸 → 箱子里只有报纸 → 结局走向直接变掉。
+                    //   报纸本来就不是她能买的东西，这里直接拒绝。
+                    if (IsLou(client))
+                    {
+                        LouRefuse(client);
+                        return;
+                    }
+                    __result = true;
+                    string cid = client.identifier ?? "?";
+                    if (!string.Equals(_loggedClientId, cid))
+                    {
+                        _loggedClientId = cid;
+                        Debug.Log(Plugin.LogTag + " 报亭：顾客 " + cid + " 收当日报纸（" + SellPrice + " 信用点）");
+                    }
+                }
+                catch { }
+            }
+        }
+
+        private static int _louLineDay = -1;
+        private static StoreClient _louLineClient;
+
+        /// <summary>
+        /// 卢不肯买报纸，并且会**亲口**说一句（owner 2026-11-17 定的台词）：
+        /// 「我不看报纸，一般是人们从报纸上看我。」
+        /// 同一位顾客同一天只说一次（`IsClientBuyingThisItem` 会被界面反复调用）。
+        /// </summary>
+        // ---------------------------------------------------------------- 卢的以物易物也要拦
+        //
+        // 玩家 Eagle-Six（2026-11-19）：「我还玩具箱的时候…鬼使神差想卖个报纸给卢，结果她给我保管的奖励
+        //   的时候卡住了（显示一个空白的以物易物的界面，但是她啥都没有）」
+        //
+        // 原版 barter 这条链（反编译核实）：
+        //   `NegociationUIManager.OnOfferAcceptClick`（:1345-1350）`case BARTER` 先判
+        //   `storeClient.barterOffer == null || !barterOffer.IsBarterAcceptable() || !storeClient.isIntroduced`，
+        //   三条全过才 `PlayerStore.AcceptBarter()`（PlayerStore.cs:3157-3177）。
+        //   UI 上「能不能点成交」也读同一个 `IsBarterAcceptable()`（Mode.cs:929）。
+        //
+        // 我们之前只拦了「报亭右键卖报」（SellFromMenu）和「顾客收购判定」两处，
+        // **barter 这条路没拦** → 报纸能进以物易物 → 卢那边的「保管奖励」就变成一单空报价，
+        // 界面空白、没有可选物品，于是卡住。
+        //
+        // 现在两处都堵住，且只针对「卢 + 柜台上有一份玩家要交出去的报纸」这一种组合：
+        //   · `BarterOffer.IsBarterAcceptable()` → 直接判 false（UI 上成交按钮变不可点，进不去空白界面）
+        //   · `PlayerStore.AcceptBarter()` → 拒绝成交（双保险，挡住绕过 UI 的调用）
+        // 其他顾客、其他物品的以物易物一律不动。
+
+        /// <summary>当前是不是「卢 正在柜台 + 玩家这一侧摆着一份报纸」。</summary>
+        /// <summary>
+        /// 当前这单以物易物是不是「免费礼物」那类（`BarterOffer.isFreeReward`）。
+        /// ⚠ 2026-11-24 玩家「150歲的維尼」报：「81 个 mod + 本模组 → 卢收走箱子要送礼物时卡住，
+        ///   卢没拿出礼物，任何交易按钮都无响应」。根因就是我们的拦截把这个也算进去了：
+        ///   `BarterOffer.IsBarterAcceptable()`（BarterOffer.cs:161-172）对 `isFreeReward` 是**直接 return true**，
+        ///   `OnBarterAccepted()`（:173-186）对 `isFreeReward` 也是**立刻 return**（奖励由别处发）。
+        ///   我们用 Prefix 把 `IsBarterAcceptable` 硬判 false，就把这条免费礼物路径整条掐死了 →
+        ///   接受按钮一直不可点、礼物发不出来 → 玩家看到的就是「卡住」。
+        ///   免费礼物一律放行，不参与「卢 + 报纸」的拦截。
+        /// </summary>
+        private static bool IsFreeRewardOffer()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var cur = store != null ? store.currentClientInstance : null;
+                var bp = cur != null ? cur.GetClientBlueprint() : null;
+                var offer = bp != null ? bp.barterOffer : null;
+                return offer != null && offer.isFreeReward;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// 「卢 正在柜台 + **交付区**里有一份报纸」。
+        ///
+        /// ⚠ 2026-11-24 修：以前查的是 `frontInvinvElement`（**柜台**）。
+        ///   柜台上摆着报纸是报亭玩家的常态（卖报纸就放那儿），于是**所有**跟卢的以物易物都被判死，
+        ///   包括她来送礼物的免费奖励那种 → 玩家卡死。
+        ///   真正交给卢的东西在**交付区**：`AcceptBarter`（PlayerStore.cs:3156-3175）和
+        ///   `BarterOffer.OnBarterAccepted`（BarterOffer.cs:181-207）读的都是
+        ///   `GetOwnedItemsBack()` / `backInvinvElement.childItems`。
+        /// </summary>
+        private static bool LouBarterWithPaper()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return false;
+                var cur = store.currentClientInstance;
+                var client = cur != null ? cur.GetClientBlueprint() : null;
+                if (client == null || !IsLou(client)) return false;
+
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return false;
+                var items = entry.GetOwnedItemsBack();
+                if (items == null) return false;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var it = items[i];
+                    if (it == null) continue;
+                    if (IsPaper(it)) return true;      // 报亭认的「报纸」= identifier == newspaper
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        [HarmonyPatch(typeof(BarterOffer), nameof(BarterOffer.IsBarterAcceptable))]
+        internal static class LouBarterOfferRefusePatch
+        {
+            private static bool Prefix(BarterOffer __instance, ref bool __result)
+            {
+                try
+                {
+                    if (!Active) return true;
+                    // 免费礼物（卢来送东西）一律放行 —— 见 IsFreeRewardOffer 的注释
+                    if (__instance != null && __instance.isFreeReward) return true;
+                    if (!LouBarterWithPaper()) return true;
+                    __result = false;
+                    try
+                    {
+                        var client = PlayerStore.Instance != null && PlayerStore.Instance.currentClientInstance != null
+                            ? PlayerStore.Instance.currentClientInstance.GetClientBlueprint() : null;
+                        if (client != null) LouRefuse(client);
+                    }
+                    catch { }
+                    Debug.Log(Plugin.LogTag + " 报亭：卢的以物易物交付区里有报纸 → 报价判为不可接受（不让她进空白交易界面）");
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.AcceptBarter))]
+        internal static class LouBarterAcceptRefusePatch
+        {
+            private static bool Prefix()
+            {
+                try
+                {
+                    if (!Active) return true;
+                    // 免费礼物一律放行（同上）
+                    if (IsFreeRewardOffer()) return true;
+                    if (!LouBarterWithPaper()) return true;
+                    try
+                    {
+                        var client = PlayerStore.Instance != null && PlayerStore.Instance.currentClientInstance != null
+                            ? PlayerStore.Instance.currentClientInstance.GetClientBlueprint() : null;
+                        if (client != null) LouRefuse(client);
+                    }
+                    catch { }
+                    Debug.Log(Plugin.LogTag + " 报亭：拦住卢的以物易物成交（柜台上有报纸）");
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        private static void LouRefuse(StoreClient client)
+        {
+            try
+            {
+                int today = -1;
+                try { today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1; } catch { }
+                if (_louLineDay == today && ReferenceEquals(_louLineClient, client)) return;
+                _louLineDay = today;
+                _louLineClient = client;
+
+                string line = Txt.Get("dsp_newspaper_stand_lou_line");
+                if (string.IsNullOrEmpty(line) || line == "dsp_newspaper_stand_lou_line")
+                    line = "我不看报纸，一般是人们从报纸上看我。";
+                var d = new Dialogue();
+                d.priority = Dialogue.DEFAULT_PRIORITY + 1;
+                d.SetText("CLIENT", line);
+                try { DialogUIManager.Instance.StartDialogue(d); }
+                catch (Exception de) { Debug.LogWarning(Plugin.LogTag + " 报亭：卢的台词播放失败 " + de.Message); }
+                Debug.Log(Plugin.LogTag + " 报亭：卢不买报纸，并说了一句「" + line + "」");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报亭：卢的拒绝流程失败 " + e.Message); }
+        }
+
+        /// <summary>这个顾客是不是卢（`wanted5`，玩具箱/结局那条剧情线）。</summary>
+        private static bool IsLou(StoreClient client)
+        {
+            try
+            {
+                return client != null && client.identifier != null
+                       && (client.identifier == "wanted5"
+                           || client.displayName == LocHelper.GetLocalizedClientName("name_lou"));
+            }
+            catch { return false; }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.SellItem))]
+        internal static class PaperSoldPatch
+        {
+            private static void Postfix(GameItem item)
+            {
+                if (!Active || !IsPaper(item)) return;
+                try
+                {
+                    var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
+                    if (client == null || SoldToday(client)) return;
+                    MarkSold(client);
+                    GrantSaleReputation();       // 两条卖法给的声望必须一样
+                    Debug.Log(Plugin.LogTag + " 报亭：顾客 " + (client.identifier ?? "?")
+                              + " 买走一份当日报纸（今天已卖 " + SoldIdsToday() + "）");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 报亭：报纸卖出记账失败 " + e.Message);
+                }
+            }
+        }
+    }
+}

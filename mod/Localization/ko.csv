@@ -414,7 +414,7 @@ dsp_prohibition_description,모든 술이 초급 밀수품으로 취급된다. �
 dsp_tobacco_tax_name,담배세
 dsp_tobacco_tax_description,담배에 소매가 50% 할증이 붙는다. 다만 그 할증분의 20%만 받는다.
 dsp_blood_donor_name,헌혈소
-dsp_blood_donor_description,"하루에 한 번, 혈액팩을 사용해 헌혈하면 혈액팩을 하나 더 받습니다. 그 대신 다음 날 손님 한 명을 놓습니다."
+dsp_blood_donor_description,"배급소에서 헌혈하면 혈액팩을 하나 받지만, 그 대신 손님 한 명을 놓칩니다. 혈액팩은 40 식량 배급권 잔액으로 교환할 수 있습니다."
 dsp_force_open_name,강제 개봉
 dsp_force_open_description,플라즈마 커터나 크로우바로 보급 상자를 강제로 열 수 있습니다. 크로우바는 이 과정에서 부러지지만 안에 있는 물건은 덜 망가집니다.
 dsp_vendetta_name,원한
@@ -635,7 +635,7 @@ dsp_vanessa_1_4,"이건 우리에게 필요 없다, 가져라."
 dsp_hydro_alcohol_smooth_name,알코올 순조
 dsp_hydro_alcohol_smooth_description,파이프 수경 재배의 유행으로 수도 시스템은 갈대·영양과일·발효된 블룸베리로 뒤덮였다. 파이프 물의 불순물 대부분이 전분과 알코올로 대체되었다.
 dsp_blood_donor_redeem,교환
-dsp_blood_donor_redeem_done,교환 완료: 혈액팩이 40 액면가의 식량 배급권이 되었다.
+dsp_blood_donor_redeem_done,교환 완료: 혈액팩이 40 식량 배급권 잔액이 되었다.
 dsp_around_world_80_name,80일간의 세계 일주
 dsp_around_world_80_description,80일차부터 게임이 시작된다. 이후 일주일 동안 처음 80일 동안 일어난 모든 이벤트를 겪는다. 시작 시 1000 크레딧과 모든 파벌 평판 15를 얻는다. 경고: 버그가 있을 수 있음.
 dsp_universal_liquid_name,만능 액체

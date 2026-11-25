@@ -95,6 +95,20 @@ namespace TraitsProbablyFun
             return Active && IsBloodBag(item);
         }
 
+        /// <summary>
+        /// 「兑换」的可用性 —— **与献血每日限一次彻底解耦**（owner 2026-11-26 实测：当天献血拿到血袋后
+        /// 立刻去兑换，旧的 `CanDonate` 守卫因为「今天已献过」直接 return，点下去毫无反应）。
+        /// 兑换只看「特质生效 + 这确实是血袋 + 血袋还在」，不看今天献没献过。
+        /// </summary>
+        internal static bool CanRedeem(GameItem item)
+        {
+            if (!Active) return false;
+            if (item == null) return false;
+            if (!IsBloodBag(item)) return false;
+            try { if (item.parentInventory == null) return false; } catch { }
+            return true;
+        }
+
         private static bool IsBloodBag(GameItem item)
         {
             try { return item != null && item.identifier == BloodBagId; }
@@ -131,23 +145,38 @@ namespace TraitsProbablyFun
         /// 那个特质把配给券 1:1 兑换成王尔德恩惠、且配给站购物改扣恩惠，
         /// 所以同时选了两个特质时，40 额度等价于 40 王尔德恩惠 —— 直接进恩惠，
         /// 不再发一张需要玩家自己再激活一次的实体券（否则「券」和「恩惠」两套余额会在界面里错位）。
-        /// 没选配给站特质时照旧发一张 40 面额的真券（`PreBuiltItemHelper.CreateRealStamp(40)`）。
+        /// 没选配给站特质时**直接加 40「供给券余额」**（`commissaryData.redeemedCredit += 40`），不再造实体券物品（owner 2026-11-26）。
         /// </summary>
         private static bool GrantForty(out string how)
         {
-            how = "食品券";
+            // owner 2026-11-26：「兑换」不再造券物品，**直接加余额**。
+            //   · 选了王尔德配给站（`WildRation.Active`）→ 加 40 **王尔德恩惠**（配给站购物那边已改成扣恩惠，
+            //     见 WildRation.cs:84-116 的 BuyItem/CanBuy 改写）；
+            //   · 否则 → 加 40 **供给券余额** `PlayerStore.commissaryData.redeemedCredit`
+            //     （原版券激活就是走这个字段：`MiscItemDirectory.cs:1259` `redeemedCredit += valueInt`；
+            //       WildRation.cs:14-18 也把这条通道记成「供给券余额」）。
+            //   这样玩家不用再多一步「激活实体券」，在配给站直接就能花。
+            how = "供给券余额";
+            var store = PlayerStore.Instance;
+            if (store == null || store.commissaryData == null)
+            {
+                how = "";
+                return false;
+            }
+
             if (WildRation.Active)
             {
-                var store = PlayerStore.Instance;
-                if (store == null || store.commissaryData == null) return false;
                 store.wildFavor += StampAmount;
                 how = "王尔德恩惠";
-                Debug.Log(Plugin.LogTag + " 献血站：+40 直接记为王尔德恩惠（当前 " + store.wildFavor
-                          + "），配给额保持 " + store.commissaryData.redeemedCredit);
+                Debug.Log(Plugin.LogTag + " 献血站：兑换 +" + StampAmount + " 王尔德恩惠（当前 "
+                          + store.wildFavor + "）");
                 return true;
             }
-            var stamp = PreBuiltItemHelper.CreateRealStamp(StampAmount);
-            return stamp != null && GiveToPlayer(stamp);
+
+            store.commissaryData.redeemedCredit += StampAmount;
+            Debug.Log(Plugin.LogTag + " 献血站：兑换 +" + StampAmount + " 供给券余额（当前 "
+                      + store.commissaryData.redeemedCredit + "）");
+            return true;
         }
 
         /// <summary>右键菜单点「献血」。</summary>
@@ -221,21 +250,60 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>把一件东西放进玩家手里（物品栏优先，放不下再放柜台）。</summary>
+        /// <summary>
+        /// 血袋落点 —— owner 2026-11-26 定案 **A：就地放「地面」**（已知那块回店会被原版清空、没拿走就没了，
+        /// owner 仍然选 A，所以这里不再纠结丢不丢）。
+        ///
+        /// 落点 = `EmporiumEntry.afterhourInventory`（12×9）：窗口标题就是 `ui_afterhour_ground_title`
+        /// （「地面」，EmporiumEntry.cs:1953；容器 :1954）。
+        ///   · 归属：该容器有 `ContainerHelper.AllowOnlyOwnedItems(afterhourInventory)`（:1963），
+        ///     血袋默认 `isOwned = true`，这里再显式 `SetItemOwned(true)` 钉一次，不满也能进。
+        ///   · 可见性（已核实）：在**店里**时地面窗口是隐藏的（`MapUIManager.cs:292` 回店 → `HideAfterhourInv`，
+        ///     出门 `:273` → `ShowAfterhourInv`）；容器里的东西**数据仍在**，但店里点不到。
+        ///     所以**不在店里主动弹窗**（owner 2026-11-26 实测：店里 Show 会让面板跑到屏幕左上角，
+        ///     因为它的 anchoredPosition 是店外流程里按屏幕尺寸算的，EmporiumEntry.cs:641-642）；
+        ///     玩家要等**下次出门/打烊后**那块「地面」窗口被原版打开时才能看到并右键兑换。
+        ///   · 回店清空：`TransferAfterhourToInv()`（:1865-1872）会对里面每件 `Expel` 且不放回
+        ///     —— 这是 owner 已确认接受的代价。
+        ///   · 兜底：地面放不下（网格满）再退**店内主格** `invElement`（24×10，:258），保证不丢件。
+        /// </summary>
         private static bool GiveToPlayer(GameItem item)
         {
             if (item == null) return false;
+            // 该容器只收「已拥有」的物品（EmporiumEntry.cs:1963），先钉归属再放。
+            try { GeneralHelper.SetItemOwned(item, true); } catch { }
+
+            // ① 优先放「地面」afterhourInventory（owner 定案 A）
+            try
+            {
+                var ground = EmporiumEntry.Instance?.afterhourInventory;
+                if (ground != null)
+                {
+                    bool placed = GraphUtils.TryAcceptAll(ground, item) == 0 && item.parentInventory != null;
+                    if (placed)
+                    {
+                        // ⚠ 2026-11-26 owner 实测：**不要**在店里 ShowAfterhourInv()。
+                        //   那扇窗的 anchoredPosition 是在店外流程里算的（EmporiumEntry.cs:641-642 按屏幕尺寸摆），
+                        //   在店里直接 Show 就停在默认 (0,0) → 面板跑到屏幕左上角。所以这里只放东西、不弹窗。
+                        //   玩家怎么拿到：**下次出门/打烊后**（`ShowAfterhourInv()` 由 MapUIManager.cs:273 在
+                        //   外出时调）在那块「地面」里看到它、右键「兑换」；回店时原版会把它清掉（定案 A 已接受）。
+                        Debug.Log(Plugin.LogTag + " 献血站：血袋放到「地面」（afterhourInventory）"
+                                  + (item.parentInventory == null ? "（未落地）" : ""));
+                        return true;
+                    }
+                    Debug.LogWarning(Plugin.LogTag + " 献血站：地面放不下血袋（网格满？），改放店内主格");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 献血站：放地面失败，改放店内主格 " + e.Message);
+            }
+
+            // ② 兜底：店内主格 invElement（不丢件）
             try
             {
                 var inv = EmporiumEntry.Instance?.invElement;
-                if (inv != null && GraphUtils.TryAcceptAll(inv, item) == 0) return true;
-            }
-            catch { }
-            try
-            {
-                // 用 GameItem 重载，否则原版会按 id 再造一个，手里这个变成没有 parent 的孤儿
-                var store = PlayerStore.Instance;
-                if (store != null && store.TryAddDirectSellingItemToTable(item, isOwend: true)) return true;
+                if (inv != null && GraphUtils.TryAcceptAll(inv, item) == 0 && item.parentInventory != null) return true;
             }
             catch { }
             try { item.Destroy(); } catch { }
@@ -245,12 +313,27 @@ namespace TraitsProbablyFun
         /// <summary>右键菜单点「兑换」：消耗这袋血，换一份 40 额度的奖励（券，或直接恩惠 —— 同 `GrantForty`）。</summary>
         internal static void RedeemFromMenu(GameItem item)
         {
-            if (!CanDonate(item)) return;
+            // 点击即打一行，方便玩家复测时定性（失败也把原因写清楚）。
+            Debug.Log(Plugin.LogTag + " 献血站：兑换点击 item=" + (item != null ? item.identifier : "null")
+                      + "（Active=" + Active + "）");
+            if (!Active) { Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— 特质未生效"); return; }
+            if (item == null) { Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— item 为 null"); return; }
+            if (!IsBloodBag(item))
+            {
+                Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— 不是血袋（" + item.identifier + "）");
+                return;
+            }
+            if (!CanRedeem(item))
+            {
+                Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— 血袋不在任何容器里（可能已销毁）");
+                return;
+            }
             try
             {
                 if (!GrantForty(out string how))
                 {
                     Notify(Txt.Get("dsp_blood_donor_no_space"));
+                    Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— 加余额没成功（配给数据为空？）");
                     return;
                 }
                 try { item.Destroy(); } catch { }
@@ -262,6 +345,7 @@ namespace TraitsProbablyFun
 
         /// <summary>「兑换」这一行：只要是血袋就显示。</summary>
         internal static bool RedeemRowVisible(GameItem item) => Active && IsBloodBag(item);
+        internal static bool RedeemRowEnabled(GameItem item) => CanRedeem(item);   // 4 参只影响颜色，用与献血解耦的判定
         internal static string RedeemRowText(GameItem item) => Txt.Get(RedeemTextKey);
 
         private static void Notify(string message)

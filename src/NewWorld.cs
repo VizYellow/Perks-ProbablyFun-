@@ -541,10 +541,33 @@ namespace TraitsProbablyFun
         /// 展示柜里有严重违禁品 / 赃物时它也会排一名检查员（`CreateInspectionClient(0, fromShowcase: true)`）。
         /// 「不会检查」要算数，这条也得拦住。
         /// </summary>
+        private static int _schedLoggedDay = -1;
+
+        /// <summary>
+        /// 排期诊断（每天只打一次）：`[DSP] 美丽新世界：检查排期（计划内=…，周一=…）`。
+        /// `scheduled` = 是否已取得「计划内」那一档（rep perk id `NW_SCHEDULED`）；
+        /// `monday`   = 今天是不是周一（周日为 %7==0）。
+        /// </summary>
+        private static void LogSchedule(bool scheduled, bool monday)
+        {
+            try
+            {
+                int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
+                if (today == _schedLoggedDay) return;
+                _schedLoggedDay = today;
+                Debug.Log(Plugin.LogTag + " 美丽新世界：检查排期（计划内=" + (scheduled ? "已取得" : "未取得")
+                          + "，周一=" + (monday ? "是" : "否") + "，第 " + today + " 天）");
+            }
+            catch { }
+        }
+
         [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.HandleShowCaseSecurity))]
         internal static class NoShowcaseInspectionPatch
         {
-            private static bool Prefix() => !Active;
+            // owner 2026-11-26：只有**已取得「计划内」这一档**（NW_SCHEDULED）时才拦展示柜检查；
+            // 没取得 → 完全放行原版，让原版按自己的节奏排检查员（到店后仍会被
+            // `FriendlyTalkInspectionPatch` 转成「友好谈话」那一支对白）。
+            private static bool Prefix() => !Active || !Unlocked("NW_SCHEDULED");
         }
         [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.HandleInspectionClient))]
         internal static class NoInspectionPatch
@@ -554,10 +577,18 @@ namespace TraitsProbablyFun
                 if (!Active) return true;
                 try
                 {
-                    if (!Unlocked("NW_SCHEDULED")) return false;      // 连"谈话"都没有
+                    if (!Unlocked("NW_SCHEDULED"))
+                    {
+                        // ⚠ owner 2026-11-26 修正：**没取得「计划内」这一档 → 完全放行原版排查节奏**。
+                        //   以前这里 `return false` 把所有检查都拦掉了 —— 玩家还没升到那一档就永不被查，
+                        //   和原版的节奏不符（owner 原话：「没取得计划内之前不该只在周一放人」）。
+                        LogSchedule(false, false);
+                        return true;
+                    }
                     int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
                     if (today < 0) return false;
                     bool monday = today % 7 == 1;                     // 周日是 %7==0（见 FifthRepublic）
+                    LogSchedule(true, monday);
                     if (monday) return true;                          // 周一：放一名来"友好谈话"
                     return false;
                 }

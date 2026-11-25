@@ -413,7 +413,7 @@ dsp_prohibition_description,所有酒水都被视为初级违禁品。发酵中�
 dsp_tobacco_tax_name,烟草税
 dsp_tobacco_tax_description,香烟获得50%零售加价。但你只能获得这一部分额外加价的20%。
 dsp_blood_donor_name,献血站
-dsp_blood_donor_description,每天一次，你可以使用血袋进行献血来获得额外一个血袋。这会让你在第二天错过一个顾客。
+dsp_blood_donor_description,你可以在配给站献血来获得一个血袋，但这会使你错过一个顾客。血袋可以被兑换为40食品券额度。
 dsp_force_open_name,暴力破拆
 dsp_force_open_description,你可以用等离子切割机或撬棍强行打开物资箱。使用撬棍会将撬棍损毁，但破坏的内部物品更少。
 dsp_vendetta_name,仇家
@@ -634,7 +634,7 @@ dsp_vanessa_1_4,这个我们不需要，给你。
 dsp_hydro_alcohol_smooth_name,酒精畅通
 dsp_hydro_alcohol_smooth_description,由于水管水培的盛行，供水系统已经被芦苇、营养果和发酵的荧光莓占领了。水管供水中大部分的杂质被淀粉和酒精取代。
 dsp_blood_donor_redeem,兑换
-dsp_blood_donor_redeem_done,兑换完成：血袋换成了 40 额度的食品券。
+dsp_blood_donor_redeem_done,兑换完成：血袋换成了 40 食品券额度。
 dsp_around_world_80_name,80天环游地球
 dsp_around_world_80_description,从第80天开始游戏。接下来你会遭遇前80天发生的所有事件。开局获得1000信用点和15点所有派系声望。警告：可能有bug。
 dsp_universal_liquid_name,万能液体

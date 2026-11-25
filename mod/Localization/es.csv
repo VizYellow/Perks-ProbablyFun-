@@ -414,7 +414,7 @@ dsp_prohibition_description,Todo el alcohol cuenta como contrabando de nivel baj
 dsp_tobacco_tax_name,Impuesto al tabaco
 dsp_tobacco_tax_description,Los cigarrillos reciben un 50% de recargo minorista. Pero solo recibes el 20% de ese recargo.
 dsp_blood_donor_name,Estación de donación de sangre
-dsp_blood_donor_description,"Una vez al día, puedes usar una bolsa de sangre para donar sangre y recibir una bolsa de sangre extra. Esto hará que pierdas un cliente al día siguiente."
+dsp_blood_donor_description,"Puedes donar sangre en la estación de raciones para obtener una bolsa de sangre, pero eso hará que pierdas un cliente. Una bolsa de sangre puede canjearse por un saldo de 40 tarjetas de alimentos."
 dsp_force_open_name,Fuerza bruta
 dsp_force_open_description,"Puedes abrir las cajas de suministros a la fuerza con una cortadora de plasma o una palanca. La palanca se rompe en el intento, pero destruye menos de lo que hay dentro."
 dsp_vendetta_name,Venganza
@@ -635,7 +635,7 @@ dsp_vanessa_1_4,"Esto no lo necesitamos, tómalo."
 dsp_hydro_alcohol_smooth_name,Flujo alcohólico
 dsp_hydro_alcohol_smooth_description,"Gracias al auge de la hidroponía en tuberías, las cañerías han sido invadidas por juncos, frutanutrientes y bloomberries fermentadas. La mayoría de las impurezas del agua de las tuberías han sido sustituidas por almidón y alcohol."
 dsp_blood_donor_redeem,Canjear
-dsp_blood_donor_redeem_done,Canjeado: la bolsa de sangre se convirtió en una tarjeta de alimentos por valor de 40.
+dsp_blood_donor_redeem_done,Canjeado: la bolsa de sangre se convirtió en un saldo de 40 tarjetas de alimentos.
 dsp_around_world_80_name,La vuelta al mundo en 80 días
 dsp_around_world_80_description,Empiezas en el día 80. Durante la semana siguiente vivirás todos los eventos de los primeros 80 días. Empiezas con 1000 créditos y 15 de reputación con cada facción. Advertencia: puede tener errores.
 dsp_universal_liquid_name,Líquido universal

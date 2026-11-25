@@ -7,62 +7,12 @@ namespace TraitsProbablyFun
 {
     /// <summary>
     /// 这一批新增特质里"经济 / 身份"类的实现：
-    ///   · 没有垃圾：额外发一个儿童背包（比新手挎包大一档）
     ///   · 王尔德的人情：解锁王尔德电话 + 300 恩惠
     ///   · 房贷：开局背着 15000 的房贷
     ///   · 莫问来路：清掉所有赃物/违禁标签、盘查永不计入
     /// </summary>
     internal static class NewPerks
     {
-
-        // ---------------------------------------------------------------- 没有垃圾：儿童背包
-        // 原版背包档位（中文本地化 → 英文 key）：
-        //   挎包（小）satchel 6×3／150    背包（小）backpack_small 6×6／300
-        //   儿童背包 kids_backpack 5×5／200   背包（基础）backpack_medium 6×9／450
-        //   背包（军用）backpack_medium_military   背包（大）backpack_large 8×9／650
-        // owner 指定发「基础」那档（游戏里叫「背包（基础）」，没有「挎包（基础）」这个名）。
-        internal const string SatchelId = "backpack_medium";
-
-        /// <summary>挎包是否**真**放下了。没放下就换天再试 —— 扩容道具发不下来，玩家会卡死在「没空间」。</summary>
-        internal const string SatchelGivenKey = "dsp_no_trash_satchel_given_v1";
-
-        internal static void GrantSatchel()
-        {
-            try
-            {
-                if (ModData.GetBool(SatchelGivenKey, false)) return;
-
-                var bag = ModHelper.SpawnItem(SatchelId);
-                if (bag == null) { Debug.LogWarning(Plugin.LogTag + " 没有垃圾：挎包生成失败"); return; }
-                // ⚠ 同 §60：`MoveItemToInventory` 是 void，只有 `parentInventory != null` 才算真放下。
-                try { ModHelper.MoveItemToInventory(bag); } catch { }
-                if (bag.parentInventory == null) { try { GraphUtils.EmporiumTryAdd(bag); } catch { } }
-                if (bag.parentInventory != null)
-                {
-                    ModData.SetBool(SatchelGivenKey, true);   // 只有真放下才置位，否则换天还要补
-                    Debug.Log(Plugin.LogTag + " 没有垃圾：已发放 " + SatchelId + "（" + bag.GetBaseValue() + " 价值）");
-                }
-                else
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 没有垃圾：挎包 " + SatchelId + " 没放进任何容器（仓库满？），已销毁，等换天补发");
-                    try { bag.Destroy(); } catch { }
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 没有垃圾：发挎包失败 " + e.Message);
-            }
-        }
-
-        /// <summary>换天补发：挎包没发下来就重试（成功一次即永久置位，不会重复发）。</summary>
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
-        internal static class SatchelRetryPatch
-        {
-            private static void Postfix()
-            {
-                GrantSatchel();
-            }
-        }
 
         // ---------------------------------------------------------------- 王尔德的人情：解锁电话 + 300 恩惠
         internal const int WildFavorAmount = 300;
