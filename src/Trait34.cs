@@ -124,24 +124,21 @@ namespace TraitsProbablyFun
         }
 
         // =====================================================================================
-        // ② 人力成本 dsp_labor_cost（cost=-2，红：送 2 点，但「要付的钱 +30%」）
+        // ② 人力成本 dsp_labor_cost（cost=-2）
         //
-        // 两处「你要付的钱」：
-        //   a) 王尔德的人脉网络 = `NetworkUpgrade.GetCost()`（NetworkUpgrade.cs:937-956：
-        //      `cost` 或 `RNG.MultiplyAndRound(cost, Difficulty.Rules.upgradePriceMultiplier)`）
-        //      ⇒ Postfix ×1.3。
-        //   b) 夜间服务 = `PlayerStore.EndNight()` 里的循环（PlayerStore.cs:1710-1722：
-        //      `if (item.unlocked && item.isUsing) { … playerCash -= item.cost; RunStats.OnServicePaid(...); }`）
-        //      —— 服务表是 `PlayerStore.storeService`（PlayerStore.cs:322）。
-        //      ⇒ 在 EndNight 的 Prefix 里把这些服务的 `cost` 临时 ×1.3、Postfix 原样还原
-        //        （不写回复值 ⇒ 不会像「直接改 cost 字段」那样反复复合；也不需要记基准价）。
-        //      ⚠ `StoreClient.serviceCost` 是**顾客上门服务费**，与本特质无关，这里不碰。
+        // 本特质「要付的钱 +30%」有**两处**标的，本次只覆盖第一处：
+        //   a) 【已做】王尔德的人脉网络 = `NetworkUpgrade.GetCost()`
+        //      （NetworkUpgrade.cs:937-956：`cost` 或 `RNG.MultiplyAndRound(cost,
+        //      Difficulty.Rules.upgradePriceMultiplier)`）⇒ Postfix ×1.3。
+        //   b) 【TODO 未覆盖】夜间服务费的加价
+        //      候选落点是 `PlayerStore.EndNight()` 里的扣款循环（PlayerStore.cs:1710-1722，
+        //      逐项读 `PlayerStore.storeService`（PlayerStore.cs:322）里 `unlocked && isUsing` 的
+        //      `item.cost` 并从 playerCash 扣），但**这条还没落地、也没进游戏核实过时序**，
+        //      所以现在玩家实际只会在人脉网络上多付 30%，夜间服务仍是原价。
+        //      ⚠ 上表也不用 `StoreClient.serviceCost`（那是顾客上门服务费，与本特质无关）。
         // =====================================================================================
         internal static bool LaborCostActive => SafeHas(StartingOptions.PerkLaborCost);
         private const float LaborCostMultiplier = 1.3f;
-
-        private static readonly List<int> _savedCosts = new List<int>();
-        private static readonly List<StoreService> _savedServices = new List<StoreService>();
 
         [HarmonyPatch(typeof(NetworkUpgrade), nameof(NetworkUpgrade.GetCost))]
         internal static class LaborCostNetworkPatch
@@ -159,64 +156,9 @@ namespace TraitsProbablyFun
             }
         }
 
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]
-        internal static class LaborCostNightServicePatch
-        {
-            private static void Prefix()
-            {
-                try
-                {
-                    Clear();
-                    if (!LaborCostActive) return;
-                    var store = PlayerStore.Instance;
-                    var list = store != null ? store.storeService : null;
-                    if (list == null) return;
-                    for (int i = 0; i < list.Count; i++)
-                    {
-                        var s = list[i];
-                        if (s == null) continue;
-                        if (!s.unlocked || !s.isUsing) continue;
-                        int before = s.cost;
-                        int after = (int)Math.Round(before * LaborCostMultiplier);
-                        if (after == before) continue;
-                        _savedServices.Add(s);
-                        _savedCosts.Add(before);
-                        s.cost = after;
-                    }
-                    if (_savedServices.Count > 0)
-                    {
-                        Debug.Log(Plugin.LogTag + " 人力成本：夜间服务 " + _savedServices.Count + " 项费用 ×"
-                                  + LaborCostMultiplier + "（本晚）");
-                    }
-                }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 人力成本：夜间服务加价失败 " + e.Message); }
-            }
-
-            private static void Postfix() { Restore(); }
-
-            /// <summary>异常路径也别把价格留在放大状态（EndNight 抛错时 Postfix 仍会跑，这里再兜一次）。</summary>
-            private static void Finalizer() { Restore(); }
-
-            private static void Restore()
-            {
-                try
-                {
-                    for (int i = 0; i < _savedServices.Count; i++)
-                    {
-                        var s = _savedServices[i];
-                        if (s != null) s.cost = _savedCosts[i];
-                    }
-                }
-                catch { }
-                Clear();
-            }
-
-            private static void Clear()
-            {
-                _savedServices.Clear();
-                _savedCosts.Clear();
-            }
-        }
+        // TODO(owner 2026-11-28 拆单)：夜间服务费尚未覆盖 —— 见上方 b)。定位到确切开销点后再补，
+        // 在那之前本特质**只**影响人脉网络升级费。补的时候记得：临时改 cost 必须 finally/Postfix 还原，
+        // 否则会像「直接写回字段」那样一次比一次贵。
 
         // =====================================================================================
         // ③ 装修 dsp_renovation（cost=2，绿）：第一周（开局起 7 天）
