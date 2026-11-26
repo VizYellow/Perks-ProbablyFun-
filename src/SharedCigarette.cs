@@ -220,9 +220,14 @@ namespace TraitsProbablyFun
             //   ⇒ 所有扩展行永久消失，只能重启游戏。这是 2026-11-27 P0 加闸时引入的顺序错误。
             ResetIfStale(__instance);
             if (MenuHookDisabled()) return;   // 总闸：选项里关掉后，连「建行」都不做
-            // 2026-11-27 P0②④：EnsureRows 以前**没有任何闸** —— 过夜/关店 UI 拆建时它每次都被调用，
-            //   配上「缺行恒为真」就会疯狂重建。这里套同一道闸：非营业中直接挂起、已封则不建。
-            if (StoreNotOpen()) return;
+            // ⚠ 2026-11-28（程序审计）撤掉这里的 `StoreNotOpen()` 闸：
+            //   它是 2026-11-27 P0 死循环修复时顺手加的，但**死循环真正路径是 Late Postfix（OnEventPress）**，
+            //   而 EnsureRows 是**建行入口**——夜里(CLOSED)/开店前(MORNING)/夜间服务时玩家右键整理库存，
+            //   这里一 early-return 就**根本不建扩展行**（散烟/大西瓜/成龙/零食全没了），
+            //   而 `TryBeginRepair` 又被同一道闸挡着补不回来 ⇒ 玩家看到的正是「右键按钮消失」。
+            //   EnsureRows 本身有幂等保护（`_menuOwner==instance && !OwnRowsMissing`）+ 本行的 `_repairFailed`
+            //   第二道闸（含 60 秒 × 3 次解封），不会疯狂重建。`StoreNotOpen()` 只保留在
+            //   `ContextMenuPressLatePatch` 与 `TryBeginRepair` 里（那才是真正的死循环路径）。
             if (_repairFailed) return;
             try
             {
