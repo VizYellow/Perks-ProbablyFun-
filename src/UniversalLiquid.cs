@@ -188,9 +188,40 @@ namespace TraitsProbablyFun
                 if (entry == null) return;
 
                 int patched = 0;
-                foreach (var item in entry.GetAllItems())
+                var seen = new HashSet<GameItem>();
+                var all = new List<GameItem>();
+
+                // ⚠ 2026-11-28（#19 同类风险，程序审计指出）：`GetAllItems()` 不含随身三个口袋/背包，
+                //   努特加放随身（owned 可放）时读档/换天扫不到 → 委托挂不上 → 第二天失效。
+                //   照 `MagicianPiper.cs:53-57` 的写法把随身容器也纳入，并递归子物品。
+                try
+                {
+                    foreach (var it in entry.GetAllItems()) if (it != null) all.Add(it);
+                }
+                catch { }
+                var containers = new List<GraphNodeStorage>();
+                try
+                {
+                    if (entry.afterhourInventory != null) containers.Add(entry.afterhourInventory);
+                    if (entry.afterhourPocketSlotInvLeft != null) containers.Add(entry.afterhourPocketSlotInvLeft);
+                    if (entry.afterhourPocketSlotInvRight != null) containers.Add(entry.afterhourPocketSlotInvRight);
+                    if (entry.afterhourPocketSlotInvBackpack != null) containers.Add(entry.afterhourPocketSlotInvBackpack);
+                }
+                catch { }
+                foreach (var c in containers)
+                {
+                    try
+                    {
+                        var items = GraphUtils.FindAllChildrenType<GameItem>(c);
+                        if (items != null) foreach (var it in items) if (it != null) all.Add(it);
+                    }
+                    catch { }
+                }
+
+                foreach (var item in all)
                 {
                     if (item == null) continue;
+                    if (!seen.Add(item)) continue;
                     if (!string.Equals(item.identifier, NudkaId, StringComparison.Ordinal)) continue;
                     bool before = item.IsTag(Tag);
                     // ⚠ 2026-11-27（#19「万能液体第二天失效」）根因：`Tag` 是**存档字段**、

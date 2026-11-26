@@ -253,6 +253,21 @@ namespace TraitsProbablyFun
         /// ⚠ #29（玩家 Boomerl4「更新后营养片放不进去」）根因之一：委托只在「物品创建」那一刻挂，
         ///   存档里已有的营养片（或读档后重建的实例）没被覆盖 —— 和 #19 万能液体同一个坑。
         /// </summary>
+        /// <summary>扫到一张营养片就补挂委托；返回「这次新挂上的」。</summary>
+        private static bool AttachIfTablet(GameItem item, HashSet<GameItem> seen)
+        {
+            try
+            {
+                if (item == null) return false;
+                if (!string.Equals(item.identifier, NutrientTabletId, StringComparison.Ordinal)) return false;
+                if (seen != null && !seen.Add(item)) return false;
+                if (_tabletHooked.Contains(item)) return false;
+                AttachTabletHooks(item);
+                return _tabletHooked.Contains(item);
+            }
+            catch { return false; }
+        }
+
         internal static void SweepTablets(string reason)
         {
             try
@@ -261,13 +276,41 @@ namespace TraitsProbablyFun
                 var entry = EmporiumEntry.Instance;
                 if (entry == null) return;
                 int n = 0;
-                foreach (var item in entry.GetAllItems())
+                var seen = new HashSet<GameItem>();
+
+                // ① 店内 10 个容器（`EmporiumEntry.GetAllItems`）
+                try
                 {
-                    if (item == null) continue;
-                    if (!string.Equals(item.identifier, NutrientTabletId, StringComparison.Ordinal)) continue;
-                    if (_tabletHooked.Contains(item)) continue;
-                    AttachTabletHooks(item);
-                    if (_tabletHooked.Contains(item)) n++;
+                    foreach (var item in entry.GetAllItems())
+                    {
+                        if (AttachIfTablet(item, seen)) n++;
+                    }
+                }
+                catch { }
+
+                // ② ⚠ 2026-11-28（#29 真根因，程序审计核实）：`GetAllItems()` **不含随身口袋/背包**
+                //    （EmporiumEntry.cs:1405-1449 只扫 10 个店内容器；`MagicianPiper.cs:53-57` 就是
+                //    手动把这三个加进去才扫得到）。营养片放随身口袋 → 读档后扫不到 → 拿不到 may/can/on
+                //    委托 → `MayTarget && CanTarget` 恒 false → 拖拽红、放不进（玩家「放店内格子上过一天就好」吻合）。
+                //    这里照同一写法补上，并 `FindAllChildrenType` 递归（背包里可能还套容器）。
+                var containers = new List<GraphNodeStorage>();
+                try
+                {
+                    if (entry.afterhourInventory != null) containers.Add(entry.afterhourInventory);
+                    if (entry.afterhourPocketSlotInvLeft != null) containers.Add(entry.afterhourPocketSlotInvLeft);
+                    if (entry.afterhourPocketSlotInvRight != null) containers.Add(entry.afterhourPocketSlotInvRight);
+                    if (entry.afterhourPocketSlotInvBackpack != null) containers.Add(entry.afterhourPocketSlotInvBackpack);
+                }
+                catch { }
+                foreach (var c in containers)
+                {
+                    List<GameItem> items = null;
+                    try { items = GraphUtils.FindAllChildrenType<GameItem>(c); } catch { }
+                    if (items == null) continue;
+                    foreach (var it in items)
+                    {
+                        if (AttachIfTablet(it, seen)) n++;
+                    }
                 }
                 if (n > 0)
                 {
