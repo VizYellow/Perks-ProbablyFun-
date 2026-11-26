@@ -33,6 +33,11 @@ namespace TraitsProbablyFun
             if (!Active || item == null) return false;
             try
             {
+                // ⚠ 2026-11-27 owner 拍板（问题清单 #21）：**「尝一口」不能喝别人的东西**。
+                //   以前这里只判「是液体容器 / 化学品」，没有任何归属判定 ⇒ 能喝店员/顾客的容器、
+                //   甚至把对方喝成空瓶。口径照 `SharedCigarette.CanShare`（SharedCigarette.cs:144-149）：
+                //   只允许对自己**拥有**的东西生效。
+                if (!GeneralHelper.IsItemOwned(item)) return false;
                 // 只对"装着液体"的容器开放
                 if (item.IsTag("LIQUID_CONTAINER_TAG")) return true;
                 return item.IsTag("CHEM_ITEM_TAG");

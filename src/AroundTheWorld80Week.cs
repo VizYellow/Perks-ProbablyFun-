@@ -265,6 +265,46 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 小工具
 
+        // ---------------------------------------------------------------- 鉴定委员会（= 原版「鉴定行会」Appraisal Guild）
+        //
+        // 定位依据（0.46D 反编译）：这整套服务挂在 `PlayerStore.isAppraisalIntroduced` / `appraiserLevel`，
+        // 客户由 `StoreClientListAppraisal` 造：
+        //   · `CreateAppraisal1()`（StoreClientListAppraisal.cs:11）—— 首次上门的鉴定委员会；
+        //   · `CreateAppraisalRandom()`（:31）—— 之后的日常客户；
+        //   · `CreatePromotionOffer()`（:54）—— 升级邀约；
+        //   意图枚举里也单列 `ClientIntent.APPRAISAL_SERVICE`（ClientIntent.cs:31），
+        //   介绍置位见 `AppraisalRankHelper.cs:268`（`isAppraisalIntroduced = true`）。
+        // ⚠ 80 天局把 `StoreStation.dayCounter` 直接拨到 80（AroundTheWorld80.ApplyAtNewGame），
+        //   原版那场「介绍」事件永远走不到 ⇒ 玩家手里一堆违禁品卖不出去（owner 2026-11-27 拍板要补）。
+        private static bool _appraisalDone;
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class AppraisalGuildPatch
+        {
+            private static void Postfix()
+            {
+                if (!Active || _appraisalDone) return;
+                try
+                {
+                    int day = Day();
+                    if (day < 0 || day > LastDay) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null || store.storeClientManager == null) return;
+                    if (store.isAppraisalIntroduced) { _appraisalDone = true; return; }
+
+                    store.isAppraisalIntroduced = true;
+                    if (store.appraiserLevel < 1) store.appraiserLevel = 1;   // 至少「鉴定师」档，客户池才有货
+                    store.storeClientManager.AddClient(StoreClientListAppraisal.CreateAppraisal1());
+                    _appraisalDone = true;
+                    Debug.Log(Plugin.LogTag + " 80天补演：第 " + day + " 天 → 鉴定委员会（鉴定行会）首次上门");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 80天补演：鉴定委员会补演失败 " + e.Message);
+                }
+            }
+        }
+
         private static int Day()
         {
             try { return StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1; }
