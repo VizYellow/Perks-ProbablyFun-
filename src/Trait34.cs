@@ -220,38 +220,78 @@ namespace TraitsProbablyFun
 
                     for (int i = 0; i < services.Count; i++)
                     {
+                        ApplyLaborBoost(services[i], recomputedBase: true);
+                    }
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>
+        /// 把一条服务的 cost 乘 1.3。
+        /// <paramref name="recomputedBase"/> = true 表示调用方刚刚让 UpdateCost 从基准值重算过这条服务
+        /// （可以安全地「在当前值上乘」）；false 表示这条服务的 cost 不会被重算（常数价），
+        /// 必须固定在 ModData 记下的基准价上乘，否则会跨夜/跨档复利。
+        /// </summary>
+        private static void ApplyLaborBoost(StoreService service, bool recomputedBase)
+        {
+            try
+            {
+                if (service == null) return;
+                string id = service.id;
+                if (string.IsNullOrEmpty(id)) return;
+
+                int before = service.cost;
+                if (before <= 0) return;              // 0 元服务（停电/发电塔/黑市发电机/卡特尔保护）保持 0
+
+                int after;
+                if (recomputedBase && LaborRecomputedIds.Contains(id))
+                {
+                    after = RNG.MultiplyAndRound(before, LaborCostMultiplier);
+                }
+                else
+                {
+                    string key = LaborBaseKeyPrefix + id;
+                    int baseCost = -1;
+                    try { baseCost = ModData.GetInt(key, -1); } catch { baseCost = -1; }
+                    if (baseCost <= 0)
+                    {
+                        baseCost = before;
+                        try { ModData.SetInt(key, baseCost); } catch { }
+                    }
+                    after = RNG.MultiplyAndRound(baseCost, LaborCostMultiplier);
+                }
+
+                if (after == before) return;
+                service.cost = after;
+                Debug.Log(Plugin.LogTag + " 人力成本：" + id + " 原价 " + before + " → 新价 " + after);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 闭店面板自己会重跑两条服务的 `UpdateCost()`（EndOfDayUIManager.cs:170-181
+        /// `GetDebrisRemovalService()?.UpdateCost()` / `GetCurrentConverterService()?.UpdateCost()`，
+        /// 在玩家按「结束这一天」**之前**），那会把基准价重算回来 ⇒ 面板上这两行会显示未加价的价格，
+        /// 与当晚实扣不一致。这里在面板建好之后再补一次 ×1.3（这两条刚刚重算过，乘当前值幂等）。
+        /// </summary>
+        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.InitUI))]
+        internal static class LaborCostEndOfDayPanelPatch
+        {
+            private static void Postfix()
+            {
+                try
+                {
+                    if (!LaborCostActive) return;
+                    var store = PlayerStore.Instance;
+                    var services = store != null ? store.storeService : null;
+                    if (services == null) return;
+                    for (int i = 0; i < services.Count; i++)
+                    {
                         var service = services[i];
                         if (service == null) continue;
-                        string id = service.id;
-                        if (string.IsNullOrEmpty(id)) continue;
-
-                        int before = service.cost;
-                        if (before <= 0) continue;              // 0 元服务（停电/发电塔/黑市发电机/卡特尔保护）保持 0
-
-                        int after;
-                        if (LaborRecomputedIds.Contains(id))
-                        {
-                            // UpdateCost 刚刚把它从基准值重算过 ⇒ 直接在当前值上乘，幂等
-                            after = RNG.MultiplyAndRound(before, LaborCostMultiplier);
-                        }
-                        else
-                        {
-                            // 这些服务的 cost 不会被 UpdateCost 重算（StoreServiceSheet 常数）⇒ 只在基准价上乘，
-                            // 基准价每个存档记一次（cost 是 ES3Serializable，否则会跨夜/跨档复利）
-                            string key = LaborBaseKeyPrefix + id;
-                            int baseCost = -1;
-                            try { baseCost = ModData.GetInt(key, -1); } catch { baseCost = -1; }
-                            if (baseCost <= 0)
-                            {
-                                baseCost = before;
-                                try { ModData.SetInt(key, baseCost); } catch { }
-                            }
-                            after = RNG.MultiplyAndRound(baseCost, LaborCostMultiplier);
-                        }
-
-                        if (after == before) continue;
-                        service.cost = after;
-                        Debug.Log(Plugin.LogTag + " 人力成本：" + id + " 原价 " + before + " → 新价 " + after);
+                        if (service.id != "DEBRIS_REMOVAL_SERVICE" && service.id != "CURRENT_CONVERTER_SERVICE") continue;
+                        ApplyLaborBoost(service, recomputedBase: true);
                     }
                 }
                 catch { }
@@ -295,7 +335,8 @@ namespace TraitsProbablyFun
         //     负数落 `_ => "Error"` ⇒ 第一周 HUD 会显示 "Error"。本文件用 Postfix 做归一化修文本。
         //   · 周常见（`%7==N` 的商贩/事件、银行分红 Dividend.cs:82、股东分红 ShareholderHelper.cs:82、
         //     彩票 `%7==6`、AfterhourEventDefinition.cs:66 的星期枚举强转）在第一周全部为 false ⇒ 静默不触发。
-        //   · `StoreService` 费用用 `dayCounter / 10`、`/ 5`（StoreService.cs:247-267），负数向零截断 ⇒ 略便宜。
+        //   · `StoreService` 费用用 `dayCounter / 10`、`/ 5`（StoreService.cs:247-267），负数向零截断 ⇒ 略便宜
+        //     （owner 2026-11-28 明确：**知道就行，不用修**）。
         //   · `StoreStation.StartDay()` 的 `dayCounter % 5 == 0`（StoreStation.cs:65）在 day=-5 命中
         //     （负模为 0），会走 `wrongfulReportCount--`，无该计数时为无感。
         //   · 未发现负下标 / 数组越界路径（switch 都带 `_`，取模只做等值比较）。
@@ -330,6 +371,15 @@ namespace TraitsProbablyFun
                     if (__instance == null || !RenovationActive) return;
                     var station = StoreStation.Instance;
                     if (station == null) return;
+
+                    // 80 天环游地球（dsp_around_world_80）自己会把 dayCounter 拨到 80
+                    // （AroundTheWorld80.cs:53，调用点在 StartingOptions.cs:741，晚于 StartNewGame）。
+                    // 两个一起选时以 80 天局为准：不压 -6，否则开局天数会被我们改掉。
+                    if (SafeHas(StartingOptions.PerkAroundWorld80))
+                    {
+                        Debug.Log(Plugin.LogTag + " 装修：本局同时选了 80 天环游地球 → 不压起始日（以第 80 天为准）");
+                        return;
+                    }
 
                     __instance.startingDay = RenovationStartDay;
                     station.dayCounter = RenovationStartDay;
@@ -419,6 +469,110 @@ namespace TraitsProbablyFun
                     if (station == null || station.dayCounter >= 0) return;
                     int idx = ((station.dayCounter % 7) + 7) % 7;
                     __result = LocHelper.GetLocalizedMechanic(WeekdayKeys[idx]);
+                }
+                catch { }
+            }
+        }
+
+        // =====================================================================================
+        // ④ 显示层「第几天」归一化（owner 2026-11-28 追加要求）
+        //
+        // 内部 `dayCounter` 从 -6 起算，但玩家看到的**不能是「第 -6 天」**。
+        // 做法：只在这几个**纯展示**方法执行期间把 `dayCounter` 临时 +7，方法一结束就还原
+        //   （用 Finalizer 而不是 Postfix：方法抛异常也会还原，避免把移位后的值留在存档字段里）。
+        //   归一化后开局显示「第 1 天」，星期也顺势对上（`dayCounter % 7` 用移位后的值）。
+        //
+        // 已归一化的显示点（逐个核实过，都是在方法体内直接读 `StoreStation.Instance.dayCounter`）：
+        //   · `EndOfDayUIManager.InitUI()`（EndOfDayUIManager.cs:164-172，`ui_end_of_day` + 天数）
+        //   · `StoreCalendar.Update()`（StoreCalendar.cs:27-44，`mech_calendar_day` + 星期）
+        //   · `RunSummaryUI.BuildOverview(...)`（RunSummaryUI.cs:387，`ui_run_summary_days_survived`）
+        //   · `SavePreviewData.GenerateData()`（SavePreviewData.cs:61-73，`dayCount`，**存档预览里的天数**；
+        //     这条不需要移位，直接 Postfix 把字段 +7）
+        //
+        // 没动的显示点（已知，写清楚免得以后当成新 bug）：
+        //   · `AdvCalendarUIManager.OpenUI()` 的日历条周首日推算（AdvCalendarUIManager.cs:117-123）——
+        //     负天数下「本周第一天」会算成 1，日历条整体错位一周。**owner 2026-11-28 知情并同意先不动。**
+        //   · `CalendarDayElement.SetElement(...)` 每天格子里的数字同样按内部天数排（属于上面那条日历条）。
+        //   · `StartOfDayUIManager` / 交租提示读的是 `GetRentDayCounter()`（= dayUntilRent 口径），
+        //     本来就不显示 dayCounter，无需处理；`dayUntilRent/dayUntilLoan` 已在开局补了 +7
+        //     （见 RenovationStartPatch），所以不会出现「还有 -7 天」。
+        //   · `LouOperativeHelper` 里带 dayCounter 的那串是**开发者日志**，玩家看不到，不动。
+        // =====================================================================================
+        private static int _displayShiftDepth;
+        private static bool _displayShiftApplied;
+        private static int _displayShiftSavedDay;
+
+        private static void PushDisplayDay()
+        {
+            _displayShiftDepth++;
+            if (_displayShiftDepth != 1 || _displayShiftApplied) return;
+            try
+            {
+                if (!RenovationActive) return;
+                var station = StoreStation.Instance;
+                if (station == null) return;
+                int raw = station.dayCounter;
+                if (raw >= 0) return;                 // 已经是正常天数（比如 80 天局）→ 不动
+                _displayShiftSavedDay = raw;
+                station.dayCounter = raw + 7;         // -6 → 1，开局就显示第 1 天
+                _displayShiftApplied = true;
+            }
+            catch { }
+        }
+
+        private static void PopDisplayDay()
+        {
+            if (_displayShiftDepth > 0) _displayShiftDepth--;
+            if (_displayShiftDepth > 0 || !_displayShiftApplied) return;
+            _displayShiftApplied = false;
+            try
+            {
+                var station = StoreStation.Instance;
+                if (station != null) station.dayCounter = _displayShiftSavedDay;
+            }
+            catch { }
+        }
+
+        /// <summary>每日结算面板标题上的天数（EndOfDayUIManager.cs:171）。</summary>
+        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.InitUI))]
+        internal static class RenovationDayDisplayEndOfDay
+        {
+            private static void Prefix() { PushDisplayDay(); }
+            private static void Finalizer() { PopDisplayDay(); }
+        }
+
+        /// <summary>HUD 日历上的「第 N 天 星期X」（StoreCalendar.cs:42）。</summary>
+        // 目标方法是 `private void Update()`（StoreCalendar.cs:27），nameof 跨程序集取不到私有成员
+        // ⇒ 用字符串名（项目里已有先例，如 Byproduct.cs:1019 的 "TryAddDirectSellingItemToTable"）。
+        [HarmonyPatch(typeof(StoreCalendar), "Update")]
+        internal static class RenovationDayDisplayCalendar
+        {
+            private static void Prefix() { PushDisplayDay(); }
+            private static void Finalizer() { PopDisplayDay(); }
+        }
+
+        /// <summary>局末结算里的「存活天数」（RunSummaryUI.cs:387）。</summary>
+        // `private static void BuildOverview(...)`（RunSummaryUI.cs:355）同样是私有 ⇒ 用字符串名。
+        [HarmonyPatch(typeof(RunSummaryUI), "BuildOverview")]
+        internal static class RenovationDayDisplayRunSummary
+        {
+            private static void Prefix() { PushDisplayDay(); }
+            private static void Finalizer() { PopDisplayDay(); }
+        }
+
+        /// <summary>存档预览里的天数（SavePreviewData.cs:67）。</summary>
+        [HarmonyPatch(typeof(SavePreviewData), nameof(SavePreviewData.GenerateData))]
+        internal static class RenovationDayDisplaySavePreview
+        {
+            private static void Postfix(SavePreviewData __result)
+            {
+                try
+                {
+                    if (__result == null) return;
+                    if (!RenovationActive) return;
+                    var station = StoreStation.Instance;
+                    if (station == null || station.dayCounter >= 0) return;
+                    __result.dayCount = station.dayCounter + 7;
                 }
                 catch { }
             }
