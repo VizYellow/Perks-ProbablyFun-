@@ -232,6 +232,13 @@ namespace TraitsProbablyFun
                     };
                     _tabletBuilt = true;
                 }
+                // ⚠ 2026-11-28（程序审计 · #29 复因）：**必须同时挂 may + can + on 三个**。
+                //   游戏的拖拽判定是 `MayTarget(target) && CanTarget(target)`：
+                //   `MayTarget` 读 `mayThisTargetItemFunc`（GameItem.cs:1016，BoolReduceOR）、
+                //   `CanTarget` 读 `canThisTargetItemFunc`（:1059）。只挂 can 不挂 may 时，
+                //   `MayTarget` 恒为 false（哑委托默认值）⇒ `false && can` = false ⇒ **根本拖不到龙头上**。
+                //   对照 `UniversalLiquid.Apply`（UniversalLiquid.cs:159-161）给努特加挂的也是这三个。
+                tablet.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(tablet.mayThisTargetItemFunc, _tabletCan);
                 tablet.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(tablet.canThisTargetItemFunc, _tabletCan);
                 tablet.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(tablet.onThisTargetItemFunc, _tabletOn);
                 _tabletHooked.Add(tablet);
