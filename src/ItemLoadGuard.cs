@@ -82,6 +82,53 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 这个失败是不是「容器初始化」这一类（#22）。判据两条，任一命中即算：
+        ///   ① 异常堆栈里出现容器初始化链的帧（`ContainerHelper` / `InitContainerItem` / `InitBackpackItem` /
+        ///      `InitSmugglerBay` / `SetShape`）—— 覆盖「工厂里必然是这条路」的情况；
+        ///   ② identifier 是已知/明显是容器的（XUXU 三件 `be_*`，或带 `be_` 前缀、`_container` 后缀）。
+        /// 只用于**决定要不要把异常上抛**，不改其它逻辑。
+        /// </summary>
+        private static readonly string[] ContainerStackMarkers =
+        {
+            "ContainerHelper", "InitContainerItem", "InitBackpackItem", "InitSmugglerBay", "SetShape",
+        };
+
+        private static readonly string[] ContainerIds =
+        {
+            // XUXU 烟酒拓展（BrewingExpansion）三件：迷你储存区 / 多功能收纳仓 / 防潮盒
+            "be_multi_storage", "be_xuxu_mini_storage", "be_compact_smuggler_bay",
+        };
+
+        private static bool LooksLikeContainerFailure(Exception ex, string identifier)
+        {
+            try
+            {
+                string id = identifier ?? "";
+                for (int i = 0; i < ContainerIds.Length; i++)
+                {
+                    if (string.Equals(id, ContainerIds[i], StringComparison.Ordinal)) return true;
+                }
+                // 模组容器的命名习惯：`be_` 前缀 / `_container` 后缀（只用来判断「别回空壳」，误判也只是让异常上抛）
+                if (id.StartsWith("be_", StringComparison.Ordinal)) return true;
+                if (id.EndsWith("_container", StringComparison.Ordinal)) return true;
+
+                if (ex == null) return false;
+                string stack = "";
+                try { stack = ex.StackTrace ?? ""; } catch { }
+                if (string.IsNullOrEmpty(stack))
+                {
+                    try { stack = ex.ToString(); } catch { }
+                }
+                for (int i = 0; i < ContainerStackMarkers.Length; i++)
+                {
+                    if (stack.IndexOf(ContainerStackMarkers[i], StringComparison.Ordinal) >= 0) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
         // Harmony 2 的 Finalizer：返回 null = 吞掉异常；返回原异常 = 继续上抛。
         private static Exception Finalizer(Exception __exception, string identifier, ref GameItem __result)
         {
@@ -95,6 +142,24 @@ namespace TraitsProbablyFun
                                + " 时抛异常，已吞掉并回空壳物品（调用方继续往下走）\n" + __exception.ToString());
             }
             catch { }
+
+            // ⚠ 2026-11-27（#22 大容量容器 × XUXU 三容器失效）——**容器类绝不能回空壳**。
+            //   根因（审计已反编译 CapacityExpansionOfficial + BrewingExpansion 核实）：
+            //     XUXU 的三个容器工厂（`be_multi_storage` / `be_xuxu_mini_storage` / `be_compact_smuggler_bay`，
+            //     BrewingExpansion Definition.cs:55-107）会一次性建 grid + SetShape + 内格 + contentWindow + CONTAINER_TAG；
+            //     我们回的空壳（ItemDirectory.CreateEmptyItem）有 id 但**没有 grid/窗口/标签** ⇒
+            //     CAPACITY EXPANSION 的 `SetShape` Prefix（ResizePatch → Capacity.ClampAndCheck 查 grids 表）与
+            //     `IdentifiedItemPatch`（→ Capacity.Ensure 查 plans 表）都**查不到** → 静默跳过、无法补救。
+            //   而「停用本 mod 即恢复」说明：没有我们这层 Finalizer 时，异常会自然上抛，游戏存档加载有
+            //   per-item 容错（跳过/重试）；我们的空壳反而让调用方以为「创建成功」→ 不再重试 → 僵尸容器。
+            //   所以：容器类**原样上抛**（`return __exception`），非容器仍回空壳（保住 #11 的兜底）。
+            if (LooksLikeContainerFailure(__exception, identifier))
+            {
+                Debug.LogError(Plugin.LogTag + " 物品加载兜底[容器]：创建 " + (identifier ?? "(null)")
+                               + " 抛异常，**交还原版/游戏容错**（不回空壳，避免僵尸容器）\n"
+                               + __exception.ToString());
+                return __exception;
+            }
 
             // 回原版同款空壳物品，保证调用方拿到的不是 null（= 不会在下一行 NRE 再炸一次）。
             try
