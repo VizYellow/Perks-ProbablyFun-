@@ -488,36 +488,47 @@ namespace TraitsProbablyFun
                         try { f.SetValueModifier(-FriendDiscount); } catch { }
                         item.AddItemFeature(f);
 
-                        // ⚠ 2026-11-26 owner：「梵妮莎现在会受到游戏难度等级的供货商加价影响」。
-                        //   直接挂**原版那件「供货商加价」特征** `ItemFeatureList.PremiumBuy()`
-                        //   （ItemFeatureList.cs:709-722）：
-                        //     identifier/category = "premiumBuy"、valueStage = Market、
-                        //     显示标签 = LocHelper.GetLocalizedMechanic("item_feature_supplier_markup")、
-                        //     数值 = SupplierMarkup(50) = Mathf.RoundToInt(50 * Difficulty.Rules.supplierMarkupMultiplier)
-                        //     （:779-782；难度规则表里 1f / 2f / 3f）。
-                        //   ⇒ 难度倍数**自动生效**，不用我们自己乘。
+                        // ⚠ 2026-11-27 玩家截图：梵妮莎一走，她货上的「供货商加价」就没了（折扣却还在）。
+                        //   根因：`ItemFeatureList.PremiumBuy()` 的特征类型是 **`FeatureType.ClientTemporary`**
+                        //   （ItemFeatureList.cs:711），而客人离场走 `PlayerStore.DismissCurrentClient`
+                        //   → `EmporiumEntry.RemoveTemporaryClientFeatureFromItems()`（EmporiumEntry.cs:1594-1601）
+                        //   → `GameItem.RemoveTemporaryClientFeature()`（GameItem.cs:2360-2363，删掉所有 ClientTemporary）。
+                        //   对照：`ItemFeatureList.Discount(...)` 用的是 **`TemporaryBuying`**（ItemFeatureList.cs:146-158），
+                        //   所以折扣活下来了 —— 正好就是玩家截图里「折扣在、加价没了」。
+                        //   修法（owner 方向 A）：保持特征形态、只换类型 —— 字段照抄 PremiumBuy，但类型用 TemporaryBuying。
+                        //   ⚠ category 用 "dspPremiumBuy"：避让原版 premiumBuy 的同类覆盖/冲突（identifier 仍留 premiumBuy 便于识别）。
+                        //   ⚠ 生命周期：TemporaryBuying 在**成交完成**时会被清（`PlayerStore.cs:3167` 一笔业务完成后
+                        //     backInv 全量 RemoveFeatureTemporaryBuying；另 `:2707` PerformOnSoldCheck 也清），
+                        //     所以加价只作用于议价/成交这一刻，**玩家买走后不会留在物品上**（与顾客折扣一致，符合原版语义）。
                         try
                         {
-                            var markup = ItemFeatureList.PremiumBuy();
-                            if (markup != null)
+                            int pct = 50;
+                            float mult = 1f;
+                            try
                             {
-                                // ⚠ 同技能 §46.1 补一刀：工厂只设了 `preExposeValueModifier`（:719），
-                                //   被顾客/放大镜**暴露后** `GetCurrentValueMod`（ItemFeature.cs:380-399）
-                                //   改读 `valueModifier`（默认 0）—— 不补的话供货商加价会悄悄消失。
-                                int pct = 50;
-                                float mult = 1f;
-                                try
-                                {
-                                    mult = Difficulty.Rules.supplierMarkupMultiplier;
-                                    pct = Mathf.RoundToInt(50f * mult);
-                                }
-                                catch { }
-                                try { markup.SetValueModifier(pct); } catch { }
-                                item.AddItemFeature(markup);
-                                Debug.Log(Plugin.LogTag + " 梵妮莎：" + moduleIds[i] + " 已挂供货商加价 " + pct
-                                          + "%（含难度供货商加价 ×" + mult + "）；当前议价 "
-                                          + item.GetNegociatedValue());
+                                mult = Difficulty.Rules.supplierMarkupMultiplier;   // 难度 1/2/3
+                                pct = Mathf.RoundToInt(50f * mult);                 // → 50/100/150
                             }
+                            catch { }
+
+                            var markup = new ItemFeature(ItemFeature.FeatureType.TemporaryBuying)
+                            {
+                                identifier = "premiumBuy",
+                                category = "dspPremiumBuy",
+                                valueStage = ItemFeature.ValueStage.Market,
+                                isFeatureMatch = true
+                            };
+                            string label = "";
+                            try { label = LocHelper.GetLocalizedMechanic("item_feature_supplier_markup"); } catch { }
+                            try { markup.SetPublicDisplay(label); } catch { }
+                            try { markup.SetActualDisplay(label); } catch { }
+                            // ⚠ §46.1 双设：未暴露时读 preExposeValueModifier、暴露后读 valueModifier
+                            try { markup.SetPreExposedValueMod(pct); } catch { }
+                            try { markup.SetValueModifier(pct); } catch { }
+                            item.AddItemFeature(markup);
+                            Debug.Log(Plugin.LogTag + " 梵妮莎：" + moduleIds[i] + " 已挂供货商加价 " + pct
+                                      + "%（TemporaryBuying，难度×" + mult + "）；当前议价 "
+                                      + item.GetNegociatedValue());
                         }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：挂供货商加价失败 " + e.Message); }
                     }
