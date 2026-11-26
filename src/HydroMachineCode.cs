@@ -251,39 +251,134 @@ namespace TraitsProbablyFun
             }
 
             // ── 熟了：原版 `FinishGrowing`（靠 ASSOCIATED_HYDROPONIC_ID 找机器，产出写进机器的 4 号面板）──
-            bool delivered = false;
-            int beforeCount = 0;
-            int afterCount = 0;
+            // ⚠ 判据：原版 `PlantHarvest.Deliver` 的**后置结果**（`item.parentInventory != null`），
+            //   件数只作补充信号。产出斗满时原版会把收成溢出到店铺库存（`PlantHarvest.cs:148-155`），
+            //   件数不变 → 只数件数会误判成「没产出」→ 兜底再发一件（白送）+ 进度回退（每夜重收）。
+            int beforeCount = CountOf(output);
+            int placedBefore = s_deliverPlaced, orphanedBefore = s_deliverOrphaned;
+            bool pipelineRan = false;
             try
             {
-                beforeCount = CountOf(output);
                 HarvestInto(machine, seed, output);       // 移植自 `HydroponicHelper.FinishGrowing`
-                afterCount = CountOf(output);
-                delivered = afterCount != beforeCount;
-                Debug.Log(Plugin.LogTag + " 水管水培：收成 → 产出斗 " + beforeCount + "→" + afterCount
-                          + "（" + (delivered ? "有产出" : "疑似没产出") + "）");
+                pipelineRan = true;
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 水管水培：FinishGrowing 失败 " + e.GetType().Name + "：" + e.Message);
             }
+            int afterCount = CountOf(output);
+            int deliveredDelta = s_deliverPlaced - placedBefore;
+            bool delivered = deliveredDelta > 0 || afterCount > beforeCount;
+            Debug.Log(Plugin.LogTag + " 水管水培：收成 → 产出斗 " + beforeCount + "→" + afterCount
+                      + "，Deliver 落地 " + deliveredDelta + " 件 / 没落地 "
+                      + (s_deliverOrphaned - orphanedBefore) + " 件（"
+                      + (delivered ? "有产出" : "没产出") + "）");
 
-            // ⚠ 2026-11-27（问题清单 #23「种子消失 + 没有作物」）——**必须在 Destroy 种子之前**判产出：
-            //   以前这一段根本没有「没产出」分支，一年生照样走下面的 `seed.Destroy()`（:282），
-            //   于是玩家看到的正是「种子没了、产出斗也空」。
-            //   现在：没产出 → `GROWING_PROGRESS` 回退到 max-1 保留种子、打 warning、return true（绝不 Destroy）。
-            //   （产出判据这里仍用件数；满仓溢出到店铺库存那种「件数不变」的边角，要按 owner 口径改成
-            //     `PlantHarvest.Deliver` 的 postfix 判 `item.parentInventory != null`，见回报里的待办。）
+            // ── 兜底发放（0.9.345 那套的**语义**移植）────────────────────────────────
+            // 原路径在 `HydroQuestion.TickSlot` 尾部；纸条改成「水培机本体」后那里判到 `IsNoteMachine`
+            // 就直接 return，成了死代码（commit 4fe4460 删）。收成真正的落点在这里，所以兜底搬到这里。
+            // 造物品包在 `PlantHarvest.isHarvesting = true` 里：`ApplyFactoryGenetics` 会自己跳过，
+            // 免得先叠一层「原厂先天基因」、再被种子基因叠第二层；造完补跑种子自己的 onHarvestItem 钩子
+            // （`nutritious` / `delicious` 就是在这里改热量 / 美味）。
+            string harvestId = null;
+            try { harvestId = HydroponicHelper.GetHarvestItemId(seed); } catch { }
             if (!delivered)
             {
-                int need = 1;
-                try { need = Math.Max(1, HydroponicHelper.GetRequiredProgress(seed)); } catch { }
-                try { seed.ModifyTag("GROWING_PROGRESS", st => st.Enable().SetInt(Math.Max(0, need - 1))); } catch { }
+                if (string.IsNullOrEmpty(harvestId))
+                {
+                    // 植物表缺项、种子上也没有 HARVEST_ITEM_ID → 收不出任何东西。
+                    // 保留植物（下面统一回退进度），绝不造 dummy 假物品塞给玩家。
+                    Debug.LogWarning(Plugin.LogTag + " 水管水培：" + seed.identifier
+                                     + " 没有收获物 id（植物表缺项 / 不是水培作物）→ 保留植物，不收获，也不造 dummy 物品");
+                }
+                else
+                {
+                    GameItem produce = null;
+                    bool wasHarvesting = PlantHarvest.isHarvesting;
+                    try
+                    {
+                        PlantHarvest.isHarvesting = true;
+                        produce = MakeItem(harvestId);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 水管水培：兜底造产出失败 " + e.GetType().Name + "：" + e.Message);
+                    }
+                    finally { PlantHarvest.isHarvesting = wasHarvesting; }
+
+                    if (produce != null)
+                    {
+                        try { PlantGeneticsHelper.RunHarvestHooks(seed, produce); }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：兜底基因钩子失败 " + e.Message); }
+
+                        if (PlaceProduce(produce, output))
+                        {
+                            delivered = true;
+                            Debug.Log(Plugin.LogTag + " 水管水培：" + seed.identifier
+                                      + " 原版收获一件都没交付 → 兜底直接发 1 件 " + harvestId);
+                        }
+                        else
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 水管水培：兜底那件 " + harvestId
+                                             + " 产出斗和物品栏都放不下（已销毁），按「没产出」处理");
+                        }
+                    }
+                }
+            }
+
+            // ⚠ 2026-11-27（问题清单 #23「种子放进去过几天消失 + 没有作物」）——**必须在 Destroy 之前**判产出：
+            //   以前这里没有「没产出」分支，一年生照样走下面的 `seed.Destroy()`，玩家看到的就是
+            //   「种子没了、产出斗也空」。现在：进度回退到 max-1 保留种子（下回合再判一次）、打 warning。
+            //   **绝不 Destroy**（原版 `ContinueGrowing` 的随手 Destroy 是这条 bug 的根）。
+            if (!delivered)
+            {
+                // 用本地 `max`（= 种子上的 REQUIRED_PROGRESS，上面 `next < max` 用的就是它），
+                // 不要重新问 `GetRequiredProgress` —— 多年生第二轮之后两者可能不同。
+                int backProgress = Math.Max(0, max - 1);
+                try { seed.ModifyTag("GROWING_PROGRESS", st => st.Enable().SetInt(backProgress)); } catch { }
                 Debug.LogWarning(Plugin.LogTag + " 水管水培：槽里那颗 " + seed.identifier
-                                 + " 收成没有落地产出斗（" + beforeCount + "→" + afterCount
-                                 + "），已回退进度到 " + Math.Max(0, need - 1) + " 并**保留种子**");
+                                 + " 一点产出都没有（产出斗 " + beforeCount + "→" + afterCount
+                                 + "，收获物 id=" + (harvestId ?? "?") + "）→ 进度回退到 "
+                                 + backProgress + "/" + max + "，**保留种子不消耗**，下回合再判");
                 return true;
             }
+
+            // ── 产出补归属（幂等）：原版收获管线造的产物**未必带 IS_OWNED_TAG** ──
+            //   非拥有物品从产出斗拖出去会被当「野物品」清掉（玩家看到的是「变成空气」），也不能参与合成。
+            //   ⚠ `HydroQuestion.RepairProduceOwnership` 修的是它自己的 `_output` 引用；这里收到的是
+            //   `output` 形参，未必是同一个实例 → 就地按同一口径再做一遍，不只依赖那一个。
+            FixProduceOwnership(output);
+
+            // ── returnsSeeds 回种保险 ──
+            // 带 `returnsSeeds` 的作物（梦帽菇 dream_cap、咖啡豆等）原版收获时会回种
+            // （`PlantHarvest.Output` → `OutputOwnSeed`）。只在「原版收获管线没跑通」时才补，
+            // 管线跑通了就尊重 `SeedCopies()` 的结果（可能是 0 颗，那是原版正常口径）。
+            // ⚠ 不育/贫瘠（SEED_YIELD < 1）一律不补：否则会和 Pen 便利性优化的「水培自动补种」
+            //   凑成永远收不完的死循环。
+            try
+            {
+                var plantForSeed = HydroponicHelper.GetPlant(seed);
+                if (!pipelineRan && plantForSeed != null && plantForSeed.returnsSeeds)
+                {
+                    float seedYield = 1f;
+                    bool yieldKnown = false;
+                    try { seedYield = PlantGeneticsHelper.GetStatMultiplier(seed, "SEED_YIELD"); yieldKnown = true; } catch { }
+                    if (yieldKnown && seedYield < 1f)
+                    {
+                        Debug.Log(Plugin.LogTag + " 水管水培：" + seed.identifier + " 产种倍率 "
+                                  + seedYield.ToString("0.###") + "（不育/贫瘠）→ 按原版口径不回种，不凭空补种子");
+                    }
+                    else if (!HasChild(output, seed.identifier))
+                    {
+                        var seedBack = MakeItem(seed.identifier);
+                        bool ok = PlaceProduce(seedBack, output);
+                        Debug.LogWarning(Plugin.LogTag + " 水管水培：" + seed.identifier
+                                         + " 是回种作物（returnsSeeds），原版收获管线没跑通、也没拿到回种 → 已补一颗（"
+                                         + (ok ? "已放入" : "放不下，已销毁") + "）");
+                    }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：回种保险失败 " + e.Message); }
 
             // 多年生：种子留在槽里进入下一轮。⚠ 不能调原版 `StartNextFruitingCycle` ——
             //   它内部 `StartGrowCycle` 会 `MachineHelper.LockModuleInv(机器)`：给纸条打上
@@ -333,6 +428,29 @@ namespace TraitsProbablyFun
         }
 
         // ---------------------------------------------------------------- 让原版工具提示/产量在「纸条机器」上安全
+
+        /// <summary>
+        /// 收成探针：原版 `PlantHarvest.Deliver`（私有静态）的 Postfix。
+        /// 它跑完之后 `item.parentInventory` 就是「到底交付成功没有」的权威答案：
+        /// 进了产出斗 → 非 null；产出斗满被溢出到店铺库存 → 也非 null（`GraphUtils.EmporiumTryAdd`）；
+        /// 全都放不下 → 仍是 null（`HopperHelper` 里甚至会 `DestroyIfUnplaced` 掉）。
+        /// 这里只累计两个计数，`GrowOneCycle` 在收获前后各取一次快照、用差值判「这次到底有没有产出」。
+        /// </summary>
+        [HarmonyPatch(typeof(PlantHarvest), "Deliver",
+            new[] { typeof(PlantHarvestContext), typeof(GameItem) })]
+        internal static class DeliverProbePatch
+        {
+            private static void Postfix(GameItem item)
+            {
+                try
+                {
+                    if (item == null) return;
+                    if (item.parentInventory != null) s_deliverPlaced++;
+                    else s_deliverOrphaned++;
+                }
+                catch { }
+            }
+        }
 
         /// <summary>
         /// 原版 `MachineHydroponic.GetWaterSlot(机器)` 是 `(GameSlotInventory)GetBodyStorage(机器, 2)`
@@ -451,7 +569,7 @@ namespace TraitsProbablyFun
             // ⚠ 原版同款：收成前后临时放开机器产出格的收件过滤（HydroponicHelper.cs:297-299）。
             //   我们的产出斗平时是 `mayInventoryAddItemFunc = false`（不让玩家随手丢东西），
             //   不放开的话 `TryAcceptAll` 会失败，原版 `Deliver` 的兜底就把收成扔进店里主物品栏。
-            try { output.mayInventoryAddItemFunc = (GameItem _1, GameInventory _2) => true; } catch { }
+            try { output.mayInventoryAddItemFunc = AllowAddFunc; } catch { }
             try
             {
                 PlantHarvest.isHarvesting = true;
@@ -461,8 +579,100 @@ namespace TraitsProbablyFun
             finally
             {
                 PlantHarvest.isHarvesting = was;
-                try { output.mayInventoryAddItemFunc = (GameItem _1, GameInventory _2) => false; } catch { }
+                try { output.mayInventoryAddItemFunc = DenyAddFunc; } catch { }
             }
+        }
+
+        /// <summary>
+        /// 造物品：必须优先 `DirectoryMaster.Item(id)`，和原版 `PlantHarvestContext.OutputById` 一致；
+        /// `ItemSpawner.Spawn` 造出来的是「未拥有」的（进产出斗会显示成问号、提示变成「(未拥有) xx」）。
+        /// 与 `HydroQuestion.MakeItem` 同口径（那边是 private，这里不能直接调）。
+        /// </summary>
+        private static GameItem MakeItem(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            GameItem item = null;
+            try { item = DirectoryMaster.Item(id); } catch { }
+            if (item == null) { try { item = ItemSpawner.Spawn(id); } catch { } }
+            if (item == null) return null;
+            try { ModHelper.SetItemOwnerShip(item, true); } catch { }
+            return item;
+        }
+
+        /// <summary>
+        /// 把一件产出放进产出斗（临时放开收件过滤、finally 复位）→ 放不进走 `ModHelper.MoveItemToInventory`
+        /// → 仍不行就 Destroy 并算「没产出」。
+        /// ⚠ 判据只看 `item.parentInventory != null`（真的落地了没有），**不看 `TryAcceptAll` 的返回值**
+        ///   —— 那个返回值到底是「成功的件数」还是「没装进去的件数」，两种口径都有人踩过（手册 §60）。
+        /// </summary>
+        private static bool PlaceProduce(GameItem produce, GameGridInventory output)
+        {
+            if (produce == null) return false;
+            bool placed = false;
+            if (output != null)
+            {
+                try
+                {
+                    output.mayInventoryAddItemFunc = AllowAddFunc;
+                    try { GraphUtils.TryAcceptAll(output, produce); } catch { }
+                }
+                catch { }
+                finally { try { output.mayInventoryAddItemFunc = DenyAddFunc; } catch { } }
+                try { placed = produce.parentInventory != null; } catch { }
+            }
+            if (!placed)
+            {
+                try { ModHelper.MoveItemToInventory(produce); } catch { }
+                try { placed = produce.parentInventory != null; } catch { }
+            }
+            if (!placed) { try { produce.Destroy(); } catch { } }
+            return placed;
+        }
+
+        /// <summary>
+        /// 产出斗里的东西一律补上 `IS_OWNED`（幂等）：原版收获管线造的产物未必带拥有标记，
+        /// 非拥有物品拖出去会被当野物品清理（「变成空气」），也不能合成。
+        /// 与 `HydroQuestion.RepairProduceOwnership` 同口径，只是作用在**传入的那个 output** 上。
+        /// </summary>
+        private static void FixProduceOwnership(GameGridInventory output)
+        {
+            try
+            {
+                if (output == null) return;
+                var kids = GraphUtils.FindAllChildrenType<GameItem>(output);
+                if (kids == null || kids.Count == 0) return;
+                int fixedOwn = 0;
+                foreach (var it in kids)
+                {
+                    if (it == null) continue;
+                    bool owned = false;
+                    try { owned = GeneralHelper.IsItemOwned(it); } catch { }
+                    if (owned) continue;
+                    try { GeneralHelper.SetItemOwned(it, true); fixedOwn++; } catch { }
+                }
+                if (fixedOwn > 0)
+                    Debug.Log(Plugin.LogTag + " 水管水培：产出有 " + fixedOwn
+                              + " 件没被标成玩家拥有（拖出去会被当野物品销毁、也不能合成）→ 已修正");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：补产出归属失败 " + e.Message); }
+        }
+
+        /// <summary>产出斗里有没有这个 id 的东西（回种保险用）。</summary>
+        private static bool HasChild(GameGridInventory inv, string identifier)
+        {
+            if (inv == null || string.IsNullOrEmpty(identifier)) return false;
+            try
+            {
+                var kids = GraphUtils.FindAllChildrenType<GameItem>(inv);
+                if (kids == null) return false;
+                foreach (var it in kids)
+                {
+                    if (it == null) continue;
+                    if (it.identifier == identifier) return true;
+                }
+            }
+            catch { }
+            return false;
         }
 
         private static int CountOf(GameInventory inv)
