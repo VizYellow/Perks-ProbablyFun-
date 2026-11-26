@@ -44,18 +44,15 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!Active || __instance == null) return;
-                    // ⚠ 2026-11-27（问题清单 #1：玩家 Yoshi 报「用兑换券后恩惠不增加」）根因：
-                    //   这里原来只认 `FOOD_STAMP_TAG`，但**原版食品券根本不带这个标签**——
-                    //   `MiscItemDirectory.FoodStamp()`（MiscItemDirectory.cs:1242-1272）激活靠 `IS_OWNED_TAG`、
-                    //   面额靠 `STAMP_AMOUNT`，面额入账是 `redeemedCredit += GetTagReadonly("STAMP_AMOUNT").valueInt`（:1258-1259）。
-                    //   所以原版券永远过不了这一关 → __state 恒为 -1 → Postfix 直接 return → 恩惠不加。
-                    //   现在改成「我们自己的券标签 / 原版面额标签 / identifier=food_stamp」三者任一都算券。
-                    if (!__instance.IsTag("FOOD_STAMP_TAG")
-                        && !__instance.IsTag("STAMP_AMOUNT")
-                        && !string.Equals(__instance.identifier, "food_stamp", StringComparison.Ordinal))
-                    {
-                        return;
-                    }
+                    // 2026-11-27 复核更正（程序审计指出我上一版判错）：原版食品券**确实带** `FOOD_STAMP_TAG` ——
+                    //   `MiscItemDirectory.FoodStamp()`（:1242-1272）会调 `InsStampHelper.Init(item)`，
+                    //   而 `InsStampHelper.cs:33-37` 的 `:35` 就是 `gameItem.EnableTag("FOOD_STAMP_TAG")`。
+                    //   ⇒ 这一关本来就能匹配；「恩惠不增加」的真因另在，候选：
+                    //     ① 玩家还在 0.9.723–0.729（那批当时未发布工坊）；② 兑换没走 `GameItem.ActivateSlotItem()`；
+                    //     ③ 券是赝品 —— `onActivateSlotItemFunc` 对赝品只 `ExposeFeature`、**不加 `redeemedCredit`**（:1263-1269），
+                    //        差值为 0 属正常行为，不是 bug。
+                    //   这里已恢复原判定，不再保留「三选一」的放宽（那本身就是无害 no-op，徒增噪音）。
+                    if (!__instance.IsTag("FOOD_STAMP_TAG")) return;
                     var store = PlayerStore.Instance;
                     if (store == null || store.commissaryData == null) return;
                     __state = store.commissaryData.redeemedCredit;

@@ -143,7 +143,16 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>把四个工具的用法并到一瓶努特加上（幂等，靠 <see cref="Tag"/> 防重复）。</summary>
+        /// <summary>
+        /// 已经在本进程里挂过委托的**实例**（程序审计 2026-11-27 指出的隐患）：
+        /// `Tag` 是存档字段、能跨天存活，但我们换天会先摘 tag 再 `Apply` 重挂；
+        /// 若这一瓶当天**并没有被重建**（委托还在），重挂就会让 `Delegate.Combine` 叠第二次 ——
+        /// `onThisTargetItemFunc` 是 `Action`（不像 may/can 走 OR 归约）⇒ **用一次工具触发两次**。
+        /// 所以按**实例**记录，挂过的实例直接跳过。
+        /// </summary>
+        private static readonly HashSet<GameItem> _attached = new HashSet<GameItem>();
+
+        /// <summary>把四个工具的用法并到一瓶努特加上（幂等，靠 <see cref="Tag"/> + `_attached` 双保险）。</summary>
         internal static void Apply(GameItem item)
         {
             if (!Active) return;
@@ -151,11 +160,12 @@ namespace TraitsProbablyFun
             try
             {
                 if (!string.Equals(item.identifier, NudkaId, StringComparison.Ordinal)) return;
-                if (item.IsTag(Tag)) return;
+                if (item.IsTag(Tag) && _attached.Contains(item)) return;   // 本实例已挂过：绝不再 Combine
                 EnsureDelegates();
                 if (!_built) return;
 
                 item.EnableTag(Tag);
+                _attached.Add(item);
                 item.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.mayThisTargetItemFunc, _may);
                 item.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.canThisTargetItemFunc, _can);
                 item.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(item.onThisTargetItemFunc, _on);
@@ -183,11 +193,14 @@ namespace TraitsProbablyFun
                     if (item == null) continue;
                     if (!string.Equals(item.identifier, NudkaId, StringComparison.Ordinal)) continue;
                     bool before = item.IsTag(Tag);
-                    // ⚠ 2026-11-27（问题清单 #19「万能液体第二天失效」）根因：
-                    //   `Tag` 是**存档字段**，而四个 onXxxSlotItemFunc **委托是运行期对象、不进存档**。
-                    //   跨天/物品实例重建后 tag 还在、委托已丢，`Apply` 会被 `if (item.IsTag(Tag)) return;`
-                    //   直接挡回去 ⇒ 第 2 天就当不了工具（努特加「失效」）。
-                    //   所以先把 tag 摘掉再挂，让它重新 Combine 一遍；幂等性仍然成立（挂完 tag 又置上）。
+                    // ⚠ 2026-11-27（#19「万能液体第二天失效」）根因：`Tag` 是**存档字段**、
+                    //   四个 onXxxSlotItemFunc 委托**不进存档** ⇒ 跨天实例重建后 tag 在、委托没了，
+                    //   `Apply` 会被 tag 守卫挡回去 → 第 2 天失效。
+                    //   ⚠ 但「一律先摘 tag 再挂」有副作用（程序审计指出）：若这瓶当天**没被重建**，
+                    //   Action 类委托会被 Combine 两次 → 一次使用触发两次。所以这里先看实例是否已挂过：
+                    //     · 已挂过（`_attached` 里有）→ 委托还在，整段跳过；
+                    //     · 没挂过（重建后的新实例）→ 摘 tag 让 Apply 重新 Combine。
+                    if (before && _attached.Contains(item)) continue;
                     if (before) { try { item.DisableTag(Tag); } catch { } }
                     Apply(item);
                     if (!before && item.IsTag(Tag)) patched++;
