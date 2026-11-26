@@ -112,6 +112,7 @@ namespace TraitsProbablyFun
             _menuOwner = null;
  _repairFailed = false;
  _lastRepairAt = -999f;
+ _repairCount = 0;    // 2026-11-27 P0③：以前这个计数**从不清零**，一旦累计到 20 就永久封死（跨场景也不恢复）
             _menuWindow = null;
             _shareButton = null;
             _lastDiagItem = null;
@@ -203,6 +204,10 @@ namespace TraitsProbablyFun
         internal static void EnsureRows(ItemContextHandler __instance)
         {
             if (MenuHookDisabled()) return;   // 总闸：选项里关掉后，连「建行」都不做（程序审计 2026-11-27）
+            // 2026-11-27 P0②④：EnsureRows 以前**没有任何闸** —— 过夜/关店 UI 拆建时它每次都被调用，
+            //   配上「缺行恒为真」就会疯狂重建。这里套同一道闸：非营业中直接挂起、已封则不建。
+            if (StoreNotOpen()) return;
+            if (_repairFailed) return;
             try
             {
                 if (__instance == null) return;
@@ -1100,8 +1105,10 @@ namespace TraitsProbablyFun
                 if (StartingOptions.Has(StartingOptions.PerkSnackAddiction) && !InGrid(grid, SnackAddiction.EatButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkGodzilla) && !InGrid(grid, Godzilla.EatButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkFormerGeologist) && !InGrid(grid, FormerGeologist.SipButton)) return true;
-                if (StartingOptions.Has(StartingOptions.PerkBloodDonor) && !InGrid(grid, BloodDonor.DonateButton)) return true;
-                if (StartingOptions.Has(StartingOptions.PerkBloodDonor) && !InGrid(grid, BloodDonor.RedeemButton)) return true;   // 2026-11-26 加固：兑换行丢了也要能补挂
+                // 2026-11-27 P0：献血/兑换两行**自 2026-11-22 起就不再建了**（needDonor 写死 false，
+                //   已移到配给站窗口）。这里原来还要求它们「必须在」，导致带「献血者」的存档
+                //   永远判「缺行」→ 每次右键/每次 OnEventInit 都补挂 + 打日志 → 过夜重建界面叠成窗口风暴。
+                //   现在与 needDonor 对齐：不再把这两行算进「缺行」判据。
                 if (StartingOptions.Has(StartingOptions.PerkNewspaperStand) && !InGrid(grid, NewspaperStand.SellButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkJackieChan) && !InGrid(grid, Jackie.MergeButton)) return true;
                 return false;
