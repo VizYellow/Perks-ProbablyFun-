@@ -126,16 +126,44 @@ namespace TraitsProbablyFun
         // =====================================================================================
         // ② 人力成本 dsp_labor_cost（cost=-2）
         //
-        // 本特质「要付的钱 +30%」有**两处**标的，本次只覆盖第一处：
-        //   a) 【已做】王尔德的人脉网络 = `NetworkUpgrade.GetCost()`
-        //      （NetworkUpgrade.cs:937-956：`cost` 或 `RNG.MultiplyAndRound(cost,
-        //      Difficulty.Rules.upgradePriceMultiplier)`）⇒ Postfix ×1.3。
-        //   b) 【TODO 未覆盖】夜间服务费的加价
-        //      候选落点是 `PlayerStore.EndNight()` 里的扣款循环（PlayerStore.cs:1710-1722，
-        //      逐项读 `PlayerStore.storeService`（PlayerStore.cs:322）里 `unlocked && isUsing` 的
-        //      `item.cost` 并从 playerCash 扣），但**这条还没落地、也没进游戏核实过时序**，
-        //      所以现在玩家实际只会在人脉网络上多付 30%，夜间服务仍是原价。
-        //      ⚠ 上表也不用 `StoreClient.serviceCost`（那是顾客上门服务费，与本特质无关）。
+        // 「要付的钱 +30%」的两处标的，现在**两处都做了**，而且互不叠加（各管各的字段）：
+        //   a) 王尔德的人脉网络 = `NetworkUpgrade.GetCost()`（NetworkUpgrade.cs:937-956）⇒ Postfix ×1.3。
+        //   b) 夜间服务费 = `StoreService.cost` ⇒ 挂**外层** `PlayerStore.UpdateServiceCost()`（PlayerStore.cs:1232）
+        //      的 Postfix（不是 `StoreService.UpdateCost()`，原因见下面 LaborCostServicePatch 的说明）。
+        //
+        // 为什么不动 EndNight：UpdateCost 的每个分支都是「从基准值重算写回 cost」
+        // （`cost = WILD_FIXER_FEE[tier-1]` / `cost = dayCounter/10+3` / `cost = (dayCounter/10+5) *
+        // powerCostMultiplier` / `cost = GetTotalEstimatedValue()/400+3` …见 StoreService.cs:221-320），
+        // 不是自增累乘 ⇒ Postfix 再乘是**幂等**的（重复调用不会一天涨一轮）。
+        // 调用链：`PlayerStore.EndDay()`（PlayerStore.cs:1683-1689 的 `UpdateServiceCost()`）
+        //   → `PlayerStore.UpdateServiceCost()`（:1232，遍历 storeService 逐个 `item.UpdateCost()`）
+        //   → 当晚 `PlayerStore.EndNight()` 的扣款循环（PlayerStore.cs:1709-1719
+        //      `playerCash -= item.cost; RunStats.OnServicePaid(item.id, item.cost);`）
+        //   ⇒ 显示与实扣读的是同一个 `cost`，改 UpdateCost 的结果两边一致。
+        //   ⇒ 也不用复活 EndNight 的临时改价那套（`_savedCosts/_savedServices` 保持已删除状态）。
+        //
+        // ⚠ 不是所有服务都会被 UpdateCost 重算 —— 逐个核过：
+        //   · **会被重算**（Postfix 直接乘，幂等）：
+        //     WILD_FIXER / JANITORIAL_SERVICE / POWER_SERVICE / CURRENT_CONVERTER_SERVICE /
+        //     DEBRIS_REMOVAL_SERVICE / BUTCHER_HUNTING_SERVICE / INSURANCE_SERVICE。
+        //     （CURRENT_CONVERTER_SERVICE 的价其实走 `CurrentConverterHelper.UpdateServiceCost(service)`
+        //      这一支：CurrentConverterHelper.cs:276-307，末尾 `service.cost = Mathf.CeilToInt(num)`，
+        //      同样是重算写回，所以也幂等。）
+        //   · **不会被重算**（UpdateCost 里没有它们的分支，cost 一直是 StoreServiceSheet 里的常数）：
+        //     SEC_INFORMANT(10) / BUY_REFERAL(10) / SELL_REFERAL(10) / CRIMINEL_NETWORK(45) /
+        //     HYPERTECH_SMUGGLER_SERVICE(500) / CARTEL_PROTECTION(0)
+        //     （StoreServiceSheet.cs:61/73/84/95/118/50）。
+        //     这几条如果直接「乘当前 cost」会**跨夜复利**（cost 是 [ES3Serializable]，涨完还会存进档），
+        //     所以改用「基准价存 ModData，只在基准上乘」：key = dsp_labor_base_<服务id>，
+        //     每个存档各自记一次基准，读档后仍然只乘一次。
+        //
+        // ⚠ `StoreService.ApplyDifficultyStart()`（StoreService.cs:214-222）在开局给 POWER/JANITORIAL/
+        //   INSURANCE 三条各 `cost += startXxxCostBonus`，而 UpdateCost 里 POWER/JANITORIAL 是
+        //   **按天数重算覆盖**（`cost = dayCounter/10+5 …`）、INSURANCE 是 `GetTotalEstimatedValue()/400+3`，
+        //   所以那三个难度起步加价本来就会被当晚 UpdateCost 洗掉 —— 这是原版既有行为，不是我们要修的 bug，
+        //   只是记一笔：本特质乘出来的价也同样会被下一次 UpdateCost 重算「重置为基准价×1.3」，
+        //   不会累积、不会丢（每次重算后 Postfix 都会再乘一遍）。
+        //   （`retailMarkup` 与 LANDLORD_GRACE 的赋值不受影响。）
         // =====================================================================================
         internal static bool LaborCostActive => SafeHas(StartingOptions.PerkLaborCost);
         private const float LaborCostMultiplier = 1.3f;
@@ -156,9 +184,79 @@ namespace TraitsProbablyFun
             }
         }
 
-        // TODO(owner 2026-11-28 拆单)：夜间服务费尚未覆盖 —— 见上方 b)。定位到确切开销点后再补，
-        // 在那之前本特质**只**影响人脉网络升级费。补的时候记得：临时改 cost 必须 finally/Postfix 还原，
-        // 否则会像「直接写回字段」那样一次比一次贵。
+        /// <summary>会被 UpdateCost 从基准值重算的服务 id（乘完幂等）。</summary>
+        private static readonly HashSet<string> LaborRecomputedIds = new HashSet<string>
+        {
+            "WILD_FIXER",
+            "JANITORIAL_SERVICE",
+            "POWER_SERVICE",
+            "CURRENT_CONVERTER_SERVICE",
+            "DEBRIS_REMOVAL_SERVICE",
+            "BUTCHER_HUNTING_SERVICE",
+            "INSURANCE_SERVICE",
+        };
+
+        private const string LaborBaseKeyPrefix = "dsp_labor_base_";
+
+        /// <summary>
+        /// 夜间服务费 ×1.3，挂在**外层** `PlayerStore.UpdateServiceCost()`（PlayerStore.cs:1232）的 Postfix 上，
+        /// 而不是挂在每个服务的 `StoreService.UpdateCost()` 上 —— 因为本 mod 里 `NewPerks.ServiceCostKeepPatch`
+        /// 已经对 `UpdateCost` 做了 Postfix，会把清洁费/保险**盖成固定价**；两个 Postfix 谁先跑是一个
+        /// 不确定的排序问题。挂外层之后：内层所有（原版 + NewPerks 的校正）都算完 → 我们最后乘，顺序确定。
+        /// 内层每个分支都是从基准值重算（见上方说明），所以每天只乘一次、不复合。
+        /// 调用时机：`PlayerStore.EndDay()`（PlayerStore.cs:1683-1689）→ 当晚 EndNight 扣款前。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.UpdateServiceCost))]
+        internal static class LaborCostServicePatch
+        {
+            private static void Postfix(PlayerStore __instance)
+            {
+                try
+                {
+                    if (__instance == null) return;
+                    if (!LaborCostActive) return;
+                    var services = __instance.storeService;
+                    if (services == null || services.Count == 0) return;
+
+                    for (int i = 0; i < services.Count; i++)
+                    {
+                        var service = services[i];
+                        if (service == null) continue;
+                        string id = service.id;
+                        if (string.IsNullOrEmpty(id)) continue;
+
+                        int before = service.cost;
+                        if (before <= 0) continue;              // 0 元服务（停电/发电塔/黑市发电机/卡特尔保护）保持 0
+
+                        int after;
+                        if (LaborRecomputedIds.Contains(id))
+                        {
+                            // UpdateCost 刚刚把它从基准值重算过 ⇒ 直接在当前值上乘，幂等
+                            after = RNG.MultiplyAndRound(before, LaborCostMultiplier);
+                        }
+                        else
+                        {
+                            // 这些服务的 cost 不会被 UpdateCost 重算（StoreServiceSheet 常数）⇒ 只在基准价上乘，
+                            // 基准价每个存档记一次（cost 是 ES3Serializable，否则会跨夜/跨档复利）
+                            string key = LaborBaseKeyPrefix + id;
+                            int baseCost = -1;
+                            try { baseCost = ModData.GetInt(key, -1); } catch { baseCost = -1; }
+                            if (baseCost <= 0)
+                            {
+                                baseCost = before;
+                                try { ModData.SetInt(key, baseCost); } catch { }
+                            }
+                            after = RNG.MultiplyAndRound(baseCost, LaborCostMultiplier);
+                        }
+
+                        if (after == before) continue;
+                        service.cost = after;
+                        Debug.Log(Plugin.LogTag + " 人力成本：" + id + " 原价 " + before + " → 新价 " + after);
+                    }
+                }
+                catch { }
+            }
+        }
 
         // =====================================================================================
         // ③ 装修 dsp_renovation（cost=2）—— owner 2026-11-28 改规格后的版本：
