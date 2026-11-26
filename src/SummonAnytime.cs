@@ -200,20 +200,34 @@ namespace TraitsProbablyFun
                 // 上一单客人一走就直接轮到他（callNextWhenPossible: true）。
                 bool hadCustomer = false;
                 try { hadCustomer = __instance.currentClientInstance != null; } catch { }
-                mgr.AddNextClient(client);
-                if (hadCustomer)
-                {
-                    try { __instance.DismissCurrentClient(callNextWhenPossible: true); } catch { }
-                }
-                else
+                // ⚠ 2026-11-27 玩家「粉紅战车」反馈三条：①被叫来的人「插到柜台前」（我还没按铃就到了）很怪；
+                //   ②它会把上一位供应商「挤掉」；③担心把重要的剧情 NPC 也挤掉。
+                //   ⇒ 改成「**排到队尾、不赶人**」：只在柜台空着时才立刻叫上来；有人正在交易就老实排队，
+                //     等他自己走 / 玩家按铃叫下一位，原版流程自然把她叫上来。
+                //   ⚠ 这与你 2026-11-25 定的「插队首 + 把前一位叫走」相反；要回退我改回来（一行的事）。
+                try { mgr.AddClient(client); } catch { }   // 队尾（原版 AddClient 就是 clientStack.Add）
+                if (!hadCustomer)
                 {
                     // 走到这里一定是 OPEN（非营业中已在函数开头 return true 交还原版）
                     try { __instance.TryCallNextClient(); } catch { }
                 }
-                Debug.Log(Plugin.LogTag + " 随叫随到：插到队首 " + storeClientId
+                else
+                {
+                    bool story = false;
+                    try
+                    {
+                        var bp = __instance.currentClientInstance.GetClientBlueprint();
+                        story = bp != null && !bp.dismissable;   // 剧情/不可驱赶 NPC（dismissable=false）
+                    }
+                    catch { }
+                    Debug.Log(Plugin.LogTag + " 随叫随到：柜台有人（" + (story ? "剧情/不可驱赶" : "普通顾客")
+                              + "），" + storeClientId + " 已排到队尾，等这位离开后由原版流程叫上来"
+                              + "（不再 DismissCurrentClient，避免挤掉剧情 NPC）");
+                }
+                Debug.Log(Plugin.LogTag + " 随叫随到：排入队列 " + storeClientId
                           + "（stockType=" + StockTypeOf(storeClientId) + ", amountSpent=" + AmountSpentOf(storeClientId) + "）"
                           
-                          + (hadCustomer ? "（上一单赶走后立刻轮到他）" : "（当场叫上来）"));
+                          + (hadCustomer ? "（队尾，等当前顾客走）" : "（柜台空着，当场叫上来）"));
 
                 if (hadCustomer)
                 {
