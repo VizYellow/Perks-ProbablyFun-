@@ -361,7 +361,8 @@ namespace TraitsProbablyFun
                     });
 
                 c.OnDismiss = delegate { OnLeave(c, true); };
-                try { c.AddBasicDialog(); } catch { }     // 买货侧对白（和原版商人一样先铺一遍基础对话）
+                try { c.AddBasicDialog(); } catch { }
+                try { line2.nextDialogue = null; } catch { }   // 周四那趟同样再断一次     // 买货侧对白（和原版商人一样先铺一遍基础对话）
                 // 2026-11-27：AddBasicDialog 会往链尾补原版客套节点（含模板派系问候）—— 它在我们断链**之后**跑，
                 //   所以这里再断一次，确保她的对白永远只到我们那两句为止。
                 try { line2.nextDialogue = null; } catch { }
