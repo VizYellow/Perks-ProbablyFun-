@@ -45,13 +45,13 @@ namespace TraitsProbablyFun
         private const string ElecCounterKey = "dsp_hydro_seed_elec";        // 电子元件进度 0..2（满 3 加一槽）
         private const string IngotExtraKey = "dsp_hydro_seed_ingot_extra";  // 金属锭已加槽 0..2
 
-        // ---- 生长速度轨道（owner 2026-11-27）：基础速度 4，每 6 张营养片 +1，48 张封顶 12 ----
-        internal const int NutrientPerLevel = 6;      // 每 6 张加一级
+        // ---- 生长速度轨道（owner 2026-11-27 定稿）：基础速度 4，每 **10** 张营养片 +1，**80** 张封顶 12 ----
+        internal const int NutrientPerLevel = 10;     // 每 10 张加一级（owner 2026-11-27 定稿：原 6 张改 10 张）
         internal const int SpeedBase = 4;             // 初始生长速度
-        internal const int SpeedMaxLevels = 8;        // 8 级（48 张）
-        internal const int NutrientTotal = NutrientPerLevel * SpeedMaxLevels;   // 48
+        internal const int SpeedMaxLevels = 8;        // 8 级（8×10 = 80 张）
+        internal const int NutrientTotal = NutrientPerLevel * SpeedMaxLevels;   // 80（owner：总计 80 张）
         private const string NutrientLevelKey = "dsp_hydro_nutrient_level";     // 已完成级数 0..8
-        private const string NutrientCounterKey = "dsp_hydro_nutrient";         // 当前级进度 0..5
+        private const string NutrientCounterKey = "dsp_hydro_nutrient";         // 当前级进度 0..9
         private const string SeedIngotKey = "dsp_hydro_seed_ingots";        // 金属锭进度 0..1（满 2 加一槽）
         private const string LegacySeedExtraKey = "dsp_hydro_seed_extra";   // 老版「总加槽」键，只用于一次性迁移
 
@@ -153,7 +153,7 @@ namespace TraitsProbablyFun
             return SpeedBase + level;
         }
 
-        /// <summary>营养片用掉的总张数（0..48，用于 `0/48` 那行）。</summary>
+        /// <summary>营养片用掉的总张数（0..80，用于 `0/80` 那行）。</summary>
         internal static int NutrientUsed()
         {
             int level = 0, counter = 0;
@@ -168,9 +168,9 @@ namespace TraitsProbablyFun
             return level * NutrientPerLevel + counter;
         }
 
-        internal static bool CanUpgradeSpeed() => PerkOn && ModData.GetInt(NutrientLevelKey, 0) < SpeedMaxLevels;
+        internal static bool CanUpgradeSpeed() => PerkOn && ModData.GetInt(NutrientLevelKey, 0) < SpeedMaxLevels;   // 满 80 张后不再吃片
 
-        /// <summary>营养片改造：**每 6 张 +1 级**（照金属锭/电子元件同一套「材料用在龙头上」）。</summary>
+        /// <summary>营养片改造：**每 10 张 +1 级**（照金属锭/电子元件同一套「材料用在龙头上」；总计 80 张）。</summary>
         internal static void OnNutrientUsed(GameItem tablet)
         {
             try
@@ -193,7 +193,7 @@ namespace TraitsProbablyFun
                     StartingPerkContent.ConsumeUpgradeMaterial(tablet);
                     PlayUpgradeSound();
                     Debug.Log(Plugin.LogTag + " 水管水培：营养片 " + n + "/" + NutrientPerLevel
-                              + "（再 " + (NutrientPerLevel - n) + " 张加一级速度）");
+                              + "（再 " + (NutrientPerLevel - n) + " 张加一级速度，总计 " + NutrientTotal + " 张）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：营养片改造失败 " + e.Message); }
@@ -609,7 +609,7 @@ namespace TraitsProbablyFun
                 builder.AddLine(UpgradeLine(TtUpSeedsKey, "item_metal_ingot_name", "Metal Ingot",
                                             ModData.GetInt(IngotExtraKey, 0) * 2 + ModData.GetInt(SeedIngotKey, 0),
                                             IngotSlotsMax * 2), ignoreEmpty: true, color: color);
-                // 生长速度（水培营养片）：0/48 … 48/48（owner 2026-11-27 定稿的基础速度 4、每 6 张 +1、封顶 12）
+                // 生长速度（水培营养片）：0/80 … 80/80（owner 2026-11-27 定稿：基础速度 4、每 10 张 +1、封顶 12）
                 builder.AddLine(UpgradeLine(TtUpSpeedKey, "item_hydroponic_nutrient_tablet_name", "Nutrient Tablet",
                                             NutrientUsed(), NutrientTotal), ignoreEmpty: true, color: color);
             }

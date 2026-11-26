@@ -198,7 +198,7 @@ namespace TraitsProbablyFun
             try { cur = seed.GetTagReadonly("GROWING_PROGRESS").GetInt(); } catch { }
             try { max = Mathf.Max(1, seed.GetTagReadonly("REQUIRED_PROGRESS").GetInt()); } catch { }
 
-            // ⚠ 2026-11-27 owner：生长速度改走「营养片改造轨」——基础 4，每 6 张营养片 +1，48 张封顶 12。
+            // ⚠ 2026-11-27 owner：生长速度改走「营养片改造轨」——基础 4，每 10 张营养片 +1，80 张封顶 12。
             //   （原版 `MachineHydroponic.BASE_PROCESSING_SPEED` 是 const 且被内联，外部补丁改不了，必须在这里换源。）
             int speed = 4;
             try { speed = HydroQuestion.GrowthSpeed(); } catch { }
