@@ -730,3 +730,5 @@ dsp_jackie_no_weapon,找不到可以拼成的近戰武器。
 dsp_jackie_no_space,武器沒地方放了。
 dsp_new_world_crime_poor,在談話中表現不佳
 dsp_hydro_tt_up_speed,生長速度（{0}）：{1}/{2}
+
+dsp_hydro_bottle_empty,瓶子是空的。

@@ -731,3 +731,5 @@ dsp_jackie_no_weapon,Aucune arme de mêlée ne peut être combinée.
 dsp_jackie_no_space,Pas de place pour l'arme.
 dsp_new_world_crime_poor,Mauvaise attitude pendant la conversation
 dsp_hydro_tt_up_speed,Vitesse de croissance ({0}) : {1}/{2}
+
+dsp_hydro_bottle_empty,La bouteille est vide.

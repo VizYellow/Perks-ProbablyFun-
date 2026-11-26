@@ -730,3 +730,5 @@ dsp_jackie_no_weapon,No melee weapon can be combined from this.
 dsp_jackie_no_space,No room for the weapon.
 dsp_new_world_crime_poor,Poor Conduct During the Talk
 dsp_hydro_tt_up_speed,Growth speed ({0}): {1}/{2}
+
+dsp_hydro_bottle_empty,The bottle is empty.

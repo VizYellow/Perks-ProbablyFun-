@@ -738,3 +738,5 @@ dsp_jackie_no_space,No hay sitio para el arma.
 
 dsp_new_world_crime_poor,Mal comportamiento durante la conversación
 dsp_hydro_tt_up_speed,Velocidad de crecimiento ({0}): {1}/{2}
+
+dsp_hydro_bottle_empty,La botella está vacía.

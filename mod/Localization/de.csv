@@ -738,3 +738,5 @@ dsp_jackie_no_space,Kein Platz für die Waffe.
 
 dsp_new_world_crime_poor,Schlechter Eindruck im Gespräch
 dsp_hydro_tt_up_speed,Wachstumsgeschwindigkeit ({0}): {1}/{2}
+
+dsp_hydro_bottle_empty,Die Flasche ist leer.
