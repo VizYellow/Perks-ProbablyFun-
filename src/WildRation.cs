@@ -44,7 +44,18 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!Active || __instance == null) return;
-                    if (!__instance.IsTag("FOOD_STAMP_TAG")) return;
+                    // ⚠ 2026-11-27（问题清单 #1：玩家 Yoshi 报「用兑换券后恩惠不增加」）根因：
+                    //   这里原来只认 `FOOD_STAMP_TAG`，但**原版食品券根本不带这个标签**——
+                    //   `MiscItemDirectory.FoodStamp()`（MiscItemDirectory.cs:1242-1272）激活靠 `IS_OWNED_TAG`、
+                    //   面额靠 `STAMP_AMOUNT`，面额入账是 `redeemedCredit += GetTagReadonly("STAMP_AMOUNT").valueInt`（:1258-1259）。
+                    //   所以原版券永远过不了这一关 → __state 恒为 -1 → Postfix 直接 return → 恩惠不加。
+                    //   现在改成「我们自己的券标签 / 原版面额标签 / identifier=food_stamp」三者任一都算券。
+                    if (!__instance.IsTag("FOOD_STAMP_TAG")
+                        && !__instance.IsTag("STAMP_AMOUNT")
+                        && !string.Equals(__instance.identifier, "food_stamp", StringComparison.Ordinal))
+                    {
+                        return;
+                    }
                     var store = PlayerStore.Instance;
                     if (store == null || store.commissaryData == null) return;
                     __state = store.commissaryData.redeemedCredit;

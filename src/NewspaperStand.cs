@@ -336,10 +336,29 @@ namespace TraitsProbablyFun
                     //   玩家手里却没有。这里直接看 `TryAcceptAll` 的返回值：
                     //   **返回「没塞进去的件数」，0 = 全部落地**（合并进现有堆也算落地）。
                     bool placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
- if (!placed)
- {
-                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸柜台外地面放不下（"
-                                         + PaperId + "），停止发放，避免凭空计数");
+                    // ⚠ 2026-11-27（问题清单 #6）：玩家「睡觉很奇怪吗123」报——夜里付 10 信用点的 4 份报纸，
+                    //   前柜没空间时既不进买卖区也不补发，直接被吞掉（钱货两空）。
+                    //   先把「放不下」降级成「换个能看见的地方」：店内主格 invElement（24×10，永不丢失），
+                    //   再不行才放弃；放弃时日志写清楚「已销毁、未计入」，不再静默。
+                    if (!placed)
+                    {
+                        try
+                        {
+                            var inv = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.invElement : null;
+                            placed = inv != null && GraphUtils.TryAcceptAll(inv, paper) == 0
+                                     && paper.parentInventory != null;
+                            if (placed)
+                            {
+                                Debug.Log(Plugin.LogTag + " 报亭：第 " + (i + 1)
+                                          + " 份报纸柜台放不下，已改放店内主格（未丢）");
+                            }
+                        }
+                        catch { }
+                    }
+                    if (!placed)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸柜台和店内主格都放不下（"
+                                         + PaperId + "），已销毁、未计入发放数");
                         try { paper.Destroy(); } catch { }
                         break;
                     }
