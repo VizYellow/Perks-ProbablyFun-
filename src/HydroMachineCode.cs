@@ -18,6 +18,7 @@ namespace TraitsProbablyFun
     ///      （原版这两步都要读机器水槽，水槽空着本来也会直接 return）；
     ///   ④ 按水质扣血：原版 `HandleContaminant` 读水槽分项污染，我们没水 → 改成按当天水龙头水质、
     ///      用原版那张分档表算（`HydroponicHelper.HandleContaminant`）。
+    ///      **每晚判 2 次**（owner 2026-11-28 削弱：原先 1 次）。
     ///
     /// 其余全部照抄原版：`plant.onGrowTick` → `RunGrowTickHooks` → 进度 +8 → 熟了就 `FinishGrowing`，
     /// 多年生走 `StartNextFruitingCycle`，一年生走「解除取出限制 → Destroy」。
@@ -29,6 +30,14 @@ namespace TraitsProbablyFun
     internal static class HydroMachineCode
     {
         internal const string OurNoteMachineTag = "DSP_HYDRO_NOTE_MACHINE";
+
+        /// <summary>
+        /// 每晚污染扣血判定次数（owner 2026-11-28 削弱：原 1 次 → **2 次**）。
+        /// 原版 `HandleContaminant` 是「每个 tick 一次、一晚 8 次」，8 次会把血量一晚打穿到 1%；
+        /// 我们 2026-11-20 先降到 1 次（≈1900/晚 ≈20% 血量），owner 觉得太宽容，2026-11-28 定为 2 次
+        /// （双倍扣血，仍然只降档、不杀植物，血量照旧钳在 1% = 100）。
+        /// </summary>
+        private const int ContaminantChecksPerNight = 2;
 
         /// <summary>
         /// 收成探针（原版 `PlantHarvest.Deliver` 的**后置结果**）。
@@ -223,7 +232,7 @@ namespace TraitsProbablyFun
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：生长钩子失败 " + e.Message); }
 
-            // ── 伤害：污染物复用原版 `HandleContaminant`，但**一晚只结算 1 次** ──
+            // ── 伤害：污染物复用原版 `HandleContaminant`，一晚结算 `ContaminantChecksPerNight` 次（现为 2）──
             // 水槽里是我们每晚补的一瓶「当天的水」（`AddWater(..., useRange:true, 今天纯度, 今天纯度)`，
             // 和原版水龙头取水一字不差），于是原版这步能直接跑：
             //   HandleContaminant→ 6 种污染物分项查原版分档表、乘种子抗性/污染影响
@@ -233,10 +242,15 @@ namespace TraitsProbablyFun
             //   所以矿物这条不跑，污染物照旧按原版。
             // ⚠ owner 2026-11-20 定稿：原版 `HandleContaminant` 是「每个 tick 一次、一晚 8 次」，
             //   而水管强制灌 80~91.5% 脏水、没得净化，8 次会把血量一晚打穿到 1%（钳 100）。
-            //   改回**一晚 1 次**（≈1900/晚 ≈ 20% 血量），回到设计稿 0.9.407 的
-            //   「锈水种完剩 40~70% 健康」。生长进度仍是 +8，与扣血解耦。
+            //   当时改回**一晚 1 次**（≈1900/晚 ≈ 20% 血量）。
+            // ⚠ owner 2026-11-28（削弱）：1 次太宽容 ⇒ 改为**一晚 2 次**（`ContaminantChecksPerNight`），
+            //   同一瓶「当天的水」连判两次 = 双倍扣血；仍然只降档、不杀植物，血量照旧钳在 1%。
+            //   生长进度仍是 +8，与扣血解耦。
             try { HydroQuestion.RefillWaterForVanillaChecks("机器结算"); } catch { }
-            try { HydroponicHelper.HandleContaminant(seed); } catch { }
+            for (int check = 0; check < ContaminantChecksPerNight; check++)
+            {
+                try { HydroponicHelper.HandleContaminant(seed); } catch { }
+            }
             // owner 定稿：污染物只降档、不杀植物 → 血量钳在 1%（100）
             try
             {
