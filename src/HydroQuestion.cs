@@ -3920,6 +3920,34 @@ namespace TraitsProbablyFun
             catch { }
         }
 
+        /// <summary>
+        /// 懒迁移（owner 2026-11-26 要求）：老存档里没有 `dsp_hydro_slot_crop_*` 这些键。
+        /// 不补的话一读老档就「查不到该槽作物」→ 一律不补种，等于把老玩家的水培自动重种关掉。
+        /// 做法：**遇到哪个槽记哪个**（不一次性全扫）——只要该槽此刻正在长作物、而键不存在，
+        /// 就把当前作物写进键里。槽位失效 / 作物为空（seedId 为空）直接跳过，绝不抛。
+        /// </summary>
+        internal static void MigrateSlotCropIfMissing(int index, string seedId)
+        {
+            try
+            {
+                if (index < 0 || index >= MaxSeedSlots) return;
+                if (string.IsNullOrEmpty(seedId)) return;              // 槽位失效 / 作物为空 → 跳过
+                if (!string.IsNullOrEmpty(RememberedSlotCrop(index)))
+                {
+                    RememberSlotCrop(index, seedId);                    // 已有记忆：有新作物就顺手更新
+                    return;
+                }
+                _slotCropCache[index] = seedId;
+                ModData.Set(SlotCropKeyPrefix + index, seedId);
+                Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 迁移初始化 本轮作物=" + seedId
+                          + "（老档没有该键，已按当前作物补记，之后照常只认同种回种）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 水管水培回种：槽 " + index + " 迁移初始化失败 " + e.Message);
+            }
+        }
+
         /// <summary>读某个种子槽上一轮种的作物；没有记忆返回 null（调用方退回旧逻辑）。</summary>
         private static string RememberedSlotCrop(int index)
         {
