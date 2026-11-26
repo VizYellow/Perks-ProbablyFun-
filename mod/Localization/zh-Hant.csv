@@ -738,3 +738,5 @@ dsp_labor_cost_name,人力成本
 dsp_labor_cost_description,王爾德的人脈網絡和夜間服務加價30%。
 dsp_renovation_name,裝修
 dsp_renovation_description,第一週不會有顧客，房東也不會收租。開局獲得店鋪翻新I。
+dsp_addict_name,癮君子
+dsp_addict_description,只要特質點數不低於 -3，你就可以開始遊戲。每缺失一個特質點數，隨機獲得一個成癮特質。

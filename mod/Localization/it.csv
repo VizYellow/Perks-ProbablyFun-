@@ -739,3 +739,5 @@ dsp_labor_cost_name,Costo della manodopera
 dsp_labor_cost_description,I contatti di Wilde e i servizi notturni costano il 30 % in più.
 dsp_renovation_name,Ristrutturazione
 dsp_renovation_description,La prima settimana non arrivano clienti e il padrone di casa non riscuote l'affitto. Inizi con Ristrutturazione del negozio I.
+dsp_addict_name,Dipendente
+dsp_addict_description,"Finché i tuoi punti tratto non scendono sotto -3, puoi iniziare la partita. Per ogni punto tratto mancante ricevi a caso un tratto di dipendenza."

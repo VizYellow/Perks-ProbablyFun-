@@ -746,3 +746,5 @@ dsp_labor_cost_name,인건비
 dsp_labor_cost_description,와일드의 인맥과 야간 서비스 비용이 30% 비싸집니다.
 dsp_renovation_name,인테리어
 dsp_renovation_description,"첫 주에는 손님이 오지 않고, 집주인도 집세를 받지 않습니다. 시작 시 매장 리모델링 I을 가진다."
+dsp_addict_name,중독자
+dsp_addict_description,특성 포인트가 -3 아래로 내려가지 않으면 게임을 시작할 수 있습니다. 부족한 특성 포인트마다 무작위로 중독 특성을 하나 얻습니다.

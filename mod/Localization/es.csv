@@ -746,3 +746,5 @@ dsp_labor_cost_name,Coste de la mano de obra
 dsp_labor_cost_description,Los contactos de Wild y los servicios nocturnos cuestan un 30 % más.
 dsp_renovation_name,Reforma
 dsp_renovation_description,Durante la primera semana no habrá clientes y el casero no cobrará el alquiler. Empiezas con Renovación de la tienda I.
+dsp_addict_name,Adicto
+dsp_addict_description,"Mientras tus puntos de rasgo no bajen de -3, puedes empezar la partida. Por cada punto de rasgo que falte, recibes al azar un rasgo de adicción."

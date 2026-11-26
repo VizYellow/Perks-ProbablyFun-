@@ -737,3 +737,5 @@ dsp_labor_cost_name,人力成本
 dsp_labor_cost_description,王尔德的人脉网络和夜间服务加价30%。
 dsp_renovation_name,装修
 dsp_renovation_description,第一周不会有顾客，房东也不会收租。开局获得店铺翻新I。
+dsp_addict_name,瘾君子
+dsp_addict_description,只要特质点数不低于 -3，你就可以开始游戏。每缺失一个特质点数，随机获得一个成瘾特质。

@@ -738,3 +738,5 @@ dsp_labor_cost_name,Labor Costs
 dsp_labor_cost_description,Wilde's connections and the nightly services cost 30% more.
 dsp_renovation_name,Renovation
 dsp_renovation_description,"For the first week there will be no customers, and the landlord will not collect rent. You start with Store Renovation I."
+dsp_addict_name,Addict
+dsp_addict_description,"As long as your perk points stay at -3 or above, you can start the game. For every perk point you are short, you randomly gain one addiction perk."

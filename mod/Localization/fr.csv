@@ -739,3 +739,5 @@ dsp_labor_cost_name,Coût de la main-d'œuvre
 dsp_labor_cost_description,Les contacts de Wild et les services nocturnes coûtent 30 % de plus.
 dsp_renovation_name,Rénovation
 dsp_renovation_description,"La première semaine, aucun client ne vient et le propriétaire ne perçoit pas de loyer. Vous commencez avec Rénovations I."
+dsp_addict_name,Accro
+dsp_addict_description,"Tant que vos points de trait ne descendent pas sous -3, vous pouvez commencer la partie. Pour chaque point de trait manquant, vous recevez au hasard un trait d'addiction."
