@@ -47,6 +47,14 @@ namespace TraitsProbablyFun
         private static bool _installed;
         private static bool _attempted;
 
+        /// <summary>
+        /// #22 诊断用（2026-11-27）：这一局到底有哪些 identifier 走了兜底、其中哪些是**容器**
+        /// （玩家报「CAPACITY EXPANSION 对 XUXU 三容器失效、停用本 mod 即恢复」，最大嫌疑就是容器创建
+        /// 抛异常被我们吞掉、回了空壳 ⇒ 容量初始化整段丢失）。这里只**记录不改变行为**，
+        /// 等玩家日志里出现 `物品加载兜底[容器]` 就能定死是哪三个容器。
+        /// </summary>
+        private static readonly System.Collections.Generic.List<string> _shells = new System.Collections.Generic.List<string>();
+
         /// <summary>供 Plugin.OnEnable 调用：懒挂（幂等；目标找不到/挂不上只警告这一条）。</summary>
         internal static void Install()
         {
@@ -92,6 +100,36 @@ namespace TraitsProbablyFun
             try
             {
                 if (__result == null) __result = ItemDirectory.CreateEmptyItem(identifier);
+            }
+            catch { }
+
+            // ---- #22 诊断（只记录，不改行为）：这件是不是容器？容量相关字段能不能读出来？ ----
+            try
+            {
+                string id = identifier ?? "(null)";
+                bool container = false;
+                string tagInfo = "";
+                try
+                {
+                    if (__result != null)
+                    {
+                        container = __result.IsTag("CONTAINER_TAG") || __result.IsTag("STORAGE_TAG");
+                        tagInfo = " type=" + __result.GetType().Name + " ident=" + __result.identifier
+                                  + " CONTAINER_TAG=" + __result.IsTag("CONTAINER_TAG")
+                                  + " STORAGE_TAG=" + __result.IsTag("STORAGE_TAG");
+                    }
+                }
+                catch { }
+                if (container)
+                {
+                    // 容器类单独一个标记前缀，方便玩家日志里直接 grep
+                    Debug.LogError(Plugin.LogTag + " 物品加载兜底[容器]：" + id
+                                   + " 走兜底回了空壳 —— 若它是 XUXU/其它模组的容器，容量初始化会整段丢失"
+                                   + tagInfo);
+                }
+                if (!_shells.Contains(id)) _shells.Add(id);
+                Debug.LogError(Plugin.LogTag + " 物品加载兜底[汇总]：本局已回 " + _shells.Count
+                               + " 个空壳物品：" + string.Join("、", _shells.ToArray()));
             }
             catch { }
             return null;

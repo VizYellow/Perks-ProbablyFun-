@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -29,6 +29,21 @@ namespace TraitsProbablyFun
     internal static class HydroMachineCode
     {
         internal const string OurNoteMachineTag = "DSP_HYDRO_NOTE_MACHINE";
+
+        /// <summary>
+        /// 收成探针（原版 `PlantHarvest.Deliver` 的**后置结果**）。
+        /// `item.parentInventory != null` = 真的交付成功了：可能是进了我们的产出斗，也可能是
+        /// 产出斗满时被原版溢出到店铺库存（`PlantHarvest.cs:148-155`）。两种都算「有产出」。
+        /// 只数产出斗件数会漏掉溢出那条路径 —— 件数前后不变 → 被误判成「没产出」→ 兜底再发一件 = 白送。
+        /// </summary>
+        private static int s_deliverPlaced;
+        private static int s_deliverOrphaned;
+
+        /// <summary>放开 / 关闭「产出斗收件过滤」的常驻委托（赋值型字段，不要每次 Combine 新 lambda）。</summary>
+        private static readonly Func<GameItem, GameInventory, bool> AllowAddFunc =
+            (GameItem _item, GameInventory _inv) => true;
+        private static readonly Func<GameItem, GameInventory, bool> DenyAddFunc =
+            (GameItem _item, GameInventory _inv) => false;
 
         /// <summary>这张纸条是不是「水培机本体」。</summary>
         internal static bool IsNoteMachine(GameItem note)
