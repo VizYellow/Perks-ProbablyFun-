@@ -25,9 +25,9 @@ namespace TraitsProbablyFun
     ///    造客户走原版工厂表 `StoreClientListDict.storeClientDict[id]()`（public 静态字典，
     ///    `StoreClientListDict.cs:7`），上人走 `storeClientManager.AddClient(client)`
     ///    （`PlayerStore.storeClientManager` 是 public 字段，PlayerStore.cs:114）。
-    ///    当前有顾客时，先 `DismissCurrentClient(callNextWhenPossible: false)`（:1627）把人赶走
+    ///    ⚠ 2026-11-27 owner 定稿后**不再赶人**（旧行为：那是 `DismissCurrentClient`，已删）
     ///    （跟原版「举报改造体」那条路同一个用法，见 PlayerStore.cs:3490），
-    ///    再播一句「别挡道。」（`StoreUIManager.Notify`，owner 允许的降级方案）。
+    ///    也不再播「别挡道」/也不自动把队首叫上来 —— 只插队首，等按铃或当前顾客离开。
     ///
     /// 只接管「电话联系人」：用 `PhoneClientDict` 里每条联系人的 `alias` 白名单判定
     /// （`StorePhoneClient.cs:58` + 原版 `IsPhoneClientAtStore` :95-106 就是这套口径），
@@ -39,7 +39,6 @@ namespace TraitsProbablyFun
     {
         internal const int CooldownDays = 1;
 
-        private const string LineKey = "dsp_summon_anytime_line";
 
         private static bool _installed;
         private static bool _attempted;
@@ -196,62 +195,16 @@ namespace TraitsProbablyFun
                 var mgr = __instance.storeClientManager;
                 if (mgr == null) return true;
 
-                // owner 2026-11-25 修正：被叫来的人要插到队首（原版 AddClient 是压队尾），
-                // 上一单客人一走就直接轮到他（callNextWhenPossible: true）。
-                bool hadCustomer = false;
-                try { hadCustomer = __instance.currentClientInstance != null; } catch { }
-                // ⚠ 2026-11-27 玩家「粉紅战车」反馈三条：①被叫来的人「插到柜台前」（我还没按铃就到了）很怪；
-                //   ②它会把上一位供应商「挤掉」；③担心把重要的剧情 NPC 也挤掉。
-                //   ⇒ 改成「**排到队尾、不赶人**」：只在柜台空着时才立刻叫上来；有人正在交易就老实排队，
-                //     等他自己走 / 玩家按铃叫下一位，原版流程自然把她叫上来。
-                //   ⚠ 这与你 2026-11-25 定的「插队首 + 把前一位叫走」相反；要回退我改回来（一行的事）。
-                try { mgr.AddClient(client); } catch { }   // 队尾（原版 AddClient 就是 clientStack.Add）
-                if (!hadCustomer)
-                {
-                    // 走到这里一定是 OPEN（非营业中已在函数开头 return true 交还原版）
-                    try { __instance.TryCallNextClient(); } catch { }
-                }
-                else
-                {
-                    bool story = false;
-                    try
-                    {
-                        var bp = __instance.currentClientInstance.GetClientBlueprint();
-                        story = bp != null && !bp.dismissable;   // 剧情/不可驱赶 NPC（dismissable=false）
-                    }
-                    catch { }
-                    Debug.Log(Plugin.LogTag + " 随叫随到：柜台有人（" + (story ? "剧情/不可驱赶" : "普通顾客")
-                              + "），" + storeClientId + " 已排到队尾，等这位离开后由原版流程叫上来"
-                              + "（不再 DismissCurrentClient，避免挤掉剧情 NPC）");
-                }
-                Debug.Log(Plugin.LogTag + " 随叫随到：排入队列 " + storeClientId
+                // owner 2026-11-27 定稿：「依然排到队伍首个，但是不再把当前的顾客叫走，也不再自动进入」。
+                //   ⇒ 只做 `AddNextClient`（**插队首**）+ 一行日志；**不** `DismissCurrentClient`、**不** `TryCallNextClient`，
+                //     也不往对白里插「别挡道」。什么时候上来交给玩家按铃 / 当前顾客离开后的原版流程。
+                //   （§ 这是**回退**上一版「队尾 + 空柜台当场叫上来」的行为；上一版又回退了 11-25 的「队首 + 叫走当前顾客」。）
+                try { mgr.AddNextClient(client); } catch { }
+                Debug.Log(Plugin.LogTag + " 随叫随到：排入队首 " + storeClientId
                           + "（stockType=" + StockTypeOf(storeClientId) + ", amountSpent=" + AmountSpentOf(storeClientId) + "）"
-                          
-                          + (hadCustomer ? "（队尾，等当前顾客走）" : "（柜台空着，当场叫上来）"));
+                          + "（不赶人、不自动叫上来，等按铃/当前顾客离开）");
 
-                if (hadCustomer)
-                {
-                    // 降级方案：原版允许我们用的播报通道（owner 同意的 fallback）
- // owner 2026-11-25：「修上去」——让这位自己开口说，而不是弹一条系统通知。
- // Dialogue 是 nextDialogue 串起来的链表，所以造一个只含这句的节点挂在最前面即可。
- bool spoke = false;
- try
- {
- var line = new Dialogue();
- line.SetText("CLIENT", Txt.Get(LineKey));
- line.isMainDialog = true;
- line.nextDialogue = client.mainDialogue;
- client.mainDialogue = line;
- spoke = true;
- }
- catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 随叫随到：往对白里插「别挡道」失败 " + e.Message); }
- if (!spoke)
- {
- try { StoreUIManager.Instance?.Notify(Txt.Get(LineKey)); } catch { }
- }
-                }
-
-                return false;   // 不进队列 = 不用等
+                return false;   // 已由我们插进队列 = 不必再走原版排队
             }
             catch (Exception e)
             {
