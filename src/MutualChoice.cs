@@ -24,13 +24,20 @@ namespace TraitsProbablyFun
         /// ⚠ 2026-11-24 玩家反馈「双向选择有时候不生效」：identifier 相同的顾客共用一条记录，
         ///   今天只要有一个同类型顾客成交过，后面同类的空手离开就全被当成"成交后离开" → 不补人。</summary>
         private const string TradedKey = "dsp_mutual_choice_traded";
-        /// <summary>今天**真正成交过的顾客实例**（引用比较，换日清空）—— 判定只认这个。</summary>
-        private static readonly System.Collections.Generic.HashSet<StoreClient> _tradedClients =
-            new System.Collections.Generic.HashSet<StoreClient>();
+        /// <summary>
+        /// 今天**真正成交过的顾客实例**（`StoreClientInstance` 引用比较，换日清空）—— 判定只认这个。
+        ///
+        /// ⚠ 2026-11-28（妄聞羽「双向选择不是每次都补」）根因：
+        ///   以前用的是 `StoreClient.isBusinessComplete`（**蓝图**上的字段）+ 一个「2 秒内同 identifier」兜底。
+        ///   但蓝图是**按 identifier 复用/缓存**的：同一类顾客第一次成交后 `isBusinessComplete` 一直是 true，
+        ///   后面同类顾客空手离开也全被判成「成交过」→ 不补人；
+        ///   而 2 秒兜底又会把**刚成交的另一个人**算到当前顾客头上 → 同样漏补。
+        ///   现在改成按**本次顾客实例**记（`PlayerStore.currentClientInstance`），蓝图复用/同名都不影响判定。
+        /// </summary>
+        private static readonly System.Collections.Generic.HashSet<StoreClientInstance> _tradedInstances =
+            new System.Collections.Generic.HashSet<StoreClientInstance>();
         /// <summary>owner 新稿：每天 2 次。</summary>
         private const int PerDay = 2;
- private static StoreClient _lastTraded;
- private static float _lastTradedAt = -999f;
 
         /// <summary>
         /// 我们补进队列的人，以及它们属于哪一天。
@@ -51,7 +58,7 @@ namespace TraitsProbablyFun
         {
             if (today == _addedDay) return;
             _addedDay = today;
-            try { if (_tradedClients.Count > 0) { _tradedClients.Clear(); } } catch { }
+            try { if (_tradedInstances.Count > 0) { _tradedInstances.Clear(); } } catch { }
             if (_added.Count == 0) return;
             try
             {
@@ -87,15 +94,14 @@ namespace TraitsProbablyFun
                     if (string.IsNullOrEmpty(id)) return;
                     int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
                     if (today < 0) return;
-                    // 按**实例**记（引用比较），不按 identifier：
-                    // 同类型顾客 identifier 是一样的，按 id 记会把后面同类的空手顾客也误判成成交过。
-                    bool added = _tradedClients.Add(__instance);
- _lastTraded = __instance;
- _lastTradedAt = Time.realtimeSinceStartup;
+                    // 记「这一位顾客实例」成交了（不是蓝图、不是 identifier）。
+                    var inst = PlayerStore.Instance != null ? PlayerStore.Instance.currentClientInstance : null;
+                    if (inst == null) return;
+                    bool added = _tradedInstances.Add(inst);
                     if (added)
                     {
-                        Debug.Log(Plugin.LogTag + " 双向选择：记一笔成交 " + id + "（按实例，今天已记 "
-                                  + _tradedClients.Count + " 位）");
+                        Debug.Log(Plugin.LogTag + " 双向选择：记一笔成交 " + id + "（按顾客实例，今天已记 "
+                                  + _tradedInstances.Count + " 位）");
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 双向选择：记成交失败 " + e.Message); }
@@ -143,29 +149,11 @@ namespace TraitsProbablyFun
                     if (client == null) return;
 
                     // 只有「没成交就走」才算。
-                    // 玩家反馈（英文区）：以前不管有没有成交都在触发，等于每天白送 2 个顾客。
-                    // 现在用两道证据：当前实例上的 isBusinessComplete，或者 CompleteBusiness 里记下的成交名单。
+                    // ⚠ 2026-11-28：判定**只认按顾客实例记录的成交名单**。
+                    //   不再看 `client.isBusinessComplete`（蓝图字段、按 identifier 复用 → 同类顾客全被误判成交），
+                    //   也不再要「2 秒内同 identifier」兜底（会把刚成交的另一个人算到当前这位头上）。
                     bool traded = false;
-                    try { traded = client.isBusinessComplete; } catch { }
-                    if (!traded)
-                    {
-                        // 实例级判定（换日清空）。以前这里查的是「今天成交过的 identifier 列表」，
-                        // 同类型顾客会被连带跳过 —— 玩家反馈的「有时候不生效」，主要就是这个。
-                        try { traded = _tradedClients.Contains(client); } catch { }
- if (!traded)
- {
- try
- {
- if (_lastTraded != null && Time.realtimeSinceStartup - _lastTradedAt < 2f)
- {
- string a = _lastTraded.identifier;
- string b = client.identifier;
- if (!string.IsNullOrEmpty(a) && a == b) traded = true;
- }
- }
- catch { }
- }
-                    }
+                    try { traded = _tradedInstances.Contains(instance); } catch { }
                     if (traded)
                     {
                         Debug.Log(Plugin.LogTag + " 双向选择：这位是成交后离开的，不补顾客（"
