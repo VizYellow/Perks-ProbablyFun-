@@ -568,7 +568,7 @@ namespace TraitsProbablyFun
             AddPerk(PerkTaintedWitness, 0, StartingPerk.StartingPerkType.POSITIVE);
             // 随叫随到：-1 绿框（owner 2026-11-25；2026-11-26 owner 明确改为正面/绿）。效果由 SummonAnytime 懒挂的两个补丁实现
             // （联系人冷却 -1 天 / 叫了立刻上门，有顾客时先赶走并播「别挡道。」）
-            AddPerk(PerkSummonAnytime, 1, StartingPerk.StartingPerkType.POSITIVE);
+            AddPerk(PerkSummonAnytime, 1, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-26：应为**正面（绿）**，不是负面红
 
             // ---- #34（owner 2026-11-28）----
             // 囤货居奇：cost=3（花 3 点）→ 界面显示 -3，绿（本质是「不吃对我们不利的事件修正」= 好处）
@@ -576,7 +576,7 @@ namespace TraitsProbablyFun
             // 人力成本：cost=-2（送 2 点）→ 界面显示 +2，红
             AddPerk(PerkLaborCost, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
-            AddPerk(PerkRenovation, 2, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-26：应为**正面（绿）**，不是负面红
+            AddPerk(PerkRenovation, 2, StartingPerk.StartingPerkType.POSITIVE);
             // 张娟 / Jane Smith：+1 红（所有人名字都变成张伟/张娟）
             AddPerk(PerkJaneSmith, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 双向选择：-1 绿（未成交顾客离店 → 队列补一名顾客，每天一次）
