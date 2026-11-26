@@ -33,7 +33,9 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (__result == null) return;
-                    if (!string.Equals(identifier, HydroQuestion.NutrientTabletId, StringComparison.Ordinal)) return;
+                    // 单片 + 瓶子（owner 2026-11-28：拖瓶子也要能改造）
+                    if (!string.Equals(identifier, HydroQuestion.NutrientTabletId, StringComparison.Ordinal)
+                        && !string.Equals(identifier, HydroQuestion.NutrientBottleId, StringComparison.Ordinal)) return;
                     HydroQuestion.AttachTabletHooks(__result);
                 }
                 catch (Exception e)

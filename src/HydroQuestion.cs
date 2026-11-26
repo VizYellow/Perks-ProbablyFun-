@@ -199,6 +199,120 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：营养片改造失败 " + e.Message); }
         }
 
+        /// <summary>瓶内营养片总**张数**（按 `unitCount` 叠放累加，不是数格子）。</summary>
+        internal static int CountTabletsInBottle(GameItem bottle)
+        {
+            int total = 0;
+            try
+            {
+                if (bottle == null) return 0;
+                var kids = bottle.FindAllChildItems();
+                if (kids == null) return 0;
+                foreach (var k in kids)
+                {
+                    if (k == null) continue;
+                    if (!string.Equals(k.identifier, NutrientTabletId, StringComparison.Ordinal)) continue;
+                    total += Math.Max(1, k.unitCount);
+                }
+            }
+            catch { }
+            return total;
+        }
+
+        /// <summary>从瓶里拿走 <paramref name="want"/> 张（叠放按 unitCount 递减，拿空才 Destroy），返回实拿张数。</summary>
+        private static int TakeTabletsFromBottle(GameItem bottle, int want)
+        {
+            int taken = 0;
+            try
+            {
+                if (bottle == null || want <= 0) return 0;
+                var kids = bottle.FindAllChildItems();
+                if (kids == null) return 0;
+                foreach (var k in kids)
+                {
+                    if (want - taken <= 0) break;
+                    if (k == null) continue;
+                    if (!string.Equals(k.identifier, NutrientTabletId, StringComparison.Ordinal)) continue;
+                    int have = Math.Max(1, k.unitCount);
+                    int take = Math.Min(have, want - taken);
+                    if (take >= have)
+                    {
+                        try { k.Destroy(); } catch { }
+                    }
+                    else
+                    {
+                        try { k.unitCount = have - take; k.Validate(); } catch { }
+                    }
+                    taken += take;
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：从瓶里取营养片失败 " + e.Message); }
+            return taken;
+        }
+
+        /// <summary>
+        /// **拖「瓶子」**做生长速度改造（owner 2026-11-28）：
+        ///   · 数瓶内总张数（叠放按 `unitCount` 累加）；
+        ///   · 每 10 张一级、总上限 80 张（= 8 级 = 速度 12）；
+        ///   · **只吃需要的那部分**，超出 80 的留在瓶里；空瓶不销毁；
+        ///   · 瓶是空的 → 提示一句（键 `dsp_hydro_bottle_empty`）。
+        /// </summary>
+        internal static void OnTabletBottleUsed(GameItem bottle)
+        {
+            try
+            {
+                if (!Active || bottle == null) return;
+                int inBottle = CountTabletsInBottle(bottle);
+                if (inBottle <= 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 水管水培：瓶子里没有营养片（" + bottle.identifier + "）");
+                    try
+                    {
+                        if (StoreUIManager.Instance != null)
+                        {
+                            string msg = Txt.Get(BottleEmptyKey);
+                            if (string.IsNullOrEmpty(msg) || msg == BottleEmptyKey) msg = "瓶子里没有营养片。";
+                            StoreUIManager.Instance.Notify(msg);
+                        }
+                    }
+                    catch { }
+                    return;
+                }
+
+                int used = NutrientUsed();                 // 0..79（level*10 + counter）
+                int room = Math.Max(0, NutrientTotal - used);
+                if (room <= 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 水管水培：生长速度已满（" + NutrientTotal + " 张），不再消耗");
+                    return;
+                }
+
+                int want = Math.Min(inBottle, room);
+                int taken = TakeTabletsFromBottle(bottle, want);
+                if (taken <= 0)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 水管水培：瓶子里的营养片取不出来（" + bottle.identifier + "）");
+                    return;
+                }
+
+                int nowUsed = used + taken;
+                int level = Math.Min(SpeedMaxLevels, nowUsed / NutrientPerLevel);
+                int counter = nowUsed - level * NutrientPerLevel;
+                try
+                {
+                    ModData.SetInt(NutrientLevelKey, level);
+                    ModData.SetInt(NutrientCounterKey, counter);
+                }
+                catch { }
+
+                PlayUpgradeSound();
+                Debug.Log(Plugin.LogTag + " 水管水培：从瓶子消耗 " + taken + " 张营养片（瓶内原有 " + inBottle
+                          + "，剩余留瓶 " + (inBottle - taken) + "）→ 生长速度 " + GrowthSpeed()
+                          + "（" + nowUsed + "/" + NutrientTotal + "）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：瓶子改造失败 " + e.Message); }
+        }
+
         // ---- 营养片「用在龙头上」的委托（原版营养片**没有任何 target 钩子**，所以由我们自己挂，见 HydroNutrientTablet.cs） ----
         private static Func<GameItem, GameItem, bool> _tabletCan;
         private static Action<GameItem, GameItem> _tabletOn;
@@ -214,7 +328,10 @@ namespace TraitsProbablyFun
             try
             {
                 if (!PerkOn || tablet == null) return;
-                if (!string.Equals(tablet.identifier, NutrientTabletId, StringComparison.Ordinal)) return;
+                // 单片与**瓶子**都接（瓶子走 OnTabletBottleUsed，按张数折算）
+                bool isTablet = string.Equals(tablet.identifier, NutrientTabletId, StringComparison.Ordinal);
+                bool isBottle = string.Equals(tablet.identifier, NutrientBottleId, StringComparison.Ordinal);
+                if (!isTablet && !isBottle) return;
                 if (_tabletHooked.Contains(tablet)) return;
                 if (!_tabletBuilt)
                 {
@@ -227,7 +344,14 @@ namespace TraitsProbablyFun
                     };
                     _tabletOn = (src, target) =>
                     {
-                        try { if (PerkOn && (IsFaucet(target) || IsHydroManual(target))) OnNutrientUsed(src); }
+                        try
+                        {
+                            if (!PerkOn || !(IsFaucet(target) || IsHydroManual(target))) return;
+                            if (string.Equals(src.identifier, NutrientBottleId, StringComparison.Ordinal))
+                                OnTabletBottleUsed(src);      // 拖瓶子：数瓶内张数、只吃该吃的
+                            else
+                                OnNutrientUsed(src);           // 单片：老路径不变
+                        }
                         catch { }
                     };
                     _tabletBuilt = true;
@@ -249,6 +373,16 @@ namespace TraitsProbablyFun
         internal const string NutrientTabletId = "nutrient_tablet";
 
         /// <summary>
+        /// 营养片**瓶子**（`AmenitiesItemDirectory.NutrientTabletContainer()`：`CreateInventoryWindow(1, 9)`
+        /// + `AllowOnlyTaggedItemOwn(..., "NUTRIENT_TABLET")` ⇒ 只装营养片的 1×9 容器）。
+        /// owner 2026-11-28：拖瓶子也要能改造（玩家 Dino 实测「片是红的、瓶子反倒是绿的」）。
+        /// </summary>
+        internal const string NutrientBottleId = "nutrient_tablet_container";
+
+        /// <summary>瓶里没有营养片时的提示（12 语 CSV 键，文件处理出文案）。</summary>
+        private const string BottleEmptyKey = "dsp_hydro_bottle_empty";
+
+        /// <summary>
         /// 读档 / 换天兜底：把**现存**的营养片补挂改造委托。
         /// ⚠ #29（玩家 Boomerl4「更新后营养片放不进去」）根因之一：委托只在「物品创建」那一刻挂，
         ///   存档里已有的营养片（或读档后重建的实例）没被覆盖 —— 和 #19 万能液体同一个坑。
@@ -259,7 +393,8 @@ namespace TraitsProbablyFun
             try
             {
                 if (item == null) return false;
-                if (!string.Equals(item.identifier, NutrientTabletId, StringComparison.Ordinal)) return false;
+                if (!string.Equals(item.identifier, NutrientTabletId, StringComparison.Ordinal)
+                    && !string.Equals(item.identifier, NutrientBottleId, StringComparison.Ordinal)) return false;
                 if (seen != null && !seen.Add(item)) return false;
                 if (_tabletHooked.Contains(item)) return false;
                 AttachTabletHooks(item);
