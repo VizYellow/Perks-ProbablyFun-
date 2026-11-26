@@ -745,4 +745,4 @@ dsp_corner_market_description,イベントによる価格補正は、あなた�
 dsp_labor_cost_name,人件費
 dsp_labor_cost_description,ワイルドの人脈と夜間サービスの費用が30%上がる。
 dsp_renovation_name,改装
-dsp_renovation_description,最初の1週間は通常客が来ず、大家も家賃を取り立てない。基礎集客力が100上がる。
+dsp_renovation_description,最初の1週間は客が来ず、大家も家賃を取り立てない。開始時に店の改装 I を所持。

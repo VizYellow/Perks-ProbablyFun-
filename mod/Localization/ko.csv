@@ -745,4 +745,4 @@ dsp_corner_market_description,이벤트로 인한 가격 보정은 당신에게 
 dsp_labor_cost_name,인건비
 dsp_labor_cost_description,와일드의 인맥과 야간 서비스 비용이 30% 비싸집니다.
 dsp_renovation_name,인테리어
-dsp_renovation_description,"첫 주에는 일반 손님이 오지 않고, 집주인도 집세를 받지 않습니다. 기본 매력도가 100 오릅니다."
+dsp_renovation_description,"첫 주에는 손님이 오지 않고, 집주인도 집세를 받지 않습니다. 시작 시 매장 리모델링 I을 가진다."

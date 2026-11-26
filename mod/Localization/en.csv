@@ -737,4 +737,4 @@ dsp_corner_market_description,Price modifiers caused by events only take effect 
 dsp_labor_cost_name,Labor Costs
 dsp_labor_cost_description,Wilde's connections and the nightly services cost 30% more.
 dsp_renovation_name,Renovation
-dsp_renovation_description,For the first week there are no normal customers and the landlord does not collect rent. Base attraction is increased by 100.
+dsp_renovation_description,"For the first week there will be no customers, and the landlord will not collect rent. You start with Store Renovation I."
