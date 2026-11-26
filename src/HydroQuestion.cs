@@ -3898,6 +3898,49 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ============================ 槽位 → 上一轮作物（回种只认同种）============================
+        // 玩家报告（伊尔果 2026-11-26）：「水管水培混种」「自动重种是不是会经常种成别的种子啊」。
+        // 根因：产出斗是**一台机器一个**（所有种子槽的收获都落在同一个产出斗里），
+        // 而旧的回种逻辑只取「产出斗里第一颗 SEED」，混种时就会把 A 槽补成 B 作物。
+        // 修法：把「这个槽这一轮种的是什么」记进随档走的 ModData（键带槽位索引），回种时只认同种。
+        private const string SlotCropKeyPrefix = "dsp_hydro_slot_crop_";
+        private static readonly string[] _slotCropCache = new string[MaxSeedSlots];
+
+        /// <summary>记下某个种子槽这一轮种的是什么（按 seed.identifier）。幂等：值没变不写盘。</summary>
+        internal static void RememberSlotCrop(int index, string seedId)
+        {
+            try
+            {
+                if (index < 0 || index >= MaxSeedSlots) return;
+                if (string.IsNullOrEmpty(seedId)) return;
+                if (_slotCropCache[index] == seedId) return;
+                _slotCropCache[index] = seedId;
+                ModData.Set(SlotCropKeyPrefix + index, seedId);
+            }
+            catch { }
+        }
+
+        /// <summary>读某个种子槽上一轮种的作物；没有记忆返回 null（调用方退回旧逻辑）。</summary>
+        private static string RememberedSlotCrop(int index)
+        {
+            try
+            {
+                if (index < 0 || index >= MaxSeedSlots) return null;
+                if (!string.IsNullOrEmpty(_slotCropCache[index])) return _slotCropCache[index];
+                string v = ModData.Get(SlotCropKeyPrefix + index, null);
+                _slotCropCache[index] = v;
+                return v;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>
+        /// 没有同种种子时怎么办：false = 不补种（默认，槽位留空让玩家自己决定）；
+        /// true = 按原逻辑随便补一颗。**默认不种**是为了不再出现「偷偷种成别的作物」，
+        /// 真要改口径只改这一行。
+        /// </summary>
+        private const bool ReplantFallbackToAnySeed = false;
+
         private static void AutoReplant(int index)
         {
             if (!PenAutoReplantEnabled()) return;
@@ -3916,11 +3959,11 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                int seeds = 0;
+                // 先把产出区里所有候选种子挑出来（逐条 try：某一件坏掉不能打断整轮）
+                var candidates = new List<GameItem>();
                 string firstReject = null;
                 foreach (var it in kids)
                 {
-                    // 逐条 try：某一件坏掉（例如刚被收获销毁的对象）不能打断整轮补种
                     try
                     {
                         if (it == null) continue;
@@ -3929,31 +3972,65 @@ namespace TraitsProbablyFun
                         if (string.IsNullOrEmpty(id0)) continue;
                         if (!it.IsTag("SEED")) continue;
                         if (it.IsTag("CONTAINER_TAG")) continue;
-                        seeds++;
-                        // ⚠ 2026-11-24 修（「有一部分种子不会自动补上」）：
-                        //   以前这里要求 `IsItemOwned(it)`，而**刚收下来的自留种**是收获管线
-                        //   （`PlantHarvest.OutputOwnSeed` → `GraphUtils.TryAcceptAll(ctx.output, …)`）
-                        //   当场塞进产出区的，这一刻还没被打上「已拥有」——
-                        //   于是我们自己这道过滤把**最新鲜的那颗种子**跳过了，
-                        //   只有等产出归属修复（`FixOutputOwnership`，开窗口时才跑）之后才会补。
-                        //   表现就是「有时补、有时不补」。产出区里的东西本来就该算玩家的，先补标记再种。
-                        try
-                        {
-                            if (!GeneralHelper.IsItemOwned(it)) GeneralHelper.SetItemOwned(it, true);
-                        }
-                        catch { }
-                        if (GraphUtils.TryAcceptOnce(slot, it, 1) == 0)
-                        {
-                            Debug.Log(Plugin.LogTag + " 水管水培：槽 " + index + " 自动补种 " + it.identifier);
-                            return;
-                        }
-                        if (firstReject == null) firstReject = id0;
+                        candidates.Add(it);
                     }
                     catch (Exception inner) { LogConsumeError("补种单项", inner); }
                 }
-                Debug.Log(Plugin.LogTag + " 水管水培：槽 " + index + " 想自动补种但没补上（产出区种子 "
-                          + seeds + " 颗" + (firstReject != null ? "，第一颗 " + firstReject + " 塞不进槽" : "")
-                          + "）");
+
+                // 只认「这个槽上一轮种的那种」——混种时不再串作物（玩家 2026-11-26 报告）
+                string want = RememberedSlotCrop(index);
+                GameItem pick = null;
+                string how;
+                if (!string.IsNullOrEmpty(want))
+                {
+                    foreach (var c in candidates)
+                    {
+                        try { if (c.identifier == want) { pick = c; break; } } catch { }
+                    }
+                    how = pick != null ? "同种命中" : "没有同种种子";
+                }
+                else
+                {
+                    pick = candidates.Count > 0 ? candidates[0] : null;
+                    how = pick != null ? "槽位无记忆，按原逻辑取第一颗" : "产出区没种子";
+                }
+
+                if (pick == null)
+                {
+                    if (!string.IsNullOrEmpty(want) && !ReplantFallbackToAnySeed)
+                    {
+                        Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + want
+                                  + "，产出区 " + candidates.Count + " 颗种子但" + how
+                                  + " → 本次不补种（退化策略=不种）");
+                        return;
+                    }
+                    Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                              + "，" + how + " → 本次不补种");
+                    return;
+                }
+
+                // ⚠ 2026-11-24 修（「有一部分种子不会自动补上」）：
+                //   以前这里要求 `IsItemOwned(it)`，而**刚收下来的自留种**是收获管线
+                //   （`PlantHarvest.OutputOwnSeed` → `GraphUtils.TryAcceptAll(ctx.output, …)`）
+                //   当场塞进产出区的，这一刻还没被打上「已拥有」→ 我们自己这道过滤把最新鲜那颗跳过了。
+                //   产出区里的东西本来就该算玩家的，先补标记再种。
+                try
+                {
+                    if (!GeneralHelper.IsItemOwned(pick)) GeneralHelper.SetItemOwned(pick, true);
+                }
+                catch { }
+
+                if (GraphUtils.TryAcceptOnce(slot, pick, 1) == 0)
+                {
+                    RememberSlotCrop(index, pick.identifier);
+                    Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                              + "，本次选中 " + pick.identifier + "（" + how + "）");
+                    return;
+                }
+                if (firstReject == null) firstReject = pick.identifier;
+                Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                          + "，选中 " + (firstReject ?? "?") + "（" + how + "）但塞不进槽"
+                          + "（产出区种子 " + candidates.Count + " 颗）");
             }
             catch (Exception e)
             {

@@ -137,6 +137,9 @@ namespace TraitsProbablyFun
                     try { isSeed = seed.IsTag("SEED"); } catch { }
                     if (!isSeed) continue;
 
+                    // 记下「这个槽这一轮种的是什么」——回种只认同种（否则混种时会把 A 槽补成 B 作物）
+                    try { HydroQuestion.RememberSlotCrop(slotIndex, seed.identifier); } catch { }
+
                     try
                     {
                         if (GrowOneCycle(note, seed, slot, output)) done++;
