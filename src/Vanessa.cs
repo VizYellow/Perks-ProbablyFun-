@@ -496,7 +496,8 @@ namespace TraitsProbablyFun
                         //   对照：`ItemFeatureList.Discount(...)` 用的是 **`TemporaryBuying`**（ItemFeatureList.cs:146-158），
                         //   所以折扣活下来了 —— 正好就是玩家截图里「折扣在、加价没了」。
                         //   修法（owner 方向 A）：保持特征形态、只换类型 —— 字段照抄 PremiumBuy，但类型用 TemporaryBuying。
-                        //   ⚠ category 用 "dspPremiumBuy"：避让原版 premiumBuy 的同类覆盖/冲突（identifier 仍留 premiumBuy 便于识别）。
+                        //   ⚠ category 与 identifier 都取 "premiumBuy"（2026-11-27 审计规格）：vanilla 的供货商加价就是同一 category，
+                        //     工具提示/价格链路认得它；我们不再自己造 dspPremiumBuy 这个旁支 category。
                         //   ⚠ 生命周期：TemporaryBuying 在**成交完成**时会被清（`PlayerStore.cs:3167` 一笔业务完成后
                         //     backInv 全量 RemoveFeatureTemporaryBuying；另 `:2707` PerformOnSoldCheck 也清），
                         //     所以加价只作用于议价/成交这一刻，**玩家买走后不会留在物品上**（与顾客折扣一致，符合原版语义）。
@@ -514,7 +515,7 @@ namespace TraitsProbablyFun
                             var markup = new ItemFeature(ItemFeature.FeatureType.TemporaryBuying)
                             {
                                 identifier = "premiumBuy",
-                                category = "dspPremiumBuy",
+                                category = "premiumBuy",   // 按审计规格：与 identifier 一致，vanilla 的「供货商加价」也是这个 category
                                 valueStage = ItemFeature.ValueStage.Market,
                                 isFeatureMatch = true
                             };
