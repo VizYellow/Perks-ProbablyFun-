@@ -474,6 +474,46 @@ namespace TraitsProbablyFun
         /// 日历事件 id。注意：`RemoveAllEvent` / `IsEventActive` 都按这个字符串认，
         /// 所以只要玩家重复读档或狂潮期间存档，也只会有一份。
         /// </summary>
+        /// <summary>
+        /// **立刻开始改造狂潮**（owner 2026-11-28）：当「百万大军」是**周中靠「雄星壮志」随机拿到**的时候，
+        /// 原版口径「改造体出现的**次日**才开始」再也不会触发 —— 那时改造体早出场过
+        /// （`isAugIntroduced` 已 true、`DoneKey` 也早写过），而 `StartKey` 若已被写成过去某天就直接进了「狂潮结束」分支。
+        /// 所以这里把起始天设成**今天**、并立刻挂上 7 天事件。
+        /// 梵妮莎的排班条件正是 `TheyreMillions.FrenzyToday()`（Vanessa.cs:203），
+        /// 所以狂潮一开她当天就会来（这里再主动 `Schedule` 一次，不用等下次 `BeginDay`）。
+        /// </summary>
+        internal static void StartFrenzyNow(string reason)
+        {
+            try
+            {
+                if (!Active) return;
+                var station = StoreStation.Instance;
+                if (station == null) return;
+                int today = station.dayCounter;
+
+                int start = -1;
+                try { start = ModData.GetInt(StartKey, -1); } catch { }
+                if (start >= 0 && today >= start && today - start < FrenzyDays)
+                {
+                    Debug.Log(Plugin.LogTag + " 百万大军：狂潮已在进行（第 " + today + " 天，起于第 " + start
+                              + " 天），只补挂事件（" + reason + "）");
+                    EnsureFrenzyEvent(FrenzyDays - (today - start), reason);
+                    try { Vanessa.Schedule(reason + "：狂潮进行中"); } catch { }
+                    return;
+                }
+
+                try { ModData.SetInt(StartKey, today); } catch { }
+                try { ModData.SetInt(DoneKey, 1); } catch { }
+                EnsureFrenzyEvent(FrenzyDays, reason + "：立刻开潮");
+                Debug.Log(Plugin.LogTag + " 百万大军：" + reason + " 拿到这条特质 → **立刻**开始为期 "
+                          + FrenzyDays + " 天的改造体狂潮（起始第 " + today + " 天，不等「改造体出现的次日」）");
+                NightLog("dsp_millions_start");
+                // 梵妮莎剧情：狂潮已开 → 立刻排一次班（她当天就能到；Schedule 自己会去重/判 OPEN）
+                try { Vanessa.Schedule(reason + "：百万大军立刻开潮"); } catch { }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 百万大军：立刻开狂潮失败 " + e.Message); }
+        }
+
         private const string FrenzyEventId = "dsp_aug_frenzy";
 
         /// <summary>造一个「改造体狂潮」事件（7 天 / 武器·弹药·护甲 +25% / 模组 +50%）。</summary>

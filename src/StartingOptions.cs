@@ -824,6 +824,7 @@ namespace TraitsProbablyFun
                     case PerkVampire: Vampire.GrantAtStart(); break;
                     case PerkNineEleven: NineEleven.Ensure(reason); break;
                     case PerkNewWorld: NewWorld.Ensure(reason); break;
+                    case PerkTheyreMillions: TheyreMillions.StartFrenzyNow(reason); break;   // owner 2026-11-28：周中拿到就立刻开潮 + 立刻排梵妮莎
                     case PerkGodzilla: Godzilla.TryDeliverIfMonday(); break;
                     case PerkMeetingRoom: MeetingRoom.Apply(); break;
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
