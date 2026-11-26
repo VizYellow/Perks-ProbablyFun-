@@ -15,9 +15,10 @@ namespace TraitsProbablyFun
     ///     这里只负责「欠了就补成瘾」。
     ///   · 「缺失一个特质点数」= 开局点数合计为负，负几就欠几点（-1 → 1 个、-3 → 3 个），
     ///     上限 3（clamp），因为原版预算是 3 点。
-    ///   · 成瘾池 = **原版四个成瘾特质**（`StartingPerkList.NicotineAddiction/AlcoholAddiction/
+    ///   · 成瘾池 = **原版四个 + 本 mod 的成瘾（零食成瘾 / 吸血鬼）**（`StartingPerkList.NicotineAddiction/AlcoholAddiction/
     ///     NarcoticAddiction/GamblingAddiction`，见 StartingPerkList.cs:506/517/528/714）。
-    ///     不把本 mod 自己的成瘾（零食成瘾 `snack_addiction`）放进池子，避免「自己给自己发」的循环；
+    ///     owner 2026-11-26 追加：本 mod 的成瘾也要能抽到（含吸血鬼 `dsp_vampire`）；`dsp_addict` 自己不进池，
+    ///     避免「自己给自己发」的循环；
     ///     但玩家自己选的零食成瘾与这里抽到的不去重（原版本来就允许同时多种成瘾，
     ///     `HealthData` 每种单独算戒断，见 HealthData.cs:172-215）。
     ///   · 同一档开局**只发一次**：结果直接写进 `PlayerStore.startingPerks`（随档走），
@@ -28,15 +29,24 @@ namespace TraitsProbablyFun
     {
         private const string DoneKey = "dsp_addict_done";
 
-        /// <summary>原版成瘾池（顺序固定，保证同种子结果稳定）。</summary>
-        private static readonly string[] VanillaAddictionIds =
+        /// <summary>
+        /// 成瘾池（顺序固定，保证同种子结果稳定）：
+        ///   · 原版四个：nicotine / alcohol / narcotic / gambling（StartingPerkList.cs:506/517/528/714）；
+        ///   · 本 mod 的成瘾：零食成瘾 `dsp_snack_addiction`、吸血鬼 `dsp_vampire`
+        ///     （owner 2026-11-26 追加：「瘾君子也要可以随机出我们的成瘾特质（包括吸血鬼）」）。
+        ///   · **不含 `dsp_addict` 自己**（它不是成瘾，混进来会造成自我循环）。
+        /// </summary>
+        private static readonly string[] AddictionPool =
         {
             "nicotine_addiction",
             "alcohol_addiction",
             "narcotic_addiction",
             "gambling_addiction",
+            "dsp_snack_addiction",
+            "dsp_vampire",
         };
 
+        /// <summary>本 mod 的成瘾走 PerkDefs.Find（拿到的是注册表里的真定义），发完还要补跑它的开局效果。</summary>
         private static StartingPerk CreateVanilla(string id)
         {
             switch (id)
@@ -47,6 +57,20 @@ namespace TraitsProbablyFun
                 case "gambling_addiction": return StartingPerkList.GamblingAddiction();
                 default: return null;
             }
+        }
+
+        private static StartingPerk Create(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            // 我们自己的成瘾：直接取注册表里的定义（硬造会拿到 0 点/绿框的假定义，见 PerkDefs 注释）
+            if (id.StartsWith("dsp_", StringComparison.Ordinal))
+            {
+                var def = PerkDefs.Find(id);
+                if (def != null) return def;
+                Debug.LogWarning(Plugin.LogTag + " 瘾君子：注册表里找不到 " + id + "（本次跳过）");
+                return null;
+            }
+            return CreateVanilla(id);
         }
 
         /// <summary>开局（或局中经「雄星壮志 / 心灵重编程器」拿到）时结算一次。</summary>
@@ -103,7 +127,7 @@ namespace TraitsProbablyFun
 
                 // ③ 固定种子洗牌（runID + 缺失点数）⇒ 同一档重算也得到同一组
                 var pool = new List<string>();
-                foreach (var id in VanillaAddictionIds)
+                foreach (var id in AddictionPool)
                 {
                     if (!have.Contains(id)) pool.Add(id);
                 }
@@ -128,10 +152,17 @@ namespace TraitsProbablyFun
                 {
                     string id = pool[i];
                     StartingPerk perk = null;
-                    try { perk = CreateVanilla(id); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：构造 " + id + " 失败 " + e.Message); }
+                    try { perk = Create(id); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：构造 " + id + " 失败 " + e.Message); }
                     if (perk == null) continue;
                     try { store.startingPerks.Add(perk); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：加入 " + id + " 失败 " + e.Message); continue; }
                     Debug.Log(Plugin.LogTag + " 瘾君子：亏欠第 " + (i + 1) + " 点 → 随机成瘾 " + id);
+                    // 我们自己的成瘾（零食成瘾 / 吸血鬼）开局效果要补跑一次：
+                    // 零食成瘾 → SnackAddiction.SetupAtStart，吸血鬼 → Vampire.GrantAtStart（发血袋）
+                    if (id.StartsWith("dsp_", StringComparison.Ordinal))
+                    {
+                        try { StartingOptions.ApplySinglePerkStartEffect(id, "瘾君子发放"); }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：" + id + " 开局效果失败 " + e.Message); }
+                    }
                 }
 
                 // ④ 走一遍原版的开局戒断初始化（幂等：只是把 daysSince* 有瘾的设成 3，
