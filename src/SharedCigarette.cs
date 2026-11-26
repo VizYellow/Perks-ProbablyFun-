@@ -1407,6 +1407,8 @@ namespace TraitsProbablyFun
                 {
                     _boosting = true;
                     int after = Boost(client, now);
+                    Debug.Log(Plugin.LogTag + " 有烟同享：预算加成 " + now + " → " + after
+                              + "（+固定 " + BudgetFlat + " 再 +" + BudgetPercent + "%）");
                     client.SetBudget(after);
                     _boosting = false;
                     Debug.Log(Plugin.LogTag + " 有烟同享：预算 " + now + " → " + after
@@ -1513,7 +1515,13 @@ namespace TraitsProbablyFun
             int prevBase, prevBoosted;
             if (_budgetBase.TryGetValue(client, out prevBase) && _budgetBoosted.TryGetValue(client, out prevBoosted))
             {
-                if (value == prevBase) return prevBoosted;   // 原版又拿「同一个原始基准」刷新 → 重放固定结果（幂等）
+                // ⚠ 2026-11-28 修正（玩家 Life Goes On「散烟增加预算用不了了」）：
+                //   上一版为了防指数增长写成「非基准值一律原样放行」，结果原版每次刷新预算（送来的名义值
+                //   跟第一次不完全相等）就把加成**冲掉**了 —— 玩家看到的就是「增加预算没效果」。
+                //   正确口径（既持久又绝不叠乘）：
+                //     · `value <= prevBoosted`（原版又送来名义值 / 接近的刷新值）→ 一律抬到加成后的固定值；
+                //     · `value >  prevBoosted`（`ApplyBudgetModifier` 把膨胀后的值回灌）→ 原样放行，绝不乘第二次。
+                if (value <= prevBoosted) return prevBoosted;
                 // ⚠ 2026-11-27（程序审计）「3000 → ~10000」指数增长的根因：
                 //   原版 `StoreClient.SetBudget(int)`（StoreClient.cs:992-997）体内在 `clientBudget = budget` 之后
                 //   会调 `ApplyBudgetModifier()`（StoreClient.cs:1022-1066），把 UL_TOP_REVIEW / SEC_RELIABLE_VENDOR /
@@ -1523,9 +1531,9 @@ namespace TraitsProbablyFun
                 if (!_inflationLogged.Contains(client))
                 {
                     _inflationLogged.Add(client);
-                    Debug.Log(Plugin.LogTag + " 有烟同享：预算刷新收到非基准值 " + value
-                              + "（基准 " + prevBase + "，加成后应为 " + prevBoosted
-                              + "）→ 原样放行，不再叠乘（防指数增长）");
+                    Debug.Log(Plugin.LogTag + " 有烟同享：预算刷新收到膨胀值 " + value
+                              + "（名义 " + prevBase + "，加成后应 " + prevBoosted
+                              + "）→ 原样放行，不再叠乘（防指数增长）；此后的名义刷新仍会抬到加成值");
                 }
                 return value;
             }
