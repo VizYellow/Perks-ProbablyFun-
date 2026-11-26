@@ -44,6 +44,8 @@ namespace TraitsProbablyFun
 
         private static readonly Dictionary<StoreClient, int> _budgetPct = new Dictionary<StoreClient, int>();
         private static readonly Dictionary<StoreClient, int> _tradePct = new Dictionary<StoreClient, int>();
+        // 该客户已拿到的声望加成（赝品 0.6 / 正品 1.2），供 `RepBonusMultiplierPatch` 相乘用。
+        private static readonly Dictionary<StoreClient, double> _repBonus = new Dictionary<StoreClient, double>();
 
         private static StoreClient _shared;
         /// <summary>
@@ -445,12 +447,7 @@ namespace TraitsProbablyFun
                     LogIfWrapped(window, grid);
                     if (grid == null) return;
                     if (_menuOwner == __instance && !OwnRowsMissing(grid)) return;
- if (_repairFailed) return;
- if (Time.realtimeSinceStartup - _lastRepairAt < 2f) return;
- _lastRepairAt = Time.realtimeSinceStartup;
- _repairCount++;
- if (_repairCount > 20) { _repairFailed = true; Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单修复太频繁，停止重试（防止死循环）"); return; }
-                    Debug.Log(Plugin.LogTag + " 有烟同享：右键打开时发现扩展行丢失（多半是别的 mod 重建了菜单），补挂到空位");
+                    if (!TryBeginRepair("右键打开时发现扩展行丢失（多半是别的 mod 重建了菜单），补挂到空位")) return;
                     ReattachMissing(__instance, grid);
                     ApplyAllRows(__instance);   // 补挂完立刻刷可见性（否则当次要右键第二次才看到）
  if (OwnRowsMissing(grid)) _repairFailed = true;
@@ -520,9 +517,35 @@ namespace TraitsProbablyFun
             /// 现在**两处补挂之后都立刻调用这里**（`AttachOne` 建行时默认是隐藏的，
             /// 以前只有 Postfix 那一遍会把它显示出来，所以补挂完当次看不到）。
             /// </summary>
+            /// <summary>
+            /// 节流入口（Prefix 与 Late Postfix 共用）：2 秒一次、失败即封（`_repairFailed`）、累计超 20 次停。
+            /// 返回 true 表示这次可以修复（并已打日志）。
+            /// </summary>
+            internal static bool TryBeginRepair(string why)
+            {
+                if (MenuHookDisabled()) return false;
+                if (StoreNotOpen()) return false;
+                if (_repairFailed) return false;
+                if (Time.realtimeSinceStartup - _lastRepairAt < 2f) return false;
+                _lastRepairAt = Time.realtimeSinceStartup;
+                _repairCount++;
+                if (_repairCount > 20)
+                {
+                    _repairFailed = true;
+                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单修复太频繁，停止重试（防止死循环）");
+                    return false;
+                }
+                Debug.Log(Plugin.LogTag + " 有烟同享：" + why);
+                return true;
+            }
+
+            /// <summary>修复后仍旧缺行 → 直接封掉，避免下一帧再来一次（死循环第二道闸）。</summary>
+            internal static void FailRepair() { _repairFailed = true; }
+
             internal static void ApplyAllRows(ItemContextHandler __instance)
             {
                 if (__instance == null) return;
+                if (MenuHookDisabled()) return;
                 if (_menuOwner == null) return;
                 try
                 {
@@ -601,15 +624,21 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (__instance == null || _menuOwner != __instance) return;
+                    if (MenuHookDisabled()) return;                       // 兜底总闸
+                    if (StoreNotOpen()) return;                           // 过夜/关店拆建期绝不修复
                     var window = ModReflect.Get(__instance, "contextWindow") as PixelWindow;
                     if (window == null) return;
                     var grid = FindMenuGrid(window);
                     if (grid == null) return;
-                    if (OwnRowsMissing(grid))
+                    // ⚠ 2026-11-27 死循环修复：以前这里**没有节流**，过夜/关店时 OnEventPress 反复触发 →
+                    //   每帧 OwnRowsMissing 为真就 ReattachMissing→EnsureFreeCells→GrowGrid→window.Attach+Validate，
+                    //   每次新建 GridPixelElement/List 并重入窗口重建，单帧永不结束（玩家报的过夜/关店卡死）。
+                    //   现在与 Prefix 共用同一套节流（2s / 失败即封 / 超 20 次停）。
+                    if (OwnRowsMissing(grid) && ContextMenuPressPatch.TryBeginRepair("右键后置发现扩展行又被顶掉，补挂到空位"))
                     {
-                        Debug.Log(Plugin.LogTag + " 有烟同享：右键后置发现扩展行又被顶掉，补挂到空位");
                         ReattachMissing(__instance, grid);
                         ContextMenuPressPatch.ApplyAllRows(__instance);   // 同上：补挂完立刻刷一遍可见性
+                        if (OwnRowsMissing(grid)) ContextMenuPressPatch.FailRepair();
                     }
                     // 补丁 A：原版 EqualizeButtonWidths 只拉平原版那几个按钮，扩展行不管；
                     // 这里在一切都挂好之后，只用「可见行」重新等宽一次（隐藏行不参与、不膨胀）。
@@ -844,6 +873,27 @@ namespace TraitsProbablyFun
         /// </summary>
         internal const int MaxMenuRows = 32;
 
+        /// <summary>
+        /// **兜底开关（程序审计 2026-11-27 · 建议③）**：玩家反馈「关掉单项开关后日志仍显示菜单 hook 在工作」。
+        /// 这里给「有烟同享」的**右键菜单 hook** 一个总闸：ModData 键 `dsp_share_cigarette_menu_off` = 1 时
+        /// 菜单的补挂 / 复查 / 刷新 / 扩容全部跳过（特质本身的预算/声望效果不受影响，只是不在菜单里加行）。
+        /// </summary>
+        internal static bool MenuHookDisabled()
+        {
+            try { return ModData.GetInt("dsp_share_cigarette_menu_off", 0) == 1; } catch { return false; }
+        }
+
+        /// <summary>过夜/关店的过渡态：这时 UI 正在拆建，任何「补挂 + 重建窗口」都不该跑（死循环根因）。</summary>
+        private static bool StoreNotOpen()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                return store != null && store.storeState != PlayerStore.StoreState.OPEN;
+            }
+            catch { return false; }
+        }
+
         /// <summary>保证网格至少有 <paramref name="minFree"/> 个空单元格；不够就把所有行原样搬进更大的网格。</summary>
         private static GridPixelElement EnsureFreeCells(ItemContextHandler handler, GridPixelElement grid, int minFree)
         {
@@ -881,6 +931,19 @@ namespace TraitsProbablyFun
                                      + " 行（上限 " + MaxMenuRows + "），不再扩容、只补挂");
                     return grid;
                 }
+                var window = ModReflect.Get(handler, "contextWindow") as PixelWindow;
+                if (window != null && !ReferenceEquals(window.childElement, grid))
+                {
+                    // ⚠ 我们操作的是**嵌套**在别人外壳里的原版网格：这时 window.childElement 是外壳，
+                    //   一 Attach 就会把外壳换掉 → 对方 mod 的行全失效（玩家「伊尔果」2026-11-16 报的正是这个）。
+                    //   所以嵌套情况下**绝不扩容**，只能在原网格里找空位补挂。
+                    // ⚠ 2026-11-27（程序审计 · 中危 latent bug）：这个守卫**必须在搬行之前**——
+                    //   以前它放在下面（搬完才判），return 回去的 grid 已经被搬空（行全在 bigger 上、bigger 又没挂上）
+                    //   → 菜单清空 + 行孤儿。
+                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单被别的 mod 套着外壳，不做扩容（只在原有格子里补挂）");
+                    return grid;
+                }
+
                 var elems = new List<PixelElement>();
                 for (int y = 0; y < grid.gridHeight; y++)
                     for (int x = 0; x < grid.gridWidth; x++)
@@ -894,16 +957,6 @@ namespace TraitsProbablyFun
                 {
                     grid.Detach(e);
                     bigger.Attach(e);
-                }
-
-                var window = ModReflect.Get(handler, "contextWindow") as PixelWindow;
-                if (window != null && !ReferenceEquals(window.childElement, grid))
-                {
-                    // ⚠ 我们操作的是**嵌套**在别人外壳里的原版网格：这时 window.childElement 是外壳，
-                    //   一 Attach 就会把外壳换掉 → 对方 mod 的行全失效（玩家「伊尔果」2026-11-16 报的正是这个）。
-                    //   所以嵌套情况下**绝不扩容**，只能在原网格里找空位补挂。
-                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单被别的 mod 套着外壳，不做扩容（只在原有格子里补挂）");
-                    return grid;
                 }
                 if (window != null)
                 {
@@ -1277,6 +1330,7 @@ namespace TraitsProbablyFun
             {
                 // 叠加，不是覆盖：原版有些客户本身就有非 1.0 的倍率
                 client.tradeReputationMultiplier += repBonus;
+                _repBonus[client] = repBonus;
             }
             catch (Exception e)
             {
@@ -1472,6 +1526,67 @@ namespace TraitsProbablyFun
                 feature.SetValueModifier(buying ? -pct : pct);
 
                 __instance.AddItemFeature(feature);
+            }
+        }
+
+        // ---------------------------------------------------------------- 倍率/奖励：改成「相乘」而不是依赖快照
+
+        /// <summary>
+        /// **bug 修复 2026-11-27（散烟 + 打折 倍率不叠加）**：
+        /// 原版 `BargainUIManager.Refresh()`（BargainUIManager.cs:1103-1127）只在
+        /// `trackedClient != client`（:1106）时把 `baseTradeRepMultiplier = client.tradeReputationMultiplier`
+        /// （:1109）**快照一次**，之后不再刷新；而我们的 +0.6 是讲价中途递烟时才写进
+        /// `client.tradeReputationMultiplier`（本文件 :1279）⇒ 快照里永远是 1.0，
+        /// 于是折扣那侧算出来的只有 1.65、0.6 根本没进去（owner 报的「互斥」）。
+        /// 这里在 `ComputeDirectionalMultiplier`（BargainUIManager.cs:1146）上**相乘**补回来；
+        /// 和油嘴滑舌的 `NiceBoostPatch`（Silvertongue.cs:167-183）天然叠乘，互不覆盖。
+        /// </summary>
+        [HarmonyPatch(typeof(BargainUIManager), "ComputeDirectionalMultiplier")]
+        internal static class RepBonusMultiplierPatch
+        {
+            private static void Postfix(ref double __result)
+            {
+                try
+                {
+                    if (!Active || __result <= 0.0) return;
+                    var current = PlayerStore.Instance?.currentClientInstance;
+                    var client = current?.GetClientBlueprint();
+                    if (client == null) return;
+                    double bonus;
+                    if (!_repBonus.TryGetValue(client, out bonus) || bonus <= 0.0) return;
+                    double before = __result;
+                    __result *= 1.0 + bonus;
+                    Debug.Log(Plugin.LogTag + " 有烟同享：声望倍率相乘 " + before.ToString("0.00")
+                              + " ×(1+" + bonus.ToString("0.0") + ") → " + __result.ToString("0.00"));
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>
+        /// **bug 修复 2026-11-27（有烟同享 5% 交易奖励没生效）**：
+        /// 原来那 5% 是靠 `GameItem.OnAddedToClientArea` 给物品贴一个 Market 段特征
+        /// （本文件 :1432-1475），只要那件货没被重新加进顾客区就永远贴不上（`_tradePct` 只被 tooltip 读）。
+        /// 改成在结算入口 `StoreReputation.OnItemTraded`（StoreReputation.cs:216-255）的 Prefix 里
+        /// 直接把成交价按该客户的百分比放大 —— 声望 = `value/400`（:253），所以等价于「交易奖励 +N%」，
+        /// 且与原版/其它模组的任何倍率都自然叠乘（我们只改 `value`，不碰 `originalValue`）。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreReputation), nameof(StoreReputation.OnItemTraded))]
+        internal static class TradeRepBonusPatch
+        {
+            private static void Prefix(ref int value, StoreClient storeClient)
+            {
+                try
+                {
+                    if (!Active || storeClient == null) return;
+                    int pct;
+                    if (!_tradePct.TryGetValue(storeClient, out pct) || pct <= 0) return;
+                    int before = value;
+                    value = UnityEngine.Mathf.RoundToInt(value * (1f + pct / 100f));
+                    Debug.Log(Plugin.LogTag + " 有烟同享：交易奖励 +" + pct + "%（结算值 " + before
+                              + " → " + value + "）");
+                }
+                catch { }
             }
         }
 

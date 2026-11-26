@@ -724,7 +724,7 @@ dsp_new_world_rep_twoplustwo_flavor,물음표는 진짜 질문이 아니다. 등
 
 dsp_jackie_chan_name,장구리
 
-dsp_jackie_chan_description,쓰레기 속성의 아이템을 조합해 더 가치 높은 무기로 만들 수 있다. 전화 벨소리가 아시아풍 멜로디로 바뀐다. 쓰레기를 우클릭하면 같은 보관함 안의 쓰레기를 함께 조합한다.
+dsp_jackie_chan_description,같은 보관함 안의 쓰레기 속성 아이템을 우클릭으로 무기로 조합할 수 있다. 전화 벨소리가 아시아풍 멜로디로 바뀐다.
 
 dsp_jackie_merge,합치기
 

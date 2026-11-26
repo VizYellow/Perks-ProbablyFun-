@@ -722,7 +722,7 @@ dsp_new_world_rep_twoplustwo_desc,…
 dsp_new_world_rep_twoplustwo_flavor,问号不是真正的问题，等号才是。
 
 dsp_jackie_chan_name,成龙
-dsp_jackie_chan_description,你可以将带有垃圾属性的物品拼合成价值更高的武器。电话铃声会被一段亚洲主题旋律取代。右键拼合同一容器中的垃圾。
+dsp_jackie_chan_description,你可以右键将同一容器中带有垃圾属性的物品拼合成武器。你的电话铃声会被一段亚洲主题旋律取代。
 dsp_jackie_merge,拼合
 dsp_jackie_done,用 {0} 件垃圾（价值 {1}）拼出了 {2}。
 dsp_jackie_no_junk,身上没有垃圾物品。

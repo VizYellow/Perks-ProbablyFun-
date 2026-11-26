@@ -723,7 +723,7 @@ dsp_new_world_rep_twoplustwo_desc,…
 dsp_new_world_rep_twoplustwo_flavor,O ponto de interrogação não é a verdadeira pergunta. O sinal de igual é.
 
 dsp_jackie_chan_name,Jackie Chan
-dsp_jackie_chan_description,Você pode combinar itens com a propriedade lixo em armas mais valiosas. O toque do telefone é substituído por uma melodia de tema asiático. Clique com o botão direito no lixo para combinar o lixo no mesmo contêiner.
+dsp_jackie_chan_description,Você pode clicar com o botão direito para combinar itens com a propriedade lixo do mesmo contêiner em armas. O toque do telefone é substituído por uma melodia de tema asiático.
 dsp_jackie_merge,Combinar
 dsp_jackie_done,Combinou {0} item(ns) de lixo (valor {1}) em {2}.
 dsp_jackie_no_junk,Você não tem itens de lixo.

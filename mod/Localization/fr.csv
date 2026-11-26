@@ -723,7 +723,7 @@ dsp_new_world_rep_twoplustwo_desc,…
 dsp_new_world_rep_twoplustwo_flavor,Le point d'interrogation n'est pas la vraie question. Le signe égal l'est.
 
 dsp_jackie_chan_name,Jackie Chan
-dsp_jackie_chan_description,Vous pouvez combiner des objets ayant la propriété « déchet » en armes plus précieuses. La sonnerie de téléphone est remplacée par une mélodie à thème asiatique. Un clic droit sur un déchet combine les déchets du même conteneur.
+dsp_jackie_chan_description,Vous pouvez faire un clic droit pour combiner les objets ayant la propriété « déchet » du même conteneur en armes. Votre sonnerie de téléphone est remplacée par une mélodie à thème asiatique.
 dsp_jackie_merge,Combiner
 dsp_jackie_done,Combinaison de {0} objet(s) déchet (valeur {1}) en {2}.
 dsp_jackie_no_junk,Vous n'avez aucun objet déchet.

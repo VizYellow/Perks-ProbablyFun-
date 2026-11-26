@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -17,7 +17,7 @@ namespace TraitsProbablyFun
     ///   ③ 不灌水：`CanWater` 恒真、`HandleWaterConsumption` 不调、`HandleNutriment` 不调
     ///      （原版这两步都要读机器水槽，水槽空着本来也会直接 return）；
     ///   ④ 按水质扣血：原版 `HandleContaminant` 读水槽分项污染，我们没水 → 改成按当天水龙头水质、
-    ///      用原版那张分档表算（`HydroQuestion.ApplyQualityDamageForMachine`）。
+    ///      用原版那张分档表算（`HydroponicHelper.HandleContaminant`）。
     ///
     /// 其余全部照抄原版：`plant.onGrowTick` → `RunGrowTickHooks` → 进度 +8 → 熟了就 `FinishGrowing`，
     /// 多年生走 `StartNextFruitingCycle`，一年生走「解除取出限制 → Destroy」。
@@ -188,7 +188,7 @@ namespace TraitsProbablyFun
 
             // ── 原版：每个 tick 跑一次 `HandleNutriment` + `HandleContaminant`（HydroponicHelper.cs:278-282）──
             // 不灌水：养分那一步原版就要读水槽（空 → return），这里直接跳过；
-            // 污染改成「按当天水龙头水质」由 `ApplyQualityDamageForMachine` 统一结算一次（口径同旧路径）。
+            // 污染改成「按当天水龙头水质」由 `HydroponicHelper.HandleContaminant` 统一结算一次（口径同旧路径）。
             try
             {
                 // 植物定义自己的钩子（原版 HydroponicHelper.cs:285）

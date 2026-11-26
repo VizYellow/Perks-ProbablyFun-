@@ -724,7 +724,7 @@ dsp_new_world_rep_twoplustwo_flavor,疑問符は本当の問いではない。�
 
 dsp_jackie_chan_name,ジャッキー・チャン
 
-dsp_jackie_chan_description,ゴミ属性のアイテムを組み合わせて、より価値の高い武器にできる。電話の着信音がアジア風のメロディに置き換わる。ゴミを右クリックすると、同じコンテナ内のゴミをまとめて組み合わせる。
+dsp_jackie_chan_description,同じコンテナ内のゴミ属性のアイテムを右クリックで武器に組み合わせられる。電話の着信音がアジア風のメロディに置き換わる。
 
 dsp_jackie_merge,組み合わせ
 

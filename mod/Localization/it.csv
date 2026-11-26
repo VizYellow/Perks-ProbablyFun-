@@ -723,7 +723,7 @@ dsp_new_world_rep_twoplustwo_desc,…
 dsp_new_world_rep_twoplustwo_flavor,Il punto interrogativo non è la vera domanda. Il segno uguale lo è.
 
 dsp_jackie_chan_name,Jackie Chan
-dsp_jackie_chan_description,Puoi combinare gli oggetti con la proprietà spazzatura in armi più preziose. La suoneria del telefono viene sostituita con una melodia a tema asiatico. Clic destro sulla spazzatura combina la spazzatura nello stesso contenitore.
+dsp_jackie_chan_description,Puoi fare clic destro per combinare in armi gli oggetti con la proprietà spazzatura nello stesso contenitore. La suoneria del telefono viene sostituita con una melodia a tema asiatico.
 dsp_jackie_merge,Combina
 dsp_jackie_done,Hai combinato {0} oggetto/i spazzatura (valore {1}) in {2}.
 dsp_jackie_no_junk,Non hai oggetti spazzatura.

@@ -722,7 +722,7 @@ dsp_new_world_rep_twoplustwo_desc,…
 dsp_new_world_rep_twoplustwo_flavor,The question mark is not the real question. The equals sign is.
 
 dsp_jackie_chan_name,Jackie Chan
-dsp_jackie_chan_description,You can combine junk items into more valuable weapons. The phone ringtone is replaced with an Asian-themed melody. Right-click junk to combine the junk in the same container.
+dsp_jackie_chan_description,You can right-click to combine items with the junk property in the same container into weapons. Your phone ringtone is replaced with an Asian-themed melody.
 dsp_jackie_merge,Combine
 dsp_jackie_done,Combined {0} junk item(s) (worth {1}) into {2}.
 dsp_jackie_no_junk,You have no junk items.
