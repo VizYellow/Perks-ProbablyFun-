@@ -429,6 +429,37 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 【审计 2026-11-26 定位的第二条路径】day < 1 时连 `CheckRentDay()` 一起跳过。
+        ///
+        /// 房东上门有两条路：
+        ///   ① `AdvCalendarUIManager.HandleInnateEvent()` 激活/排队 `rent_day` 事件
+        ///      （AdvCalendarUIManager.cs:158-175）—— 上一条 IsPayingRent 的 Postfix 已经挡住；
+        ///   ② **`StoreClientManager.CheckRentDay()`**（StoreClientManager.cs:508-560）——
+        ///      每天生成客户时被调用（StoreClientManager.cs:187），判据是 `GetRentDayCounter() == 0`
+        ///      （:510），而 `GetRentDayCounter()`（PlayerStore.cs:1509-1513）= `(7 - dayCounter % 7) % 7`
+        ///      ⇒ **`dayCounter % 7 == 0` 时就是 0**。装修把起始日压到 -6，day 0（第一周最后一天）
+        ///      正好 `0 % 7 == 0` → 房东照样上门。这条之前漏了。
+        /// 同一天这里还会塞 merchant（:540）和可能的 loan_shark（:546-…），「第一周无顾客」应当全挡，
+        /// 所以直接跳过整个方法最干净。
+        /// 另：`RenovationStartPatch` 里把 `dayUntilRent` 改成 13 **对判定无效** —— GetRentDayCounter()
+        /// 不读 dayUntilRent，它只用于日历面板显示「还有几天交租」。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.CheckRentDay))]
+        internal static class RenovationNoRentDayClientPatch
+        {
+            private static bool Prefix()
+            {
+                try
+                {
+                    if (!BeforeDayOne()) return true;
+                    Debug.Log(Plugin.LogTag + " 装修：day<1，跳过 CheckRentDay（房东/商人/放债人不来）");
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
         /// <summary>day < 1 时不当「该交租的人」，租金日事件不激活也不入队。</summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.IsPayingRent))]
         internal static class RenovationNoRentPatch

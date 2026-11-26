@@ -181,6 +181,12 @@ namespace TraitsProbablyFun
         public const string PerkLaborCost = "dsp_labor_cost";
         /// <summary>装修：开局第一周普通顾客不上门、房东不收租、基础吸引力 +100（cost=2，绿/花点）。</summary>
         public const string PerkRenovation = "dsp_renovation";
+
+        /// <summary>
+        /// 瘾君子（0 点，owner 2026-11-26）：点数不低于 -3 也能开局；
+        /// 每欠 1 点就从**原版**成瘾池随机送 1 个成瘾特质（同一档开局定死，读档不重摇）。
+        /// </summary>
+        public const string PerkAddict = "dsp_addict";
         // ---- 纪念特质（owner 2026-11-12）----
         public const string PerkThousandMiles = "dsp_thousand_miles";            // 千千静听 -2（绿，放音乐时 +5% 交易奖励）
         public const string PerkOneForTenThousand = "dsp_one_for_ten_thousand";  // 万众一心 0（黄，所有派系声望同步变化）
@@ -226,6 +232,7 @@ namespace TraitsProbablyFun
             PerkTaintedWitness,
             PerkSummonAnytime,
             PerkCornerMarket, PerkLaborCost, PerkRenovation,
+            PerkAddict,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -577,6 +584,9 @@ namespace TraitsProbablyFun
             AddPerk(PerkLaborCost, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
             AddPerk(PerkRenovation, 2, StartingPerk.StartingPerkType.POSITIVE);
+            // 瘾君子：cost=0（不花也不送）；效果是混合型（允许欠着点数开局 + 按欠的点数送成瘾），
+            // 按 owner 倾向与现有 0 点特质（如报纸指南）一致记 POSITIVE
+            AddPerk(PerkAddict, 0, StartingPerk.StartingPerkType.POSITIVE);
             // 张娟 / Jane Smith：+1 红（所有人名字都变成张伟/张娟）
             AddPerk(PerkJaneSmith, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 双向选择：-1 绿（未成交顾客离店 → 队列补一名顾客，每天一次）
@@ -745,6 +755,8 @@ namespace TraitsProbablyFun
             if (Has(PerkBeerHallOrator)) BeerHallOrator.GrantAtStart();
             // 昭昭天命：幸运按天数对账 + 开局发所有甜食
             if (Has(PerkManifestDestiny)) { ManifestDestiny.Reconcile("开局"); ManifestDestiny.GrantTreats(); }
+            // 瘾君子：按「欠的点数」从原版成瘾池补成瘾（同档只发一次，结果写进 startingPerks 随档走）
+            if (Has(PerkAddict)) Addict.ApplyAtNewGame("开局");
             // 第三新东京市：房租 ×1.5 对账 + 开局发奢侈品灯牌
             if (Has(PerkTokyo3)) { Tokyo3.EnsureRentScaled("开局"); Tokyo3.GrantSign(); }
             // 吸血鬼：开局发一个血袋
@@ -830,6 +842,7 @@ namespace TraitsProbablyFun
                     // Has 分支中，周中拿到必须自己补一次（Ensure 幂等，场景没建好会下次开门补）。
                     case PerkWaterVending: WaterVending.Ensure("雄星壮志发放"); break;
                     case PerkStablePartnership: StablePartnershipToggle.EnsureSetup(reason); break;
+                    case PerkAddict: Addict.ApplyAtNewGame(reason); break;
                     case PerkNewspaperStand: NewspaperStand.EnsureSetup(); break;
                     case PerkRatInfestation: RatInfestation.EnsureSetup(); break;
                     case PerkVendetta: Vendetta.EnsureSetup(); break;
