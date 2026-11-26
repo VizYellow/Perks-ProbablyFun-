@@ -11,7 +11,7 @@ namespace TraitsProbablyFun
     ///     预算非常高；台词「我叫梵妮莎。」「谢谢，给我来点模组，谢谢。」
     ///   · 若她没被枪毙且有成交 → 「谢谢，你是朋友。这个我们不需要，给你。」+ 柜台留 **200 信用点食品券**；
     ///     之后成为**固定商人**：收购**非 ai 模组的模组 / 能量电池 / 材料 / 医疗用品**，
-    ///     出售 AI 模组（数量随时间增加，价格系数 +10%，owner 2026-11-24 由「友情价 -25%」改来），预算参照通缉犯商人；
+    ///     出售 AI 模组（数量随时间增加，**友情价 −5%**（2026-11-27 由 +10% 改来；更早是 −25%）），预算参照通缉犯商人；
     ///     台词「我是梵妮莎。」「需要模组，出售加工过的模组。」
     ///     她的违禁品不加价、也不产生犯罪度（owner 2026-11-20 定稿）。
     ///     任何成交后离开 →「谢谢，朋友，多吃点。」并留下 **50 信用点食品券**。
@@ -43,11 +43,17 @@ namespace TraitsProbablyFun
         private const int ShopStamp = 50;
         /// <summary>
         /// 她摊上 AI 模组的**价格系数**（正数 = 比原价贵）。
-        /// owner 2026-11-24：「梵妮莎的价格系数砍到 +10%」——
-        /// 原来是「友情价 -25%」（`FriendDiscount = 25`，`Discount(-25)`），
+        /// owner 2026-11-24：「砍到 +10%」→ 2026-11-27 再定稿为 **−5%（并改名为「友情价」）**——
+        /// 原来是「友情价 -25%」（`FriendDiscount = 25`，`Discount(-25)`）；2026-11-26 曾改成 +10% 加价，2026-11-27 定稿为 **−5% 折扣**，
         /// 玩家「傻豆」反馈「300 一个受限神经模组太超模」，于是直接改成比原价贵 10%。
         /// </summary>
-        private const int PricePercent = 10;
+        /// <summary>
+        /// 她货上的价格系数（**正=加价 / 负=折扣**）。owner 2026-11-27 定稿：由「+10% 加价」改为 **−5%（折扣）**。
+        /// 推导：`FriendDiscount = -PricePercent = 5`，调用处 `ItemFeatureList.Discount(-FriendDiscount)` = `Discount(-5)`，
+        /// 再 `SetValueModifier(-5)` ⇒ 暴露前后都是 −5%。
+        /// 历史：曾是「友情价 −25%」（`FriendDiscount = 25`、`Discount(-25)`），后改为 +10% 加价，现为 −5% 折扣。
+        /// </summary>
+        private const int PricePercent = -5;
         /// <summary>旧名保留（有些日志/注释还引用它）：现在的语义是「价格系数」，不再是折扣。</summary>
         private const int FriendDiscount = -PricePercent;
         /// <summary>owner 2026-11-23：配给站被拒之门外时她留的「合成肉罐头」= 原版 processed_meat
@@ -486,6 +492,18 @@ namespace TraitsProbablyFun
                         // preExposeValueModifier、被顾客/放大镜**暴露后**改读 valueModifier ——
                         // 工厂只设了前者，不补的话暴露之后 -25% 会悄悄变回原价。
                         try { f.SetValueModifier(-FriendDiscount); } catch { }
+                        // ⚠ 2026-11-27 owner：这一修正**改名为「友情价」**（原来显示的是原版「顾客折扣」标签）。
+                        //   键 `dsp_vanessa_friend_price` 已存在于 mod CSV（zh.csv:585「友情价」）。
+                        //   取不到就退回中文兜底，绝不把原始 key 显示给玩家。
+                        try
+                        {
+                            string priceLabel = Txt.Get("dsp_vanessa_friend_price");
+                            if (string.IsNullOrEmpty(priceLabel) || priceLabel == "dsp_vanessa_friend_price")
+                                priceLabel = "友情价";
+                            f.SetPublicDisplay(priceLabel);
+                            f.SetActualDisplay(priceLabel);
+                        }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：设置『友情价』标签失败 " + e.Message); }
                         item.AddItemFeature(f);
 
                         // ⚠ 2026-11-27 玩家截图：梵妮莎一走，她货上的「供货商加价」就没了（折扣却还在）。
@@ -585,7 +603,8 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：摆 AI 模组失败 " + e.Message); }
             }
             try { PlayerStore.Instance.OnWeightedAreaChanged(); } catch { }   // 让「买卖」面板立刻看到这些货
-            Debug.Log(Plugin.LogTag + " 梵妮莎：摆上 " + placed + " 个 AI 模组（价格系数 +" + PricePercent + "%）");
+            Debug.Log(Plugin.LogTag + " 梵妮莎：摆上 " + placed + " 个 AI 模组（友情价 "
+                          + (PricePercent > 0 ? "+" : "") + PricePercent + "%）");
         }
 
         // ---------------------------------------------------------------- 离开结算
