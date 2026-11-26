@@ -94,6 +94,12 @@ namespace TraitsProbablyFun
             "ContainerHelper", "InitContainerItem", "InitBackpackItem", "InitSmugglerBay", "SetShape",
         };
 
+        /// <summary>容器类的 id 后缀（含审计建议放宽的 `_box`/`_bay`/`_storage`/`_smuggler`/`_crate`）。</summary>
+        private static readonly string[] ContainerIdSuffixes =
+        {
+            "_container", "_box", "_bay", "_storage", "_smuggler", "_crate",
+        };
+
         private static readonly string[] ContainerIds =
         {
             // XUXU 烟酒拓展（BrewingExpansion）三件：迷你储存区 / 多功能收纳仓 / 防潮盒
@@ -109,20 +115,31 @@ namespace TraitsProbablyFun
                 {
                     if (string.Equals(id, ContainerIds[i], StringComparison.Ordinal)) return true;
                 }
-                // 模组容器的命名习惯：`be_` 前缀 / `_container` 后缀（只用来判断「别回空壳」，误判也只是让异常上抛）
+                // 模组容器的命名习惯（只用来判断「别回空壳」）：
+                //   有意的取舍 —— **漏判的代价是僵尸容器（严重）**，误判的代价只是让异常上抛、丢这一件的 #11 兜底，
+                //   所以宁可多判。
                 if (id.StartsWith("be_", StringComparison.Ordinal)) return true;
-                if (id.EndsWith("_container", StringComparison.Ordinal)) return true;
+                for (int i = 0; i < ContainerIdSuffixes.Length; i++)
+                {
+                    if (id.EndsWith(ContainerIdSuffixes[i], StringComparison.Ordinal)) return true;
+                }
 
                 if (ex == null) return false;
+
+                // ⚠ 2026-11-27 审计指出的缺口：以前只有 `StackTrace` 为空才退回 `ToString()`。
+                //   但 `TypeInitializationException` 的 StackTrace **非空**（只有"类型初始化"那一层帧），
+                //   真正的容器帧藏在 `InnerException` 链里 → 会漏判 → 容器又回空壳 → 僵尸容器复现。
+                //   所以这里**始终**把 `ex.ToString()`（含 InnerException 链 + 完整堆栈）纳入检查，
+                //   两份文本都搜一遍。
                 string stack = "";
                 try { stack = ex.StackTrace ?? ""; } catch { }
-                if (string.IsNullOrEmpty(stack))
-                {
-                    try { stack = ex.ToString(); } catch { }
-                }
+                string full = "";
+                try { full = ex.ToString() ?? ""; } catch { }
                 for (int i = 0; i < ContainerStackMarkers.Length; i++)
                 {
-                    if (stack.IndexOf(ContainerStackMarkers[i], StringComparison.Ordinal) >= 0) return true;
+                    string m = ContainerStackMarkers[i];
+                    if (stack.IndexOf(m, StringComparison.Ordinal) >= 0) return true;
+                    if (full.IndexOf(m, StringComparison.Ordinal) >= 0) return true;
                 }
             }
             catch { }
