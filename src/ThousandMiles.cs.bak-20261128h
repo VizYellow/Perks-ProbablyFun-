@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 千千静听 / A Thousand Miles（纪念 2026/11/8 达成 1000 订阅）：**播放音乐时获得 5% 交易奖励**。
+    ///
+    /// 「在放音乐」的判定（已反编译核实）：`EmporiumEntry.Instance.cassettePlayer` 这台磁带机，
+    /// 标签 `CASETTE_PLAYER_STATE_INT`：0 = 停止、1 = 播放中、2 = 暂停
+    /// （`MachineCassettePlayer.cs:13/143-169/205-209`，播放时它调 `AudioManager.PlayMusic`）。
+    ///
+    /// 交易奖励的算法照抄本模组的「开门红」：在物品摆进客户区那一刻
+    /// （`GameItem.OnAddedToClientArea`）给它挂一个 `TemporaryBuying` / `TemporarySelling` 特性，
+    /// 数值走 `SetPreExposedValueMod(±百分比)` —— 和原版特质加价/让价是同一套东西。
+    ///
+    /// ⚠ 2026-11-13 玩家「小米智能收割机」报「千千静听有时无法生效」。原来的写法**只在物品进入客户区那一刻**
+    /// 判一次音乐状态和顾客意图，而 `currentClientInstance` 可能还没来（blueprint 为 null 就直接 return）：
+    ///   · 先把货摆好、再叫顾客 → 摆的时候没有顾客 → 一个奖励都没挂；
+    ///   · 顾客已经站在柜台、再把磁带机打开 → 物品早摆好了 → 也不会补。
+    /// 现在改成「三处触发、同一套幂等逻辑」：
+    ///   ① `GameItem.OnAddedToClientArea`（摆上去那一瞬）；
+    ///   ② `StoreClientInstance.CreateClientInstance`（顾客到场 → 客户区已有的货重算）；
+    ///   ③ `MachineCassettePlayer.OnPlayButtonPressed`（开/暂停/恢复音乐 → 客户区整片重算）。
+    /// 三者都走 `ApplyOne()`，重复调用只是重设同一个 `dspThousandMiles*` 特性，不会叠加。
+    /// </summary>
+    internal static class ThousandMiles
+    {
+        internal const int BonusPercent = 5;
+        private const string StateTag = "CASETTE_PLAYER_STATE_INT";
+        private const string FeatureBuy = "dspThousandMilesBuy";
+        private const string FeatureSell = "dspThousandMilesSell";
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkThousandMiles);
+
+        /// <summary>
+        /// 现在是不是在放音乐。判定放宽成「磁带机在放」**或**「全局音乐源在放」：
+        ///   · 磁带机状态：0 停 / 1 放 / 2 暂停（`CASETTE_PLAYER_STATE_INT`）；
+        ///   · 全局音乐源：`AudioManager.Instance.audioSourceMusic.isPlaying`。
+        /// 原版里会调 `AudioManager.PlayMusic` 的只有磁带机（MachineCassettePlayer.cs:209），
+        /// 所以不会误判成常驻；而任何第三方 mod（如「黑洞电台」）只要走这个通道放音，
+        /// 千千静听的 5% 交易奖励也会跟着算进去（2026-11-20 玩家「我先跑路了」请求联动）。
+        /// </summary>
+        internal static bool MusicPlaying
+        {
+            get
+            {
+                try
+                {
+                    var entry = EmporiumEntry.Instance;
+                    var machine = entry != null ? entry.cassettePlayer : null;
+                    if (machine != null && machine.GetTagReadonly(StateTag).GetInt() == 1) return true;
+                }
+                catch { }
+
+                try
+                {
+                    // 只读 mInstance，别触发 Instance 的懒建（场景没就绪时它内部会 GameObject.Find → NRE）。
+                    if (!AudioManager.Exists) return false;
+                    var src = AudioManager.Instance.audioSourceMusic;
+                    return src != null && src.isPlaying;
+                }
+                catch { return false; }
+            }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToClientArea))]
+        internal static class TradeBonusPatch
+        {
+            private static void Postfix(GameItem __instance) { ApplyOne(__instance, "摆上客户区"); }
+        }
+
+        /// <summary>
+        /// 顾客到场：客户区里已经摆好的货按这位顾客的意图重算一次。
+        ///
+        /// ⚠ 必须挂在 `PlayerStore.GetNextClient()`（PlayerStore.cs:1331-1345）的 Postfix 上，**不能**挂
+        /// `StoreClientInstance.CreateClientInstance`：后者只是工厂方法，`currentClientInstance` 是在
+        /// `GetNextClient()` 里 `CreateClientInstance(...)` **返回之后**才赋值的（:1343），
+        /// 在工厂的 Postfix 里读 `currentClientInstance` 还是 null（`CanNextClient` 也要求它为 null）
+        /// → 整段重算直接 return。玩家 2026-11-13 复现「和空间站工程师交易稳定触发不了千千静听」：
+        /// 材料早就摆在柜台上（那时没顾客），叫来工程师后又不重算 → 一次奖励都没挂上。
+        /// 早晨那几位特殊客户（mob/sec/hitman/cartel/lou）走 `SetupWaitingClient(string)`，同样补一份。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetNextClient))]
+        internal static class NextClientPatch
+        {
+            private static void Postfix() { RescanFront("叫下一位顾客"); }
+        }
+
+        /// <summary>早晨的特殊客户（`SetupWaitingClient` 里直接给 currentClientInstance 赋值）。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.SetupWaitingClient))]
+        internal static class WaitingClientPatch
+        {
+            private static void Postfix() { RescanFront("早晨客户到场"); }
+        }
+
+        /// <summary>开 / 暂停 / 恢复音乐：客户区整片重算（该挂的挂、该摘的摘）。</summary>
+        [HarmonyPatch(typeof(MachineCassettePlayer), nameof(MachineCassettePlayer.OnPlayButtonPressed))]
+        internal static class CassetteButtonPatch
+        {
+            private static void Postfix() { RescanFront("磁带机按钮"); }
+        }
+
+        /// <summary>
+        /// 顾客区 / 柜台整片重算。
+        ///
+        /// ⚠ 玩家反馈（2026-11-14，RUST流风）：「千千静听只在收购时生效……把物品放到**外**柜台获得 +5%
+        /// 奖励的标签，**内**柜台没有（可以手快拖到外面吃标签再卖）」。
+        /// 根因就是这里以前**只扫 `frontInvinvElement`（外柜台）**：顾客拿过来卖的货落在外柜台 → 有标签；
+        /// 我们自己摆在内柜台（`backInvinvElement`）待卖的货从来没被扫过 → 一个标签都不挂，
+        /// 于是「只有收购方向生效」，而且还能靠「拖到外柜台蹭一下标签」白嫖。
+        /// 现在两个柜台都扫，买卖两个方向、内外两个柜台都吃这个 5%，蹭标签的路子也随之失效。
+        /// </summary>
+        private static void RescanFront(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                EnsureBackHook();   // 内柜台的「放上去立刻挂标签」钩子（幂等，换实例重挂）
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                int n = ScanCounter(entry.frontInvinvElement, reason, "外柜台")
+                      + ScanCounter(entry.backInvinvElement, reason, "内柜台");
+                if (n > 0)
+                    Debug.Log(Plugin.LogTag + " 千千静听：[" + reason + "] 重算柜台 " + n
+                              + " 件（音乐=" + MusicPlaying + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 千千静听：重算柜台失败 " + e.Message);
+            }
+        }
+
+        private static GameInventory _hookedBackInv;
+
+        /// <summary>
+        /// 内柜台（`backInvinvElement`）的「放上去立刻挂标签」钩子。
+        ///
+        /// ⚠ 玩家 2026-11-14 再报（赛博猫娘）：「并没修复，千千静听还是需要先到上半边蹭一下才能看到 buff」。
+        /// 上一版只改了 `RescanFront` 扫两个柜台，但 `RescanFront` 只在「叫下一位顾客 / 开音乐」时跑；
+        /// 顾客已经在柜台、玩家再往内柜台放货的那一刻，没有任何触发 → 标签还是不挂。
+        /// 这里给内柜台的 `onSlotAddItemEndFunc` 追加回调：放进去就 `ApplyOne`（有顾客在就立刻挂；
+        /// 没顾客在 `ApplyOne` 会 return，等「叫下一位」那次整片重算兜住）。原版对这个回调是赋值式，
+        /// 所以每次 `RescanFront` 都 `EnsureBackHook` 重挂一次（幂等，实例换了也重挂）。
+        /// </summary>
+        internal static void EnsureBackHook()
+        {
+            if (!Active) return;
+            try
+            {
+                var back = EmporiumEntry.Instance?.backInvinvElement;
+                if (back == null) return;
+                if (ReferenceEquals(_hookedBackInv, back)) return;
+                back.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(
+                    back.onSlotAddItemEndFunc,
+                    (Action<GameItem, GameInventory, SlotMarker>)((it, inv, mk) => ApplyOne(it, "摆上内柜台")));
+                _hookedBackInv = back;
+                Debug.Log(Plugin.LogTag + " 千千静听：已挂内柜台 add 钩子（放上去立刻挂 5% 标签）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 千千静听：挂内柜台钩子失败 " + e.Message);
+            }
+        }
+
+        private static int ScanCounter(GameInventory inv, string reason, string where)
+        {
+            try
+            {
+                if (inv == null || inv.childItems == null) return 0;
+                var items = new List<GameItem>(inv.childItems);
+                int n = 0;
+                foreach (var it in items)
+                {
+                    if (it == null) continue;
+                    ApplyOne(it, reason + "/" + where);
+                    n++;
+                }
+                return n;
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>给一件物品挂 / 摘 5% 交易奖励（幂等）。</summary>
+        private static void ApplyOne(GameItem item, string reason)
+        {
+            if (item == null || !Active) return;
+
+            if (!MusicPlaying)
+            {
+                // 没在放音乐 → 顺手把之前挂的奖励摘掉（关机/暂停后不该还有加价）
+                try
+                {
+                    item.RemoveItemFeatureByID(FeatureBuy);
+                    item.RemoveItemFeatureByID(FeatureSell);
+                }
+                catch { }
+                return;
+            }
+
+            try
+            {
+                var blueprint = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
+                if (blueprint == null) return;   // 顾客还没来 → 判不出买卖方向，等 ② / ③ 触发
+
+                bool buying = !GeneralHelper.IsItemOwned(item)
+                              && (blueprint.clientIntent == StoreClient.ClientIntent.SELL
+                                  || blueprint.clientIntent == StoreClient.ClientIntent.SELLNBUY);
+
+                string id = buying ? FeatureBuy : FeatureSell;
+                item.RemoveItemFeatureByID(id);
+
+                var feature = new ItemFeature(buying
+                    ? ItemFeature.FeatureType.TemporaryBuying
+                    : ItemFeature.FeatureType.TemporarySelling);
+                feature.identifier = id;
+                feature.category = id;
+                feature.valueStage = ItemFeature.ValueStage.Market;
+
+                string display = Txt.Get(buying
+                        ? "dsp_thousand_miles_bonus_buy"
+                        : "dsp_thousand_miles_bonus_sell")
+                    .Replace("X", BonusPercent.ToString());
+                feature.SetPublicDisplay(display);
+                feature.SetActualDisplay(display);
+                feature.isFeatureMatch = true;
+                // ⚠ 双设（同梵妮莎友情价的教训）：ItemFeature.GetCurrentValueMod()（ItemFeature.cs:380-399）
+                // 未暴露读 preExposeValueModifier，一旦被放大镜/顾客**暴露**就改读 valueModifier ——
+                // 只设前者的话，暴露之后 ±5% 会悄悄变回原价。
+                feature.SetPreExposedValueMod(buying ? -BonusPercent : BonusPercent);
+                feature.SetValueModifier(buying ? -BonusPercent : BonusPercent);
+
+                item.AddItemFeature(feature);
+                Debug.Log(Plugin.LogTag + " 千千静听：[" + reason + "] 音乐中 → " + item.identifier
+                          + " 带 " + BonusPercent + "% 交易奖励（" + (buying ? "买入" : "卖出") + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 千千静听：加交易奖励失败 " + e.Message);
+            }
+        }
+    }
+}

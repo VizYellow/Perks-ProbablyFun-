@@ -32,6 +32,8 @@ namespace TraitsProbablyFun
         private const string StateTag = "CASETTE_PLAYER_STATE_INT";
         private const string FeatureBuy = "dspThousandMilesBuy";
         private const string FeatureSell = "dspThousandMilesSell";
+        /// <summary>「未检测到音乐源」只提示一次（避免每件物品刷一行）。</summary>
+        private static bool _loggedNoMusic;
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkThousandMiles);
 
@@ -60,9 +62,16 @@ namespace TraitsProbablyFun
                     // 只读 mInstance，别触发 Instance 的懒建（场景没就绪时它内部会 GameObject.Find → NRE）。
                     if (!AudioManager.Exists) return false;
                     var src = AudioManager.Instance.audioSourceMusic;
-                    return src != null && src.isPlaying;
+                    if (src != null && src.isPlaying) return true;
                 }
-                catch { return false; }
+                catch { }
+
+                // ⚠ 2026-11-28（owner：千千静听要兼容「Frequency Radio / Frequency TV」）：
+                //   黑洞频率那两个 mod 的声音走**自己的 AudioSource**（网页台甚至走 SteamHTMLSurface），
+                //   全仓 0 处 `audioSourceMusic`；而且开始播音前还会调 `OnStopButtonPressed` 把磁带机状态清零
+                //   ⇒ 上面两条都 false ⇒ 特征被静默摘掉，玩家看到「放了歌也没有 +5%」。
+                //   兜底：扫场景里「像音乐」的 AudioSource（循环、或 clip 够长、且不是近场点音效）。
+                return AnyMusicSourcePlaying();
             }
         }
 
@@ -94,6 +103,51 @@ namespace TraitsProbablyFun
         internal static class WaitingClientPatch
         {
             private static void Postfix() { RescanFront("早晨客户到场"); }
+        }
+
+        // ---- 「音乐中」的场景级兜底（兼容第三方电台/电视 mod，2026-11-28） ----
+        private static bool _scanResult;
+        private static float _scanAt = -999f;
+
+        /// <summary>
+        /// 场景里有没有「像音乐」的 AudioSource 在播。
+        /// 判据（宁严不松，避免把我们的音效/环境音当成音乐）：
+        ///   · `isPlaying` 且未静音、音量 > 0.01；
+        ///   · 且「循环播放」**或** `clip.length >= 20s`（一次性音效/UI 音都很短）；
+        ///   · 且不是纯 3D 近场点音效（`spatialBlend > 0.5 && maxDistance < 5` 的排除）。
+        /// 结果缓存 1 秒（这个属性会被柜台重算高频调用）。
+        /// </summary>
+        private static bool AnyMusicSourcePlaying()
+        {
+            try
+            {
+                if (Time.realtimeSinceStartup - _scanAt < 1f) return _scanResult;
+                _scanAt = Time.realtimeSinceStartup;
+                _scanResult = false;
+
+                var sources = UnityEngine.Object.FindObjectsOfType<AudioSource>();
+                if (sources != null)
+                {
+                    for (int i = 0; i < sources.Length; i++)
+                    {
+                        var a = sources[i];
+                        if (a == null || !a.isPlaying) continue;
+                        try
+                        {
+                            if (a.mute || a.volume <= 0.01f) continue;
+                            float len = a.clip != null ? a.clip.length : 0f;
+                            bool musicLike = a.loop || len >= 20f;
+                            if (!musicLike) continue;
+                            if (a.spatialBlend > 0.5f && a.maxDistance < 5f) continue;   // 近场点音效
+                            _scanResult = true;
+                            break;
+                        }
+                        catch { }
+                    }
+                }
+                return _scanResult;
+            }
+            catch { return false; }
         }
 
         /// <summary>开 / 暂停 / 恢复音乐：客户区整片重算（该挂的挂、该摘的摘）。</summary>
@@ -197,6 +251,12 @@ namespace TraitsProbablyFun
                     item.RemoveItemFeatureByID(FeatureSell);
                 }
                 catch { }
+                // 定性日志（审计要求）：只在「真的摘了」时记一行，避免刷屏
+                if (!_loggedNoMusic)
+                {
+                    _loggedNoMusic = true;
+                    Debug.Log(Plugin.LogTag + " 千千静听：未检测到音乐源 → 摘除 +5% 特征（" + reason + "）");
+                }
                 return;
             }
 
