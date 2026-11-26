@@ -537,6 +537,15 @@ namespace TraitsProbablyFun
                 // 导致夜里那句「盘查」没被换成「友好谈话」。对应 NightLog.cs:28-41
                 // （mech_nightlog_inspection_tomorrow / _2days / _imminent）。
                 if (key.StartsWith("mech_nightlog_inspection_", StringComparison.Ordinal)) return true;
+                // 审计 2026-11-26 补：同族漏掉的原版键（都走 LocHelper.Get 家族，加白名单即生效）
+                if (key.StartsWith("dialog_lun_inspect_", StringComparison.Ordinal)) return true;          // 卢「突击盘查」对白
+                if (key.StartsWith("name_", StringComparison.Ordinal)
+                    && key.EndsWith("security_inspector", StringComparison.Ordinal)) return true;          // 盘查员名号（普通/可疑/懒惰）
+                if (key == "service_inspection") return true;                                             // 盘查预警服务
+                if (key.StartsWith("sec_data_action_", StringComparison.Ordinal)) return true;            // 可靠盘查员/额外盘查
+                if (key.StartsWith("sec_data_officer_", StringComparison.Ordinal)) return true;           // 治安官页面/卡尔森
+                if (key.StartsWith("network_INSPECTION_INFORMANT_", StringComparison.Ordinal)) return true; // 含 title
+                if (key.StartsWith("intel_mentor_note_inspection_", StringComparison.Ordinal)) return true;  // 含 title
                 return false;
             }
         }
@@ -574,30 +583,67 @@ namespace TraitsProbablyFun
             // `FriendlyTalkInspectionPatch` 转成「友好谈话」那一支对白）。
             private static bool Prefix() => !Active || !Unlocked("NW_SCHEDULED");
         }
+        /// <summary>
+        /// 审计 2026-11-26（台账 #33）**改法②**：不再整方法 `return false`。
+        ///
+        /// 原来整方法拦 ⇒ `dayUntilInspection--`（StoreClientManager.cs:733）根本不执行，倒计时**卡死**在 2，
+        /// 于是「线人天天说明天有盘查」。
+        /// 现在只拦「塞检查员」那一步：`HandleInspectionClient()` 照常跑完
+        /// （递减 + 归零后 `ResetInspection()` 重摇），只是 `AddClient(CreateInspectionClient(...))`
+        /// （StoreClientManager.cs:734-745）被我们吞掉。
+        /// 检查员特征：`CreateInspectionClient` 造出来的 client `identifier="securityInspector"`、
+        /// `clientIntent=INSPECTION`（StoreClientList.cs，CreateInspectionClient 开头几行）。
+        ///
+        /// ⚠ 只拦本方法内部那两次 AddClient：用 `_inInspectionClient` 标记进出，避免误伤
+        /// 展示柜检查（`HandleShowCaseSecurity`，另有自己的补丁）或别的检查员来源。
+        /// ⚠ 没取得「计划内」（NW_SCHEDULED）时**完全放行原版节奏**（owner 2026-11-26 修正）。
+        /// </summary>
+        private static bool _inInspectionClient;
+
         [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.HandleInspectionClient))]
         internal static class NoInspectionPatch
         {
-            private static bool Prefix()
+            private static void Prefix()
             {
+                _inInspectionClient = true;
+            }
+
+            private static void Finalizer()
+            {
+                _inInspectionClient = false;
+            }
+        }
+
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.AddClient))]
+        internal static class NoInspectorAddPatch
+        {
+            private static int _suppressedDay = -1;
+
+            private static bool Prefix(StoreClient storeClient)
+            {
+                if (!_inInspectionClient) return true;                 // 不是 HandleInspectionClient 里塞的人
+                if (storeClient == null) return true;
+                try
+                {
+                    if (storeClient.clientIntent != StoreClient.ClientIntent.INSPECTION) return true;
+                }
+                catch { return true; }
                 if (!Active) return true;
                 try
                 {
-                    if (!Unlocked("NW_SCHEDULED"))
-                    {
-                        // ⚠ owner 2026-11-26 修正：**没取得「计划内」这一档 → 完全放行原版排查节奏**。
-                        //   以前这里 `return false` 把所有检查都拦掉了 —— 玩家还没升到那一档就永不被查，
-                        //   和原版的节奏不符（owner 原话：「没取得计划内之前不该只在周一放人」）。
-                        LogSchedule(false, false);
-                        return true;
-                    }
+                    if (!Unlocked("NW_SCHEDULED")) return true;         // 没取得「计划内」→ 原版节奏
                     int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
-                    if (today < 0) return false;
-                    bool monday = today % 7 == 1;                     // 周日是 %7==0（见 FifthRepublic）
-                    LogSchedule(true, monday);
-                    if (monday) return true;                          // 周一：放一名来"友好谈话"
-                    return false;
+                    if (today < 0) return true;
+                    if (today % 7 == 1) return true;                    // 周一放一名来「友好谈话」
+                    if (_suppressedDay != today)
+                    {
+                        _suppressedDay = today;
+                        Debug.Log(Plugin.LogTag + " 美丽新世界：今天不排检查员（计划内=已取得，周一=否，第 "
+                                  + today + " 天）—— 倒计时照常递减，只是不生成检查员");
+                    }
+                    return false;                                       // 吞掉这一次 AddClient
                 }
-                catch { return false; }
+                catch { return true; }
             }
         }
 
