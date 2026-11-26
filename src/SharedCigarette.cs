@@ -892,7 +892,13 @@ namespace TraitsProbablyFun
             }
             if (!InGrid(grid, btn))
             {
-                if (!grid.Attach(btn))
+                if (grid.Attach(btn))
+                {
+                    // #28 定性用：每次修复（已被 2 秒 + 20 次节流兜住）记一行，玩家日志里能看出
+                    // 「哪一行、什么时候、被重新挂上了」；出问题时可与 `右键菜单界面重建过` 对照。
+                    Debug.Log(Plugin.LogTag + " 有烟同享：右键行「" + name + "」已挂到菜单（" + grid.gridWidth + "×" + grid.gridHeight + "）");
+                }
+                else
                 {
                     Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单没有空位，「" + name + "」这行挂不上（等下次菜单重建）");
                 }

@@ -218,14 +218,17 @@ namespace TraitsProbablyFun
                 if (_tabletHooked.Contains(tablet)) return;
                 if (!_tabletBuilt)
                 {
+                    // 落点放宽（#29 玩家 Boomerl4「营养片放不进去」）：水龙头**和**水培纸条都算改造目标。
+                    // 玩家不一定会把营养片拖到水龙头上 —— 纸条才是水培的「机器」，两边都收。
                     _tabletCan = (src, target) =>
                     {
-                        try { return PerkOn && IsFaucet(target) && CanUpgradeSpeed(); }
+                        try { return PerkOn && CanUpgradeSpeed() && (IsFaucet(target) || IsHydroManual(target)); }
                         catch { return false; }
                     };
                     _tabletOn = (src, target) =>
                     {
-                        try { if (PerkOn && IsFaucet(target)) OnNutrientUsed(src); } catch { }
+                        try { if (PerkOn && (IsFaucet(target) || IsHydroManual(target))) OnNutrientUsed(src); }
+                        catch { }
                     };
                     _tabletBuilt = true;
                 }
@@ -237,6 +240,45 @@ namespace TraitsProbablyFun
         }
 
         internal const string NutrientTabletId = "nutrient_tablet";
+
+        /// <summary>
+        /// 读档 / 换天兜底：把**现存**的营养片补挂改造委托。
+        /// ⚠ #29（玩家 Boomerl4「更新后营养片放不进去」）根因之一：委托只在「物品创建」那一刻挂，
+        ///   存档里已有的营养片（或读档后重建的实例）没被覆盖 —— 和 #19 万能液体同一个坑。
+        /// </summary>
+        internal static void SweepTablets(string reason)
+        {
+            try
+            {
+                if (!PerkOn) return;
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                int n = 0;
+                foreach (var item in entry.GetAllItems())
+                {
+                    if (item == null) continue;
+                    if (!string.Equals(item.identifier, NutrientTabletId, StringComparison.Ordinal)) continue;
+                    if (_tabletHooked.Contains(item)) continue;
+                    AttachTabletHooks(item);
+                    if (_tabletHooked.Contains(item)) n++;
+                }
+                if (n > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 水管水培：给 " + n + " 张存量营养片补挂了改造委托（" + reason + "）");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：扫描营养片失败 " + e.Message); }
+        }
+
+        /// <summary>换天补挂（同 #19：委托不进存档，起床后要重新挂一遍）。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class TabletSweepPatch
+        {
+            private static void Postfix()
+            {
+                try { if (PerkOn) SweepTablets("换天"); } catch { }
+            }
+        }
 
         /// <summary>
         /// 老存档迁移：0.9.511 早期版本只有一个「总加槽」键 `dsp_hydro_seed_extra`（当时的金属锭轨道），

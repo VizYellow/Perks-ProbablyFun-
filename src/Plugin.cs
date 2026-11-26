@@ -420,6 +420,11 @@ namespace TraitsProbablyFun
             if (StartingOptions.Has(StartingOptions.PerkProhibition)) Prohibition.SweepOwned("读档");
             // 万能液体：读档后把存量努特加补上「当工具用」的那三个委托
             if (StartingOptions.Has(StartingOptions.PerkUniversalLiquid)) UniversalLiquid.SweepOwned("读档");
+            // 水管水培：#29 营养片改造委托不进存档，读档后要把存量的补挂一遍（同 #19 万能液体）
+            if (StartingOptions.Has(StartingOptions.PerkHydroQuestion))
+            {
+                try { HydroQuestion.SweepTablets("读档"); } catch { }
+            }
             // 昭昭天命：读档后把「幸运=天数（封顶50）」对账一次（换天没跑到的场景）
             if (StartingOptions.Has(StartingOptions.PerkManifestDestiny)) ManifestDestiny.Reconcile("读档");
             // 第三新东京市：读档后把房租 ×1.5 对账一次
