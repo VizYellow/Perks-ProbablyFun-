@@ -124,6 +124,11 @@ namespace TraitsProbablyFun
             BloodDonor.DonateButton = null;
             NewspaperStand.SellButton = null;
             WatermelonMerge.MergeButton = null;
+            // 2026-11-27（程序审计）成龙垃圾拼合回归：这两个引用**漏了**没清 —— handler 换实例后别的按钮全 null 重建，
+            // 唯独 Jackie 留着旧引用 ⇒ `ApplyAllRows` 里 `Alive(Jackie.MergeButton)` 返回 false（拼合行不显示），
+            // `TriggerButton` 里 `button == Jackie.MergeButton` 也不匹配（点击无效）。订阅者报「更新后合不了垃圾」正是这个。
+            Jackie.MergeButton = null;
+            BloodDonor.RedeemButton = null;   // 兑换行同理（2026-11-26 补建的那条）
             if (hadCache)
                 Debug.Log(Plugin.LogTag + " 有烟同享：右键菜单界面重建过（新实例），缓存的行全部作废、重新挂");
         }
