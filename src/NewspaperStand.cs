@@ -53,7 +53,8 @@ namespace TraitsProbablyFun
         /// 现在每份**真的**加 0.05（走原版 `StoreReputation.ModReputation(double)`，
         /// 难度加成 / 花言巧语 / 谄媚这些特性倍率都由原版算）。
         /// </summary>
-        private const double RepPerSale = 0.05;
+        /// <summary>每卖一份报纸的声望（owner 2026-11-27 拍板 A 方案：0.05 → 0.1）。</summary>
+        private const double RepPerSale = 0.1;
         private const string ServiceTooltipKey = "dsp_service_paper_delivery_tooltip";
 
         // ---------------- 右键菜单 ----------------
