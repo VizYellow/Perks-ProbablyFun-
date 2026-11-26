@@ -44,6 +44,14 @@ namespace TraitsProbablyFun
         private const string ElecExtraKey = "dsp_hydro_seed_elec_extra";    // 电子元件已加槽 0..2
         private const string ElecCounterKey = "dsp_hydro_seed_elec";        // 电子元件进度 0..2（满 3 加一槽）
         private const string IngotExtraKey = "dsp_hydro_seed_ingot_extra";  // 金属锭已加槽 0..2
+
+        // ---- 生长速度轨道（owner 2026-11-27）：基础速度 4，每 6 张营养片 +1，48 张封顶 12 ----
+        internal const int NutrientPerLevel = 6;      // 每 6 张加一级
+        internal const int SpeedBase = 4;             // 初始生长速度
+        internal const int SpeedMaxLevels = 8;        // 8 级（48 张）
+        internal const int NutrientTotal = NutrientPerLevel * SpeedMaxLevels;   // 48
+        private const string NutrientLevelKey = "dsp_hydro_nutrient_level";     // 已完成级数 0..8
+        private const string NutrientCounterKey = "dsp_hydro_nutrient";         // 当前级进度 0..5
         private const string SeedIngotKey = "dsp_hydro_seed_ingots";        // 金属锭进度 0..1（满 2 加一槽）
         private const string LegacySeedExtraKey = "dsp_hydro_seed_extra";   // 老版「总加槽」键，只用于一次性迁移
 
@@ -51,6 +59,7 @@ namespace TraitsProbablyFun
         private const string TtUpHeaderKey = "dsp_hydro_tt_upgrade";
         private const string TtUpOutputKey = "dsp_hydro_tt_up_output";
         private const string TtUpSeedsKey = "dsp_hydro_tt_up_seeds";
+        private const string TtUpSpeedKey = "dsp_hydro_tt_up_speed";
 
 
         internal const string WindowMarker = "DSP_HYDRO_WINDOW";
@@ -133,6 +142,101 @@ namespace TraitsProbablyFun
         internal static bool CanUpgradeOutput() => PerkOn && ModData.GetInt(OutExtraKey, 0) < MaxOutputExtraCols;
         internal static bool CanUpgradeSeedsByElec() => PerkOn && ModData.GetInt(ElecExtraKey, 0) < ElecSlotsMax;
         internal static bool CanUpgradeSeedsByIngot() => PerkOn && ModData.GetInt(IngotExtraKey, 0) < IngotSlotsMax;
+
+        /// <summary>当前生长速度 = 4 + 已完成级数（0..8 → 4..12）。</summary>
+        internal static int GrowthSpeed()
+        {
+            int level = 0;
+            try { level = ModData.GetInt(NutrientLevelKey, 0); } catch { }
+            if (level < 0) level = 0;
+            if (level > SpeedMaxLevels) level = SpeedMaxLevels;
+            return SpeedBase + level;
+        }
+
+        /// <summary>营养片用掉的总张数（0..48，用于 `0/48` 那行）。</summary>
+        internal static int NutrientUsed()
+        {
+            int level = 0, counter = 0;
+            try
+            {
+                level = ModData.GetInt(NutrientLevelKey, 0);
+                counter = ModData.GetInt(NutrientCounterKey, 0);
+            }
+            catch { }
+            if (level < 0) level = 0; if (level > SpeedMaxLevels) level = SpeedMaxLevels;
+            if (counter < 0) counter = 0; if (counter >= NutrientPerLevel) counter = NutrientPerLevel - 1;
+            return level * NutrientPerLevel + counter;
+        }
+
+        internal static bool CanUpgradeSpeed() => PerkOn && ModData.GetInt(NutrientLevelKey, 0) < SpeedMaxLevels;
+
+        /// <summary>营养片改造：**每 6 张 +1 级**（照金属锭/电子元件同一套「材料用在龙头上」）。</summary>
+        internal static void OnNutrientUsed(GameItem tablet)
+        {
+            try
+            {
+                if (!Active || !CanUpgradeSpeed()) return;
+                int n = ModData.GetInt(NutrientCounterKey, 0) + 1;
+                if (n >= NutrientPerLevel)
+                {
+                    int level = Math.Min(SpeedMaxLevels, ModData.GetInt(NutrientLevelKey, 0) + 1);
+                    ModData.SetInt(NutrientLevelKey, level);
+                    ModData.SetInt(NutrientCounterKey, 0);
+                    StartingPerkContent.ConsumeUpgradeMaterial(tablet);
+                    PlayUpgradeSound();
+                    Debug.Log(Plugin.LogTag + " 水管水培：" + NutrientPerLevel + " 张营养片改造 → 生长速度 "
+                              + GrowthSpeed() + "（" + (level * NutrientPerLevel) + "/" + NutrientTotal + "）");
+                }
+                else
+                {
+                    ModData.SetInt(NutrientCounterKey, n);
+                    StartingPerkContent.ConsumeUpgradeMaterial(tablet);
+                    PlayUpgradeSound();
+                    Debug.Log(Plugin.LogTag + " 水管水培：营养片 " + n + "/" + NutrientPerLevel
+                              + "（再 " + (NutrientPerLevel - n) + " 张加一级速度）");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：营养片改造失败 " + e.Message); }
+        }
+
+        // ---- 营养片「用在龙头上」的委托（原版营养片**没有任何 target 钩子**，所以由我们自己挂，见 HydroNutrientTablet.cs） ----
+        private static Func<GameItem, GameItem, bool> _tabletCan;
+        private static Action<GameItem, GameItem> _tabletOn;
+        private static bool _tabletBuilt;
+        private static readonly HashSet<GameItem> _tabletHooked = new HashSet<GameItem>();
+
+        /// <summary>
+        /// 给一张营养片挂「可以拖到水龙头上做改造」的两个委托（幂等，按**实例**去重）。
+        /// 由 `HydroNutrientTablet` 在物品创建时调用；照 UniversalLiquid 给努特加挂用法的那套写法。
+        /// </summary>
+        internal static void AttachTabletHooks(GameItem tablet)
+        {
+            try
+            {
+                if (!PerkOn || tablet == null) return;
+                if (!string.Equals(tablet.identifier, NutrientTabletId, StringComparison.Ordinal)) return;
+                if (_tabletHooked.Contains(tablet)) return;
+                if (!_tabletBuilt)
+                {
+                    _tabletCan = (src, target) =>
+                    {
+                        try { return PerkOn && IsFaucet(target) && CanUpgradeSpeed(); }
+                        catch { return false; }
+                    };
+                    _tabletOn = (src, target) =>
+                    {
+                        try { if (PerkOn && IsFaucet(target)) OnNutrientUsed(src); } catch { }
+                    };
+                    _tabletBuilt = true;
+                }
+                tablet.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(tablet.canThisTargetItemFunc, _tabletCan);
+                tablet.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(tablet.onThisTargetItemFunc, _tabletOn);
+                _tabletHooked.Add(tablet);
+            }
+            catch { }
+        }
+
+        internal const string NutrientTabletId = "nutrient_tablet";
 
         /// <summary>
         /// 老存档迁移：0.9.511 早期版本只有一个「总加槽」键 `dsp_hydro_seed_extra`（当时的金属锭轨道），
@@ -505,6 +609,9 @@ namespace TraitsProbablyFun
                 builder.AddLine(UpgradeLine(TtUpSeedsKey, "item_metal_ingot_name", "Metal Ingot",
                                             ModData.GetInt(IngotExtraKey, 0) * 2 + ModData.GetInt(SeedIngotKey, 0),
                                             IngotSlotsMax * 2), ignoreEmpty: true, color: color);
+                // 生长速度（水培营养片）：0/48 … 48/48（owner 2026-11-27 定稿的基础速度 4、每 6 张 +1、封顶 12）
+                builder.AddLine(UpgradeLine(TtUpSpeedKey, "item_hydroponic_nutrient_tablet_name", "Nutrient Tablet",
+                                            NutrientUsed(), NutrientTotal), ignoreEmpty: true, color: color);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：tooltip 追加失败 " + e.Message); }
         }

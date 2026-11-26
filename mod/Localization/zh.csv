@@ -729,3 +729,4 @@ dsp_jackie_no_junk,身上没有垃圾物品。
 dsp_jackie_no_weapon,找不到可以拼成的近战武器。
 dsp_jackie_no_space,武器没地方放了。
 dsp_new_world_crime_poor,在谈话中表现不佳
+dsp_hydro_tt_up_speed,生长速度（{0}）：{1}/{2}

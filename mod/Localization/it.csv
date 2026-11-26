@@ -730,3 +730,4 @@ dsp_jackie_no_junk,Non hai oggetti spazzatura.
 dsp_jackie_no_weapon,Nessun'arma da mischia ottenibile da questi materiali.
 dsp_jackie_no_space,Non c'è spazio per l'arma.
 dsp_new_world_crime_poor,Cattiva condotta durante il colloquio
+dsp_hydro_tt_up_speed,Velocita di crescita ({0}): {1}/{2}

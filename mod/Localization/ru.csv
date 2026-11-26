@@ -737,3 +737,4 @@ dsp_jackie_no_weapon,Из этого нельзя собрать оружие б
 dsp_jackie_no_space,Нет места для оружия.
 
 dsp_new_world_crime_poor,Плохое поведение во время беседы
+dsp_hydro_tt_up_speed,Скорость роста ({0}): {1}/{2}

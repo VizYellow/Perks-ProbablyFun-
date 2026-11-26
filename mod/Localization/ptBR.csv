@@ -730,3 +730,4 @@ dsp_jackie_no_junk,Você não tem itens de lixo.
 dsp_jackie_no_weapon,Nenhuma arma corpo a corpo pode ser combinada.
 dsp_jackie_no_space,Sem espaço para a arma.
 dsp_new_world_crime_poor,Má conduta durante a conversa
+dsp_hydro_tt_up_speed,Velocidade de crescimento ({0}): {1}/{2}
