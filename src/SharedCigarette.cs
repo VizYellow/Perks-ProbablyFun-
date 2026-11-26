@@ -81,6 +81,8 @@ namespace TraitsProbablyFun
  private static float _lastRepairAt = -999f;
  private static bool _repairFailed;
  private static int _repairCount;
+ /// <summary>解封后已重试的次数（上限 3，见 TryBeginRepair）。</summary>
+ private static int _repairRetries;
 
         /// <summary>
         /// 缓存的行/窗口引用还能不能用。
@@ -115,6 +117,7 @@ namespace TraitsProbablyFun
  _repairFailed = false;
  _lastRepairAt = -999f;
  _repairCount = 0;    // 2026-11-27 P0③：以前这个计数**从不清零**，一旦累计到 20 就永久封死（跨场景也不恢复）
+ _repairRetries = 0;  // 解封重试次数也随之重置
             _menuWindow = null;
             _shareButton = null;
             _lastDiagItem = null;
@@ -210,15 +213,19 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static void EnsureRows(ItemContextHandler __instance)
         {
-            if (MenuHookDisabled()) return;   // 总闸：选项里关掉后，连「建行」都不做（程序审计 2026-11-27）
+            if (__instance == null) return;
+            // ⚠ 2026-11-27（#25「所有额外右键行同时消失，重启才好」）——**ResetIfStale 必须在所有闸之前**：
+            //   它负责清 `_repairFailed` / 计数 / 所有按钮引用；而下面几道闸里有 `if (_repairFailed) return;`。
+            //   以前它排在闸后面 ⇒ 一旦被封过一次，连 handler 换实例（换场景/读档/别的 mod 重建菜单）都走不到解封
+            //   ⇒ 所有扩展行永久消失，只能重启游戏。这是 2026-11-27 P0 加闸时引入的顺序错误。
+            ResetIfStale(__instance);
+            if (MenuHookDisabled()) return;   // 总闸：选项里关掉后，连「建行」都不做
             // 2026-11-27 P0②④：EnsureRows 以前**没有任何闸** —— 过夜/关店 UI 拆建时它每次都被调用，
             //   配上「缺行恒为真」就会疯狂重建。这里套同一道闸：非营业中直接挂起、已封则不建。
             if (StoreNotOpen()) return;
             if (_repairFailed) return;
             try
             {
-                if (__instance == null) return;
-                    ResetIfStale(__instance);
 
                     var t = typeof(ItemContextHandler);
                     var window = ModReflect.Get(__instance, "contextWindow") as PixelWindow;
@@ -541,7 +548,19 @@ namespace TraitsProbablyFun
             {
                 if (MenuHookDisabled()) return false;
                 if (StoreNotOpen()) return false;
-                if (_repairFailed) return false;
+                // ⚠ 2026-11-27（#25）：`_repairFailed` 以前一旦置 true 就只能靠「handler 换实例」解封，
+                //   万一那次失败是暂时的（别的 mod 正在重建菜单），玩家就永久没有扩展行。
+                //   这里加「限次 + 限时」自愈：失败后至少隔 60 秒、且最多再试 3 次 ——
+                //   既不会像 0.9.722 那样死循环，也不会永久封死。
+                if (_repairFailed)
+                {
+                    if (_repairRetries >= 3) return false;
+                    if (Time.realtimeSinceStartup - _lastRepairAt < 60f) return false;
+                    _repairRetries++;
+                    _repairFailed = false;
+                    _repairCount = 0;
+                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单修复解封后重试第 " + _repairRetries + " 次（最多 3 次）");
+                }
                 if (Time.realtimeSinceStartup - _lastRepairAt < 2f) return false;
                 _lastRepairAt = Time.realtimeSinceStartup;
                 _repairCount++;
