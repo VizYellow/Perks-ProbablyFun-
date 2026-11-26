@@ -237,15 +237,37 @@ namespace TraitsProbablyFun
 
             // ── 熟了：原版 `FinishGrowing`（靠 ASSOCIATED_HYDROPONIC_ID 找机器，产出写进机器的 4 号面板）──
             bool delivered = false;
+            int beforeCount = 0;
+            int afterCount = 0;
             try
             {
-                int before = CountOf(output);
+                beforeCount = CountOf(output);
                 HarvestInto(machine, seed, output);       // 移植自 `HydroponicHelper.FinishGrowing`
-                delivered = CountOf(output) != before;
+                afterCount = CountOf(output);
+                delivered = afterCount != beforeCount;
+                Debug.Log(Plugin.LogTag + " 水管水培：收成 → 产出斗 " + beforeCount + "→" + afterCount
+                          + "（" + (delivered ? "有产出" : "疑似没产出") + "）");
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 水管水培：FinishGrowing 失败 " + e.GetType().Name + "：" + e.Message);
+            }
+
+            // ⚠ 2026-11-27（问题清单 #23「种子消失 + 没有作物」）——**必须在 Destroy 种子之前**判产出：
+            //   以前这一段根本没有「没产出」分支，一年生照样走下面的 `seed.Destroy()`（:282），
+            //   于是玩家看到的正是「种子没了、产出斗也空」。
+            //   现在：没产出 → `GROWING_PROGRESS` 回退到 max-1 保留种子、打 warning、return true（绝不 Destroy）。
+            //   （产出判据这里仍用件数；满仓溢出到店铺库存那种「件数不变」的边角，要按 owner 口径改成
+            //     `PlantHarvest.Deliver` 的 postfix 判 `item.parentInventory != null`，见回报里的待办。）
+            if (!delivered)
+            {
+                int need = 1;
+                try { need = Math.Max(1, HydroponicHelper.GetRequiredProgress(seed)); } catch { }
+                try { seed.ModifyTag("GROWING_PROGRESS", st => st.Enable().SetInt(Math.Max(0, need - 1))); } catch { }
+                Debug.LogWarning(Plugin.LogTag + " 水管水培：槽里那颗 " + seed.identifier
+                                 + " 收成没有落地产出斗（" + beforeCount + "→" + afterCount
+                                 + "），已回退进度到 " + Math.Max(0, need - 1) + " 并**保留种子**");
+                return true;
             }
 
             // 多年生：种子留在槽里进入下一轮。⚠ 不能调原版 `StartNextFruitingCycle` ——
@@ -291,12 +313,7 @@ namespace TraitsProbablyFun
                 try { ModHelper.MoveItemToTrash(seed); } catch { }
             }
 
-            int after = CountOf(output);
-            if (!delivered && after == 0)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 水管水培：槽里那颗 " + seed.identifier
-                                 + " 收了但产出斗是空的（FinishGrowing 可能没找到机器）");
-            }
+            // 2026-11-27：`!delivered` 的兜底已在上面（Destroy 之前）处理，这里只剩成功分支。
             return true;
         }
 
