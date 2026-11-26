@@ -228,6 +228,14 @@ namespace TraitsProbablyFun
                 GameInventory homeInv = null;
                 try { homeInv = clicked.parentInventory; } catch { }
                 var junk = CollectJunkIn(homeInv);
+                // #26 定性日志：点的是不是垃圾、所在容器有没有、同层数到几件
+                int siblings = 0;
+                try { siblings = homeInv != null && homeInv.childItems != null ? homeInv.childItems.Count : -1; } catch { }
+                Debug.Log(Plugin.LogTag + " 成龙：拼合点击 item=" + clicked.identifier
+                          + " IsJunk=" + IsJunk(clicked)
+                          + " CanBeMergeMaterial=" + CanBeMergeMaterial(clicked)
+                          + " parentInventory=" + (homeInv != null ? homeInv.GetType().Name : "null")
+                          + " 同层物品=" + siblings + " 可拼垃圾=" + junk.Count);
                 if (junk.Count < 2)
                 {
                     Notify(Txt.Get("dsp_jackie_no_junk"));

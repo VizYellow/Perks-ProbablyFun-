@@ -613,7 +613,17 @@ namespace TraitsProbablyFun
                     if (Alive(WatermelonMerge.MergeButton))
                         changed |= ApplyRow(WatermelonMerge.MergeButton, WatermelonMerge.CanMerge(item), Txt.Get(WatermelonMerge.ButtonTextKey));
                     if (Alive(Jackie.MergeButton))
-                        changed |= ApplyRow(Jackie.MergeButton, Jackie.CanMerge(item), Txt.Get(Jackie.ButtonTextKey));
+                    {
+                        // ⚠ 2026-11-28（#26 第三次报告「成龙拼合还是用不了」）：
+                        //   以前用 3 参 `ApplyRow(..., CanMerge(item), ...)` —— 那是 `show`，
+                        //   只要 `CanMerge` 任一环节不满足（不是垃圾 / 是容器或机器 / 同层垃圾不足 2 件），
+                        //   这行就 **SetActive(false) 整行消失**，玩家体感就是「没有拼合行」。
+                        //   改成 4 参：**是垃圾就显示**（可拼合=亮色，不可拼合=置灰），点下去会给「垃圾不够」提示，
+                        //   再也不会「什么都不出现、也不知道为什么」。
+                        bool junk = Jackie.IsJunk(item);
+                        changed |= ApplyRow(Jackie.MergeButton, junk, Txt.Get(Jackie.ButtonTextKey),
+                                            Jackie.CanMerge(item));
+                    }
 
                     if (changed && !ReferenceEquals(_menuWindow, null))
                     {
