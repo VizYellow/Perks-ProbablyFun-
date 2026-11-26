@@ -173,6 +173,14 @@ namespace TraitsProbablyFun
         public const string PerkTaintedWitness = "dsp_tainted_witness";
         // 随叫随到 -1（绿）：所有联系人立刻上门 + 联系人冷却 -1 天（owner 2026-11-25；2026-11-26 改为正面/绿）
         public const string PerkSummonAnytime = "dsp_summon_anytime";
+
+        // ---- #34（owner 2026-11-28）----
+        /// <summary>囤货居奇：事件的价格修正只在对你有利时生效（cost=3，绿/花点）。</summary>
+        public const string PerkCornerMarket = "dsp_corner_market";
+        /// <summary>人力成本：人脉网络 + 夜间服务要付的钱 +30%（cost=-2，红/送点）。</summary>
+        public const string PerkLaborCost = "dsp_labor_cost";
+        /// <summary>装修：开局第一周普通顾客不上门、房东不收租、基础吸引力 +100（cost=2，绿/花点）。</summary>
+        public const string PerkRenovation = "dsp_renovation";
         // ---- 纪念特质（owner 2026-11-12）----
         public const string PerkThousandMiles = "dsp_thousand_miles";            // 千千静听 -2（绿，放音乐时 +5% 交易奖励）
         public const string PerkOneForTenThousand = "dsp_one_for_ten_thousand";  // 万众一心 0（黄，所有派系声望同步变化）
@@ -217,6 +225,7 @@ namespace TraitsProbablyFun
             PerkMutualChoice, PerkUnlicensed, PerkWaterVending, PerkLuckySupply, PerkWildRation,
             PerkTaintedWitness,
             PerkSummonAnytime,
+            PerkCornerMarket, PerkLaborCost, PerkRenovation,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -559,7 +568,15 @@ namespace TraitsProbablyFun
             AddPerk(PerkTaintedWitness, 0, StartingPerk.StartingPerkType.POSITIVE);
             // 随叫随到：-1 绿框（owner 2026-11-25；2026-11-26 owner 明确改为正面/绿）。效果由 SummonAnytime 懒挂的两个补丁实现
             // （联系人冷却 -1 天 / 叫了立刻上门，有顾客时先赶走并播「别挡道。」）
-            AddPerk(PerkSummonAnytime, 1, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-26：应为**正面（绿）**，不是负面红
+            AddPerk(PerkSummonAnytime, 1, StartingPerk.StartingPerkType.POSITIVE);
+
+            // ---- #34（owner 2026-11-28）----
+            // 囤货居奇：cost=3（花 3 点）→ 界面显示 -3，绿（本质是「不吃对我们不利的事件修正」= 好处）
+            AddPerk(PerkCornerMarket, 3, StartingPerk.StartingPerkType.POSITIVE);
+            // 人力成本：cost=-2（送 2 点）→ 界面显示 +2，红
+            AddPerk(PerkLaborCost, -2, StartingPerk.StartingPerkType.NEGATIVE);
+            // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
+            AddPerk(PerkRenovation, 2, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-26：应为**正面（绿）**，不是负面红
             // 张娟 / Jane Smith：+1 红（所有人名字都变成张伟/张娟）
             AddPerk(PerkJaneSmith, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 双向选择：-1 绿（未成交顾客离店 → 队列补一名顾客，每天一次）

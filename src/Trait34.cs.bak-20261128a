@@ -1,0 +1,273 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// #34 三个新特质（owner 2026-11-28 规格）。落点全部在 `D:\psmod\_dump\game_now\_global`（0.46D）核实过。
+    /// </summary>
+    internal static class Trait34
+    {
+        // =====================================================================================
+        // ① 囤货居奇 dsp_corner_market（cost=3，绿：花 3 点换「只吃有利修正」）
+        //
+        // 事件的价格修正数据 = `StoreEvent.negociationDatas`（`List<NegociationData>`，每项 = itemType + value%），
+        // 展示串只由 `StoreEvent.GetEventPriceEffect()`（StoreEvent.cs:291-310）拼，**没有第二条全局路径** ——
+        // 真正逐件生效的入口是 `EventArea.IsItemAffectedByThisEvent(GameItem)`（EventArea.cs:196-208），
+        // 它遍历 `negociationDatas` 调 `NegociationData.IsNegociationDataAffectItem(gameItem)`。
+        //
+        // 口径（owner 钉死）：按**玩家在这笔里的角色**判有利/不利
+        //   · 玩家买（= client 在卖：SELL / SELLNBUY）→ value > 0（抬价）不利 ⇒ 过滤掉；
+        //   · 玩家卖 → value < 0（压价）不利 ⇒ 过滤掉；
+        //   · 反过来（买更便宜 / 卖更贵）照常放行；
+        //   · 拿不到 clientIntent ⇒ **保守放行**（宁可漏 也不误杀、且绝不抛）。
+        // =====================================================================================
+        internal static bool CornerMarketActive => SafeHas(StartingOptions.PerkCornerMarket);
+
+        [HarmonyPatch(typeof(EventArea), nameof(EventArea.IsItemAffectedByThisEvent))]
+        internal static class CornerMarketPatch
+        {
+            private static void Postfix(EventArea __instance, GameItem gameItem, ref bool __result)
+            {
+                try
+                {
+                    if (!__result || __instance == null || gameItem == null) return;
+                    if (!CornerMarketActive) return;
+
+                    var list = __instance.negociationDatas;
+                    if (list == null || list.Count == 0) return;
+
+                    int total = 0;
+                    bool affected = false;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        var d = list[i];
+                        if (d == null) continue;
+                        bool hit = false;
+                        try { hit = d.IsNegociationDataAffectItem(gameItem); } catch { hit = false; }
+                        if (!hit) continue;
+                        total += d.value;
+                        affected = true;
+                    }
+                    if (!affected || total == 0) return;
+
+                    // 玩家在这笔里是买东西吗？（client 的意图是「卖」⇒ 玩家在买）
+                    bool? playerBuys = PlayerBuys();
+                    if (playerBuys == null) return;    // 判不出来 → 保守放行
+
+                    bool unfavorable = playerBuys.Value ? (total > 0) : (total < 0);
+                    if (!unfavorable) return;
+
+                    __result = false;                   // 对我们不利的修正：这条不生效
+                    Debug.Log(Plugin.LogTag + " 囤货居奇：事件修正 " + (total > 0 ? "+" : "") + total
+                              + "% 对本次" + (playerBuys.Value ? "买" : "卖") + "不利 → 已忽略（"
+                              + (gameItem.identifier ?? "?") + "）");
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>玩家在这笔交易里是买方吗？判不出来返回 null（调用方保守放行）。</summary>
+        private static bool? PlayerBuys()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return null;
+                var inst = store.currentClientInstance;
+                if (inst == null) return null;
+                var bp = inst.GetClientBlueprint();
+                if (bp == null) return null;
+                var intent = bp.clientIntent;
+                // client 在卖 ⇒ 玩家在买（与项目里 Vanessa/千千静听 同口径）
+                if (intent == StoreClient.ClientIntent.SELL || intent == StoreClient.ClientIntent.SELLNBUY) return true;
+                if (intent == StoreClient.ClientIntent.BUY) return false;
+                return null;
+            }
+            catch { return null; }
+        }
+
+        // =====================================================================================
+        // ② 人力成本 dsp_labor_cost（cost=-2，红：送 2 点，但「要付的钱 +30%」）
+        //
+        // 两处「你要付的钱」：
+        //   a) 王尔德的人脉网络 = `NetworkUpgrade.GetCost()`（NetworkUpgrade.cs:937-956：
+        //      `cost` 或 `RNG.MultiplyAndRound(cost, Difficulty.Rules.upgradePriceMultiplier)`）
+        //      ⇒ Postfix ×1.3。
+        //   b) 夜间服务 = `PlayerStore.EndNight()` 里的循环（PlayerStore.cs:1710-1722：
+        //      `if (item.unlocked && item.isUsing) { … playerCash -= item.cost; RunStats.OnServicePaid(...); }`）
+        //      —— 服务表是 `PlayerStore.storeService`（PlayerStore.cs:322）。
+        //      ⇒ 在 EndNight 的 Prefix 里把这些服务的 `cost` 临时 ×1.3、Postfix 原样还原
+        //        （不写回复值 ⇒ 不会像「直接改 cost 字段」那样反复复合；也不需要记基准价）。
+        //      ⚠ `StoreClient.serviceCost` 是**顾客上门服务费**，与本特质无关，这里不碰。
+        // =====================================================================================
+        internal static bool LaborCostActive => SafeHas(StartingOptions.PerkLaborCost);
+        private const float LaborCostMultiplier = 1.3f;
+
+        private static readonly List<int> _savedCosts = new List<int>();
+        private static readonly List<StoreService> _savedServices = new List<StoreService>();
+
+        [HarmonyPatch(typeof(NetworkUpgrade), nameof(NetworkUpgrade.GetCost))]
+        internal static class LaborCostNetworkPatch
+        {
+            private static void Postfix(ref int __result)
+            {
+                try
+                {
+                    if (!LaborCostActive || __result <= 0) return;
+                    int before = __result;
+                    __result = (int)Math.Round(__result * LaborCostMultiplier);
+                    Debug.Log(Plugin.LogTag + " 人力成本：人脉网络费用 " + before + " → " + __result);
+                }
+                catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]
+        internal static class LaborCostNightServicePatch
+        {
+            private static void Prefix()
+            {
+                try
+                {
+                    Clear();
+                    if (!LaborCostActive) return;
+                    var store = PlayerStore.Instance;
+                    var list = store != null ? store.storeService : null;
+                    if (list == null) return;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        var s = list[i];
+                        if (s == null) continue;
+                        if (!s.unlocked || !s.isUsing) continue;
+                        int before = s.cost;
+                        int after = (int)Math.Round(before * LaborCostMultiplier);
+                        if (after == before) continue;
+                        _savedServices.Add(s);
+                        _savedCosts.Add(before);
+                        s.cost = after;
+                    }
+                    if (_savedServices.Count > 0)
+                    {
+                        Debug.Log(Plugin.LogTag + " 人力成本：夜间服务 " + _savedServices.Count + " 项费用 ×"
+                                  + LaborCostMultiplier + "（本晚）");
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 人力成本：夜间服务加价失败 " + e.Message); }
+            }
+
+            private static void Postfix() { Restore(); }
+
+            /// <summary>异常路径也别把价格留在放大状态（EndNight 抛错时 Postfix 仍会跑，这里再兜一次）。</summary>
+            private static void Finalizer() { Restore(); }
+
+            private static void Restore()
+            {
+                try
+                {
+                    for (int i = 0; i < _savedServices.Count; i++)
+                    {
+                        var s = _savedServices[i];
+                        if (s != null) s.cost = _savedCosts[i];
+                    }
+                }
+                catch { }
+                Clear();
+            }
+
+            private static void Clear()
+            {
+                _savedServices.Clear();
+                _savedCosts.Clear();
+            }
+        }
+
+        // =====================================================================================
+        // ③ 装修 dsp_renovation（cost=2，绿）：第一周（开局起 7 天）
+        //     · 基础吸引力 +100 → `PlayerStore.GetCurrentStoreAttractiveness()`（PlayerStore.cs:2371-2374）；
+        //     · 普通顾客不上门   → `StoreClientManager.GetNormalCustomerCount()`（StoreClientManager.cs:1390）；
+        //     · 房东不收租       → `PlayerStore.PayRentCheck()`（PlayerStore.cs:1460）整个跳过（不扣、也不进欠租）。
+        //    「第一周」按**本档开局第几天**算：首日记进 ModData（`dsp_renovation_start_day`），
+        //    窗口 = `dayCounter - start < 7`，跨读档稳定（周中才拿到特质的，就从拿到那天起算 7 天）。
+        // =====================================================================================
+        internal static bool RenovationActive => SafeHas(StartingOptions.PerkRenovation);
+        private const string StartDayKey = "dsp_renovation_start_day";
+        private const int WindowDays = 7;
+        private const int AttractionBonus = 100;
+
+        /// <summary>开局第一周还在不在（顺带把首日落在 ModData 里，幂等）。</summary>
+        internal static bool InFirstWeek()
+        {
+            try
+            {
+                if (!RenovationActive) return false;
+                var station = StoreStation.Instance;
+                if (station == null) return false;
+                int today = station.dayCounter;
+                if (today < 0) return false;
+                int start = -1;
+                try { start = ModData.GetInt(StartDayKey, -1); } catch { }
+                if (start < 0)
+                {
+                    start = today;
+                    try { ModData.SetInt(StartDayKey, start); } catch { }
+                    Debug.Log(Plugin.LogTag + " 装修：第一周从第 " + start + " 天起算（" + WindowDays + " 天）");
+                }
+                return today - start < WindowDays;
+            }
+            catch { return false; }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetCurrentStoreAttractiveness))]
+        internal static class RenovationAttractionPatch
+        {
+            private static void Postfix(ref int __result)
+            {
+                try
+                {
+                    if (!InFirstWeek()) return;
+                    __result += AttractionBonus;
+                }
+                catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.GetNormalCustomerCount))]
+        internal static class RenovationNoCustomerPatch
+        {
+            private static bool Prefix(ref int __result)
+            {
+                try
+                {
+                    if (!InFirstWeek()) return true;
+                    __result = 0;
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.PayRentCheck))]
+        internal static class RenovationNoRentPatch
+        {
+            private static bool Prefix()
+            {
+                try
+                {
+                    if (!InFirstWeek()) return true;
+                    Debug.Log(Plugin.LogTag + " 装修：第一周房东不收租，跳过本次收租");
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        // ---- 统一的 SafeHas（读特质时不抛异常）----
+        private static bool SafeHas(string perkId)
+        {
+            try { return StartingOptions.Has(perkId); } catch { return false; }
+        }
+    }
+}
