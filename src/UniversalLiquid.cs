@@ -183,6 +183,12 @@ namespace TraitsProbablyFun
                     if (item == null) continue;
                     if (!string.Equals(item.identifier, NudkaId, StringComparison.Ordinal)) continue;
                     bool before = item.IsTag(Tag);
+                    // ⚠ 2026-11-27（问题清单 #19「万能液体第二天失效」）根因：
+                    //   `Tag` 是**存档字段**，而四个 onXxxSlotItemFunc **委托是运行期对象、不进存档**。
+                    //   跨天/物品实例重建后 tag 还在、委托已丢，`Apply` 会被 `if (item.IsTag(Tag)) return;`
+                    //   直接挡回去 ⇒ 第 2 天就当不了工具（努特加「失效」）。
+                    //   所以先把 tag 摘掉再挂，让它重新 Combine 一遍；幂等性仍然成立（挂完 tag 又置上）。
+                    if (before) { try { item.DisableTag(Tag); } catch { } }
                     Apply(item);
                     if (!before && item.IsTag(Tag)) patched++;
                 }
@@ -214,6 +220,10 @@ namespace TraitsProbablyFun
             private static void Postfix()
             {
                 if (!Active) return;
+                // ⚠ 2026-11-27（#19）：以前只在读档（Plugin.cs:421-422）补挂委托，**跨天没有重挂点**，
+                //   而起床后物品实例重建、运行期委托丢失 ⇒ 第 2 天失效。这里每次换天也扫一遍
+                //   （SweepOwned 幂等：tag 已在也会先摘再挂）。
+                try { SweepOwned("换天"); } catch { }
                 try
                 {
                     int owed = ModData.GetInt(OwedKey, 0);
