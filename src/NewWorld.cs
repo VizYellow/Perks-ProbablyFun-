@@ -532,6 +532,11 @@ namespace TraitsProbablyFun
                 if (key == "network_INSPECTION_INFORMANT_desc") return true;
                 if (key == "intel_mentor_note_inspection_body") return true;
                 if (key == "mech_end_sec_reason" || key == "mech_end_sec_desc") return true;
+                // 审计 2026-11-26（台账 #32）：夜间日志那三条「明天/两天后/马上要盘查」也走
+                // GetLocalizedMechanic → LocHelper.Get（LocHelper.cs:177-180），但 key 不在白名单里，
+                // 导致夜里那句「盘查」没被换成「友好谈话」。对应 NightLog.cs:28-41
+                // （mech_nightlog_inspection_tomorrow / _2days / _imminent）。
+                if (key.StartsWith("mech_nightlog_inspection_", StringComparison.Ordinal)) return true;
                 return false;
             }
         }
@@ -593,6 +598,48 @@ namespace TraitsProbablyFun
                     return false;
                 }
                 catch { return false; }
+            }
+        }
+
+        /// <summary>
+        /// 审计 2026-11-26（台账 #33）：线人「明天有盘查」误报。
+        ///
+        /// 链条：`NoInspectionPatch` 把 `HandleInspectionClient` 拦了（计划内 + 非周一 → return false）
+        ///   ⇒ `dayUntilInspection` 不再递减（StoreClientManager.cs:733），卡在 2；
+        ///   而预告 `PlayerStore.HandleInspectionEarlyWarning()`（PlayerStore.cs:1856-1873）读
+        ///   `dayUntilInspection == 2` 且 `IsInspectionCountdownActive()`（StoreClientManager.cs:704-715）
+        ///   ⇒ 每天都打「明天有盘查」，实际上检查员永远不会来。
+        ///
+        /// 修法（按审计要求拦「预告入口」本身，而不是只改倒计时递减）：
+        /// 给 `IsInspectionCountdownActive()` 加 Postfix —— 在我们会拦检查员的同一条件下（计划内已取得 + 非周一）
+        /// 把结果压成 false。这样预告与检查员同步消失；没取得「计划内」时完全放行原版节奏。
+        /// 倒计时本身照旧（它只影响这一处判定与面板，不影响别的逻辑）。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.IsInspectionCountdownActive))]
+        internal static class NoInspectionWarningPatch
+        {
+            private static int _warnSuppressedDay = -1;
+
+            private static void Postfix(ref bool __result)
+            {
+                if (!__result) return;
+                if (!Active) return;
+                try
+                {
+                    if (!Unlocked("NW_SCHEDULED")) return;            // 没取得「计划内」→ 原版节奏，不动
+                    int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
+                    if (today < 0) return;
+                    bool monday = today % 7 == 1;
+                    if (monday) return;                                // 周一放人 → 预告照打
+                    __result = false;
+                    if (_warnSuppressedDay != today)
+                    {
+                        _warnSuppressedDay = today;
+                        Debug.Log(Plugin.LogTag + " 美丽新世界：拦掉盘查预告（计划内=已取得，周一=否，第 " + today
+                                  + " 天）—— 检查员已按同一条件拦下，避免「明天有盘查」误报");
+                    }
+                }
+                catch { }
             }
         }
 
