@@ -125,6 +125,21 @@ namespace TraitsProbablyFun
                     },
                     delegate { return Text("dsp_option_share_cigarette_menu_off_tooltip", "开启=菜单里保留「散烟」那一行；关闭=彻底不往右键菜单加行（特质本身的预算/声望效果仍然生效）。菜单里那条「-」多出来的问题可以靠它绕开。"); });
 
+                // 玩家 hokaho2000（工坊 2026-11-27）：选了「百万大军」会跳出卖 AI 模组的商人（梵妮莎），
+                // 想要一个关掉她的选项。写 SaveFiles 索引 `dsp_vanessa_off`（1=不要她来 / 0=正常）。
+                ModHelper.AddGameOptionToggle(
+                    Plugin.ModId,
+                    GameOptionRegistry.SECTION_DISPLAY,
+                    Vanessa.OffKey,
+                    delegate { return Text("dsp_option_vanessa_off", "不要梵妮莎（AI 模组商人）"); },
+                    delegate { return !Vanessa.Suppressed(); },
+                    delegate (bool on)
+                    {
+                        try { SaveFiles.IndexSave<string>(Vanessa.OffKey, on ? "0" : "1"); } catch { }
+                        Debug.Log(Plugin.LogTag + " 设置：梵妮莎上门 = " + (on ? "开" : "关"));
+                    },
+                    delegate { return Text("dsp_option_vanessa_off_tooltip", "开启=「百万大军」照常会来这位卖 AI 模组的商人；关闭=她不再上门（改造人翻倍等特质效果不受影响）。"); });
+
                 Debug.Log(Plugin.LogTag + " 设置：已注册「界面放大 + 放大百分比」（显示分区）");
             }
             catch (Exception e)

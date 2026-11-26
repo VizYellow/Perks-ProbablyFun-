@@ -115,6 +115,29 @@ namespace TraitsProbablyFun
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkTheyreMillions);
 
+        /// <summary>
+        /// 「不要这个 AI 模组商人」的开关键 —— 2026-11-27 玩家 hokaho2000 在工坊提问：
+        /// 「選了百萬大軍為什麼會跳出商人賣 Ai 模組？可以弄一個選項把它關掉嗎？」
+        /// 回答：梵妮莎**本来就是「百万大军」附带的服务**（`Vanessa.Active` 就挂在那条特质上），
+        /// 不是 bug。但既然玩家不喜欢她，就给一个游戏选项：关掉后她**不再上门**，
+        /// 特质本身的「改造人翻倍」等效果照常生效。
+        /// </summary>
+        internal const string OffKey = "dsp_vanessa_off";
+
+        internal static bool Suppressed()
+        {
+            try
+            {
+                string v = SaveFiles.IndexLoad<string>(OffKey, null);
+                if (!string.IsNullOrEmpty(v)) return v == "1";
+            }
+            catch { }
+            try { return ModData.GetInt(OffKey, 0) == 1; } catch { return false; }
+        }
+
+        /// <summary>真的要不要让她来（特质生效 + 未被开关关掉）。</summary>
+        internal static bool Enabled() => Active && !Suppressed();
+
         /// <summary>最近一次被枪击的梵妮莎（离开结算要看有没有挨枪）。</summary>
         private static bool _shotVanessa;
 
@@ -153,7 +176,7 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!Active) return;
+                if (!Enabled()) return;   // 开关关掉后梵妮莎不再上门（Active 仍在，只是不排她的班）
                 var store = PlayerStore.Instance;
                 var station = StoreStation.Instance;
                 if (store == null || station == null || store.storeClientManager == null) return;
