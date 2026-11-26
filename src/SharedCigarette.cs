@@ -202,6 +202,7 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static void EnsureRows(ItemContextHandler __instance)
         {
+            if (MenuHookDisabled()) return;   // 总闸：选项里关掉后，连「建行」都不做（程序审计 2026-11-27）
             try
             {
                 if (__instance == null) return;
@@ -448,9 +449,12 @@ namespace TraitsProbablyFun
                     if (grid == null) return;
                     if (_menuOwner == __instance && !OwnRowsMissing(grid)) return;
                     if (!TryBeginRepair("右键打开时发现扩展行丢失（多半是别的 mod 重建了菜单），补挂到空位")) return;
-                    ReattachMissing(__instance, grid);
+                    ReattachMissing(__instance, grid, out var finalGrid);
                     ApplyAllRows(__instance);   // 补挂完立刻刷可见性（否则当次要右键第二次才看到）
- if (OwnRowsMissing(grid)) _repairFailed = true;
+                    // ⚠ 2026-11-27（程序审计 · 低危 B）：这里以前判的是**旧 grid 引用**，而 ReattachMissing 里
+                    //   EnsureFreeCells 可能已经 GrowGrid 换成新网格（旧的全被搬空）⇒ 必判「缺行」→ 误封。
+                    //   现在判 ReattachMissing 返回的**最终网格**。
+                    if (finalGrid != null && OwnRowsMissing(finalGrid)) _repairFailed = true;
                 }
                 catch { }
             }
@@ -636,9 +640,9 @@ namespace TraitsProbablyFun
                     //   现在与 Prefix 共用同一套节流（2s / 失败即封 / 超 20 次停）。
                     if (OwnRowsMissing(grid) && ContextMenuPressPatch.TryBeginRepair("右键后置发现扩展行又被顶掉，补挂到空位"))
                     {
-                        ReattachMissing(__instance, grid);
+                        ReattachMissing(__instance, grid, out var finalGrid);
                         ContextMenuPressPatch.ApplyAllRows(__instance);   // 同上：补挂完立刻刷一遍可见性
-                        if (OwnRowsMissing(grid)) ContextMenuPressPatch.FailRepair();
+                        if (finalGrid != null && OwnRowsMissing(finalGrid)) ContextMenuPressPatch.FailRepair();
                     }
                     // 补丁 A：原版 EqualizeButtonWidths 只拉平原版那几个按钮，扩展行不管；
                     // 这里在一切都挂好之后，只用「可见行」重新等宽一次（隐藏行不参与、不膨胀）。
@@ -878,9 +882,22 @@ namespace TraitsProbablyFun
         /// 这里给「有烟同享」的**右键菜单 hook** 一个总闸：ModData 键 `dsp_share_cigarette_menu_off` = 1 时
         /// 菜单的补挂 / 复查 / 刷新 / 扩容全部跳过（特质本身的预算/声望效果不受影响，只是不在菜单里加行）。
         /// </summary>
+        /// <summary>设置键：由「游戏选项」里的开关写入（`SaveFiles` 索引）。</summary>
+        internal const string MenuOffKey = "dsp_share_cigarette_menu_off";
+
         internal static bool MenuHookDisabled()
         {
-            try { return ModData.GetInt("dsp_share_cigarette_menu_off", 0) == 1; } catch { return false; }
+            // ⚠ 2026-11-27（程序审计 · 低危 A）：以前只读 `ModData`，但全代码没有人写这个键
+            //   ⇒ 「彻底关掉有烟同享」永远关不掉（玩家反馈第 2 问）。现在以「游戏选项开关」写入的
+            //   `SaveFiles` 索引为准（见 ModOptions.Register 的 AddGameOptionToggle），
+            //   同时兼容老的 ModData 键（谁先置 1 都算关）。
+            try
+            {
+                string v = SaveFiles.IndexLoad<string>(MenuOffKey, null);
+                if (!string.IsNullOrEmpty(v)) return v == "1";
+            }
+            catch { }
+            try { return ModData.GetInt(MenuOffKey, 0) == 1; } catch { return false; }
         }
 
         /// <summary>过夜/关店的过渡态：这时 UI 正在拆建，任何「补挂 + 重建窗口」都不该跑（死循环根因）。</summary>
@@ -976,8 +993,9 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>只把缺的行补挂进现成网格的空位（补挂前先 EnsureFreeCells 保证有位置；本方法本身绝不重建）。</summary>
-        private static void ReattachMissing(ItemContextHandler __instance, GridPixelElement grid)
+        private static void ReattachMissing(ItemContextHandler __instance, GridPixelElement grid, out GridPixelElement finalGrid)
         {
+            finalGrid = grid;
             try
             {
                 // 玩家「Freeze」2026-11-14：别的 mod 晚于我们重建了网格，把空位全占满 →
@@ -985,6 +1003,7 @@ namespace TraitsProbablyFun
                 // ⚠ 2026-11-16：EnsureFreeCells 现在会返回 null —— 表示「这张网格根本不像菜单」
                 //   （别人的空壳），这时**什么都不做**，等下一次真菜单出现，别再往里塞行。
                 grid = EnsureFreeCells(__instance, grid, 10);
+                finalGrid = grid;                 // EnsureFreeCells 可能**换成新网格**（扩容），调用方必须拿这个
                 if (grid == null) return;
                 var color = RenderHandler.ColorPalette.LightGray;
                 bool share = StartingOptions.Has(StartingOptions.PerkShareCigarette);

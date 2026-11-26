@@ -109,6 +109,22 @@ namespace TraitsProbablyFun
                     100f, 150f, true,
                     delegate { return Text("dsp_option_ui_scale_percent_tooltip", "界面放大百分比（100% = 原版大小）。"); },
                     delegate (float v) { return Mathf.RoundToInt(v) + "%"; });
+                // 程序审计 2026-11-27（低危 A）：给「有烟同享」的右键菜单 hook 一个**真开关**
+                // （以前 MenuHookDisabled 只读一个没人写的 ModData 键，玩家反馈「彻底关掉」关不掉）。
+                // 写 SaveFiles 索引 `dsp_share_cigarette_menu_off`（1=关 / 0=开），与 SharedCigarette.MenuHookDisabled 同源。
+                ModHelper.AddGameOptionToggle(
+                    Plugin.ModId,
+                    GameOptionRegistry.SECTION_DISPLAY,
+                    SharedCigarette.MenuOffKey,
+                    delegate { return Text("dsp_option_share_cigarette_menu_off", "关闭「有烟同享」右键菜单行"); },
+                    delegate { return !SharedCigarette.MenuHookDisabled(); },
+                    delegate (bool on)
+                    {
+                        try { SaveFiles.IndexSave<string>(SharedCigarette.MenuOffKey, on ? "0" : "1"); } catch { }
+                        Debug.Log(Plugin.LogTag + " 设置：有烟同享右键菜单 hook = " + (on ? "开" : "关"));
+                    },
+                    delegate { return Text("dsp_option_share_cigarette_menu_off_tooltip", "开启=菜单里保留「散烟」那一行；关闭=彻底不往右键菜单加行（特质本身的预算/声望效果仍然生效）。菜单里那条「-」多出来的问题可以靠它绕开。"); });
+
                 Debug.Log(Plugin.LogTag + " 设置：已注册「界面放大 + 放大百分比」（显示分区）");
             }
             catch (Exception e)
