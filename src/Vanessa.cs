@@ -347,6 +347,11 @@ namespace TraitsProbablyFun
 
                 var line2 = new Dialogue();
                 line2.SetText(c.displayName, Txt.Get("dsp_vanessa_1_2"));
+                // 2026-11-27 玩家报「梵妮莎随机台词冒出「共存派向你致敬」」：根因是下面那句 c.AddBasicDialog()
+                //   —— 它是原版通用客套对白，结尾带**模板自带派系**的问候（我们只是从 StoreClientListDict 借形象/名字，
+                //   模板派系不是她），而且它在我们这两句之后又把链接上了 → 她的对白会漏出别的派系台词。
+                //   这里显式断链：line2 之后置空，原版那些客套节点永远走不到。
+                line2.nextDialogue = null;
                 c.mainDialogue.SetText(c.displayName, WithRealName(Txt.Get("dsp_vanessa_1_1")))
                     .SetNextDialogue(line2)
                     .SetEndAction(delegate
@@ -357,6 +362,9 @@ namespace TraitsProbablyFun
 
                 c.OnDismiss = delegate { OnLeave(c, true); };
                 try { c.AddBasicDialog(); } catch { }     // 买货侧对白（和原版商人一样先铺一遍基础对话）
+                // 2026-11-27：AddBasicDialog 会往链尾补原版客套节点（含模板派系问候）—— 它在我们断链**之后**跑，
+                //   所以这里再断一次，确保她的对白永远只到我们那两句为止。
+                try { line2.nextDialogue = null; } catch { }
                 c.CompleteClientCreation();
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：第一次客户构造失败 " + e.Message); }
@@ -381,6 +389,7 @@ namespace TraitsProbablyFun
 
                 var line2 = new Dialogue();
                 line2.SetText(c.displayName, Txt.Get("dsp_vanessa_2_2"));
+                line2.nextDialogue = null;   // 同首次：断链，避免漏出模板派系的客套台词
                 c.mainDialogue.SetText(c.displayName, WithRealName(Txt.Get("dsp_vanessa_2_1")))
                     .SetNextDialogue(line2)
                     .SetEndAction(delegate
