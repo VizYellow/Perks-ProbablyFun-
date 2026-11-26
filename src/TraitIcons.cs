@@ -27,7 +27,12 @@ namespace TraitsProbablyFun
         /// 时机：`perkIcons` 只在 `StartingPerkIconLoader.Start()`（:35-45）里 Clear + 灌入，
         /// 此后全仓再无写入（只有 `GetIcon` 读它），我们的 Postfix 在其之后执行 ⇒ 不会被再覆盖。
         /// </summary>
-        private static readonly string[] VanillaOverrideIds = { "revolution_sympathizer" };
+        // owner 2026-11-26 澄清（#35）：**原版「心向革命军」的图标保持原样，不再覆盖。**
+        // 之前那笔（a7945a3 / 0.9.759）理解反了 —— 把原版图标换成了「原版 rev 转 180°」，
+        // 正确做法是：原版保持原图，那张「原版 rev 转 180°」归**我们自己的**
+        // 「革命军的影响」（dsp_revolutionary_influence，见 Textures/Items/dsp_revolutionary_influence.png）。
+        // 机制本身留着（以后真要覆盖原版图标时把 id 填回来即可），当前为空数组。
+        private static readonly string[] VanillaOverrideIds = { };
 
         internal static void Register()
         {
