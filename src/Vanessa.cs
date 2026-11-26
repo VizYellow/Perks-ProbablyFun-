@@ -628,7 +628,8 @@ namespace TraitsProbablyFun
                         // 规格是两句：「谢谢，共存派赞赏你。」+「这个我们不需要，给你。」
                         Notify("dsp_vanessa_1_3");
                         Notify("dsp_vanessa_1_4");
-                        Debug.Log(Plugin.LogTag + " 梵妮莎：第一次有成交 → 留下 " + FirstStamp + " 食品券");
+                        Debug.Log(Plugin.LogTag + " 梵妮莎：第一次有成交 → 尝试留 " + FirstStamp
+                                  + " 食品券（配给站被禁时会跳过，改留罐头）");
                     }
                     else
                     {
@@ -652,7 +653,8 @@ namespace TraitsProbablyFun
                 {
                     GiveStamp(ShopStamp);
                     Notify("dsp_vanessa_2_3");
-                    Debug.Log(Plugin.LogTag + " 梵妮莎：固定商人成交后离开 → 留下 " + ShopStamp + " 食品券");
+                    Debug.Log(Plugin.LogTag + " 梵妮莎：固定商人成交后离开 → 尝试留 " + ShopStamp
+                              + " 食品券（配给站被禁时会跳过，改留罐头）");
                 }
 
                 // owner 2026-11-23：配给站被拒之门外（banned_commissary）时，她每次离开前留一罐合成肉。
@@ -668,9 +670,22 @@ namespace TraitsProbablyFun
             try { return ModData.GetInt(ShotKey, 0) == 1; } catch { return false; }
         }
 
-        private static void GiveStamp(int amount)        {
+        private static void GiveStamp(int amount)
+        {
             try
             {
+                // ⚠ 2026-11-28（玩家报「选了『无配给站』也给食品券」）：
+                //   配给站被拒之门外（原版 `banned_commissary`）时食品券**根本花不出去**；
+                //   原设计正是这时改用「合成肉罐头」补偿（`GiveCannedMeatIfBanned`，owner 2026-11-23）。
+                //   所以这里先判一次：命中就不发券，补偿交给罐头那条路。
+                bool banned = false;
+                try { banned = StartingOptions.Has(StartingOptions.VanillaBannedCommissaryId); } catch { }
+                if (banned)
+                {
+                    Debug.Log(Plugin.LogTag + " 梵妮莎：玩家配给站被拒之门外 → 不发 " + amount
+                              + " 食品券（改由合成肉罐头补偿；券花不出去）");
+                    return;
+                }
                 var stamp = PreBuiltItemHelper.CreateRealStamp(amount);
                 if (stamp != null) PlayerStore.Instance?.AddDirectSellingItemToTable(stamp, isOwend: true);
             }
@@ -693,7 +708,16 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!StartingOptions.Has(StartingOptions.VanillaBannedCommissaryId)) return;
+                // ⚠ 2026-11-28（玩家报「没选『配给站拒之门外』也会给罐头」）：
+                //   守卫本身是对的，但现象说明「判定为 true 而玩家认为自己没选」。
+                //   这里把判定依据一并打出来（含配给站特质状态），玩家日志就能直接定死是哪一种。
+                bool banned = false;
+                try { banned = StartingOptions.Has(StartingOptions.VanillaBannedCommissaryId); } catch { }
+                bool wildRation = false;
+                try { wildRation = WildRation.Active; } catch { }
+                Debug.Log(Plugin.LogTag + " 梵妮莎：罐头判定 banned_commissary=" + banned
+                          + "，配给站特质=" + wildRation + "（" + when + "）");
+                if (!banned) return;
                 var can = DirectoryMaster.Item(CannedMeatId);
                 if (can == null)
                 {
@@ -701,7 +725,8 @@ namespace TraitsProbablyFun
                     return;
                 }
                 PlayerStore.Instance?.AddDirectSellingItemToTable(can, isOwend: true);
-                Debug.Log(Plugin.LogTag + " 梵妮莎：玩家配给站被拒之门外 → 留下 1 个合成肉罐头（" + when + "）");
+                Debug.Log(Plugin.LogTag + " 梵妮莎：玩家配给站被拒之门外（banned_commissary=true）→ 留下 1 个合成肉罐头（"
+                          + when + "，isOwend=true 放前柜）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：发合成肉罐头失败 " + e.Message); }
         }
