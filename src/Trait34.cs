@@ -161,82 +161,168 @@ namespace TraitsProbablyFun
         // 否则会像「直接写回字段」那样一次比一次贵。
 
         // =====================================================================================
-        // ③ 装修 dsp_renovation（cost=2，绿）：第一周（开局起 7 天）
-        //     · 基础吸引力 +100 → `PlayerStore.GetCurrentStoreAttractiveness()`（PlayerStore.cs:2371-2374）；
-        //     · 普通顾客不上门   → `StoreClientManager.GetNormalCustomerCount()`（StoreClientManager.cs:1390）；
-        //     · 房东不收租       → `PlayerStore.PayRentCheck()`（PlayerStore.cs:1460）整个跳过（不扣、也不进欠租）。
-        //    「第一周」按**本档开局第几天**算：首日记进 ModData（`dsp_renovation_start_day`），
-        //    窗口 = `dayCounter - start < 7`，跨读档稳定（周中才拿到特质的，就从拿到那天起算 7 天）。
+        // ③ 装修 dsp_renovation（cost=2）—— owner 2026-11-28 改规格后的版本：
+        //    「第一周不会有顾客，房东也不会收租。开局获得店铺翻新I。」
+        //    （旧版的「基础吸引力 +100」作废；「普通顾客」也改成「顾客」一个都不来。）
+        //
+        //    a) 开局从第 **-6** 天起：
+        //       官方入口 = `PlayerStore.startingDay`（PlayerStore.cs:188，`[ES3NonSerializable]`，
+        //       不是存档字段）→ `StartNewGame()` 里 `StoreStation.Instance.dayCounter = startingDay`
+        //       （PlayerStore.cs:806）。我们在 `StartNewGame` 的 Postfix 里把两者都改成 -6；
+        //       `StoreStation.dayCounter` 是 `[ES3Serializable]`（StoreStation.cs），所以负数跟着存档走，
+        //       读档后仍是同一套（不需要额外的 ModData 标记，跨读档天然稳）。
+        //    b) 天数 < 1 时不来顾客：判据就是 `StoreStation.dayCounter < 1`。
+        //       拦在 `StoreClientManager.GetNormalCustomerCount()`（StoreClientManager.cs:1390）的 Postfix 里归零
+        //       —— 它只喂「随机顾客」那条（StoreClientManager.cs:1346 `HandleNormalClient`）。
+        //       非跳过教程的档本来就有一段引导期保护（`!skipIntro && dayCounter <= 13` 直接 return，
+        //       StoreClientManager.cs:1371），**会漏的只有 skipIntro 档**（那里只挡 `dayCounter == 1`），
+        //       所以这一条正好补上那个洞。
+        //    c) 开局获得「店铺翻新I」：原版 `RENOVATION1`
+        //       （NetworkUpgradeList.cs:1123 `CreateRenovation1()`，成本常数 RENOVATION1_COST=500，
+        //       吸引力常数 RENOVATION_ATTRACTIVENESS=150）。
+        //       走 `NetworkUpgrade.Unlock()`（NetworkUpgrade.cs:880-897）：`state = 2` + 跑
+        //       `NetworkUpgradeList.UnlockActions["RENOVATION1"]`（NetworkUpgradeList.cs:460-464
+        //       `baseStoreAttractiveness += 150`）+ `ModHook.FireOnNetworkUpgradeUnlocked`。
+        //       ⚠ 不用 `MarkUnlockedSilently`（NetworkUpgrade.cs:1094-1099）—— 它只写 state、**不跑加成**。
+        //    d) 房东不收租：租金日**不是**靠 `dayUntilRent` 触发的 —— `PayRentCheck()` 在全工程没有代码
+        //       调用方（只有定义 PlayerStore.cs:1460），真正的开关是
+        //       `AdvCalendarUIManager.HandleInnateEvent()` 里的 `PlayerStore.Instance.IsPayingRent()`
+        //       （AdvCalendarUIManager.cs:158）再 `dayCounter % 7 == 0` 激活/排队租金日（:161-175）。
+        //       从 -6 起算，第一个 `%7==0` 恰好是 **day 0**（第一周最后一天），所以「-6 之后租金日自然还没到」
+        //       并**不**成立 ⇒ 必须补这一刀：`IsPayingRent()` 的 Postfix 在 day < 1 时返回 false，
+        //       租金日事件既不激活也不入队（真正的扣款入口 `OnRentPaid` 也就不会被走到）。
+        //
+        // ⚠ 负天数影响面（owner 要求写清；已按 _dump\game_now 全量扫过 `dayCounter % 7` / `/ 7`）：
+        //   · 会「坏」但不崩：`StoreCalendar.GetDayOfWeek()`（StoreCalendar.cs:49-61）的 switch 只覆盖 0..6，
+        //     负数落 `_ => "Error"` ⇒ 第一周 HUD 会显示 "Error"。本文件用 Postfix 做归一化修文本。
+        //   · 周常见（`%7==N` 的商贩/事件、银行分红 Dividend.cs:82、股东分红 ShareholderHelper.cs:82、
+        //     彩票 `%7==6`、AfterhourEventDefinition.cs:66 的星期枚举强转）在第一周全部为 false ⇒ 静默不触发。
+        //   · `StoreService` 费用用 `dayCounter / 10`、`/ 5`（StoreService.cs:247-267），负数向零截断 ⇒ 略便宜。
+        //   · `StoreStation.StartDay()` 的 `dayCounter % 5 == 0`（StoreStation.cs:65）在 day=-5 命中
+        //     （负模为 0），会走 `wrongfulReportCount--`，无该计数时为无感。
+        //   · 未发现负下标 / 数组越界路径（switch 都带 `_`，取模只做等值比较）。
+        //   · 日历条的「周首日」推算（AdvCalendarUIManager.cs:117-120）会错位一周 —— 纯视觉，
+        //     owner 2026-11-28 决定只修星期文本、这条接受。
         // =====================================================================================
         internal static bool RenovationActive => SafeHas(StartingOptions.PerkRenovation);
-        private const string StartDayKey = "dsp_renovation_start_day";
-        private const int WindowDays = 7;
-        private const int AttractionBonus = 100;
 
-        /// <summary>开局第一周还在不在（顺带把首日落在 ModData 里，幂等）。</summary>
-        internal static bool InFirstWeek()
+        /// <summary>第一周 = 天数还没到 1（起始日被压到 -6，所以 -6..0 共 7 天）。</summary>
+        internal static bool BeforeDayOne()
         {
             try
             {
                 if (!RenovationActive) return false;
                 var station = StoreStation.Instance;
-                if (station == null) return false;
-                int today = station.dayCounter;
-                if (today < 0) return false;
-                int start = -1;
-                try { start = ModData.GetInt(StartDayKey, -1); } catch { }
-                if (start < 0)
-                {
-                    start = today;
-                    try { ModData.SetInt(StartDayKey, start); } catch { }
-                    Debug.Log(Plugin.LogTag + " 装修：第一周从第 " + start + " 天起算（" + WindowDays + " 天）");
-                }
-                return today - start < WindowDays;
+                return station != null && station.dayCounter < 1;
             }
             catch { return false; }
         }
 
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetCurrentStoreAttractiveness))]
-        internal static class RenovationAttractionPatch
+        private const int RenovationStartDay = -6;
+        private const string Renovation1Id = "RENOVATION1";
+
+        /// <summary>开局：起始日压到 -6 + 直接拥有「店铺翻新I」。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.StartNewGame))]
+        internal static class RenovationStartPatch
+        {
+            private static void Postfix(PlayerStore __instance)
+            {
+                try
+                {
+                    if (__instance == null || !RenovationActive) return;
+                    var station = StoreStation.Instance;
+                    if (station == null) return;
+
+                    __instance.startingDay = RenovationStartDay;
+                    station.dayCounter = RenovationStartDay;
+                    // 面板上的「还有几天交租 / 还有几天还贷」读的是这两个计数（AdvCalendarUIManager.cs:263-273
+                    // → GetFormattedDayDisplay），StartNewGame 原本是 6 / 12（PlayerStore.cs:819-820）。
+                    // 起始日整体前移 7 天，这里也 +7，否则第一周会显示「还有 -7 天」这种负数。
+                    __instance.dayUntilRent = 6 + 7;
+                    __instance.dayUntilLoan = 12 + 7;
+                    Debug.Log(Plugin.LogTag + " 装修：起始日压到第 " + RenovationStartDay + " 天（day<1 期间无顾客、无租金）");
+
+                    // 开局送「店铺翻新I」：Unlock() 会跑 baseStoreAttractiveness += 150 的官方加成
+                    try
+                    {
+                        var upgrades = __instance.networkUpgrade;
+                        if (upgrades != null && upgrades.TryGetValue(Renovation1Id, out var upgrade) && upgrade != null)
+                        {
+                            if (!upgrade.IsUnlocked()) upgrade.Unlock();
+                            Debug.Log(Plugin.LogTag + " 装修：开局获得「店铺翻新I」（attractiveness +150，state="
+                                      + upgrade.state + "）");
+                        }
+                        else
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 装修：网络升级表里找不到 " + Renovation1Id + "，本次没送成");
+                        }
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 装修：送「店铺翻新I」失败 " + e.Message); }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 装修：起始日调整失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>day < 1 时普通/随机顾客一个都不生成。</summary>
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.GetNormalCustomerCount))]
+        internal static class RenovationNoCustomerPatch
         {
             private static void Postfix(ref int __result)
             {
                 try
                 {
-                    if (!InFirstWeek()) return;
-                    __result += AttractionBonus;
+                    if (!BeforeDayOne()) return;
+                    if (__result == 0) return;
+                    int before = __result;
+                    __result = 0;
+                    Debug.Log(Plugin.LogTag + " 装修：day<1 不生成顾客（" + before + " → 0）");
                 }
                 catch { }
             }
         }
 
-        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.GetNormalCustomerCount))]
-        internal static class RenovationNoCustomerPatch
+        /// <summary>day < 1 时不当「该交租的人」，租金日事件不激活也不入队。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.IsPayingRent))]
+        internal static class RenovationNoRentPatch
         {
-            private static bool Prefix(ref int __result)
+            private static void Postfix(ref bool __result)
             {
                 try
                 {
-                    if (!InFirstWeek()) return true;
-                    __result = 0;
-                    return false;
+                    if (!__result) return;
+                    if (!BeforeDayOne()) return;
+                    __result = false;
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.PayRentCheck))]
-        internal static class RenovationNoRentPatch
+        /// <summary>负天数的星期文本归一化：原版 switch 只认 0..6，负数会显示 "Error"。</summary>
+        [HarmonyPatch(typeof(StoreCalendar), nameof(StoreCalendar.GetDayOfWeek))]
+        internal static class RenovationWeekdayPatch
         {
-            private static bool Prefix()
+            private static readonly string[] WeekdayKeys =
+            {
+                "mech_calendar_sunday",     // 0
+                "mech_calendar_monday",     // 1
+                "mech_calendar_tuesday",    // 2
+                "mech_calendar_wednesday",  // 3
+                "mech_calendar_thursday",   // 4
+                "mech_calendar_friday",     // 5
+                "mech_calendar_saturday",   // 6
+            };
+
+            private static void Postfix(ref string __result)
             {
                 try
                 {
-                    if (!InFirstWeek()) return true;
-                    Debug.Log(Plugin.LogTag + " 装修：第一周房东不收租，跳过本次收租");
-                    return false;
+                    if (!RenovationActive) return;
+                    var station = StoreStation.Instance;
+                    if (station == null || station.dayCounter >= 0) return;
+                    int idx = ((station.dayCounter % 7) + 7) % 7;
+                    __result = LocHelper.GetLocalizedMechanic(WeekdayKeys[idx]);
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
