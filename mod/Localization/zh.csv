@@ -731,3 +731,9 @@ dsp_jackie_no_space,武器没地方放了。
 dsp_new_world_crime_poor,在谈话中表现不佳
 dsp_hydro_tt_up_speed,生长速度（{0}）：{1}/{2}
 dsp_hydro_bottle_empty,瓶子是空的。
+dsp_corner_market_name,囤货居奇
+dsp_corner_market_description,事件带来的价格修正只在对你有利时生效。
+dsp_labor_cost_name,人力成本
+dsp_labor_cost_description,王尔德的人脉网络和夜间服务加价30%。
+dsp_renovation_name,装修
+dsp_renovation_description,第一周不会有普通顾客，房东也不会收租。基础吸引力提升100点。

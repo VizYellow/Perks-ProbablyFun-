@@ -740,3 +740,9 @@ dsp_new_world_crime_poor,대화 중 태도 불량
 
 dsp_hydro_tt_up_speed,성장 속도({0}): {1}/{2}
 dsp_hydro_bottle_empty,병이 비어 있습니다.
+dsp_corner_market_name,사재기
+dsp_corner_market_description,이벤트로 인한 가격 보정은 당신에게 유리할 때만 적용됩니다.
+dsp_labor_cost_name,인건비
+dsp_labor_cost_description,와일드의 인맥과 야간 서비스 비용이 30% 비싸집니다.
+dsp_renovation_name,인테리어
+dsp_renovation_description,"첫 주에는 일반 손님이 오지 않고, 집주인도 집세를 받지 않습니다. 기본 매력도가 100 오릅니다."

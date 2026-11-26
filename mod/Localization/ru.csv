@@ -740,3 +740,9 @@ dsp_new_world_crime_poor,Плохое поведение во время бес�
 dsp_hydro_tt_up_speed,Скорость роста ({0}): {1}/{2}
 
 dsp_hydro_bottle_empty,Флакон пуст.
+dsp_corner_market_name,Скупка
+dsp_corner_market_description,"Ценовые поправки от событий действуют только тогда, когда они выгодны вам."
+dsp_labor_cost_name,Издержки на персонал
+dsp_labor_cost_description,Связи Уайльда и ночные услуги стоят на 30% дороже.
+dsp_renovation_name,Ремонт
+dsp_renovation_description,"В первую неделю не будет обычных клиентов, и арендодатель не возьмёт аренду. Базовая привлекательность повышается на 100."

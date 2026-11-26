@@ -732,3 +732,9 @@ dsp_new_world_crime_poor,在談話中表現不佳
 dsp_hydro_tt_up_speed,生長速度（{0}）：{1}/{2}
 
 dsp_hydro_bottle_empty,瓶子是空的。
+dsp_corner_market_name,囤貨居奇
+dsp_corner_market_description,事件帶來的價格修正只在對你有利時生效。
+dsp_labor_cost_name,人力成本
+dsp_labor_cost_description,王爾德的人脈網絡和夜間服務加價30%。
+dsp_renovation_name,裝修
+dsp_renovation_description,第一週不會有普通顧客，房東也不會收租。基礎吸引力提升100點。

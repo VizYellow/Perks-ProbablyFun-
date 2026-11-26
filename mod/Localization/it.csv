@@ -733,3 +733,9 @@ dsp_new_world_crime_poor,Cattiva condotta durante il colloquio
 dsp_hydro_tt_up_speed,Velocita di crescita ({0}): {1}/{2}
 
 dsp_hydro_bottle_empty,La boccetta è vuota.
+dsp_corner_market_name,Accaparramento
+dsp_corner_market_description,Le modifiche di prezzo dovute agli eventi si applicano solo quando ti favoriscono.
+dsp_labor_cost_name,Costo della manodopera
+dsp_labor_cost_description,I contatti di Wilde e i servizi notturni costano il 30 % in più.
+dsp_renovation_name,Ristrutturazione
+dsp_renovation_description,La prima settimana non arrivano clienti normali e il padrone di casa non riscuote l'affitto. L'attrattiva di base aumenta di 100.

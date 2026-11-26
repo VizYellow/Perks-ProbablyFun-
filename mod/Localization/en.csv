@@ -732,3 +732,9 @@ dsp_new_world_crime_poor,Poor Conduct During the Talk
 dsp_hydro_tt_up_speed,Growth speed ({0}): {1}/{2}
 
 dsp_hydro_bottle_empty,The bottle is empty.
+dsp_corner_market_name,Corner the Market
+dsp_corner_market_description,Price modifiers caused by events only take effect when they benefit you.
+dsp_labor_cost_name,Labor Costs
+dsp_labor_cost_description,Wilde's connections and the nightly services cost 30% more.
+dsp_renovation_name,Renovation
+dsp_renovation_description,For the first week there are no normal customers and the landlord does not collect rent. Base attraction is increased by 100.

@@ -733,3 +733,9 @@ dsp_new_world_crime_poor,Mauvaise attitude pendant la conversation
 dsp_hydro_tt_up_speed,Vitesse de croissance ({0}) : {1}/{2}
 
 dsp_hydro_bottle_empty,La bouteille est vide.
+dsp_corner_market_name,Accaparement
+dsp_corner_market_description,Les modifications de prix dues aux événements ne s'appliquent que lorsqu'elles vous sont favorables.
+dsp_labor_cost_name,Coût de la main-d'œuvre
+dsp_labor_cost_description,Les contacts de Wild et les services nocturnes coûtent 30 % de plus.
+dsp_renovation_name,Rénovation
+dsp_renovation_description,"La première semaine, aucun client normal ne vient et le propriétaire ne perçoit pas de loyer. L'attractivité de base augmente de 100."

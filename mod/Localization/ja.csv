@@ -740,3 +740,9 @@ dsp_new_world_crime_poor,談話中の態度が良くない
 
 dsp_hydro_tt_up_speed,成長速度（{0}）：{1}/{2}
 dsp_hydro_bottle_empty,瓶は空です。
+dsp_corner_market_name,買い占め
+dsp_corner_market_description,イベントによる価格補正は、あなたに有利なときだけ適用される。
+dsp_labor_cost_name,人件費
+dsp_labor_cost_description,ワイルドの人脈と夜間サービスの費用が30%上がる。
+dsp_renovation_name,改装
+dsp_renovation_description,最初の1週間は通常客が来ず、大家も家賃を取り立てない。基礎集客力が100上がる。

@@ -733,3 +733,9 @@ dsp_new_world_crime_poor,Má conduta durante a conversa
 dsp_hydro_tt_up_speed,Velocidade de crescimento ({0}): {1}/{2}
 
 dsp_hydro_bottle_empty,O frasco está vazio.
+dsp_corner_market_name,Açambarcamento
+dsp_corner_market_description,As modificações de preço causadas por eventos só se aplicam quando são favoráveis a você.
+dsp_labor_cost_name,Custo de mão de obra
+dsp_labor_cost_description,Os contatos do Wild e os serviços noturnos custam 30% mais.
+dsp_renovation_name,Reforma
+dsp_renovation_description,Na primeira semana não vêm clientes comuns e o locador não cobra o aluguel. A atratividade base aumenta em 100.

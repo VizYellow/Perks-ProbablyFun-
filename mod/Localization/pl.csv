@@ -740,3 +740,9 @@ dsp_new_world_crime_poor,Złe zachowanie podczas rozmowy
 dsp_hydro_tt_up_speed,Szybkosc wzrostu ({0}): {1}/{2}
 
 dsp_hydro_bottle_empty,Butelka jest pusta.
+dsp_corner_market_name,Spekulacja
+dsp_corner_market_description,"Modyfikacje cen z wydarzeń działają tylko wtedy, gdy są dla ciebie korzystne."
+dsp_labor_cost_name,Koszty pracy
+dsp_labor_cost_description,Kontakty Wilda i nocne usługi kosztują o 30% więcej.
+dsp_renovation_name,Remont
+dsp_renovation_description,"W pierwszym tygodniu nie przychodzą zwykli klienci, a właściciel nie pobiera czynszu. Podstawowa atrakcyjność rośnie o 100."

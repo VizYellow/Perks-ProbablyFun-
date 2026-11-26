@@ -740,3 +740,9 @@ dsp_new_world_crime_poor,Schlechter Eindruck im Gespräch
 dsp_hydro_tt_up_speed,Wachstumsgeschwindigkeit ({0}): {1}/{2}
 
 dsp_hydro_bottle_empty,Die Flasche ist leer.
+dsp_corner_market_name,Marktmonopol
+dsp_corner_market_description,"Preisanpassungen durch Ereignisse wirken nur, wenn sie dir nützen."
+dsp_labor_cost_name,Arbeitskosten
+dsp_labor_cost_description,Wildes Kontakte und die Nachtdienste kosten 30 % mehr.
+dsp_renovation_name,Renovierung
+dsp_renovation_description,In der ersten Woche kommen keine normalen Kunden und der Vermieter zieht keine Miete ein. Die Grundanziehungskraft steigt um 100.
