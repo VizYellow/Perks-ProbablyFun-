@@ -178,7 +178,7 @@ namespace TraitsProbablyFun
         public const string PerkOneForTenThousand = "dsp_one_for_ten_thousand";  // 万众一心 0（黄，所有派系声望同步变化）
         public const string PerkStartrak = "dsp_startrak";                       // 「星」际迷航 3（绿，-3 槽位，开局随机一套强力特质，与所有特质互斥）
         public const string PerkStarCrossed = "dsp_star_crossed";
-        public const string PerkTheyreMillions = "dsp_theyre_millions";        // 百万大军 -2（黄，改造体数量翻倍、击杀奖励减半、次日起一周狂潮）                // 雄星壮志 -4（绿，每周开始 +200 与一个随机特质，共 4 周，依次 0/-1/-2/-3；不限开局类型）
+        public const string PerkTheyreMillions = "dsp_theyre_millions";        // 百万大军 -3（黄，改造体数量翻倍、击杀奖励减半、次日起一周狂潮；owner 2026-11-27 由 -2 削弱到 -3）
         // ---- 设计稿 v7（owner 2026-11-11）----
         public const string PerkHawaiiTraining = "dsp_hawaii_training";   // 夏威夷之旅 -1（绿，开局随机 3 个特质，显示点数之和 -2）
         public const string PerkPaidTraining = "dsp_paid_training";       // 付费深造 2（绿：槽位 +3、648 债务按周还）            // 幸运补给 0（绿，乔治奥每周带幸运药水上门）
@@ -541,8 +541,8 @@ namespace TraitsProbablyFun
             // 雄星壮志 -4（显示 -4）：仅「一贫如洗」（StartType.ROCK_BOTTOM）开局时可选，
             // 门控在 StarCrossed.AvailabilityPatch（挂 StartingPerkList.InitStartingPerk）。
             AddPerk(PerkStarCrossed, 4, StartingPerk.StartingPerkType.POSITIVE);
-            // 百万大军 -2（显示 -2，黄/中性）：改造体出现后一周的改造体狂潮
-            AddPerk(PerkTheyreMillions, 2, StartingPerk.StartingPerkType.NEUTRAL);
+            // 百万大军 -3（显示 -3，黄/中性）：改造体出现后一周的改造体狂潮（owner 2026-11-27 由 -2 削弱到 -3）
+            AddPerk(PerkTheyreMillions, 3, StartingPerk.StartingPerkType.NEUTRAL);
             // 拾荒无人机：-1 绿（夜间行动多两只手，拾荒垃圾概率下降）
             AddPerk(PerkScavDrone, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 信托：-1 绿（每周四 +50 信用点）
