@@ -57,6 +57,8 @@ namespace TraitsProbablyFun
         /// 只有出现**新的原值**时才重新算一次（且固定值只加一次）。
         /// </summary>
         private static readonly Dictionary<StoreClient, int> _budgetBase = new Dictionary<StoreClient, int>();
+        /// <summary>已经就「预算膨胀回灌」打过日志的客户（每客户只提示一次）。</summary>
+        private static readonly HashSet<StoreClient> _inflationLogged = new HashSet<StoreClient>();
         private static readonly Dictionary<StoreClient, int> _budgetBoosted = new Dictionary<StoreClient, int>();
         private static bool _boosting;
 
@@ -1481,9 +1483,21 @@ namespace TraitsProbablyFun
             int prevBase, prevBoosted;
             if (_budgetBase.TryGetValue(client, out prevBase) && _budgetBoosted.TryGetValue(client, out prevBoosted))
             {
-                if (value == prevBase) return prevBoosted;   // 原版又拿同一个原值刷新 → 直接给增过的
-                if (value == prevBoosted) return value;      // 已经是增过的，原样放行（幂等）
-                // 走到这里 = 出现了一个新的原值 → 只重算这一次
+                if (value == prevBase) return prevBoosted;   // 原版又拿「同一个原始基准」刷新 → 重放固定结果（幂等）
+                // ⚠ 2026-11-27（程序审计）「3000 → ~10000」指数增长的根因：
+                //   原版 `StoreClient.SetBudget(int)`（StoreClient.cs:992-997）体内在 `clientBudget = budget` 之后
+                //   会调 `ApplyBudgetModifier()`（StoreClient.cs:1022-1066），把 UL_TOP_REVIEW / SEC_RELIABLE_VENDOR /
+                //   店吸引力等修饰叠进 clientBudget；下次刷新预算是拿**膨胀后的 clientBudget** 回灌 SetBudget ——
+                //   那**不是**新的原始基准。以前这里把它当新基准再 ×(1+pct)，于是每轮 ≈ ×(1.1)×(1+modifier) 复合。
+                //   现在：只有「等于原始基准」的输入才重放加成，其它一律**原样放行**（加成只作用一次，符合原意）。
+                if (!_inflationLogged.Contains(client))
+                {
+                    _inflationLogged.Add(client);
+                    Debug.Log(Plugin.LogTag + " 有烟同享：预算刷新收到非基准值 " + value
+                              + "（基准 " + prevBase + "，加成后应为 " + prevBoosted
+                              + "）→ 原样放行，不再叠乘（防指数增长）");
+                }
+                return value;
             }
 
             int pct = BudgetPercent;
