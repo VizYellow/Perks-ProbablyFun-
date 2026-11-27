@@ -47,7 +47,7 @@ namespace TraitsProbablyFun
     ///      都走这个工厂（`DirectoryMaster.Item` → `DirectoryMaster.Create&lt;GameItem&gt;` → 工厂），
     ///      在这一刻把四个工具的委托并进去；
     ///   2. 读档再扫一遍存量（老存档里已经在手上的那瓶）；
-    ///   3. 开局送 1 瓶（`StartingOptions.OnNewGame` 里调用，与其它开局发货同一时机）。
+    ///   3. 开局送 2 瓶（`StartingOptions.OnNewGame` 里调用，与其它开局发货同一时机；owner 2026-11-28）。
     ///
     /// ⚠ 不能用「`GameItem.SetGameItemType("ALCOHOL")` 后置」这一招（禁酒令 Prohibition 用的是那招）：
     /// 努特加的工厂在 `:354` 打 ALCOHOL 类型、`:359` 才**赋值**（不是 Combine）自己的倒酒委托，
@@ -61,8 +61,8 @@ namespace TraitsProbablyFun
         /// <summary>标记「这瓶努特加已经并入过工具用法」，防重复 Combine。</summary>
         internal const string Tag = "DSP_UNIVERSAL_LIQUID_TAG";
 
-        /// <summary>设计稿：初始携带一瓶。</summary>
-        internal const int StartBottleCount = 1;
+        /// <summary>开局携带瓶数。owner 2026-11-28：「改为开局给两瓶」（原设计稿/CSV 都写一瓶）。</summary>
+        internal const int StartBottleCount = 2;
 
         /// <summary>要并入的工具（第四个是高级提取器，理由见类注释）。</summary>
         private static readonly string[] SourceToolIds =
@@ -250,7 +250,7 @@ namespace TraitsProbablyFun
         /// <summary>上次没发出去、等换天补发的瓶数（技能 §60：真放下才算数）。</summary>
         internal const string OwedKey = "dsp_universal_liquid_owed_v1";
 
-        /// <summary>开局送努特加（设计稿：初始携带一瓶）。</summary>
+        /// <summary>开局送努特加（owner 2026-11-28：两瓶）。</summary>
         internal static void GrantAtStart()
         {
             if (!Active) return;
