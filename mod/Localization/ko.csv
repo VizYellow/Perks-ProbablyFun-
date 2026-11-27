@@ -659,7 +659,7 @@ dsp_vampire_bc_bags,혈액팩 {0}
 dsp_tainted_witness_name,오점 증인
 dsp_tainted_witness_description,"개조체를 처치하거나 유효한 신고를 한 후, 조사 진행도 -10"
 dsp_summon_anytime_name,즉시 호출
-dsp_summon_anytime_description,모든 연락처가 즉시 방문합니다. 연락처의 쿨다운이 1일 줄어듭니다.
+dsp_summon_anytime_description,"모든 연락처가 즉시 방문하며 연락처 쿨다운이 1일 줄어듭니다. 이미 방문 중인 상대에게 다시 전화하면 중복 방문하지 않고 방문이 하루 미뤄지며(계속 걸면 계속 미뤄짐), 통화 쿨다운은 그대로 소모됩니다."
 dsp_summon_anytime_line,비켜.
 dsp_fifth_republic_name,제5공화국
 dsp_fifth_republic_description,"매주 ""치안부 예산 증가"" 이벤트가 발생한다. 그 이벤트가 발생한 날에는 반드시 불시 검사가 있다."

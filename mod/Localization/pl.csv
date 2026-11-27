@@ -659,7 +659,7 @@ dsp_vampire_bc_bags,worki z krwią {0}
 dsp_tainted_witness_name,Skorumpowany świadek
 dsp_tainted_witness_description,Po zabiciu augmentowanego lub złożeniu ważnego doniesienia: postęp śledztwa -10
 dsp_summon_anytime_name,Zawsze pod telefonem
-dsp_summon_anytime_description,Wszyscy kontaktowie przychodzą natychmiast. Czas odnowienia kontaktu jest krótszy o jeden dzień.
+dsp_summon_anytime_description,"Wszyscy kontaktowie przychodzą natychmiast, a czas odnowienia kontaktu jest krótszy o jeden dzień. Jeśli kontakt jest już w drodze, kolejny telefon nie sprowadzi go dwa razy — wizyta przesuwa się o jeden dzień (każdy następny telefon przesuwa ją dalej), a czas odnowienia i tak zostaje zużyty."
 dsp_summon_anytime_line,Zejdź z drogi.
 dsp_fifth_republic_name,V Republika
 dsp_fifth_republic_description,"Co tydzień pojawia się wydarzenie „Zwiększenie budżetu ochrony“. W dniu, w którym się pojawia, zawsze odbywa się niezapowiedziana inspekcja."

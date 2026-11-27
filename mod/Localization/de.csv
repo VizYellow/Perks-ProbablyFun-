@@ -659,7 +659,7 @@ dsp_vampire_bc_bags,Blutbeutel {0}
 dsp_tainted_witness_name,Belasteter Zeuge
 dsp_tainted_witness_description,Nach dem Töten eines Augs oder einer gültigen Meldung: Ermittlungsfortschritt -10
 dsp_summon_anytime_name,Stets verfügbar
-dsp_summon_anytime_description,Alle Kontakte kommen sofort vorbei. Die Abklingzeit der Kontakte ist um einen Tag kürzer.
+dsp_summon_anytime_description,"Alle Kontakte kommen sofort vorbei, und die Abklingzeit der Kontakte ist um einen Tag kürzer. Ist ein Kontakt schon unterwegs, führt ein weiterer Anruf nicht zu einem doppelten Besuch - der Besuch verschiebt sich um einen Tag (jeder weitere Anruf verschiebt ihn erneut), die Anruf-Abklingzeit wird trotzdem verbraucht."
 dsp_summon_anytime_line,Platz da.
 dsp_fifth_republic_name,Die 5. Republik
 dsp_fifth_republic_description,"Jede Woche erscheint das Ereignis „Budgeterhöhung der Sicherheitsbehörde“. An dem Tag, an dem es erscheint, gibt es immer eine Überraschungsinspektion."

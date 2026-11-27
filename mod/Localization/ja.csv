@@ -659,7 +659,7 @@ dsp_vampire_bc_bags,血液パック {0}
 dsp_tainted_witness_name,訳あり証人
 dsp_tainted_witness_description,改造体を殺害するか有効な通報をした後、調査進捗-10
 dsp_summon_anytime_name,呼べば即来
-dsp_summon_anytime_description,すべての連絡先がすぐに来店する。連絡先のクールダウンが1日短くなる。
+dsp_summon_anytime_description,すべての連絡先がすぐに来店し、連絡先のクールダウンが1日短くなる。すでに来店途中の相手に電話すると重複して来店させず、来店は1日後ろにずれる（続けて電話するとさらにずれる）。通話クールダウンは通常どおり消費される。
 dsp_summon_anytime_line,どけ。
 dsp_fifth_republic_name,第五共和国
 dsp_fifth_republic_description,毎週「治安部の予算増加」イベントが発生する。そのイベントが発生した日は必ず抜き打ち検査がある。

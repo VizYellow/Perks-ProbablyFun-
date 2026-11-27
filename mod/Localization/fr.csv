@@ -659,7 +659,7 @@ dsp_vampire_bc_bags,poches de sang {0}
 dsp_tainted_witness_name,Témoin compromis
 dsp_tainted_witness_description,Après avoir tué un augmenté ou fait un signalement valide : progression de l'enquête -10
 dsp_summon_anytime_name,Toujours disponible
-dsp_summon_anytime_description,Tous les contacts viennent immédiatement. Le délai de rappel des contacts est réduit d'un jour.
+dsp_summon_anytime_description,"Tous les contacts viennent immédiatement et le délai de rappel des contacts est réduit d'un jour. Si un contact est déjà en route, un nouvel appel ne le fait pas venir deux fois : la visite est repoussée d'un jour (chaque appel supplémentaire la repousse encore), et le délai d'appel est quand même consommé."
 dsp_summon_anytime_line,Pousse-toi.
 dsp_fifth_republic_name,La 5e République
 dsp_fifth_republic_description,"Chaque semaine, un événement « Augmentation du budget de la sécurité » apparaît. Le jour où il apparaît, il y a toujours une inspection surprise."

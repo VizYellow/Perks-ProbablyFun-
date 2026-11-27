@@ -659,7 +659,7 @@ dsp_vampire_bc_bags,sacche di sangue {0}
 dsp_tainted_witness_name,Testimone compromesso
 dsp_tainted_witness_description,Dopo aver ucciso un aumentato o aver presentato una denuncia valida: progresso delle indagini -10
 dsp_summon_anytime_name,Sempre reperibile
-dsp_summon_anytime_description,Tutti i contatti vengono subito. Il tempo di attesa dei contatti è ridotto di un giorno.
+dsp_summon_anytime_description,"Tutti i contatti vengono subito e il tempo di attesa dei contatti è ridotto di un giorno. Se un contatto è già in arrivo, una nuova chiamata non lo fa venire due volte: la visita slitta di un giorno (ogni chiamata successiva la slitta ancora) e il tempo di attesa viene comunque consumato."
 dsp_summon_anytime_line,Levati.
 dsp_fifth_republic_name,La 5ª Repubblica
 dsp_fifth_republic_description,"Ogni settimana appare un evento ""Aumento del budget della sicurezza"". Il giorno in cui appare, c'è sempre un'ispezione a sorpresa."

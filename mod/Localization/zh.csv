@@ -658,7 +658,7 @@ dsp_vampire_bc_bags,血袋 {0}
 dsp_tainted_witness_name,污点证人
 dsp_tainted_witness_description,击杀改造体或有效举报后，调查进度-10
 dsp_summon_anytime_name,随叫随到
-dsp_summon_anytime_description,所有联系人会立刻上门。联系人的冷却减少一天。
+dsp_summon_anytime_description,所有联系人会立刻上门，联系人的冷却减少一天。若此人已在上门途中，再打电话不会让他重复上门，而是把这次上门顺延一天（连打则继续顺延），电话冷却照常扣除。
 dsp_summon_anytime_line,别挡道。
 dsp_fifth_republic_name,第五共和国
 dsp_fifth_republic_description,每周都会出现“治安部预算增加”事件。出现“治安部预算增加”事件的当天一定会有突击检查。

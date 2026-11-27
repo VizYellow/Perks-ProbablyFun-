@@ -658,7 +658,7 @@ dsp_vampire_bc_bags,blood bags {0}
 dsp_tainted_witness_name,Tainted Witness
 dsp_tainted_witness_description,"After killing an augmented or filing a valid report, investigation progress -10"
 dsp_summon_anytime_name,Summon Anytime
-dsp_summon_anytime_description,All contacts come over immediately. Contact cooldowns are reduced by one day.
+dsp_summon_anytime_description,"All contacts come over immediately, and contact cooldowns are reduced by one day. If a contact is already on the way, calling again does not send him twice - the visit is pushed back by one day instead (further calls push it back again), and the phone cooldown is still spent."
 dsp_summon_anytime_line,Move it.
 dsp_fifth_republic_name,The 5th Republic
 dsp_fifth_republic_description,"A ""Security Budget Increase"" event appears every week. On the day that event appears, there is always a surprise inspection."
