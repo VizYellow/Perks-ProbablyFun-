@@ -474,7 +474,7 @@ dsp_watermelon_merge_menu,Fundir (consome um idêntico)
 dsp_watermelon_merge_done,"Fundido em um {0} maior, no valor de {1} créditos."
 dsp_watermelon_merge_max,Não dá para ficar maior que isso.
 dsp_hydro_question_name,Hidroponia em canos
-dsp_hydro_question_description,"Você pode cultivar 2 plantas na torneira de água, e essas plantas ignoram a concentração de minerais. Ao melhorar o cano, você pode cultivar até 6 plantas. Você começa com uma semente de cada tipo."
+dsp_hydro_question_description,"Você pode cultivar 2 plantas na torneira de água, e essas plantas ignoram a concentração de minerais. Ao melhorar o cano, você pode cultivar até 6 plantas. Você começa com 2 sementes de Fillerweed."
 dsp_hydro_need_tap,"Hidroponia no cano: as plantas estão nos slots, mas a torneira ainda não está ligada, então elas não crescem. Desbloqueie uma melhoria de torneira (calha ou água enferrujada) e elas voltam a crescer na hora."
 dsp_poet_admirer_name,Admirador poeta
 dsp_poet_admirer_description,Os bilhetes do seu admirador são itens de luxo no valor de 50 créditos.

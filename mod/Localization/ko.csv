@@ -474,7 +474,7 @@ dsp_watermelon_merge_menu,합성 (동일 작물 1개 소모)
 dsp_watermelon_merge_done,더 큰 {0}(으)로 합성되었습니다. 가치 {1} 크레딧.
 dsp_watermelon_merge_max,더 이상 커질 수 없습니다.
 dsp_hydro_question_name,배관 수경재배
-dsp_hydro_question_description,"수도꼭지에서 식물 2그루를 기를 수 있고, 이 식물들은 미네랄 농도의 영향을 무시합니다. 배관을 개조하면 최대 6그루까지 기를 수 있습니다. 시작 시 종류마다 씨앗을 하나씩 받습니다."
+dsp_hydro_question_description,"수도꼭지에서 식물 2그루를 기를 수 있고, 이 식물들은 미네랄 농도의 영향을 무시합니다. 배관을 개조하면 최대 6그루까지 기를 수 있습니다. 시작 시 필러위드 씨앗 2개를 받습니다."
 dsp_hydro_need_tap,배관 수경: 식물은 슬롯에 있지만 수도꼭지가 아직 연결되지 않아 자라지 않습니다. 수도꼭지 업그레이드(도랑수·녹물)를 해금하면 바로 다시 자랍니다.
 dsp_poet_admirer_name,시인 같은 애모자
 dsp_poet_admirer_description,추종자의 쪽지는 가치 50 크레딧의 사치품이 된다.

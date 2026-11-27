@@ -474,7 +474,7 @@ dsp_watermelon_merge_menu,Fusionner (consomme un identique)
 dsp_watermelon_merge_done,"Fusionné en un {0} plus gros, valeur {1} crédits."
 dsp_watermelon_merge_max,Impossible de faire plus gros.
 dsp_hydro_question_name,Hydroponie sur tuyau
-dsp_hydro_question_description,"Vous pouvez cultiver 2 plantes dans le robinet d'eau, et ces plantes ignorent la concentration en minéraux. En améliorant le tuyau, vous pouvez cultiver jusqu'à 6 plantes. Vous commencez avec une graine de chaque type."
+dsp_hydro_question_description,"Vous pouvez cultiver 2 plantes dans le robinet d'eau, et ces plantes ignorent la concentration en minéraux. En améliorant le tuyau, vous pouvez cultiver jusqu'à 6 plantes. Vous commencez avec 2 graines de Pâlaitue."
 dsp_hydro_need_tap,"Hydroponie sur tuyau : les plantes sont dans les emplacements mais le robinet n'est pas encore raccordé, elles ne poussent donc pas. Débloquez une amélioration de robinet (caniveau ou eau rouillée) et elles reprennent aussitôt."
 dsp_poet_admirer_name,Admirateur poète
 dsp_poet_admirer_description,Les billets de votre admirateur sont des objets de luxe d'une valeur de 50 crédits.

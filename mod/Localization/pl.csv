@@ -474,7 +474,7 @@ dsp_watermelon_merge_menu,Połącz (zużywa jeden taki sam)
 dsp_watermelon_merge_done,"Połączono w większy {0}, wartość {1} kredytów."
 dsp_watermelon_merge_max,Większy już nie będzie.
 dsp_hydro_question_name,Hydroponika w rurach
-dsp_hydro_question_description,"Możesz uprawiać 2 rośliny w kranie wodnym, a rośliny te ignorują stężenie minerałów. Ulepszając rurę, możesz uprawiać do 6 roślin. Na start dostajesz po jednym nasionie każdego rodzaju."
+dsp_hydro_question_description,"Możesz uprawiać 2 rośliny w kranie wodnym, a rośliny te ignorują stężenie minerałów. Ulepszając rurę, możesz uprawiać do 6 roślin. Na start dostajesz 2 nasiona Zapchwastu."
 dsp_hydro_need_tap,"Hydroponika w rurze: rośliny są w slotach, ale kran nie jest jeszcze podłączony, więc nie rosną. Odblokuj ulepszenie kranu (woda z rynny lub rdzawa) i natychmiast zaczną rosnąć."
 dsp_poet_admirer_name,Poetycki wielbiciel
 dsp_poet_admirer_description,Liściki wielbiciela są przedmiotami luksusowymi o wartości 50 kredytów.

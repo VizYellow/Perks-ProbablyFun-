@@ -473,7 +473,7 @@ dsp_watermelon_merge_menu,Merge (uses one identical crop)
 dsp_watermelon_merge_done,"Merged into a bigger {0}, worth {1} credits"
 dsp_watermelon_merge_max,This one is already as big as it gets.
 dsp_hydro_question_name,Pipe Hydroponics
-dsp_hydro_question_description,"You can grow 2 plants in the water pipe, and these plants ignore mineral concentration. By upgrading the pipe, you can grow up to 6 plants. You start with one seed of each kind."
+dsp_hydro_question_description,"You can grow 2 plants in the water pipe, and these plants ignore mineral concentration. By upgrading the pipe, you can grow up to 6 plants. You start with 2 Fillerweed seeds."
 dsp_hydro_need_tap,"Pipe Hydroponics: the plants are in the slots but the water tap is not connected yet, so they will not grow. Unlock a water tap upgrade (Gutterflow Tap or Rustwater Tap) and they continue right away."
 dsp_poet_admirer_name,Poet Admirer
 dsp_poet_admirer_description,Your admirer's notes are luxury items worth 50 credits.

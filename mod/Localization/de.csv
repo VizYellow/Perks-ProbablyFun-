@@ -474,7 +474,7 @@ dsp_watermelon_merge_menu,Verschmelzen (verbraucht ein gleiches Produkt)
 dsp_watermelon_merge_done,"Zu einem größeren {0} verschmolzen, Wert {1} Credits."
 dsp_watermelon_merge_max,Größer geht nicht mehr.
 dsp_hydro_question_name,Rohr-Hydroponik
-dsp_hydro_question_description,"Du kannst 2 Pflanzen im Wasserhahn anbauen, und diese Pflanzen ignorieren die Mineralienkonzentration. Durch Umbauten am Rohr kannst du bis zu 6 Pflanzen anbauen. Zum Start gibt es je einen Samen jeder Art."
+dsp_hydro_question_description,"Du kannst 2 Pflanzen im Wasserhahn anbauen, und diese Pflanzen ignorieren die Mineralienkonzentration. Durch Umbauten am Rohr kannst du bis zu 6 Pflanzen anbauen. Zum Start gibt es 2 Füllkraut-Samen."
 dsp_hydro_need_tap,"Rohrhydroponik: Die Pflanzen stecken in den Slots, aber der Wasserhahn ist noch nicht angeschlossen, deshalb wachsen sie nicht. Schalte ein Wasserhahn-Upgrade frei (Gutterflow- oder Rostwasser-Hahn), dann wachsen sie sofort weiter."
 dsp_poet_admirer_name,Poetischer Verehrer
 dsp_poet_admirer_description,Die Zettel deines Verehrers sind Luxusgüter im Wert von 50 Credits.

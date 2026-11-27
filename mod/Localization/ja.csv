@@ -474,7 +474,7 @@ dsp_watermelon_merge_menu,合成する（同種を1つ消費）
 dsp_watermelon_merge_done,より大きな{0}ができた。価値 {1} クレジット。
 dsp_watermelon_merge_max,これ以上は大きくできない。
 dsp_hydro_question_name,配管水耕
-dsp_hydro_question_description,水道の蛇口で植物を2株育てられる。これらの植物はミネラル濃度の影響を無視する。配管を改造することで、最大6株まで育てられる。開始時に各種類の種を1つずつ持つ。
+dsp_hydro_question_description,水道の蛇口で植物を2株育てられる。これらの植物はミネラル濃度の影響を無視する。配管を改造することで、最大6株まで育てられる。開始時にフィラーウィードの種を2つ持つ。
 dsp_hydro_need_tap,パイプ水耕：植物はスロットに入っていますが、水道の蛇口がまだ接続されていないため成長しません。蛇口のアップグレード（側溝水・錆水）を解放するとすぐ成長を再開します。
 dsp_poet_admirer_name,詩人な崇拝者
 dsp_poet_admirer_description,崇拝者のメモは価値50クレジットの高級品になる。

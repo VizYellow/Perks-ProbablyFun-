@@ -474,7 +474,7 @@ dsp_watermelon_merge_menu,Fondi (consuma uno identico)
 dsp_watermelon_merge_done,"Fuso in un {0} più grande, valore {1} crediti."
 dsp_watermelon_merge_max,Non può diventare più grande.
 dsp_hydro_question_name,Idroponica nei tubi
-dsp_hydro_question_description,"Puoi coltivare 2 piante nel rubinetto dell'acqua, e queste piante ignorano la concentrazione di minerali. Migliorando il tubo, puoi coltivare fino a 6 piante. Inizi con un seme di ogni tipo."
+dsp_hydro_question_description,"Puoi coltivare 2 piante nel rubinetto dell'acqua, e queste piante ignorano la concentrazione di minerali. Migliorando il tubo, puoi coltivare fino a 6 piante. Inizi con 2 semi di Fillerweed."
 dsp_hydro_need_tap,"Idroponica nel tubo: le piante sono negli slot ma il rubinetto non è collegato, quindi non crescono. Sblocca un potenziamento del rubinetto (canale o acqua arrugginita) e riprendono subito."
 dsp_poet_admirer_name,Ammiratore poeta
 dsp_poet_admirer_description,I biglietti del tuo ammiratore sono oggetti di lusso del valore di 50 crediti.

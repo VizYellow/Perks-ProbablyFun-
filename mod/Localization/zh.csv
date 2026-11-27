@@ -473,7 +473,7 @@ dsp_watermelon_merge_menu,合成（消耗同类一份）
 dsp_watermelon_merge_done,合成了更大的{0}，价值 {1} 信用点
 dsp_watermelon_merge_max,这已经是最大了，合成不了。
 dsp_hydro_question_name,水管水培
-dsp_hydro_question_description,你可以在水管里种植2株植物，这些植物忽略矿物质浓度影响。通过改造水管，最多可以种植6株植物。初始获得每种种子各一颗。
+dsp_hydro_question_description,你可以在水管里种植2株植物，这些植物忽略矿物质浓度影响。通过改造水管，最多可以种植6株植物。初始获得2颗填料草种子。
 dsp_hydro_need_tap,水管水培：植物已经在槽里，但水管还没接通，它们不会生长。先解锁水管升级（沟渠水直供或铁锈水直供），接上就会继续长。
 dsp_poet_admirer_name,诗人仰慕者
 dsp_poet_admirer_description,仰慕者的纸条是价值50信用点的奢侈品。
