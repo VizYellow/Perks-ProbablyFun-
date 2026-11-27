@@ -149,6 +149,93 @@ namespace TraitsProbablyFun
             }
         }
 
+        // -------------------------------------------------------------------------------------
+        // ★ 2026-11-27 追加修（owner：「只在双事件同时发生时触发，只触发第一次那笔的方向」）
+        //
+        // 根因不是我们的静态缓存，而是**游戏把事件修正做成「贴到物品上的永久特征」**：
+        //   · 交易真实价格走 `GameItem.GetNegociatedValue()`（GameItem.cs，`AccumulateFeatureStages()`）；
+        //   · `AccumulateFeatureStages`（:? 本文件里那个）遍历 `itemFeatures`，事件特征
+        //     `FeatureType.Event` + `ValueStage.Market` 直接把 `valueModifier` 加进 marketMult；
+        //   · 这些特征由 `ItemFeature.CreateAndAddFeatureFromEvent`（ItemFeature.cs:324-340）在
+        //     `GameItem.AddFeatureRelatedToEvent`（GameItem.cs:2266-2276）里**一次性贴上并按 identifier 去重**，
+        //     之后一直留在物品上 —— 所以「第一次判定时那一侧」的修正会永久生效，
+        //     换到另一侧（买/卖）时不会重算 ⇒ owner 看到的「只触发第一次来的增益」。
+        // 修法：在实际成交价入口 `GetNegociatedValue()` 上按**当前这笔**的买卖方向，临时把「不利那一侧」
+        //   的事件特征 `valueModifier` / `preExposeValueModifier` 压成 0，算完 finally 还原。
+        //   这样同一件物品身上挂着两条方向相反的事件修正时，买/卖各自只吃自己的那一侧，互不影响。
+        // -------------------------------------------------------------------------------------
+        [ThreadStatic] private static int _cornerNegDepth;
+        private static readonly List<KeyValuePair<ItemFeature, bool>> _cornerFeatSaved
+            = new List<KeyValuePair<ItemFeature, bool>>();
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
+        internal static class CornerMarketTradePricePatch
+        {
+            private static bool Prefix(GameItem __instance, ref long __result)
+            {
+                if (__instance == null || _cornerNegDepth > 0) return true;
+                bool active;
+                try { active = CornerMarketActive; } catch { return true; }
+                if (!active) return true;
+
+                bool? playerBuys = CornerPlayerBuys();
+                if (playerBuys == null) return true;                 // 判不出买卖 → 保守放行
+
+                var feats = __instance.itemFeatures;
+                if (feats == null || feats.Count == 0) return true;
+
+                _cornerNegDepth++;
+                int suppressed = 0;
+                try
+                {
+                    for (int i = 0; i < feats.Count; i++)
+                    {
+                        var f = feats[i];
+                        if (f == null) continue;
+                        try { if (f.featureType != ItemFeature.FeatureType.Event) continue; } catch { continue; }
+                        int v;
+                        try { v = f.GetActualValueModifier(); } catch { continue; }
+                        if (v == 0) continue;
+                        bool unfavorable = playerBuys.Value ? (v > 0) : (v < 0);
+                        if (!unfavorable) continue;
+                        bool was;
+                        try { was = f.isDisabled; } catch { continue; }
+                        if (was) continue;                              // 已经禁用，不重复记
+                        try { f.isDisabled = true; } catch { continue; }
+                        _cornerFeatSaved.Add(new KeyValuePair<ItemFeature, bool>(f, was));
+                        suppressed++;
+                    }
+                    __result = __instance.GetNegociatedValue();
+                }
+                finally
+                {
+                    for (int i = 0; i < _cornerFeatSaved.Count; i++)
+                    {
+                        try { _cornerFeatSaved[i].Key.isDisabled = _cornerFeatSaved[i].Value; } catch { }
+                    }
+                    _cornerFeatSaved.Clear();
+                    _cornerNegDepth--;
+                }
+
+                try
+                {
+                    string side = playerBuys.Value ? "买" : "卖";
+                    string id = __instance.identifier ?? "?";
+                    if (_cornerLogged.Count > 512) _cornerLogged.Clear();
+                    string key = "trade|" + side + "|" + id + "|" + suppressed;
+                    if (_cornerLogged.Add(key))
+                    {
+                        Debug.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id
+                                  + " 成交价口径：吃" + (playerBuys.Value ? "压价" : "抬价")
+                                  + "、不吃" + (playerBuys.Value ? "抬价" : "压价")
+                                  + "（本次屏蔽事件特征 " + suppressed + " 条）");
+                    }
+                }
+                catch { }
+                return false;
+            }
+        }
+
         /// <summary>展示：把「对我方不利」那一侧的事件特征藏掉（卖方藏压价、买方藏抬价）。</summary>
         [HarmonyPatch(typeof(StoreEvent), nameof(StoreEvent.IsItemAffectedByThisEvent))]
         internal static class CornerMarketFeaturePatch
