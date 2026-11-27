@@ -115,7 +115,7 @@ namespace TraitsProbablyFun
         public const string PerkVendetta = "dsp_vendetta";                 // 仇家 +1（红，不带武器不能夜间行动）
         public const string PerkRevolutionaryInfluence = "dsp_revolutionary_influence"; // 革命军的影响 0（绿）
         public const string PerkScavDrone = "dsp_scav_drone";               // 拾荒无人机 -1（绿，夜间多两只手、垃圾变少）
-        public const string PerkHydroQuestion = "dsp_hydro_question"; // 水管水培 -3（绿，水管上种 2~6 株、忽略矿物质浓度，开局每种种子各一颗）
+        public const string PerkHydroQuestion = "dsp_hydro_question"; // 水管水培 -2（绿，水管上种 2~6 株、忽略矿物质浓度，开局随机 2 颗种子）
         // 酒精畅通 0（中性，2026-11-21 设计稿新增）：管道水的大部分杂质被淀粉/酒精取代（两者都算污染）
         public const string PerkAlcoholSmooth = "dsp_hydro_alcohol_smooth";
         // 80天环游地球 0（2026-11-21 设计稿改名，原「宇宙真理」）：第 80 天开局 + 1000 信用点 + 15 全派系声望 + 一周重放事件
@@ -457,8 +457,8 @@ namespace TraitsProbablyFun
         // owner 2026-11-16：合成大西瓜 与 水果电池 不再互斥（两个一起用没有矛盾）
         AddPerk(PerkWatermelonMerge, 0, StartingPerk.StartingPerkType.POSITIVE);  // 设计稿 v5：0（绿）
         // 水管水培：-1（绿，花 1 点）—— 水管上种植物 + 开局每种种子各 2 个
-        // 水管水培：-1（绿，花 1 点）—— 水管（faucet）解锁后在其上多 2 个种子槽，用水质种植物、不用电
-        AddPerk(PerkHydroQuestion, 3, StartingPerk.StartingPerkType.POSITIVE);   // 设计稿 -3（2026-11-18 以稿为准，原 -2）
+        // 水管水培：-2（绿，花 2 点）—— 水管（faucet）解锁后在纸条上种 2 株（改造后最多 6 株）、忽略矿物质浓度、不用电
+        AddPerk(PerkHydroQuestion, 2, StartingPerk.StartingPerkType.POSITIVE);   // 设计稿 -2（owner 2026-11-27 改回 -2；种植数 2→6、忽略矿物质、开局随机 2 颗种子）
         // 酒精畅通 0（中性）：管道水杂质被淀粉/酒精取代（2026-11-21 设计稿新增）
         AddPerk(PerkAlcoholSmooth, 0, StartingPerk.StartingPerkType.NEUTRAL);
         // 80天环游地球 0（中性）：第 80 天开局、1000 信用点、全派系 +15、一周重放事件
@@ -768,7 +768,7 @@ namespace TraitsProbablyFun
             //   刷成 false 并把派系名/档位还原；原来的 `if (Has(...))` 会让上一个档的改名漏到下一个新档。
             NewWorld.Ensure("开局");
             HydroQuestion.OnSaveSessionStart("新开档");   // 一局最多尝试建一张纸条（复位不依赖特质时机）
-            if (Has(PerkHydroQuestion)) HydroQuestion.EnsureSeeds();   // 水管水培：开局每种种子各一颗（共 6 颗）
+            if (Has(PerkHydroQuestion)) HydroQuestion.EnsureSeeds();   // 水管水培：开局随机 2 颗种子（owner 2026-11-27）
             if (Has(PerkHydroQuestion)) HydroQuestion.EnsureSlotsAtStart("新开档");   // 水管水培：开局就发说明书（之后不再补发）
             // 拾荒无人机：夜间多两个口袋 —— 特质此刻一定已生效，判一次就定（新局走这里，读档走 OnGameLoadedLate）
             ScavDronePockets.OnGameReady();

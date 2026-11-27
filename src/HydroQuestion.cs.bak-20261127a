@@ -45,13 +45,13 @@ namespace TraitsProbablyFun
         private const string ElecCounterKey = "dsp_hydro_seed_elec";        // 电子元件进度 0..2（满 3 加一槽）
         private const string IngotExtraKey = "dsp_hydro_seed_ingot_extra";  // 金属锭已加槽 0..2
 
-        // ---- 生长速度轨道（owner 2026-11-27）：基础速度 4，每 6 张营养片 +1，48 张封顶 12 ----
-        internal const int NutrientPerLevel = 6;      // 每 6 张加一级
+        // ---- 生长速度轨道（owner 2026-11-27 定稿）：基础速度 4，每 **10** 张营养片 +1，**80** 张封顶 12 ----
+        internal const int NutrientPerLevel = 10;     // 每 10 张加一级（owner 2026-11-27 定稿：原 6 张改 10 张）
         internal const int SpeedBase = 4;             // 初始生长速度
-        internal const int SpeedMaxLevels = 8;        // 8 级（48 张）
-        internal const int NutrientTotal = NutrientPerLevel * SpeedMaxLevels;   // 48
+        internal const int SpeedMaxLevels = 8;        // 8 级（8×10 = 80 张）
+        internal const int NutrientTotal = NutrientPerLevel * SpeedMaxLevels;   // 80（owner：总计 80 张）
         private const string NutrientLevelKey = "dsp_hydro_nutrient_level";     // 已完成级数 0..8
-        private const string NutrientCounterKey = "dsp_hydro_nutrient";         // 当前级进度 0..5
+        private const string NutrientCounterKey = "dsp_hydro_nutrient";         // 当前级进度 0..9
         private const string SeedIngotKey = "dsp_hydro_seed_ingots";        // 金属锭进度 0..1（满 2 加一槽）
         private const string LegacySeedExtraKey = "dsp_hydro_seed_extra";   // 老版「总加槽」键，只用于一次性迁移
 
@@ -153,7 +153,7 @@ namespace TraitsProbablyFun
             return SpeedBase + level;
         }
 
-        /// <summary>营养片用掉的总张数（0..48，用于 `0/48` 那行）。</summary>
+        /// <summary>营养片用掉的总张数（0..80，用于 `0/80` 那行）。</summary>
         internal static int NutrientUsed()
         {
             int level = 0, counter = 0;
@@ -168,9 +168,9 @@ namespace TraitsProbablyFun
             return level * NutrientPerLevel + counter;
         }
 
-        internal static bool CanUpgradeSpeed() => PerkOn && ModData.GetInt(NutrientLevelKey, 0) < SpeedMaxLevels;
+        internal static bool CanUpgradeSpeed() => PerkOn && ModData.GetInt(NutrientLevelKey, 0) < SpeedMaxLevels;   // 满 80 张后不再吃片
 
-        /// <summary>营养片改造：**每 6 张 +1 级**（照金属锭/电子元件同一套「材料用在龙头上」）。</summary>
+        /// <summary>营养片改造：**每 10 张 +1 级**（照金属锭/电子元件同一套「材料用在龙头上」；总计 80 张）。</summary>
         internal static void OnNutrientUsed(GameItem tablet)
         {
             try
@@ -193,10 +193,124 @@ namespace TraitsProbablyFun
                     StartingPerkContent.ConsumeUpgradeMaterial(tablet);
                     PlayUpgradeSound();
                     Debug.Log(Plugin.LogTag + " 水管水培：营养片 " + n + "/" + NutrientPerLevel
-                              + "（再 " + (NutrientPerLevel - n) + " 张加一级速度）");
+                              + "（再 " + (NutrientPerLevel - n) + " 张加一级速度，总计 " + NutrientTotal + " 张）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：营养片改造失败 " + e.Message); }
+        }
+
+        /// <summary>瓶内营养片总**张数**（按 `unitCount` 叠放累加，不是数格子）。</summary>
+        internal static int CountTabletsInBottle(GameItem bottle)
+        {
+            int total = 0;
+            try
+            {
+                if (bottle == null) return 0;
+                var kids = bottle.FindAllChildItems();
+                if (kids == null) return 0;
+                foreach (var k in kids)
+                {
+                    if (k == null) continue;
+                    if (!string.Equals(k.identifier, NutrientTabletId, StringComparison.Ordinal)) continue;
+                    total += Math.Max(1, k.unitCount);
+                }
+            }
+            catch { }
+            return total;
+        }
+
+        /// <summary>从瓶里拿走 <paramref name="want"/> 张（叠放按 unitCount 递减，拿空才 Destroy），返回实拿张数。</summary>
+        private static int TakeTabletsFromBottle(GameItem bottle, int want)
+        {
+            int taken = 0;
+            try
+            {
+                if (bottle == null || want <= 0) return 0;
+                var kids = bottle.FindAllChildItems();
+                if (kids == null) return 0;
+                foreach (var k in kids)
+                {
+                    if (want - taken <= 0) break;
+                    if (k == null) continue;
+                    if (!string.Equals(k.identifier, NutrientTabletId, StringComparison.Ordinal)) continue;
+                    int have = Math.Max(1, k.unitCount);
+                    int take = Math.Min(have, want - taken);
+                    if (take >= have)
+                    {
+                        try { k.Destroy(); } catch { }
+                    }
+                    else
+                    {
+                        try { k.unitCount = have - take; k.Validate(); } catch { }
+                    }
+                    taken += take;
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：从瓶里取营养片失败 " + e.Message); }
+            return taken;
+        }
+
+        /// <summary>
+        /// **拖「瓶子」**做生长速度改造（owner 2026-11-28）：
+        ///   · 数瓶内总张数（叠放按 `unitCount` 累加）；
+        ///   · 每 10 张一级、总上限 80 张（= 8 级 = 速度 12）；
+        ///   · **只吃需要的那部分**，超出 80 的留在瓶里；空瓶不销毁；
+        ///   · 瓶是空的 → 提示一句（键 `dsp_hydro_bottle_empty`）。
+        /// </summary>
+        internal static void OnTabletBottleUsed(GameItem bottle)
+        {
+            try
+            {
+                if (!Active || bottle == null) return;
+                int inBottle = CountTabletsInBottle(bottle);
+                if (inBottle <= 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 水管水培：瓶子里没有营养片（" + bottle.identifier + "）");
+                    try
+                    {
+                        if (StoreUIManager.Instance != null)
+                        {
+                            string msg = Txt.Get(BottleEmptyKey);
+                            if (string.IsNullOrEmpty(msg) || msg == BottleEmptyKey) msg = "瓶子里没有营养片。";
+                            StoreUIManager.Instance.Notify(msg);
+                        }
+                    }
+                    catch { }
+                    return;
+                }
+
+                int used = NutrientUsed();                 // 0..79（level*10 + counter）
+                int room = Math.Max(0, NutrientTotal - used);
+                if (room <= 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 水管水培：生长速度已满（" + NutrientTotal + " 张），不再消耗");
+                    return;
+                }
+
+                int want = Math.Min(inBottle, room);
+                int taken = TakeTabletsFromBottle(bottle, want);
+                if (taken <= 0)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 水管水培：瓶子里的营养片取不出来（" + bottle.identifier + "）");
+                    return;
+                }
+
+                int nowUsed = used + taken;
+                int level = Math.Min(SpeedMaxLevels, nowUsed / NutrientPerLevel);
+                int counter = nowUsed - level * NutrientPerLevel;
+                try
+                {
+                    ModData.SetInt(NutrientLevelKey, level);
+                    ModData.SetInt(NutrientCounterKey, counter);
+                }
+                catch { }
+
+                PlayUpgradeSound();
+                Debug.Log(Plugin.LogTag + " 水管水培：从瓶子消耗 " + taken + " 张营养片（瓶内原有 " + inBottle
+                          + "，剩余留瓶 " + (inBottle - taken) + "）→ 生长速度 " + GrowthSpeed()
+                          + "（" + nowUsed + "/" + NutrientTotal + "）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：瓶子改造失败 " + e.Message); }
         }
 
         // ---- 营养片「用在龙头上」的委托（原版营养片**没有任何 target 钩子**，所以由我们自己挂，见 HydroNutrientTablet.cs） ----
@@ -214,21 +328,41 @@ namespace TraitsProbablyFun
             try
             {
                 if (!PerkOn || tablet == null) return;
-                if (!string.Equals(tablet.identifier, NutrientTabletId, StringComparison.Ordinal)) return;
+                // 单片与**瓶子**都接（瓶子走 OnTabletBottleUsed，按张数折算）
+                bool isTablet = string.Equals(tablet.identifier, NutrientTabletId, StringComparison.Ordinal);
+                bool isBottle = string.Equals(tablet.identifier, NutrientBottleId, StringComparison.Ordinal);
+                if (!isTablet && !isBottle) return;
                 if (_tabletHooked.Contains(tablet)) return;
                 if (!_tabletBuilt)
                 {
+                    // 落点放宽（#29 玩家 Boomerl4「营养片放不进去」）：水龙头**和**水培纸条都算改造目标。
+                    // 玩家不一定会把营养片拖到水龙头上 —— 纸条才是水培的「机器」，两边都收。
                     _tabletCan = (src, target) =>
                     {
-                        try { return PerkOn && IsFaucet(target) && CanUpgradeSpeed(); }
+                        try { return PerkOn && CanUpgradeSpeed() && (IsFaucet(target) || IsHydroManual(target)); }
                         catch { return false; }
                     };
                     _tabletOn = (src, target) =>
                     {
-                        try { if (PerkOn && IsFaucet(target)) OnNutrientUsed(src); } catch { }
+                        try
+                        {
+                            if (!PerkOn || !(IsFaucet(target) || IsHydroManual(target))) return;
+                            if (string.Equals(src.identifier, NutrientBottleId, StringComparison.Ordinal))
+                                OnTabletBottleUsed(src);      // 拖瓶子：数瓶内张数、只吃该吃的
+                            else
+                                OnNutrientUsed(src);           // 单片：老路径不变
+                        }
+                        catch { }
                     };
                     _tabletBuilt = true;
                 }
+                // ⚠ 2026-11-28（程序审计 · #29 复因）：**必须同时挂 may + can + on 三个**。
+                //   游戏的拖拽判定是 `MayTarget(target) && CanTarget(target)`：
+                //   `MayTarget` 读 `mayThisTargetItemFunc`（GameItem.cs:1016，BoolReduceOR）、
+                //   `CanTarget` 读 `canThisTargetItemFunc`（:1059）。只挂 can 不挂 may 时，
+                //   `MayTarget` 恒为 false（哑委托默认值）⇒ `false && can` = false ⇒ **根本拖不到龙头上**。
+                //   对照 `UniversalLiquid.Apply`（UniversalLiquid.cs:159-161）给努特加挂的也是这三个。
+                tablet.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(tablet.mayThisTargetItemFunc, _tabletCan);
                 tablet.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(tablet.canThisTargetItemFunc, _tabletCan);
                 tablet.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(tablet.onThisTargetItemFunc, _tabletOn);
                 _tabletHooked.Add(tablet);
@@ -237,6 +371,99 @@ namespace TraitsProbablyFun
         }
 
         internal const string NutrientTabletId = "nutrient_tablet";
+
+        /// <summary>
+        /// 营养片**瓶子**（`AmenitiesItemDirectory.NutrientTabletContainer()`：`CreateInventoryWindow(1, 9)`
+        /// + `AllowOnlyTaggedItemOwn(..., "NUTRIENT_TABLET")` ⇒ 只装营养片的 1×9 容器）。
+        /// owner 2026-11-28：拖瓶子也要能改造（玩家 Dino 实测「片是红的、瓶子反倒是绿的」）。
+        /// </summary>
+        internal const string NutrientBottleId = "nutrient_tablet_container";
+
+        /// <summary>瓶里没有营养片时的提示（12 语 CSV 键，文件处理出文案）。</summary>
+        private const string BottleEmptyKey = "dsp_hydro_bottle_empty";
+
+        /// <summary>
+        /// 读档 / 换天兜底：把**现存**的营养片补挂改造委托。
+        /// ⚠ #29（玩家 Boomerl4「更新后营养片放不进去」）根因之一：委托只在「物品创建」那一刻挂，
+        ///   存档里已有的营养片（或读档后重建的实例）没被覆盖 —— 和 #19 万能液体同一个坑。
+        /// </summary>
+        /// <summary>扫到一张营养片就补挂委托；返回「这次新挂上的」。</summary>
+        private static bool AttachIfTablet(GameItem item, HashSet<GameItem> seen)
+        {
+            try
+            {
+                if (item == null) return false;
+                if (!string.Equals(item.identifier, NutrientTabletId, StringComparison.Ordinal)
+                    && !string.Equals(item.identifier, NutrientBottleId, StringComparison.Ordinal)) return false;
+                if (seen != null && !seen.Add(item)) return false;
+                if (_tabletHooked.Contains(item)) return false;
+                AttachTabletHooks(item);
+                return _tabletHooked.Contains(item);
+            }
+            catch { return false; }
+        }
+
+        internal static void SweepTablets(string reason)
+        {
+            try
+            {
+                if (!PerkOn) return;
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                int n = 0;
+                var seen = new HashSet<GameItem>();
+
+                // ① 店内 10 个容器（`EmporiumEntry.GetAllItems`）
+                try
+                {
+                    foreach (var item in entry.GetAllItems())
+                    {
+                        if (AttachIfTablet(item, seen)) n++;
+                    }
+                }
+                catch { }
+
+                // ② ⚠ 2026-11-28（#29 真根因，程序审计核实）：`GetAllItems()` **不含随身口袋/背包**
+                //    （EmporiumEntry.cs:1405-1449 只扫 10 个店内容器；`MagicianPiper.cs:53-57` 就是
+                //    手动把这三个加进去才扫得到）。营养片放随身口袋 → 读档后扫不到 → 拿不到 may/can/on
+                //    委托 → `MayTarget && CanTarget` 恒 false → 拖拽红、放不进（玩家「放店内格子上过一天就好」吻合）。
+                //    这里照同一写法补上，并 `FindAllChildrenType` 递归（背包里可能还套容器）。
+                var containers = new List<GraphNodeStorage>();
+                try
+                {
+                    if (entry.afterhourInventory != null) containers.Add(entry.afterhourInventory);
+                    if (entry.afterhourPocketSlotInvLeft != null) containers.Add(entry.afterhourPocketSlotInvLeft);
+                    if (entry.afterhourPocketSlotInvRight != null) containers.Add(entry.afterhourPocketSlotInvRight);
+                    if (entry.afterhourPocketSlotInvBackpack != null) containers.Add(entry.afterhourPocketSlotInvBackpack);
+                }
+                catch { }
+                foreach (var c in containers)
+                {
+                    List<GameItem> items = null;
+                    try { items = GraphUtils.FindAllChildrenType<GameItem>(c); } catch { }
+                    if (items == null) continue;
+                    foreach (var it in items)
+                    {
+                        if (AttachIfTablet(it, seen)) n++;
+                    }
+                }
+                if (n > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 水管水培：给 " + n + " 张存量营养片补挂了改造委托（" + reason + "）");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：扫描营养片失败 " + e.Message); }
+        }
+
+        /// <summary>换天补挂（同 #19：委托不进存档，起床后要重新挂一遍）。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class TabletSweepPatch
+        {
+            private static void Postfix()
+            {
+                try { if (PerkOn) SweepTablets("换天"); } catch { }
+            }
+        }
 
         /// <summary>
         /// 老存档迁移：0.9.511 早期版本只有一个「总加槽」键 `dsp_hydro_seed_extra`（当时的金属锭轨道），
@@ -609,7 +836,7 @@ namespace TraitsProbablyFun
                 builder.AddLine(UpgradeLine(TtUpSeedsKey, "item_metal_ingot_name", "Metal Ingot",
                                             ModData.GetInt(IngotExtraKey, 0) * 2 + ModData.GetInt(SeedIngotKey, 0),
                                             IngotSlotsMax * 2), ignoreEmpty: true, color: color);
-                // 生长速度（水培营养片）：0/48 … 48/48（owner 2026-11-27 定稿的基础速度 4、每 6 张 +1、封顶 12）
+                // 生长速度（水培营养片）：0/80 … 80/80（owner 2026-11-27 定稿：基础速度 4、每 10 张 +1、封顶 12）
                 builder.AddLine(UpgradeLine(TtUpSpeedKey, "item_hydroponic_nutrient_tablet_name", "Nutrient Tablet",
                                             NutrientUsed(), NutrientTotal), ignoreEmpty: true, color: color);
             }
@@ -3671,6 +3898,77 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ============================ 槽位 → 上一轮作物（回种只认同种）============================
+        // 玩家报告（伊尔果 2026-11-26）：「水管水培混种」「自动重种是不是会经常种成别的种子啊」。
+        // 根因：产出斗是**一台机器一个**（所有种子槽的收获都落在同一个产出斗里），
+        // 而旧的回种逻辑只取「产出斗里第一颗 SEED」，混种时就会把 A 槽补成 B 作物。
+        // 修法：把「这个槽这一轮种的是什么」记进随档走的 ModData（键带槽位索引），回种时只认同种。
+        private const string SlotCropKeyPrefix = "dsp_hydro_slot_crop_";
+        private static readonly string[] _slotCropCache = new string[MaxSeedSlots];
+
+        /// <summary>记下某个种子槽这一轮种的是什么（按 seed.identifier）。幂等：值没变不写盘。</summary>
+        internal static void RememberSlotCrop(int index, string seedId)
+        {
+            try
+            {
+                if (index < 0 || index >= MaxSeedSlots) return;
+                if (string.IsNullOrEmpty(seedId)) return;
+                if (_slotCropCache[index] == seedId) return;
+                _slotCropCache[index] = seedId;
+                ModData.Set(SlotCropKeyPrefix + index, seedId);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 懒迁移（owner 2026-11-26 要求）：老存档里没有 `dsp_hydro_slot_crop_*` 这些键。
+        /// 不补的话一读老档就「查不到该槽作物」→ 一律不补种，等于把老玩家的水培自动重种关掉。
+        /// 做法：**遇到哪个槽记哪个**（不一次性全扫）——只要该槽此刻正在长作物、而键不存在，
+        /// 就把当前作物写进键里。槽位失效 / 作物为空（seedId 为空）直接跳过，绝不抛。
+        /// </summary>
+        internal static void MigrateSlotCropIfMissing(int index, string seedId)
+        {
+            try
+            {
+                if (index < 0 || index >= MaxSeedSlots) return;
+                if (string.IsNullOrEmpty(seedId)) return;              // 槽位失效 / 作物为空 → 跳过
+                if (!string.IsNullOrEmpty(RememberedSlotCrop(index)))
+                {
+                    RememberSlotCrop(index, seedId);                    // 已有记忆：有新作物就顺手更新
+                    return;
+                }
+                _slotCropCache[index] = seedId;
+                ModData.Set(SlotCropKeyPrefix + index, seedId);
+                Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 迁移初始化 本轮作物=" + seedId
+                          + "（老档没有该键，已按当前作物补记，之后照常只认同种回种）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 水管水培回种：槽 " + index + " 迁移初始化失败 " + e.Message);
+            }
+        }
+
+        /// <summary>读某个种子槽上一轮种的作物；没有记忆返回 null（调用方退回旧逻辑）。</summary>
+        private static string RememberedSlotCrop(int index)
+        {
+            try
+            {
+                if (index < 0 || index >= MaxSeedSlots) return null;
+                if (!string.IsNullOrEmpty(_slotCropCache[index])) return _slotCropCache[index];
+                string v = ModData.Get(SlotCropKeyPrefix + index, null);
+                _slotCropCache[index] = v;
+                return v;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>
+        /// 没有同种种子时怎么办：false = 不补种（默认，槽位留空让玩家自己决定）；
+        /// true = 按原逻辑随便补一颗。**默认不种**是为了不再出现「偷偷种成别的作物」，
+        /// 真要改口径只改这一行。
+        /// </summary>
+        private const bool ReplantFallbackToAnySeed = false;
+
         private static void AutoReplant(int index)
         {
             if (!PenAutoReplantEnabled()) return;
@@ -3689,11 +3987,11 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                int seeds = 0;
+                // 先把产出区里所有候选种子挑出来（逐条 try：某一件坏掉不能打断整轮）
+                var candidates = new List<GameItem>();
                 string firstReject = null;
                 foreach (var it in kids)
                 {
-                    // 逐条 try：某一件坏掉（例如刚被收获销毁的对象）不能打断整轮补种
                     try
                     {
                         if (it == null) continue;
@@ -3702,31 +4000,65 @@ namespace TraitsProbablyFun
                         if (string.IsNullOrEmpty(id0)) continue;
                         if (!it.IsTag("SEED")) continue;
                         if (it.IsTag("CONTAINER_TAG")) continue;
-                        seeds++;
-                        // ⚠ 2026-11-24 修（「有一部分种子不会自动补上」）：
-                        //   以前这里要求 `IsItemOwned(it)`，而**刚收下来的自留种**是收获管线
-                        //   （`PlantHarvest.OutputOwnSeed` → `GraphUtils.TryAcceptAll(ctx.output, …)`）
-                        //   当场塞进产出区的，这一刻还没被打上「已拥有」——
-                        //   于是我们自己这道过滤把**最新鲜的那颗种子**跳过了，
-                        //   只有等产出归属修复（`FixOutputOwnership`，开窗口时才跑）之后才会补。
-                        //   表现就是「有时补、有时不补」。产出区里的东西本来就该算玩家的，先补标记再种。
-                        try
-                        {
-                            if (!GeneralHelper.IsItemOwned(it)) GeneralHelper.SetItemOwned(it, true);
-                        }
-                        catch { }
-                        if (GraphUtils.TryAcceptOnce(slot, it, 1) == 0)
-                        {
-                            Debug.Log(Plugin.LogTag + " 水管水培：槽 " + index + " 自动补种 " + it.identifier);
-                            return;
-                        }
-                        if (firstReject == null) firstReject = id0;
+                        candidates.Add(it);
                     }
                     catch (Exception inner) { LogConsumeError("补种单项", inner); }
                 }
-                Debug.Log(Plugin.LogTag + " 水管水培：槽 " + index + " 想自动补种但没补上（产出区种子 "
-                          + seeds + " 颗" + (firstReject != null ? "，第一颗 " + firstReject + " 塞不进槽" : "")
-                          + "）");
+
+                // 只认「这个槽上一轮种的那种」——混种时不再串作物（玩家 2026-11-26 报告）
+                string want = RememberedSlotCrop(index);
+                GameItem pick = null;
+                string how;
+                if (!string.IsNullOrEmpty(want))
+                {
+                    foreach (var c in candidates)
+                    {
+                        try { if (c.identifier == want) { pick = c; break; } } catch { }
+                    }
+                    how = pick != null ? "同种命中" : "没有同种种子";
+                }
+                else
+                {
+                    pick = candidates.Count > 0 ? candidates[0] : null;
+                    how = pick != null ? "槽位无记忆，按原逻辑取第一颗" : "产出区没种子";
+                }
+
+                if (pick == null)
+                {
+                    if (!string.IsNullOrEmpty(want) && !ReplantFallbackToAnySeed)
+                    {
+                        Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + want
+                                  + "，产出区 " + candidates.Count + " 颗种子但" + how
+                                  + " → 本次不补种（退化策略=不种）");
+                        return;
+                    }
+                    Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                              + "，" + how + " → 本次不补种");
+                    return;
+                }
+
+                // ⚠ 2026-11-24 修（「有一部分种子不会自动补上」）：
+                //   以前这里要求 `IsItemOwned(it)`，而**刚收下来的自留种**是收获管线
+                //   （`PlantHarvest.OutputOwnSeed` → `GraphUtils.TryAcceptAll(ctx.output, …)`）
+                //   当场塞进产出区的，这一刻还没被打上「已拥有」→ 我们自己这道过滤把最新鲜那颗跳过了。
+                //   产出区里的东西本来就该算玩家的，先补标记再种。
+                try
+                {
+                    if (!GeneralHelper.IsItemOwned(pick)) GeneralHelper.SetItemOwned(pick, true);
+                }
+                catch { }
+
+                if (GraphUtils.TryAcceptOnce(slot, pick, 1) == 0)
+                {
+                    RememberSlotCrop(index, pick.identifier);
+                    Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                              + "，本次选中 " + pick.identifier + "（" + how + "）");
+                    return;
+                }
+                if (firstReject == null) firstReject = pick.identifier;
+                Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                          + "，选中 " + (firstReject ?? "?") + "（" + how + "）但塞不进槽"
+                          + "（产出区种子 " + candidates.Count + " 颗）");
             }
             catch (Exception e)
             {

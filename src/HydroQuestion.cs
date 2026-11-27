@@ -66,6 +66,12 @@ namespace TraitsProbablyFun
         private const string GrantedKey = "dsp_hydro_seeds_granted";
         /// <summary>已经真正放进世界的种子颗数（发不满就一直补，见 EnsureSeeds）。</summary>
         private const string MadeCountKey = "dsp_hydro_seeds_made";
+
+        /// <summary>开局随机抽中的那 2 颗种子 id（逗号分隔）。抽一次就定死，补发沿用同一批。</summary>
+        private const string SeedPickKey = "dsp_hydro_seed_pick";
+
+        /// <summary>开局发几颗种子（owner 2026-11-27：随机 2 颗；原先「每种各一颗」= 6 颗）。</summary>
+        private const int StartingSeedCount = 2;
         private const string SeedKeyPrefix = "dsp_hydro_seed_";   // 槽内种子 id
         private const string ProgKeyPrefix = "dsp_hydro_pg_";     // 槽内进度
         private const string RipKeyPrefix = "dsp_hydro_rip_";     // 这一槽刚收过什么（"id|进度"，用来清掉被存档还原回来的旧作物）
@@ -1312,6 +1318,46 @@ namespace TraitsProbablyFun
             try { ModHelper.SetItemOwnerShip(item, true); } catch { }
             return item;
         }
+        /// <summary>
+        /// 抽开局那 2 颗种子：第一次抽完写进 ModData（`dsp_hydro_seed_pick`），之后一律读同一批，
+        /// 保证「这次没发完、下次继续补」补的是同一批、不会越补越多。
+        /// </summary>
+        private static string[] PickedStartingSeeds()
+        {
+            try
+            {
+                string saved = ModData.Get(SeedPickKey, null);
+                if (!string.IsNullOrEmpty(saved))
+                {
+                    var list = new List<string>();
+                    foreach (var part in saved.Split(','))
+                    {
+                        string id = part != null ? part.Trim() : null;
+                        if (!string.IsNullOrEmpty(id)) list.Add(id);
+                    }
+                    if (list.Count > 0) return list.ToArray();
+                }
+
+                var pool = new List<string>(StartingSeeds);
+                var picks = new List<string>();
+                int take = Math.Min(StartingSeedCount, pool.Count);
+                for (int i = 0; i < take; i++)
+                {
+                    int idx = UnityEngine.Random.Range(0, pool.Count);   // 每局随机
+                    picks.Add(pool[idx]);
+                    pool.RemoveAt(idx);
+                }
+                try { ModData.Set(SeedPickKey, string.Join(",", picks.ToArray())); } catch { }
+                Debug.Log(Plugin.LogTag + " 水管水培：本局开局种子随机抽到 " + string.Join(",", picks.ToArray()));
+                return picks.ToArray();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 水管水培：抽取开局种子失败 " + e.Message);
+                return new string[0];
+            }
+        }
+
         internal static void EnsureSeeds()
         {
             if (!Active) return;
@@ -1319,44 +1365,43 @@ namespace TraitsProbablyFun
             {
                 if (ModData.GetInt(GrantedKey, 0) == 1) return;
 
+                var seeds = PickedStartingSeeds();
+                if (seeds == null || seeds.Length == 0) return;
+
                 int made = ModData.GetInt(MadeCountKey, 0);
-                if (made >= StartingSeeds.Length) { ModData.SetInt(GrantedKey, 1); return; }
+                if (made >= seeds.Length) { ModData.SetInt(GrantedKey, 1); return; }
 
                 int added = 0;
-                // owner 2026-11-19 最新规格：「初始获得每种种子各一颗」→ 按 `StartingSeeds` 逐种发一颗。
-                for (int i = made; i < StartingSeeds.Length; i++)
+                // owner 2026-11-27：初始改为「随机 2 颗种子」（原先每种种子各一颗，共 6 颗）
+                for (int i = made; i < seeds.Length; i++)
                 {
-                    string id = StartingSeeds[i];
+                    string id = seeds[i];
                     var seed = MakeItem(id);
                     if (seed == null) continue;
 
                     if (!Place(seed))
                     {
-                        // 放不进任何地方：销毁这颗，别留野物品；下次生命周期再补
                         try { seed.Destroy(); } catch { }
                         Debug.LogWarning(Plugin.LogTag + " 水管水培：种子 " + id + " 放不进任何容器，下次补发");
                         break;
                     }
                     added++;
                     Debug.Log(Plugin.LogTag + " 水管水培：发放开局种子 " + id + "（"
-                              + (made + added) + "/" + StartingSeeds.Length + "）");
+                              + (made + added) + "/" + seeds.Length + "）");
                 }
 
-                if (added > 0)
-                {
-                    ModData.SetInt(MadeCountKey, made + added);
-                }
-                if (made + added >= StartingSeeds.Length)
-                {
-                    ModData.SetInt(GrantedKey, 1);
-                }
+                if (added > 0) ModData.SetInt(MadeCountKey, made + added);
+                if (made + added >= seeds.Length) ModData.SetInt(GrantedKey, 1);
                 else
                 {
                     Debug.Log(Plugin.LogTag + " 水管水培：开局种子只发出 " + (made + added) + "/"
-                              + StartingSeeds.Length + "，下次开门继续补");
+                              + seeds.Length + "，下次开门继续补");
                 }
             }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：发种子失败 " + e.Message); }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 水管水培：发放开局种子失败 " + e.Message);
+            }
         }
 
         /// <summary>
