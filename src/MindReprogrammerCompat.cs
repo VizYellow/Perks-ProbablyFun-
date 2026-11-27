@@ -54,14 +54,30 @@ namespace TraitsProbablyFun
                     foreach (var p in __result)
                         if (p != null && p.id != null) seen.Add(p.id);
 
-                    int added = 0;
+                    int added = 0, skipped = 0;
+                    var skippedIds = new List<string>();
                     foreach (var perk in ModPerks())
                     {
                         if (!perk.mindEditable) continue;     // 注册时已统一置 true
+                        // #44（玩家 Zero-Player 2026-11-28）：开局一次性、周中拿到补不出来的特质不给重编。
+                        // 原版这类就是 `mindEditable = false`，被 `GetEditablePerks()` 里的
+                        // `if (item.mindEditable)`（_global\MindReprogrammerHelper.cs:187）自然筛掉 ——
+                        // 我们注册时统一开了 mindEditable（否则连普通特质都重编不了），所以这里补这道名单。
+                        if (StartOnlyPerks.Contains(perk.id))
+                        {
+                            skipped++;
+                            skippedIds.Add(perk.id);
+                            continue;
+                        }
                         if (seen.Contains(perk.id)) continue;
                         __result.Add(perk);
                         seen.Add(perk.id);
                         added++;
+                    }
+                    if (skipped > 0)
+                    {
+                        Debug.Log(Plugin.LogTag + " 心灵重编程器：跳过 " + skipped + " 个开局一次性特质（"
+                                  + string.Join("、", skippedIds.ToArray()) + "），它们周中拿到补不出来");
                     }
                     if (added > 0)
                     {
