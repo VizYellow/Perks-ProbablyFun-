@@ -14,15 +14,19 @@ namespace TraitsProbablyFun
     ///   （获得舌灿莲花不可叠加）（与舌灿莲花互斥）（开局送一个血袋）
     ///
     /// 反编译核实：
-    ///   · 「舌灿莲花」= 本模组的 `dsp_silvertongue`（油嘴滑舌 / 讲价成功率+、讲价声望损失减半），
-    ///     设计稿用的词不一样，但指向的是这一个特质。互斥 = 吸血鬼与它互斥（AddPerk 双向写）。
+    ///   · 「舌灿莲花」= **原版**特质 `diplomatic`（_global\StartingPerkList.cs:473-482：
+    ///     id="diplomatic", cost=2, POSITIVE；文案参数 _global\StartingPerk.cs:73 `ArgsDiplomatic = {33}`）。
+    ///     ⚠ owner 2026-11-27 更正：早先误接成本模组的 `dsp_silvertongue`（油嘴滑舌），那是另一张牌，
+    ///     已改回原版 `diplomatic`；互斥也随之改成「吸血鬼 ↔ 原版舌灿莲花 `diplomatic`」。
     ///   · 血袋 `blood_bag`（MedsItemDirectory.cs:159-170，33 信用点，MEDICAL）、蓝血 `blue_blood_bag`
     ///     （:172-186，250 信用点，MEDICAL+LUXURY_ITEM）—— 两者**都没有**原版的激活/食用动作，
     ///     所以这里给它们挂 `onActivateSlotItemFunc`（激活=吸食，走原版「使用」那条路，同啤酒的吃法）。
     ///   · 交易惩罚照抄「摇摆/千千静听」的 ItemFeature：饥渴时给柜台上的货挂
     ///     TemporaryBuying/TemporarySelling，卖出方向 −8%、买入方向 +8%。
-    ///   · 授予/收回舌灿莲花：`PlayerStore.Instance.startingPerks.Add(PerkDefs.Find("dsp_silvertongue"))`
-    ///     / `StartingPerk.RemovePerk("dsp_silvertongue")`（同 Cyberpsychosis / CarelessTutor 的口径）。
+    ///   · 授予/收回舌灿莲花：`PlayerStore.Instance.startingPerks.Add(PerkDefs.Find("diplomatic"))`
+    ///     / `StartingPerk.RemovePerk("diplomatic")`（同 Cyberpsychosis / CarelessTutor 的口径）。
+    ///     ⚠ 只收回「我们自己加进去的那一次」：如果玩家本来就有原版舌灿莲花（开局选的 / 心灵重编程器给的），
+    ///     授予时不写 flag，饥渴时也不动它，避免把玩家自己的特质吞掉。
     ///
     /// ⚠ TODO（等 owner 拍板）：设计稿只写「定期」，没写间隔。这里先用 **3 天**（与成瘾戒断 debuff 同款）：
     ///     超过 3 天没吸血 → 饥渴（−8% 交易惩罚 + 收回舌灿莲花）。要改间隔只改 `ThirstDays`。
@@ -32,8 +36,10 @@ namespace TraitsProbablyFun
         internal const int PenaltyPercent = 8;
         private const int ThirstDays = 3;
         private const string LastBloodDayKey = "dsp_vampire_last_blood_day";
-        private const string GrantedSilverKey = "dsp_vampire_granted_silvertongue";
-        private const string SilvertongueId = "dsp_silvertongue";
+        // 换过 key：老档里的 `dsp_vampire_granted_silvertongue` 记录的是「我们加过 dsp_silvertongue」，
+        // 若继续复用，升级后饥渴会误删玩家自己选的 diplomatic。
+        private const string GrantedSilverKey = "dsp_vampire_granted_diplomatic";
+        private const string SilvertongueId = "diplomatic";   // 原版「舌灿莲花」（不是本模组的 dsp_silvertongue）
 
         private const string FeatureBuy = "dspVampireBuy";
         private const string FeatureSell = "dspVampireSell";
@@ -191,9 +197,15 @@ namespace TraitsProbablyFun
                 }
                 var store = PlayerStore.Instance;
                 if (store == null) return;
-                if (!store.startingPerks.Contains(def)) store.startingPerks.Add(def);
+                if (store.startingPerks.Contains(def))
+                {
+                    // 玩家本来就有原版舌灿莲花：不重复加、不写 flag —— 饥渴时也就不会把它收回。
+                    Debug.Log(Plugin.LogTag + " 吸血鬼：已有原版舌灿莲花，不重复授予（饥渴也不收回）");
+                    return;
+                }
+                store.startingPerks.Add(def);
                 ModData.SetBool(GrantedSilverKey, true);
-                Debug.Log(Plugin.LogTag + " 吸血鬼：吸蓝血获得舌灿莲花（饥渴后收回）");
+                Debug.Log(Plugin.LogTag + " 吸血鬼：吸蓝血获得原版舌灿莲花 " + SilvertongueId + "（饥渴后收回）");
             }
             catch (Exception e)
             {
@@ -205,10 +217,10 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!ModData.GetBool(GrantedSilverKey, false)) return;
+                if (!ModData.GetBool(GrantedSilverKey, false)) return;   // 只收回我们自己加的那次
                 StartingPerk.RemovePerk(SilvertongueId);
                 ModData.SetBool(GrantedSilverKey, false);
-                Debug.Log(Plugin.LogTag + " 吸血鬼：饥渴，收回舌灿莲花");
+                Debug.Log(Plugin.LogTag + " 吸血鬼：饥渴，收回原版舌灿莲花 " + SilvertongueId);
             }
             catch (Exception e)
             {

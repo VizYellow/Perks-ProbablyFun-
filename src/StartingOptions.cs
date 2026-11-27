@@ -475,9 +475,10 @@ namespace TraitsProbablyFun
         AddPerk(PerkDoubleMinded, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 狂战士 0（中性）：服用梦尘→夜间梦游，轻伤不阻碍行动
         AddPerk(PerkBerserker, 0, StartingPerk.StartingPerkType.NEUTRAL);
-        // 吸血鬼 1（红，送 1 点）：定期吸血袋否则 -8% 交易惩罚；吸蓝血得舌灿莲花直到再次饥渴；与舌灿莲花互斥
+        // 吸血鬼 1（红，送 1 点）：定期吸血袋否则 -8% 交易惩罚；吸蓝血得**原版**舌灿莲花(`diplomatic`)直到再次饥渴；
+        // 与原版舌灿莲花互斥（owner 2026-11-27：改接原版 diplomatic，不再接 dsp_silvertongue）
         AddPerk(PerkVampire, -1, StartingPerk.StartingPerkType.NEGATIVE,
-            new[] { PerkSilvertongue });
+            new[] { "diplomatic" });
         // 第五共和国 1（红，送 1 点）：每周「治安部预算增加」事件 + 当天突击检查
         AddPerk(PerkFifthRepublic, -1, StartingPerk.StartingPerkType.NEGATIVE);
         // 9-ELEVEn -2（绿，花 2 点）：初始自动售货机+售水机；举报过卢，她不久后回来
