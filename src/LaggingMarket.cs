@@ -216,11 +216,67 @@ namespace TraitsProbablyFun
                 ModData.SetBool(key, false);
                 Debug.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」" + reason + "还原 "
                           + restored + " 条谈判修正");
+
+                // 还原完必须重贴「柜台物品身上」的事件特征：
+                // 展示价 `GetCurrentValue`（GameItem.cs:1771-1814）是实时读 negociationDatas 的，还原即生效；
+                // 但实价 `GetNegociatedValue`（:1740-1755）读的是**贴在物品上的 ItemFeature**，
+                // 首日按减半值贴死的那份不会自己变 ⇒ 不重贴的话次日实价仍是减半（与 #42 同源）。
+                if (restored > 0) ReAttachCounterFeatures(reason);
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 迟滞市场：还原失败 " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 对柜台上的物品重贴事件特征（原版同款写法：`WaterHelper.cs:603-604`
+        /// `RemoveFeatureRelatedToEvent()` → `AddFeatureRelatedToEvent()`）。
+        /// 只动柜台两个网格（`EmporiumEntry.frontInvinvElement` / `backInvinvElement`，都是 GameGridInventory，
+        /// `childItems` 见 GameGridInventory.cs:50），不碰 `IsItemAffectedByThisEvent`。
+        /// </summary>
+        private static void ReAttachCounterFeatures(string reason)
+        {
+            int touched = 0;
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                touched += ReAttachOn(entry.frontInvinvElement);
+                touched += ReAttachOn(entry.backInvinvElement);
+                if (touched > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 迟滞市场：已重贴柜台上 " + touched + " 件物品的事件特征（"
+                              + reason + "，避免实价停在减半值）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 迟滞市场：重贴柜台事件特征失败 " + e.Message);
+            }
+        }
+
+        private static int ReAttachOn(GameGridInventory grid)
+        {
+            if (grid == null) return 0;
+            List<GameItem> items = null;
+            try { items = grid.childItems; } catch { return 0; }
+            if (items == null || items.Count == 0) return 0;
+
+            int n = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                if (it == null) continue;
+                try
+                {
+                    it.RemoveFeatureRelatedToEvent();     // GameItem.cs:2224
+                    it.AddFeatureRelatedToEvent();        // GameItem.cs:2268
+                    n++;
+                }
+                catch { }
+            }
+            return n;
         }
 
         // ---------------------------------------------------------------- 读档兜底
