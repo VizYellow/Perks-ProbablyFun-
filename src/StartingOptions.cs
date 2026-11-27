@@ -600,7 +600,7 @@ namespace TraitsProbablyFun
             AddPerk(PerkPaidTraining, -1, StartingPerk.StartingPerkType.POSITIVE,   // 设计稿 +1（2026-11-18 以稿为准，原 +2）
                 incompatible: null, description: null, extraPerkSlots: 3);
             // 礼拜日：-1（绿）—— 每天 +1 顾客、礼拜日无普通顾客、收到葡萄酒 + 蒙福（幸运 +7 仅当天）
-            AddPerk(PerkSunday, 1, StartingPerk.StartingPerkType.POSITIVE);
+            AddPerk(PerkSunday, 1, StartingPerk.StartingPerkType.POSITIVE, incompatible: new[] { "lucky" });   // 与「幸运儿」互斥（owner 2026-11-27）
             // 生涯咨询服务：+1（绿）—— 初始特性槽位上限 -1（「专业的咨询师替你排除了职业生涯的一切岔路」），
             // 因赞助商广告而显示为正面。效果由 extraPerkSlots: -1 实现（2026-11-20 定稿，原为无效果纯玩笑）。
             AddPerk(PerkCareerAdvice, -1, StartingPerk.StartingPerkType.POSITIVE, extraPerkSlots: -1);
@@ -611,6 +611,8 @@ namespace TraitsProbablyFun
             PatienceLimit.ResetSession();
             HeroHistory.ResetSession();
 
+            // 礼拜日 ↔ 原版「幸运儿(`lucky`)」双向互斥（原版工厂只写了 unlucky，这里运行期补一条）
+            SundayBlessing.EnsureVanillaExclusion();
             Debug.Log(Plugin.LogTag + " registered scenarios " + ScenarioId + " / " + CrackerScenario.ScenarioId + " + " + PerkIds.Length + " perks");
         }
 

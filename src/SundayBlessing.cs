@@ -37,6 +37,15 @@ namespace TraitsProbablyFun
         /// <summary>客户标识：`StoreClientList.CreateFoodBankBuyer()`（StoreClientList.cs:3727-3760）。</summary>
         private const string FoodBankIdentifier = "foodBankBuyer";
 
+        /// <summary>原版「幸运儿」特质 id（`StartingPerkList.cs:82` LUCKY；本地化 `perk_lucky_name`=幸运儿）。</summary>
+        private const string LuckyPerkId = "lucky";
+
+        /// <summary>「本档这份幸运儿是我们临时补的」标记——撤销时只认它，不会摘玩家自己的幸运儿。</summary>
+        private const string LuckyGrantedKey = "dsp_sunday_lucky_granted";
+
+        /// <summary>临时幸运儿的幸运加成，照抄原版 `StartingPerkContent.cs:81-84` 的 `luck += 15`。</summary>
+        internal const int LuckyLuckBonus = 15;
+
         internal const int BlessLuck = 7;
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkSunday);
@@ -66,7 +75,8 @@ namespace TraitsProbablyFun
         {
             if (!Active)
             {
-                // 特质被移除（心灵重编程器 / 雄星壮志周中换掉）后，把还在生效的蒙福收回。
+                // 特质被移除（心灵重编程器 / 雄星壮志周中换掉）后，把还在生效的蒙福 / 临时幸运儿都收回。
+                RevokeLuckyTemp(reason + "（特质已失效）");
                 if (Blessed)
                 {
                     ApplyLuck(-BlessLuck, reason + "（特质已失效，收回蒙福）");
@@ -85,6 +95,7 @@ namespace TraitsProbablyFun
 
                 if (IsSunday(today))
                 {
+                    GrantLuckyTemp(reason);          // owner 2026-11-27：礼拜日当天临时拥有「幸运儿」
                     if (!Blessed)
                     {
                         hd.luck += BlessLuck;
@@ -99,6 +110,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
+                    RevokeLuckyTemp(reason);         // 离开礼拜日：撤掉临时「幸运儿」并把那 15 点还回去
                     if (Blessed)
                     {
                         hd.luck -= BlessLuck;
@@ -201,6 +213,133 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 礼拜日：发葡萄酒失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 礼拜日：临时拥有「幸运儿」
+        private static bool LuckyGranted
+        {
+            get { try { return ModData.GetBool(LuckyGrantedKey, false); } catch { return false; } }
+            set { try { ModData.SetBool(LuckyGrantedKey, value); } catch { } }
+        }
+
+        /// <summary>玩家自己有没有选「幸运儿」（自选时我们全程不插手）。</summary>
+        private static bool SelfHasLucky()
+        {
+            try
+            {
+                var list = PlayerStore.Instance != null ? PlayerStore.Instance.startingPerks : null;
+                if (list == null) return false;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var sp = list[i];
+                    if (sp != null && sp.id == LuckyPerkId) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>
+        /// 礼拜日「当天临时拥有幸运儿」（owner 2026-11-27 定稿）：
+        ///   · 把原版 `lucky` 塞进 `PlayerStore.startingPerks`（界面/特质栏真显示「幸运儿」）；
+        ///   · 同时手动 `healthData.luck += 15`，数值照抄 `StartingPerkContent.cs:81-84`
+        ///     （那条只在**开局**跑一次，中途挂特质不会自己生效，所以必须手动补）；
+        ///   · 幂等：`dsp_sunday_lucky_granted` 标记 + 同一天多次换天/读档只补一次；
+        ///   · 玩家自选了幸运儿 ⇒ 直接跳过（不重复加、不重复补，撤销时也就不会摘他的）。
+        /// </summary>
+        private static void GrantLuckyTemp(string reason)
+        {
+            if (!Active) return;
+            if (LuckyGranted) return;                       // 今天已经补过
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null || store.startingPerks == null) return;
+
+                if (SelfHasLucky())
+                {
+                    Debug.Log(Plugin.LogTag + " 礼拜日：玩家本来就选了「幸运儿」，不再重复给（" + reason + "）");
+                    return;
+                }
+
+                var def = PerkDefs.Find(LuckyPerkId);
+                if (def == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 礼拜日：找不到原版「幸运儿」定义（" + LuckyPerkId + "），本次没给成");
+                    return;
+                }
+
+                if (!store.startingPerks.Contains(def)) store.startingPerks.Add(def);
+                var hd = store.healthData;
+                if (hd != null) hd.luck += LuckyLuckBonus;
+                LuckyGranted = true;
+                Debug.Log(Plugin.LogTag + " 礼拜日：临时拥有「幸运儿」，幸运 +" + LuckyLuckBonus
+                          + "（" + reason + "，当前 " + (hd != null ? hd.luck : 0) + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 礼拜日：临时给「幸运儿」失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 离开礼拜日：只把**我们自己补的**那份撤掉（`dsp_sunday_lucky_granted` 标记说了算），
+        /// 摘掉 `lucky` 并 `luck -= 15`；别的来源的运气一概不动。
+        /// </summary>
+        private static void RevokeLuckyTemp(string reason)
+        {
+            if (!LuckyGranted) return;
+            LuckyGranted = false;
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store != null)
+                {
+                    if (store.startingPerks != null)
+                    {
+                        store.startingPerks.RemoveAll(sp => sp != null && sp.id == LuckyPerkId);
+                    }
+                    var hd = store.healthData;
+                    if (hd != null) hd.luck -= LuckyLuckBonus;
+                    Debug.Log(Plugin.LogTag + " 礼拜日：临时「幸运儿」已撤销，幸运 -" + LuckyLuckBonus
+                              + "（" + reason + "，当前 " + (hd != null ? hd.luck : 0) + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 礼拜日：撤销临时「幸运儿」失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 互斥双向：原版 `Lucky()` 的 incompatiblePerks 只有 `unlucky`，运行期把 `dsp_sunday` 补进去，
+        /// 这样在选牌界面两个方向都会互相置灰（我们自己那条在 `AddPerk` 里已带 `incompatible: {"lucky"}`）。
+        /// </summary>
+        internal static void EnsureVanillaExclusion()
+        {
+            try
+            {
+                if (StartingPerkList.Perks == null) StartingPerkList.InitStartingPerk();
+                var perks = StartingPerkList.Perks;
+                if (perks == null) return;
+                for (int i = 0; i < perks.Count; i++)
+                {
+                    var p = perks[i];
+                    if (p == null || p.id != LuckyPerkId) continue;
+                    if (p.incompatiblePerks == null) p.incompatiblePerks = new System.Collections.Generic.List<string>();
+                    if (!p.incompatiblePerks.Contains(StartingOptions.PerkSunday))
+                    {
+                        p.incompatiblePerks.Add(StartingOptions.PerkSunday);
+                        Debug.Log(Plugin.LogTag + " 礼拜日：已在原版「幸运儿」上加互斥 " + StartingOptions.PerkSunday);
+                    }
+                    return;
+                }
+                Debug.LogWarning(Plugin.LogTag + " 礼拜日：特质表里没找到原版「幸运儿」，互斥未补");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 礼拜日：补互斥失败 " + e.Message);
             }
         }
 
