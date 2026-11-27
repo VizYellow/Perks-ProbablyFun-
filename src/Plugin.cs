@@ -56,6 +56,7 @@ namespace TraitsProbablyFun
             try { StartingOptions.Register(); }
             catch (Exception e) { Debug.LogWarning(LogTag + " 注册特质/专精失败 " + e.Message); }
 
+        try { TraitsProbablyFun.Trait34.LogDiag("OnEnable"); } catch { }
             // 选特质页的点数符号跟游戏内 tooltip 统一（只影响本 mod 的特质）
             try { PerkPointSign.Install(); }
             catch (Exception e) { Debug.LogWarning(LogTag + " 点数符号补丁失败 " + e.Message); }
@@ -252,7 +253,8 @@ namespace TraitsProbablyFun
                 WaterVending.Ensure("开门");        // 自动售水机：解锁售货机 + 每格装一颗 20L 水箱
                 LuckySupply.Ensure("开门");        // 幸运补给：每周乔治奥带幸运药水 + 杂货上门
                 SundayBlessing.Reconcile("开门");
-                SundayBlessing.EnsureFoodBankBuyer("开门");   // 礼拜日：蒙福 ±7 / 发葡萄酒（幂等，兜读档与局内才拿特质）
+                SundayBlessing.EnsureFoodBankBuyer("开门");
+                try { Trait34.LogDiag("开门"); } catch { }   // 礼拜日：蒙福 ±7 / 发葡萄酒（幂等，兜读档与局内才拿特质）
                 // 经销商：四家的免费样品必须进储藏区；开局那一刻储藏区可能还没生成，这里补
                 StartingOptions.GrantDistributorSamples("开门");
                 HydroQuestion.CleanupLegacyRack();   // 清掉 0.9.314 遗留的「水培槽」物品（owner 不要这个物件）

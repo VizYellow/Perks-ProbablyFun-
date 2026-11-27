@@ -609,6 +609,48 @@ namespace TraitsProbablyFun
             }
         }
 
+        // =====================================================================================
+        // 装修诊断（owner 2026-11-27 报「第一周房东还是来收租」且日志里**一行装修日志都没有**）
+        //
+        // 目的：一眼分辨是「根本没选上这个特质」还是「选了但 Has() 读不到」，再决定改哪边。
+        // 打点时机：插件 OnEnable（最早，能看出 mod 本身有没有跑起来）+ 每次开门（那时存档/PlayerStore 已就绪，
+        // 能列出真正的 startingPerks 清单）。日志形如：
+        //   装修诊断（开门）：Has=False day=-6 startingPerks=dsp_cracker_start,dsp_renovation
+        // =====================================================================================
+        internal static void LogDiag(string where)
+        {
+            try
+            {
+                bool has = false;
+                try { has = SafeHas(StartingOptions.PerkRenovation); } catch { }
+                int day = int.MinValue;
+                try { day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : int.MinValue; } catch { }
+                var ids = new System.Text.StringBuilder();
+                try
+                {
+                    var store = PlayerStore.Instance;
+                    var list = store != null ? store.startingPerks : null;
+                    if (list != null)
+                    {
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            var sp = list[i];
+                            if (sp == null) continue;
+                            string id = null;
+                            try { id = sp.id; } catch { }
+                            if (string.IsNullOrEmpty(id)) continue;
+                            if (ids.Length > 0) ids.Append(',');
+                            ids.Append(id);
+                        }
+                    }
+                }
+                catch { }
+                Debug.Log(Plugin.LogTag + " 装修诊断（" + where + "）：Has=" + has + " day=" + day
+                          + " startingPerks=" + (ids.Length > 0 ? ids.ToString() : "(空或存档未就绪)"));
+            }
+            catch { }
+        }
+
         // ---- 统一的 SafeHas（读特质时不抛异常）----
         private static bool SafeHas(string perkId)
         {
