@@ -232,6 +232,105 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ============================ 「负点数开局」放行（owner 2026-11-27，真凶已定）============================
+        // 两套选牌界面里**只有新选牌页拦人**：
+        //   · `NewGamePerksUI.CanStart()`（NewGamePerksUI.cs:250-258，`SlotView.cs` 是同一份拷贝）：
+        //       `if (UsedPoints() <= 3) return SelectedPerks.Count <= MaxPerkCount(); return false;`
+        //     `UsedPoints()` 是「已花点数」累加（花 6 点就是 6）⇒ `used <= 3` 直接把负点数判死。
+        //   · `PerkUIController.CanStart()`（PerkUIController.cs:206-214）比的是「已用/上限」，天生允许负数。
+        // 所以两处都挂 Prefix：**只有带 dsp_addict 时才接管**，判定 `used <= 6 && count <= slotsCap`
+        // （`used = 6` 相当于剩余 -3，就是 owner 说的「不低于 -3」）；`used > 6` 仍然 false，不能无限超。
+        // 不含瘾君子时 `return true` 走原逻辑，其它特质/玩家完全不受影响。
+        private const int AddictMaxUsedPoints = 6;      // = 3（预算）+ 3（允许欠 3 点）
+        private static string _lastCanStartNote;
+
+        private static bool AddictPickedInMenu()
+        {
+            try
+            {
+                var list = NewGameData.Instance != null ? NewGameData.Instance.startingPerks : null;
+                if (list == null) return false;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var sp = list[i];
+                    if (sp != null && sp.id == "dsp_addict") return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>按 owner 给的口径自己算一遍：used = Σcost，slotsCap = 4 + ΣmaxSlot，count = 选中数量。</summary>
+        private static bool AddictCanStart(out int used, out int count, out int slotsCap)
+        {
+            used = 0; count = 0; slotsCap = 4;
+            try
+            {
+                var list = NewGameData.Instance != null ? NewGameData.Instance.startingPerks : null;
+                if (list == null) return true;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var sp = list[i];
+                    if (sp == null) continue;
+                    count++;
+                    try { used += sp.cost; } catch { }
+                    try { slotsCap += sp.maxSlot; } catch { }
+                }
+            }
+            catch { return true; }
+            return used <= AddictMaxUsedPoints && count <= slotsCap;
+        }
+
+        private static void LogCanStartDecision(string which, bool ok, int used, int count, int slotsCap)
+        {
+            try
+            {
+                string line = which + " used " + used + " count " + count + "/" + slotsCap + " → " + ok;
+                if (line == _lastCanStartNote) return;
+                _lastCanStartNote = line;
+                Debug.Log(Plugin.LogTag + " 瘾君子：CanStart 放开 —— " + line);
+            }
+            catch { }
+        }
+
+        /// <summary>新选牌页（`NewGamePerksUI.CanStart`，private static ⇒ 用字符串名挂）。</summary>
+        [HarmonyLib.HarmonyPatch(typeof(NewGamePerksUI), "CanStart")]
+        internal static class AddictNewPerksCanStartPatch
+        {
+            private static bool Prefix(ref bool __result)
+            {
+                try
+                {
+                    if (!AddictPickedInMenu()) return true;         // 没选瘾君子 → 原逻辑
+                    int used, count, cap;
+                    bool ok = AddictCanStart(out used, out count, out cap);
+                    __result = ok;
+                    LogCanStartDecision("新选牌页", ok, used, count, cap);
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        /// <summary>老选牌页（`PerkUIController.CanStart`，public 实例方法）。</summary>
+        [HarmonyLib.HarmonyPatch(typeof(PerkUIController), nameof(PerkUIController.CanStart))]
+        internal static class AddictOldPerksCanStartPatch
+        {
+            private static bool Prefix(ref bool __result)
+            {
+                try
+                {
+                    if (!AddictPickedInMenu()) return true;
+                    int used, count, cap;
+                    bool ok = AddictCanStart(out used, out count, out cap);
+                    __result = ok;
+                    LogCanStartDecision("旧选牌页", ok, used, count, cap);
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
         private static int Fnv1a(string s)
         {
             unchecked
