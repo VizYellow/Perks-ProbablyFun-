@@ -189,6 +189,10 @@ namespace TraitsProbablyFun
                 var weapon = DirectoryMaster.Item(picked.Id);
                 if (weapon == null) return false;
 
+                // 2026-11-28 修 bug：以前漏了这一行，合成品 unitValue 保持候选武器原版价
+                // （拼出 250 的砍刀再当素材时却按原版价累计），与 :21 注释 / CSV 文案矛盾。
+                try { weapon.unitValue = total; } catch { }
+
                 MarkCrafted(weapon, total);
 
                 int consumed = 0;
