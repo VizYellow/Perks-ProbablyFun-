@@ -430,7 +430,7 @@ dsp_blood_donor_no_space,Nie ma miejsca na kolejną torbę na krew.
 dsp_revolutionary_influence_name,Wpływ Rewolucji
 dsp_revolutionary_influence_description,"Jeśli twoja reputacja u Rewolucji wynosi 20 lub więcej, Odin po transakcji powie ci, jakie wydarzenie Rewolucja planuje w ciągu trzech dni."
 dsp_cracker_name,Otwieracz skrzyń
-dsp_cracker_description,Podczas szkolenia u Mentora nabrałeś nawyku otwierania skrzyń. Przeważnie się to opłaca — o ile masz czym je otworzyć.
+dsp_cracker_description,Podczas szkolenia u Mentora nabrałeś nawyku otwierania skrzyń. Przeważnie się to opłaca — o ile masz czym je otworzyć.\nZaczynasz z:\nDodatkowe urządzenie (Skrytka na kontrabandę (zmodyfikowana))\nZużyty Desekwencer kryptograficzny\n3 Karty jednorazowe (czysta) i 1 Karta jednorazowa (Dowództwo)\n2 różne Skrzynie zaopatrzeniowe i Czip desekwencera kryptograficznego do każdego typu\nTwój przyjaciel i inni sprzedawcy oferują ci Skrzynie zaopatrzeniowe\nPodstawowa atrakcyjność sklepu spada o 50.
 dsp_cracker_tag,Więcej cech: prawdopodobnie dziwak
 dsp_cracker_supplies_1,"Dodatkowe urządzenie (skrytka przemytnika, ulepszona)."
 dsp_cracker_supplies_2,Zużyty sekwenser kodów.

@@ -430,7 +430,7 @@ dsp_blood_donor_no_space,Kein Platz für eine weitere Blutkonserve.
 dsp_revolutionary_influence_name,Einfluss der Revolution
 dsp_revolutionary_influence_description,"Wenn dein Ruf bei der Revolution 20 oder höher ist, verrät dir Odin nach einem Handel, welches Ereignis die Revolution innerhalb von drei Tagen plant."
 dsp_cracker_name,Kistenknacker
-dsp_cracker_description,"Während deiner Ausbildung unter dem Mentor hast du dir das Aufbrechen von Kisten angewöhnt. Meistens zahlt es sich aus – solange du die Mittel hast, sie auch zu öffnen."
+dsp_cracker_description,"Während deiner Ausbildung unter dem Mentor hast du dir das Aufbrechen von Kisten angewöhnt. Meistens zahlt es sich aus – solange du die Mittel hast, sie auch zu öffnen.\nDu beginnst mit:\nEin zusätzliches Gerät (Schmugglerbox (modifiziert))\nEin abgenutzter Kryptografischer Desequenzierer\n3 Einweg-Keycards (blanko) und 1 Einweg-Keycard (Kommando)\n2 verschiedene Materialkisten und ein passender Kryptografischer Desequenzierer-Chip\nDein Freund und andere Verkäufer bieten dir Materialkisten an\nDie Grund-Ladenattraktivität sinkt um 50."
 dsp_cracker_tag,Mehr Eigenschaften: wahrscheinlich ein Spinner
 dsp_cracker_supplies_1,"Ein zusätzliches Gerät (Schmugglerversteck, verbessert)."
 dsp_cracker_supplies_2,Ein abgenutzter Code-Sequencer.

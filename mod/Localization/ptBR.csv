@@ -430,7 +430,7 @@ dsp_blood_donor_no_space,Não há espaço para outra bolsa de sangue.
 dsp_revolutionary_influence_name,Influência Revolucionária
 dsp_revolutionary_influence_description,"Se a sua Reputação com a Revolução for 20 ou mais, Odin vai te contar, depois de negociar com ele, o evento que a Revolução está planejando em até três dias."
 dsp_cracker_name,Arrombador de Caixas
-dsp_cracker_description,"Durante o seu treinamento sob o Mentor, você pegou o gosto de arrombar caixas. Na maioria das vezes compensa — desde que você tenha como abri-las."
+dsp_cracker_description,"Durante o seu treinamento sob o Mentor, você pegou o gosto de arrombar caixas. Na maioria das vezes compensa — desde que você tenha como abri-las.\nVocê começa com:\nUm dispositivo extra (esconderijo do contrabandista, melhorado)\nUm sequenciador de códigos desgastado\n3 cartões de acesso em branco e 1 cartão de acesso de comando\n2 caixas de suprimentos diferentes e um chip de cartão de acesso de cada tipo\nSeu amigo e outros vendedores te oferecem caixas de suprimentos\nA atratividade base da loja diminui em 50."
 dsp_cracker_tag,Mais traços: provavelmente um esquisitão
 dsp_cracker_supplies_1,"Um dispositivo extra (esconderijo do contrabandista, melhorado)."
 dsp_cracker_supplies_2,Um sequenciador de códigos desgastado.

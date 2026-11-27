@@ -430,7 +430,7 @@ dsp_blood_donor_no_space,혈액팩을 둘 자리가 없습니다.
 dsp_revolutionary_influence_name,혁명군의 영향력
 dsp_revolutionary_influence_description,"혁명군 평판이 20 이상이 되면 오딘은 거래 후 3일 안에 혁명군이 꾸미는 이벤트를 알려줍니다."
 dsp_cracker_name,상자깡꾼
-dsp_cracker_description,스승 밑에서 수련하는 동안 당신은 상자 여는 버릇이 들었습니다. 대개는 이득이 큽니다 — 상자를 열 수단만 있다면요.
+dsp_cracker_description,"스승 밑에서 수련하는 동안 당신은 상자 여는 버릇이 들었습니다. 대개는 이득이 큽니다 — 상자를 열 수단만 있다면요.\n초기 소지품:\n추가 장비(밀수꾼 은닉처, 개량형)\n낡은 코드 해독기\n빈 출입 카드 3장과 지휘 출입 카드 1장\n서로 다른 보급 상자 2개와 각 유형에 맞는 출입 카드 칩\n친구와 다른 판매자들이 보급 상자를 내놓는다\n기본 상점 매력도가 50 감소합니다."
 dsp_cracker_tag,특성 추가: 아마도 괴짜
 dsp_cracker_supplies_1,"추가 장비(밀수꾼 은닉처, 개량형)."
 dsp_cracker_supplies_2,낡은 코드 해독기.
