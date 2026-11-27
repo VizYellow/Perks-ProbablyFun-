@@ -751,6 +751,6 @@ dsp_addict_description,특성 포인트가 -3 아래로 내려가지 않으면 �
 dsp_lagging_market_name,지연 시장
 dsp_lagging_market_description,"이벤트가 하루 더 지속되며, 첫날에는 효과가 절반만 발휘됩니다."
 dsp_keen_nose_name,예민한 후각
-dsp_keen_nose_description,발동 중인 이벤트마다 2% 거래 보너스를 받습니다.
+dsp_keen_nose_description,발동 중인 이벤트마다 2% 거래 보너스를 받습니다. 시작 시 SYNC 뉴로액티브 향수를 반쯤 사용한 상태로 소지합니다.
 dsp_money_laundering_name,자금 세탁
 dsp_money_laundering_description,"시작 시 210 크레딧과 2,100의 빚을 얻습니다. 빚을 갚으면 같은 양의 와일드의 호의를 얻고 같은 양의 증거가 줄어듭니다."

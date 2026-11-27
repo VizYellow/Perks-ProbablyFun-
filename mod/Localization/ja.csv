@@ -751,6 +751,6 @@ dsp_addict_description,特性ポイントが-3を下回らなければゲーム�
 dsp_lagging_market_name,遅行市場
 dsp_lagging_market_description,イベントの持続が1日延び、初日は効果が半分になる。
 dsp_keen_nose_name,鋭い嗅覚
-dsp_keen_nose_description,発動中のイベント1つにつき2%の取引ボーナスを得る。
+dsp_keen_nose_description,発動中のイベント1つにつき2%の取引ボーナスを得る。開始時にSYNCニューロアクティブ香水を半分使用した状態で所持する。
 dsp_money_laundering_name,資金洗浄
 dsp_money_laundering_description,開始時に210クレジットと2100の借金を得る。借金を返済すると同額のワイルドの恩寵を得て、同額の証拠が減る。
