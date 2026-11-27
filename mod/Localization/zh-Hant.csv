@@ -737,7 +737,7 @@ dsp_corner_market_description,事件帶來的價格修正只在對你有利時�
 dsp_labor_cost_name,人力成本
 dsp_labor_cost_description,王爾德的人脈網絡和夜間服務加價30%。
 dsp_renovation_name,裝修
-dsp_renovation_description,第一週不會有顧客，房東也不會收租。開局獲得店鋪翻新I。
+dsp_renovation_description,開局解鎖店鋪翻新I。第一週不會有普通顧客，房東也不會收租。
 dsp_addict_name,癮君子
 dsp_addict_description,只要特質點數不低於 -3，你就可以開始遊戲。每缺失一個特質點數，隨機獲得一個成癮特質。
 dsp_lagging_market_name,遲滯市場

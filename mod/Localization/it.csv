@@ -738,7 +738,7 @@ dsp_corner_market_description,Le modifiche di prezzo dovute agli eventi si appli
 dsp_labor_cost_name,Costo della manodopera
 dsp_labor_cost_description,I contatti di Wilde e i servizi notturni costano il 30 % in più.
 dsp_renovation_name,Ristrutturazione
-dsp_renovation_description,La prima settimana non arrivano clienti e il padrone di casa non riscuote l'affitto. Inizi con Ristrutturazione del negozio I.
+dsp_renovation_description,Ristrutturazione del negozio I è sbloccata dall'inizio. La prima settimana non arrivano clienti normali e il padrone di casa non riscuote l'affitto.
 dsp_addict_name,Dipendente
 dsp_addict_description,"Finché i tuoi punti tratto non scendono sotto -3, puoi iniziare la partita. Per ogni punto tratto mancante ricevi a caso un tratto di dipendenza."
 dsp_lagging_market_name,Mercato in ritardo

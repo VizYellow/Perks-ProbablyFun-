@@ -745,7 +745,7 @@ dsp_corner_market_description,이벤트로 인한 가격 보정은 당신에게 
 dsp_labor_cost_name,인건비
 dsp_labor_cost_description,와일드의 인맥과 야간 서비스 비용이 30% 비싸집니다.
 dsp_renovation_name,인테리어
-dsp_renovation_description,"첫 주에는 손님이 오지 않고, 집주인도 집세를 받지 않습니다. 시작 시 가게 개보수 I를 가진다."
+dsp_renovation_description,"시작 시 가게 개보수 I이 해금됩니다. 첫 주에는 일반 손님이 오지 않고, 집주인도 집세를 받지 않습니다."
 dsp_addict_name,중독자
 dsp_addict_description,특성 포인트가 -3 아래로 내려가지 않으면 게임을 시작할 수 있습니다. 부족한 특성 포인트마다 무작위로 중독 특성을 하나 얻습니다.
 dsp_lagging_market_name,지연 시장

@@ -745,7 +745,7 @@ dsp_corner_market_description,イベントによる価格補正は、あなた�
 dsp_labor_cost_name,人件費
 dsp_labor_cost_description,ワイルドの人脈と夜間サービスの費用が30%上がる。
 dsp_renovation_name,改装
-dsp_renovation_description,最初の1週間は客が来ず、大家も家賃を取り立てない。開始時に店の改装 I を所持。
+dsp_renovation_description,開始時に店の改装 I が解放される。最初の1週間は通常の客が来ず、大家も家賃を取り立てない。
 dsp_addict_name,中毒者
 dsp_addict_description,特性ポイントが-3を下回らなければゲームを開始できる。不足した特性ポイント1につき、ランダムに依存症の特性を1つ獲得する。
 dsp_lagging_market_name,遅行市場

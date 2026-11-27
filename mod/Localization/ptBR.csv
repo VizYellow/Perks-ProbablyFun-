@@ -738,7 +738,7 @@ dsp_corner_market_description,As modificações de preço causadas por eventos s
 dsp_labor_cost_name,Custo de mão de obra
 dsp_labor_cost_description,Os contatos do Wild e os serviços noturnos custam 30% mais.
 dsp_renovation_name,Reforma
-dsp_renovation_description,Na primeira semana não vêm clientes e o locador não cobra o aluguel. Você começa com Reforma da Loja I.
+dsp_renovation_description,Reforma da Loja I é desbloqueada desde o início. Na primeira semana não vêm clientes normais e o locador não cobra o aluguel.
 dsp_addict_name,Viciado
 dsp_addict_description,"Enquanto seus pontos de traço não ficarem abaixo de -3, você pode começar o jogo. Para cada ponto de traço faltando, você recebe um traço de vício aleatório."
 dsp_lagging_market_name,Mercado atrasado
