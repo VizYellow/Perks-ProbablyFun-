@@ -131,10 +131,30 @@ namespace TraitsProbablyFun
         /// <summary>下城区声望 → 葡萄酒品质分（原版 `WineHelper.CreateFinishedWineForDebug` 的 score）。</summary>
         internal static int WineScoreForRep(int rep)
         {
+            // owner 2026-11-27 新增最低档：声望 < -20 → 「难以下咽」。
+            // 反编译口径（WineHelper.GetWineQualityTier，WineHelper.cs:52-72 + ItemFeatureList.CreateWineQualityFeature）：
+            //   score >= 6 → tier 5 大师陈酿；5 → tier 4 珍藏；>= 3 → tier 3 量产；
+            //   2 → tier 2 家酿；1 → tier 1 桶酿；**其余（<= 0）→ tier 0 `CreateUndrinkable()` = 「难以下咽」**
+            //   （本地化 `mech_condition_wine_undrinkable` = 难以下咽）。所以这里给 **score 0**。
+            if (rep < -20) return 0;   // 难以下咽（Undrinkable）
             if (rep >= 60) return 6;   // 大师陈酿
             if (rep >= 40) return 5;   // 珍藏
             if (rep >= 20) return 3;   // 量产（标准）
             return 1;                  // 桶酿（粗酿）
+        }
+
+        /// <summary>品质档中文名（日志用；口径同 WineHelper.GetWineQualityTier / CreateWineQualityFeature）。</summary>
+        internal static string WineTierName(int tier)
+        {
+            switch (tier)
+            {
+                case 5: return "大师陈酿";
+                case 4: return "珍藏";
+                case 3: return "量产（标准）";
+                case 2: return "家酿";
+                case 1: return "桶酿（粗酿）";
+                default: return "难以下咽";
+            }
         }
 
         private static void GrantWine()
@@ -175,7 +195,8 @@ namespace TraitsProbablyFun
                 }
 
                 Debug.Log(Plugin.LogTag + " 礼拜日：收到一瓶葡萄酒（下城区声望 " + rep
-                          + " → 品质分 " + score + " / 档 " + WineHelper.GetWineQualityTier(wine) + "）");
+                          + " → 品质分 " + score + " / 档 " + WineHelper.GetWineQualityTier(wine)
+                          + "（" + WineTierName(WineHelper.GetWineQualityTier(wine)) + "））");
             }
             catch (Exception e)
             {

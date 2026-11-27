@@ -136,7 +136,7 @@ namespace TraitsProbablyFun
         // 幸运=天数（封顶50），初始所有甜食各一份
         public const string PerkManifestDestiny = "dsp_manifest_destiny";
         // 第三新东京市 3（红，送 3 点，2026-11-21 国家特质设计稿「日本」）：
-        // 房租 +50%、房价翻倍、初始奢侈品灯牌
+        // 第三新东京市：房租 +50%、房价翻倍、初始枪械霓虹灯牌；送 2 点（owner 2026-11-27 由 +3 削弱为 +2）
         public const string PerkTokyo3 = "dsp_tokyo_3";
         // 摇摆 -1（绿，花 1 点，2026-11-21 国家特质设计稿「法国」）：
         // 奇数日和女性交易 +5% 交易奖励，偶数日改为和男性
@@ -470,7 +470,7 @@ namespace TraitsProbablyFun
         // 昭昭天命 -2（绿，花 2 点）：幸运=天数（封顶50），初始所有甜食各一份
         AddPerk(PerkManifestDestiny, 2, StartingPerk.StartingPerkType.POSITIVE);
         // 第三新东京市 3（红，送 3 点）：房租 +50%、房价翻倍、初始奢侈品灯牌
-        AddPerk(PerkTokyo3, -3, StartingPerk.StartingPerkType.NEGATIVE);
+        AddPerk(PerkTokyo3, -2, StartingPerk.StartingPerkType.NEGATIVE);   // owner 2026-11-27：送点 +3 → +2（削弱）
         // 摇摆 -1（绿，花 1 点）：奇数日和女性交易 +5% 交易奖励，偶数日改为和男性
         AddPerk(PerkDoubleMinded, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 狂战士 0（中性）：服用梦尘→夜间梦游，轻伤不阻碍行动
