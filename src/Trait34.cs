@@ -11,23 +11,22 @@ namespace TraitsProbablyFun
     internal static class Trait34
     {
         // =====================================================================================
-        // ① 囤货居奇 dsp_corner_market（cost=3，绿：花 3 点，只吃对我们有利的事件修正）
+        // ① 囤货居奇 dsp_corner_market（cost=3，绿：只吃「对我们有利」的事件价格修正）
         //
         // 事件价格修正的唯一数据源 = `StoreEvent.negociationDatas`（`List<NegociationData>`，
-        // 每项 itemType + value%，StoreEvent.cs:65）。它被两个地方直接读：
-        //   a) 真实价格：`GameItem.GetCurrentValue(...)`（GameItem.cs:1770-1786）
-        //      `if (IsTag(item.negociationDatas[i].itemType)) marketMult += item.negociationDatas[i].value;`
-        //      （子物品那条在 GameItem.cs:1842-1849，同样吃 negociationDatas）
-        //   b) 展示用「事件特征」：`GameItem.AddFeatureRelatedToEvent()`（GameItem.cs:2266-2276）
-        //      → `StoreEvent.IsItemAffectedByThisEvent(GameItem)`（StoreEvent.cs:195-206）
-        //      → `ItemFeature.CreateAndAddFeatureFromEvent`（ItemFeature.cs:324-340）
+        // 每项 itemType + value%，StoreEvent.cs:65）。真实价格走 `GameItem.GetCurrentValue(...)`
+        // （GameItem.cs:1770-1786；子物品 1842-1849），展示用「事件特征」走
+        // `GameItem.AddFeatureRelatedToEvent`（2266-2276）→ `StoreEvent.IsItemAffectedByThisEvent`（StoreEvent.cs:195-206）。
         //
-        // 口径（owner 钉死：只在「对我们不利」时忽略，判不准就放行）：
-        //   本店的立场是**卖方**（货是拿来卖的），所以 value > 0 = 抬价 = 对我们有利，照常吃；
-        //   value < 0 = 压价 = 不利 ⇒ 忽略。value == 0 无影响，不掺和。
-        //   ⚠ 只在 `GetCurrentValue` 期间把负值条目临时置 0 再还原：不动存档数据、不加倍、
-        //     也不会波及 `CommissaryData.cs:179-184`（那是玩家**进货**的价，负值反而对我们有利，
-        //     那条路径我们根本不碰 → 正好符合「不利才忽略」）。
+        // ⚠ 2026-11-27 修（玩家报「购买物品的时候不吃减益吃增益」）：**必须分买卖两侧**。
+        //   之前的实现只会「丢掉所有负向修正」，等于默认自己是卖方：
+        //     · 卖方（我方卖货）：value > 0 抬价 = 有利 ⇒ 吃；value < 0 压价 = 不利 ⇒ 不吃  ✅
+        //     · 买方（我方买货）：value > 0 抬价 = 不利 ⇒ 应该不吃；value < 0 压价 = 有利 ⇒ 应该吃
+        //       旧实现恰好相反 ⇒ 就是玩家报的那句。
+        //   现在按 `clientIntent` 判买卖：SELL / SELLNBUY（对面在卖）⇒ 我方在**买**；BUY ⇒ 我方在**卖**；
+        //   **判不出来（无当前顾客 / 蓝图为空）⇒ 一律放行，什么都不改**（owner 的保守口径）。
+        //   其余不动：只在 `GetCurrentValue` 调用期间临时改 `value`、finally 还原；不碰存档数据；
+        //   `CommissaryData.cs:179-184`（进货价）那条路径也不碰。
         // =====================================================================================
         internal static bool CornerMarketActive => SafeHas(StartingOptions.PerkCornerMarket);
 
@@ -36,7 +35,32 @@ namespace TraitsProbablyFun
         private static readonly List<KeyValuePair<NegociationData, int>> _cornerSaved
             = new List<KeyValuePair<NegociationData, int>>();
 
-        /// <summary>价格：把负向（压价）的事件修正临时抹掉，算完还原。</summary>
+        /// <summary>日志去重（同一物品同侧只打一次，避免超热路径刷屏）。</summary>
+        private static readonly HashSet<string> _cornerLogged = new HashSet<string>();
+
+        /// <summary>
+        /// 我方在这笔里是买方吗？判不出来返回 null（调用方**保守放行**，什么都不改）。
+        /// 语义与项目其它地方一致：client 的意图是 SELL / SELLNBUY ⇒ 对面在卖 ⇒ 我方在买。
+        /// </summary>
+        private static bool? CornerPlayerBuys()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return null;
+                var inst = store.currentClientInstance;
+                if (inst == null) return null;
+                var bp = inst.GetClientBlueprint();
+                if (bp == null) return null;
+                var intent = bp.clientIntent;
+                if (intent == StoreClient.ClientIntent.SELL || intent == StoreClient.ClientIntent.SELLNBUY) return true;
+                if (intent == StoreClient.ClientIntent.BUY) return false;
+                return null;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>价格：把「对我方不利」的事件修正临时抹掉，算完还原。买/卖不同方向。</summary>
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetCurrentValue))]
         internal static class CornerMarketPricePatch
         {
@@ -47,6 +71,10 @@ namespace TraitsProbablyFun
                 bool active;
                 try { active = CornerMarketActive; } catch { return true; }
                 if (!active) return true;
+
+                // 判不出买卖 ⇒ 保守放行（一个字节都不改）
+                bool? playerBuys = CornerPlayerBuys();
+                if (playerBuys == null) return true;
 
                 List<StoreEvent> events = null;
                 try
@@ -67,7 +95,10 @@ namespace TraitsProbablyFun
                         for (int j = 0; j < list.Count; j++)
                         {
                             var d = list[j];
-                            if (d == null || d.value >= 0) continue;
+                            if (d == null || d.value == 0) continue;
+                            // 不利 = 抬价（买方视角）或 压价（卖方视角）⇒ 抹掉；有利的照吃
+                            bool unfavorable = playerBuys.Value ? (d.value > 0) : (d.value < 0);
+                            if (!unfavorable) continue;
                             _cornerSaved.Add(new KeyValuePair<NegociationData, int>(d, d.value));
                             d.value = 0;
                         }
@@ -83,11 +114,42 @@ namespace TraitsProbablyFun
                     _cornerSaved.Clear();
                     _cornerDepth--;
                 }
+
+                // 日志（每个物品 + 侧 只打一次）：把「吃 / 不吃」的理由写清楚，玩家复现时可直接对账
+                try
+                {
+                    int sum = 0;
+                    for (int i = 0; i < events.Count; i++)
+                    {
+                        var list = events[i] != null ? events[i].negociationDatas : null;
+                        if (list == null) continue;
+                        for (int j = 0; j < list.Count; j++)
+                        {
+                            var d = list[j];
+                            if (d == null) continue;
+                            bool hit;
+                            try { hit = d.IsNegociationDataAffectItem(__instance); } catch { hit = false; }
+                            if (hit) sum += d.value;
+                        }
+                    }
+                    string side = playerBuys.Value ? "买" : "卖";
+                    string id = __instance.identifier ?? "?";
+                    if (_cornerLogged.Count > 512) _cornerLogged.Clear();
+                    string key = side + "|" + id + "|" + sum;
+                    if (sum != 0 && _cornerLogged.Add(key))
+                    {
+                        bool eat = playerBuys.Value ? (sum < 0) : (sum > 0);
+                        Debug.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id + " 修正 " + sum
+                                  + (sum > 0 ? "%" : "%") + " " + (eat ? "吃" : "不吃")
+                                  + "（" + (playerBuys.Value ? "我方买货：抬价不利、压价有利" : "我方卖货：抬价有利、压价不利") + "）");
+                    }
+                }
+                catch { }
                 return false;
             }
         }
 
-        /// <summary>展示：负向修正不再贴「事件特征」，免得面板上显示一个我们实际不吃的减价。</summary>
+        /// <summary>展示：把「对我方不利」那一侧的事件特征藏掉（卖方藏压价、买方藏抬价）。</summary>
         [HarmonyPatch(typeof(StoreEvent), nameof(StoreEvent.IsItemAffectedByThisEvent))]
         internal static class CornerMarketFeaturePatch
         {
@@ -97,9 +159,14 @@ namespace TraitsProbablyFun
                 {
                     if (!__result || __instance == null || gameItem == null) return;
                     if (!CornerMarketActive) return;
-                    if (CornerSum(__instance, gameItem) >= 0) return;
+                    bool? playerBuys = CornerPlayerBuys();
+                    if (playerBuys == null) return;                     // 判不出 → 保守放行
+                    int sum = CornerSum(__instance, gameItem);
+                    bool unfavorable = playerBuys.Value ? (sum > 0) : (sum < 0);
+                    if (!unfavorable) return;
                     __result = false;
-                    Debug.Log(Plugin.LogTag + " 囤货居奇：压价型事件修正不贴特征（" + (gameItem.identifier ?? "?") + "）");
+                    Debug.Log(Plugin.LogTag + " 囤货居奇：" + (playerBuys.Value ? "买" : "卖")
+                              + " 物品 " + (gameItem.identifier ?? "?") + " 事件特征 " + sum + "% 不吃（不利方向，特征不贴）");
                 }
                 catch { }
             }
@@ -123,7 +190,6 @@ namespace TraitsProbablyFun
             return total;
         }
 
-        // =====================================================================================
         // ② 人力成本 dsp_labor_cost（cost=-2）
         //
         // 「要付的钱 +30%」的两处标的，现在**两处都做了**，而且互不叠加（各管各的字段）：
