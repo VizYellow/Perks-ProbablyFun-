@@ -61,7 +61,15 @@ namespace TraitsProbablyFun
         private static bool _logged;
         private static bool _loggedSweep;
         private static bool _loggedHook;
-        private static bool _loggedDump;
+
+        /// <summary>
+        /// 诊断开关（2026-11-28，红框复发）：原来 `_loggedDump` 是**全局一次**，导致「登记那一刻」
+        /// dump 完就再也不打了，看不到「窗口真正 Show 之后」的六层状态 —— 而玩家报的是
+        /// 「一进面板就红」，红可能是 Show/layout 期间才写上的。改成**每个 tag 各打一次**、总数封顶。
+        /// </summary>
+        private static readonly HashSet<string> _dumpTags = new HashSet<string>();
+        private static int _dumpCount;
+        private const int DumpMax = 8;
 
         private static string Node(TreeNodeRender tr)
         {
@@ -87,11 +95,13 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static void DumpAll(string tag)
         {
-            if (_loggedDump) return;
-            _loggedDump = true;
+            if (_dumpCount >= DumpMax) return;
+            if (!string.IsNullOrEmpty(tag) && !_dumpTags.Add(tag)) return;
+            _dumpCount++;
             try
             {
-                Debug.Log(Plugin.LogTag + " 自建槽位诊断[" + tag + "]：登记 " + _registry.Count + " 个自建槽");
+                Debug.Log(Plugin.LogTag + " 自建槽位诊断[" + tag + "]：登记 " + _registry.Count + " 个自建槽；"
+                          + "RenderHandler.current=" + (RenderHandler.current == null ? "**null**（取不到图集，上色会静默失败）" : "有"));
                 for (int i = 0; i < _registry.Count; i++)
                 {
                     var slot = _registry[i];
@@ -223,7 +233,24 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(StoreUIManager), "Update")]
         internal static class ReleaseSweepPatch
         {
-            private static void Postfix() => TickWhenNotDragging();
+            private static void Postfix()
+            {
+                TickWhenNotDragging();
+                DumpOnceAfterOpen();
+            }
+        }
+
+        /// <summary>
+        /// 诊断（2026-11-28 红框复发）：面板打开后再 dump 一次六层。
+        /// 玩家报的是「一进面板就红」，如果红是 Show / layout 期间写上的，登记那一刻的 dump 看不到；
+        /// 这一条补上时间点——`StoreUIManager.Update` 每帧都走（`ReleaseSweepPatch` 已挂在这里），
+        /// 登记后第一帧就 dump。只在有登记槽时打、每个 tag 一次、总数封顶（见 DumpAll）。
+        /// ⚠ 这里**只观察不动作**：不再加任何高亮补刀（旧补刀已证明猜错层）。
+        /// </summary>
+        private static void DumpOnceAfterOpen()
+        {
+            if (_registry.Count == 0) return;
+            DumpAll("面板打开后");
         }
 
         /// <summary>启动自检：确认这两条补丁的目标方法都找得到（找不到会静默不生效）。</summary>

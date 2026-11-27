@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -211,15 +211,33 @@ namespace TraitsProbablyFun
         ///   · 右键打开时发现我们的行被别的 mod 顶掉 → 只把缺的行**补挂进现成空位**，
         ///     不重建、不碰别人的行。
         /// </summary>
+        /// <summary>
+        /// 一次性诊断开关（2026-11-28，玩家「成龙不生效、日志里没有任何『成龙』行」）：
+        /// 以前「建行入口没跑到 / 被闸挡回 / 网格拿不到」全是静默的，无从判断是没进菜单还是进了没建行。
+        /// 这里按 key 各打一条（全局上限 64），只在诊查用，不改变任何逻辑。
+        /// </summary>
+        private static readonly HashSet<string> _diagOnce = new HashSet<string>();
+
+        private static void DiagOnce(string key, string msg)
+        {
+            try
+            {
+                if (_diagOnce.Count > 64 || !_diagOnce.Add(key)) return;
+                Debug.Log(Plugin.LogTag + " " + msg);
+            }
+            catch { }
+        }
+
         internal static void EnsureRows(ItemContextHandler __instance)
         {
             if (__instance == null) return;
+            DiagOnce("entry", "有烟同享诊断：EnsureRows 进入（右键菜单建行入口已跑到）");
             // ⚠ 2026-11-27（#25「所有额外右键行同时消失，重启才好」）——**ResetIfStale 必须在所有闸之前**：
             //   它负责清 `_repairFailed` / 计数 / 所有按钮引用；而下面几道闸里有 `if (_repairFailed) return;`。
             //   以前它排在闸后面 ⇒ 一旦被封过一次，连 handler 换实例（换场景/读档/别的 mod 重建菜单）都走不到解封
             //   ⇒ 所有扩展行永久消失，只能重启游戏。这是 2026-11-27 P0 加闸时引入的顺序错误。
             ResetIfStale(__instance);
-            if (MenuHookDisabled()) return;   // 总闸：选项里关掉后，连「建行」都不做
+            if (MenuHookDisabled()) { DiagOnce("menu-off", "有烟同享诊断：菜单 hook 已在选项里被关掉（dsp_share_cigarette_menu_off=1），本次不建行"); return; }   // 总闸：选项里关掉后，连「建行」都不做
             // ⚠ 2026-11-28（程序审计）撤掉这里的 `StoreNotOpen()` 闸：
             //   它是 2026-11-27 P0 死循环修复时顺手加的，但**死循环真正路径是 Late Postfix（OnEventPress）**，
             //   而 EnsureRows 是**建行入口**——夜里(CLOSED)/开店前(MORNING)/夜间服务时玩家右键整理库存，
@@ -228,7 +246,7 @@ namespace TraitsProbablyFun
             //   EnsureRows 本身有幂等保护（`_menuOwner==instance && !OwnRowsMissing`）+ 本行的 `_repairFailed`
             //   第二道闸（含 60 秒 × 3 次解封），不会疯狂重建。`StoreNotOpen()` 只保留在
             //   `ContextMenuPressLatePatch` 与 `TryBeginRepair` 里（那才是真正的死循环路径）。
-            if (_repairFailed) return;
+            if (_repairFailed) { DiagOnce("repair-failed", "有烟同享诊断：修复已被封禁（_repairFailed），本次不建行（等 60 秒解封）"); return; }
             try
             {
 
@@ -895,7 +913,11 @@ namespace TraitsProbablyFun
                 return;
             }
             // 没有可用的菜单网格（别人的空壳/已被换掉）→ 什么都不建，等下一次真菜单
-            if (grid == null) return;
+            if (grid == null)
+            {
+                DiagOnce("grid-null|" + name, "有烟同享诊断：拿不到菜单网格，「" + name + "」这行无法挂上（等下次菜单重建）");
+                return;
+            }
             // 缓存的行可能指着上一套（已被销毁的）UI —— 存读档后必踩，见 Alive() 注释。
             if (!Alive(btn)) btn = null;
             if (btn == null)
