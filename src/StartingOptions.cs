@@ -118,6 +118,7 @@ namespace TraitsProbablyFun
         public const string PerkRevolutionaryInfluence = "dsp_revolutionary_influence"; // 革命军的影响 0（绿）
         public const string PerkKeenNose = "dsp_keen_nose";                                 // 敏锐嗅觉 -1（绿）
         public const string PerkLaggingMarket = "dsp_lagging_market";                       // 迟滞市场 -1（绿）
+        public const string PerkMoneyLaundering = "dsp_money_laundering";                   // 洗钱 -2（花 2 点）
         public const string PerkScavDrone = "dsp_scav_drone";               // 拾荒无人机 -1（绿，夜间多两只手、垃圾变少）
         public const string PerkHydroQuestion = "dsp_hydro_question"; // 水管水培 -2（绿，水管上种 2~6 株、忽略矿物质浓度，开局送 2 颗填料草种子）
         // 酒精畅通 0（中性，2026-11-21 设计稿新增）：管道水的大部分杂质被淀粉/酒精取代（两者都算污染）
@@ -239,6 +240,7 @@ namespace TraitsProbablyFun
             PerkAddict,
             PerkKeenNose,
             PerkLaggingMarket,
+            PerkMoneyLaundering,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -558,6 +560,8 @@ namespace TraitsProbablyFun
         AddPerk(PerkKeenNose, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 迟滞市场 -1（绿，花 1 点）：事件多持续一天；事件首日只产生一半效果（次日恢复）
         AddPerk(PerkLaggingMarket, 1, StartingPerk.StartingPerkType.POSITIVE);
+        // 洗钱 -2（花 2 点）：开局 +210 信用点 +2100 债务；每次还债消等额罪证 +300 王尔德恩惠
+        AddPerk(PerkMoneyLaundering, 2, StartingPerk.StartingPerkType.POSITIVE);
             // owner 2026-11-12 解封：千千静听 2 绿（播放音乐时 +5% 交易奖励）；
             // 万众一心 0 黄（所有派系声望同幅变化，中性色）
             AddPerk(PerkThousandMiles, 2, StartingPerk.StartingPerkType.POSITIVE);
@@ -776,6 +780,8 @@ namespace TraitsProbablyFun
             if (Has(PerkUniversalLiquid)) UniversalLiquid.GrantAtStart();
             // 敏锐嗅觉：开局半瓶「同步」神经活性香水（用过两次、剩三次）
             if (Has(PerkKeenNose)) KeenNose.GrantAtStart("开局");
+            // 洗钱：开局 +210 现金、+2100 债务（ModData 账本，幂等）
+            if (Has(PerkMoneyLaundering)) MoneyLaundering.GrantAtStart("开局");
             // 啤酒馆演说家：开局送一箱红魔鬼啤酒
             if (Has(PerkBeerHallOrator)) BeerHallOrator.GrantAtStart();
             // 昭昭天命：幸运按天数对账 + 开局发所有甜食
@@ -874,6 +880,7 @@ namespace TraitsProbablyFun
                     case PerkProhibition: Prohibition.SweepOwned("雄星壮志发放"); break;
                     case PerkUniversalLiquid: UniversalLiquid.GrantAtStart(); break;
                     case PerkKeenNose: KeenNose.GrantAtStart(reason); break;
+                    case PerkMoneyLaundering: MoneyLaundering.GrantAtStart(reason); MoneyLaundering.EnsureSetup(reason); break;
                     case PerkBeerHallOrator: BeerHallOrator.GrantAtStart(); break;
                     case PerkManifestDestiny: ManifestDestiny.Reconcile(reason); ManifestDestiny.GrantTreats(); break;
                     case PerkTokyo3: Tokyo3.EnsureRentScaled(reason); Tokyo3.GrantSign(); break;
