@@ -78,70 +78,66 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!StartingOptions.Has(StartingOptions.PerkAddict)) return;
-                LogPointState(reason);
-                if (ModData.GetBool(DoneKey, false))
+                if (!StartingOptions.Has(StartingOptions.PerkAddict))
                 {
-                    Debug.Log(Plugin.LogTag + " 瘾君子：本档已经结算过成瘾（" + reason + "），跳过");
+                    Debug.Log(Plugin.LogTag + " 瘾君子：跳过（本档没选这个特质，reason=" + reason + "）");
                     return;
                 }
+                LogPointState(reason);
 
                 var store = PlayerStore.Instance;
-                if (store == null) return;
-
-                // ① 算开局点数合计（花掉的为正、送点的为负；本特质 0 点不影响）
-                int total = 0, counted = 0;
-                var perks = store.startingPerks;
-                if (perks != null)
+                if (store == null)
                 {
-                    for (int i = 0; i < perks.Count; i++)
-                    {
-                        var sp = perks[i];
-                        if (sp == null) continue;
-                        try { total += sp.cost; counted++; } catch { }
-                    }
+                    Debug.LogWarning(Plugin.LogTag + " 瘾君子：跳过（PlayerStore 还没就绪，reason=" + reason + "）");
+                    return;
                 }
+                var perks = store.startingPerks;
+                if (perks == null) return;
 
-                // ⚠ 口径（审计 2026-11-27 定死）：owner 说的「点数不低于 -3」= **剩余点数 >= -3**
-                //   = **超预算**（UsedPoints() > 3）。界面 `3 - UsedPoints()` 才是「剩余」。
-                //   所以要发几个成瘾 = 超预算多少点 = total - 3（不是「total 为负」的绝对值）。
-                int missing = Math.Min(3, Math.Max(0, total - 3));
-                Debug.Log(Plugin.LogTag + " 瘾君子：" + reason + " 点数合计 " + total
-                          + "（" + counted + " 个特质）→ 超预算 " + missing + " 点（上限 3）");
-
-                if (missing <= 0)
+                // ① 先算「超预算几点」= total - 3（界面 `3 - UsedPoints()` 为剩余；剩余可为 -3）
+                int total = 0, counted = 0;
+                for (int i = 0; i < perks.Count; i++)
                 {
-                    ModData.SetBool(DoneKey, true);
+                    var sp = perks[i];
+                    if (sp == null) continue;
+                    try { total += sp.cost; counted++; } catch { }
+                }
+                int missing = Math.Min(3, Math.Max(0, total - 3));
+                Debug.Log(Plugin.LogTag + " 瘾君子：结算前 total=" + total + " 欠=" + missing
+                          + "（" + reason + "，" + counted + " 个特质）");
+
+                // ② ★ 幂等靠「已经有多少个成瘾在身上」而不是一次性标记：
+                //    这样「开局时先按当时的列表发一次、之后再复核补齐」不会重复发，
+                //    也能兜住「赛博精神病 / 星际迷航」等把低费特质换成别的、导致欠点变化的时序问题。
+                var present = new HashSet<string>();
+                for (int i = 0; i < perks.Count; i++)
+                {
+                    var sp = perks[i];
+                    if (sp == null) continue;
+                    string id = null;
+                    try { id = sp.id; } catch { }
+                    if (!string.IsNullOrEmpty(id)) present.Add(id);
+                }
+                int have = 0;
+                foreach (var pid in AddictionPool) if (present.Contains(pid)) have++;
+                int need = Math.Max(0, missing - have);
+
+                if (need <= 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
+                              + " → 发 0 个成瘾（身上已有 " + have + " 个，无需补）");
                     return;
                 }
 
-                // ② 已在场上的成瘾先收集起来（原版允许多种并存，这里只用来避免同一种重复塞两遍）
-                var have = new HashSet<string>();
-                if (perks != null)
-                {
-                    for (int i = 0; i < perks.Count; i++)
-                    {
-                        var sp = perks[i];
-                        if (sp == null) continue;
-                        string id = null;
-                        try { id = sp.id; } catch { }
-                        if (!string.IsNullOrEmpty(id)) have.Add(id);
-                    }
-                }
-
-                // ③ 固定种子洗牌（runID + 缺失点数）⇒ 同一档重算也得到同一组
+                // ③ 洗牌（runID + 欠点 固定种子）后从「还没在身上」的池子里取 need 个
                 var pool = new List<string>();
-                foreach (var id in AddictionPool)
-                {
-                    if (!have.Contains(id)) pool.Add(id);
-                }
+                foreach (var pid in AddictionPool) if (!present.Contains(pid)) pool.Add(pid);
                 if (pool.Count == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 瘾君子：原版四种成瘾已经全在身上，本次不再补");
-                    ModData.SetBool(DoneKey, true);
+                    Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
+                              + " → 发 0 个成瘾（池子已空，六种成瘾全在身上）");
                     return;
                 }
-
                 int seed = Fnv1a((store.runID ?? "") + "|" + missing);
                 if (seed == 0) seed = 12345;
                 for (int i = pool.Count - 1; i > 0; i--)
@@ -151,17 +147,17 @@ namespace TraitsProbablyFun
                     var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
                 }
 
-                int take = Math.Min(missing, pool.Count);
+                int take = Math.Min(need, pool.Count);
+                var granted = new List<string>();
                 for (int i = 0; i < take; i++)
                 {
                     string id = pool[i];
                     StartingPerk perk = null;
                     try { perk = Create(id); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：构造 " + id + " 失败 " + e.Message); }
                     if (perk == null) continue;
-                    try { store.startingPerks.Add(perk); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：加入 " + id + " 失败 " + e.Message); continue; }
-                    Debug.Log(Plugin.LogTag + " 瘾君子：超预算第 " + (i + 1) + " 点 → 随机成瘾 " + id);
-                    // 我们自己的成瘾（零食成瘾 / 吸血鬼）开局效果要补跑一次：
-                    // 零食成瘾 → SnackAddiction.SetupAtStart，吸血鬼 → Vampire.GrantAtStart（发血袋）
+                    try { perks.Add(perk); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：加入 " + id + " 失败 " + e.Message); continue; }
+                    granted.Add(id);
+                    // 我们自己的成瘾（零食成瘾 / 吸血鬼）开局效果要补跑一次
                     if (id.StartsWith("dsp_", StringComparison.Ordinal))
                     {
                         try { StartingOptions.ApplySinglePerkStartEffect(id, "瘾君子发放"); }
@@ -169,15 +165,12 @@ namespace TraitsProbablyFun
                     }
                 }
 
-                // ④ 走一遍原版的开局戒断初始化（幂等：只是把 daysSince* 有瘾的设成 3，
-                //    见 HealthData.cs:233-248），让刚发的成瘾立刻进入正确状态
+                // ④ 原版的开局戒断初始化（幂等：把 daysSince* 设 3，HealthData.cs:233-248）
                 try { store.healthData?.InitStartingAddictionWithdrawal(); } catch { }
 
-                if (take < missing)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 瘾君子：超预算 " + missing + " 点，但成瘾池只剩 " + take + " 个可选"
-                                     + "（原版四种已占了 " + (missing - take) + " 个）");
-                }
+                Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
+                          + " → 发 " + granted.Count + " 个成瘾（" + (granted.Count > 0 ? string.Join(",", granted.ToArray()) : "无")
+                          + "；身上原有 " + have + " 个）");
                 ModData.SetBool(DoneKey, true);
             }
             catch (Exception e)

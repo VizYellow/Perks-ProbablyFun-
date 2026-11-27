@@ -254,7 +254,9 @@ namespace TraitsProbablyFun
                 LuckySupply.Ensure("开门");        // 幸运补给：每周乔治奥带幸运药水 + 杂货上门
                 SundayBlessing.Reconcile("开门");
                 SundayBlessing.EnsureFoodBankBuyer("开门");
-                try { Trait34.LogDiag("开门"); } catch { }   // 礼拜日：蒙福 ±7 / 发葡萄酒（幂等，兜读档与局内才拿特质）
+                try { Trait34.LogDiag("开门"); } catch { }
+                // 瘾君子：开门复核一次（按「最终特质列表」补差额，幂等；兜赛博精神病/星际迷航等改特质的时序）
+                try { Addict.ApplyAtNewGame("开门复核"); } catch { }   // 礼拜日：蒙福 ±7 / 发葡萄酒（幂等，兜读档与局内才拿特质）
                 // 经销商：四家的免费样品必须进储藏区；开局那一刻储藏区可能还没生成，这里补
                 StartingOptions.GrantDistributorSamples("开门");
                 HydroQuestion.CleanupLegacyRack();   // 清掉 0.9.314 遗留的「水培槽」物品（owner 不要这个物件）
