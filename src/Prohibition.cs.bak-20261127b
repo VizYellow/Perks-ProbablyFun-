@@ -1,0 +1,128 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 禁酒令（0，中性）：所有酒水都被视为初级违禁品。
+    ///
+    /// 原版口径（已反编译核实 ContrabandHelper.cs）：
+    ///   · 违禁品 = `CONTRABAND_ITEM_TAG` 标签 + `CONTRABAND_LEVEL` 标签（字符串 LOW/MID/HIGH/CRITICAL，
+    ///     同时写一份 int 1/2/3/4），外加 `CONTRABAND` 这个 GameItemType；
+    ///   · `ContrabandHelper.InitContrabandItem(item, level)` 就是原版"把它变成 N 级违禁品"的入口
+    ///     （`ContrabandHelper.cs:45-54`：level 1 → CONTRABAND_LEVEL_LOW = 初级）。
+    ///   · 盘查、查抄、罚款、展示柜引来的买家全都读这几个标签，所以只要打上就不用再管别的。
+    ///
+    /// 实现：
+    ///   1. 后置 `GameItem.SetGameItemType(string)`：任何物品被标成 `ALCOHOL` 的那一刻立刻
+    ///      补上初级违禁（酒瓶、成箱的酒、mod 加的酒都走这条路，不用维护 id 白名单）；
+    ///   2. 读档/新开局时扫一遍已有物品，把老存档里已经在手上的酒补上。
+    /// </summary>
+    internal static class Prohibition
+    {
+        internal const int Level = 1;   // 1 = CONTRABAND_LEVEL_LOW（初级）；2026-11-23 按 owner 新稿 2 → 1
+
+        /// <summary>owner 新稿：发酵中的酒售价 50。</summary>
+        internal const long FermentingValue = 50L;
+
+        private static bool _busy;
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkProhibition);
+
+        /// <summary>把一件物品按「酒 → 初级违禁品」处理（已经是违禁品的跳过，不降级也不升级）。</summary>
+        internal static void Apply(GameItem item)
+        {
+            if (!Active || item == null || _busy) return;
+            try
+            {
+                if (!item.IsGameItemType("ALCOHOL")) return;
+                if (ContrabandHelper.IsContraband(item)) return;
+
+                _busy = true;
+                ContrabandHelper.InitContrabandItem(item, Level);
+                Debug.Log(Plugin.LogTag + " 禁酒令：酒水判为初级违禁品（" + item.identifier + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 禁酒令：标记违禁失败（" + (item != null ? item.identifier : "?")
+                                 + "）" + e.Message);
+            }
+            finally { _busy = false; }
+        }
+
+        /// <summary>
+        /// owner 新稿：**发酵中的酒售价 50 且视为烟酒类**。
+        ///
+        /// 2026-11-18 按设计稿：以前写成「麻醉品」（`SetGameItemType("NARCOTIC")`），稿里是「视为烟酒类」。
+        /// 游戏里没有 TOBACCO 这个物品类型（反编译里 `SetGameItemType(...)` 用到的类型共 52 种，
+        /// 只有 ALCOHOL / NARCOTIC / SUBSTANCE 等，没有「烟」），所以「烟酒类」按 **ALCOHOL（酒类）**
+        /// 落地：它同时会被本特质自己的「所有酒水都是初级违禁品」那条接住 —— 这正是稿子的意思。
+        /// 「发酵中」= `WINE_CONTAINER_TAG` 且 `WINE_CONTAINER_STATE == 1`
+        /// （`WineHelper.StartFermentation` 置 1；`FinishFermentation` 置 2 并把它变回 100 块的成品酒）。
+        /// </summary>
+        internal static void ApplyFermenting(GameItem item)
+        {
+            if (!Active || item == null) return;
+            try
+            {
+                if (!item.IsTag("WINE_CONTAINER_TAG")) return;
+                if (item.GetTagReadonly("WINE_CONTAINER_STATE").GetInt() != 1) return;
+                item.unitValue = FermentingValue;
+                try { item.SetGameItemType("ALCOHOL"); } catch { }
+                Debug.Log(Plugin.LogTag + " 禁酒令：发酵中的酒售价 " + FermentingValue + "、视为烟酒类（" + item.identifier + "）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 禁酒令：发酵酒处理失败 " + e.Message); }
+        }
+
+        /// <summary>读档 / 新开局：把已经在手上的酒补上（老存档兼容）。</summary>
+        internal static void SweepOwned(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+
+                int tagged = 0;
+                foreach (var item in entry.GetAllItems())
+                {
+                    if (item == null) continue;
+                    ApplyFermenting(item);   // 发酵中的酒：售价 50 + 麻醉品
+                    if (!item.IsGameItemType("ALCOHOL")) continue;
+                    if (ContrabandHelper.IsContraband(item)) continue;
+                    Apply(item);
+                    tagged++;
+                }
+                if (tagged > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 禁酒令：已把 " + tagged + " 件酒水补成初级违禁品（" + reason + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 禁酒令：扫描存量酒水失败 " + e.Message);
+            }
+        }
+
+        /// <summary>刚开始发酵的那一刻：立刻改成 50 块 + 麻醉品。</summary>
+        [HarmonyPatch(typeof(WineHelper), nameof(WineHelper.StartFermentation))]
+        internal static class FermentingWinePatch
+        {
+            private static void Postfix(GameItem item) { ApplyFermenting(item); }
+        }
+
+        /// <summary>物品刚获得 ALCOHOL 类型的那一刻（原版所有酒都这么来的）。</summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.SetGameItemType))]
+        internal static class AlcoholIsContrabandPatch
+        {
+            private static void Postfix(GameItem __instance, string gameItemType)
+            {
+                if (!Active || __instance == null) return;
+                if (!string.Equals(gameItemType, "ALCOHOL", StringComparison.Ordinal)) return;
+                Apply(__instance);
+            }
+        }
+    }
+}

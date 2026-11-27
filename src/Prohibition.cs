@@ -29,6 +29,25 @@ namespace TraitsProbablyFun
 
         private static bool _busy;
 
+        // ---------------------------------------------------------------------------------------------
+        // P0 热修（2026-11-27，审计定性：0.9.776 上线版卡死）
+        //
+        // 根因：`AlcoholIsContrabandPatch` 挂在 `GameItem.SetGameItemType` 的 **Postfix** 上
+        // （GameItem.cs:2279-2286，超热路径）。第三方探针物品 `ds_stocking_probe` 每帧被重设 ALCOHOL 类型，
+        // 而它的 `CONTRABAND_ITEM_TAG` 不持久（每帧新实例/被剥）⇒ `ContrabandHelper.IsContraband`
+        // （只认标签，ContrabandHelper.cs:868-875）恒 false ⇒ 每帧 `InitContrabandItem` + 每帧一行日志
+        // ⇒ 主线程被日志写满（实测 ~869 行/秒），游戏直接卡死。
+        //
+        // 三道闸（都不影响「同种酒多瓶各自标记」——不同实例各自记账）：
+        //   ① 日志按 identifier 只打一次（`_loggedIds`）——最紧急，先把日志止血；
+        //   ② 已成功标记过的**实例**直接跳过（`_done`，引用比较；GameItem 没重写 Equals）；
+        //   ③ 兜底：Init 之后回读 `IsContraband`，仍 false ⇒ 按 identifier 记一次 warning 并**拉黑该 id**，
+        //      绝不对「标签系统完全不生效」的物品无限自旋。
+        // ---------------------------------------------------------------------------------------------
+        private static readonly HashSet<string> _loggedIds = new HashSet<string>();
+        private static readonly HashSet<string> _blacklist = new HashSet<string>();
+        private static readonly HashSet<GameItem> _done = new HashSet<GameItem>();
+
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkProhibition);
 
         /// <summary>把一件物品按「酒 → 初级违禁品」处理（已经是违禁品的跳过，不降级也不升级）。</summary>
@@ -38,18 +57,50 @@ namespace TraitsProbablyFun
             try
             {
                 if (!item.IsGameItemType("ALCOHOL")) return;
-                if (ContrabandHelper.IsContraband(item)) return;
+
+                string id = null;
+                try { id = item.identifier; } catch { }
+                if (!string.IsNullOrEmpty(id) && _blacklist.Contains(id)) return;   // ③ 已被拉黑
+                if (_done.Contains(item)) return;                                   // ② 这个实例已处理过
+                if (ContrabandHelper.IsContraband(item)) { Remember(item); return; }
 
                 _busy = true;
-                ContrabandHelper.InitContrabandItem(item, Level);
-                Debug.Log(Plugin.LogTag + " 禁酒令：酒水判为初级违禁品（" + item.identifier + "）");
+                try { ContrabandHelper.InitContrabandItem(item, Level); }
+                finally { _busy = false; }
+
+                // ③ 回读校验：标签系统对这件物品不生效时不要反复重试
+                bool ok = false;
+                try { ok = ContrabandHelper.IsContraband(item); } catch { }
+                if (!ok)
+                {
+                    if (!string.IsNullOrEmpty(id) && _loggedIds.Add("fail:" + id))
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 禁酒令：标记后仍不是违禁品（" + id
+                                         + "）—— 该 id 已拉黑，不再重试（可能是第三方物品每帧重置类型）");
+                    }
+                    if (!string.IsNullOrEmpty(id)) _blacklist.Add(id);
+                    return;
+                }
+
+                Remember(item);
+                if (!string.IsNullOrEmpty(id) && _loggedIds.Add(id))
+                {
+                    Debug.Log(Plugin.LogTag + " 禁酒令：酒水判为初级违禁品（" + id + "，同类只记一次）");
+                }
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 禁酒令：标记违禁失败（" + (item != null ? item.identifier : "?")
                                  + "）" + e.Message);
             }
-            finally { _busy = false; }
+        }
+
+        /// <summary>把实例记进「已处理」集合（有上限，防长局物品销毁后引用堆积）。</summary>
+        private static void Remember(GameItem item)
+        {
+            if (item == null) return;
+            if (_done.Count > 4096) _done.Clear();
+            _done.Add(item);
         }
 
         /// <summary>
