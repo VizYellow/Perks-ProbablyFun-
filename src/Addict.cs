@@ -102,9 +102,12 @@ namespace TraitsProbablyFun
                     }
                 }
 
-                int missing = Math.Min(3, Math.Max(0, -total));
+                // ⚠ 口径（审计 2026-11-27 定死）：owner 说的「点数不低于 -3」= **剩余点数 >= -3**
+                //   = **超预算**（UsedPoints() > 3）。界面 `3 - UsedPoints()` 才是「剩余」。
+                //   所以要发几个成瘾 = 超预算多少点 = total - 3（不是「total 为负」的绝对值）。
+                int missing = Math.Min(3, Math.Max(0, total - 3));
                 Debug.Log(Plugin.LogTag + " 瘾君子：" + reason + " 点数合计 " + total
-                          + "（" + counted + " 个特质）→ 亏欠 " + missing + " 点");
+                          + "（" + counted + " 个特质）→ 超预算 " + missing + " 点（上限 3）");
 
                 if (missing <= 0)
                 {
@@ -156,7 +159,7 @@ namespace TraitsProbablyFun
                     try { perk = Create(id); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：构造 " + id + " 失败 " + e.Message); }
                     if (perk == null) continue;
                     try { store.startingPerks.Add(perk); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：加入 " + id + " 失败 " + e.Message); continue; }
-                    Debug.Log(Plugin.LogTag + " 瘾君子：亏欠第 " + (i + 1) + " 点 → 随机成瘾 " + id);
+                    Debug.Log(Plugin.LogTag + " 瘾君子：超预算第 " + (i + 1) + " 点 → 随机成瘾 " + id);
                     // 我们自己的成瘾（零食成瘾 / 吸血鬼）开局效果要补跑一次：
                     // 零食成瘾 → SnackAddiction.SetupAtStart，吸血鬼 → Vampire.GrantAtStart（发血袋）
                     if (id.StartsWith("dsp_", StringComparison.Ordinal))
@@ -172,7 +175,7 @@ namespace TraitsProbablyFun
 
                 if (take < missing)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 瘾君子：亏欠 " + missing + " 点，但成瘾池只剩 " + take + " 个可选"
+                    Debug.LogWarning(Plugin.LogTag + " 瘾君子：超预算 " + missing + " 点，但成瘾池只剩 " + take + " 个可选"
                                      + "（原版四种已占了 " + (missing - take) + " 个）");
                 }
                 ModData.SetBool(DoneKey, true);
@@ -232,16 +235,16 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ============================ 「负点数开局」放行（owner 2026-11-27，真凶已定）============================
-        // 两套选牌界面里**只有新选牌页拦人**：
-        //   · `NewGamePerksUI.CanStart()`（NewGamePerksUI.cs:250-258，`SlotView.cs` 是同一份拷贝）：
-        //       `if (UsedPoints() <= 3) return SelectedPerks.Count <= MaxPerkCount(); return false;`
-        //     `UsedPoints()` 是「已花点数」累加（花 6 点就是 6）⇒ `used <= 3` 直接把负点数判死。
-        //   · `PerkUIController.CanStart()`（PerkUIController.cs:206-214）比的是「已用/上限」，天生允许负数。
-        // 所以两处都挂 Prefix：**只有带 dsp_addict 时才接管**，判定 `used <= 6 && count <= slotsCap`
-        // （`used = 6` 相当于剩余 -3，就是 owner 说的「不低于 -3」）；`used > 6` 仍然 false，不能无限超。
-        // 不含瘾君子时 `return true` 走原逻辑，其它特质/玩家完全不受影响。
-        private const int AddictMaxUsedPoints = 6;      // = 3（预算）+ 3（允许欠 3 点）
+        // ============================ 「负点数开局」= 超预算开局放行（审计 2026-11-27 定性）============================
+        // 口径纠正：owner 的「特质点数不低于 -3」= **剩余点数 >= -3**。界面显示的是
+        // `NewGamePerksUI.RefreshCounters()`（:431-439）里的 `num2 = 3 - UsedPoints()`（剩余点数），
+        // `num2 < 0`（剩余为负）就是「负点数」= **已花超过 3 点预算**。
+        // 而原版 `CanStart()` 就是拿 `UsedPoints() <= 3` 判的（NewGamePerksUI.cs:250-257、
+        // PerkUIController.cs:208-215 的 `currentPerkPoint <= maxPerkPoint`）⇒ **超预算一律 false**，
+        // 这就是「瘾君子也不能负点数开局」的真正闸口。
+        // 修法：两套选牌界面都挂 Postfix —— 只有「已选含 dsp_addict」且 `used <= 6`（= 剩余 -3）且
+        // 槽位没超时才把结果抬成 true；其它情况一律不碰原结果（`used > 6` 仍然 false，不能无限超）。
+        private const int AddictMaxUsedPoints = 6;      // 3（预算）+ 3（允许欠 3 点）
         private static string _lastCanStartNote;
 
         private static bool AddictPickedInMenu()
@@ -260,14 +263,18 @@ namespace TraitsProbablyFun
             return false;
         }
 
-        /// <summary>按 owner 给的口径自己算一遍：used = Σcost，slotsCap = 4 + ΣmaxSlot，count = 选中数量。</summary>
-        private static bool AddictCanStart(out int used, out int count, out int slotsCap)
+        /// <summary>
+        /// 自己累加一遍（`UsedPoints()` / `MaxPerkCount()` / `SelectedPerks` 都是 private static，
+        /// 但 `SelectedPerks` 本身等于 `NewGameData.Instance.startingPerks`，公开可达 ⇒ 不用反射）。
+        /// used = Σcost（已花点数）；slotsCap = 4 + ΣmaxSlot；count = 选中数量。
+        /// </summary>
+        private static void AddictMenuStats(out int used, out int count, out int slotsCap)
         {
             used = 0; count = 0; slotsCap = 4;
             try
             {
                 var list = NewGameData.Instance != null ? NewGameData.Instance.startingPerks : null;
-                if (list == null) return true;
+                if (list == null) return;
                 for (int i = 0; i < list.Count; i++)
                 {
                     var sp = list[i];
@@ -277,38 +284,38 @@ namespace TraitsProbablyFun
                     try { slotsCap += sp.maxSlot; } catch { }
                 }
             }
-            catch { return true; }
-            return used <= AddictMaxUsedPoints && count <= slotsCap;
+            catch { }
         }
 
-        private static void LogCanStartDecision(string which, bool ok, int used, int count, int slotsCap)
+        private static void LogCanStartDecision(string which, bool raised, int used, int count, int slotsCap)
         {
             try
             {
-                string line = which + " used " + used + " count " + count + "/" + slotsCap + " → " + ok;
+                string line = which + " used " + used + " count " + count + "/" + slotsCap
+                              + " 剩余 " + (3 - used) + " → " + (raised ? "放开" : "不放开");
                 if (line == _lastCanStartNote) return;
                 _lastCanStartNote = line;
-                Debug.Log(Plugin.LogTag + " 瘾君子：CanStart 放开 —— " + line);
+                Debug.Log(Plugin.LogTag + " 瘾君子：CanStart " + line);
             }
             catch { }
         }
 
-        /// <summary>新选牌页（`NewGamePerksUI.CanStart`，private static ⇒ 用字符串名挂）。</summary>
+        /// <summary>新选牌页（`NewGamePerksUI.CanStart`，private static ⇒ 字符串名挂）。</summary>
         [HarmonyLib.HarmonyPatch(typeof(NewGamePerksUI), "CanStart")]
         internal static class AddictNewPerksCanStartPatch
         {
-            private static bool Prefix(ref bool __result)
+            private static void Postfix(ref bool __result)
             {
                 try
                 {
-                    if (!AddictPickedInMenu()) return true;         // 没选瘾君子 → 原逻辑
+                    if (!AddictPickedInMenu()) return;              // 没选瘾君子 → 原结果
                     int used, count, cap;
-                    bool ok = AddictCanStart(out used, out count, out cap);
-                    __result = ok;
-                    LogCanStartDecision("新选牌页", ok, used, count, cap);
-                    return false;
+                    AddictMenuStats(out used, out count, out cap);
+                    bool can = used <= AddictMaxUsedPoints && count <= cap;
+                    if (can) __result = true;                        // 只抬成 true，不主动压 false
+                    LogCanStartDecision("新选牌页", can, used, count, cap);
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
@@ -316,18 +323,18 @@ namespace TraitsProbablyFun
         [HarmonyLib.HarmonyPatch(typeof(PerkUIController), nameof(PerkUIController.CanStart))]
         internal static class AddictOldPerksCanStartPatch
         {
-            private static bool Prefix(ref bool __result)
+            private static void Postfix(ref bool __result)
             {
                 try
                 {
-                    if (!AddictPickedInMenu()) return true;
+                    if (!AddictPickedInMenu()) return;
                     int used, count, cap;
-                    bool ok = AddictCanStart(out used, out count, out cap);
-                    __result = ok;
-                    LogCanStartDecision("旧选牌页", ok, used, count, cap);
-                    return false;
+                    AddictMenuStats(out used, out count, out cap);
+                    bool can = used <= AddictMaxUsedPoints && count <= cap;
+                    if (can) __result = true;
+                    LogCanStartDecision("旧选牌页", can, used, count, cap);
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
