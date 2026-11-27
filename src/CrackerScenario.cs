@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -153,7 +153,8 @@ namespace TraitsProbablyFun
                     var cashStore = PlayerStore.Instance;
                     if (cashStore != null)
                     {
-                        cashStore.playerCash = total;
+                        // ⚠ 2026-11-28：加减法（原版基准 600）。绝对值会把知名恶棍提前发的钱抹掉。
+                        cashStore.playerCash += total - StartingOptions.VanillaStartingCash;
                         Debug.Log(Plugin.LogTag + " 开箱者：开局资金 " + BaseCash + " + 补偿 " + bonus
                                   + "（箱子 " + string.Join("/", crateIds.ToArray()) + "，逐箱 "
                                   + string.Join(" + ", parts.ToArray()) + "）= " + total);

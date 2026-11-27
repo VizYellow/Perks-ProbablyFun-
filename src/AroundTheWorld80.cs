@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -58,7 +58,8 @@ namespace TraitsProbablyFun
                 if (store != null)
                 {
                     // 1000 信用点
-                    try { store.playerCash = StartCash; } catch { }
+                    // ⚠ 2026-11-28：加减法（原版基准 600）—— 绝对值会抹掉知名恶棍提前发的钱。
+                    try { store.playerCash += StartCash - StartingOptions.VanillaStartingCash; } catch { }
                     // ② 所有派系 +15 声望
                     try
                     {

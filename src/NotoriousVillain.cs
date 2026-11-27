@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,7 +25,14 @@ namespace TraitsProbablyFun
         internal const int CreditPerPerk = 35;   // owner 2026-11-27 加强：30 → 35（历史：40 → 30 → 35）
 
         private const string GrantedKey = "dsp_villain_granted_n";
-        private static int _grantedN = -1;   // 内存缓存（新开档时 ResetSession 清掉）
+        /// <summary>
+        /// 累计**已发金额**（owner 2026-11-28 / SL 丢钱）：
+        /// 只记「发过几个特质」不够——特质数会被别的 mod / 赛博精神病替换改动，而且 `_grantedN` 是静态的，
+        /// 读档后仍留着上一局的值，会把 `n <= granted` 抬成真、静默跳过补发（钱就永久消失）。
+        /// 改成按金额对账：`应发 = n × 35`、`已发 = 本键`，只补差额；新档没有本键时按旧计数迁移。
+        /// </summary>
+        private const string PaidCashKey = "dsp_villain_paid_cash";
+        private static int _grantedN = -1;   // 仅会话内缓存（只用于日志/兼容），读档与新局都复位
 
         /// <summary>
         /// 这个特质在这一局里算不算生效。
@@ -109,11 +116,21 @@ namespace TraitsProbablyFun
             _grantedN = -1;
         }
 
+        /// <summary>读档：只复位内存缓存；金额账本在存档里，靠它补差（见 <see cref="GrantAtStart"/>）。</summary>
+        internal static void OnGameLoaded()
+        {
+            _grantedN = -1;
+        }
+
         /// <summary>
-        /// 把「当前中性/负面特质数」对应的信用点发下去，但**只补发差额**——
-        /// 开新档/读档/开门/局中拿到新负面特质时都能安全重调，绝不重复发。
+        /// 把「当前中性/负面特质数」对应的信用点发下去，但**只补发差额**（幂等，任何时机重调都安全）。
+        ///
+        /// ⚠ 2026-11-28（玩家 SL 后钱消失）改口径：
+        ///   · 记账单位从「特质个数」改成**已发金额**（`dsp_villain_paid_cash`）；
+        ///   · 不再让静态字段 `_grantedN` 参与判定（它读档后仍是上一局的值，会把补发静默挡住）；
+        ///   · 老档迁移：有计数没账本时，`账本 = 计数 × 35`，视为已发，不会补发第二遍。
         /// </summary>
-        internal static void GrantAtStart()
+        internal static void GrantAtStart(string reason = "补差")
         {
             if (!Active) return;
             try
@@ -124,27 +141,73 @@ namespace TraitsProbablyFun
                 int n = CountNeutralOrNegative();
                 if (n <= 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 知名恶棍：没数到中性/负面特质，跳过");
+                    Debug.Log(Plugin.LogTag + " 知名恶棍：没数到中性/负面特质，跳过（" + reason + "）");
                     return;
                 }
 
-                int granted = 0;
-                try { granted = ModData.GetInt(GrantedKey, 0); } catch { }
-                if (_grantedN > granted) granted = _grantedN;   // 同一会话里内存记录比存档新
-                if (n <= granted) return;                        // 已经发过这么多，不用补
+                int due = n * CreditPerPerk;
+                int paid = ReadPaidCash();
+                int diff = due - paid;
+                if (diff <= 0)
+                {
+                    _grantedN = n;
+                    Debug.Log(Plugin.LogTag + " 知名恶棍：8 项已结清（应发 " + due + " / 已发 " + paid
+                              + "，特质 " + n + " 个，" + reason + "，现金 " + store.playerCash + "），不补发");
+                    return;
+                }
 
-                int bonus = (n - granted) * CreditPerPerk;
-                store.playerCash += bonus;
+                store.playerCash += diff;
                 _grantedN = n;
-                try { ModData.SetInt(GrantedKey, n); } catch { }
-                Debug.Log(Plugin.LogTag + " 知名恶棍：中性/负面特质 " + n + " 个（已发过 " + granted
-                          + "）→ 补发 " + bonus + " 信用点，现在 " + store.playerCash);
+                try { ModData.SetInt(PaidCashKey, due); } catch { }
+                try { ModData.SetInt(GrantedKey, n); } catch { }   // 旧键继续维护，便于回退/排查
+                Debug.Log(Plugin.LogTag + " 知名恶棍：中性/负面特质 " + n + " 个（应发 " + due + " / 已发 " + paid
+                          + "）→ 补发 " + diff + " 信用点，现在 " + store.playerCash + "（" + reason + "）");
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 知名恶棍：发信用点失败 " + e.Message);
             }
         }
+
+        /// <summary>已发金额；老档（只有 `dsp_villain_granted_n` 没有账本）按旧计数迁移一次。</summary>
+        private static int ReadPaidCash()
+        {
+            int paid = -1;
+            try { paid = ModData.GetInt(PaidCashKey, -1); } catch { paid = -1; }
+            if (paid >= 0) return paid;
+
+            int legacyCount = 0;
+            try { legacyCount = ModData.GetInt(GrantedKey, 0); } catch { }
+            int migrated = Math.Max(0, legacyCount) * CreditPerPerk;
+            try { ModData.SetInt(PaidCashKey, migrated); } catch { }
+            if (migrated > 0)
+            {
+                Debug.Log(Plugin.LogTag + " 知名恶棍：老档迁移已发金额 " + migrated
+                          + "（旧计数 " + legacyCount + " × " + CreditPerPerk + "）");
+            }
+            return migrated;
+        }
+
+        /// <summary>
+        /// 开局**存档之前**发钱（owner 2026-11-28：「发放的时间点要比存档早」）。
+        ///
+        /// 时序（反编译）：`EmporiumEntry.cs:385-393` 新局分支依次是
+        /// `PlayerStore.StartNewGame()`(:387) → `StartingPerkContent.HandleNewGamePerkBeforeItems()`(:388) →
+        /// `AddStartingItem()`(:389，内部 `NewGameData.HandleInitialItem()` → `FireOnNewGameStarted`(:453)，
+        /// 我们的 `OnNewGame` 就是从这里进) → `HandleSkipIntro()`(:390) →
+        /// `StartingPerkContent.HandleNewGamePerk()`(:391) → **`PlayerStore.InitialSave()`(:392) 首次存档**。
+        /// 挂在 `StartNewGame` 后置就在 `InitialSave` 之前，且 `startPerks` 已在 `PlayerStore.cs:844` 赋好值。
+        /// </summary>
+        [HarmonyLib.HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.StartNewGame))]
+        internal static class StartNewGamePostfix
+        {
+            private static void Postfix()
+            {
+                try { GrantAtStart("开局（StartNewGame 后置，早于 InitialSave）"); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 知名恶棍：开局发放失败 " + e.Message); }
+            }
+        }
+
 
         /// <summary>调试用：列出这一局选中的特质及其类型。</summary>
         internal static List<string> Describe()

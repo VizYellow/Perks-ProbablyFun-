@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,6 +19,8 @@ namespace TraitsProbablyFun
         // 经销商开局信用点 = 200（owner 定稿；原版新档基准是 600。MODDED 开局不会走原版
         // startType 的现金逻辑，所以这里直接写最终值）
         private const int StartingCash = 200;   // 经销商专精开局信用点（owner 定稿 200）
+        /// <summary>原版开局现金（反编译 `PlayerStore.StartNewGame()` 里 `playerCash = 600`，PlayerStore.cs:821）。</summary>
+        internal const int VanillaStartingCash = 600;
         private const int BeerCases = 1;          // 1 箱红魔鬼啤酒
         private const int BeersPerCase = 8;       // beerCase 满箱 = 8 支
         private const int DreamDustCount = 8;     // 8 份梦尘（= 原版 courrierChemFree）
@@ -690,7 +692,9 @@ namespace TraitsProbablyFun
                     var cashStore = PlayerStore.Instance;
                     if (cashStore != null)
                     {
-                        cashStore.playerCash = StartingCash;
+                        // ⚠ 2026-11-28：改成**加减法**（原版开局基准 600，PlayerStore.cs:821）。
+                        // 绝对值赋值会把「知名恶棍」在 StartNewGame 后置提前发的钱抹掉。
+                        cashStore.playerCash += StartingCash - VanillaStartingCash;
                         Debug.Log(Plugin.LogTag + " 经销商：初始信用点 = " + cashStore.playerCash);
                     }
                 }
@@ -746,7 +750,7 @@ namespace TraitsProbablyFun
                 if (Has(PerkSelfBuilt)) NewPerks.ApplySelfBuilt();
                 // 天然酒窖：不再给物品，全部效果由 NaturalCellar 的 Harmony 钩子实现
                 // （发酵 -1 天 + 成品直接陈化 3 天）
-                if (NotoriousVillain.Active) NotoriousVillain.GrantAtStart();
+                if (NotoriousVillain.Active) NotoriousVillain.GrantAtStart("OnNewGame 补差");
                 if (Has(PerkSnackAddiction)) SnackAddiction.SetupAtStart();
                 if (Has(PerkWildLover)) WildLover.UnlockAtStart();
                 if (Has(PerkColdShop)) ColdShop.Setup();
@@ -832,7 +836,7 @@ namespace TraitsProbablyFun
                     case PerkMortgage: NewPerks.ApplyMortgage(); break;
                     case PerkWildFavor: NewPerks.GrantWildFavor(); break;
                     case PerkSelfBuilt: NewPerks.ApplySelfBuilt(); break;
-                    case PerkNotoriousVillain: NotoriousVillain.GrantAtStart(); break;
+                    case PerkNotoriousVillain: NotoriousVillain.GrantAtStart("单发派发"); break;
                     case PerkSnackAddiction: SnackAddiction.SetupAtStart(); break;
                     case PerkWildLover: WildLover.UnlockAtStart(); break;
                     case PerkColdShop: ColdShop.Setup(); break;

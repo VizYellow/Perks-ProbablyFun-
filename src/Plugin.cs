@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -185,7 +185,7 @@ namespace TraitsProbablyFun
                 Ecommerce.SetupAtStart();    // 开局奖励（每存档一次）+ 每日额外
                 Ecommerce.AddDailyRequest();
                 // 知名恶棍：别的 mod 的预设负面特质可能晚于 OnNewGameStarted 才进列表，开门时补一次差额（幂等）
-                if (NotoriousVillain.Active) NotoriousVillain.GrantAtStart();
+                if (NotoriousVillain.Active) NotoriousVillain.GrantAtStart("开门补差");
 
                 // 哥斯拉：周一开门时把「企业废弃物管理员」排到队首（新游戏第一天的 BeginDay
                 // 早于特质注册，光靠 BeginDay 会漏掉）
@@ -399,6 +399,8 @@ namespace TraitsProbablyFun
                 // 随叫随到：`clientStack` 不落盘（StoreClientManager.cs:7-8），读档后上一局的在途商人引用/天号
                 // 全部作废，不清就会把当天第二通电话误顺延到明天（审计 2026-11-27 #41）
                 SummonAnytime.OnGameLoaded();
+                // 知名恶棍：金额账本随存档走，这里只复位内存缓存（静态字段读档后会留着上一局的值）
+                NotoriousVillain.OnGameLoaded();
                 // 没有垃圾：垃圾桶（走私暗格化）拒收存储类道具（照抄原版走私暗格判定）
                 if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashFilter.EnsureHook();
                 // 没有垃圾：读档后服务表是重建的，补挂「地下交易」开关（默认关）
