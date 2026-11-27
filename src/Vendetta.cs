@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -46,8 +46,8 @@ namespace TraitsProbablyFun
         //   · 近战（撬棍/砍刀/棒球棍 = MELEE_WEAPON）、火器（FIREARM）、
         //     手雷/C4/毒气罐这类标了 WEAPON 的，一律算数；
         //   · 有背包 → 只看你这个背包里（递归，含袋中袋）有没有武器词条；
-        //     没背包（原版「塑料袋」选项就是不带包出门）→ 退回看店里有没有武器词条，
-        //     免得一辈子买不起背包的存档被永久锁死夜里出不了门。
+        //     没背包（原版「塑料袋」选项就是不带包出门）→ 也算**没带武器**，直接拦截
+        //     （owner 2026-11-28 方案 A 严格口径：不带包 = 不许夜里出门，不再退回看店里）。
         /// <summary>
         /// 「带武器词条」：WEAPON / MELEE_WEAPON / FIREARM。
         /// SetGameItemType 会顺手 EnableTag，所以类型和词条两边都查一遍（有些物品只挂词条）。
@@ -82,26 +82,8 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>店里（所有已拥有的物品，含容器内）有没有武器词条。</summary>
-        private static bool ShopHasWeapon()
-        {
-            try
-            {
-                var entry = EmporiumEntry.Instance;
-                if (entry == null) return false;
-                foreach (var tag in new[] { "WEAPON", "MELEE_WEAPON", "FIREARM" })
-                {
-                    var list = entry.GetAllOwnedItemsByTag(tag);
-                    if (list == null) continue;
-                    foreach (var item in list) if (IsWeaponTagged(item)) return true;
-                }
-                return false;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 仇家：武器判定失败（放行）" + e.Message);
-                return true;
-            }
-        }
+        // ⚠ 2026-11-28（方案 A 严格口径）已删除 ShopHasWeapon()：没背包不再退回看店里，
+        //    全仓唯一调用点就是 NoWeaponNoGoingOutPatch 的 else 分支，删调用后这段就是死代码。
 
         [HarmonyPatch(typeof(MapUIManager), nameof(MapUIManager.OpenUI))]
         internal static class NoWeaponNoGoingOutPatch
@@ -121,9 +103,9 @@ namespace TraitsProbablyFun
                     }
                     else
                     {
-                        // 不带背包出门（原版塑料袋选项）：退回看店里有没有武器词条。
-                        if (ShopHasWeapon()) return true;
-                        Debug.Log(Plugin.LogTag + " 仇家：没背包、店里也没有武器词条，今晚不许出门");
+                        // 不带背包出门（原版塑料袋选项）= 没带武器 —— 方案 A 严格口径（owner 2026-11-28）：
+                        // 直接落到下面的拦截，不再退回看店里有没有武器。
+                        Debug.Log(Plugin.LogTag + " 仇家：没背包 = 没带武器，今晚不许出门（方案 A 严格口径）");
                     }
 
                     try { if (entry != null) entry.selectedBackpack = null; } catch { }
