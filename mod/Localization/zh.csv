@@ -638,7 +638,7 @@ dsp_blood_donor_redeem_done,兑换完成：血袋换成了 40 食品券额度。
 dsp_around_world_80_name,80天环游地球
 dsp_around_world_80_description,从第80天开始游戏。接下来你会遭遇前80天发生的所有事件。开局获得1000信用点和15点所有派系声望。警告：可能有bug。
 dsp_universal_liquid_name,万能液体
-dsp_universal_liquid_description,你可以将努特加当做螺丝刀/等离子切割机/剪线钳/模组提取器使用。初始携带一瓶努特加。
+dsp_universal_liquid_description,你可以将努特加当做螺丝刀/等离子切割机/剪线钳/模组提取器使用。初始携带 2 瓶努特加。
 dsp_beer_hall_orator_name,啤酒馆演说家
 dsp_beer_hall_orator_description,初始获得一箱红魔鬼啤酒。每卖出一瓶啤酒会获得0.1声望。
 dsp_manifest_destiny_name,昭昭天命

@@ -638,7 +638,7 @@ dsp_blood_donor_redeem_done,Redeemed: the blood bag became 40 food stamp credit.
 dsp_around_world_80_name,Around the World in 80 Days
 dsp_around_world_80_description,You start on day 80. Over the following week you will encounter all the events of the first 80 days. You start with 1000 credits and 15 reputation with every faction. Warning: may be buggy.
 dsp_universal_liquid_name,Universal Liquid
-dsp_universal_liquid_description,"You can use Nudka as a screwdriver, plasma cutter, wire cutter, or module extractor. Start with one bottle of Nudka."
+dsp_universal_liquid_description,"You can use Nudka as a screwdriver, plasma cutter, wire cutter, or module extractor. Start with two bottles of Nudka."
 dsp_beer_hall_orator_name,Beer Hall Orator
 dsp_beer_hall_orator_description,Start with a case of Red Imp Beer. Each bottle of beer you sell grants 0.1 reputation.
 dsp_manifest_destiny_name,Manifest Destiny

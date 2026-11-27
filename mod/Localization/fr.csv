@@ -639,7 +639,7 @@ dsp_blood_donor_redeem_done,Échangé : la poche de sang est devenue un crédit 
 dsp_around_world_80_name,Le Tour du monde en 80 jours
 dsp_around_world_80_description,"Vous commencez au jour 80. La semaine suivante, vous vivez tous les événements des 80 premiers jours. Vous commencez avec 1000 crédits et 15 de réputation auprès de chaque faction. Avertissement : peut être bogué."
 dsp_universal_liquid_name,Liquide universel
-dsp_universal_liquid_description,"Vous pouvez utiliser le Nudka comme tournevis, torche à plasma, coupe-fil ou extracteur de modules. Vous commencez avec une bouteille de Nudka."
+dsp_universal_liquid_description,"Vous pouvez utiliser le Nudka comme tournevis, torche à plasma, coupe-fil ou extracteur de modules. Vous commencez avec deux bouteilles de Nudka."
 dsp_beer_hall_orator_name,Orateur de brasserie
 dsp_beer_hall_orator_description,"Vous commencez avec un pack de bières du Diable carmin. Chaque bouteille de bière vendue rapporte 0,1 de réputation."
 dsp_manifest_destiny_name,Destinée manifeste

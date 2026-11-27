@@ -639,7 +639,7 @@ dsp_blood_donor_redeem_done,교환 완료: 혈액팩이 40 식량 배급권 잔�
 dsp_around_world_80_name,80일간의 세계 일주
 dsp_around_world_80_description,80일차부터 게임이 시작된다. 이후 일주일 동안 처음 80일 동안 일어난 모든 이벤트를 겪는다. 시작 시 1000 크레딧과 모든 파벌 평판 15를 얻는다. 경고: 버그가 있을 수 있음.
 dsp_universal_liquid_name,만능 액체
-dsp_universal_liquid_description,"누드카를 드라이버, 플라즈마 커터, 와이어 커터, 모듈 추출기로 쓸 수 있다. 시작 시 누드카 한 병을 갖는다."
+dsp_universal_liquid_description,"누드카를 드라이버, 플라즈마 커터, 와이어 커터, 모듈 추출기로 쓸 수 있다. 시작 시 누드카 두 병을 갖는다."
 dsp_beer_hall_orator_name,비어홀 연설가
 dsp_beer_hall_orator_description,시작 시 Red Imp 맥주 한 상자를 가진다. 맥주를 한 병 팔 때마다 평판 0.1을 얻는다.
 dsp_manifest_destiny_name,명백한 운명
