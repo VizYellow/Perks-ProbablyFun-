@@ -745,4 +745,4 @@ dsp_lagging_market_description,"Events last one day longer, and only produce hal
 dsp_keen_nose_name,Keen Nose
 dsp_keen_nose_description,Each active event grants a 2% trade bonus. Start with a half-used bottle of SYNC Neuroactive Perfume.
 dsp_money_laundering_name,Money Laundering
-dsp_money_laundering_description,"Start with 210 credits and 2,100 debt. Paying off the debt grants an equal amount of Wild's Favor and removes an equal amount of evidence."
+dsp_money_laundering_description,"Start with 210 credits and 2,100 debt. Each debt payment removes an equal amount of evidence and grants 300 Wild's Favor."
