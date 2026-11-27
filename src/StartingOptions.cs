@@ -183,7 +183,7 @@ namespace TraitsProbablyFun
         public const string PerkRenovation = "dsp_renovation";
 
         /// <summary>
-        /// 瘾君子（0 点，owner 2026-11-26）：点数不低于 -3 也能开局；
+        /// 瘾君子（0 点，NEUTRAL 黄；owner 2026-11-27 定框色）：点数不低于 -3 也能开局；
         /// 每欠 1 点就从**原版**成瘾池随机送 1 个成瘾特质（同一档开局定死，读档不重摇）。
         /// </summary>
         public const string PerkAddict = "dsp_addict";
@@ -584,9 +584,8 @@ namespace TraitsProbablyFun
             AddPerk(PerkLaborCost, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
             AddPerk(PerkRenovation, 2, StartingPerk.StartingPerkType.POSITIVE);
-            // 瘾君子：cost=0（不花也不送）；效果是混合型（允许欠着点数开局 + 按欠的点数送成瘾），
-            // 按 owner 倾向与现有 0 点特质（如报纸指南）一致记 POSITIVE
-            AddPerk(PerkAddict, 0, StartingPerk.StartingPerkType.POSITIVE);
+            // 瘾君子：cost=0、owner 2026-11-27 定稿「黄色中性特质」→ NEUTRAL（0 点）
+            AddPerk(PerkAddict, 0, StartingPerk.StartingPerkType.NEUTRAL);
             // 张娟 / Jane Smith：+1 红（所有人名字都变成张伟/张娟）
             AddPerk(PerkJaneSmith, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 双向选择：-1 绿（未成交顾客离店 → 队列补一名顾客，每天一次）

@@ -79,6 +79,7 @@ namespace TraitsProbablyFun
             try
             {
                 if (!StartingOptions.Has(StartingOptions.PerkAddict)) return;
+                LogPointState(reason);
                 if (ModData.GetBool(DoneKey, false))
                 {
                     Debug.Log(Plugin.LogTag + " 瘾君子：本档已经结算过成瘾（" + reason + "），跳过");
@@ -179,6 +180,55 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 瘾君子：结算失败 " + e.GetType().Name + "：" + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 诊断（owner 2026-11-27 报「瘾君子没生效、负点数开不了局」）：
+        /// 反编译里**没有**任何点数下限闸（`PerkUIController.CanStart()` 与 `NewGamePerksUI/SlotView.CanStart()`
+        /// 都只判 `UsedPoints() <= 3`，`SelectPerk/OnSlotClicked` 也不做预算拦截），
+        /// 所以先打一行「开局真实的点数合计」把所有特质逐个列出来，下一次玩家反馈就能一眼定性：
+        /// 到底是「合计没到负数」（选牌阶段就没负成）、还是「合计为负但瘾君子没发成瘾」（发货时机/判定）。
+        /// 只在带瘾君子时打，避免刷别人日志。
+        /// </summary>
+        internal static void LogPointState(string where)
+        {
+            try
+            {
+                if (!StartingOptions.Has(StartingOptions.PerkAddict)) return;
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+                int total = 0;
+                var sb = new System.Text.StringBuilder();
+                var perks = store.startingPerks;
+                if (perks != null)
+                {
+                    for (int i = 0; i < perks.Count; i++)
+                    {
+                        var sp = perks[i];
+                        if (sp == null) continue;
+                        int c = 0;
+                        string id = "?";
+                        try { c = sp.cost; id = sp.id; } catch { }
+                        total += c;
+                        if (sb.Length > 0) sb.Append(", ");
+                        sb.Append(id).Append('=').Append(c);
+                    }
+                }
+                Debug.Log(Plugin.LogTag + " 瘾君子诊断（" + where + "）：点数合计 " + total
+                          + "（" + (perks != null ? perks.Count : 0) + " 个特质：" + sb + "）"
+                          + "，已结算标记=" + ModData.GetBool(DoneKey, false));
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子诊断失败 " + e.Message); }
+        }
+
+        /// <summary>开局一进存档就把点数状态写进日志（见 LogPointState 的说明）。</summary>
+        [HarmonyLib.HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.StartNewGame))]
+        internal static class PointStateDiagPatch
+        {
+            private static void Postfix()
+            {
+                LogPointState("开局");
             }
         }
 
