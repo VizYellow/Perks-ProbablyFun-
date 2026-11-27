@@ -428,7 +428,7 @@ dsp_blood_donor_done,"Krew oddana: jedna torba na krew więcej, a jutro ominie c
 dsp_blood_donor_already,Dziś już oddałeś krew.
 dsp_blood_donor_no_space,Nie ma miejsca na kolejną torbę na krew.
 dsp_revolutionary_influence_name,Wpływ Rewolucji
-dsp_revolutionary_influence_description,"Jeśli twoja reputacja u Rewolucji wynosi 20 lub więcej, Odin po transakcji powie ci, jakie wydarzenie Rewolucja planuje w ciągu trzech dni."
+dsp_revolutionary_influence_description,"Jeśli twoja reputacja u Rewolucji przekracza 20, Odin po transakcji zaplanuje wydarzenie, które nastąpi trzy dni później, i ci o nim powie."
 dsp_cracker_name,Otwieracz skrzyń
 dsp_cracker_description,Podczas szkolenia u Mentora nabrałeś nawyku otwierania skrzyń. Przeważnie się to opłaca — o ile masz czym je otworzyć.
 dsp_cracker_tag,Więcej cech: prawdopodobnie dziwak

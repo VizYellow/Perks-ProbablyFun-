@@ -428,7 +428,7 @@ dsp_blood_donor_done,Donazione completata: una sacca di sangue in più e domani 
 dsp_blood_donor_already,Oggi hai già donato il sangue.
 dsp_blood_donor_no_space,Non c'è spazio per un'altra sacca di sangue.
 dsp_revolutionary_influence_name,Influenza Rivoluzionaria
-dsp_revolutionary_influence_description,"Se la tua reputazione con la Rivoluzione è pari o superiore a 20, Odin ti dirà, dopo aver concluso un affare con lui, l'evento che la Rivoluzione sta pianificando entro tre giorni."
+dsp_revolutionary_influence_description,"Se la tua reputazione con la Rivoluzione è superiore a 20, dopo un affare Odin pianificherà un evento che avverrà tre giorni dopo e te lo farà sapere."
 dsp_cracker_name,Scassinatore di casse
 dsp_cracker_description,Durante la formazione sotto Il Mentore ti sei preso il vizio di aprire le casse. Il più delle volte rende bene — purché tu abbia i mezzi per aprirle.
 dsp_cracker_tag,Più tratti: probabilmente un matto

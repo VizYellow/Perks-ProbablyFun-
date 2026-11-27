@@ -428,7 +428,7 @@ dsp_blood_donor_done,献血完了：血液バッグが1つ増えた。明日は�
 dsp_blood_donor_already,今日はもう献血した。
 dsp_blood_donor_no_space,血液バッグを置く場所がない。
 dsp_revolutionary_influence_name,革命家の影響力
-dsp_revolutionary_influence_description,"革命家からの評判が20以上になると、取引のあと、オーディンが3日以内に革命家が計画しているイベントを教えてくれる。"
+dsp_revolutionary_influence_description,革命家からの評判が20を超えると、取引のあと、オーディンが3日後に起きるイベントを計画し、それを教えてくれる。
 dsp_cracker_name,箱開け
 dsp_cracker_description,導師のもとで修業していた頃、あなたは箱を開ける癖がついた。たいていは割に合う——開ける手段さえあれば。
 dsp_cracker_tag,もっと特性：たぶん変人

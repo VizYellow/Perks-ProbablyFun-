@@ -428,7 +428,7 @@ dsp_blood_donor_done,Donación hecha: una bolsa de sangre más y mañana pierdes
 dsp_blood_donor_already,Ya has donado sangre hoy.
 dsp_blood_donor_no_space,No hay sitio para otra bolsa de sangre.
 dsp_revolutionary_influence_name,Influencia Revolucionaria
-dsp_revolutionary_influence_description,"Si tu reputación con la Revolución es de 20 o más, Odin te contará, tras comerciar con él, el evento que la Revolución planea dentro de tres días."
+dsp_revolutionary_influence_description,"Si tu reputación con la Revolución es superior a 20, Odin planeará tras comerciar un evento que ocurrirá tres días después y te lo dirá."
 dsp_cracker_name,Abrecajas
 dsp_cracker_description,Durante tu formación con El Mentor le cogiste el gusto a abrir cajas. Casi siempre sale rentable — siempre que tengas con qué abrirlas.
 dsp_cracker_tag,Más rasgos: probablemente un bicho raro

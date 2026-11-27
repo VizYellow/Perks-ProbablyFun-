@@ -428,7 +428,7 @@ dsp_blood_donor_done,"Don effectué : une poche de sang en plus, et un client en
 dsp_blood_donor_already,Vous avez déjà donné votre sang aujourd'hui.
 dsp_blood_donor_no_space,Plus de place pour une autre poche de sang.
 dsp_revolutionary_influence_name,Influence de la Révolution
-dsp_revolutionary_influence_description,"Si votre réputation auprès de la Révolution atteint 20 ou plus, Odin vous indiquera, après une transaction, l'événement que la Révolution prépare dans les trois jours."
+dsp_revolutionary_influence_description,"Si votre réputation auprès de la Révolution est supérieure à 20, Odin planifie après une transaction un événement qui aura lieu trois jours plus tard et vous en informe."
 dsp_cracker_name,Casseur de caisses
 dsp_cracker_description,"Pendant votre formation auprès du Mentor, vous avez pris goût à ouvrir les caisses. La plupart du temps ça rapporte bien — à condition d'avoir de quoi les ouvrir."
 dsp_cracker_tag,Plus de traits : probablement un dingue

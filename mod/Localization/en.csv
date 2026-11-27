@@ -427,7 +427,7 @@ dsp_blood_donor_done,Donation done: one more blood bag, and you will miss one cu
 dsp_blood_donor_already,You already donated blood today.
 dsp_blood_donor_no_space,No room for another blood bag.
 dsp_revolutionary_influence_name,Revolutionary Influence
-dsp_revolutionary_influence_description,"If Revolutionary reputation is above 20, Odin will tell you about an event the Revolution is planning within three days after trading with him."
+dsp_revolutionary_influence_description,"If Revolutionary reputation is above 20, Odin will, after trading, plan an event that takes place three days later and tell you about it."
 dsp_cracker_name,Cracker
 dsp_cracker_description,During your training under The Mentor you picked up a taste for cracking crates. Most of the time it pays well - as long as you have the means to open them.
 dsp_cracker_tag,Perks: Probably Fun

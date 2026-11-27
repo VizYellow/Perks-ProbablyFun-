@@ -427,7 +427,7 @@ dsp_blood_donor_done,献血完成：多了一个血袋，明天会少一个顾�
 dsp_blood_donor_already,今天已经献过血了。
 dsp_blood_donor_no_space,血袋没地方放了。
 dsp_revolutionary_influence_name,革命军的影响
-dsp_revolutionary_influence_description,"如果革命军声望高于20，奥丁会在交易后告知三天内革命军策划的一起事件。"
+dsp_revolutionary_influence_description,如果革命军声望高于20，奥丁会在交易后策划一起三天后发生的事件并告知你。
 dsp_cracker_name,开箱者
 dsp_cracker_description,在跟随导师训练期间，你染上了开箱的癖好。多数时候，开箱收益颇丰——只要你有把物资箱打开的本事。
 dsp_cracker_tag,更多特质：可能是神人

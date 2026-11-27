@@ -428,7 +428,7 @@ dsp_blood_donor_done,"Blutspende erledigt: eine Blutkonserve mehr, dafür verpas
 dsp_blood_donor_already,Du hast heute schon Blut gespendet.
 dsp_blood_donor_no_space,Kein Platz für eine weitere Blutkonserve.
 dsp_revolutionary_influence_name,Einfluss der Revolution
-dsp_revolutionary_influence_description,"Wenn dein Ruf bei der Revolution 20 oder höher ist, verrät dir Odin nach einem Handel, welches Ereignis die Revolution innerhalb von drei Tagen plant."
+dsp_revolutionary_influence_description,"Wenn dein Ruf bei der Revolution höher als 20 ist, plant Odin nach einem Handel ein Ereignis, das drei Tage später stattfindet, und verrät es dir."
 dsp_cracker_name,Kistenknacker
 dsp_cracker_description,"Während deiner Ausbildung unter dem Mentor hast du dir das Aufbrechen von Kisten angewöhnt. Meistens zahlt es sich aus – solange du die Mittel hast, sie auch zu öffnen."
 dsp_cracker_tag,Mehr Eigenschaften: wahrscheinlich ein Spinner

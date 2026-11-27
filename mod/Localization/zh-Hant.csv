@@ -427,7 +427,7 @@ dsp_blood_donor_done,獻血完成：多了一個血袋，明天會少一個顧�
 dsp_blood_donor_already,今天已經獻過血了。
 dsp_blood_donor_no_space,血袋沒地方放了。
 dsp_revolutionary_influence_name,革命軍的影響
-dsp_revolutionary_influence_description,"如果革命軍聲望達到20或以上，奧丁會在交易後告知三天內革命軍策劃的一起事件。"
+dsp_revolutionary_influence_description,如果革命軍聲望高於20，奧丁會在交易後策劃一起三天後發生的事件並告知你。
 dsp_cracker_name,開箱者
 dsp_cracker_description,在跟隨導師訓練期間，你染上了開箱的癖好。多數時候，開箱收益頗豐——只要你有把物資箱打開的本事。
 dsp_cracker_tag,更多特質：可能是怪咖

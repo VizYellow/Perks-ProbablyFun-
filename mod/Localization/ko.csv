@@ -428,7 +428,7 @@ dsp_blood_donor_done,"헌혈 완료: 혈액팩이 하나 늘고, 내일은 손�
 dsp_blood_donor_already,오늘은 이미 헌혈했습니다.
 dsp_blood_donor_no_space,혈액팩을 둘 자리가 없습니다.
 dsp_revolutionary_influence_name,혁명군의 영향력
-dsp_revolutionary_influence_description,"혁명군 평판이 20 이상이 되면 오딘은 거래 후 3일 안에 혁명군이 꾸미는 이벤트를 알려줍니다."
+dsp_revolutionary_influence_description,"혁명군 평판이 20을 넘으면, 오딘은 거래 후 3일 뒤에 일어날 이벤트를 꾸미고 그것을 알려줍니다."
 dsp_cracker_name,상자깡꾼
 dsp_cracker_description,스승 밑에서 수련하는 동안 당신은 상자 여는 버릇이 들었습니다. 대개는 이득이 큽니다 — 상자를 열 수단만 있다면요.
 dsp_cracker_tag,특성 추가: 아마도 괴짜

@@ -428,7 +428,7 @@ dsp_blood_donor_done,Doação concluída: uma bolsa de sangue a mais e você per
 dsp_blood_donor_already,Você já doou sangue hoje.
 dsp_blood_donor_no_space,Não há espaço para outra bolsa de sangue.
 dsp_revolutionary_influence_name,Influência Revolucionária
-dsp_revolutionary_influence_description,"Se a sua Reputação com a Revolução for 20 ou mais, Odin vai te contar, depois de negociar com ele, o evento que a Revolução está planejando em até três dias."
+dsp_revolutionary_influence_description,"Se a sua Reputação com a Revolução for acima de 20, Odin vai planejar, depois de negociar, um evento que acontece três dias depois e te avisar sobre ele."
 dsp_cracker_name,Arrombador de Caixas
 dsp_cracker_description,"Durante o seu treinamento sob o Mentor, você pegou o gosto de arrombar caixas. Na maioria das vezes compensa — desde que você tenha como abri-las."
 dsp_cracker_tag,Mais traços: provavelmente um esquisitão
