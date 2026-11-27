@@ -259,8 +259,15 @@ namespace TraitsProbablyFun
         private static int ReAttachOn(GameGridInventory grid)
         {
             if (grid == null) return 0;
+
+            // 递归拿全部子物品（含容器里套的子物品）：`GraphUtils.FindAllChildrenType`（GraphUtils.cs:623-656，
+            // passthrough 默认 true ⇒ 会一路往下钻），`EmporiumEntry.GetAllItems()` 用的就是它。
             List<GameItem> items = null;
-            try { items = grid.childItems; } catch { return 0; }
+            try { items = GraphUtils.FindAllChildrenType<GameItem>(grid); }
+            catch
+            {
+                try { items = grid.childItems; } catch { return 0; }     // 退化：只取直接子物品
+            }
             if (items == null || items.Count == 0) return 0;
 
             int n = 0;
@@ -271,7 +278,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     it.RemoveFeatureRelatedToEvent();     // GameItem.cs:2224
-                    it.AddFeatureRelatedToEvent();        // GameItem.cs:2268
+                    it.AddFeatureRelatedToEvent();        // GameItem.cs:2268（内部按 identifier 去重，幂等）
                     n++;
                 }
                 catch { }
