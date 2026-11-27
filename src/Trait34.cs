@@ -236,46 +236,18 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>展示：把「对我方不利」那一侧的事件特征藏掉（卖方藏压价、买方藏抬价）。</summary>
-        [HarmonyPatch(typeof(StoreEvent), nameof(StoreEvent.IsItemAffectedByThisEvent))]
-        internal static class CornerMarketFeaturePatch
-        {
-            private static void Postfix(StoreEvent __instance, GameItem gameItem, ref bool __result)
-            {
-                try
-                {
-                    if (!__result || __instance == null || gameItem == null) return;
-                    if (!CornerMarketActive) return;
-                    bool? playerBuys = CornerPlayerBuys();
-                    if (playerBuys == null) return;                     // 判不出 → 保守放行
-                    int sum = CornerSum(__instance, gameItem);
-                    bool unfavorable = playerBuys.Value ? (sum > 0) : (sum < 0);
-                    if (!unfavorable) return;
-                    __result = false;
-                    Debug.Log(Plugin.LogTag + " 囤货居奇：" + (playerBuys.Value ? "买" : "卖")
-                              + " 物品 " + (gameItem.identifier ?? "?") + " 事件特征 " + sum + "% 不吃（不利方向，特征不贴）");
-                }
-                catch { }
-            }
-        }
-
-        /// <summary>这件物品在某个事件下吃到的 value 合计（%）。</summary>
-        private static int CornerSum(StoreEvent ev, GameItem item)
-        {
-            int total = 0;
-            var list = ev != null ? ev.negociationDatas : null;
-            if (list == null || item == null) return 0;
-            for (int i = 0; i < list.Count; i++)
-            {
-                var d = list[i];
-                if (d == null) continue;
-                bool hit;
-                try { hit = d.IsNegociationDataAffectItem(item); } catch { hit = false; }
-                if (!hit) continue;
-                total += d.value;
-            }
-            return total;
-        }
+        // ⚠ 2026-11-27 删除（#39 供水危机卖水加价不起效，审计定性）：
+        //   原来这里有一个 `CornerMarketFeaturePatch` —— Postfix `StoreEvent.IsItemAffectedByThisEvent`，
+        //   用「当前 clientIntent 的买卖方向」决定 `__result`。**这是错的**：
+        //   `GameItem.AddFeatureRelatedToEvent`（GameItem.cs:2268-2277）正是靠这个返回值决定
+        //   **是否持久贴事件特征**（`ItemFeature.CreateAndAddFeatureFromEvent` 按 identifier 去重），
+        //   而「上柜台贴特征那一刻的 currentClientInstance」不一定是「成交那一刻的顾客」。
+        //   于是撞上「我方在买」的瞬间时，供水危机的 +50 被判成不利 → `__result=false` → 特征压根没贴，
+        //   之后换成 BUY 顾客卖水，`GetNegociatedValue` 就读不到 +50 → 加价失效（买水反而正常）。
+        //   成交价方向屏蔽已由 `CornerMarketTradePricePatch`（`GetNegociatedValue` Prefix，临时 isDisabled + finally 还原）
+        //   覆盖，展示价由 `CornerMarketPricePatch`（`GetCurrentValue` Prefix）覆盖，两者都不依赖返回值，
+        //   所以这个 FeaturePatch 纯属多余且有害，**整类删除**。
+        //   （「展示层藏不利特征」若要恢复，应挂纯展示方法做临时过滤，绝不能再改 IsItemAffectedByThisEvent 的返回值。）
 
         // ② 人力成本 dsp_labor_cost（cost=-2）
         //
