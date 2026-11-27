@@ -109,6 +109,11 @@ namespace TraitsProbablyFun
         private static bool CanBeMergeMaterial(GameItem item)
         {
             if (item == null) return false;
+            // 2026-11-28 owner 实测定稿：带 MAKESHIFT+JUNK 双词条 = 成龙拼出的半成品（或原版天生同词条的
+            // 自制破烂武器，MeleeWeaponItemDirectory.cs:30-33/:151-152），无条件当素材 —— 否则成品继承的
+            // TOOL 词条（撬棍/螺丝刀类 :69-72、:120-136）会被 IsMachineLike 挡掉，表现为
+            // ①右键没有拼合行 ②不被别的垃圾拼合检索到。
+            try { if (item.IsGameItemType(MakeshiftType) && item.IsGameItemType(JunkType)) return true; } catch { }
             if (IsContainerish(item)) return false;
             if (IsMachineLike(item)) return false;
             return true;
