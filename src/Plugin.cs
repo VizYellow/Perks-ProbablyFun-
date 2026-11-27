@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -401,6 +401,8 @@ namespace TraitsProbablyFun
                 SummonAnytime.OnGameLoaded();
                 // 知名恶棍：金额账本随存档走，这里只复位内存缓存（静态字段读档后会留着上一局的值）
                 NotoriousVillain.OnGameLoaded();
+                // 迟滞市场：读档后把「已过首日但存档里还记着减半」的事件还原
+                LaggingMarket.ReconcileAfterLoad();
                 // 没有垃圾：垃圾桶（走私暗格化）拒收存储类道具（照抄原版走私暗格判定）
                 if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashFilter.EnsureHook();
                 // 没有垃圾：读档后服务表是重建的，补挂「地下交易」开关（默认关）

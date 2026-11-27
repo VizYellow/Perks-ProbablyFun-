@@ -117,6 +117,7 @@ namespace TraitsProbablyFun
         public const string PerkVendetta = "dsp_vendetta";                 // 仇家 +1（红，不带武器不能夜间行动）
         public const string PerkRevolutionaryInfluence = "dsp_revolutionary_influence"; // 革命军的影响 0（绿）
         public const string PerkKeenNose = "dsp_keen_nose";                                 // 敏锐嗅觉 -1（绿）
+        public const string PerkLaggingMarket = "dsp_lagging_market";                       // 迟滞市场 -1（绿）
         public const string PerkScavDrone = "dsp_scav_drone";               // 拾荒无人机 -1（绿，夜间多两只手、垃圾变少）
         public const string PerkHydroQuestion = "dsp_hydro_question"; // 水管水培 -2（绿，水管上种 2~6 株、忽略矿物质浓度，开局送 2 颗填料草种子）
         // 酒精畅通 0（中性，2026-11-21 设计稿新增）：管道水的大部分杂质被淀粉/酒精取代（两者都算污染）
@@ -237,6 +238,7 @@ namespace TraitsProbablyFun
             PerkCornerMarket, PerkLaborCost, PerkRenovation,
             PerkAddict,
             PerkKeenNose,
+            PerkLaggingMarket,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -553,6 +555,8 @@ namespace TraitsProbablyFun
             AddPerk(PerkRevolutionaryInfluence, 0, StartingPerk.StartingPerkType.POSITIVE);
         // 敏锐嗅觉 -1（绿，花 1 点）：每个生效事件 +2% 交易奖励；开局半瓶「同步」神经活性香水（剩 3 次）
         AddPerk(PerkKeenNose, 1, StartingPerk.StartingPerkType.POSITIVE);
+        // 迟滞市场 -1（绿，花 1 点）：事件多持续一天；事件首日只产生一半效果（次日恢复）
+        AddPerk(PerkLaggingMarket, 1, StartingPerk.StartingPerkType.POSITIVE);
             // owner 2026-11-12 解封：千千静听 2 绿（播放音乐时 +5% 交易奖励）；
             // 万众一心 0 黄（所有派系声望同幅变化，中性色）
             AddPerk(PerkThousandMiles, 2, StartingPerk.StartingPerkType.POSITIVE);
