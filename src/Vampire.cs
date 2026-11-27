@@ -25,8 +25,10 @@ namespace TraitsProbablyFun
     ///     TemporaryBuying/TemporarySelling，卖出方向 −8%、买入方向 +8%。
     ///   · 授予/收回舌灿莲花：`PlayerStore.Instance.startingPerks.Add(PerkDefs.Find("diplomatic"))`
     ///     / `StartingPerk.RemovePerk("diplomatic")`（同 Cyberpsychosis / CarelessTutor 的口径）。
-    ///     ⚠ 只收回「我们自己加进去的那一次」：如果玩家本来就有原版舌灿莲花（开局选的 / 心灵重编程器给的），
-    ///     授予时不写 flag，饥渴时也不动它，避免把玩家自己的特质吞掉。
+    ///     ⚠ 只收回「我们自己加进去的那一次」：`StartingPerk` 没有重写 Equals（_global\StartingPerk.cs:4-14，
+    ///     只有 `public string id`），`List.Contains(def)` 是**引用比较**，存档反序列化 / 心灵重编程器给的实例
+    ///     会比不上，所以一律**按 id 遍历** `store.startingPerks`；玩家本来就有原版舌灿莲花时
+    ///     不加、`GrantedSilverKey` 置 false，饥渴时也就不动它。
     ///
     /// ⚠ TODO（等 owner 拍板）：设计稿只写「定期」，没写间隔。这里先用 **3 天**（与成瘾戒断 debuff 同款）：
     ///     超过 3 天没吸血 → 饥渴（−8% 交易惩罚 + 收回舌灿莲花）。要改间隔只改 `ThirstDays`。
@@ -184,11 +186,26 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 舌灿莲花
 
+        /// <summary>
+        /// 按 **id** 判断身上有没有某个特质。`StartingPerk` 没有重写 Equals（_global\StartingPerk.cs:4-14），
+        /// `List&lt;StartingPerk&gt;.Contains(x)` 走引用比较：`PerkDefs.Find` 拿到的实例未必就是
+        /// `PlayerStore.startingPerks` 里那一个（存档反序列化、心灵重编程器另建），拿它判重会判漏。
+        /// </summary>
+        private static bool HasPerkById(IEnumerable<StartingPerk> perks, string id)
+        {
+            if (perks == null || string.IsNullOrEmpty(id)) return false;
+            foreach (var p in perks)
+            {
+                if (p != null && p.id == id) return true;
+            }
+            return false;
+        }
+
         private static void GrantSilvertongue()
         {
             try
             {
-                if (ModData.GetBool(GrantedSilverKey, false)) return;   // 不可叠加
+                if (ModData.GetBool(GrantedSilverKey, false)) return;   // 已经是我们加的了，不叠加
                 var def = PerkDefs.Find(SilvertongueId);
                 if (def == null)
                 {
@@ -197,10 +214,13 @@ namespace TraitsProbablyFun
                 }
                 var store = PlayerStore.Instance;
                 if (store == null) return;
-                if (store.startingPerks.Contains(def))
+                if (HasPerkById(store.startingPerks, SilvertongueId))
                 {
-                    // 玩家本来就有原版舌灿莲花：不重复加、不写 flag —— 饥渴时也就不会把它收回。
-                    Debug.Log(Plugin.LogTag + " 吸血鬼：已有原版舌灿莲花，不重复授予（饥渴也不收回）");
+                    // 玩家本来就有原版舌灿莲花（开局选的 / 心灵重编程器给的）：不是我们加的，饥渴时不能删。
+                    // 显式置 false，把 flag 的语义钉在「是我们加上去的」而不是「现在身上有」。
+                    ModData.SetBool(GrantedSilverKey, false);
+                    Debug.Log(Plugin.LogTag + " 吸血鬼：已有原版舌灿莲花 " + SilvertongueId
+                              + "（非本特质所加），不重复授予，饥渴也不收回");
                     return;
                 }
                 store.startingPerks.Add(def);
