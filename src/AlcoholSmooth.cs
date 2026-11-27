@@ -150,6 +150,15 @@ namespace TraitsProbablyFun
         /// 都不同，因此四个条件同时成立即可认定是水龙头出水。
         /// ⚠ `ReplaceContaminants` 内部**绝不能**再调 `AddWater`，否则递归。
         /// </summary>
+        /// <summary>
+        /// 诊断开关（2026-11-28，玩家「豹」报「酒精畅通没效果」）：
+        /// 这个钩子以前**静默** return，日志里什么都看不到，所以分不清是
+        /// 「重载没走到」/「门禁判据过严」/「体积太小 floor 成 0」。
+        /// 这里按「结果类型」各打最多 3 条（ModData 计数，不刷屏）。
+        /// </summary>
+        private const string DiagKey = "dsp_alcohol_smooth_diag";
+        private const int DiagPerKind = 3;
+
         [HarmonyPatch(typeof(WaterHelper), "AddWater",
             new[] { typeof(GameItem), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool) })]
         internal static class AddWaterPatch
@@ -160,30 +169,127 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!Active || waterContainer == null) return;
-                    if (!IsFaucetDraw(grade, addAmount, useRange, lowPara, highPara)) return;
+
+                    int todayRust = -1, todayGutter = -1;
+                    try
+                    {
+                        var station = StoreStation.Instance;
+                        if (station != null)
+                        {
+                            todayRust = station.todayRustwaterPurity;
+                            todayGutter = station.todayGutterflowPurity;
+                        }
+                    }
+                    catch { }
+
+                    string why;
+                    if (!IsFaucetDraw(grade, addAmount, useRange, lowPara, highPara, out why))
+                    {
+                        Diag("未命中（" + why + "）", grade, addAmount, useRange, lowPara, highPara, todayRust, todayGutter, null);
+                        return;
+                    }
+
+                    // 命中：先把替换前的三组杂质体积记下来（哪怕 floor 后是 0，也能看出「体积太小」）
+                    int heavyBefore = ReadPart(waterContainer, "heavy_metal");
+                    int chemBefore = ReadPart(waterContainer, "chemical_contaminant");
+                    int otherBefore = 0;
+                    for (int i = 0; i < OtherContaminants.Length; i++) otherBefore += ReadPart(waterContainer, OtherContaminants[i]);
+
+                    Diag("命中", grade, addAmount, useRange, lowPara, highPara, todayRust, todayGutter,
+                         "替换前 重金属=" + heavyBefore + "、化学污染=" + chemBefore + "、其他杂质=" + otherBefore);
+
                     ReplaceContaminants(waterContainer);
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 酒精畅通：取水挂钩失败 " + e.Message); }
             }
+        }
 
-            /// <summary>
-            /// 水龙头出水的唯一签名（见上方注释）。`9999999` 是原版给「把瓶子接满」的哨兵值，
-            /// 只有那两处 faucet 分支用；同时再核对当天的两种水管纯度，避免别的 mod
-            /// 恰好用同样形状调 `AddWater` 时误判。
-            /// </summary>
-            private static bool IsFaucetDraw(int grade, int addAmount, bool useRange, int lowPara, int highPara)
+        /// <summary>
+        /// 诊断①：确认「这个 7 参数重载到底有没有被调用」。
+        /// 只有 Prefix 能证明它进过方法体——如果**别的 mod 用 Prefix 把原方法 skip 了**，
+        /// 我们的 Postfix 就永远不会跑，玩家看到的正是「完全没反应」。
+        /// 所以：看到 Prefix 行但看不到上面的「酒精畅通诊断：AddWater(...)」行 ⇒ 被别人截断了。
+        /// </summary>
+        [HarmonyPatch(typeof(WaterHelper), "AddWater",
+            new[] { typeof(GameItem), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool) })]
+        internal static class AddWaterEntryDiagPatch
+        {
+            private static void Prefix(int grade, int addAmount, bool useRange, int lowPara, int highPara)
             {
-                if (grade != 1 || addAmount != 9999999 || !useRange || lowPara != highPara) return false;
                 try
                 {
-                    var station = StoreStation.Instance;
-                    if (station != null
-                        && lowPara != station.todayRustwaterPurity
-                        && lowPara != station.todayGutterflowPurity) return false;
+                    if (!Active) return;
+                    Diag("进入（Prefix 确认调用到达）", grade, addAmount, useRange, lowPara, highPara, -1, -1, null);
                 }
                 catch { }
-                return true;
             }
+        }
+
+        /// <summary>
+        /// 诊断②：有些 mod 会改走旧入口 `WaterHelper.AddWaterOld(container, grade, amount)`（WaterHelper.cs:1089）。
+        /// 那条路我们**没有**替换逻辑（原版里它已不被 faucet 分支调用），但能帮我们判断
+        /// 「水是不是被别的 mod 绕到旧路径了」。
+        /// </summary>
+        [HarmonyPatch(typeof(WaterHelper), nameof(WaterHelper.AddWaterOld))]
+        internal static class AddWaterOldDiagPatch
+        {
+            private static void Postfix(GameItem waterContainer, int grade, int addAmount)
+            {
+                try
+                {
+                    if (!Active) return;
+                    Diag("走了 AddWaterOld（旧入口，本特质不覆盖）", grade, addAmount, false, -1, -1, -1, -1,
+                         waterContainer != null ? ("容器 " + waterContainer.identifier) : null);
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>一次性诊断日志（同类最多 3 条）。</summary>
+        private static void Diag(string outcome, int grade, int addAmount, bool useRange,
+                                 int lowPara, int highPara, int todayRust, int todayGutter, string extra)
+        {
+            try
+            {
+                string key = DiagKey + "|" + outcome;
+                int n = ModData.GetInt(key, 0);
+                if (n >= DiagPerKind) return;
+                ModData.SetInt(key, n + 1);
+
+                Debug.Log(Plugin.LogTag + " 酒精畅通诊断：AddWater(grade=" + grade + ", addAmount=" + addAmount
+                          + ", useRange=" + useRange + ", low=" + lowPara + ", high=" + highPara
+                          + ", todayRust=" + todayRust + ", todayGutter=" + todayGutter + ") → " + outcome
+                          + (string.IsNullOrEmpty(extra) ? "" : "；" + extra));
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 水龙头出水的唯一签名（见上方注释）。`9999999` 是原版给「把瓶子接满」的哨兵值，
+        /// 只有那两处 faucet 分支用；同时再核对当天的两种水管纯度，避免别的 mod
+        /// 恰好用同样形状调 `AddWater` 时误判。`why` 用于诊断日志。
+        /// </summary>
+        private static bool IsFaucetDraw(int grade, int addAmount, bool useRange, int lowPara, int highPara, out string why)
+        {
+            why = null;
+            if (grade != 1) { why = "grade=" + grade + "，不是 1"; return false; }
+            if (addAmount != 9999999) { why = "addAmount=" + addAmount + "，不是接满哨兵 9999999"; return false; }
+            if (!useRange) { why = "useRange=false"; return false; }
+            if (lowPara != highPara) { why = "low=" + lowPara + " ≠ high=" + highPara; return false; }
+            try
+            {
+                var station = StoreStation.Instance;
+                if (station != null
+                    && lowPara != station.todayRustwaterPurity
+                    && lowPara != station.todayGutterflowPurity)
+                {
+                    why = "low=" + lowPara + " 既不等于 todayRustwaterPurity(" + station.todayRustwaterPurity
+                          + ") 也不等于 todayGutterflowPurity(" + station.todayGutterflowPurity + ")";
+                    return false;
+                }
+            }
+            catch { }
+            return true;
         }
 
         // ⚠ 2026-11-24 owner 定稿：「淀粉+酒精不再算，而是改为原版」——
