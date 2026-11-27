@@ -118,7 +118,6 @@ namespace TraitsProbablyFun
             ModHook.OnGenerateCustomerVeryLate += StablePartnership.OnGenerateCustomerVeryLate;
         ModHook.OnGoingSleepLate += HandleGoingSleepLate;
             // 贼不走空：离店/到达地点/回店各记一笔（这一趟物品数没变多 = 空手而归）
-            ModHook.OnLeavingStoreLate += NeverEmptyHanded.OnLeftStore;
             ModHook.OnAfterhourArriveLate += NeverEmptyHanded.OnArrivedAtLocation;
             ModHook.OnReturningStoreLate += NeverEmptyHanded.OnReturnedStore;
             }
@@ -136,7 +135,6 @@ namespace TraitsProbablyFun
             ModHook.OnCreateTooltipLate -= HandleCreateTooltip;
             ModHook.OnGenerateCustomerVeryLate -= StablePartnership.OnGenerateCustomerVeryLate;
         ModHook.OnGoingSleepLate -= HandleGoingSleepLate;
-            ModHook.OnLeavingStoreLate -= NeverEmptyHanded.OnLeftStore;
             ModHook.OnAfterhourArriveLate -= NeverEmptyHanded.OnArrivedAtLocation;
             ModHook.OnReturningStoreLate -= NeverEmptyHanded.OnReturnedStore;
 
