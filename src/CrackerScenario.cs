@@ -44,6 +44,11 @@ namespace TraitsProbablyFun
         internal const string SmugglerBayId = "smuggler_bay_mod";
         internal const string BlankCardId = "blank_keycard";
         internal const int BlankCardCount = 3;
+
+        // ---- #38（owner 2026-11-27）：开箱者初始资金 300 + 「箱子越差补得越多」----
+        /// <summary>开箱者开局基础资金（原版 600；我们只对经销商改成过 200）。</summary>
+        internal const int BaseCash = 300;
+
         /// <summary>owner 新稿：再给 1 张**一次性钥匙卡（指挥）**（`cmd_keycard`，万能钥匙）。</summary>
         internal const string CommandCardId = "cmd_keycard";
         internal const string EnergyCellId = "energy_credit";
@@ -143,6 +148,24 @@ namespace TraitsProbablyFun
                 ModData.Set(CrateIdKey, string.Join(",", crateIds.ToArray()));
                 foreach (var id in crateIds) AddOwed(id);
 
+                // #38（owner 2026-11-27）：开局资金 = 300 + 「箱子越差补得越多」的补偿。
+                // ⚠ 必须在**抽完两箱（且硬去重完成）之后**结算，才有确定的箱子组合。
+                try
+                {
+                    int score = 0;
+                    foreach (var id in crateIds) score += CrateScore(id);
+                    int bonus = CashBonusFor(score);
+                    int total = BaseCash + bonus;
+                    var cashStore = PlayerStore.Instance;
+                    if (cashStore != null)
+                    {
+                        cashStore.playerCash = total;
+                        Debug.Log(Plugin.LogTag + " 开箱者：开局资金 " + BaseCash + " + 补偿 " + bonus
+                                  + "（箱子 " + string.Join("/", crateIds.ToArray()) + " 评分 " + score + "）= " + total);
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：设置开局资金失败 " + e.Message); }
+
                 // 1) 先发箱子：它是最大的一件（evidence_box 7×5），放最后会被前面一堆卡挤掉
                 //    （玩家反馈过「开箱者开始的箱子有可能不出现」）。
                 //    ⚠ owner 2026-11-12：两个物资箱 + 4 张卡要**放进走私者暗格（改进）里**，
@@ -212,6 +235,33 @@ namespace TraitsProbablyFun
         }
 
 
+
+        /// <summary>
+        /// 箱子「好坏」评分（owner 2026-11-27 定的口径）：按填充表丰富度排序
+        /// （`PreBuiltItemHelper.FillEvidence/Medical/Engineering/Service/Security`，
+        /// `PreBuiltItemHelper.cs:330/570/744/853/1027`）。
+        /// </summary>
+        private static int CrateScore(string id)
+        {
+            switch (id)
+            {
+                case "loot_crate_evidence": return 3;
+                case "loot_crate_medical": return 2;
+                case "loot_crate_engineering": return 2;
+                case "loot_crate_service": return 1;
+                case "loot_crate_security": return 1;
+                default: return 1;
+            }
+        }
+
+        /// <summary>两箱评分和 2~6 → 补偿：6 分 +0（300）、5 分 +100（400）、3~4 分 +200（500）、2 分 +300（600）。</summary>
+        private static int CashBonusFor(int score)
+        {
+            if (score >= 6) return 0;
+            if (score == 5) return 100;
+            if (score >= 3) return 200;
+            return 300;
+        }
 
         private const string CratePendingKey = "dsp_cracker_crate_pending";   // 老存档遗留（0/1），只用来兼容
         /// <summary>这一局发的是哪几种箱子（补发时要发同一种，芯片才对得上）。逗号分隔。</summary>
