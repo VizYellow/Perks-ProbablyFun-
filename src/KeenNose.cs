@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 敏锐嗅觉（`dsp_keen_nose`，-1 点绿，owner 2026-11-28）：
+    ///   ① 正在生效的每个事件提供 **2% 交易奖励**（对玩家有利方向：卖价 +2N%、买价 −2N%）；
+    ///   ② **开局获得半瓶「同步」神经活性香水**（`neuroactive_perfume`）：满瓶 5 次，用过两次 ⇒ 剩 3 次，
+    ///      价格按原版 autoValue 自动变成 3×30 = **90**。
+    ///
+    /// 反编译依据（0.46D）：
+    ///   · 香水 = `neuroactive_perfume`（`AmenitiesItemDirectory.cs:48` 注册、`:610-623` 工厂），
+    ///     次数系统 `UseCountHelper.InitUseCountItem(item, 5, transferable:true, destroyOnEmpty:true,
+    ///     useAutoValue:true, baseValue=0, valuePerUse=30)`（`:621`）⇒ 满瓶 `unitValue = 5×30 = 150`；
+    ///   · 剩余次数 = 标签 `CURRENT_USE_COUNT_INT`（`UseCountHelper.cs:10`，`CanUse` `:131-138` 读它），
+    ///     扣次数 = `UseCountHelper.Use(item, charge)`（`:107-129`）：`CURRENT -= charge`、
+    ///     autoValue 重算 `unitValue`、`destroyOnEmpty && <=0` 时销毁；
+    ///   · 生效事件表 = `StoreStation.Instance.storeEventManager.GetActiveEvents()`
+    ///     （`StoreEventManager.cs:71-75`）；
+    ///   · 两条价格链：实价 `GameItem.GetNegociatedValue()`（`GameItem.cs:1740-1755`）、
+    ///     展示价 `GameItem.GetCurrentValue(...)`（`:1771-1814`）。我们用 Postfix **乘算**，
+    ///     不改特征表，所以和「囤货居奇」那套临时屏蔽事件特征（`Trait34.cs:171-237`）互不干扰。
+    /// </summary>
+    internal static class KeenNose
+    {
+        internal const string PerfumeId = "neuroactive_perfume";
+
+        /// <summary>每个生效事件的交易奖励百分比（owner 定稿 2%）。</summary>
+        internal const int PercentPerEvent = 2;
+
+        /// <summary>开局那瓶「用过两次」：满瓶 5 次 − 2 = 剩余 3 次。</summary>
+        internal const int UsesAlreadySpent = 2;
+
+        private const string OwedKey = "dsp_keen_nose_owed_v1";   // 没放下时欠着的瓶数（同万能液体口径）
+        private const string LogKey = "dsp_keen_nose_log";
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkKeenNose);
+
+        /// <summary>当前正在生效的事件数（取不到算 0）。</summary>
+        internal static int ActiveEventCount()
+        {
+            try
+            {
+                var station = StoreStation.Instance;
+                var mgr = station != null ? station.storeEventManager : null;
+                var events = mgr != null ? mgr.GetActiveEvents() : null;
+                return events != null ? events.Count : 0;
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>
+        /// 我方在这笔里是买方吗？判不出返回 null（调用方保守不动价格）。
+        /// 语义同 `Trait34.CornerPlayerBuys()`：client 的意图是 SELL / SELLNBUY ⇒ 对面在卖 ⇒ 我方在买。
+        /// </summary>
+        private static bool? PlayerBuys()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return null;
+                var inst = store.currentClientInstance;
+                if (inst == null) return null;
+                var bp = inst.GetClientBlueprint();
+                if (bp == null) return null;
+                var intent = bp.clientIntent;
+                if (intent == StoreClient.ClientIntent.SELL || intent == StoreClient.ClientIntent.SELLNBUY) return true;
+                if (intent == StoreClient.ClientIntent.BUY) return false;
+                return null;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>把价格按「2% × 生效事件数」朝有利于玩家的方向缩放。</summary>
+        private static void Adjust(ref long value, string where)
+        {
+            try
+            {
+                if (!Active) return;
+                if (value <= 0) return;
+
+                int n = ActiveEventCount();
+                if (n <= 0) return;
+
+                bool? buys = PlayerBuys();
+                if (buys == null) return;               // 判不出买卖方向 → 不动
+
+                double pct = PercentPerEvent * n * (buys.Value ? -1.0 : 1.0);
+                long adjusted = (long)Math.Round(value * (1.0 + pct / 100.0));
+                if (adjusted < 0) adjusted = 0;
+                value = adjusted;
+
+                LogOnce(where, n, buys.Value, pct, adjusted);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：价格修正失败 " + e.Message);
+            }
+        }
+
+        /// <summary>日志去重：同一「位置+事件数+方向」一局只打一次，别在超热路径刷屏。</summary>
+        private static void LogOnce(string where, int n, bool playerBuys, double pct, long result)
+        {
+            try
+            {
+                string key = where + "|" + n + "|" + (playerBuys ? "买" : "卖") + "|" + result;
+                if (ModData.GetBool(LogKey + "|" + key, false)) return;
+                ModData.SetBool(LogKey + "|" + key, true);
+                Debug.Log(Plugin.LogTag + " 敏锐嗅觉：" + where + " " + n + " 个生效事件 → "
+                          + (pct > 0 ? "+" : "") + pct.ToString("0.#") + "%（我方" + (playerBuys ? "买" : "卖")
+                          + "），结果 " + result);
+            }
+            catch { }
+        }
+
+        // ---------------------------------------------------------------- 价格两处
+
+        /// <summary>实价（成交价）：`GameItem.GetNegociatedValue()`（GameItem.cs:1740-1755）。</summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
+        internal static class TradePricePatch
+        {
+            private static void Postfix(ref long __result)
+            {
+                Adjust(ref __result, "成交价");
+            }
+        }
+
+        /// <summary>展示价：`GameItem.GetCurrentValue(...)`（GameItem.cs:1771-1814）。只改带事件的口径。</summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetCurrentValue))]
+        internal static class DisplayPricePatch
+        {
+            private static void Postfix(bool includeEvents, ref long __result)
+            {
+                if (!includeEvents) return;
+                Adjust(ref __result, "展示价");
+            }
+        }
+
+        // ---------------------------------------------------------------- 开局半瓶香水
+
+        /// <summary>开局（或局中经雄星壮志/心灵重编程器拿到）时发半瓶。</summary>
+        internal static void GrantAtStart(string reason = "开局")
+        {
+            if (!Active) return;
+            try
+            {
+                int left = Fill();
+                try { ModData.SetInt(OwedKey, left); } catch { }
+                if (left <= 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 敏锐嗅觉：开局发了半瓶「同步」神经活性香水（剩 3 次，"
+                              + reason + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：发香水失败 " + e.Message);
+            }
+        }
+
+        /// <summary>造一瓶、用掉两次、尽量放进物品栏/柜台；返回没放下的瓶数（0 或 1）。</summary>
+        private static int Fill()
+        {
+            GameItem item = null;
+            try
+            {
+                // 走 DirectoryMaster.Item（会补 PermitHelper / uniqueID，是玩家真正能持有的物品）
+                item = DirectoryMaster.Item(PerfumeId);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：造不出 " + PerfumeId + " —— " + e.Message);
+                return 1;
+            }
+            if (item == null)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：造不出 " + PerfumeId);
+                return 1;
+            }
+
+            // 「用过两次」：次数 5→3，autoValue 会把 unitValue 从 150 重算成 3×30 = 90
+            try { UseCountHelper.Use(item, UsesAlreadySpent); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：扣次数失败 " + e.Message); }
+
+            // 同 §60：`MoveItemToInventory` 是 void，只有 parentInventory != null 才算真放下
+            try { ModHelper.MoveItemToInventory(item); } catch { }
+            if (item.parentInventory == null) { try { GraphUtils.EmporiumTryAdd(item); } catch { } }
+
+            if (item.parentInventory != null)
+            {
+                int left = 0;
+                try { left = item.GetTagReadonly(UseCountHelper.CURRENT_USE_COUNT_INT).GetInt(); } catch { }
+                Debug.Log(Plugin.LogTag + " 敏锐嗅觉：半瓶香水已放下（剩余次数 " + left
+                          + "，单价 " + item.unitValue + "）");
+                return 0;
+            }
+
+            Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：香水没放进任何容器（仓库满？），已销毁，等换天补发");
+            try { item.Destroy(); } catch { }
+            return 1;
+        }
+
+        /// <summary>换天补发：上次没落地的再试一次；放不下继续欠着，不会重复发。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayPatch
+        {
+            private static void Postfix()
+            {
+                if (!Active) return;
+                try
+                {
+                    int owed = ModData.GetInt(OwedKey, 0);
+                    if (owed <= 0) return;
+                    int left = Fill();
+                    ModData.SetInt(OwedKey, left);
+                    if (left <= 0)
+                    {
+                        Debug.Log(Plugin.LogTag + " 敏锐嗅觉：换天补发成功（半瓶香水已放下）");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：补发失败 " + e.Message);
+                }
+            }
+        }
+    }
+}

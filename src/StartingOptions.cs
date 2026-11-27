@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -116,6 +116,7 @@ namespace TraitsProbablyFun
         public const string PerkForceOpen = "dsp_force_open";              // 暴力破拆 0（绿，切割机/撬棍强行开箱）
         public const string PerkVendetta = "dsp_vendetta";                 // 仇家 +1（红，不带武器不能夜间行动）
         public const string PerkRevolutionaryInfluence = "dsp_revolutionary_influence"; // 革命军的影响 0（绿）
+        public const string PerkKeenNose = "dsp_keen_nose";                                 // 敏锐嗅觉 -1（绿）
         public const string PerkScavDrone = "dsp_scav_drone";               // 拾荒无人机 -1（绿，夜间多两只手、垃圾变少）
         public const string PerkHydroQuestion = "dsp_hydro_question"; // 水管水培 -2（绿，水管上种 2~6 株、忽略矿物质浓度，开局送 2 颗填料草种子）
         // 酒精畅通 0（中性，2026-11-21 设计稿新增）：管道水的大部分杂质被淀粉/酒精取代（两者都算污染）
@@ -235,6 +236,7 @@ namespace TraitsProbablyFun
             PerkSummonAnytime,
             PerkCornerMarket, PerkLaborCost, PerkRenovation,
             PerkAddict,
+            PerkKeenNose,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -549,6 +551,8 @@ namespace TraitsProbablyFun
             AddPerk(PerkVendetta, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 革命军的影响：0 点、绿特质（革命军声望 > 20 时，奥丁交易后透露三天内策划的事件）
             AddPerk(PerkRevolutionaryInfluence, 0, StartingPerk.StartingPerkType.POSITIVE);
+        // 敏锐嗅觉 -1（绿，花 1 点）：每个生效事件 +2% 交易奖励；开局半瓶「同步」神经活性香水（剩 3 次）
+        AddPerk(PerkKeenNose, 1, StartingPerk.StartingPerkType.POSITIVE);
             // owner 2026-11-12 解封：千千静听 2 绿（播放音乐时 +5% 交易奖励）；
             // 万众一心 0 黄（所有派系声望同幅变化，中性色）
             AddPerk(PerkThousandMiles, 2, StartingPerk.StartingPerkType.POSITIVE);
@@ -760,6 +764,8 @@ namespace TraitsProbablyFun
             if (Has(PerkAroundWorld80)) AroundTheWorld80.ApplyAtNewGame();
             // 万能液体：开局送一瓶努特加（并把工具用法并进去）
             if (Has(PerkUniversalLiquid)) UniversalLiquid.GrantAtStart();
+            // 敏锐嗅觉：开局半瓶「同步」神经活性香水（用过两次、剩三次）
+            if (Has(PerkKeenNose)) KeenNose.GrantAtStart("开局");
             // 啤酒馆演说家：开局送一箱红魔鬼啤酒
             if (Has(PerkBeerHallOrator)) BeerHallOrator.GrantAtStart();
             // 昭昭天命：幸运按天数对账 + 开局发所有甜食
@@ -857,6 +863,7 @@ namespace TraitsProbablyFun
                     case PerkVendetta: Vendetta.EnsureSetup(); break;
                     case PerkProhibition: Prohibition.SweepOwned("雄星壮志发放"); break;
                     case PerkUniversalLiquid: UniversalLiquid.GrantAtStart(); break;
+                    case PerkKeenNose: KeenNose.GrantAtStart(reason); break;
                     case PerkBeerHallOrator: BeerHallOrator.GrantAtStart(); break;
                     case PerkManifestDestiny: ManifestDestiny.Reconcile(reason); ManifestDestiny.GrantTreats(); break;
                     case PerkTokyo3: Tokyo3.EnsureRentScaled(reason); Tokyo3.GrantSign(); break;
