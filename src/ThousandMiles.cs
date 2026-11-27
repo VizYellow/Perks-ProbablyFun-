@@ -107,6 +107,9 @@ namespace TraitsProbablyFun
 
         // ---- 「音乐中」的场景级兜底（兼容第三方电台/电视 mod，2026-11-28） ----
         private static bool _scanResult;
+
+        /// <summary>命中音源的日志去重（对象路径+clip），一次会话每种只打一行。</summary>
+        private static System.Collections.Generic.HashSet<string> _hitLogged;
         private static float _scanAt = -999f;
 
         /// <summary>
@@ -115,6 +118,16 @@ namespace TraitsProbablyFun
         ///   · `isPlaying` 且未静音、音量 > 0.01；
         ///   · 且「循环播放」**或** `clip.length >= 20s`（一次性音效/UI 音都很短）；
         ///   · 且不是纯 3D 近场点音效（`spatialBlend > 0.5 && maxDistance < 5` 的排除）。
+        ///
+        /// ⚠ 2026-11-27 待定（owner 报「电台没播放也有 +5%」）——**候选收紧方案（当前未启用，按稳度排序）**：
+        ///   A. **排除只挂无线电/环境音的对象**：命中源的对象名或父对象名匹配不到
+        ///      「Radio/TV/Station/Frequency/Cassette/Player/Music/Boom/视频台」这类关键词就不算音乐。
+        ///      → 最稳、改动最小：环境音/UI 循环音的名字基本不会是这些词；副作用是别的 mod 若用别的命名会漏判。
+        ///   B. **要求连续播放 ≥ N 秒**（例如同一源连续 isPlaying 3 秒才认）：能挡「按钮点一下的短暂 loop」，
+        ///      但挡不住「一直 loop 的静音源」，而且会让开局/切台前 3 秒不给加成。
+        ///   C. **提高音量门槛**（vol < 0.2 不算）：挡「几乎静音的常驻源」，但玩家把音乐音量调小也会误伤。
+        ///   D. **clip 名匹配音乐命名**（含 music/bgm/radio/station 等）：依赖素材命名，最不可靠。
+        ///   建议落地 A（关键词白名单）+ 保留现有 len/loop 判断，先看日志里到底是谁在冒充音乐。
         /// 结果缓存 1 秒（这个属性会被柜台重算高频调用）。
         /// </summary>
         private static bool AnyMusicSourcePlaying()
@@ -140,6 +153,32 @@ namespace TraitsProbablyFun
                             if (!musicLike) continue;
                             if (a.spatialBlend > 0.5f && a.maxDistance < 5f) continue;   // 近场点音效
                             _scanResult = true;
+
+                            // ---- 诊断（owner 2026-11-27：玩家说「电台没播也有 +5%」）----
+                            // 命中时把这个源是谁打清楚：对象名 / 父对象名 / clip / 时长 / 循环 / 音量 / 空间参数。
+                            // 只打日志，**不改判定**；等玩家复现一次拿日志再决定收紧到哪一档。
+                            // 去重：同一「对象路径+clip」一次会话只打一次，避免每秒刷屏。
+                            try
+                            {
+                                string goName = a.gameObject != null ? a.gameObject.name : "?";
+                                string parentName = (a.transform != null && a.transform.parent != null)
+                                    ? a.transform.parent.name : "(无父)";
+                                string clipName = a.clip != null ? a.clip.name : "(null)";
+                                string key = goName + "/" + parentName + "/" + clipName;
+                                if (_hitLogged == null) _hitLogged = new System.Collections.Generic.HashSet<string>();
+                                if (_hitLogged.Count > 256) _hitLogged.Clear();
+                                if (_hitLogged.Add(key))
+                                {
+                                    Debug.Log(Plugin.LogTag + " 千千静听：命中音源 " + goName
+                                              + "（父=" + parentName + ", clip=" + clipName
+                                              + ", len=" + len.ToString("0.##") + "s, loop=" + a.loop
+                                              + ", vol=" + a.volume.ToString("0.###")
+                                              + ", mute=" + a.mute
+                                              + ", spatial=" + a.spatialBlend.ToString("0.##")
+                                              + ", maxDist=" + a.maxDistance.ToString("0.#") + "）");
+                                }
+                            }
+                            catch { }
                             break;
                         }
                         catch { }
