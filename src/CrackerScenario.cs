@@ -39,6 +39,9 @@ namespace TraitsProbablyFun
         /// <summary>owner 2026-11-11 新稿：「略微更倒霉 / -5 幸运」。</summary>
         internal const int LuckBonus = -5;
 
+        /// <summary>开箱者开局基础店铺吸引力惩罚（owner 2026-11-27：降低 50）。</summary>
+        internal const int AttractPenalty = -50;
+
         internal const string MachineId = "desequencer";
         /// <summary>owner 新稿：额外设备改成**走私者暗格（改进）**（`smuggler_bay_mod`，8×8、64 格）。</summary>
         internal const string SmugglerBayId = "smuggler_bay_mod";
@@ -125,6 +128,27 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：幸运调整失败 " + e.Message); }
+
+                // 0'') 基础店铺吸引力 -50（owner 2026-11-27 规格；文案早已写在专精描述里，但一直没落地）。
+                //     字段就是原版那个：`PlayerStore.baseStoreAttractiveness`（PlayerStore.cs:117 `= 250`；
+                //     原版 `GetCurrentStoreAttractiveness()`（:2374）直接拿它减垃圾惩罚再加投影加成，
+                //     装修的 RENOVATION1 官方加成也是 `baseStoreAttractiveness += 150`，同一套写法）。
+                //     幂等：ModData `dsp_cracker_attract_done`，只扣一次，读档/再开门不会重复扣。
+                try
+                {
+                    if (!ModData.GetBool(AttractKey, false))
+                    {
+                        var attractStore = PlayerStore.Instance;
+                        if (attractStore != null)
+                        {
+                            attractStore.baseStoreAttractiveness += AttractPenalty;
+                            ModData.SetBool(AttractKey, true);
+                            Debug.Log(Plugin.LogTag + " 开箱者：基础店铺吸引力 " + AttractPenalty
+                                      + "（当前 " + attractStore.baseStoreAttractiveness + "）");
+                        }
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：调整基础吸引力失败 " + e.Message); }
 
                 // 0) 先定下这一局的 2 个箱子类型（后面发「对应类型」的芯片要用），
                 //    并把它们记进「欠着的箱子」清单 —— 发失败时开门会补。
@@ -267,6 +291,9 @@ namespace TraitsProbablyFun
         private const string CrateIdKey = "dsp_cracker_crate_id";
         /// <summary>还欠着的箱子（逗号分隔）。发成功就从这里划掉，开门时按这个清单补。</summary>
         private const string CrateOwedKey = "dsp_cracker_crates_owed";
+
+        /// <summary>「基础店铺吸引力 -50」是否已经扣过（幂等：开局/读档/开门都只扣一次）。</summary>
+        private const string AttractKey = "dsp_cracker_attract_done";
 
         private static List<string> ReadOwed()
         {
