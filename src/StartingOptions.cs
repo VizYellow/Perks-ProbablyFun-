@@ -501,8 +501,9 @@ namespace TraitsProbablyFun
             AddPerk(PerkLuckySupply, 1, StartingPerk.StartingPerkType.POSITIVE);     // 设计稿 -1（2026-11-18 以稿为准，原 0），绿框
             AddPerk(PerkHarshBargain, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 油嘴滑舌：-1 绿（讲价成功率 +，讲价声望损失减半）
-            AddPerk(PerkSilvertongue, 1, StartingPerk.StartingPerkType.POSITIVE,
-                new[] { PerkVampire });   // 与吸血鬼互斥（吸血鬼吸蓝血会临时给舌灿莲花）
+            // 不再与吸血鬼互斥（owner 2026-11-27）：吸血鬼吸蓝血给的是**原版**舌灿莲花 `diplomatic`，
+            // 油嘴滑舌是另一张牌，两者没有互斥理由；原 `new[] { PerkVampire }` 是「舌灿莲花误映射」的连带错误。
+            AddPerk(PerkSilvertongue, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 碰头房（低檐矮筑）：+2 红（主物品栏减少两行）
             AddPerk(PerkMeetingRoom, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 鼠患：+1 红（每天垃圾桶里堆老鼠屎）
