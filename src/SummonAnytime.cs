@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -125,6 +125,7 @@ namespace TraitsProbablyFun
 
         // ---------------- 在途去重（owner 2026-11-27） ----------------
         private static StoreClient _summoned;            // 上次亲手插队首的那位（引用比对）
+        private static string _summonedId = "";          // 那位的 identifier（读档换新实例后用它重新认人）
         private static int _summonedDay = -1;            // 那次召唤的天号（引用失效时的退化口径）
         private static int _deferDays;                   // 连续顺延计数：第2通 day+1、第3通 day+2…
         private static bool _forwarding;                 // 转发标记，防止顺延调用再被拦
@@ -166,8 +167,65 @@ namespace TraitsProbablyFun
         private static void ClearSummoned()
         {
             _summoned = null;
+            _summonedId = "";
             _summonedDay = -1;
             _deferDays = 0;
+        }
+
+        /// <summary>
+        /// 新开一局：整套「在途商人」状态直接作废（静态字段跨局，上一局记的天号可能撞上本局同一天）。
+        /// </summary>
+        internal static void ResetSummonState()
+        {
+            try { ClearSummoned(); } catch { }
+            try { _forwarding = false; } catch { }     // 只在顺延调用的 finally 里落，异常路径可能残留
+            try { _dismissing = null; } catch { }
+            try { _inPhoneCall = false; } catch { }    // 跨局静态字段口径（同 §54）
+        }
+
+        /// <summary>
+        /// 读档 / 场景重建后的对账（程序审计 2026-11-27 #41）。
+        ///
+        /// 病根：`clientStack` 是 `[ES3NonSerializable]`（StoreClientManager.cs:7-8，只在内存里），读档后
+        /// 我们插进队首的那条**必然没了**；`_summoned` 指向的 `StoreClient` 实例也被重建，引用比对必然 miss
+        /// ⇒ `HasSummonedInFlight()` 落到退化口径 `_summonedDay == today`（:160-161）→ 当天恒判「还有在途商人」，
+        /// 玩家当天再打第二通电话就被误顺延到 day+1（本该插队首）。
+        ///
+        /// 但不能无脑清：如果那位商人**已经叫上来了**（`currentClientInstance` 且 `identifier` 对得上），
+        /// 他读档后还在店里，这时必须保留「在途」，否则会变成两个商人当天都来。
+        /// 所以：店里还是他就换成新引用（继续按「第二位顺延」处理），否则清标记（队列那条已经不在了）。
+        /// </summary>
+        internal static void OnGameLoaded()
+        {
+            try { _forwarding = false; } catch { }
+            try { _dismissing = null; } catch { }
+            try { _inPhoneCall = false; } catch { }
+
+            bool stillHere = false;
+            try
+            {
+                if (!string.IsNullOrEmpty(_summonedId))
+                {
+                    var store = PlayerStore.Instance;
+                    var cur = store != null ? store.currentClientInstance : null;
+                    StoreClient curBp = null;
+                    try { if (cur != null) curBp = cur.GetClientBlueprint(); } catch { }
+                    if (curBp != null && curBp.identifier == _summonedId)
+                    {
+                        _summoned = curBp;    // 换到读档后的新实例，引用比对重新生效
+                        try { _summonedDay = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : _summonedDay; } catch { }
+                        stillHere = true;
+                        Debug.Log(Plugin.LogTag + " 随叫随到：读档后商人仍在店里（" + _summonedId + "），保留在途标记");
+                    }
+                }
+            }
+            catch { stillHere = false; }
+
+            if (!stillHere)
+            {
+                try { ClearSummoned(); } catch { }
+                Debug.Log(Plugin.LogTag + " 随叫随到：读档后队列已重建（clientStack 不落盘），在途标记作废");
+            }
         }
 
         /// <summary>商人离店（原版 `DismissCurrentClient`）：走的正是我们召唤那位就清标记。</summary>
@@ -301,6 +359,7 @@ namespace TraitsProbablyFun
                 //   （§ 这是**回退**上一版「队尾 + 空柜台当场叫上来」的行为；上一版又回退了 11-25 的「队首 + 叫走当前顾客」。）
                 try { mgr.AddNextClient(client); } catch { }
                 _summoned = client;
+                try { _summonedId = client != null ? client.identifier : ""; } catch { _summonedId = storeClientId; }
                 try { _summonedDay = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1; } catch { _summonedDay = -1; }
                 _deferDays = 0;
                 Debug.Log(Plugin.LogTag + " 随叫随到：排入队首 " + storeClientId

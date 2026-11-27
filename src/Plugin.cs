@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -396,6 +396,9 @@ namespace TraitsProbablyFun
                     BuiltOnDump.EnsureHook();
                 }
                 ThousandMiles.EnsureBackHook();   // 千千静听：内柜台「放上去立刻挂 5% 标签」钩子（幂等）
+                // 随叫随到：`clientStack` 不落盘（StoreClientManager.cs:7-8），读档后上一局的在途商人引用/天号
+                // 全部作废，不清就会把当天第二通电话误顺延到明天（审计 2026-11-27 #41）
+                SummonAnytime.OnGameLoaded();
                 // 没有垃圾：垃圾桶（走私暗格化）拒收存储类道具（照抄原版走私暗格判定）
                 if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashFilter.EnsureHook();
                 // 没有垃圾：读档后服务表是重建的，补挂「地下交易」开关（默认关）

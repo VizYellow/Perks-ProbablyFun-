@@ -716,6 +716,8 @@ namespace TraitsProbablyFun
                 // 这些「按天缓存」的静态字段会误判为「今天已经做过」）
                 ForeKnowledge.ResetSession();
                 NewspaperStand.ResetSessionCache();
+                // 随叫随到：「在途商人」是静态引用 + 天号，新局若不复位，上一局记的天号可能撞上本局同一天
+                SummonAnytime.ResetSummonState();
 
                 // 夏威夷之旅：**第一件事**就把三个随机特质塞进列表 —— 这样下面的 Has(...) 发放逻辑
                 // 和原版 StartingPerkContent.HandleNewGamePerk 都能看到它们（幂等，靠 mod data 标记防重复）。
