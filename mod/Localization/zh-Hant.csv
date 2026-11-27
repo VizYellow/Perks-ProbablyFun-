@@ -103,7 +103,7 @@ dsp_distributor_supplies_4,各個廠家已送來免費樣品（已收納進儲�
 dsp_better_broker_name,負責的掮客
 dsp_better_broker_description,市場委託和顧客更傾向於購買你擁有的大宗物品，尤其是在交租日。市場委託的物品要求不會重複。
 dsp_notorious_villain_name,知名惡棍
-dsp_notorious_villain_description,開局時每個中性或負面特質使你額外獲得30信用點。本特質被視為負面特質。
+dsp_notorious_villain_description,"開局時每個中性或負面特質使你額外獲得35信用點。本特質被視為負面特質。"
 dsp_cyberpsychosis_name,賽博精神病
 dsp_cyberpsychosis_description,初始特性槽位上限增加3個。開局時，這一特質會被替換為隨機點數為1點的負面特質。
 dsp_no_trash_janitor_1,我知道你對垃圾桶做了點手腳。

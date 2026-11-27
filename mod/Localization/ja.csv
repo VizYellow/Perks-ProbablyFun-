@@ -104,7 +104,7 @@ dsp_distributor_supplies_4,各社の無料サンプルは保管庫に収納済�
 dsp_better_broker_name,忠実なブローカー
 dsp_better_broker_description,"マーケット依頼と客は、あなたがすでに持っているかさばる品を求める傾向が強くなる。とくに家賃の日は顕著だ。マーケット依頼は同じ品を二度要求しない。"
 dsp_notorious_villain_name,札付きの悪党
-dsp_notorious_villain_description,開始時に選んだ中立またはマイナスの特性1つにつき、30クレジットを余分に得る。この特性はマイナス特性として扱われる。
+dsp_notorious_villain_description,"開始時に選んだ中立またはマイナスの特性1つにつき、35クレジットを余分に得る。この特性はマイナス特性として扱われる。"
 dsp_cyberpsychosis_name,サイバーサイコシス
 dsp_cyberpsychosis_description,"開始時の特性スロット上限が3増える。ゲーム開始時、この特性はランダムな1ポイントのマイナス特性に置き換わる。"
 dsp_no_trash_janitor_1,あのゴミ箱、何か細工しただろ。

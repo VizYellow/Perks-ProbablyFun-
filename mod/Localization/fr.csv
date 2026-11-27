@@ -104,7 +104,7 @@ dsp_distributor_supplies_4,Les échantillons de chaque fournisseur sont déjà d
 dsp_better_broker_name,Courtier consciencieux
 dsp_better_broker_description,"Les demandes du marché et les clients réclament plus volontiers les marchandises encombrantes que vous possédez déjà, surtout le jour du loyer. Les demandes du marché ne réclament jamais deux fois le même objet."
 dsp_notorious_villain_name,Célèbre scélérat
-dsp_notorious_villain_description,Chaque atout neutre ou négatif choisi vous rapporte 30 crédits supplémentaires au départ. Cet atout compte comme négatif.
+dsp_notorious_villain_description,"Chaque atout neutre ou négatif choisi vous rapporte 35 crédits supplémentaires au départ. Cet atout compte comme un atout négatif."
 dsp_cyberpsychosis_name,Cyberpsychose
 dsp_cyberpsychosis_description,"La limite d'emplacements d'atouts de départ augmente de 3. Au début de la partie, cet atout est remplacé par un atout négatif aléatoire de 1 point."
 dsp_no_trash_janitor_1,Je sais que vous avez trafiqué quelque chose à votre poubelle.

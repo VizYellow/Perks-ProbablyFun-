@@ -104,7 +104,7 @@ dsp_distributor_supplies_4,As amostras de todos os fornecedores já estão no de
 dsp_better_broker_name,Corretor Dedicado
 dsp_better_broker_description,"As Encomendas do mercado e os clientes têm mais chance de pedir itens volumosos que você já tem, especialmente no dia do aluguel. As Encomendas do mercado nunca pedem o mesmo item duas vezes."
 dsp_notorious_villain_name,Vilão Notório
-dsp_notorious_villain_description,Cada traço neutro ou negativo que você escolheu te dá 30 créditos extras no início. Este traço conta como negativo.
+dsp_notorious_villain_description,"Cada traço neutro ou negativo que você escolheu te dá 35 créditos extras no início. Este traço conta como um traço negativo."
 dsp_cyberpsychosis_name,Ciberpsicose
 dsp_cyberpsychosis_description,"Seu limite de slots de traço iniciais aumenta em 3. No início da partida, este traço é trocado por um traço negativo aleatório de 1 ponto."
 dsp_no_trash_janitor_1,Eu sei que você fez alguma coisa com aquela sua lixeira.

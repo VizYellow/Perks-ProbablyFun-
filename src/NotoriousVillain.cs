@@ -22,7 +22,7 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class NotoriousVillain
     {
-        internal const int CreditPerPerk = 30;   // owner 2026-11-18 按设计稿：40 → 30
+        internal const int CreditPerPerk = 35;   // owner 2026-11-27 加强：30 → 35（历史：40 → 30 → 35）
 
         private const string GrantedKey = "dsp_villain_granted_n";
         private static int _grantedN = -1;   // 内存缓存（新开档时 ResetSession 清掉）

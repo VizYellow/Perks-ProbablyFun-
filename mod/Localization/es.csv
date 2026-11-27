@@ -104,7 +104,7 @@ dsp_distributor_supplies_4,Las muestras de todos los proveedores ya están en el
 dsp_better_broker_name,Corredor diligente
 dsp_better_broker_description,"Los encargos del mercado y los clientes piden más a menudo objetos voluminosos que ya tienes, sobre todo el día de pagar el alquiler. Los encargos del mercado nunca piden dos veces el mismo objeto."
 dsp_notorious_villain_name,Villano de mala fama
-dsp_notorious_villain_description,Cada rasgo neutro o negativo que elijas te da 30 créditos extra al empezar. Este rasgo cuenta como negativo.
+dsp_notorious_villain_description,"Cada rasgo neutro o negativo que elijas te da 35 créditos extra al empezar. Este rasgo cuenta como rasgo negativo."
 dsp_cyberpsychosis_name,Ciberpsicosis
 dsp_cyberpsychosis_description,"El límite de espacios de rasgo inicial aumenta en 3. Al empezar la partida este rasgo se sustituye por un rasgo negativo aleatorio de 1 punto."
 dsp_no_trash_janitor_1,Sé que le has hecho algo a tu cubo de basura.

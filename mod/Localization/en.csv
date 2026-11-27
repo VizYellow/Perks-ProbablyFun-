@@ -103,7 +103,7 @@ dsp_distributor_supplies_4,Free samples from every supplier are already in the b
 dsp_better_broker_name,Dutiful Broker
 dsp_better_broker_description,"Market requests and customers are more likely to ask for bulky goods you already own, especially on rent day."
 dsp_notorious_villain_name,Notorious Villain
-dsp_notorious_villain_description,Each neutral or negative perk you picked gives you 30 extra credits at the start. This perk counts as negative.
+dsp_notorious_villain_description,"Each neutral or negative perk you picked gives you 35 extra credits at the start. This perk counts as a negative perk."
 dsp_cyberpsychosis_name,Cyberpsychosis
 dsp_cyberpsychosis_description,"Your starting perk slot limit is increased by 3. At the start of the run this perk is replaced by a random 1-point negative perk."
 dsp_no_trash_janitor_1,I know you did something to that trash can of yours.

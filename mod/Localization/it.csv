@@ -104,7 +104,7 @@ dsp_distributor_supplies_4,I campioni di ogni fornitore sono già nel magazzino.
 dsp_better_broker_name,Intermediario scrupoloso
 dsp_better_broker_description,"Gli incarichi del mercato e i clienti chiedono più spesso merci ingombranti che possiedi già, soprattutto il giorno dell'affitto. Gli incarichi del mercato non chiedono mai due volte lo stesso oggetto."
 dsp_notorious_villain_name,Malfattore famigerato
-dsp_notorious_villain_description,Ogni tratto neutro o negativo che hai scelto ti dà 30 crediti in più all'inizio. Questo tratto conta come negativo.
+dsp_notorious_villain_description,"Ogni tratto neutro o negativo che hai scelto ti dà 35 crediti in più all'inizio. Questo tratto conta come tratto negativo."
 dsp_cyberpsychosis_name,Ciberpsicosi
 dsp_cyberpsychosis_description,"Il limite di slot per i tratti iniziali aumenta di 3. All'inizio della partita questo tratto viene sostituito da un tratto negativo casuale da 1 punto."
 dsp_no_trash_janitor_1,So che hai fatto qualcosa al tuo bidone della spazzatura.
