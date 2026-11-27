@@ -122,6 +122,79 @@ namespace TraitsProbablyFun
  // Fix: while a phone dialog is running, treat any queued client as a contact.
  private static bool _inPhoneCall;
 
+
+        // ---------------- 在途去重（owner 2026-11-27） ----------------
+        private static StoreClient _summoned;            // 上次亲手插队首的那位（引用比对）
+        private static int _summonedDay = -1;            // 那次召唤的天号（引用失效时的退化口径）
+        private static int _deferDays;                   // 连续顺延计数：第2通 day+1、第3通 day+2…
+        private static bool _forwarding;                 // 转发标记，防止顺延调用再被拦
+        private static StoreClientInstance _dismissing;   // DismissCurrentClient 前的当前顾客（实例包装）
+
+        /// <summary>店里/队列里是否还有我们召唤的在途商人。</summary>
+        private static bool HasSummonedInFlight()
+        {
+            try
+            {
+                if (_summoned == null) return false;
+                var store = PlayerStore.Instance;
+                if (store == null) return false;
+                var cur = store.currentClientInstance;
+                if (cur != null)
+                {
+                    StoreClient curBp = null;
+                    try { curBp = cur.GetClientBlueprint(); } catch { }
+                    if (curBp != null && curBp == _summoned) return true;
+                }
+
+                var mgr = store.storeClientManager;
+                var stack = mgr != null ? mgr.clientStack : null;
+                if (stack != null)
+                {
+                    for (int i = 0; i < stack.Count; i++)
+                        if (stack[i] == _summoned) return true;
+                }
+
+                // 退化口径：引用找不到（读档/重建）⇒ 同一天内只插一次
+                int today = -1;
+                try { today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1; } catch { }
+                return today >= 0 && _summonedDay == today;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>清在途标记（商人离店 / 换天）。</summary>
+        private static void ClearSummoned()
+        {
+            _summoned = null;
+            _summonedDay = -1;
+            _deferDays = 0;
+        }
+
+        /// <summary>商人离店（原版 `DismissCurrentClient`）：走的正是我们召唤那位就清标记。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.DismissCurrentClient))]
+        internal static class SummonedLeavePatch
+        {
+            private static void Prefix(PlayerStore __instance)
+            {
+                try { _dismissing = __instance != null ? __instance.currentClientInstance : null; } catch { _dismissing = null; }
+            }
+
+            private static void Postfix()
+            {
+                try
+                {
+                    StoreClient dismissedBp = null;
+                    try { if (_dismissing != null) dismissedBp = _dismissing.GetClientBlueprint(); } catch { }
+                    if (dismissedBp != null && dismissedBp == _summoned)
+                    {
+                        ClearSummoned();
+                        Debug.Log(Plugin.LogTag + " 随叫随到：召唤的商人已离店，在途标记清除");
+                    }
+                    _dismissing = null;
+                }
+                catch { }
+            }
+        }
  [HarmonyPatch(typeof(PhoneUIManager), nameof(PhoneUIManager.StartPhoneDialog), new[] { typeof(long) })]
  internal static class PhoneStartPatch
  {
@@ -160,6 +233,7 @@ namespace TraitsProbablyFun
         private static bool QueuePrefix(PlayerStore __instance, string storeClientId, int day)
         {
             if (!Active || __instance == null) return true;
+            if (_forwarding) return true;          // 「顺延转发」自己调的回原版，别再拦
  if (!_inPhoneCall && !IsPhoneAlias(storeClientId)) return true;
  _inPhoneCall = false;
 
@@ -178,6 +252,32 @@ namespace TraitsProbablyFun
                 }
             }
             catch { }
+
+            // ---- 在途去重（owner 2026-11-27）----
+            // 已经有一个「随叫随到」插进店里的商人时，第二通电话不再重复插队首
+            // （否则两个商人抢同一个前台，后到那位会「空手」），改成走原版持久队列顺延 day+1、day+2…
+            // 判定优先用「我们插进去那一条的引用」；引用失效（读档重建）则退化为「同一天只插一次」。
+            if (HasSummonedInFlight())
+            {
+                if (_deferDays <= 0) _deferDays = 1;
+                else _deferDays++;
+                int delay = _deferDays;
+                try
+                {
+                    _forwarding = true;
+                    try { __instance.QueueFuturClient(storeClientId, day + delay); }
+                    finally { _forwarding = false; }
+                    Debug.Log(Plugin.LogTag + " 随叫随到：已有在途商人，第二次电话顺延到 day+" + delay
+                              + "（" + storeClientId + "，走原版持久队列）");
+                }
+                catch (Exception e)
+                {
+                    _forwarding = false;
+                    Debug.LogWarning(Plugin.LogTag + " 随叫随到：顺延排队失败，退回原版排队 " + e.Message);
+                    return true;
+                }
+                return false;
+            }
 
             try
             {
@@ -200,6 +300,9 @@ namespace TraitsProbablyFun
                 //     也不往对白里插「别挡道」。什么时候上来交给玩家按铃 / 当前顾客离开后的原版流程。
                 //   （§ 这是**回退**上一版「队尾 + 空柜台当场叫上来」的行为；上一版又回退了 11-25 的「队首 + 叫走当前顾客」。）
                 try { mgr.AddNextClient(client); } catch { }
+                _summoned = client;
+                try { _summonedDay = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1; } catch { _summonedDay = -1; }
+                _deferDays = 0;
                 Debug.Log(Plugin.LogTag + " 随叫随到：排入队首 " + storeClientId
                           + "（stockType=" + StockTypeOf(storeClientId) + ", amountSpent=" + AmountSpentOf(storeClientId) + "）"
                           + "（不赶人、不自动叫上来，等按铃/当前顾客离开）");
@@ -236,6 +339,7 @@ namespace TraitsProbablyFun
             private static void Postfix()
             {
                 try { _inPhoneCall = false; } catch { }
+                try { ClearSummoned(); } catch { }     // 换天：上一日的在途标记作废
             }
         }
 
