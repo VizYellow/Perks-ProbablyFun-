@@ -624,7 +624,7 @@ dsp_service_underground_trade_tooltip,每晚用垃圾桶裡的物品進行地下
 dsp_service_underground_trade_hint,需要先開啟清潔服務。
 dsp_service_stable_partnership,穩定合作
 dsp_sunday_name,禮拜日
-dsp_sunday_description,每天會多一名顧客但禮拜日不再有普通顧客上門。在禮拜日，你會收到一瓶葡萄酒並蒙福。
+dsp_sunday_description,每天會多一名顧客，但禮拜日不會有普通顧客上門。在禮拜日，你會收到一瓶葡萄酒並臨時擁有幸運兒特質（品質隨下層區聲望提高），還會有一位糧站供應商上門半價收購食品。
 dsp_career_advice_name,生涯諮詢服務
 dsp_career_advice_description,初始特性槽位上限減少1個，因為專業的諮詢師為您排除了職業生涯的一切岔路。由於贊助商的廣告，本特質顯示為正面特質。
 dsp_millions_event_name,改造體狂潮

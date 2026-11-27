@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,Lance chaque nuit le marché noir avec les
 dsp_service_underground_trade_hint,Activez d'abord le service de nettoyage.
 dsp_service_stable_partnership,Partenariat stable
 dsp_sunday_name,Dimanche
-dsp_sunday_description,"Vous avez un client de plus chaque jour, mais le dimanche aucun client normal ne viendra. Le dimanche, vous recevez une bouteille de vin et vous êtes béni."
+dsp_sunday_description,"Un client de plus chaque jour, mais aucun client normal ne vient le dimanche. Le dimanche, vous recevez une bouteille de vin et obtenez temporairement le trait Bonne étoile (la qualité du vin augmente avec la réputation dans les Strates inférieures), et un Fournisseur de la banque alimentaire passe acheter de la nourriture à moitié prix."
 dsp_career_advice_name,Service d'orientation professionnelle
 dsp_career_advice_description,"Votre limite d'emplacements d'avantages diminue de 1, car le conseiller professionnel vous a écarté de toutes les mauvaises voies de votre carrière. Grâce à la publicité du sponsor, cet avantage est présenté comme positif."
 dsp_millions_event_name,Euphorie des augmentés

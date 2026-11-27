@@ -624,7 +624,7 @@ dsp_service_underground_trade_tooltip,Runs the underground trade each night usin
 dsp_service_underground_trade_hint,Turn on the janitorial service first.
 dsp_service_stable_partnership,Stable Partnership
 dsp_sunday_name,Sunday
-dsp_sunday_description,"You get one more customer every day, but on Sundays no normal customers will visit. On Sunday, you receive a bottle of wine and are blessed."
+dsp_sunday_description,"Every day brings one extra customer, but no regular customers come on Sunday. On Sunday you receive a bottle of wine and temporarily gain the Lucky perk (wine quality rises with Lower Levels reputation), and a Food Bank Supplier visits to buy food at half price."
 dsp_career_advice_name,Career Counseling Service
 dsp_career_advice_description,"Your starting perk slot limit is reduced by 1, because the professional counselor steered you clear of every wrong path in your career. Thanks to the sponsor's ads, this perk is shown as a positive one."
 dsp_millions_event_name,Aug Frenzy

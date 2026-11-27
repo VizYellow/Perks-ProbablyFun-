@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,Ogni notte avvia il mercato nero con gli o
 dsp_service_underground_trade_hint,Attiva prima le pulizie.
 dsp_service_stable_partnership,Partnership stabile
 dsp_sunday_name,Domenica
-dsp_sunday_description,"Ogni giorno ricevi un cliente in più, ma la domenica non verranno clienti normali. La domenica ricevi una bottiglia di vino e sei benedetto."
+dsp_sunday_description,"Ogni giorno ricevi un cliente in più, ma la domenica non arrivano clienti normali. La domenica ricevi una bottiglia di vino e ottieni temporaneamente il tratto Fortunato (la qualità del vino sale con la reputazione nei Livelli inferiori), e un Fornitore della banca alimentare passa ad acquistare cibo a metà prezzo."
 dsp_career_advice_name,Servizio di consulenza professionale
 dsp_career_advice_description,"Il limite degli slot dei vantaggi iniziali si riduce di 1, perché il consulente professionista ti ha allontanato da ogni strada sbagliata della carriera. Grazie alla pubblicità dello sponsor, questo vantaggio viene mostrato come positivo."
 dsp_millions_event_name,Febbre degli aumentati

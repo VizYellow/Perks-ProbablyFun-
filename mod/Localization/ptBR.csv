@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,Faz o mercado negro toda noite usando iten
 dsp_service_underground_trade_hint,Ligue primeiro o serviço de limpeza.
 dsp_service_stable_partnership,Parceria estável
 dsp_sunday_name,Domingo
-dsp_sunday_description,"Você recebe um cliente a mais por dia, mas aos domingos nenhum cliente comum virá. No domingo, você recebe uma garrafa de vinho e é abençoado."
+dsp_sunday_description,"Você recebe um cliente a mais por dia, mas aos domingos não vêm clientes comuns. No domingo você recebe uma garrafa de vinho e ganha temporariamente o traço Sortudo (a qualidade do vinho sobe com a reputação nos Níveis Inferiores), e um Fornecedor do Banco de Alimentos passa para comprar comida pela metade do preço."
 dsp_career_advice_name,Serviço de aconselhamento de carreira
 dsp_career_advice_description,"Seu limite de espaços de vantagens iniciais é reduzido em 1, porque o conselheiro profissional o afastou de todos os caminhos errados da carreira. Graças à propaganda do patrocinador, esta vantagem aparece como positiva."
 dsp_millions_event_name,Frenesi dos aumentados

@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,매일 밤 쓰레기통 안의 물건으�
 dsp_service_underground_trade_hint,먼저 청소 서비스를 켜야 합니다.
 dsp_service_stable_partnership,안정적인 거래
 dsp_sunday_name,일요일
-dsp_sunday_description,"매일 손님이 한 명 더 오지만, 일요일에는 일반 손님이 오지 않습니다. 일요일에는 와인 한 병을 받고 축복을 받습니다."
+dsp_sunday_description,"매일 손님이 한 명 더 오지만, 일요일에는 일반 손님이 오지 않습니다. 일요일에는 와인 한 병을 받고 일시적으로 행운아 특성을 얻습니다(술 품질은 하층구 평판에 따라 올라갑니다). 또한 식량 은행 공급업자가 방문해 식량을 반값에 사갑니다."
 dsp_career_advice_name,진로 상담 서비스
 dsp_career_advice_description,시작 특성 슬롯 상한이 1개 줄어듭니다. 전문 상담사가 당신의 경력에서 모든 잘못된 갈림길을 없애줬기 때문입니다. 후원사의 광고 덕분에 이 특성은 긍정 특성으로 표시됩니다.
 dsp_millions_event_name,개조체 광풍

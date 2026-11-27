@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,Cada noche realiza el mercado negro con ob
 dsp_service_underground_trade_hint,Activa primero el servicio de limpieza.
 dsp_service_stable_partnership,Asociación estable
 dsp_sunday_name,Domingo
-dsp_sunday_description,"Cada día recibes un cliente más, pero los domingos no vendrán clientes normales. El domingo recibes una botella de vino y eres bendecido."
+dsp_sunday_description,"Cada día recibes un cliente más, pero los domingos no vienen clientes normales. El domingo recibes una botella de vino y obtienes temporalmente el rasgo La fortuna te sonríe (la calidad del vino sube con la reputación en los Niveles inferiores), y un Proveedor del Banco de Alimentos pasa a comprar comida a mitad de precio."
 dsp_career_advice_name,Servicio de orientación profesional
 dsp_career_advice_description,"Tu límite de ranuras de ventajas iniciales se reduce en 1, porque el consejero profesional te apartó de todo camino equivocado en tu carrera. Gracias a la publicidad del patrocinador, esta ventaja se muestra como positiva."
 dsp_millions_event_name,Fiebre de los aumentados

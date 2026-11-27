@@ -624,7 +624,7 @@ dsp_service_underground_trade_tooltip,每晚用垃圾桶里的物品进行地下
 dsp_service_underground_trade_hint,需要先开启清洁服务。
 dsp_service_stable_partnership,稳定合作
 dsp_sunday_name,礼拜日
-dsp_sunday_description,每天会多一名顾客但礼拜日不再有普通顾客上门。在礼拜日，你会收到一瓶葡萄酒并蒙福。
+dsp_sunday_description,每天会多一名顾客，但礼拜日不会有普通顾客上门。在礼拜日，你会收到一瓶葡萄酒并临时拥有幸运儿特质（品质随下层区声望提高），还会有一位粮站供应商上门半价收购食品。
 dsp_career_advice_name,生涯咨询服务
 dsp_career_advice_description,初始特性槽位上限减少1个，因为专业的咨询师为您排除了职业生涯的一切岔路。由于赞助商的广告，本特质显示为正面特质。
 dsp_millions_event_name,改造体狂潮

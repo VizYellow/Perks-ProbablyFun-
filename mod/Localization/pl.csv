@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,Co noc prowadzi czarny rynek z przedmiotó
 dsp_service_underground_trade_hint,Najpierw włącz usługę sprzątania.
 dsp_service_stable_partnership,Stała współpraca
 dsp_sunday_name,Niedziela
-dsp_sunday_description,"Każdego dnia przychodzi o jednego klienta więcej, ale w niedziele nie przyjdą zwykli klienci. W niedzielę otrzymujesz butelkę wina i jesteś błogosławiony."
+dsp_sunday_description,"Każdego dnia przychodzi o jednego klienta więcej, ale w niedziele nie przychodzą zwykli klienci. W niedzielę otrzymujesz butelkę wina i tymczasowo zyskujesz cechę Szczęście (jakość wina rośnie wraz z reputacją w Niższych Poziomach), a Dostawca banku żywności odwiedza cię i kupuje jedzenie za pół ceny."
 dsp_career_advice_name,Poradnictwo zawodowe
 dsp_career_advice_description,"Limit slotów atutów na starcie spada o 1, bo profesjonalny doradca odsunął cię od każdej złej ścieżki w karierze. Dzięki reklamie sponsora ten atut jest pokazywany jako pozytywny."
 dsp_millions_event_name,Gorączka augmentowanych

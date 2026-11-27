@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,Führt jede Nacht den Untergrundhandel mit
 dsp_service_underground_trade_hint,Schalte zuerst den Reinigungsdienst ein.
 dsp_service_stable_partnership,Stabile Partnerschaft
 dsp_sunday_name,Sonntag
-dsp_sunday_description,"Jeden Tag kommt ein Kunde mehr, aber sonntags kommen keine normalen Kunden. Am Sonntag erhältst du eine Flasche Wein und bist gesegnet."
+dsp_sunday_description,"Jeden Tag kommt ein Kunde mehr, aber sonntags kommen keine normalen Kunden. Am Sonntag erhältst du eine Flasche Wein und bekommst vorübergehend den Perk Glückspilz (die Weinqualität steigt mit dem Ruf in den Unterdecks), außerdem kommt ein Tafellieferant vorbei und kauft Lebensmittel zum halben Preis."
 dsp_career_advice_name,Karriereberatung
 dsp_career_advice_description,"Dein Startlimit für Perkplätze sinkt um 1, weil der professionelle Berater dich von jedem falschen Karriereweg ferngehalten hat. Dank der Werbung des Sponsors wird dieser Perk als positiv angezeigt."
 dsp_millions_event_name,Aug-Raserei
