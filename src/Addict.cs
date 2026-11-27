@@ -78,7 +78,12 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!StartingOptions.Has(StartingOptions.PerkAddict)) return;
+                if (!StartingOptions.Has(StartingOptions.PerkAddict))
+                {
+                    Debug.Log(Plugin.LogTag + " 瘾君子：跳过（本档没选这个特质，reason=" + reason + "）");
+                    return;
+                }
+                Debug.Log(Plugin.LogTag + " 瘾君子：进入结算（reason=" + reason + "）");
                 LogPointState(reason);
                 if (ModData.GetBool(DoneKey, false))
                 {
@@ -87,7 +92,11 @@ namespace TraitsProbablyFun
                 }
 
                 var store = PlayerStore.Instance;
-                if (store == null) return;
+                if (store == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 瘾君子：跳过（PlayerStore 还没就绪，reason=" + reason + "）");
+                    return;
+                }
 
                 // ① 算开局点数合计（花掉的为正、送点的为负；本特质 0 点不影响）
                 int total = 0, counted = 0;
@@ -108,6 +117,7 @@ namespace TraitsProbablyFun
 
                 if (missing <= 0)
                 {
+                    Debug.Log(Plugin.LogTag + " 瘾君子：跳过（点数合计 " + total + " ≥ 0，没有欠点，reason=" + reason + "）");
                     ModData.SetBool(DoneKey, true);
                     return;
                 }
@@ -134,7 +144,7 @@ namespace TraitsProbablyFun
                 }
                 if (pool.Count == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 瘾君子：原版四种成瘾已经全在身上，本次不再补");
+                    Debug.Log(Plugin.LogTag + " 瘾君子：跳过（成瘾池里可选为 0，同名成瘾已在身上，reason=" + reason + "）");
                     ModData.SetBool(DoneKey, true);
                     return;
                 }
@@ -220,6 +230,103 @@ namespace TraitsProbablyFun
                           + "，已结算标记=" + ModData.GetBool(DoneKey, false));
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子诊断失败 " + e.Message); }
+        }
+
+        // ============================ 选牌界面诊断（owner 2026-11-27 P0）============================
+        // 反编译里两个 `CanStart()` 只判 `UsedPoints() <= 3`、无下限；为了定死「到底卡在哪一步」，
+        // 在**两份实现**上都挂 Postfix（游戏里用哪份取决于版本：`PerkUIController` = 老选牌页，
+        // `NewGamePerksUI` / `SlotView` = 新选牌页，后两者是 private static ⇒ 用字符串名挂）。
+        // 只在「当前已选里有 dsp_addict」时打，且同样的值只打一次，不刷屏。
+
+        private static string _lastPointLine;
+
+        /// <summary>当前已选特质里有没有 dsp_addict（选牌阶段的列表在 NewGameData / PerkUIController 里各有一份）。</summary>
+        private static bool AddictPicked()
+        {
+            try
+            {
+                var list = NewGameData.Instance != null ? NewGameData.Instance.startingPerks : null;
+                if (list != null)
+                {
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        var sp = list[i];
+                        if (sp != null && sp.id == "dsp_addict") return true;
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static void LogCanStart(string which, int count, int maxCount, int point, int maxPoint, bool result)
+        {
+            try
+            {
+                if (!AddictPicked()) return;
+                string line = which + "：count " + count + "/" + maxCount + " point " + point + "/" + maxPoint
+                              + " 结果 " + result;
+                if (line == _lastPointLine) return;          // 同值不重复打
+                _lastPointLine = line;
+                Debug.Log(Plugin.LogTag + " 瘾君子诊断：" + line);
+            }
+            catch { }
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(PerkUIController), nameof(PerkUIController.CanStart))]
+        internal static class CanStartDiagPatch
+        {
+            private static void Postfix(PerkUIController __instance, bool __result)
+            {
+                try
+                {
+                    // 老选牌页的字段都是 private：拿不到 count/point，就只打结果 + 可用反射读到的保险值
+                    int count = -1, point = -1, maxCount = -1, maxPoint = -1;
+                    try
+                    {
+                        var t = typeof(PerkUIController);
+                        var fCount = t.GetField("currentPerkCount", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                        var fPoint = t.GetField("currentPerkPoint", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                        var fMaxCount = t.GetField("maxPerkCount", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                        var fMaxPoint = t.GetField("maxPerkPoint", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                        if (fCount != null) count = (int)fCount.GetValue(__instance);
+                        if (fPoint != null) point = (int)fPoint.GetValue(__instance);
+                        if (fMaxCount != null) maxCount = (int)fMaxCount.GetValue(__instance);
+                        if (fMaxPoint != null) maxPoint = (int)fMaxPoint.GetValue(__instance);
+                    }
+                    catch { }
+                    LogCanStart("旧选牌页 CanStart", count, maxCount, point, maxPoint, __result);
+                }
+                catch { }
+            }
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(NewGamePerksUI), "CanStart")]
+        internal static class NewPerksCanStartDiagPatch
+        {
+            private static void Postfix(bool __result)
+            {
+                try
+                {
+                    int count = -1, point = -1, maxCount = -1, maxPoint = -1;
+                    try
+                    {
+                        var t = typeof(NewGamePerksUI);
+                        const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+                        var mPoints = t.GetMethod("UsedPoints", F);
+                        var mMax = t.GetMethod("MaxPerkCount", F);
+                        if (mPoints != null) point = (int)mPoints.Invoke(null, null);
+                        if (mMax != null) maxCount = (int)mMax.Invoke(null, null);
+                        // `SelectedPerks` 是个属性（=> NewGameData.Instance.startingPerks），不是字段 ⇒ 直接读那份列表
+                        var sel = NewGameData.Instance != null ? NewGameData.Instance.startingPerks : null;
+                        if (sel != null) count = sel.Count;
+                        maxPoint = NewGamePerksUI.MAX_PERK_POINT;
+                    }
+                    catch { }
+                    LogCanStart("新选牌页 CanStart", count, maxCount, point, maxPoint, __result);
+                }
+                catch { }
+            }
         }
 
         /// <summary>开局一进存档就把点数状态写进日志（见 LogPointState 的说明）。</summary>
