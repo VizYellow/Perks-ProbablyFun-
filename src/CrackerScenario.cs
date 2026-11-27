@@ -114,6 +114,28 @@ namespace TraitsProbablyFun
             Debug.Log(Plugin.LogTag + " 开箱者：开局发货");
             try
             {
+                // 0) 基础店铺吸引力 -50（owner 2026-11-27 规格，2026-11-28 恢复：acf3dd6 误删）。
+                //    字段就是原版那个：PlayerStore.baseStoreAttractiveness（PlayerStore.cs:117 = 250；
+                //    GetCurrentStoreAttractiveness()（:2374）直接拿它减垃圾惩罚再加投影加成；
+                //    装修 RENOVATION1 的官方加成也是 baseStoreAttractiveness += 150，同一套写法）。
+                //    幂等：ModData dsp_cracker_attract_done，只扣一次，读档/再开门不会重复扣；
+                //    c3be236~acf3dd6 之间开过局的档已经扣过（键为 true），不会重复扣。
+                try
+                {
+                    if (!ModData.GetBool(AttractKey, false))
+                    {
+                        var attractStore = PlayerStore.Instance;
+                        if (attractStore != null)
+                        {
+                            attractStore.baseStoreAttractiveness += AttractPenalty;
+                            ModData.SetBool(AttractKey, true);
+                            Debug.Log(Plugin.LogTag + " 开箱者：基础店铺吸引力 " + AttractPenalty
+                                      + "（当前 " + attractStore.baseStoreAttractiveness + "）");
+                        }
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：调整基础吸引力失败 " + e.Message); }
+
                 // 0) 先定下这一局的 2 个箱子类型（后面发「对应类型」的芯片要用），
                 //    并把它们记进「欠着的箱子」清单 —— 发失败时开门会补。
                 var crateIds = PickCrates(CrateCount);

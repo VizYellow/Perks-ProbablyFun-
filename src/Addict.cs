@@ -30,6 +30,21 @@ namespace TraitsProbablyFun
         private const string DoneKey = "dsp_addict_done";
 
         /// <summary>
+        /// 「本档已发过哪些成瘾」名单（逗号分隔，2026-11-28 owner 口径 A）：
+        ///   旧判据是「身上现在有几个成瘾」，于是玩家按原版流程**戒掉**成瘾后（特质从
+        ///   `startingPerks` 移除），开门复核（`Plugin.cs` 的 `Addict.ApplyAtNewGame("开门复核")`）
+        ///   会把它当成「还没发过」→ 第二天又补回来（玩家 Ephemeral：「蠕动18天戒掉了俩成瘾过一天又给我加了俩」）。
+        ///   改成记名单：**发出去过的永远算已发**，戒断掉的不再补发；开门复核只补「从没发过」的。
+        /// </summary>
+        private const string GrantedIdsKey = "dsp_addict_granted_ids";
+
+        /// <summary>
+        /// 开局那一刻算出的「欠几点」快照（0..3）。当前列表会随局中特质增减漂移
+        /// （赛博精神病替换、雄星壮志、心灵重编程器），所以只认第一次结算的值。
+        /// </summary>
+        private const string MissingKey = "dsp_addict_missing";
+
+        /// <summary>
         /// 「替换送点」补偿（owner 2026-11-28 / #43）：赛博精神病 cost=0 被 `Cyberpsychosis.BeforeRunStarts()`
         /// 换成随机 1 点负面（cost=-1）时，点数合计会从 6 掉到 5，瘾君子按 5 算就只发 2 个成瘾，
         /// 等于把「替换白送的 1 点」折算成少一个成瘾 —— owner 判定这不对。
@@ -37,6 +52,41 @@ namespace TraitsProbablyFun
         /// 单次消费（用完清零），非瘾君子的档也会在结算入口清掉，不会留到下一局。
         /// </summary>
         private const string CompKey = "dsp_addict_replace_comp";
+
+        /// <summary>读取「本档已发过的成瘾 id 名单」（逗号分隔）。</summary>
+        private static HashSet<string> ReadGrantedIds()
+        {
+            var set = new HashSet<string>();
+            try
+            {
+                string raw = ModData.Get(GrantedIdsKey, "");
+                if (string.IsNullOrEmpty(raw)) return set;
+                foreach (var part in raw.Split(','))
+                {
+                    var id = part.Trim();
+                    if (!string.IsNullOrEmpty(id) && !set.Contains(id)) set.Add(id);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 瘾君子：读已发名单失败 " + e.Message);
+            }
+            return set;
+        }
+
+        private static void WriteGrantedIds(HashSet<string> set)
+        {
+            try { ModData.Set(GrantedIdsKey, Join(set)); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：写已发名单失败 " + e.Message); }
+        }
+
+        /// <summary>把集合拼成稳定顺序的逗号串（只收池子里的 id）。</summary>
+        private static string Join(HashSet<string> set)
+        {
+            var list = new List<string>();
+            foreach (var pid in AddictionPool) if (set.Contains(pid)) list.Add(pid);
+            return string.Join(",", list.ToArray());
+        }
 
         /// <summary>替换类特质（赛博精神病等）改变点数合计时调用：delta = 替换前的点数合计 − 替换后。</summary>
         internal static void NoteReplacementCompensation(int delta, string reason)
@@ -150,9 +200,7 @@ namespace TraitsProbablyFun
                 Debug.Log(Plugin.LogTag + " 瘾君子：结算前 total=" + total + " 欠=" + missing
                           + "（" + reason + "，" + counted + " 个特质）");
 
-                // ② ★ 幂等靠「已经有多少个成瘾在身上」而不是一次性标记：
-                //    这样「开局时先按当时的列表发一次、之后再复核补齐」不会重复发，
-                //    也能兜住「赛博精神病 / 星际迷航」等把低费特质换成别的、导致欠点变化的时序问题。
+                // ② 幂等 = 「本档发过哪些成瘾」（名单），不是「身上现在有几个」
                 var present = new HashSet<string>();
                 for (int i = 0; i < perks.Count; i++)
                 {
@@ -162,24 +210,52 @@ namespace TraitsProbablyFun
                     try { id = sp.id; } catch { }
                     if (!string.IsNullOrEmpty(id)) present.Add(id);
                 }
-                int have = 0;
-                foreach (var pid in AddictionPool) if (present.Contains(pid)) have++;
+
+                var grantedIds = ReadGrantedIds();
+                bool firstSettlement = grantedIds.Count == 0;
+                if (firstSettlement)
+                {
+                    // 第一次结算：把玩家自己在开局界面选的成瘾也算进「已发」，免得重复补
+                    foreach (var pid in AddictionPool) if (present.Contains(pid)) grantedIds.Add(pid);
+                }
+
+                // 欠点也只认第一次的快照（局中特质增减不让它漂移）
+                int snapshot = -1;
+                try { snapshot = ModData.GetInt(MissingKey, -1); } catch { snapshot = -1; }
+                if (snapshot >= 0)
+                {
+                    if (snapshot != missing)
+                    {
+                        Debug.Log(Plugin.LogTag + " 瘾君子：欠点按开局快照 " + snapshot + "（当前列表算出来是 "
+                                  + missing + "，忽略漂移）");
+                    }
+                    missing = snapshot;
+                }
+                else
+                {
+                    try { ModData.SetInt(MissingKey, missing); } catch { }
+                }
+
+                int have = grantedIds.Count;
                 int need = Math.Max(0, missing - have);
 
                 if (need <= 0)
                 {
+                    WriteGrantedIds(grantedIds);
                     Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
-                              + " → 发 0 个成瘾（身上已有 " + have + " 个，无需补）");
+                              + " → 发 0 个成瘾（已发过 " + have + " 个 [" + Join(grantedIds)
+                              + "]，无需补；戒断掉的不会重发）");
                     return;
                 }
 
-                // ③ 洗牌（runID + 欠点 固定种子）后从「还没在身上」的池子里取 need 个
+                // ③ 洗牌（runID + 欠点 固定种子）后从「没发过、也不在身上」的池子里取 need 个
                 var pool = new List<string>();
-                foreach (var pid in AddictionPool) if (!present.Contains(pid)) pool.Add(pid);
+                foreach (var pid in AddictionPool) if (!grantedIds.Contains(pid) && !present.Contains(pid)) pool.Add(pid);
                 if (pool.Count == 0)
                 {
+                    WriteGrantedIds(grantedIds);
                     Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
-                              + " → 发 0 个成瘾（池子已空，六种成瘾全在身上）");
+                              + " → 发 0 个成瘾（池子已空，剩下没发过的都被身上已有的占了）");
                     return;
                 }
                 int seed = Fnv1a((store.runID ?? "") + "|" + missing);
@@ -201,6 +277,7 @@ namespace TraitsProbablyFun
                     if (perk == null) continue;
                     try { perks.Add(perk); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：加入 " + id + " 失败 " + e.Message); continue; }
                     granted.Add(id);
+                    grantedIds.Add(id);       // 发出去的立刻记进「已发过」名单，永不再补
                     // 我们自己的成瘾（零食成瘾 / 吸血鬼）开局效果要补跑一次
                     if (id.StartsWith("dsp_", StringComparison.Ordinal))
                     {
@@ -214,7 +291,9 @@ namespace TraitsProbablyFun
 
                 Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
                           + " → 发 " + granted.Count + " 个成瘾（" + (granted.Count > 0 ? string.Join(",", granted.ToArray()) : "无")
-                          + "；身上原有 " + have + " 个）");
+                          + "；已发过 " + have + " 个 [" + Join(grantedIds) + "]" + (firstSettlement ? "，本次为首次结算" : "")
+                          + "）");
+                WriteGrantedIds(grantedIds);
                 ModData.SetBool(DoneKey, true);
             }
             catch (Exception e)
