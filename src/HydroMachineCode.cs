@@ -32,12 +32,13 @@ namespace TraitsProbablyFun
         internal const string OurNoteMachineTag = "DSP_HYDRO_NOTE_MACHINE";
 
         /// <summary>
-        /// 每晚污染扣血判定次数（owner 2026-11-28 削弱：原 1 次 → **2 次**）。
+        /// 每晚污染扣血判定次数（**owner 2026-11-27 加强：2 次 → 改回 1 次**；
+        /// 更早的历史：原版是每 tick 一次、一晚 8 次 → 2026-11-20 降到 1 次 → 2026-11-28 升到 2 次）。
         /// 原版 `HandleContaminant` 是「每个 tick 一次、一晚 8 次」，8 次会把血量一晚打穿到 1%；
         /// 我们 2026-11-20 先降到 1 次（≈1900/晚 ≈20% 血量），owner 觉得太宽容，2026-11-28 定为 2 次
         /// （双倍扣血，仍然只降档、不杀植物，血量照旧钳在 1% = 100）。
         /// </summary>
-        private const int ContaminantChecksPerNight = 2;
+        private const int ContaminantChecksPerNight = 1;
 
         /// <summary>
         /// 收成探针（原版 `PlantHarvest.Deliver` 的**后置结果**）。
@@ -236,7 +237,7 @@ namespace TraitsProbablyFun
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：生长钩子失败 " + e.Message); }
 
-            // ── 伤害：污染物复用原版 `HandleContaminant`，一晚结算 `ContaminantChecksPerNight` 次（现为 2）──
+            // ── 伤害：污染物复用原版 `HandleContaminant`，一晚结算 `ContaminantChecksPerNight` 次（现为 1）──
             // 水槽里是我们每晚补的一瓶「当天的水」（`AddWater(..., useRange:true, 今天纯度, 今天纯度)`，
             // 和原版水龙头取水一字不差），于是原版这步能直接跑：
             //   HandleContaminant→ 6 种污染物分项查原版分档表、乘种子抗性/污染影响
@@ -247,7 +248,9 @@ namespace TraitsProbablyFun
             // ⚠ owner 2026-11-20 定稿：原版 `HandleContaminant` 是「每个 tick 一次、一晚 8 次」，
             //   而水管强制灌 80~91.5% 脏水、没得净化，8 次会把血量一晚打穿到 1%（钳 100）。
             //   当时改回**一晚 1 次**（≈1900/晚 ≈ 20% 血量）。
-            // ⚠ owner 2026-11-28（削弱）：1 次太宽容 ⇒ 改为**一晚 2 次**（`ContaminantChecksPerNight`），
+            // ⚠ owner 2026-11-27（加强）：2 次太狠 ⇒ **改回一晚 1 次**（`ContaminantChecksPerNight`）。
+            //   历史：2026-11-20 由「一晚 8 次」降到 1 次；2026-11-28 曾升到 2 次，现再改回 1 次。
+            //   （旧口径备忘）1 次太宽容 ⇒ 改为**一晚 2 次**（`ContaminantChecksPerNight`），
             //   同一瓶「当天的水」连判两次 = 双倍扣血；仍然只降档、不杀植物，血量照旧钳在 1%。
             //   生长进度仍是 +8，与扣血解耦。
             try { HydroQuestion.RefillWaterForVanillaChecks("机器结算"); } catch { }
