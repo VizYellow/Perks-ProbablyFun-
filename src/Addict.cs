@@ -30,6 +30,32 @@ namespace TraitsProbablyFun
         private const string DoneKey = "dsp_addict_done";
 
         /// <summary>
+        /// 「替换送点」补偿（owner 2026-11-28 / #43）：赛博精神病 cost=0 被 `Cyberpsychosis.BeforeRunStarts()`
+        /// 换成随机 1 点负面（cost=-1）时，点数合计会从 6 掉到 5，瘾君子按 5 算就只发 2 个成瘾，
+        /// 等于把「替换白送的 1 点」折算成少一个成瘾 —— owner 判定这不对。
+        /// 所以替换方把「替换前 − 替换后」的点数差记在这里，瘾君子结算时加回去，按**替换前**的点数发。
+        /// 单次消费（用完清零），非瘾君子的档也会在结算入口清掉，不会留到下一局。
+        /// </summary>
+        private const string CompKey = "dsp_addict_replace_comp";
+
+        /// <summary>替换类特质（赛博精神病等）改变点数合计时调用：delta = 替换前的点数合计 − 替换后。</summary>
+        internal static void NoteReplacementCompensation(int delta, string reason)
+        {
+            if (delta == 0) return;
+            try
+            {
+                int cur = ModData.GetInt(CompKey, 0);
+                ModData.SetInt(CompKey, cur + delta);
+                Debug.Log(Plugin.LogTag + " 瘾君子：记录替换送点补偿 " + (delta > 0 ? "+" : "") + delta
+                          + "（" + reason + "，累计 " + (cur + delta) + "）——结算时按替换前的点数发成瘾");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 瘾君子：记录替换补偿失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
         /// 成瘾池（顺序固定，保证同种子结果稳定）：
         ///   · 原版四个：nicotine / alcohol / narcotic / gambling（StartingPerkList.cs:506/517/528/714）；
         ///   · 本 mod 的成瘾：零食成瘾 `dsp_snack_addiction`、吸血鬼 `dsp_vampire`
@@ -80,6 +106,8 @@ namespace TraitsProbablyFun
             {
                 if (!StartingOptions.Has(StartingOptions.PerkAddict))
                 {
+                    // 不是瘾君子的档：把可能残留的「替换补偿」也清掉，别让它跨局串味
+                    try { if (ModData.GetInt(CompKey, 0) != 0) ModData.SetInt(CompKey, 0); } catch { }
                     Debug.Log(Plugin.LogTag + " 瘾君子：跳过（本档没选这个特质，reason=" + reason + "）");
                     return;
                 }
@@ -103,6 +131,22 @@ namespace TraitsProbablyFun
                     try { total += sp.cost; counted++; } catch { }
                 }
                 int missing = Math.Min(3, Math.Max(0, total - 3));
+
+                // ★ #43（owner 2026-11-28）：把「替换类特质白送的点数」加回来，按**替换前**的点数结算。
+                //   典型：赛博精神病 cost=0 → 换成 cost=-1 的随机负面，列表合计 6→5；
+                //   不补这 1 点的话玩家界面看到「欠 3 点」却只拿到 2 个成瘾。
+                int comp = 0;
+                try { comp = ModData.GetInt(CompKey, 0); } catch { }
+                if (comp != 0)
+                {
+                    int rawTotal = total;
+                    total += comp;
+                    missing = Math.Min(3, Math.Max(0, total - 3));
+                    try { ModData.SetInt(CompKey, 0); } catch { }    // 单次消费
+                    Debug.Log(Plugin.LogTag + " 瘾君子：按替换前点数结算 —— 列表合计 " + rawTotal
+                              + " + 替换送点补偿 " + comp + " = " + total + "，欠 " + missing + "（" + reason + "）");
+                }
+
                 Debug.Log(Plugin.LogTag + " 瘾君子：结算前 total=" + total + " 欠=" + missing
                           + "（" + reason + "，" + counted + " 个特质）");
 
@@ -213,6 +257,7 @@ namespace TraitsProbablyFun
                 }
                 Debug.Log(Plugin.LogTag + " 瘾君子诊断（" + where + "）：点数合计 " + total
                           + "（" + (perks != null ? perks.Count : 0) + " 个特质：" + sb + "）"
+                          + "，替换送点补偿=" + ModData.GetInt(CompKey, 0)
                           + "，已结算标记=" + ModData.GetBool(DoneKey, false));
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子诊断失败 " + e.Message); }

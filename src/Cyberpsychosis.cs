@@ -60,6 +60,14 @@ namespace TraitsProbablyFun
                 var pick = RollReplacement(src);
                 if (pick == null) return;
 
+                // ★ #43（owner 2026-11-28）：先把「替换造成的点数差」记给瘾君子 —— 赛博精神病 cost=0
+                //   换成 cost=-1 的随机负面会让合计少 1 点，瘾君子若按替换后的合计算就会少发一个成瘾
+                //   （界面显示欠 3 点、实际只发 2 个）。瘾君子结算时把这 1 点加回去，按替换前的点数发。
+                int costBefore = 0, costAfter = 0;
+                try { costBefore = src[idx] != null ? src[idx].cost : 0; } catch { }
+                try { costAfter = pick.cost; } catch { }
+                try { Addict.NoteReplacementCompensation(costBefore - costAfter, "赛博精神病替换为 " + pick.id); } catch { }
+
                 // 直接原地替换：这样 StartNewGame 后半段（消费 startingPerks 的那一段）读到的就是替代品，
                 // 成瘾之类一次性初始化也能正常吃到。
                 src[idx] = pick;
@@ -96,6 +104,17 @@ namespace TraitsProbablyFun
 
                 var pick = _pending ?? RollReplacement(ps);
                 if (pick == null) return;
+
+                // ★ #43：读档/运行时兜底替换也要记「替换送点」补偿，口径同 BeforeRunStarts()
+                int costBefore = 0, costAfter = 0;
+                try
+                {
+                    int idx = ps.FindIndex(IsCyber);
+                    if (idx >= 0) costBefore = ps[idx] != null ? ps[idx].cost : 0;
+                }
+                catch { }
+                try { costAfter = pick.cost; } catch { }
+                try { Addict.NoteReplacementCompensation(costBefore - costAfter, "赛博精神病运行时替换为 " + pick.id); } catch { }
 
                 // 移除：MindReprogrammerHelper.Apply 里 remove 分支用的是 StartingPerk.RemovePerk(id)
                 StartingPerk.RemovePerk(StartingOptions.PerkCyberpsychosis);
