@@ -447,7 +447,8 @@ namespace TraitsProbablyFun
             AddPerk(PerkCyberpsychosis, 0, StartingPerk.StartingPerkType.NEUTRAL, extraPerkSlots: 3);
             // 零食成瘾：设计稿 1 → cost = 1、红框（和散光同一档）
             // 零食成瘾：owner 清单写「零食成瘾 1」= 界面显示 +1（红框、送 1 点）→ cost = -1
-            AddPerk(PerkSnackAddiction, -1, StartingPerk.StartingPerkType.NEGATIVE);
+            AddPerk(PerkSnackAddiction, -1, StartingPerk.StartingPerkType.NEGATIVE,
+                new[] { PerkAddict });   // 与瘾君子互斥（owner 2026-11-28 双向写）
             // 开门红：0 点但 owner 指定绿特质 → cost 0 + POSITIVE（绿框、显示 0）
             AddPerk(PerkOpeningBonus, 0, StartingPerk.StartingPerkType.POSITIVE);
             // 副产品：owner 清单写「-1」= 界面显示 -1、绿框（花 1 点）
@@ -484,7 +485,7 @@ namespace TraitsProbablyFun
         // 吸血鬼 1（红，送 1 点）：定期吸血袋否则 -8% 交易惩罚；吸蓝血得**原版**舌灿莲花(`diplomatic`)直到再次饥渴；
         // 与原版舌灿莲花互斥（owner 2026-11-27：改接原版 diplomatic，不再接 dsp_silvertongue）
         AddPerk(PerkVampire, -1, StartingPerk.StartingPerkType.NEGATIVE,
-            new[] { "diplomatic" });
+            new[] { "diplomatic", PerkAddict });   // 外加与瘾君子互斥（owner 2026-11-28 双向写）
         // 第五共和国 1（红，送 1 点）：每周「治安部预算增加」事件 + 当天突击检查
         AddPerk(PerkFifthRepublic, -1, StartingPerk.StartingPerkType.NEGATIVE);
         // 9-ELEVEn -2（绿，花 2 点）：初始自动售货机+售水机；举报过卢，她不久后回来
@@ -597,7 +598,10 @@ namespace TraitsProbablyFun
             // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
             AddPerk(PerkRenovation, 2, StartingPerk.StartingPerkType.POSITIVE);
             // 瘾君子：cost=0、owner 2026-11-27 定稿「黄色中性特质」→ NEUTRAL（0 点）
-            AddPerk(PerkAddict, 0, StartingPerk.StartingPerkType.NEUTRAL);
+            // 瘾君子 0（中性）：与「所有成瘾特质」互斥（owner 2026-11-28 口径 a：只挡选特质界面，局内发放照旧）
+            AddPerk(PerkAddict, 0, StartingPerk.StartingPerkType.NEUTRAL,
+                new[] { "nicotine_addiction", "alcohol_addiction", "narcotic_addiction", "gambling_addiction",
+                         PerkSnackAddiction, PerkVampire });
             // 张娟 / Jane Smith：+1 红（所有人名字都变成张伟/张娟）
             AddPerk(PerkJaneSmith, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 双向选择：-1 绿（未成交顾客离店 → 队列补一名顾客，每天一次）
@@ -625,6 +629,8 @@ namespace TraitsProbablyFun
 
             // 礼拜日 ↔ 原版「幸运儿(`lucky`)」双向互斥（原版工厂只写了 unlucky，这里运行期补一条）
             SundayBlessing.EnsureVanillaExclusion();
+            // 瘾君子 ↔ 原版四种成瘾的双向互斥（owner 2026-11-28 口径 a）：原版注册表运行期补 incompatiblePerks
+            Addict.EnsureVanillaExclusion();
             Debug.Log(Plugin.LogTag + " registered scenarios " + ScenarioId + " / " + CrackerScenario.ScenarioId + " + " + PerkIds.Length + " perks");
         }
 

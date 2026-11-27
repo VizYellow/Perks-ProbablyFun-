@@ -53,6 +53,46 @@ namespace TraitsProbablyFun
         /// </summary>
         private const string CompKey = "dsp_addict_replace_comp";
 
+        /// <summary>
+        /// 瘾君子 ↔ 原版四种成瘾的双向互斥（owner 2026-11-28 口径 a：只挡选特质界面，局内发放照旧）。
+        /// 原版 `StartingPerkList` 的四个成瘾定义没有指向我们的 incompatiblePerks，照 `SundayBlessing.EnsureVanillaExclusion`
+        /// 的 precedent 在运行期补：`NewGamePerksUI` 的互斥检查是双向的（NewGamePerksUI.cs:217-221），单边写即可挡住。
+        /// 只影响选牌 / 心灵重编程器界面，不影响 `ApplyAtNewGame` 里的直接 `perks.Add` 发放。
+        /// </summary>
+        private static readonly string[] VanillaAddictionIds =
+        {
+            "nicotine_addiction", "alcohol_addiction", "narcotic_addiction", "gambling_addiction",
+        };
+
+        internal static void EnsureVanillaExclusion()
+        {
+            try
+            {
+                if (StartingPerkList.Perks == null) StartingPerkList.InitStartingPerk();
+                var perks = StartingPerkList.Perks;
+                if (perks == null) return;
+                foreach (var want in VanillaAddictionIds)
+                {
+                    for (int i = 0; i < perks.Count; i++)
+                    {
+                        var p = perks[i];
+                        if (p == null || p.id != want) continue;
+                        if (p.incompatiblePerks == null) p.incompatiblePerks = new List<string>();
+                        if (!p.incompatiblePerks.Contains(StartingOptions.PerkAddict))
+                        {
+                            p.incompatiblePerks.Add(StartingOptions.PerkAddict);
+                            Debug.Log(Plugin.LogTag + " 瘾君子：已在原版「" + want + "」上补互斥 " + StartingOptions.PerkAddict);
+                        }
+                        break;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 瘾君子：补原版成瘾互斥失败 " + e.Message);
+            }
+        }
+
         /// <summary>读取「本档已发过的成瘾 id 名单」（逗号分隔）。</summary>
         private static HashSet<string> ReadGrantedIds()
         {
