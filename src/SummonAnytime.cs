@@ -288,11 +288,33 @@ namespace TraitsProbablyFun
             return false;
         }
 
+        /// <summary>一次性诊断（每 key 一条、全局上限 64），只为排障，不改逻辑。</summary>
+        private static readonly HashSet<string> _diagOnce = new HashSet<string>();
+
+        private static void DiagOnce(string key, string msg)
+        {
+            try
+            {
+                if (_diagOnce.Count > 64 || !_diagOnce.Add(key)) return;
+                Debug.Log(Plugin.LogTag + " " + msg);
+            }
+            catch { }
+        }
+
         private static bool QueuePrefix(PlayerStore __instance, string storeClientId, int day)
         {
             if (!Active || __instance == null) return true;
             if (_forwarding) return true;          // 「顺延转发」自己调的回原版，别再拦
- if (!_inPhoneCall && !IsPhoneAlias(storeClientId)) return true;
+            bool aliasHit = IsPhoneAlias(storeClientId);
+            if (!_inPhoneCall && !aliasHit)
+            {
+                // 诊断（2026-11-28 文件处理分流 branch 2）：这里以前静默 return，
+                // 「没识别成电话联系人」和「根本没打电话」在日志里分不出来，永远查不出。
+                DiagOnce("notalias|" + storeClientId,
+                         "随叫随到：未识别为电话联系人，退回原版排队（id=" + storeClientId
+                         + "，inPhoneCall=" + _inPhoneCall + "，alias白名单命中=" + aliasHit + "）");
+                return true;
+            }
  _inPhoneCall = false;
 
             // ⚠ 中危修复（程序审计 2026-11-26）：`clientStack` 是 [ES3NonSerializable]
