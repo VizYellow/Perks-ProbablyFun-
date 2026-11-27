@@ -67,11 +67,11 @@ namespace TraitsProbablyFun
         /// <summary>已经真正放进世界的种子颗数（发不满就一直补，见 EnsureSeeds）。</summary>
         private const string MadeCountKey = "dsp_hydro_seeds_made";
 
-        /// <summary>开局随机抽中的那 2 颗种子 id（逗号分隔）。抽一次就定死，补发沿用同一批。</summary>
-        private const string SeedPickKey = "dsp_hydro_seed_pick";
-
-        /// <summary>开局发几颗种子（owner 2026-11-27：随机 2 颗；原先「每种各一颗」= 6 颗）。</summary>
-        private const int StartingSeedCount = 2;
+        /// <summary>
+        /// 开局发的种子（owner 2026-11-27 定稿）：**2 颗填料草**（`fillerweed_seed`），不再随机。
+        /// 历史上曾按 `StartingSeeds` 每种各一颗（6 颗）、随后短暂改成随机 2 颗，现固定为填料草 ×2。
+        /// </summary>
+        private static readonly string[] StartingSeedIds = { "fillerweed_seed", "fillerweed_seed" };
         private const string SeedKeyPrefix = "dsp_hydro_seed_";   // 槽内种子 id
         private const string ProgKeyPrefix = "dsp_hydro_pg_";     // 槽内进度
         private const string RipKeyPrefix = "dsp_hydro_rip_";     // 这一槽刚收过什么（"id|进度"，用来清掉被存档还原回来的旧作物）
@@ -1319,43 +1319,12 @@ namespace TraitsProbablyFun
             return item;
         }
         /// <summary>
-        /// 抽开局那 2 颗种子：第一次抽完写进 ModData（`dsp_hydro_seed_pick`），之后一律读同一批，
-        /// 保证「这次没发完、下次继续补」补的是同一批、不会越补越多。
+        /// 开局发哪几颗种子：固定 **2 颗填料草**（owner 2026-11-27）。
+        /// 不再随机、也不再读 ModData 的选择记录；老档里遗留的 `dsp_hydro_seed_pick` 键不再使用（无害）。
         /// </summary>
-        private static string[] PickedStartingSeeds()
+        private static string[] StartingSeedsToGrant()
         {
-            try
-            {
-                string saved = ModData.Get(SeedPickKey, null);
-                if (!string.IsNullOrEmpty(saved))
-                {
-                    var list = new List<string>();
-                    foreach (var part in saved.Split(','))
-                    {
-                        string id = part != null ? part.Trim() : null;
-                        if (!string.IsNullOrEmpty(id)) list.Add(id);
-                    }
-                    if (list.Count > 0) return list.ToArray();
-                }
-
-                var pool = new List<string>(StartingSeeds);
-                var picks = new List<string>();
-                int take = Math.Min(StartingSeedCount, pool.Count);
-                for (int i = 0; i < take; i++)
-                {
-                    int idx = UnityEngine.Random.Range(0, pool.Count);   // 每局随机
-                    picks.Add(pool[idx]);
-                    pool.RemoveAt(idx);
-                }
-                try { ModData.Set(SeedPickKey, string.Join(",", picks.ToArray())); } catch { }
-                Debug.Log(Plugin.LogTag + " 水管水培：本局开局种子随机抽到 " + string.Join(",", picks.ToArray()));
-                return picks.ToArray();
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 水管水培：抽取开局种子失败 " + e.Message);
-                return new string[0];
-            }
+            return StartingSeedIds;
         }
 
         internal static void EnsureSeeds()
@@ -1365,14 +1334,14 @@ namespace TraitsProbablyFun
             {
                 if (ModData.GetInt(GrantedKey, 0) == 1) return;
 
-                var seeds = PickedStartingSeeds();
+                var seeds = StartingSeedsToGrant();
                 if (seeds == null || seeds.Length == 0) return;
 
                 int made = ModData.GetInt(MadeCountKey, 0);
                 if (made >= seeds.Length) { ModData.SetInt(GrantedKey, 1); return; }
 
                 int added = 0;
-                // owner 2026-11-27：初始改为「随机 2 颗种子」（原先每种种子各一颗，共 6 颗）
+                // owner 2026-11-27 定稿：初始 2 颗填料草种子（固定，不随机）
                 for (int i = made; i < seeds.Length; i++)
                 {
                     string id = seeds[i];
