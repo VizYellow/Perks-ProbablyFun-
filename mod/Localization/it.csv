@@ -430,7 +430,7 @@ dsp_blood_donor_no_space,Non c'è spazio per un'altra sacca di sangue.
 dsp_revolutionary_influence_name,Influenza Rivoluzionaria
 dsp_revolutionary_influence_description,"Se la tua reputazione con la Rivoluzione è pari o superiore a 20, Odin ti dirà, dopo aver concluso un affare con lui, l'evento che la Rivoluzione sta pianificando entro tre giorni."
 dsp_cracker_name,Scassinatore di casse
-dsp_cracker_description,Durante la formazione sotto Il Mentore ti sei preso il vizio di aprire le casse. Il più delle volte rende bene — purché tu abbia i mezzi per aprirle.\nInizi con:\nUn dispositivo extra (Nascondiglio del contrabbandiere (modificato))\nUn Desequenziatore crittografico usurato\n3 Schede monouso (vuota) e 1 Scheda monouso (Comando)\n2 Casse di rifornimenti diverse e un Chip del desequenziatore per ogni tipo\nIl tuo amico e altri venditori ti offrono Casse di rifornimenti\nL'attrattiva base del negozio scende di 50.
+dsp_cracker_description,Durante la formazione sotto Il Mentore ti sei preso il vizio di aprire le casse. Il più delle volte rende bene — purché tu abbia i mezzi per aprirle.\nInizi con:\nUn dispositivo extra (Nascondiglio del contrabbandiere (modificato))\nUn Desequenziatore crittografico usurato\n3 Schede monouso (vuota) e 1 Scheda monouso (Comando)\n2 Casse di rifornimenti diverse e un Chip del desequenziatore per ogni tipo\nIl tuo amico e altri venditori ti offrono Casse di rifornimenti\nL'attrattiva base del negozio scende del 50%.
 dsp_cracker_tag,Più tratti: probabilmente un matto
 dsp_cracker_supplies_1,"Un dispositivo extra (nascondiglio del contrabbandiere, migliorato)."
 dsp_cracker_supplies_2,Un sequenziatore di codici usurato.

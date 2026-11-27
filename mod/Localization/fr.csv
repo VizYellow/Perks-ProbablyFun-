@@ -430,7 +430,7 @@ dsp_blood_donor_no_space,Plus de place pour une autre poche de sang.
 dsp_revolutionary_influence_name,Influence de la Révolution
 dsp_revolutionary_influence_description,"Si votre réputation auprès de la Révolution atteint 20 ou plus, Odin vous indiquera, après une transaction, l'événement que la Révolution prépare dans les trois jours."
 dsp_cracker_name,Casseur de caisses
-dsp_cracker_description,"Pendant votre formation auprès du Mentor, vous avez pris goût à ouvrir les caisses. La plupart du temps ça rapporte bien — à condition d'avoir de quoi les ouvrir.\nVous commencez avec :\nUn appareil supplémentaire (Grand casier de contrebandier)\nUn Déséquenceur cryptographique usé\n3 Cartes jetables (vierge) et 1 Carte jetable (direction)\n2 Caisses de ravitaillement différentes et une Puce de déséquenceur correspondant à chaque type\nVotre ami et d'autres vendeurs vous proposent des Caisses de ravitaillement\nL'attractivité de base de la boutique diminue de 50."
+dsp_cracker_description,"Pendant votre formation auprès du Mentor, vous avez pris goût à ouvrir les caisses. La plupart du temps ça rapporte bien — à condition d'avoir de quoi les ouvrir.\nVous commencez avec :\nUn appareil supplémentaire (Grand casier de contrebandier)\nUn Déséquenceur cryptographique usé\n3 Cartes jetables (vierge) et 1 Carte jetable (direction)\n2 Caisses de ravitaillement différentes et une Puce de déséquenceur correspondant à chaque type\nVotre ami et d'autres vendeurs vous proposent des Caisses de ravitaillement\nL'attractivité de base de la boutique diminue de 50 %."
 dsp_cracker_tag,Plus de traits : probablement un dingue
 dsp_cracker_supplies_1,"Un appareil supplémentaire (cache de contrebandier, améliorée)."
 dsp_cracker_supplies_2,Un séquenceur de codes usé.

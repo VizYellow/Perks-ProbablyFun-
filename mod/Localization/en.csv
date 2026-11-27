@@ -429,7 +429,7 @@ dsp_blood_donor_no_space,No room for another blood bag.
 dsp_revolutionary_influence_name,Revolutionary Influence
 dsp_revolutionary_influence_description,"If Revolutionary reputation is above 20, Odin will tell you about an event the Revolution is planning within three days after trading with him."
 dsp_cracker_name,Cracker
-dsp_cracker_description,During your training under The Mentor you picked up a taste for cracking crates. Most of the time it pays well - as long as you have the means to open them.\nYou start with:\nAn extra device (Smuggler's Bay (Modified))\nA worn-out Cryptographic Desequencer\n3 Disposable Keycards (Blank) and 1 Disposable Keycard (Command)\n2 different Supply Crates and a Cryptographic Desequencer Chip matching each type\nYour friend and other sellers offer you Supply Crates\nBase Store Attractiveness is reduced by 50.
+dsp_cracker_description,During your training under The Mentor you picked up a taste for cracking crates. Most of the time it pays well - as long as you have the means to open them.\nYou start with:\nAn extra device (Smuggler's Bay (Modified))\nA worn-out Cryptographic Desequencer\n3 Disposable Keycards (Blank) and 1 Disposable Keycard (Command)\n2 different Supply Crates and a Cryptographic Desequencer Chip matching each type\nYour friend and other sellers offer you Supply Crates\nBase Store Attractiveness is reduced by 50%.
 dsp_cracker_tag,Perks: Probably Fun
 dsp_cracker_supplies_1,"An extra device (smuggler's stash, upgraded)."
 dsp_cracker_supplies_2,A worn-out code sequencer.
