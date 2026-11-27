@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,经销商
 dsp_distributor_description,在跟随导师训练期间，你提前打点好了和各个厂家代表之间的关系。把握供货渠道足以让你快人一步。
@@ -631,7 +631,7 @@ dsp_millions_event_desc,改造体大量上门；武器、弹药、护甲 +25%，
 
 dsp_vanessa_1_4,这个我们不需要，给你。
 dsp_hydro_alcohol_smooth_name,酒精畅通
-dsp_hydro_alcohol_smooth_description,由于水管水培的盛行，供水系统已经被芦苇、营养果和发酵的荧光莓占领了。水管供水中大部分的杂质被淀粉和酒精取代。
+dsp_hydro_alcohol_smooth_description,"由于水管水培的盛行，供水系统已经被芦苇、营养果和发酵的荧光莓占领了。淀粉取代了 90% 的重金属与 40% 的化学污染，酒精取代了 40% 的化学污染与 50% 的其他杂质。"
 dsp_blood_donor_redeem,兑换
 dsp_blood_donor_redeem_done,兑换完成：血袋换成了 40 食品券额度。
 dsp_around_world_80_name,80天环游地球

@@ -1,4 +1,4 @@
-# Specjalizacja startowa: Dystrybutor
+﻿# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Dystrybutor
 dsp_distributor_description,"Podczas szkolenia u Mentora pracowałeś już z przedstawicielami dostawców. Kontrola łańcucha dostaw daje ci przewagę."
@@ -632,7 +632,7 @@ dsp_millions_event_desc,"Augmentowani napływają; broń, amunicja i pancerz +25
 
 dsp_vanessa_1_4,"Tego nie potrzebujemy, weź to."
 dsp_hydro_alcohol_smooth_name,Przepływ alkoholu
-dsp_hydro_alcohol_smooth_description,"Dzięki popularności hydroponiki w rurach wodociągi zostały opanowane przez trzciny, Nutriowoc i sfermentowane bluberries. Większość zanieczyszczeń w wodzie z rur zastąpiono skrobią i alkoholem."
+dsp_hydro_alcohol_smooth_description,"Dzięki popularności hydroponiki w rurach wodociągi zostały opanowane przez trzciny, Nutriowoc i sfermentowane bluberries. Skrobia zastępuje 90% metali ciężkich i 40% zanieczyszczeń chemicznych, a alkohol zastępuje 40% zanieczyszczeń chemicznych i 50% pozostałych zanieczyszczeń."
 dsp_blood_donor_redeem,Wymień
 dsp_blood_donor_redeem_done,Wymieniono: torba na krew stała się saldem 40 kartek żywnościowych.
 dsp_around_world_80_name,W 80 dni dookoła świata

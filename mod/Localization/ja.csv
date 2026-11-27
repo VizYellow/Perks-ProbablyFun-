@@ -1,4 +1,4 @@
-# 開始時の専精：ディストリビューター
+﻿# 開始時の専精：ディストリビューター
 # 用語は公式英語に準拠：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,ディストリビューター
 dsp_distributor_description,"導師のもとで修業していた頃から、すでに取引先の担当者たちと懇意にしていた。供給網を握れば、一歩先を行ける。"
@@ -632,7 +632,7 @@ dsp_millions_event_desc,改造体が押し寄せる。武器・弾薬・装甲 +
 
 dsp_vanessa_1_4,これは我々には不要だ、持っていけ。
 dsp_hydro_alcohol_smooth_name,アルコール順調
-dsp_hydro_alcohol_smooth_description,パイプ水耕の人気により、水道は葦や栄養果、発酵したブルームベリーに占拠された。配管内の水の不純物の大部分は、デンプンとアルコールに置き換えられている。
+dsp_hydro_alcohol_smooth_description,"パイプ水耕の人気により、水道は葦や栄養果、発酵したブルームベリーに占拠された。デンプンが重金属の 90% と化学汚染の 40% を、アルコールが化学汚染の 40% とその他の不純物の 50% を置き換えている。"
 dsp_blood_donor_redeem,交換
 dsp_blood_donor_redeem_done,交換完了：血液バッグが40フードスタンプ分の残高になった。
 dsp_around_world_80_name,80日間世界一周

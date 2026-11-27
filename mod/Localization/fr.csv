@@ -1,4 +1,4 @@
-# Spécialité de départ : Distributeur
+﻿# Spécialité de départ : Distributeur
 # Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
 dsp_distributor_name,Distributeur
 dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
@@ -632,7 +632,7 @@ dsp_millions_event_desc,"Les augmentés affluent ; armes, munitions et armures +
 
 dsp_vanessa_1_4,"On n'a pas besoin de ça, prends-le."
 dsp_hydro_alcohol_smooth_name,Débit d'alcool
-dsp_hydro_alcohol_smooth_description,"Grâce à l'essor de l'hydroponie sur tuyau, les canalisations ont été envahies par les roseaux, le Nutrifruit et les baies de floraison fermentées. La plupart des impuretés de l'eau des canalisations ont été remplacées par de l'amidon et de l'alcool."
+dsp_hydro_alcohol_smooth_description,"Grâce à l'essor de l'hydroponie sur tuyau, les canalisations ont été envahies par les roseaux, le Nutrifruit et les baies de floraison fermentées. L'amidon remplace 90 % des métaux lourds et 40 % de la contamination chimique, l'alcool remplace 40 % de la contamination chimique et 50 % des autres impuretés."
 dsp_blood_donor_redeem,Échanger
 dsp_blood_donor_redeem_done,Échangé : la poche de sang est devenue un crédit de 40 bons alimentaires.
 dsp_around_world_80_name,Le Tour du monde en 80 jours

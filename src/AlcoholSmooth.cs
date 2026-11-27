@@ -5,36 +5,50 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 酒精畅通（0，中性）—— 2026-11-21 设计稿新增。
+    /// 酒精畅通（0，中性）—— 2026-11-21 设计稿新增，2026-11-27 owner 改成**按类型分比例取代**。
     ///
     /// 设计稿原文：「由于水管水培的盛行，供水系统已经被芦苇、营养果和发酵的荧光莓占领了。
     ///   水管供水中大部分的杂质被淀粉和酒精取代。」
     ///
-    /// 实现（owner 2026-11-24 定稿：「淀粉+酒精不再算，而是改为原版」）：
-    ///   每次原版取水（`WaterHelper.AddWater` Postfix）后，把瓶里 6 种有害杂质
-    ///   （heavy_metal / chemical_contaminant / microbe / organic_waste / acid / base）
-    ///   的体积搬到 starch + alcohol（各一半）。
-    ///   **污染结算完全按原版**：原版 `HydroponicHelper.HandleContaminant`（HydroponicHelper.cs:566-584）
-    ///   只结算那 6 种，淀粉 / 酒精只是成分表里的数，不扣血、不压生长。
-    ///   （早期版本（0.9.702–0.9.720）还额外挂 Postfix 把 starch/alcohol 也按分档扣血，
-    ///    玩家反馈「加了酒精畅通之后淀粉和酒精也算有害物质」→ owner 拍板删掉那一段。）
+    /// 定稿口径（owner 2026-11-27，体积守恒、逐类型按比例搬）：
+    ///   ① `heavy_metal`：**淀粉**取代 **90%**（酒精不参与，剩 10% 仍是重金属）；
+    ///   ② `chemical_contaminant`：**淀粉 40% + 酒精 40%**（合计最多 80%，剩 20% 仍是化学污染）；
+    ///   ③ 其他杂质（`microbe` / `organic_waste` / `acid` / `base` / `physical_contaminant` / `mineral`）：
+    ///      **酒精**取代 **50%**（矿物也算，owner 明确要求）；
+    ///   ④ 只处理**水龙头出水**的瓶装水（`AddWaterPatch.IsFaucetDraw` 门禁不变），
+    ///      绝不动 `water` / `starch` / `alcohol` 自身体积。
+    ///   **老逻辑作废**：以前是「6 种有害杂质全清零、总体积对半搬进淀粉/酒精」。
     ///
-    /// 触发点：挂原版取水入口 `WaterHelper.AddWater` 的 Postfix（7 参数原始签名），
-    ///   **只在水管水 / 水龙头（tap）出水时生效**（owner 2026-11-24 收窄口径）。
-    ///   门禁看的是调用形状：原版只有 `WaterHelper.cs:155/161` 那两个 faucet 分支是
-    ///   `AddWater(s, 1, 9999999, useRange: true, purity, purity)`，purity 就是当天的
-    ///   `StoreStation.todayRustwaterPurity / todayGutterflowPurity`。其它取水
-    ///   （原版水培/水瓶/售水机、酿酒、制水分支）形状都不同，一律不替换。
-    ///   详见 `AddWaterPatch.IsFaucetDraw`。
+    /// 触发点：原版取水入口 `WaterHelper.AddWater` 的 Postfix（7 参数原始签名），
+    ///   只有 `WaterHelper.cs:155/161` 两个 faucet 分支形状匹配（purity = 当天铁锈水/沟渠水纯度）。
+    ///
+    /// 为什么「其他杂质」是显式列表而不是遍历 `Liquid.Liquids`：液体表里还有 water/starch/alcohol
+    /// 等非杂质项，用白名单更稳，也避免以后游戏加新液体时被误搬。
     /// </summary>
     internal static class AlcoholSmooth
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkAlcoholSmooth);
 
-        /// <summary>原版 `HandleContaminant` 结算的 6 种有害杂质。</summary>
-        private static readonly string[] HarmfulContaminants =
+        /// <summary>重金属：淀粉取代比例（owner 2026-11-27 定稿）。</summary>
+        private const float HeavyMetalStarchShare = 0.9f;
+
+        /// <summary>化学污染：淀粉取代比例。</summary>
+        private const float ChemicalStarchShare = 0.4f;
+
+        /// <summary>化学污染：酒精取代比例（与淀粉合计 80%）。</summary>
+        private const float ChemicalAlcoholShare = 0.4f;
+
+        /// <summary>其他杂质：酒精取代比例。</summary>
+        private const float OtherAlcoholShare = 0.5f;
+
+        /// <summary>
+        /// 「其他杂质」白名单（除 heavy_metal / chemical_contaminant 之外的**全部**杂质）：
+        /// microbe / organic_waste / acid / base / physical_contaminant / mineral。
+        /// owner 2026-11-27 明确：矿物质也要被取代。
+        /// </summary>
+        private static readonly string[] OtherContaminants =
         {
-            "heavy_metal", "chemical_contaminant", "microbe", "organic_waste", "acid", "base"
+            "microbe", "organic_waste", "acid", "base", "physical_contaminant", "mineral"
         };
 
         /// <summary>
@@ -47,33 +61,82 @@ namespace TraitsProbablyFun
             if (!Active || bottle == null) return;
             try
             {
-                int total = 0;
-                foreach (var id in HarmfulContaminants)
+                int starchAdd = 0, alcoholAdd = 0;
+
+                // ① 重金属：淀粉取代 90%
+                int heavy = ReadPart(bottle, "heavy_metal");
+                int heavyMove = (int)Math.Floor(heavy * HeavyMetalStarchShare);
+                if (heavyMove > 0)
                 {
-                    int v = 0;
-                    try { v = bottle.GetTagReadonly(Liquid.GetCurrentPartFromId(id)).GetInt(); } catch { v = 0; }
-                    if (v <= 0) continue;
-                    total += v;
-                    try { bottle.ModifyTag(Liquid.GetCurrentPartFromId(id), st => st.Enable().SetInt(0)); } catch { }
+                    SetPart(bottle, "heavy_metal", heavy - heavyMove);
+                    starchAdd += heavyMove;
                 }
-                if (total <= 0) return;
 
-                int half = total / 2;
-                int rest = total - half;
-                try { bottle.ModifyTag(Liquid.GetCurrentPartFromId("starch"), st => st.Enable().SetInt(st.GetInt() + half)); } catch { }
-                try { bottle.ModifyTag(Liquid.GetCurrentPartFromId("alcohol"), st => st.Enable().SetInt(st.GetInt() + rest)); } catch { }
+                // ② 化学污染：淀粉 40% + 酒精 40%
+                int chem = ReadPart(bottle, "chemical_contaminant");
+                int chemStarch = (int)Math.Floor(chem * ChemicalStarchShare);
+                int chemAlcohol = (int)Math.Floor(chem * ChemicalAlcoholShare);
+                if (chemStarch + chemAlcohol > chem) chemAlcohol = Math.Max(0, chem - chemStarch);   // 兜底：不超过原量
+                if (chemStarch + chemAlcohol > 0)
+                {
+                    SetPart(bottle, "chemical_contaminant", chem - chemStarch - chemAlcohol);
+                    starchAdd += chemStarch;
+                    alcoholAdd += chemAlcohol;
+                }
 
-                // 原版每次改动水的成分之后都会刷新水质特性（`WaterHelper.cs:889` 删杂质之后那一行、
-                // `:915` / `:936` 加液体之后同样），不刷新的话「成分」变了、「品级/纯度」还停在改之前 ——
-                // 水培扣血、报价、tooltip 都会按旧品级走（玩家「黄某人与赌毒不共戴天」2026-11-21 报
-                // 「水的成分里没有淀粉和酒精」，见 0.9.702 的另一半修复：0.9.701 的 ReplaceContaminants
-                // 只挂在 `HydroQuestion.RefillWaterForVanillaChecks` 一条分支上，普通取水根本不走）。
+                // ③ 其他杂质：酒精取代 50%
+                for (int i = 0; i < OtherContaminants.Length; i++)
+                {
+                    string id = OtherContaminants[i];
+                    int v = ReadPart(bottle, id);
+                    if (v <= 0) continue;
+                    int mv = (int)Math.Floor(v * OtherAlcoholShare);
+                    if (mv <= 0) continue;
+                    SetPart(bottle, id, v - mv);
+                    alcoholAdd += mv;
+                }
+
+                // ④ 把搬出来的量加进淀粉 / 酒精（不动 water 自身）
+                if (starchAdd > 0) AddPart(bottle, "starch", starchAdd);
+                if (alcoholAdd > 0) AddPart(bottle, "alcohol", alcoholAdd);
+                if (starchAdd <= 0 && alcoholAdd <= 0) return;
+
+                // 成分变了必须刷新水质特性（WaterHelper.cs:889/:915/:936 同款口径）
                 try { WaterFeatureHelper.UpdateWaterFeature(bottle, false); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 酒精畅通：把 " + total + " 单位杂质换成淀粉 " + half
-                          + " + 酒精 " + rest + "（" + (bottle != null ? bottle.identifier : "?") + "）");
+                Debug.Log(Plugin.LogTag + " 酒精畅通：按类型取代（" + (bottle != null ? bottle.identifier : "?") + "）"
+                          + " 重金属→淀粉 +" + starchAdd + "（原 " + heavy + "）"
+                          + "，化学→淀粉/酒精 共 +" + (chemStarch + chemAlcohol) + "（原 " + chem + "）"
+                          + "，其他→酒精 +" + (alcoholAdd - chemAlcohol) + "，淀粉共 +" + starchAdd
+                          + "、酒精共 +" + alcoholAdd);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 酒精畅通：替换杂质失败 " + e.Message); }
+        }
+
+        /// <summary>读某种液体在瓶里的体积（tag 通道与 `WaterHelper.RemoveContaminantFromContainer` 同一套）。</summary>
+        private static int ReadPart(GameItem bottle, string liquidId)
+        {
+            try { return bottle.GetTagReadonly(Liquid.GetCurrentPartFromId(liquidId)).GetInt(); }
+            catch { return 0; }
+        }
+
+        /// <summary>写某种液体的体积（负值一律按 0 处理）。</summary>
+        private static void SetPart(GameItem bottle, string liquidId, int value)
+        {
+            if (value < 0) value = 0;
+            try { bottle.ModifyTag(Liquid.GetCurrentPartFromId(liquidId), st => st.Enable().SetInt(value)); } catch { }
+        }
+
+        /// <summary>在某液体现有体积上加。</summary>
+        private static void AddPart(GameItem bottle, string liquidId, int delta)
+        {
+            if (delta <= 0) return;
+            try
+            {
+                bottle.ModifyTag(Liquid.GetCurrentPartFromId(liquidId),
+                    st => st.Enable().SetInt(Math.Max(0, st.GetInt() + delta)));
+            }
+            catch { }
         }
 
         /// <summary>

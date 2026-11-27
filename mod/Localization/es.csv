@@ -1,4 +1,4 @@
-# Especialización inicial: Distribuidor
+﻿# Especialización inicial: Distribuidor
 # Términos según el inglés oficial: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distribuidor
 dsp_distributor_description,"Mientras te formabas con El Mentor ya tratabas con los representantes de los proveedores. Controlar la cadena de suministro te da un paso de ventaja."
@@ -632,7 +632,7 @@ dsp_millions_event_desc,"Llegan aumentados en masa; armas, munición y armadura 
 
 dsp_vanessa_1_4,"Esto no lo necesitamos, tómalo."
 dsp_hydro_alcohol_smooth_name,Flujo alcohólico
-dsp_hydro_alcohol_smooth_description,"Gracias al auge de la hidroponía en tuberías, las cañerías han sido invadidas por juncos, frutanutrientes y bloomberries fermentadas. La mayoría de las impurezas del agua de las tuberías han sido sustituidas por almidón y alcohol."
+dsp_hydro_alcohol_smooth_description,"Gracias al auge de la hidroponía en tuberías, las cañerías han sido invadidas por juncos, frutanutrientes y bloomberries fermentadas. El almidón sustituye el 90% de los metales pesados y el 40% de la contaminación química, y el alcohol sustituye el 40% de la contaminación química y el 50% del resto de impurezas."
 dsp_blood_donor_redeem,Canjear
 dsp_blood_donor_redeem_done,Canjeado: la bolsa de sangre se convirtió en un saldo de 40 tarjetas de alimentos.
 dsp_around_world_80_name,La vuelta al mundo en 80 días

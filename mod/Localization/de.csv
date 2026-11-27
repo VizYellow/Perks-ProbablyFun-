@@ -1,4 +1,4 @@
-# Start-Spezialisierung: Distributor
+﻿# Start-Spezialisierung: Distributor
 # Begriffe laut offizieller englischer Fassung: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Vertriebspartner
 dsp_distributor_description,"Während deiner Ausbildung unter dem Mentor hast du bereits mit den Lieferantenvertretern gearbeitet. Wer die Lieferkette kontrolliert, ist einen Schritt voraus."
@@ -632,7 +632,7 @@ dsp_millions_event_desc,"Augs strömen herein; Waffen, Munition und Rüstung +25
 
 dsp_vanessa_1_4,"Das brauchen wir nicht, nimm es."
 dsp_hydro_alcohol_smooth_name,Alkoholfluss
-dsp_hydro_alcohol_smooth_description,"Dank des Aufstiegs der Rohr-Hydroponik sind die Wasserleitungen von Schilf, Nutrifrucht und fermentierten Blühbeeren überwuchert. Die meisten Verunreinigungen im Rohrwasser wurden durch Stärke und Alkohol ersetzt."
+dsp_hydro_alcohol_smooth_description,"Dank des Aufstiegs der Rohr-Hydroponik sind die Wasserleitungen von Schilf, Nutrifrucht und fermentierten Blühbeeren überwuchert. Stärke ersetzt 90 % der Schwermetalle und 40 % der chemischen Verunreinigung, Alkohol ersetzt 40 % der chemischen Verunreinigung und 50 % aller übrigen Verunreinigungen."
 dsp_blood_donor_redeem,Einlösen
 dsp_blood_donor_redeem_done,Eingelöst: Die Blutkonserve wurde zu einem Guthaben von 40 Lebensmittelmarken.
 dsp_around_world_80_name,In 80 Tagen um die Welt

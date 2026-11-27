@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributore
 dsp_distributor_description,"Durante la formazione sotto Il Mentore lavoravi già con gli agenti dei fornitori. Controllare la filiera ti dà un passo di vantaggio."
@@ -632,7 +632,7 @@ dsp_millions_event_desc,"Gli aumentati arrivano in massa; armi, munizioni e arma
 
 dsp_vanessa_1_4,"Questo non ci serve, prendilo."
 dsp_hydro_alcohol_smooth_name,Flusso alcolico
-dsp_hydro_alcohol_smooth_description,"Grazie all'ascesa dell'idroponica nei tubi, le tubature sono state invase da canne, Nutrifrutto e bloomberry fermentate. La maggior parte delle impurezze nell'acqua dei tubi è stata sostituita da amido e alcol."
+dsp_hydro_alcohol_smooth_description,"Grazie all'ascesa dell'idroponica nei tubi, le tubature sono state invase da canne, Nutrifrutto e bloomberry fermentate. L'amido sostituisce il 90% dei metalli pesanti e il 40% della contaminazione chimica, l'alcol sostituisce il 40% della contaminazione chimica e il 50% delle altre impurità."
 dsp_blood_donor_redeem,Scambia
 dsp_blood_donor_redeem_done,Scambiato: la sacca di sangue è diventata un credito di 40 buoni pasto.
 dsp_around_world_80_name,Il giro del mondo in 80 giorni
