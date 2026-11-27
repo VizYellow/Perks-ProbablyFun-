@@ -430,7 +430,7 @@ dsp_blood_donor_no_space,No hay sitio para otra bolsa de sangre.
 dsp_revolutionary_influence_name,Influencia Revolucionaria
 dsp_revolutionary_influence_description,"Si tu reputación con la Revolución es de 20 o más, Odin te contará, tras comerciar con él, el evento que la Revolución planea dentro de tres días."
 dsp_cracker_name,Abrecajas
-dsp_cracker_description,Durante tu formación con El Mentor le cogiste el gusto a abrir cajas. Casi siempre sale rentable — siempre que tengas con qué abrirlas.\nEmpiezas con:\nUn dispositivo extra (Depósito de contrabandista (modificado))\nUn Desecuenciador criptográfico desgastado\n3 Tarjetas magnéticas desechables (vacía) y 1 Tarjeta magnética desechable (Comandancia)\n2 Cajas de suministros distintas y un Microchip de desecuenciador para cada tipo\nTu amigo y otros vendedores te ofrecen Cajas de suministros\nLa popularidad base de la tienda baja un 50 %.
+dsp_cracker_description,Durante tu formación con El Mentor le cogiste el gusto a abrir cajas. Casi siempre sale rentable — siempre que tengas con qué abrirlas.
 dsp_cracker_tag,Más rasgos: probablemente un bicho raro
 dsp_cracker_supplies_1,"Un dispositivo extra (escondite de contrabandista, mejorado)."
 dsp_cracker_supplies_2,Un secuenciador de códigos desgastado.

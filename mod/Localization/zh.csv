@@ -429,7 +429,7 @@ dsp_blood_donor_no_space,血袋没地方放了。
 dsp_revolutionary_influence_name,革命军的影响
 dsp_revolutionary_influence_description,"如果革命军声望高于20，奥丁会在交易后告知三天内革命军策划的一起事件。"
 dsp_cracker_name,开箱者
-dsp_cracker_description,在跟随导师训练期间，你染上了开箱的癖好。多数时候，开箱收益颇丰——只要你有把物资箱打开的本事。\n初始拥有：\n额外设备（走私者暗格（改进））\n一台破旧的密码解序器\n3张一次性钥匙卡（空白）和1张一次性钥匙卡（指挥）\n2个不同物资箱和对应类型的密码解序器芯片\n你的朋友和其他卖家向你出手箱子\n基础店铺吸引力降低 50%。
+dsp_cracker_description,在跟随导师训练期间，你染上了开箱的癖好。多数时候，开箱收益颇丰——只要你有把物资箱打开的本事。
 dsp_cracker_tag,更多特质：可能是神人
 dsp_cracker_supplies_1,额外设备（走私者暗格（改进））
 dsp_cracker_supplies_2,一台破旧的密码解序器
