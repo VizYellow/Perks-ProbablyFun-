@@ -31,6 +31,12 @@ namespace TraitsProbablyFun
         private const string BlessedKey = "dsp_sunday_blessed";
         private const string WineDayKey = "dsp_sunday_wine_day";
 
+        /// <summary>礼拜日的「食品救济站收购商」当天已排过的标记（owner 2026-11-27：每个礼拜日都有一位）。</summary>
+        private const string FoodBankDayKey = "dsp_sunday_foodbank_day";
+
+        /// <summary>客户标识：`StoreClientList.CreateFoodBankBuyer()`（StoreClientList.cs:3727-3760）。</summary>
+        private const string FoodBankIdentifier = "foodBankBuyer";
+
         internal const int BlessLuck = 7;
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkSunday);
@@ -177,6 +183,64 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ---------------------------------------------------------------- 礼拜日：食品救济站收购商必定上门
+        /// <summary>
+        /// owner 2026-11-27：「礼拜日总会有一名『食品救济站的收购商』上门」——就是半价收食品的那个。
+        ///
+        /// 反编译钉死：`StoreClientList.CreateFoodBankBuyer()`（StoreClientList.cs:3727-3760），
+        ///   identifier = **`foodBankBuyer`**、`clientIntent = BUY`、
+        ///   `onItemAddedToCounters` 里给 `ItemFeatureList.DiscountSell50()`（**半价收购**）。
+        /// 原版它只是下城区随机池里权重 50 的一项（StoreClientList.cs:22），不保证出现。
+        ///
+        /// 做法（照 `FifthRepublic.QueueInspection` 那套）：礼拜日换天/开门时把它直接塞进客户队列，
+        /// **每天一位、当天去重**（ModData `dsp_sunday_foodbank_day` + 队列里已有同 id 就不重复）；
+        /// 非礼拜日完全不干预。不改 CSV、不改原版权重。
+        /// </summary>
+        internal static void EnsureFoodBankBuyer(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                int today = Today;
+                if (today < 0 || !IsSunday(today)) return;
+                if (ModData.GetInt(FoodBankDayKey, -1) == today) return;   // 今天已经排过
+
+                var store = PlayerStore.Instance;
+                var mgr = store != null ? store.storeClientManager : null;
+                if (mgr == null) return;
+
+                try
+                {
+                    if (mgr.clientStack != null)
+                    {
+                        foreach (var c in mgr.clientStack)
+                        {
+                            if (c != null && c.identifier == FoodBankIdentifier)
+                            {
+                                ModData.SetInt(FoodBankDayKey, today);
+                                return;
+                            }
+                        }
+                    }
+                }
+                catch { }
+
+                var client = StoreClientList.CreateFoodBankBuyer();
+                if (client == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 礼拜日：食品救济商生成失败（工厂返回 null，" + reason + "）");
+                    return;
+                }
+                mgr.AddClient(client);
+                ModData.SetInt(FoodBankDayKey, today);
+                Debug.Log(Plugin.LogTag + " 礼拜日：食品救济站收购商已上门（半价收食品，" + reason + "，第 " + today + " 天）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 礼拜日：排食品救济商失败 " + e.Message);
+            }
+        }
+
         // ---------------------------------------------------------------- 顾客数：每天 +1 / 礼拜日 = 0
         [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.GetNormalCustomerCount))]
         internal static class CustomerCountPatch
@@ -204,7 +268,11 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
         internal static class BeginDayPatch
         {
-            private static void Postfix() { Reconcile("换天"); }
+            private static void Postfix()
+            {
+                Reconcile("换天");
+                EnsureFoodBankBuyer("换天");
+            }
         }
     }
 }

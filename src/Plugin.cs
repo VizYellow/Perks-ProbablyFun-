@@ -251,7 +251,8 @@ namespace TraitsProbablyFun
                 CrackerScenario.RepairEmptyCrates("开门");   // 补装满箱：只补还锁着的空箱子
                 WaterVending.Ensure("开门");        // 自动售水机：解锁售货机 + 每格装一颗 20L 水箱
                 LuckySupply.Ensure("开门");        // 幸运补给：每周乔治奥带幸运药水 + 杂货上门
-                SundayBlessing.Reconcile("开门");   // 礼拜日：蒙福 ±7 / 发葡萄酒（幂等，兜读档与局内才拿特质）
+                SundayBlessing.Reconcile("开门");
+                SundayBlessing.EnsureFoodBankBuyer("开门");   // 礼拜日：蒙福 ±7 / 发葡萄酒（幂等，兜读档与局内才拿特质）
                 // 经销商：四家的免费样品必须进储藏区；开局那一刻储藏区可能还没生成，这里补
                 StartingOptions.GrantDistributorSamples("开门");
                 HydroQuestion.CleanupLegacyRack();   // 清掉 0.9.314 遗留的「水培槽」物品（owner 不要这个物件）
