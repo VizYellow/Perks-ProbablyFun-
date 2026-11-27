@@ -741,3 +741,9 @@ dsp_renovation_name,Rénovation
 dsp_renovation_description,"La première semaine, aucun client ne vient et le propriétaire ne perçoit pas de loyer. Vous commencez avec Rénovations I."
 dsp_addict_name,Accro
 dsp_addict_description,"Tant que vos points de trait ne descendent pas sous -3, vous pouvez commencer la partie. Pour chaque point de trait manquant, vous recevez au hasard un trait d'addiction."
+dsp_lagging_market_name,Marché retardé
+dsp_lagging_market_description,Les événements durent un jour de plus et ne produisent que la moitié de leur effet le premier jour.
+dsp_keen_nose_name,Nez fin
+dsp_keen_nose_description,Chaque événement actif accorde un bonus commercial de 2 %.
+dsp_money_laundering_name,Blanchiment d'argent
+dsp_money_laundering_description,Vous commencez avec 210 crédits et 2 100 de dette. Payer la dette vous rapporte autant de Faveurs de Wild et retire autant de preuves.

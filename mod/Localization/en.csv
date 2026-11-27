@@ -740,3 +740,9 @@ dsp_renovation_name,Renovation
 dsp_renovation_description,"For the first week there will be no customers, and the landlord will not collect rent. You start with Store Renovation I."
 dsp_addict_name,Addict
 dsp_addict_description,"As long as your perk points stay at -3 or above, you can start the game. For every perk point you are short, you randomly gain one addiction perk."
+dsp_lagging_market_name,Lagging Market
+dsp_lagging_market_description,"Events last one day longer, and only produce half their effect on the first day."
+dsp_keen_nose_name,Keen Nose
+dsp_keen_nose_description,Each active event grants a 2% trade bonus.
+dsp_money_laundering_name,Money Laundering
+dsp_money_laundering_description,"Start with 210 credits and 2,100 debt. Paying off the debt grants an equal amount of Wild's Favor and removes an equal amount of evidence."

@@ -748,3 +748,9 @@ dsp_renovation_name,Renovierung
 dsp_renovation_description,In der ersten Woche kommen keine Kunden und der Vermieter zieht keine Miete ein. Du beginnst mit Ladenrenovierung I.
 dsp_addict_name,Süchtiger
 dsp_addict_description,"Solange deine Perkpunkte nicht unter -3 liegen, kannst du das Spiel beginnen. Für jeden fehlenden Perkpunkt erhältst du zufällig einen Sucht-Perk."
+dsp_lagging_market_name,Nachlaufender Markt
+dsp_lagging_market_description,Ereignisse dauern einen Tag länger und wirken am ersten Tag nur zur Hälfte.
+dsp_keen_nose_name,Feine Nase
+dsp_keen_nose_description,Jedes aktive Ereignis gibt 2 % Handelsbonus.
+dsp_money_laundering_name,Geldwäsche
+dsp_money_laundering_description,Du startest mit 210 Credits und 2.100 Schulden. Zahlungen auf die Schulden geben dir entsprechend viele Wilds Gunst und entfernen ebenso viele Beweise.

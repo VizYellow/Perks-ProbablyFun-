@@ -740,3 +740,9 @@ dsp_renovation_name,裝修
 dsp_renovation_description,第一週不會有顧客，房東也不會收租。開局獲得店鋪翻新I。
 dsp_addict_name,癮君子
 dsp_addict_description,只要特質點數不低於 -3，你就可以開始遊戲。每缺失一個特質點數，隨機獲得一個成癮特質。
+dsp_lagging_market_name,遲滯市場
+dsp_lagging_market_description,事件多持續一天，事件在首日只會產生一半效果。
+dsp_keen_nose_name,敏銳嗅覺
+dsp_keen_nose_description,正在生效的每個事件提供2%交易獎勵。
+dsp_money_laundering_name,洗錢
+dsp_money_laundering_description,初始獲得210信用點和2100債務。為債務付款會獲得等量王爾德的恩惠，並削減等量罪證。

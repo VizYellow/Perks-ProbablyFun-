@@ -748,3 +748,9 @@ dsp_renovation_name,Remont
 dsp_renovation_description,"W pierwszym tygodniu nie przychodzą klienci, a właściciel nie pobiera czynszu. Zaczynasz z Renowacją sklepu I."
 dsp_addict_name,Uzależniony
 dsp_addict_description,"Dopóki punkty cech nie spadną poniżej -3, możesz rozpocząć grę. Za każdy brakujący punkt cechy otrzymujesz losową cechę uzależnienia."
+dsp_lagging_market_name,Opóźniony rynek
+dsp_lagging_market_description,"Wydarzenia trwają o jeden dzień dłużej, a pierwszego dnia działają tylko w połowie."
+dsp_keen_nose_name,Węch
+dsp_keen_nose_description,Każde aktywne wydarzenie daje 2% bonusu handlowego.
+dsp_money_laundering_name,Pranie pieniędzy
+dsp_money_laundering_description,Zaczynasz z 210 kredytami i długiem 2100. Spłata długu daje tyle samo Przychylności Wilda i usuwa tyle samo dowodów.
