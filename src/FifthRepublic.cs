@@ -11,6 +11,15 @@ namespace TraitsProbablyFun
     ///   第五共和国 The 5th Republic 1
     ///   每周都会出现“治安部预算增加”事件。出现“治安部预算增加”事件的当天一定会有突击检查。
     ///
+    /// ⭐ owner 2026-11-27 追加（本条规则现在**受治安部 / 仁爱部声望等级影响**）：
+    ///   · **仁爱部**（= 选了「美丽新世界」，`NewWorld.Active`，那个档位就是 `FACTION_SECURITY` 改名后的势力）
+    ///     → 事件**固定排在周一**（`dayCounter % 7 == 1`），并且**会**派盘查（检查员）。
+    ///   · **治安部**声望达到**免检档**（`SEC_VIP`，阈值 100；原版 `IsInspectionCountdownActive()` 里
+    ///     `SEC_VIP` 直接返回 false，就是「免检」）→ 事件照出现，**不派盘查**。
+    ///   · 其它情况（没有仁爱部、治安部也没到免检档）→ 维持原样：**周日**（`%7 == 0`）事件 + 盘查。
+    ///   ⚠ 三条都是按反编译里现有的档位/日期口径推的默认，owner 若想换阈值（比如用 `SEC_TRUSTED` 60 而不是
+    ///     `SEC_VIP` 100），改 `EventOnlyRepPerk` 一个常量即可。
+    ///
     /// 反编译核实：
     ///   · 「治安部预算增加」= `sec_budget_increase`（`OperationListSec.BudgetIncrease()`，OperationListSec.cs:98；
     ///     StoreOperationManager.cs:34 也把它列进 operationBlueprints）。激活用
@@ -39,17 +48,78 @@ namespace TraitsProbablyFun
             get { try { return StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 0; } catch { return 0; } }
         }
 
-        private static bool IsWeeklyDay() => Active && Today > 0 && Today % 7 == 0;
+        /// <summary>治安部达到这一档 = 免检（原版 SEC_VIP，阈值 100；见 StoreReputationPerk.SecVIP()）。</summary>
+        private const string EventOnlyRepPerk = "SEC_VIP";
 
-        /// <summary>每周这天：激活「治安部预算增加」事件 + 当天排一名治安部检查员（突击检查）。</summary>
+        private enum DayMode
+        {
+            None = 0,            // 今天不触发
+            EventOnly = 1,       // 只出事件、不盘查（治安部免检档）
+            EventAndInspect = 2, // 出事件 + 盘查（仁爱部周一 / 默认周日）
+        }
+
+        /// <summary>
+        /// 今天该按哪种模式跑（owner 2026-11-27）：
+        ///   · 仁爱部（美丽新世界在场）→ **周一**，事件 + 盘查；
+        ///   · 治安部免检档（SEC_VIP）→ 维持原周日，**只有事件、不盘查**；
+        ///   · 其它 → 维持原周日，事件 + 盘查。
+        /// </summary>
+        private static DayMode ResolveMode(out string why)
+        {
+            why = "";
+            if (!Active) return DayMode.None;
+            int today = Today;
+            if (today <= 0) return DayMode.None;
+            bool monday = today % 7 == 1;      // 周日是 %7==0
+            bool sunday = today % 7 == 0;
+
+            bool ministryOfLove = false;
+            try { ministryOfLove = NewWorld.Active; } catch { }
+            if (ministryOfLove)
+            {
+                why = monday ? "仁爱部在场 → 周一：事件+盘查" : "仁爱部在场 → 今天不是周一（跳过）";
+                return monday ? DayMode.EventAndInspect : DayMode.None;
+            }
+
+            bool noInspect = false;
+            try { noInspect = StoreReputation.IsPerkUnlocked(EventOnlyRepPerk); } catch { }
+            if (noInspect)
+            {
+                why = sunday ? "治安部已到免检档（" + EventOnlyRepPerk + "）→ 周日：只出事件，不盘查"
+                             : "治安部已到免检档（" + EventOnlyRepPerk + "）→ 今天不是周日（跳过）";
+                return sunday ? DayMode.EventOnly : DayMode.None;
+            }
+
+            why = sunday ? "常规 → 周日：事件+盘查" : "常规 → 今天不是周日（跳过）";
+            return sunday ? DayMode.EventAndInspect : DayMode.None;
+        }
+
+        /// <summary>每周这天：激活「治安部预算增加」事件，并按模式决定是否派一名治安部检查员。</summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
         internal static class BeginDayPatch
         {
+            private static int _loggedDay = -1;
+
             private static void Postfix()
             {
-                if (!IsWeeklyDay()) return;
+                string why;
+                var mode = ResolveMode(out why);
+                if (mode == DayMode.None)
+                {
+                    if (Active && Today != _loggedDay && !string.IsNullOrEmpty(why))
+                    {
+                        _loggedDay = Today;
+                        Debug.Log(Plugin.LogTag + " 第五共和国：" + why);
+                    }
+                    return;
+                }
+                if (_loggedDay != Today)
+                {
+                    _loggedDay = Today;
+                    Debug.Log(Plugin.LogTag + " 第五共和国：" + why);
+                }
                 ActivateBudgetEvent();
-                QueueInspection();
+                if (mode == DayMode.EventAndInspect) QueueInspection();
             }
         }
 
@@ -95,8 +165,8 @@ namespace TraitsProbablyFun
         {
             try
             {
-                // 「美丽新世界」的仁爱部根本不检查 → 两个特质同时选时以美丽新世界为准
-                if (NewWorld.Active) return;
+                // ⚠ owner 2026-11-27 起：选「美丽新世界」（仁爱部）时**也要**盘查，只是日期固定周一；
+                //   该不该盘查已经由 ResolveMode 决定，这里不再按 NewWorld 早退。
 
                 var store = PlayerStore.Instance;
                 var mgr = store != null ? store.storeClientManager : null;
