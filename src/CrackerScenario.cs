@@ -152,16 +152,23 @@ namespace TraitsProbablyFun
                 // ⚠ 必须在**抽完两箱（且硬去重完成）之后**结算，才有确定的箱子组合。
                 try
                 {
-                    int score = 0;
-                    foreach (var id in crateIds) score += CrateScore(id);
-                    int bonus = CashBonusFor(score);
+                    // 逐箱补偿相加（治安 60 / 医疗 80 / 后勤 120 / 物证 180 / 工程 0）
+                    int bonus = 0;
+                    var parts = new List<string>();
+                    foreach (var id in crateIds)
+                    {
+                        int b = CashBonusForCrate(id);
+                        bonus += b;
+                        parts.Add(id + "=" + b);
+                    }
                     int total = BaseCash + bonus;
                     var cashStore = PlayerStore.Instance;
                     if (cashStore != null)
                     {
                         cashStore.playerCash = total;
                         Debug.Log(Plugin.LogTag + " 开箱者：开局资金 " + BaseCash + " + 补偿 " + bonus
-                                  + "（箱子 " + string.Join("/", crateIds.ToArray()) + " 评分 " + score + "）= " + total);
+                                  + "（箱子 " + string.Join("/", crateIds.ToArray()) + "，逐箱 "
+                                  + string.Join(" + ", parts.ToArray()) + "）= " + total);
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：设置开局资金失败 " + e.Message); }
@@ -237,30 +244,22 @@ namespace TraitsProbablyFun
 
 
         /// <summary>
-        /// 箱子「好坏」评分（owner 2026-11-27 定的口径）：按填充表丰富度排序
-        /// （`PreBuiltItemHelper.FillEvidence/Medical/Engineering/Service/Security`，
-        /// `PreBuiltItemHelper.cs:330/570/744/853/1027`）。
+        /// 逐箱资金补偿（owner 2026-11-27 直接给的数值，不再算评分档）：
+        ///   治安 60 / 医疗 80 / 后勤 120 / 物证 180；**工程 0（最好，不补）**——owner 没报，按 0 做。
+        /// 依据：`_art\ref-crate-values-20261127.jpg` 实测平均每箱价值
+        ///   工程 912 > 治安 792 > 医疗 769 > 后勤 693 > 物证 598（普通难度，每箱 2 万次，按基础价值不含零售加价）。
         /// </summary>
-        private static int CrateScore(string id)
+        private static int CashBonusForCrate(string id)
         {
             switch (id)
             {
-                case "loot_crate_evidence": return 3;
-                case "loot_crate_medical": return 2;
-                case "loot_crate_engineering": return 2;
-                case "loot_crate_service": return 1;
-                case "loot_crate_security": return 1;
-                default: return 1;
+                case "loot_crate_security": return 60;
+                case "loot_crate_medical": return 80;
+                case "loot_crate_service": return 120;
+                case "loot_crate_evidence": return 180;
+                case "loot_crate_engineering": return 0;   // 最好的一档：不补
+                default: return 0;
             }
-        }
-
-        /// <summary>两箱评分和 2~6 → 补偿：6 分 +0（300）、5 分 +100（400）、3~4 分 +200（500）、2 分 +300（600）。</summary>
-        private static int CashBonusFor(int score)
-        {
-            if (score >= 6) return 0;
-            if (score == 5) return 100;
-            if (score >= 3) return 200;
-            return 300;
         }
 
         private const string CratePendingKey = "dsp_cracker_crate_pending";   // 老存档遗留（0/1），只用来兼容
