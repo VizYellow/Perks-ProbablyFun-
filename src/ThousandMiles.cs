@@ -110,6 +110,37 @@ namespace TraitsProbablyFun
 
         /// <summary>命中音源的日志去重（对象路径+clip），一次会话每种只打一行。</summary>
         private static System.Collections.Generic.HashSet<string> _hitLogged;
+
+        /// <summary>「这是音乐」的关键词（A'：白名单优先，命中即算音乐）。</summary>
+        private static readonly string[] MusicWords =
+            { "theme", "music", "bgm", "radio", "station", "tv", "frequency" };
+
+        /// <summary>「这是环境音」的关键词（A'：不含音乐词时命中即排除）。</summary>
+        private static readonly string[] AmbientWords =
+            { "ambience", "ambient", "vent", "fan", "loop", "step", "door", "hum" };
+
+        /// <summary>忽略环境音的日志去重。</summary>
+        private static System.Collections.Generic.HashSet<string> _ambientLogged;
+
+        /// <summary>
+        /// A'（owner 2026-11-27）：这段音频名字像不像**环境音**（是环境音就**不算音乐**）。
+        /// 规则：
+        ///   · 带音乐词（theme/music/bgm/radio/station/tv/frequency）⇒ **算音乐**（白名单优先，
+        ///     `collection_theme_loop` / `workroom_theme_loop` 这种带 loop 也要能命中）；
+        ///   · 否则带环境音词（ambience/ambient/vent/fan/loop/step/door/hum）⇒ 不算音乐；
+        ///   · 两边都没有（未知名）⇒ 保持原来的宽松口径（算音乐，避免误杀第三方电台）。
+        /// 依据：`pcexpansion` 的 `RoomAudioRuntime.cs:142-143` 把 `music` 与 `ambience` 两组都设
+        /// `loop = true`，环境音 clip 叫 `workroom_loop` / `ventilation_loop` / `fan_loop`
+        /// （音量默认 RoomAmbienceVolume 35%），天然满足 isPlaying+loop+vol&gt;0.01 ⇒ 被误判成音乐。
+        /// </summary>
+        internal static bool LooksLikeAmbience(string rawName)
+        {
+            if (string.IsNullOrEmpty(rawName)) return false;
+            string s = rawName.ToLowerInvariant();
+            for (int i = 0; i < MusicWords.Length; i++) if (s.Contains(MusicWords[i])) return false;   // 白名单优先
+            for (int i = 0; i < AmbientWords.Length; i++) if (s.Contains(AmbientWords[i])) return true;
+            return false;
+        }
         private static float _scanAt = -999f;
 
         /// <summary>
@@ -127,7 +158,8 @@ namespace TraitsProbablyFun
         ///      但挡不住「一直 loop 的静音源」，而且会让开局/切台前 3 秒不给加成。
         ///   C. **提高音量门槛**（vol < 0.2 不算）：挡「几乎静音的常驻源」，但玩家把音乐音量调小也会误伤。
         ///   D. **clip 名匹配音乐命名**（含 music/bgm/radio/station 等）：依赖素材命名，最不可靠。
-        ///   建议落地 A（关键词白名单）+ 保留现有 len/loop 判断，先看日志里到底是谁在冒充音乐。
+        ///   ✅ 2026-11-27 已按 A' 落地：`LooksLikeAmbience()` —— 音乐词白名单优先，其次按环境音词排除；
+        ///   未知名仍按原来的宽松口径（算音乐），避免误杀第三方电台。
         /// 结果缓存 1 秒（这个属性会被柜台重算高频调用）。
         /// </summary>
         private static bool AnyMusicSourcePlaying()
@@ -152,6 +184,26 @@ namespace TraitsProbablyFun
                             bool musicLike = a.loop || len >= 20f;
                             if (!musicLike) continue;
                             if (a.spatialBlend > 0.5f && a.maxDistance < 5f) continue;   // 近场点音效
+
+                            // A'：名字像环境音就不算音乐（带 theme/music/radio 这类词的仍然算）
+                            string nameForJudge = (a.clip != null ? a.clip.name : "") + "|"
+                                                  + (a.gameObject != null ? a.gameObject.name : "") + "|"
+                                                  + (a.transform != null && a.transform.parent != null ? a.transform.parent.name : "");
+                            if (LooksLikeAmbience(nameForJudge))
+                            {
+                                try
+                                {
+                                    string ambKey = (a.clip != null ? a.clip.name : "?") + "/"
+                                                    + (a.gameObject != null ? a.gameObject.name : "?");
+                                    if (_ambientLogged == null) _ambientLogged = new System.Collections.Generic.HashSet<string>();
+                                    if (_ambientLogged.Count > 256) _ambientLogged.Clear();
+                                    if (_ambientLogged.Add(ambKey))
+                                        Debug.Log(Plugin.LogTag + " 千千静听：忽略环境音 " + ambKey);
+                                }
+                                catch { }
+                                continue;
+                            }
+
                             _scanResult = true;
 
                             // ---- 诊断（owner 2026-11-27：玩家说「电台没播也有 +5%」）----
