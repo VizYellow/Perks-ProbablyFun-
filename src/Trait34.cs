@@ -60,6 +60,58 @@ namespace TraitsProbablyFun
             catch { return null; }
         }
 
+        /// <summary>
+        /// #42 诊断：实价与展示价是两条数据源不同的链 ——
+        ///   · 展示价 `GameItem.GetCurrentValue`（GameItem.cs:1771-1814）**实时**读 `activeEvents` 的
+        ///     `negociationDatas.value`（:1781-1790），并且 `AccumulateFeatureStages(skipEventFeatures:true)`
+        ///     跳过事件特征 ⇒ 永远反映「当前激活的事件」；
+        ///   · 实价 `GameItem.GetNegociatedValue`（:1740-1755）**不读事件表**，只读贴在物品上的 ItemFeature
+        ///     （特征由 `AddFeatureRelatedToEvent` 上柜台时贴 :2162、下柜台剥 :2212）。
+        /// 所以「展示有加价、实收原价」可能是 A=特征没贴（读档 / 上柜台早于事件激活），
+        /// 也可能是 B=我们的 patch 判不出买卖方向。这两条早退以前**静默**，日志里分不出来，这里各补一条
+        /// （同「物品+原因」只打一次，别刷屏）。
+        /// </summary>
+        private static void LogCornerDiag(string why, GameItem item)
+        {
+            try
+            {
+                string id = item != null ? (item.identifier ?? "?") : "?";
+                string key = "diag|" + id + "|" + why;
+                if (_cornerLogged.Count > 512) _cornerLogged.Clear();
+                if (!_cornerLogged.Add(key)) return;
+
+                int featTotal = 0, featEvent = 0, activeEvents = 0;
+                try
+                {
+                    var list = item != null ? item.itemFeatures : null;
+                    if (list != null)
+                    {
+                        featTotal = list.Count;
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            var f = list[i];
+                            if (f == null) continue;
+                            try { if (f.featureType == ItemFeature.FeatureType.Event) featEvent++; } catch { }
+                        }
+                    }
+                }
+                catch { }
+                try
+                {
+                    var station = StoreStation.Instance;
+                    var evs = (station != null && station.storeEventManager != null)
+                        ? station.storeEventManager.GetActiveEvents() : null;
+                    activeEvents = evs != null ? evs.Count : 0;
+                }
+                catch { }
+
+                Debug.Log(Plugin.LogTag + " 囤货居奇诊断：物品 " + id + " —— " + why
+                          + "；物品特征 " + featTotal + " 条（其中 Event 类 " + featEvent + " 条），当前激活事件 "
+                          + activeEvents + " 个");
+            }
+            catch { }
+        }
+
         /// <summary>价格：把「对我方不利」的事件修正临时抹掉，算完还原。买/卖不同方向。</summary>
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetCurrentValue))]
         internal static class CornerMarketPricePatch
@@ -179,10 +231,20 @@ namespace TraitsProbablyFun
                 if (!active) return true;
 
                 bool? playerBuys = CornerPlayerBuys();
-                if (playerBuys == null) return true;                 // 判不出买卖 → 保守放行
+                if (playerBuys == null)
+                {
+                    // #42 诊断：这两条早退以前**静默**，玩家日志里根本区分不出
+                    // 「A=特征没贴」和「B=方向判不出/patch 没跑」。补一条去重日志。
+                    LogCornerDiag("判不出买卖方向（currentClientIntent 为 null/NONE）", __instance);
+                    return true;                 // 判不出买卖 → 保守放行
+                }
 
                 var feats = __instance.itemFeatures;
-                if (feats == null || feats.Count == 0) return true;
+                if (feats == null || feats.Count == 0)
+                {
+                    LogCornerDiag("物品上一个特征都没有（事件特征压根没贴，A 类）", __instance);
+                    return true;
+                }
 
                 _cornerNegDepth++;
                 int suppressed = 0;
