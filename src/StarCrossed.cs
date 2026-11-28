@@ -228,6 +228,9 @@ namespace TraitsProbablyFun
                             if (d == null || string.IsNullOrEmpty(d.id)) continue;
                             if (d.cost != wantCost) continue;
                             if (active.Contains(d.id)) continue;
+                            // 2026-11-29 加固：白名单按 id 判有同 id 冲击理论窗口（第三方复用 dsp_* id 原版 RegisterModPerk 不挡），
+                            // 这里补一道 source 过滤——只认原版(source=null) + 本 mod 的定义，和赛博那道同款
+                            if (d.source != null && d.source != Plugin.ModId) { skipped.Add(d.id); continue; }
                             if (!AmbitionWhitelist.Contains(d.id)) { skipped.Add(d.id); continue; }   // 白名单优先（owner 2026-11-28）：不在白名单=不抽，记到 skipped 日志
                             if (NeverGrant.Contains(d.id)) continue;
                             // owner 2026-11-24：「雄星壮志抽到 mod 新增的开局生效的特质无法生效…
