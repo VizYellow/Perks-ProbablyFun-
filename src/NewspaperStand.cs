@@ -45,15 +45,11 @@ namespace TraitsProbablyFun
 
         private const string SoldKey = "dsp_paper_sold";     // "day:id,id,id"
         /// <summary>
-        /// 每卖一份报纸的声望（0.05）。
-        ///
-        /// ⚠ 以前用「攒 100 个百分位再给 1 点」的累加器 —— 玩家 2026-11-16 报的
-        /// 「卖报纸没加声望」就是它：声望面板显示的是 `GetReputationExact().ToString("F2")`
-        /// （ReputationElement.cs:56，形如 `0.05/200`），而攒着不给的那 19 份在界面上一点变化都没有。
-        /// 现在每份**真的**加 0.05（走原版 `StoreReputation.ModReputation(double)`，
-        /// 难度加成 / 花言巧语 / 谄媚这些特性倍率都由原版算）。
+        /// 每卖一份报纸的声望（owner 2026-11-27 拍板 A 方案：**0.1**；历史 0.05 已废弃）。
+        /// 走原版 `StoreReputation.ModReputation(double)`，难度加成 / 花言巧语 / 谄媚倍率由原版算。
+        /// （更早以前用「攒 100 个百分位再给 1 点」的累加器 —— 玩家 2026-11-16 报的
+        /// 「卖报纸没加声望」就是它：面板显示 `GetReputationExact().ToString("F2")`，攒着不给界面无变化。）
         /// </summary>
-        /// <summary>每卖一份报纸的声望（owner 2026-11-27 拍板 A 方案：0.05 → 0.1）。</summary>
         private const double RepPerSale = 0.1;
         private const string ServiceTooltipKey = "dsp_service_paper_delivery_tooltip";
 
