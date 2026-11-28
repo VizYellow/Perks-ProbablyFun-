@@ -189,7 +189,7 @@ namespace TraitsProbablyFun
             return CreateVanilla(id);
         }
 
-        /// <summary>开局（或局中经「雄星壮志 / 心灵重编程器」拿到）时结算一次。</summary>
+        /// <summary>只在开局结算一次（owner 2026-11-28 口径）；局中拿到瘾君子不再发放。开门复核与单发派发入口都已移除。</summary>
         internal static void ApplyAtNewGame(string reason)
         {
             try

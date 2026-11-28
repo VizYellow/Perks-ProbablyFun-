@@ -873,7 +873,7 @@ namespace TraitsProbablyFun
                     // Has 分支中，周中拿到必须自己补一次（Ensure 幂等，场景没建好会下次开门补）。
                     case PerkWaterVending: WaterVending.Ensure("雄星壮志发放"); break;
                     case PerkStablePartnership: StablePartnershipToggle.EnsureSetup(reason); break;
-                    case PerkAddict: Addict.ApplyAtNewGame(reason); break;
+                    // 瘾君子（owner 2026-11-28 口径：只在开局生效一次）—— 局中经雄星壮志/心灵重编程器拿到也不发，故意不写 case，落 default 无操作
                     case PerkNewspaperStand: NewspaperStand.EnsureSetup(); break;
                     case PerkRatInfestation: RatInfestation.EnsureSetup(); break;
                     case PerkVendetta: Vendetta.EnsureSetup(); break;
