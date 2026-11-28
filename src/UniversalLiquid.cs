@@ -250,11 +250,16 @@ namespace TraitsProbablyFun
         /// <summary>上次没发出去、等换天补发的瓶数（技能 §60：真放下才算数）。</summary>
         internal const string OwedKey = "dsp_universal_liquid_owed_v1";
 
-        /// <summary>开局送努特加（owner 2026-11-28：两瓶）。</summary>
+        /// <summary>幂等标记：努特加只在开局发一次（owner 2026-11-29，同蛇油/洗钱口径）。</summary>
+        private const string GrantedKey = "dsp_universal_liquid_granted";
+
+        /// <summary>开局送努特加（owner 2026-11-28：两瓶）—— 只发一次（GrantedKey 幂等）。</summary>
         internal static void GrantAtStart()
         {
             if (!Active) return;
+            if (ModData.GetBool(GrantedKey, false)) return;   // 局中再拿到也不再发（2026-11-29 修复重发 bug）
             ModData.SetInt(OwedKey, Fill(StartBottleCount));
+            ModData.SetBool(GrantedKey, true);
         }
 
         /// <summary>换天补发：把上次没落地的瓶数再试一次；放不下就继续欠着，**不会重复发**。</summary>
