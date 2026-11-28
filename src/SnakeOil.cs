@@ -119,10 +119,18 @@ namespace TraitsProbablyFun
         /// <summary>上次没发出去、等换天补发的瓶数（技能 §60：真放下才算数）。</summary>
         internal const string OwedKey = "dsp_snake_oil_owed_v1";
 
+        /// <summary>幂等标记：20 瓶只在开局发一次（owner 2026-11-29 口径）。</summary>
+        private const string GrantedKey = "dsp_snake_oil_granted";
+
         internal static void OnNewGame()
         {
             if (!Active) return;
+            // 迁移兜底：老档 OwedKey 还有欠瓶 = 已发过，视为已 granted
+            if (ModData.GetInt(OwedKey, 0) != 0 && !ModData.GetBool(GrantedKey, false))
+            { try { ModData.SetBool(GrantedKey, true); } catch { } }
+            if (ModData.GetBool(GrantedKey, false)) return;   // 只发一次（局中雄星壮志/心灵重编程器再拿到也不再发）
             ModData.SetInt(OwedKey, Fill(BottleCount));
+            ModData.SetBool(GrantedKey, true);
         }
 
         /// <summary>换天补发：把上次没落地的瓶数再试一次；放不下就继续欠着，**不会重复发**。</summary>
