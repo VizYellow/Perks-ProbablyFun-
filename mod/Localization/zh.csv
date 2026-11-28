@@ -740,7 +740,7 @@ dsp_renovation_description,开局解锁店铺翻新I。第一周不会有普通�
 dsp_addict_name,瘾君子
 dsp_addict_description,只要特质点数不低于 -3，你就可以开始游戏。每缺失一个特质点数，随机获得一个成瘾特质。
 dsp_lagging_market_name,迟滞市场
-dsp_lagging_market_description,事件多持续一天，事件在首日只会产生一半效果。
+dsp_lagging_market_description,市场事件多持续一天，且在首日只会产生一半效果。
 dsp_keen_nose_name,敏锐嗅觉
 dsp_keen_nose_description,正在生效的每个事件提供2%交易奖励。开局获得半瓶“同步”神经活性香水。
 dsp_money_laundering_name,洗钱

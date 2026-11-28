@@ -749,7 +749,7 @@ dsp_renovation_description,"Renowacja sklepu I jest odblokowana od początku. W 
 dsp_addict_name,Uzależniony
 dsp_addict_description,"Dopóki punkty cech nie spadną poniżej -3, możesz rozpocząć grę. Za każdy brakujący punkt cechy otrzymujesz losową cechę uzależnienia."
 dsp_lagging_market_name,Opóźniony rynek
-dsp_lagging_market_description,"Wydarzenia trwają o jeden dzień dłużej, a pierwszego dnia działają tylko w połowie."
+dsp_lagging_market_description,"Wydarzenia rynkowe trwają o jeden dzień dłużej, a pierwszego dnia działają tylko w połowie."
 dsp_keen_nose_name,Węch
 dsp_keen_nose_description,Każde aktywne wydarzenie daje 2% bonusu handlowego. Zaczynasz z na wpół zużytym flakonem neuroaktywnych perfum SYNC.
 dsp_money_laundering_name,Pranie pieniędzy

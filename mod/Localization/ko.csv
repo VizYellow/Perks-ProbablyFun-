@@ -749,7 +749,7 @@ dsp_renovation_description,"시작 시 가게 개보수 I이 해금됩니다. �
 dsp_addict_name,중독자
 dsp_addict_description,특성 포인트가 -3 아래로 내려가지 않으면 게임을 시작할 수 있습니다. 부족한 특성 포인트마다 무작위로 중독 특성을 하나 얻습니다.
 dsp_lagging_market_name,지연 시장
-dsp_lagging_market_description,"이벤트가 하루 더 지속되며, 첫날에는 효과가 절반만 발휘됩니다."
+dsp_lagging_market_description,"시장 이벤트가 하루 더 지속되며, 첫날에는 효과가 절반만 발휘됩니다."
 dsp_keen_nose_name,예민한 후각
 dsp_keen_nose_description,발동 중인 이벤트마다 2% 거래 보너스를 받습니다. 시작 시 SYNC 뉴로액티브 향수를 반쯤 사용한 상태로 소지합니다.
 dsp_money_laundering_name,자금 세탁

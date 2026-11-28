@@ -741,7 +741,7 @@ dsp_renovation_description,開局解鎖店鋪翻新I。第一週不會有普通�
 dsp_addict_name,癮君子
 dsp_addict_description,只要特質點數不低於 -3，你就可以開始遊戲。每缺失一個特質點數，隨機獲得一個成癮特質。
 dsp_lagging_market_name,遲滯市場
-dsp_lagging_market_description,事件多持續一天，事件在首日只會產生一半效果。
+dsp_lagging_market_description,市場事件多持續一天，且在首日只會產生一半效果。
 dsp_keen_nose_name,敏銳嗅覺
 dsp_keen_nose_description,正在生效的每個事件提供2%交易獎勵。開局獲得半瓶「同步」神經活性香水。
 dsp_money_laundering_name,洗錢

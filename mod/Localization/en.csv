@@ -741,7 +741,7 @@ dsp_renovation_description,"Store Renovation I is unlocked from the start. For t
 dsp_addict_name,Addict
 dsp_addict_description,"As long as your perk points stay at -3 or above, you can start the game. For every perk point you are short, you randomly gain one addiction perk."
 dsp_lagging_market_name,Lagging Market
-dsp_lagging_market_description,"Events last one day longer, and only produce half their effect on the first day."
+dsp_lagging_market_description,"Market events last one day longer, and only produce half their effect on the first day."
 dsp_keen_nose_name,Keen Nose
 dsp_keen_nose_description,Each active event grants a 2% trade bonus. Start with a half-used bottle of SYNC Neuroactive Perfume.
 dsp_money_laundering_name,Money Laundering

@@ -742,7 +742,7 @@ dsp_renovation_description,Ristrutturazione del negozio I è sbloccata dall'iniz
 dsp_addict_name,Dipendente
 dsp_addict_description,"Finché i tuoi punti tratto non scendono sotto -3, puoi iniziare la partita. Per ogni punto tratto mancante ricevi a caso un tratto di dipendenza."
 dsp_lagging_market_name,Mercato in ritardo
-dsp_lagging_market_description,Gli eventi durano un giorno in più e il primo giorno producono solo metà del loro effetto.
+dsp_lagging_market_description,Gli eventi di mercato durano un giorno in più e il primo giorno producono solo metà del loro effetto.
 dsp_keen_nose_name,Fiuto
 dsp_keen_nose_description,Ogni evento attivo concede un 2% di bonus commerciale. Inizi con mezza boccetta di profumo neuroattivo SYNC.
 dsp_money_laundering_name,Riciclaggio

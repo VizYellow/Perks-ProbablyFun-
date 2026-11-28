@@ -749,7 +749,7 @@ dsp_renovation_description,Ladenrenovierung I ist von Beginn an freigeschaltet. 
 dsp_addict_name,Süchtiger
 dsp_addict_description,"Solange deine Perkpunkte nicht unter -3 liegen, kannst du das Spiel beginnen. Für jeden fehlenden Perkpunkt erhältst du zufällig einen Sucht-Perk."
 dsp_lagging_market_name,Nachlaufender Markt
-dsp_lagging_market_description,Ereignisse dauern einen Tag länger und wirken am ersten Tag nur zur Hälfte.
+dsp_lagging_market_description,Marktereignisse dauern einen Tag länger und wirken am ersten Tag nur zur Hälfte.
 dsp_keen_nose_name,Feine Nase
 dsp_keen_nose_description,Jedes aktive Ereignis gibt 2 % Handelsbonus. Du startest mit einer halb verbrauchten Flasche SYNC-Neuroaktiv-Parfüm.
 dsp_money_laundering_name,Geldwäsche

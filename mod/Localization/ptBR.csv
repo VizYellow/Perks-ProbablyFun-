@@ -742,7 +742,7 @@ dsp_renovation_description,Reforma da Loja I é desbloqueada desde o início. Na
 dsp_addict_name,Viciado
 dsp_addict_description,"Enquanto seus pontos de traço não ficarem abaixo de -3, você pode começar o jogo. Para cada ponto de traço faltando, você recebe um traço de vício aleatório."
 dsp_lagging_market_name,Mercado atrasado
-dsp_lagging_market_description,Os eventos duram um dia a mais e no primeiro dia produzem apenas metade do efeito.
+dsp_lagging_market_description,Os eventos de mercado duram um dia a mais e no primeiro dia produzem apenas metade do efeito.
 dsp_keen_nose_name,Faro apurado
 dsp_keen_nose_description,Cada evento ativo concede 2% de bônus de negociação. Você começa com meio frasco de Perfume Neuroativo SYNC.
 dsp_money_laundering_name,Lavagem de dinheiro
