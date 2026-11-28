@@ -30,11 +30,12 @@ namespace TraitsProbablyFun
         private const string DoneKey = "dsp_addict_done";
 
         /// <summary>
-        /// 「本档已发过哪些成瘾」名单（逗号分隔，2026-11-28 owner 口径 A）：
-        ///   旧判据是「身上现在有几个成瘾」，于是玩家按原版流程**戒掉**成瘾后（特质从
-        ///   `startingPerks` 移除），开门复核（`Plugin.cs` 的 `Addict.ApplyAtNewGame("开门复核")`）
-        ///   会把它当成「还没发过」→ 第二天又补回来（玩家 Ephemeral：「蠕动18天戒掉了俩成瘾过一天又给我加了俩」）。
-        ///   改成记名单：**发出去过的永远算已发**，戒断掉的不再补发；开门复核只补「从没发过」的。
+        /// 「本档已发过哪些成瘾」名单（逗号分隔，2026-11-28 owner 口径 A）。
+        ///   旧判据是「身上现在有几个成瘾」，玩家**戒掉**成瘾后开门复核会把它当成「还没发过」重新补发
+        ///   （玩家 Ephemeral：「蠕动18天戒掉了俩成瘾过一天又给我加了俩」）。
+        ///   名单保证「发出去过的永远算已发」。
+        ///   ⚠ 2026-11-28 新口径：瘾君子只在开局生效一次 —— 开门复核入口已移除（Plugin 只打 LogPointState 诊断），
+        ///   单发派发 switch 里也没有 PerkAddict 的 case 了；本名单只服务开局那一次结算。
         /// </summary>
         private const string GrantedIdsKey = "dsp_addict_granted_ids";
 
