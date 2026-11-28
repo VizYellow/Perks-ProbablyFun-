@@ -746,3 +746,5 @@ dsp_keen_nose_name,敏銳嗅覺
 dsp_keen_nose_description,正在生效的每個事件提供2%交易獎勵。開局獲得半瓶「同步」神經活性香水。
 dsp_money_laundering_name,洗錢
 dsp_money_laundering_description,初始獲得210信用點和2100債務。每次還債會消除等額罪證並獲得300點王爾德的恩惠。
+dsp_perk_tab_all,全部
+dsp_perk_tab_uncategorized,未分類

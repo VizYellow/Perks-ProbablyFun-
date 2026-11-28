@@ -746,3 +746,5 @@ dsp_keen_nose_name,Keen Nose
 dsp_keen_nose_description,Each active event grants a 2% trade bonus. Start with a half-used bottle of SYNC Neuroactive Perfume.
 dsp_money_laundering_name,Money Laundering
 dsp_money_laundering_description,"Start with 210 credits and 2,100 debt. Each debt payment removes an equal amount of evidence and grants 300 Wild's Favor."
+dsp_perk_tab_all,All
+dsp_perk_tab_uncategorized,Uncategorized
