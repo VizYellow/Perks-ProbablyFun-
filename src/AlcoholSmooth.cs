@@ -318,7 +318,10 @@ namespace TraitsProbablyFun
                 if (n >= DiagPerKind) return;
                 ModData.SetInt(key, n + 1);
 
-                DiagSwitch.Log("酒精畅通诊断：AddWater(grade=" + grade + ", addAmount=" + addAmount
+                // 2026-11-29：从 DiagSwitch 门控放出来——诊断开关默认关，玩家不主动打开的话
+                // 这三路一行都没有，「等日志」的排障路被默认配置堵死（第 3 次报「不生效」）。
+                // 本身已按同类限次（DiagPerKind=3），无条件打不会刷屏。
+                Debug.Log(Plugin.LogTag + " 酒精畅通诊断：AddWater(grade=" + grade + ", addAmount=" + addAmount
                           + ", useRange=" + useRange + ", low=" + lowPara + ", high=" + highPara
                           + ", todayRust=" + todayRust + ", todayGutter=" + todayGutter + ") → " + outcome
                           + (string.IsNullOrEmpty(extra) ? "" : "；" + extra));
