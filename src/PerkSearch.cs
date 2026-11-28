@@ -20,6 +20,18 @@ namespace TraitsProbablyFun
     {
         private static List<StartingPerk> _all;
 
+        /// <summary>
+        /// 当前页签（分类）下的全量子集（PerkTabs.SetTabSource 设置）。
+        /// 搜索就在它上面过滤；为 null 时退回 _all。
+        /// </summary>
+        private static List<StartingPerk> _tabSource;
+
+        /// <summary>设置搜索的基准列表（页签切换时由 PerkTabs 调用）。</summary>
+        internal static void SetTabSource(List<StartingPerk> src)
+        {
+            _tabSource = src;
+        }
+
         // 搜索框的位置/尺寸（PerkPresets 的「存/取预设」按钮要和它排在同一行，所以放成常量共用）
         internal const float BoxRightMargin = 24f;   // 距面板右边
         internal const float BoxWidth = 200f;
@@ -104,17 +116,18 @@ namespace TraitsProbablyFun
             try
             {
                 var sorted = ModReflect.GetStatic(typeof(NewGamePerksUI), "sorted") as List<StartingPerk>;
-                if (sorted == null || _all == null) return;
+                var baseList = _tabSource != null ? _tabSource : _all;   // 2026-11-28：页签切换后，搜索在当前分类子集上过滤
+                if (sorted == null || baseList == null) return;
 
                 string q = query != null ? query.Trim().ToLowerInvariant() : "";
                 sorted.Clear();
                 if (q.Length == 0)
                 {
-                    sorted.AddRange(_all);
+                    sorted.AddRange(baseList);
                 }
                 else
                 {
-                    foreach (var p in _all)
+                    foreach (var p in baseList)
                     {
                         if (p == null) continue;
                         string name = null, desc = null;
