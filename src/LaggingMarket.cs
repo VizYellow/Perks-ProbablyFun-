@@ -78,6 +78,10 @@ namespace TraitsProbablyFun
                 {
                     if (!Active || storeEvent == null) return;
                     if (storeEvent.isPermanent) return;          // 永久事件没有 duration 语义
+                    // 系统日程（INNATE：交租/房贷/卡特尔来访，EventListInnate.cs，全游戏就 3 个）不加时长 ——
+                    // 它们 isHiddenFromNewsPaper、negociationDatas 为空，文案「事件多持续一天」指报纸市场事件。
+                    // 枚举默认 NORMALE=0，市场事件不会误用 INNATE，过滤天然精确（StoreEventManager.cs:572 原版也这么分）。
+                    if (storeEvent.eventType == StoreEvent.EventType.INNATE) return;
 
                     // ① 多持续一天（必须在 ApplyCooldown(duration + cooldown) 之前改）
                     if (_extended.Count > MaxTracked) _extended.Clear();
