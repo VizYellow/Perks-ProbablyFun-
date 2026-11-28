@@ -33,8 +33,9 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 一次性初始化标记。⚠ 不能拿 DebtKey==0 当「已初始化」判据：
-        /// 债务还清后 Debt 会归零，读档再走 GrantAtStart 会被误判成「没发过」→ 重发 +210 现金/+2100 债务
-        /// （2026-11-28 全量审计发现的真 bug）。调用点已收口：只有 OnNewGame 开局一次会调 GrantAtStart。
+        /// 债务还清后 Debt 会归零，再走 GrantAtStart（真实路径 = 还清后被心灵重编程器删掉再加回，
+        /// 走单发派发 :883）会被误判成「没发过」→ 重发 +210 现金/+2100 债务（2026-11-28 全量审计的真 bug）。
+        /// 调用点：开局 OnNewGame 一次 + 单发派发（重编程器）；读档/开门不调，读档不会重发。
         /// </summary>
         private const string GrantedKey = "dsp_ml_granted";
 
@@ -54,7 +55,20 @@ namespace TraitsProbablyFun
             if (!Active) return;
             try
             {
-                if (ModData.GetBool(GrantedKey, false)) return;    // 已经初始化过（读档/复核不重复加）
+                // 迁移兜底：0.9.785 已开局但没这个标记的老档，若债务还挂着（DebtKey!=0）就视为已发
+                if (ModData.GetInt(DebtKey, 0) != 0 && !ModData.GetBool(GrantedKey, false))
+                {
+                    try { ModData.SetBool(GrantedKey, true); } catch { }
+                    Debug.Log(Plugin.LogTag + " 洗钱：老档迁移——检测到债务 " + ModData.GetInt(DebtKey, 0)
+                              + " 且无 granted 标记，记为已发放");
+                }
+                if (ModData.GetBool(GrantedKey, false)) return;    // 已经初始化过，不重复加
+                if (ModData.GetInt(DebtKey, 0) == 0 && !ModData.GetBool(GrantedKey, false))
+                {
+                    // 无法区分「新档」和「0.9.785 已还清的老档」：前者该发，后者会误发一次（仅局中重编程器路径会走到）
+                    Debug.Log(Plugin.LogTag + " 洗钱：（注意：本档 DebtKey=0 且无 granted 标记，"
+                              + "若非新档可能是 0.9.785 已还清档的迁移盲区）");
+                }
                 var store = PlayerStore.Instance;
                 if (store == null) return;
                 store.playerCash += StartCash;
