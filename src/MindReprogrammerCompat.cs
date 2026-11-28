@@ -37,6 +37,9 @@ namespace TraitsProbablyFun
             foreach (var perk in all)
             {
                 if (perk == null || perk.id == null) continue;
+                // 2026-11-29 加固：前缀判改为 source 判——第三方 mod 复用 dsp_* id 时
+                // 定义表里该 id 的对象是后注册者（source=它的 modId），前缀判会误放行，source 判直接挡掉
+                if (perk.source != null && perk.source != Plugin.ModId) continue;
                 if (!perk.id.StartsWith(IdPrefix, StringComparison.Ordinal)) continue;
                 yield return perk;
             }
