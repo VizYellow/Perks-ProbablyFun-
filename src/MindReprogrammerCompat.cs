@@ -76,12 +76,12 @@ namespace TraitsProbablyFun
                     }
                     if (skipped > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 心灵重编程器：跳过 " + skipped + " 个开局一次性特质（"
+                        DiagSwitch.Log("心灵重编程器：跳过 " + skipped + " 个开局一次性特质（"
                                   + string.Join("、", skippedIds.ToArray()) + "），它们周中拿到补不出来");
                     }
                     if (added > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 心灵重编程器：可选特质里追加了 " + added + " 个本 mod 特质");
+                        DiagSwitch.Log("心灵重编程器：可选特质里追加了 " + added + " 个本 mod 特质");
                     }
                 }
                 catch (Exception e)
@@ -100,7 +100,7 @@ namespace TraitsProbablyFun
                 if (!perkId.StartsWith(IdPrefix, StringComparison.Ordinal)) return;
                 try
                 {
-                    Debug.Log(Plugin.LogTag + " 心灵重编程器：拿到特质 " + perkId + "，补跑它的开局效果");
+                    DiagSwitch.Log("心灵重编程器：拿到特质 " + perkId + "，补跑它的开局效果");
                     StartingOptions.ApplySinglePerkStartEffect(perkId, "心灵重编程器");
                 }
                 catch (Exception e)
@@ -117,7 +117,7 @@ namespace TraitsProbablyFun
             {
                 if (string.IsNullOrEmpty(perkId)) return;
                 if (!perkId.StartsWith(IdPrefix, StringComparison.Ordinal)) return;
-                Debug.Log(Plugin.LogTag + " 心灵重编程器：摘掉特质 " + perkId
+                DiagSwitch.Log("心灵重编程器：摘掉特质 " + perkId
                           + "（钩子类立刻失效；一次性发放的物品/改动不会回收）");
             }
         }

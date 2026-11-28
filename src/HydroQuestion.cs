@@ -2836,13 +2836,13 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!Active) return;
+                if (!Active || !DiagSwitch.Enabled) return;   // 诊断模式关着时探针整段不做
                 string id = item != null ? (item.identifier ?? "?") : "null";
                 bool isPaper = item != null && !string.IsNullOrEmpty(item.identifier) && item.identifier.Contains("note");
                 bool isTap = IsTapItem(item);
                 string state = "?";
                 try { state = PlayerStore.Instance != null ? PlayerStore.Instance.storeState.ToString() : "noStore"; } catch { }
-                Debug.Log(Plugin.LogTag + " 水培入口探针：" + entry + " item=" + id
+                DiagSwitch.Log("水培入口探针：" + entry + " item=" + id
                           + " 是纸条=" + isPaper + " 是水龙头=" + isTap + " storeState=" + state
                           + (string.IsNullOrEmpty(yieldReason) ? "" : " 让路原因=" + yieldReason));
             }

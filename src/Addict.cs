@@ -375,7 +375,7 @@ namespace TraitsProbablyFun
                         sb.Append(id).Append('=').Append(c);
                     }
                 }
-                Debug.Log(Plugin.LogTag + " 瘾君子诊断（" + where + "）：点数合计 " + total
+                DiagSwitch.Log("瘾君子诊断（" + where + "）：点数合计 " + total
                           + "（" + (perks != null ? perks.Count : 0) + " 个特质：" + sb + "）"
                           + "，替换送点补偿=" + ModData.GetInt(CompKey, 0)
                           + "，已结算标记=" + ModData.GetBool(DoneKey, false));

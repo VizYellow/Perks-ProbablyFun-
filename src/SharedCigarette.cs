@@ -223,7 +223,7 @@ namespace TraitsProbablyFun
             try
             {
                 if (_diagOnce.Count > 64 || !_diagOnce.Add(key)) return;
-                Debug.Log(Plugin.LogTag + " " + msg);
+                DiagSwitch.Log(msg);
             }
             catch { }
         }

@@ -256,7 +256,7 @@ namespace TraitsProbablyFun
                 if (n >= DiagPerKind) return;
                 ModData.SetInt(key, n + 1);
 
-                Debug.Log(Plugin.LogTag + " 酒精畅通诊断：AddWater(grade=" + grade + ", addAmount=" + addAmount
+                DiagSwitch.Log("酒精畅通诊断：AddWater(grade=" + grade + ", addAmount=" + addAmount
                           + ", useRange=" + useRange + ", low=" + lowPara + ", high=" + highPara
                           + ", todayRust=" + todayRust + ", todayGutter=" + todayGutter + ") → " + outcome
                           + (string.IsNullOrEmpty(extra) ? "" : "；" + extra));

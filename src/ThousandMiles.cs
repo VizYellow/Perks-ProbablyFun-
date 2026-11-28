@@ -198,7 +198,7 @@ namespace TraitsProbablyFun
                                     if (_ambientLogged == null) _ambientLogged = new System.Collections.Generic.HashSet<string>();
                                     if (_ambientLogged.Count > 256) _ambientLogged.Clear();
                                     if (_ambientLogged.Add(ambKey))
-                                        Debug.Log(Plugin.LogTag + " 千千静听：忽略环境音 " + ambKey);
+                                        DiagSwitch.Log("千千静听：忽略环境音 " + ambKey);
                                 }
                                 catch { }
                                 continue;
@@ -221,7 +221,7 @@ namespace TraitsProbablyFun
                                 if (_hitLogged.Count > 256) _hitLogged.Clear();
                                 if (_hitLogged.Add(key))
                                 {
-                                    Debug.Log(Plugin.LogTag + " 千千静听：命中音源 " + goName
+                                    DiagSwitch.Log("千千静听：命中音源 " + goName
                                               + "（父=" + parentName + ", clip=" + clipName
                                               + ", len=" + len.ToString("0.##") + "s, loop=" + a.loop
                                               + ", vol=" + a.volume.ToString("0.###")
@@ -269,7 +269,7 @@ namespace TraitsProbablyFun
                 int n = ScanCounter(entry.frontInvinvElement, reason, "外柜台")
                       + ScanCounter(entry.backInvinvElement, reason, "内柜台");
                 if (n > 0)
-                    Debug.Log(Plugin.LogTag + " 千千静听：[" + reason + "] 重算柜台 " + n
+                    DiagSwitch.Log("千千静听：[" + reason + "] 重算柜台 " + n
                               + " 件（音乐=" + MusicPlaying + "）");
             }
             catch (Exception e)
@@ -302,7 +302,7 @@ namespace TraitsProbablyFun
                     back.onSlotAddItemEndFunc,
                     (Action<GameItem, GameInventory, SlotMarker>)((it, inv, mk) => ApplyOne(it, "摆上内柜台")));
                 _hookedBackInv = back;
-                Debug.Log(Plugin.LogTag + " 千千静听：已挂内柜台 add 钩子（放上去立刻挂 5% 标签）");
+                DiagSwitch.Log("千千静听：已挂内柜台 add 钩子（放上去立刻挂 5% 标签）");
             }
             catch (Exception e)
             {
@@ -346,7 +346,7 @@ namespace TraitsProbablyFun
                 if (!_loggedNoMusic)
                 {
                     _loggedNoMusic = true;
-                    Debug.Log(Plugin.LogTag + " 千千静听：未检测到音乐源 → 摘除 +5% 特征（" + reason + "）");
+                    DiagSwitch.Log("千千静听：未检测到音乐源 → 摘除 +5% 特征（" + reason + "）");
                 }
                 return;
             }
@@ -384,7 +384,7 @@ namespace TraitsProbablyFun
                 feature.SetValueModifier(buying ? -BonusPercent : BonusPercent);
 
                 item.AddItemFeature(feature);
-                Debug.Log(Plugin.LogTag + " 千千静听：[" + reason + "] 音乐中 → " + item.identifier
+                DiagSwitch.Log("千千静听：[" + reason + "] 音乐中 → " + item.identifier
                           + " 带 " + BonusPercent + "% 交易奖励（" + (buying ? "买入" : "卖出") + "）");
             }
             catch (Exception e)

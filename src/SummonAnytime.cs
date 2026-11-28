@@ -84,7 +84,7 @@ namespace TraitsProbablyFun
                 }
 
                 _installed = any;
-                if (any) Debug.Log(Plugin.LogTag + " 随叫随到：补丁已挂（冷却-1 / 立刻上门，" + reason + "）");
+                if (any) DiagSwitch.Log("随叫随到：补丁已挂（冷却-1 / 立刻上门，" + reason + "）");
             }
             catch (Exception e)
             {
@@ -103,7 +103,7 @@ namespace TraitsProbablyFun
                 int after = before - CooldownDays;
                 if (after < 0) after = 0;
                 __instance.currentCooldown = after;
-                Debug.Log(Plugin.LogTag + " 随叫随到：联系人冷却 " + before + " → " + after + " 天（"
+                DiagSwitch.Log("随叫随到：联系人冷却 " + before + " → " + after + " 天（"
                           + (__instance.displayName ?? "?") + "）");
             }
             catch (Exception e)
@@ -215,7 +215,7 @@ namespace TraitsProbablyFun
                         _summoned = curBp;    // 换到读档后的新实例，引用比对重新生效
                         try { _summonedDay = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : _summonedDay; } catch { }
                         stillHere = true;
-                        Debug.Log(Plugin.LogTag + " 随叫随到：读档后商人仍在店里（" + _summonedId + "），保留在途标记");
+                        DiagSwitch.Log("随叫随到：读档后商人仍在店里（" + _summonedId + "），保留在途标记");
                     }
                 }
             }
@@ -224,7 +224,7 @@ namespace TraitsProbablyFun
             if (!stillHere)
             {
                 try { ClearSummoned(); } catch { }
-                Debug.Log(Plugin.LogTag + " 随叫随到：读档后队列已重建（clientStack 不落盘），在途标记作废");
+                DiagSwitch.Log("随叫随到：读档后队列已重建（clientStack 不落盘），在途标记作废");
             }
         }
 
@@ -246,7 +246,7 @@ namespace TraitsProbablyFun
                     if (dismissedBp != null && dismissedBp == _summoned)
                     {
                         ClearSummoned();
-                        Debug.Log(Plugin.LogTag + " 随叫随到：召唤的商人已离店，在途标记清除");
+                        DiagSwitch.Log("随叫随到：召唤的商人已离店，在途标记清除");
                     }
                     _dismissing = null;
                 }
@@ -296,7 +296,7 @@ namespace TraitsProbablyFun
             try
             {
                 if (_diagOnce.Count > 64 || !_diagOnce.Add(key)) return;
-                Debug.Log(Plugin.LogTag + " " + msg);
+                DiagSwitch.Log(msg);
             }
             catch { }
         }
@@ -349,7 +349,7 @@ namespace TraitsProbablyFun
             {
                 if (__instance.storeState != PlayerStore.StoreState.OPEN)
                 {
-                    Debug.Log(Plugin.LogTag + " 随叫随到：当前不是营业中（" + __instance.storeState
+                    DiagSwitch.Log("随叫随到：当前不是营业中（" + __instance.storeState
                               + "），改回原版排队（会落盘）");
                     return true;
                 }
@@ -370,7 +370,7 @@ namespace TraitsProbablyFun
                     _forwarding = true;
                     try { __instance.QueueFuturClient(storeClientId, day + delay); }
                     finally { _forwarding = false; }
-                    Debug.Log(Plugin.LogTag + " 随叫随到：已有在途商人，第二次电话顺延到 day+" + delay
+                    DiagSwitch.Log("随叫随到：已有在途商人，第二次电话顺延到 day+" + delay
                               + "（" + storeClientId + "，走原版持久队列）");
                 }
                 catch (Exception e)
@@ -407,7 +407,7 @@ namespace TraitsProbablyFun
                 try { _summonedId = client != null ? client.identifier : ""; } catch { _summonedId = storeClientId; }
                 try { _summonedDay = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1; } catch { _summonedDay = -1; }
                 _deferDays = 0;
-                Debug.Log(Plugin.LogTag + " 随叫随到：排入队首 " + storeClientId
+                DiagSwitch.Log("随叫随到：排入队首 " + storeClientId
                           + "（stockType=" + StockTypeOf(storeClientId) + ", amountSpent=" + AmountSpentOf(storeClientId) + "）"
                           + "（不赶人、不自动叫上来，等按铃/当前顾客离开）");
 
@@ -512,7 +512,7 @@ namespace TraitsProbablyFun
                     if (GraphUtils.TryAcceptAll(floor, gameItem) != 0) return true;
                     if (gameItem.parentInventory == null) return true;
                     __result = true;
-                    Debug.Log(Plugin.LogTag + " 随叫随到：前柜满，" + gameItem.identifier + " 改放店内地面（没丢）");
+                    DiagSwitch.Log("随叫随到：前柜满，" + gameItem.identifier + " 改放店内地面（没丢）");
                     return false;
                 }
                 catch { return true; }
