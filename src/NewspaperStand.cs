@@ -336,29 +336,36 @@ namespace TraitsProbablyFun
                     //   塞不进去只是不落地），以前无条件 `placed = true` → 日志写「配送了 4 份」，
                     //   玩家手里却没有。这里直接看 `TryAcceptAll` 的返回值：
                     //   **返回「没塞进去的件数」，0 = 全部落地**（合并进现有堆也算落地）。
-                    bool placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
-                    // ⚠ 2026-11-27（问题清单 #6）：玩家「睡觉很奇怪吗123」报——夜里付 10 信用点的 4 份报纸，
-                    //   前柜没空间时既不进买卖区也不补发，直接被吞掉（钱货两空）。
-                    //   先把「放不下」降级成「换个能看见的地方」：店内主格 invElement（24×10，永不丢失），
-                    //   再不行才放弃；放弃时日志写清楚「已销毁、未计入」，不再静默。
+                    // ⚠ 2026-11-29 修复「读档丢失额外 3 份报纸」（工坊评论 ct001993）：
+                    //   前柜 `frontInvinvElement` 根本**不进存档**（SaveGame 只编码 mainInv/backInv/hidden/
+                    //   showcase/sold/hireling/vending/trashcan/dossier，前柜没有 JSON 字段），
+                    //   而 EndNight 又会 `ClearFrontInv()` 清空前柜 —— 夜里投到前柜的报纸天生"不存档"。
+                    //   改投店内主格 invElement（24×10，随 mainInvJSON 存档、EndNight 不清），
+                    //   放不下再退回前柜（宁可丢也别凭空消失）。
+                    bool placed = false;
+                    try
+                    {
+                        var inv = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.invElement : null;
+                        placed = inv != null && GraphUtils.TryAcceptAll(inv, paper) == 0
+                                 && paper.parentInventory != null;
+                        if (placed)
+                        {
+                            Debug.Log(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸已放店内主格（随档保存）");
+                        }
+                    }
+                    catch { }
                     if (!placed)
                     {
-                        try
+                        placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
+                        if (placed)
                         {
-                            var inv = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.invElement : null;
-                            placed = inv != null && GraphUtils.TryAcceptAll(inv, paper) == 0
-                                     && paper.parentInventory != null;
-                            if (placed)
-                            {
-                                Debug.Log(Plugin.LogTag + " 报亭：第 " + (i + 1)
-                                          + " 份报纸柜台放不下，已改放店内主格（未丢）");
-                            }
+                            Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1)
+                                           + " 份报纸主格满，退回前柜（注意：前柜不进存档，读档会丢）");
                         }
-                        catch { }
                     }
                     if (!placed)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸柜台和店内主格都放不下（"
+                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸主格和前柜都放不下（"
                                          + PaperId + "），已销毁、未计入发放数");
                         try { paper.Destroy(); } catch { }
                         break;
