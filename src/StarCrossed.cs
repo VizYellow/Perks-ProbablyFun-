@@ -313,6 +313,17 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null || store.startingPerks == null) return;
 
+                // 2026-11-29 保险丝：白名单（AmbitionWhitelist, Pick :231）正常时永远不触发；
+                // 只防未来白名单漏更/手滑 —— 非 dsp_ 且不在原版 48 id 里的候选一律拒发
+                string guardId = def != null ? (def.id ?? "") : "";
+                if (!guardId.StartsWith("dsp_", StringComparison.Ordinal)
+                    && System.Array.IndexOf(StartingOptions.VanillaPerkIds, guardId) < 0)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 雄星壮志：候选 " + guardId
+                                   + " 不在白名单却到达发放口，已拦截（第三方/未知特质不发放）");
+                    return;
+                }
+
                 if (!store.startingPerks.Contains(def)) store.startingPerks.Add(def);
 
                 string id = def.id ?? "";

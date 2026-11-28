@@ -177,6 +177,10 @@ namespace TraitsProbablyFun
                     foreach (var d in all)
                     {
                         if (d == null || string.IsNullOrEmpty(d.id)) continue;
+                        // 2026-11-29 来源过滤：只抽「原版(source=null) + 本 mod」的特质，第三方 mod 特质混进池子会污染替换结果
+                        // （owner 报「雄星壮志选到其他 mod 特质」，审计定性真凶是这里；反编译核实：原版定义 source=null，
+                        //   ModHelper.AddStartingPerk 写 source=modId，StartingPerk.cs:38）
+                        if (d.source != null && d.source != Plugin.ModId) continue;
                         if (d.cost != -1) continue;
                         if (d.type != StartingPerk.StartingPerkType.NEGATIVE) continue;
                         if (d.id == StartingOptions.PerkCyberpsychosis) continue;
