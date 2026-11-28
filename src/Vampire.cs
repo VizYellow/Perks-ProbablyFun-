@@ -407,7 +407,11 @@ namespace TraitsProbablyFun
                 // ⚠ 同 §60：`MoveItemToInventory` 是 void，只有 `parentInventory != null` 才算真放下。
                 try { ModHelper.MoveItemToInventory(bag); } catch { }
                 if (bag.parentInventory == null) { try { GraphUtils.EmporiumTryAdd(bag); } catch { } }
-                LastBloodDay = Today;   // 刚开局按「已吸过」算，给 3 天缓冲
+                // owner 2026-11-28 口径：开局即饥渴，与原版成瘾「开局即戒断」对齐
+                // （HealthData.InitStartingAddictionWithdrawal 把 daysSince 直接设 3，HealthData.cs:233-248）。
+                // 等价于「开局就是第 3 天没吸血」：Today - LastBloodDay >= ThirstDays 立即成立。
+                LastBloodDay = Today - ThirstDays;
+                Debug.Log(Plugin.LogTag + " 吸血鬼：开局即饥渴（与开局即戒断对齐，吸掉开局送的血袋即解除）");
                 if (bag.parentInventory != null)
                 {
                     Debug.Log(Plugin.LogTag + " 吸血鬼：开局发了一个血袋");
