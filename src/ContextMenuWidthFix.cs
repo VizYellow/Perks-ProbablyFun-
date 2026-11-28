@@ -88,7 +88,7 @@ namespace TraitsProbablyFun
             yield return FormerGeologist.SipButton;
             yield return BloodDonor.DonateButton;
             yield return NewspaperStand.SellButton;
-            yield return WatermelonMerge.MergeButton;
+            // 2026-11-29 冗余清查：WatermelonMerge.MergeButton 已随菜单行废弃删除
         }
 
         /// <summary>把**我们自己的**可见行统一成「网格内可见行的最大宽度」。不写别人的元素。</summary>

@@ -32,9 +32,9 @@ namespace TraitsProbablyFun
         internal const string BaseValueTag = "DSP_MERGE_BASE_INT";
         internal const string BaseKcalTag = "DSP_MERGE_KCAL_INT";
 
-        internal static RichTextElement MergeButton;
-        internal const string ButtonName = "nodeButtonMergeCrop";
-        internal const string ButtonTextKey = "dsp_watermelon_merge_menu";
+        // 2026-11-29 冗余清查：右键菜单行已废弃（改为拖拽 MayTarget/CanTarget/Target 触发），
+        // MergeButton/ButtonName/ButtonTextKey 及 CanMerge 恒 false、MaxLevelOf/ValueFor/FindPartner/
+        // GrowsShape/IsSmallCrop 一并删除（全仓库零调用）。
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkWatermelonMerge);
 
@@ -191,17 +191,6 @@ namespace TraitsProbablyFun
             return item != null && item.identifier != null && Crops.ContainsKey(item.identifier);
         }
 
-        /// <summary>这种作物最高能合到几级（等于它有几张贴图）。</summary>
-        internal static int MaxLevelOf(GameItem item)
-        {
-            try
-            {
-                if (!IsCrop(item)) return 1;
-                return Crops[item.identifier].Length;
-            }
-            catch { return 1; }
-        }
-
         /// <summary>把物品换成该等级的贴图（形状跟着贴图走）并改成对应大小的名字。</summary>
         private static void ApplyLevelSprite(GameItem item, int level)
         {
@@ -328,58 +317,6 @@ namespace TraitsProbablyFun
         {
             try { item.ModifyTag(tag, delegate (TagState state) { state.Enable().SetInt(value); }); } catch { }
         }
-
-        /// <summary>第 level 级的价值：基础价 × 2^(级-1) × 1.1^(级-1)。</summary>
-        /// <summary>这一级是否要放大占格。目前只有营养果（果实够大、放大不违和）。</summary>
-        private static bool GrowsShape(GameItem item)
-        {
-            try { return item != null && item.identifier == "nutrifruit"; }
-            catch { return false; }
-        }
-        /// <summary>小件作物（填充草、棉花）：合成后按格子数变长，不做 2×2/3×3 方块。</summary>
-        private static bool IsSmallCrop(GameItem item)
-        {
-            try
-            {
-                if (item == null) return false;
-                return item.identifier == "fillerweed" || item.identifier == "kotton_fiber";
-            }
-            catch { return false; }
-        }
-        internal static long ValueFor(int baseValue, int level)
-        {
-            long v = baseValue;
-            for (int i = 1; i < level; i++)
-            {
-                v = v * 2;
-                v = v * MergeBonusPercent / 100;
-            }
-            return v;
-        }
-
-        // ---------------------------------------------------------------- 找搭档
-        private static GameItem FindPartner(GameItem item)
-        {
-            try
-            {
-                var inv = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.invElement : null;
-                if (inv == null || inv.childItems == null) return null;
-                int level = LevelOf(item);
-                foreach (var other in inv.childItems)
-                {
-                    if (other == null || other == item) continue;
-                    if (other.identifier != item.identifier) continue;
-                    if (LevelOf(other) != level) continue;
-                    return other;
-                }
-                return null;
-            }
-            catch { return null; }
-        }
-
-        /// <summary>右键菜单行已废弃（改为拖拽触发），恒返回 false。</summary>
-        internal static bool CanMerge(GameItem item) => false;
-
 
         // ---------------------------------------------------------------- 拖拽触发
         /// <summary>

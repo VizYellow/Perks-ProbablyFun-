@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -473,14 +473,7 @@ namespace TraitsProbablyFun
             catch { }
         }
 
-        /// <summary>这一行显不显示：有顾客、手里是报纸、而且这位今天还没买过。</summary>
-        internal static bool CanSell(GameItem item)
-        {
-            if (!Active || !IsPaper(item)) return false;
-            var client = CurrentClient();
-            if (client == null) return false;
-            return !SoldToday(client);
-        }
+        // 2026-11-29 冗余清查：CanSell() 已删（零调用）
 
         /// <summary>
         /// 右键「卖一份」这一行**始终显示**（只要是报纸），文案说明当前为什么不能卖。
@@ -630,11 +623,7 @@ namespace TraitsProbablyFun
             catch (Exception re) { Debug.LogWarning(Plugin.LogTag + " 报亭：加声望失败 " + re.Message); }
         }
 
-        /// <summary>顾客已经买过一份时的台词（菜单行被隐藏了，这里给个兜底提示入口）。</summary>
-        internal static void NotifyAlready()
-        {
-            StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_already"));
-        }
+        // 2026-11-29 冗余清查：NotifyAlready() 已删（零调用）
 
         // ---------------------------------------------------------------- 让顾客真的愿意买报纸
         //

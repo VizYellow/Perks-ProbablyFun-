@@ -26,8 +26,7 @@ namespace TraitsProbablyFun
         /// <summary>设计稿：20 瓶。</summary>
         internal const int BottleCount = 20;
 
-        /// <summary>淀粉级的纯度上限（GradeProduct 里 <30 就判淀粉级）。</summary>
-        internal const int StarchMaxPurity = 29;
+        // 淀粉级的纯度上限 = 29（ChemicalProductHelper.GradeProduct 内部自己判 <30 即淀粉级，不引常量）
 
         /// <summary>我们自己发的蛇油标记（改名走 GetDisplayName 的 Postfix）。</summary>
         internal const string SnakeOilTag = "DSP_SNAKE_OIL_TAG";

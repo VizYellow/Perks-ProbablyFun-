@@ -21,8 +21,7 @@ namespace TraitsProbablyFun
         private const int StartingCash = 200;   // 经销商专精开局信用点（owner 定稿 200）
         /// <summary>原版开局现金（反编译 `PlayerStore.StartNewGame()` 里 `playerCash = 600`，PlayerStore.cs:821）。</summary>
         internal const int VanillaStartingCash = 600;
-        private const int BeerCases = 1;          // 1 箱红魔鬼啤酒
-        private const int BeersPerCase = 8;       // beerCase 满箱 = 8 支
+        // 2026-11-29 冗余清查：BeerCases/BeersPerCase 已删（啤酒逻辑早搬 BeerHallOrator.CaseGivenKey）
         private const int DreamDustCount = 8;     // 8 份梦尘（= 原版 courrierChemFree）
         private const int OreCount = 8;           // 8 份铁矿石（common_ore，不是 metal_ingot）
         private const string OreItemId = "common_ore";
@@ -952,24 +951,7 @@ namespace TraitsProbablyFun
         }
 
         // ---------------- 特质：电商 ----------------
-
-        /// <summary>电商：初始解锁市场委托（买家数 -1 由 PerkPatches.EcommerceCustomerPatch 处理）。</summary>
-        private static void UnlockMarketplaceRequests()
-        {
-            if (PlayerStore.Instance == null || PlayerStore.Instance.networkUpgrade == null) return;
-            if (PlayerStore.Instance.networkUpgrade.TryGetValue("MARKETPLACE_REQUESTS", out var up) && up != null)
-            {
-                // 必须 Unlock()：UnlockAction 里才会写 PlayerStore.marketplaceUnlockedDay = 今天。
-                // 只把 state 设成 2 的话"已解锁"状态有了，但市场委托实际不会开始派发。
-                up.Unlock();
-                Debug.Log(Plugin.LogTag + " 电商：解锁 MARKETPLACE_REQUESTS (state=" + up.state
-                          + ", unlockedDay=" + PlayerStore.Instance.marketplaceUnlockedDay + ")");
-            }
-            else
-            {
-                Debug.LogWarning(Plugin.LogTag + " 电商：找不到 MARKETPLACE_REQUESTS");
-            }
-        }
+        // 2026-11-29 冗余清查：UnlockMarketplaceRequests() 已删（EnsureUnlocks :1061-1073 已有同逻辑的幂等版）
 
         // ---------------- 特质：没有垃圾 ----------------
 
@@ -1440,15 +1422,7 @@ namespace TraitsProbablyFun
             for (int i = 0; i < count; i++) Grant(ModHelper.SpawnItem(itemId));
         }
 
-        private static void GrantOptional(string itemId, int count)
-        {
-            if (string.IsNullOrEmpty(itemId))
-            {
-                Debug.LogWarning(Plugin.LogTag + " 物品 id 未配置，跳过发放 " + count + " 份");
-                return;
-            }
-            Grant(itemId, count);
-        }
+        // 2026-11-29 冗余清查：GrantOptional() 已删（全仓库零调用）
 
         private static void Grant(GameItem item)
         {

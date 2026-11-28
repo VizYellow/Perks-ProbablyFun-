@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -20,10 +20,8 @@ namespace TraitsProbablyFun
         private const string CountKey = "dsp_mutual_choice_count";
         /// <summary>今天真正成交过的顾客 id（"day:id,id"）。玩家反馈：双向选择不管有没有成交都在触发，
         /// 所以「是否成交」改成由 `StoreClient.CompleteBusiness` 直接记录，不再只信当前实例上的字段。</summary>
-        /// <summary>旧版按 identifier 记录的成交名单（只留作日志/兼容旧存档，不再作为判定依据）。
-        /// ⚠ 2026-11-24 玩家反馈「双向选择有时候不生效」：identifier 相同的顾客共用一条记录，
-        ///   今天只要有一个同类型顾客成交过，后面同类的空手离开就全被当成"成交后离开" → 不补人。</summary>
-        private const string TradedKey = "dsp_mutual_choice_traded";
+        // 2026-11-29 冗余清查：旧版 TradedKey 常量 + TradedIdsToday() 已删（判定早改走 _tradedInstances，
+        // 旧存档里 dsp_mutual_choice_traded 残值留档不清）。
         /// <summary>
         /// 今天**真正成交过的顾客实例**（`StoreClientInstance` 引用比较，换日清空）—— 判定只认这个。
         ///
@@ -106,23 +104,6 @@ namespace TraitsProbablyFun
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 双向选择：记成交失败 " + e.Message); }
             }
-        }
-
-        /// <summary>旧版：今天成交过的顾客 id 串。**已不再参与判定**（见 TradedKey 的注释）。</summary>
-        private static string TradedIdsToday()
-        {
-            try
-            {
-                int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
-                string raw = ModData.Get(TradedKey, "");
-                if (string.IsNullOrEmpty(raw) || today < 0) return "";
-                int cut = raw.IndexOf(':');
-                if (cut < 0) return "";
-                int day;
-                if (!int.TryParse(raw.Substring(0, cut), out day)) return "";
-                return day == today ? raw.Substring(cut + 1) : "";
-            }
-            catch { return ""; }
         }
 
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.DismissCurrentClient))]

@@ -997,24 +997,6 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>这一趟是不是「大份订单」（送货员主商品摆两件 → 副产品预算翻倍）。</summary>
-        private static bool IsBulkOrder(string supplier)
-        {
-            try
-            {
-                StorePhoneClient phone = null;
-                switch (supplier)
-                {
-                    case Brewer: phone = StorePhoneClient.GetBrewerPhoneClient(); break;
-                    case Chemist: phone = StorePhoneClient.GetChemPhoneClient(); break;
-                    case Pharma: phone = StorePhoneClient.GetPharmaPhoneClient(); break;
-                    case Miner: phone = StorePhoneClient.GetMiningPhoneClient(); break;
-                }
-                return phone != null && phone.stockType == 1;
-            }
-            catch { return false; }
-        }
-
         // ---------------------------------------------------------------- ① 送货员上门
         [HarmonyPatch(typeof(PlayerStore), "TryAddDirectSellingItemToTable",
             new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) })]

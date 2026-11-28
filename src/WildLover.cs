@@ -166,7 +166,7 @@ namespace TraitsProbablyFun
         }
 
         private const int GreetingCount = 12;
-        private const int OptionCount = 6;
+        // 2026-11-29 冗余清查：OptionCount 常量已删（:192 直接写死 List{1..6}）
         private const int ReplyPerOption = 3;
 
         private static Dialogue BuildDialogue()
