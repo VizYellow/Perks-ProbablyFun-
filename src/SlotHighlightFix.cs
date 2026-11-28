@@ -408,20 +408,50 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>全树收集偏红 Image：节点路径 + sprite + 颜色 + enabled。</summary>
+        /// <summary>
+        /// 收集偏红 Image：槽子子树（递归）+ 父链逐级（红可能在槽外父级容器 —— owner 2026-11-29
+        /// 本机实测九层+TreeDump 全白、红在父级，若只扫子树 reds 永远为空、首次快照永不触发）。
+        /// 纯观察，不改任何行为。多个槽共享同一父面板时同一父级红 Image 会重复计入，
+        /// 这里用路径字符串去重（快照更可读）。
+        /// </summary>
         private static void CollectRedAndParents(GameObject root, List<string> into)
         {
             if (root == null) return;
+            var seen = new HashSet<string>();
+            // ① 槽子子树（原有逻辑）
             foreach (var im in root.GetComponentsInChildren<UnityEngine.UI.Image>(true))
             {
                 if (im == null) continue;
                 var c = im.color;
                 if (c.r > c.g + 0.1f && c.r > c.b + 0.1f && c.a > 0.1f)
                 {
-                    into.Add(PathOf(im.transform) + " sprite=" + (im.sprite != null ? im.sprite.name : "无sprite")
+                    string path = PathOf(im.transform);
+                    if (!seen.Add(path)) continue;
+                    into.Add(path + " sprite=" + (im.sprite != null ? im.sprite.name : "无sprite")
                              + " color=(" + c.r.ToString("F2") + "," + c.g.ToString("F2") + "," + c.b.ToString("F2") + "," + c.a.ToString("F2") + ")"
                              + " enabled=" + (im.enabled ? "1" : "0") + " active=" + (im.gameObject.activeSelf ? "1" : "0"));
                 }
+            }
+            // ② 父链逐级（红在槽外时兜底；逐级 GetComponents 不递归，避免和①重复扫子树）
+            var t = root.transform;
+            int depth = 0;
+            while (t != null && depth < 40)
+            {
+                foreach (var im in t.GetComponents<UnityEngine.UI.Image>())
+                {
+                    if (im == null) continue;
+                    var c = im.color;
+                    if (c.r > c.g + 0.1f && c.r > c.b + 0.1f && c.a > 0.1f)
+                    {
+                        string path = "[父链] " + PathOf(im.transform);
+                        if (!seen.Add(path)) continue;
+                        into.Add(path + " sprite=" + (im.sprite != null ? im.sprite.name : "无sprite")
+                                 + " color=(" + c.r.ToString("F2") + "," + c.g.ToString("F2") + "," + c.b.ToString("F2") + "," + c.a.ToString("F2") + ")"
+                                 + " enabled=" + (im.enabled ? "1" : "0") + " active=" + (im.gameObject.activeSelf ? "1" : "0"));
+                    }
+                }
+                t = t.parent;
+                depth++;
             }
         }
 
