@@ -1,11 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Mod>
   <ID>traits_probably_fun</ID>
   <Name>更多特质：可能是神人</Name>
   <Author>ASUS</Author>
-  <ModVersion>0.9.785</ModVersion>
+  <ModVersion>0.9.790</ModVersion>
   <Description>新增2个专精。
-新增93个特质。</Description>
+新增96个特质。</Description>
   <GameVersions>
     <Version>0.46D</Version>
   </GameVersions>
