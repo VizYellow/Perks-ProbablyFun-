@@ -301,18 +301,41 @@ namespace TraitsProbablyFun
             catch { }
         }
 
+        /// <summary>
+        /// 2026-11-28 定性（玩家日志 `_notes\排查-20261128-随叫随到送货员次日到.md`）：
+        /// 服务型联系人的送货员（courrierXxx）是在**对话结束回调里** `QueueFuturClient` 的
+        /// （`PhoneDialogList.cs:170/262/353/453`，回调里先 `OnPhoneDialogEnd()` 清掉 `_inPhoneCall`、
+        /// 再排队），所以走到 QueuePrefix 时 `_inPhoneCall` 必为 false、`IsPhoneAlias` 白名单又几乎
+        /// 恒不命中 ⇒ 识别闸直接 return true，送货员永远走原版队列（次日到）。
+        /// 修法：把原版所有服务型送货员 id 直接认作「电话联系人队列」（见 ServiceCourierIds，
+        /// 取自 PhoneDialogList 里全部 QueueFuturClient 调用点），不依赖对话标志时序。
+        /// </summary>
+        private static readonly HashSet<string> ServiceCourierIds = new HashSet<string>
+        {
+            "courrierRedImpFree", "courrierRedImp",
+            "courrierChemFree", "courrierChem",
+            "courrierMiningFree", "courrierMining",
+            "courrierPharmaFree", "courrierPharma",
+        };
+
+        private static bool IsServiceCourier(string id)
+        {
+            try { return !string.IsNullOrEmpty(id) && ServiceCourierIds.Contains(id); } catch { return false; }
+        }
+
         private static bool QueuePrefix(PlayerStore __instance, string storeClientId, int day)
         {
             if (!Active || __instance == null) return true;
             if (_forwarding) return true;          // 「顺延转发」自己调的回原版，别再拦
             bool aliasHit = IsPhoneAlias(storeClientId);
-            if (!_inPhoneCall && !aliasHit)
+            bool serviceCourier = IsServiceCourier(storeClientId);
+            if (!_inPhoneCall && !aliasHit && !serviceCourier)
             {
                 // 诊断（2026-11-28 文件处理分流 branch 2）：这里以前静默 return，
                 // 「没识别成电话联系人」和「根本没打电话」在日志里分不出来，永远查不出。
                 DiagOnce("notalias|" + storeClientId,
                          "随叫随到：未识别为电话联系人，退回原版排队（id=" + storeClientId
-                         + "，inPhoneCall=" + _inPhoneCall + "，alias白名单命中=" + aliasHit + "）");
+                         + "，inPhoneCall=" + _inPhoneCall + "，alias白名单命中=" + aliasHit + "，服务型送货员=" + serviceCourier + "）");
                 return true;
             }
  _inPhoneCall = false;
