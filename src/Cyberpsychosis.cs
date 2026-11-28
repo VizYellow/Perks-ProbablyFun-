@@ -211,6 +211,7 @@ namespace TraitsProbablyFun
             }
 
             string pick = pool[RNG.GetRandomIntExculsive(0, pool.Count)];
+            DiagSwitch.Log("赛博精神病：替换池 " + pool.Count + " 个（已按 source 过滤第三方），抽中 " + pick);
 
             try
             {
