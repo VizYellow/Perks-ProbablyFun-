@@ -55,6 +55,24 @@ namespace TraitsProbablyFun
             catch { return "?"; }
         }
 
+        /// <summary>事件是不是「市场事件」：negociationDatas 里至少有一条 value != 0 的价格修正。</summary>
+        private static bool HasPriceModifier(StoreEvent ev)
+        {
+            try
+            {
+                var list = ev != null ? ev.negociationDatas : null;
+                if (list == null || list.Count == 0) return false;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var nd = list[i];
+                    if (nd == null) continue;
+                    try { if (nd.value != 0) return true; } catch { }
+                }
+                return false;
+            }
+            catch { return false; }
+        }
+
         /// <summary>这条事件的减半记录键（identifier + 激活当天的天号）。</summary>
         private static string KeyOf(StoreEvent ev, int day)
         {
@@ -82,6 +100,11 @@ namespace TraitsProbablyFun
                     // 它们 isHiddenFromNewsPaper、negociationDatas 为空，文案「事件多持续一天」指报纸市场事件。
                     // 枚举默认 NORMALE=0，市场事件不会误用 INNATE，过滤天然精确（StoreEventManager.cs:572 原版也这么分）。
                     if (storeEvent.eventType == StoreEvent.EventType.INNATE) return;
+                    // owner 2026-11-28 终稿：只作用于「市场事件（带价格修正的事件）」，其它一律排除。
+                    // 判定不用 id 白名单，直接看事件自己有没有价格修正（negociationDatas 里 value != 0 的项）。
+                    // 已核：COSMETIC(18)/INNATE(3)/THREAT(3,空id) 都不带 negociationDatas；
+                    //      NORMALE 里只有 cruiseShipDocked/lottery_draw/evidenceLockerBreakIn 3 个不带价格，也一并排除。
+                    if (!HasPriceModifier(storeEvent)) return;
 
                     // ① 多持续一天（必须在 ApplyCooldown(duration + cooldown) 之前改）
                     if (_extended.Count > MaxTracked) _extended.Clear();
