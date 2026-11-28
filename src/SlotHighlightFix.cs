@@ -55,6 +55,16 @@ namespace TraitsProbablyFun
         private static readonly FieldInfo CellNodeField =
             typeof(GameSlotInventory).GetField("cellNode", BindingFlags.NonPublic | BindingFlags.Instance);
 
+        /// <summary>
+        /// 2026-11-28 红框定性突破：构造里还有三层从没被 dump 过 —— `inner`、`stolenUI`（私有字段）、
+        /// `handler`（public 属性）。原版所有面板组件都显式关自己的 inner（MachineryPanel.cs:63 等），
+        /// 我们手造 `new GameSlotInventory()` 没人关 ⇒ inner 可能默认亮着，红大概率在这层。
+        /// </summary>
+        private static readonly FieldInfo InnerField =
+            typeof(GameSlotInventory).GetField("inner", BindingFlags.NonPublic | BindingFlags.Instance);
+        private static readonly FieldInfo StolenUIField =
+            typeof(GameSlotInventory).GetField("stolenUI", BindingFlags.NonPublic | BindingFlags.Instance);
+
         /// <summary>我们自建的、需要「高亮记账补刀」的槽（引用比较）。</summary>
         private static readonly List<GameSlotInventory> _registry = new List<GameSlotInventory>();
 
@@ -89,9 +99,8 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 诊断：把每个登记槽的渲染节点（background / insideBorder / stolenInner / backgroundImage /
-        /// highlight / cellNode）的「有没有挂 sprite、什么图、什么色、开没开」全部打出来。
-        /// 用来定位「红框到底是谁画的」—— 红框若不是 highlight，这条一定会指出真正的那个节点。
+        /// 诊断：把每个登记槽的渲染节点全部打出来（2026-11-28 加了 inner / handler / stolenUI 三层，
+        /// 以前只 dump 六层，红框盲区就在这三层）。格式：存在=/开=/图=/色=。
         /// </summary>
         internal static void DumpAll(string tag)
         {
@@ -108,20 +117,67 @@ namespace TraitsProbablyFun
                     if (slot == null) continue;
                     string bg = Node(BackgroundField != null ? BackgroundField.GetValue(slot) as TreeNodeRender : null);
                     string ib = Node(InsideBorderField != null ? InsideBorderField.GetValue(slot) as TreeNodeRender : null);
+                    string inner = Node(InnerField != null ? InnerField.GetValue(slot) as TreeNodeRender : null);
                     string st = Node(StolenInnerField != null ? StolenInnerField.GetValue(slot) as TreeNodeRender : null);
+                    string stui = Node(StolenUIField != null ? StolenUIField.GetValue(slot) as TreeNodeRender : null);
                     string bi = Node(BackgroundImageField != null ? BackgroundImageField.GetValue(slot) as TreeNodeRender : null);
                     string hl = Node(HighlightField != null ? HighlightField.GetValue(slot) as TreeNodeRender : null);
                     string cn = Node(CellNodeField != null ? CellNodeField.GetValue(slot) as TreeNodeRender : null);
+                    string hd = "null";
+                    try { hd = Node(slot.handler as TreeNodeRender); } catch { }
                     Debug.Log(Plugin.LogTag + " 自建槽位诊断[" + tag + "] #" + i + " transparency=" + slot.transparency
+                              + "\n    handler        ：" + hd
                               + "\n    background     ：" + bg
+                              + "\n    inner          ：" + inner
                               + "\n    insideBorder   ：" + ib
                               + "\n    stolenInner    ：" + st
+                              + "\n    stolenUI       ：" + stui
                               + "\n    backgroundImage：" + bi
                               + "\n    highlight      ：" + hl
                               + "\n    cellNode       ：" + cn);
+                    TreeDump(tag, i, slot);
                 }
             }
             catch (System.Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建槽位诊断失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 2026-11-28 新增：整棵子树兜底 dump。遍历登记槽 `handler.transform` 下每个 **enabled 的 Image**，
+        /// 打 `gameObject.name + sprite.name + color` —— 不管红藏在哪一层、哪张图、还是我们不知道的子节点，
+        /// 一网打尽。与 DumpAll 同触发（面板打开后那一帧），同 tag 限制 3 次（_treeDumpTags）。
+        /// </summary>
+        private static readonly HashSet<string> _treeDumpTags = new HashSet<string>();
+
+        private static void TreeDump(string tag, int slotIndex, GameSlotInventory slot)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(tag)) return;
+                if (!_treeDumpTags.Add(tag)) return;                 // 同 tag 只打一次
+                if (_treeDumpTags.Count > 3) return;                 // 总量封顶 3
+                var handler = slot != null ? slot.handler : null;
+                if (handler == null || handler.gameObject == null) return;
+
+                var sb = new System.Text.StringBuilder();
+                sb.Append(Plugin.LogTag).Append(" 自建槽位树dump[").Append(tag).Append("] #").Append(slotIndex)
+                  .Append("（handler=").Append(handler.gameObject.name).Append("）enabled 的 Image：");
+                int found = 0;
+                foreach (var img in handler.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                {
+                    if (img == null || !img.enabled) continue;
+                    var go = img.gameObject;
+                    var c = img.color;
+                    sb.Append("\n    ").Append(go != null ? go.name : "?")
+                      .Append(" | 图=").Append(img.sprite != null ? img.sprite.name : "无sprite")
+                      .Append(" | 色=(").Append(c.r.ToString("F2")).Append(',').Append(c.g.ToString("F2"))
+                      .Append(',').Append(c.b.ToString("F2")).Append(',').Append(c.a.ToString("F2")).Append(')')
+                      .Append(" | active=").Append(go != null && go.activeSelf ? "1" : "0");
+                    found++;
+                }
+                if (found == 0) sb.Append("（没有 enabled 的 Image）");
+                Debug.Log(sb.ToString());
+            }
+            catch (System.Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建槽位树dump失败 " + e.Message); }
         }
 
         /// <summary>登记一个自建槽（幂等）。</summary>
