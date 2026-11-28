@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -2724,14 +2724,26 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    // 诊断探针（2026-11-28，纯日志）：右键菜单每次触发按钮都打一条
+                    try
+                    {
+                        var probeItem = _curItem != null ? _curItem(__instance) : null;
+                        LogEntry("右键TriggerButton(" + (button != null && button.handler != null ? button.handler.gameObject.name : "?") + ")", probeItem, null);
+                    }
+                    catch { }
                     if (!Active || __instance == null || button == null) return true;
                     // 用 Harmony 的 FieldRefAccess 委托读字段，避免在 IL 里直接出现 FieldInfo.GetValue
                     // （扫描器会把它记成 reflection-external，12/10 起会被直接拒绝加载）
                     if (_btnOpen == null) _btnOpen = AccessTools.FieldRefAccess<ItemContextHandler, RichTextElement>("buttonOpen");
                     if (_curItem == null) _curItem = AccessTools.FieldRefAccess<ItemContextHandler, GameItem>("currentItem");
                     var openBtn = _btnOpen(__instance);
-                    if (openBtn == null || !ReferenceEquals(button, openBtn)) return true;
+                    if (openBtn == null || !ReferenceEquals(button, openBtn))
+                    {
+                        return true;
+                    }
                     var item = _curItem(__instance);
+                    // 诊断探针（2026-11-28，纯日志）：点到「打开」这一行时打一条（含是不是水龙头、有没有让路）
+                    LogEntry("右键「打开」按钮", item, SafeTapTakenByOther(item) ? "让路:已有别人的窗口" : null);
                     if (!IsTapItem(item)) return true;
                     if (TapTakenByOther(item))
                     {
@@ -2781,6 +2793,8 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    // 诊断探针（2026-11-28，纯日志）：一进双击总入口就打一条
+                    LogEntry("双击(DoubleClickAction)", newItem, SafeTapTakenByOther(newItem) ? "让路:已有别人的窗口" : null);
                     if (!Active || newItem == null) return true;
                     if (!IsTapItem(newItem)) return true;
                     if (TapTakenByOther(newItem))
@@ -2802,6 +2816,45 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// 双击纸条（档案箱里的水培纸条）走原版 OpenContentAction —— 也在这打一条探针。
+        /// </summary>
+        [HarmonyPatch(typeof(ItemMouseDoubleClickHandler), nameof(ItemMouseDoubleClickHandler.OpenContentAction))]
+        internal static class OpenContentDiagPatch
+        {
+            private static void Prefix(GameItem newItem)
+            {
+                try { LogEntry("双击纸条(OpenContentAction)", newItem, null); } catch { }
+            }
+        }
+
+        /// <summary>
+        /// 诊断探针（2026-11-28）：四个入口一进方法就打一条 —— 入口名、item.identifier、
+        /// 是不是纸条/水龙头、当前 storeState、有没有走到让路分支及原因。
+        /// 目的：玩家 0.9.787 日志里这些入口全 0 条 ⇒ 要么没调到，要么输入被别的 mod 吃掉。
+        /// </summary>
+        private static void LogEntry(string entry, GameItem item, string yieldReason)
+        {
+            try
+            {
+                if (!Active) return;
+                string id = item != null ? (item.identifier ?? "?") : "null";
+                bool isPaper = item != null && !string.IsNullOrEmpty(item.identifier) && item.identifier.Contains("note");
+                bool isTap = IsTapItem(item);
+                string state = "?";
+                try { state = PlayerStore.Instance != null ? PlayerStore.Instance.storeState.ToString() : "noStore"; } catch { }
+                Debug.Log(Plugin.LogTag + " 水培入口探针：" + entry + " item=" + id
+                          + " 是纸条=" + isPaper + " 是水龙头=" + isTap + " storeState=" + state
+                          + (string.IsNullOrEmpty(yieldReason) ? "" : " 让路原因=" + yieldReason));
+            }
+            catch { }
+        }
+
+        private static bool SafeTapTakenByOther(GameItem item)
+        {
+            try { return TapTakenByOther(item); } catch { return false; }
+        }
+
+        /// <summary>
         /// 右键菜单补回「打开」这一行。
         ///
         /// 原版 `ItemContextHandler.UpdateConditions()` 里
@@ -2819,6 +2872,8 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    // 诊断探针（2026-11-28，纯日志）：右键菜单刷新时打一条当前物品
+                    try { LogEntry("右键菜单UpdateConditions", _cur != null ? _cur(__instance) : null, null); } catch { }
                     if (!Active || __instance == null) return;
                     if (_cur == null) _cur = AccessTools.FieldRefAccess<ItemContextHandler, GameItem>("currentItem");
                     if (_open == null) _open = AccessTools.FieldRefAccess<ItemContextHandler, RichTextElement>("buttonOpen");

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -293,6 +294,7 @@ namespace TraitsProbablyFun
             {
                 TickWhenNotDragging();
                 DumpOnceAfterOpen();
+                RedScanTick();     // 红框持续扫描（纯诊断）
             }
         }
 
@@ -307,6 +309,132 @@ namespace TraitsProbablyFun
         {
             if (_registry.Count == 0) return;
             DumpAll("面板打开后");
+        }
+
+        // ---------------------------------------------------------------- 红框持续扫描（纯诊断，2026-11-28）
+
+        private static float _nextRedScan;
+        private static bool _redSnapshotDone;
+        private static int _redHitCount;
+
+        /// <summary>
+        /// 红框持续扫描（纯诊断，不改任何行为）：面板可见时每秒扫一次 ——
+        ///   ① 从每个登记槽向上打父链到窗口根，逐级打印 name/active/每个 Image(sprite,color,enabled)；
+        ///   ② 全树筛「偏红」的 Image（r &gt; g+0.1 &amp;&amp; r &gt; b+0.1 &amp;&amp; a &gt; 0.1），打印节点路径+sprite+颜色+enabled；
+        ///   ③ 只在**首次**发现红色时打完整快照，之后只计数。
+        /// 目的：直接抓到「包住两格的那一整圈」到底是谁画的（玩家 0.9.787 日志里我们六层全白、树 dump 只有 tan/inside）。
+        /// </summary>
+        private static void RedScanTick()
+        {
+            try
+            {
+                if (_registry.Count == 0) return;
+                if (Time.unscaledTime < _nextRedScan) return;
+                _nextRedScan = Time.unscaledTime + 1f;   // 每秒一次
+
+                // 面板可见才扫（省性能，也更贴近玩家看到红框的时刻）
+                bool anyVisible = false;
+                foreach (var s in _registry)
+                {
+                    try
+                    {
+                        if (s != null && s.handler != null && s.handler.gameObject != null && s.handler.gameObject.activeInHierarchy)
+                        {
+                            anyVisible = true;
+                            break;
+                        }
+                    }
+                    catch { }
+                }
+                if (!anyVisible) return;
+
+                var reds = new List<string>();
+                for (int i = 0; i < _registry.Count; i++)
+                {
+                    var slot = _registry[i];
+                    if (slot == null || slot.handler == null) continue;
+                    CollectRedAndParents(slot.handler.gameObject, reds);
+                }
+
+                if (reds.Count == 0) return;
+                _redHitCount += reds.Count;
+
+                if (!_redSnapshotDone)
+                {
+                    _redSnapshotDone = true;
+                    var sb = new System.Text.StringBuilder();
+                    sb.Append(Plugin.LogTag).Append(" 红框快照（首次发现偏红 Image，共 ").Append(reds.Count).Append(" 个）：");
+                    foreach (var r in reds) sb.Append("\n    ").Append(r);
+                    // 同时把父链打出来，看「包住两格的整圈」在哪一级
+                    foreach (var s in _registry)
+                    {
+                        if (s == null || s.handler == null) continue;
+                        sb.Append("\n  父链 ").Append(s.handler.gameObject.name).Append(":");
+                        AppendParentChain(s.handler.gameObject, sb);
+                    }
+                    Debug.Log(sb.ToString());
+                }
+                else
+                {
+                    Debug.Log(Plugin.LogTag + " 红框扫描：本次又发现 " + reds.Count + " 个偏红 Image（累计 " + _redHitCount + "），已打过首次快照不再展开");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 红框扫描失败 " + e.Message); }
+        }
+
+        /// <summary>从节点向上到根，把每级的 name/active/每个 enabled Image 的 (sprite,color,enabled) 拼进 sb。</summary>
+        private static void AppendParentChain(GameObject go, System.Text.StringBuilder sb)
+        {
+            var t = go != null ? go.transform : null;
+            int depth = 0;
+            while (t != null && depth < 40)
+            {
+                var imgs = t.GetComponents<UnityEngine.UI.Image>();
+                var parts = new List<string>();
+                foreach (var im in imgs)
+                {
+                    if (im == null || !im.enabled) continue;
+                    var c = im.color;
+                    parts.Add((im.sprite != null ? im.sprite.name : "无sprite")
+                              + "(" + c.r.ToString("F2") + "," + c.g.ToString("F2") + "," + c.b.ToString("F2") + "," + c.a.ToString("F2") + ")");
+                }
+                sb.Append("\n      ").Append(new string(' ', depth * 2))
+                  .Append(t.name).Append(" active=").Append(t.gameObject.activeSelf ? "1" : "0")
+                  .Append(parts.Count > 0 ? "  img=[" + string.Join(" | ", parts.ToArray()) + "]" : "");
+                t = t.parent;
+                depth++;
+            }
+        }
+
+        /// <summary>全树收集偏红 Image：节点路径 + sprite + 颜色 + enabled。</summary>
+        private static void CollectRedAndParents(GameObject root, List<string> into)
+        {
+            if (root == null) return;
+            foreach (var im in root.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+            {
+                if (im == null) continue;
+                var c = im.color;
+                if (c.r > c.g + 0.1f && c.r > c.b + 0.1f && c.a > 0.1f)
+                {
+                    into.Add(PathOf(im.transform) + " sprite=" + (im.sprite != null ? im.sprite.name : "无sprite")
+                             + " color=(" + c.r.ToString("F2") + "," + c.g.ToString("F2") + "," + c.b.ToString("F2") + "," + c.a.ToString("F2") + ")"
+                             + " enabled=" + (im.enabled ? "1" : "0") + " active=" + (im.gameObject.activeSelf ? "1" : "0"));
+                }
+            }
+        }
+
+        private static string PathOf(Transform t)
+        {
+            var sb = new System.Text.StringBuilder();
+            int depth = 0;
+            while (t != null && depth < 40)
+            {
+                if (sb.Length > 0) sb.Insert(0, "/");
+                sb.Insert(0, t.name);
+                t = t.parent;
+                depth++;
+            }
+            return sb.ToString();
         }
 
         /// <summary>启动自检：确认这两条补丁的目标方法都找得到（找不到会静默不生效）。</summary>
