@@ -880,7 +880,7 @@ namespace TraitsProbablyFun
                     case PerkProhibition: Prohibition.SweepOwned("雄星壮志发放"); break;
                     case PerkUniversalLiquid: UniversalLiquid.GrantAtStart(); break;
                     case PerkKeenNose: KeenNose.GrantAtStart(reason); break;
-                    case PerkMoneyLaundering: MoneyLaundering.GrantAtStart(reason); MoneyLaundering.EnsureSetup(reason); break;
+                    case PerkMoneyLaundering: MoneyLaundering.EnsureSetup(reason); break;   // 洗钱：局中拿到只挂服务入口，不补发开局现金/债务（GrantedKey 幂等）
                     case PerkBeerHallOrator: BeerHallOrator.GrantAtStart(); break;
                     case PerkManifestDestiny: ManifestDestiny.Reconcile(reason); ManifestDestiny.GrantTreats(); break;
                     case PerkTokyo3: Tokyo3.EnsureRentScaled(reason); Tokyo3.GrantSign(); break;

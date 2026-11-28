@@ -31,6 +31,13 @@ namespace TraitsProbablyFun
         internal const string ServiceId = "DSP_DEBT_REPAY";
         private const string DebtKey = "dsp_ml_debt";
 
+        /// <summary>
+        /// 一次性初始化标记。⚠ 不能拿 DebtKey==0 当「已初始化」判据：
+        /// 债务还清后 Debt 会归零，读档再走 GrantAtStart 会被误判成「没发过」→ 重发 +210 现金/+2100 债务
+        /// （2026-11-28 全量审计发现的真 bug）。调用点已收口：只有 OnNewGame 开局一次会调 GrantAtStart。
+        /// </summary>
+        private const string GrantedKey = "dsp_ml_granted";
+
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMoneyLaundering);
 
         // ---------------------------------------------------------------- 账本
@@ -41,17 +48,18 @@ namespace TraitsProbablyFun
             private set { try { ModData.SetInt(DebtKey, Math.Max(0, value)); } catch { } }
         }
 
-        /// <summary>开局：+210 现金、+2100 债务（幂等，ModData 键天然只写一次）。</summary>
+        /// <summary>开局：+210 现金、+2100 债务。幂等靠独立的一次性 bool 键（不能拿 DebtKey==0 判，还清后会归零）。</summary>
         internal static void GrantAtStart(string reason = "开局")
         {
             if (!Active) return;
             try
             {
-                if (ModData.GetInt(DebtKey, 0) != 0) return;    // 已经初始化过（读档/复核不重复加）
+                if (ModData.GetBool(GrantedKey, false)) return;    // 已经初始化过（读档/复核不重复加）
                 var store = PlayerStore.Instance;
                 if (store == null) return;
                 store.playerCash += StartCash;
                 Debt = StartDebt;
+                ModData.SetBool(GrantedKey, true);
                 Debug.Log(Plugin.LogTag + " 洗钱：开局 +" + StartCash + " 信用点，债务 " + StartDebt + "（" + reason + "）");
             }
             catch (Exception e)
