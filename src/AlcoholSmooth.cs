@@ -198,12 +198,52 @@ namespace TraitsProbablyFun
             return n;
         }
 
-        [HarmonyPatch(typeof(WaterHelper), "AddWater",
-            new[] { typeof(GameItem), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool) })]
+        // ---------------------------------------------------------------- 延迟安装（P0，2026-11-29）
+        // ⚠ WaterHelper.AddWater 的 IL 首行 switch 引用 WaterPremadeHelper 静态字典 → 其 cctor →
+        //   Liquid.GetCurrentPartFromId → Liquid.cctor → LocHelper → Addressables 未就绪 →
+        //   TypeInitializationException 永久缓存。PatchAll 阶段解析它会把整个 mod 拖死（主菜单全空白）。
+        //   所以这三个补丁**不挂 [HarmonyPatch] 属性**，改由 DeferredPatches.EnsureAll 在读档/开门时懒挂。
+        private static bool _installed;
+        internal static bool AlcoholPatchesInstalled => _installed;
+
+        internal static void EnsureInstalled(string reason)
+        {
+            if (_installed) return;
+            try
+            {
+                var mAdd = AccessTools.Method(typeof(WaterHelper), "AddWater",
+                    new[] { typeof(GameItem), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool) });
+                var mOld = AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.AddWaterOld));
+                if (mAdd == null || mOld == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 酒精畅通：找不到 WaterHelper.AddWater 入口，下次再试");
+                    return;
+                }
+                var harmony = new Harmony(Plugin.ModId + ".alcoholsmooth");
+                var bf = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+                // AddWaterPatch：Prefix + Postfix 双挂
+                harmony.Patch(mAdd,
+                    prefix: new HarmonyMethod(typeof(AddWaterPatch).GetMethod(nameof(AddWaterPatch.Prefix), bf)),
+                    postfix: new HarmonyMethod(typeof(AddWaterPatch).GetMethod(nameof(AddWaterPatch.Postfix), bf)));
+                // EntryDiagPatch：只 Prefix
+                harmony.Patch(mAdd,
+                    prefix: new HarmonyMethod(typeof(AddWaterEntryDiagPatch).GetMethod(nameof(AddWaterEntryDiagPatch.Prefix), bf)));
+                // OldDiagPatch：只 Postfix
+                harmony.Patch(mOld,
+                    postfix: new HarmonyMethod(typeof(AddWaterOldDiagPatch).GetMethod(nameof(AddWaterOldDiagPatch.Postfix), bf)));
+                _installed = true;
+                Debug.Log(Plugin.LogTag + " 酒精畅通：AddWater 补丁已懒挂（" + reason + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 酒精畅通：懒挂失败（下次再试）" + e.Message);
+            }
+        }
+
         internal static class AddWaterPatch
         {
             /// <summary>Prefix：只在命中 faucet 签名时记录「接水前」的杂质体积，供 Postfix 算本次 delta。</summary>
-            private static void Prefix(GameItem waterContainer, int grade, int addAmount,
+            internal static void Prefix(GameItem waterContainer, int grade, int addAmount,
                                        bool useRange, int lowPara, int highPara)
             {
                 _pendingBottle = null;
@@ -230,7 +270,7 @@ namespace TraitsProbablyFun
                 catch { /* 保留 _pendingBottle，_pre 留 -1 作为读取失败标记 */ }
             }
 
-            private static void Postfix(GameItem waterContainer, int grade, int addAmount,
+            internal static void Postfix(GameItem waterContainer, int grade, int addAmount,
                                         bool useRange, int lowPara, int highPara)
             {
                 try
@@ -305,11 +345,9 @@ namespace TraitsProbablyFun
         /// 我们的 Postfix 就永远不会跑，玩家看到的正是「完全没反应」。
         /// 所以：看到 Prefix 行但看不到上面的「酒精畅通诊断：AddWater(...)」行 ⇒ 被别人截断了。
         /// </summary>
-        [HarmonyPatch(typeof(WaterHelper), "AddWater",
-            new[] { typeof(GameItem), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool) })]
         internal static class AddWaterEntryDiagPatch
         {
-            private static void Prefix(int grade, int addAmount, bool useRange, int lowPara, int highPara)
+            internal static void Prefix(int grade, int addAmount, bool useRange, int lowPara, int highPara)
             {
                 try
                 {
@@ -325,10 +363,9 @@ namespace TraitsProbablyFun
         /// 那条路我们**没有**替换逻辑（原版里它已不被 faucet 分支调用），但能帮我们判断
         /// 「水是不是被别的 mod 绕到旧路径了」。
         /// </summary>
-        [HarmonyPatch(typeof(WaterHelper), nameof(WaterHelper.AddWaterOld))]
         internal static class AddWaterOldDiagPatch
         {
-            private static void Postfix(GameItem waterContainer, int grade, int addAmount)
+            internal static void Postfix(GameItem waterContainer, int grade, int addAmount)
             {
                 try
                 {

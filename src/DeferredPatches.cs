@@ -47,13 +47,18 @@ namespace TraitsProbablyFun
                 // 随叫随到（owner 2026-11-25）：联系人冷却 -1 天 + 叫了立刻上门。
                 try { SummonAnytime.EnsureInstalled(reason); } catch { }
 
+                // 酒精畅通（P0 2026-11-29）：WaterHelper.AddWater 的 IL 会触发 Liquid/WaterPremadeHelper 的
+                // 静态构造 → 本地化未就绪时 TypeInitializationException，PatchAll 阶段绝不能碰，懒挂。
+                try { AlcoholSmooth.EnsureInstalled(reason); } catch { }
+
 
                 _allDone = NewspaperRecipe.FurnaceFluxPatch.FurnaceFluxInstalled
                            && WaterLocaleFix.GetWaterFeaturePatch.WaterLocalePatchesInstalled
                            && PoetAdmirer.CreateNotePatch.PoetNotePatchInstalled
                            && BetterBroker.RequestPatchesInstalled
                            && GatheringStorm.ShotPatch.ShotPatchInstalled
-                           && PerkPatches.InspectionBribeProbe.InspectionProbeInstalled;
+                           && PerkPatches.InspectionBribeProbe.InspectionProbeInstalled
+                           && AlcoholSmooth.AlcoholPatchesInstalled;
                 if (_allDone) Debug.Log(Plugin.LogTag + " 延迟补丁：全部已挂上（" + reason + "）");
             }
             catch (Exception e)
