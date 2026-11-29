@@ -105,12 +105,14 @@ namespace TraitsProbablyFun
 
 
             try { PresetSettings.Init(); } catch { }   // 开局预设：槽号数字设置项
+            try { DiagSwitch.Init(); } catch (Exception e) { Debug.LogWarning(LogTag + " 诊断模式设置注册失败 " + e.Message); }   // 诊断模式开关（owner 2026-11-29）
             try
             {
             ModHook.OnNewGameStarted += StartingOptions.OnNewGame;
         // 水管水培：水管一旦解锁（不管是谁解锁的）就立刻补纸条，不等开门/结算
         ModHook.OnNetworkUpgradeUnlocked += HydroQuestion.OnNetworkUpgradeUnlocked;
             ModHook.OnModItemDirectoryInit += HydroQuestion.OnItemDirectoryInit;
+            ModHook.OnModItemDirectoryInit += NewPerks.OnItemDirectoryInit;   // 自建房纠纷选项图标（dsp_selfbuilt_dispute）
                         ModHook.OnModAssetsLoaded += HandleAssetsLoaded;
             ModHook.OnGameLoadedLate += HandleGameLoaded;
             ModHook.OnShutterOpenedLate += HandleShutterOpened;
@@ -129,6 +131,7 @@ namespace TraitsProbablyFun
             ModHook.OnNewGameStarted -= StartingOptions.OnNewGame;
         try { ModHook.OnNetworkUpgradeUnlocked -= HydroQuestion.OnNetworkUpgradeUnlocked; } catch { }
             ModHook.OnModItemDirectoryInit -= HydroQuestion.OnItemDirectoryInit;
+            try { ModHook.OnModItemDirectoryInit -= NewPerks.OnItemDirectoryInit; } catch { }
                         ModHook.OnModAssetsLoaded -= HandleAssetsLoaded;
             ModHook.OnGameLoadedLate -= HandleGameLoaded;
             ModHook.OnShutterOpenedLate -= HandleShutterOpened;
@@ -181,6 +184,7 @@ namespace TraitsProbablyFun
         {
             try
             {
+                try { DiagSwitch.AnnounceOnce("开门"); } catch { }
                 StartingOptions.EnsureUnlocks();
                 Ecommerce.SetupAtStart();    // 开局奖励（每存档一次）+ 每日额外
                 Ecommerce.AddDailyRequest();
@@ -329,6 +333,9 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // 老档幂等迁移（owner 2026-11-29）：读档完成后跑一次，失败不阻断读档
+                try { SaveMigrations.RunAll("读档"); } catch (Exception e) { Debug.LogWarning(LogTag + " 老档迁移调用失败 " + e.Message); }
+                try { DiagSwitch.AnnounceOnce("读档"); } catch { }
                 // 夏威夷之旅：老存档（用旧版本选的这个特质）也要补上那 3 个随机特质。
                 // 幂等：mod data 标记 dsp_hawaii_injected 记录过就不再加。
                 try { HawaiiTraining.InjectIfNeeded("读档"); } catch { }
@@ -460,7 +467,7 @@ namespace TraitsProbablyFun
                 WaterLocaleFix.RepairDamagedSaves("同步后复检");
 
                 // 诊断：把「本存档实际生效的 dsp 特质」打一行，排查"我明明点了却没生效"类反馈
-                Debug.Log(LogTag + " 读档特质：心照不宣=" + (StartingOptions.Has(StartingOptions.PerkTacit) ? "开" : "关")
+                DiagSwitch.Log("读档特质：心照不宣=" + (StartingOptions.Has(StartingOptions.PerkTacit) ? "开" : "关")
                           + " 治安部声望=" + StoreReputation.GetSecReputation()
                           + " dsp特质数=" + StartingOptions.ActivePerkCount());
             }

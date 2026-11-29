@@ -126,7 +126,6 @@ namespace TraitsProbablyFun
             FormerGeologist.SipButton = null;
             BloodDonor.DonateButton = null;
             NewspaperStand.SellButton = null;
-            WatermelonMerge.MergeButton = null;
             // 2026-11-27（程序审计）成龙垃圾拼合回归：这两个引用**漏了**没清 —— handler 换实例后别的按钮全 null 重建，
             // 唯独 Jackie 留着旧引用 ⇒ `ApplyAllRows` 里 `Alive(Jackie.MergeButton)` 返回 false（拼合行不显示），
             // `TriggerButton` 里 `button == Jackie.MergeButton` 也不匹配（点击无效）。订阅者报「更新后合不了垃圾」正是这个。
@@ -223,7 +222,7 @@ namespace TraitsProbablyFun
             try
             {
                 if (_diagOnce.Count > 64 || !_diagOnce.Add(key)) return;
-                Debug.Log(Plugin.LogTag + " " + msg);
+                DiagSwitch.Log(msg);
             }
             catch { }
         }
@@ -287,7 +286,6 @@ namespace TraitsProbablyFun
                     bool needSip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
                     bool needDonor = false;   // 献血/兑换已移到配给站窗口（owner 2026-11-22：「应该在这里这个界面而不是原来的」）
                     bool needPaper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
-                    bool needMerge = false;   // 合成大西瓜改为「拖到同类上」触发，不再用右键菜单行
                     bool needJackie = StartingOptions.Has(StartingOptions.PerkJackieChan);   // 成龙：垃圾拼合
                     int extraRows = 0;
                     if (needShare) extraRows++;
@@ -297,7 +295,6 @@ namespace TraitsProbablyFun
                     if (needDonor) extraRows++;   // 献血
                     if (needDonor) extraRows++;   // 兑换（同一特质两行）
                     if (needPaper) extraRows++;
-                    if (needMerge) extraRows++;
                     if (needJackie) extraRows++;
 
                     // ⚠ 没拥有任何扩展特质：一个格子都不用加，**绝不动原版右键菜单**。
@@ -414,7 +411,6 @@ namespace TraitsProbablyFun
                     AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), needDonor, color);
                     AttachOne(grid, ref BloodDonor.RedeemButton, BloodDonor.RedeemButtonName, Txt.Get(BloodDonor.RedeemTextKey), needDonor, color);
                     AttachOne(grid, ref NewspaperStand.SellButton, NewspaperStand.ButtonName, Txt.Get(NewspaperStand.ButtonTextKey), needPaper, color);
-                    AttachOne(grid, ref WatermelonMerge.MergeButton, WatermelonMerge.ButtonName, Txt.Get(WatermelonMerge.ButtonTextKey), needMerge, color);
                     AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey), needJackie, color);
 
                     // 复用原版 ItemContextHandler.OnEventInit 的那几步（ItemContextHandler.cs:143-154）：
@@ -628,8 +624,6 @@ namespace TraitsProbablyFun
                                             BloodDonor.RedeemRowText(item), BloodDonor.RedeemRowEnabled(item));   // 4 参是 enabled(只影响颜色)；兑换只与「是血袋+特质生效」有关，与今天是否已献血无关
                     if (Alive(NewspaperStand.SellButton))
                         changed |= ApplyRow(NewspaperStand.SellButton, NewspaperStand.SellRowVisible(item), NewspaperStand.SellRowText(item));
-                    if (Alive(WatermelonMerge.MergeButton))
-                        changed |= ApplyRow(WatermelonMerge.MergeButton, WatermelonMerge.CanMerge(item), Txt.Get(WatermelonMerge.ButtonTextKey));
                     if (Alive(Jackie.MergeButton))
                     {
                         // ⚠ 2026-11-28（#26 第三次报告「成龙拼合还是用不了」）：
@@ -1139,7 +1133,6 @@ namespace TraitsProbablyFun
                 if (ReferenceEquals(e, BloodDonor.DonateButton)) return true;
                 if (ReferenceEquals(e, BloodDonor.RedeemButton)) return true;   // 2026-11-26 加固
                 if (ReferenceEquals(e, NewspaperStand.SellButton)) return true;
-                if (ReferenceEquals(e, WatermelonMerge.MergeButton)) return true;
                 if (ReferenceEquals(e, Jackie.MergeButton)) return true;
 
                 // 名字兜底：覆盖「上一轮已作废的旧行」
@@ -1160,7 +1153,6 @@ namespace TraitsProbablyFun
             BloodDonor.ButtonName,
             BloodDonor.RedeemButtonName,   // 2026-11-26 加固：兑换行也是我们自己的行
             NewspaperStand.ButtonName,
-            WatermelonMerge.ButtonName,
             Jackie.ButtonName,
         };
 
@@ -1236,8 +1228,7 @@ namespace TraitsProbablyFun
                              || ReferenceEquals(e, Godzilla.EatButton)
                              || ReferenceEquals(e, FormerGeologist.SipButton)
                              || ReferenceEquals(e, BloodDonor.DonateButton)
-                             || ReferenceEquals(e, NewspaperStand.SellButton)
-                             || ReferenceEquals(e, WatermelonMerge.MergeButton);
+                             || ReferenceEquals(e, NewspaperStand.SellButton);
                     sb.Append(" [").Append(i).Append("]").Append(nm).Append(act ? "+" : "-").Append(ours ? "*" : "");
                 }
                 sb.Append(" 缺行=").Append(OwnRowsMissing(grid));
@@ -1292,13 +1283,6 @@ namespace TraitsProbablyFun
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 成龙：菜单拼合失败 " + e.Message); }
                     try { ItemContextHandlerReset(__instance); } catch { }
-                    return false;
-                }
-                if (button != null && WatermelonMerge.MergeButton != null && button == WatermelonMerge.MergeButton)
-                {
-                    var cropItem = CurrentItem(__instance);
-                    try { ItemContextHandlerReset(__instance); } catch { }
-                    // 合成已改为拖拽触发，这里保留分支只为兼容旧菜单元素（不会出现）
                     return false;
                 }
                 if (button != null && NewspaperStand.SellButton != null && button == NewspaperStand.SellButton)

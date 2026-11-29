@@ -228,6 +228,9 @@ namespace TraitsProbablyFun
                             if (d == null || string.IsNullOrEmpty(d.id)) continue;
                             if (d.cost != wantCost) continue;
                             if (active.Contains(d.id)) continue;
+                            // 2026-11-29 加固：白名单按 id 判有同 id 冲击理论窗口（第三方复用 dsp_* id 原版 RegisterModPerk 不挡），
+                            // 这里补一道 source 过滤——只认原版(source=null) + 本 mod 的定义，和赛博那道同款
+                            if (d.source != null && d.source != Plugin.ModId) { skipped.Add(d.id); continue; }
                             if (!AmbitionWhitelist.Contains(d.id)) { skipped.Add(d.id); continue; }   // 白名单优先（owner 2026-11-28）：不在白名单=不抽，记到 skipped 日志
                             if (NeverGrant.Contains(d.id)) continue;
                             // owner 2026-11-24：「雄星壮志抽到 mod 新增的开局生效的特质无法生效…
@@ -312,6 +315,17 @@ namespace TraitsProbablyFun
             {
                 var store = PlayerStore.Instance;
                 if (store == null || store.startingPerks == null) return;
+
+                // 2026-11-29 保险丝：白名单（AmbitionWhitelist, Pick :231）正常时永远不触发；
+                // 只防未来白名单漏更/手滑 —— 非 dsp_ 且不在原版 48 id 里的候选一律拒发
+                string guardId = def != null ? (def.id ?? "") : "";
+                if (!guardId.StartsWith("dsp_", StringComparison.Ordinal)
+                    && System.Array.IndexOf(StartingOptions.VanillaPerkIds, guardId) < 0)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 雄星壮志：候选 " + guardId
+                                   + " 不在白名单却到达发放口，已拦截（第三方/未知特质不发放）");
+                    return;
+                }
 
                 if (!store.startingPerks.Contains(def)) store.startingPerks.Add(def);
 

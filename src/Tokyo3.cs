@@ -9,7 +9,8 @@ namespace TraitsProbablyFun
     ///
     /// owner 原文（照抄）：
     ///   第三新东京市 Tokyo-3nd 3
-    ///   房租提高一半，房价翻倍。初始获得奢侈品灯牌。
+    ///   房租提高一半，房价翻倍。初始获得枪械霓虹灯牌（owner 2026-11-24 定稿 sign_firearm；
+    ///   设计稿原话「奢侈品灯牌」已废弃——sign_luxury 未注册，详见下方 SignId 注释）。
     ///
     /// 反编译核实：
     ///   · 房租 = `PlayerStore.rentValue`（PlayerStore.cs:76，初始 `startingRent = 200` :88/:817）。

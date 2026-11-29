@@ -105,12 +105,13 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static void DumpAll(string tag)
         {
+            if (!DiagSwitch.Enabled) return;   // 诊断模式关着时整段 dump 都不做（省性能）
             if (_dumpCount >= DumpMax) return;
             if (!string.IsNullOrEmpty(tag) && !_dumpTags.Add(tag)) return;
             _dumpCount++;
             try
             {
-                Debug.Log(Plugin.LogTag + " 自建槽位诊断[" + tag + "]：登记 " + _registry.Count + " 个自建槽；"
+                DiagSwitch.Log("自建槽位诊断[" + tag + "]：登记 " + _registry.Count + " 个自建槽；"
                           + "RenderHandler.current=" + (RenderHandler.current == null ? "**null**（取不到图集，上色会静默失败）" : "有"));
                 for (int i = 0; i < _registry.Count; i++)
                 {
@@ -126,7 +127,7 @@ namespace TraitsProbablyFun
                     string cn = Node(CellNodeField != null ? CellNodeField.GetValue(slot) as TreeNodeRender : null);
                     string hd = "null";
                     try { hd = Node(slot.handler as TreeNodeRender); } catch { }
-                    Debug.Log(Plugin.LogTag + " 自建槽位诊断[" + tag + "] #" + i + " transparency=" + slot.transparency
+                    DiagSwitch.Log("自建槽位诊断[" + tag + "] #" + i + " transparency=" + slot.transparency
                               + "\n    handler        ：" + hd
                               + "\n    background     ：" + bg
                               + "\n    inner          ：" + inner
@@ -176,7 +177,7 @@ namespace TraitsProbablyFun
                     found++;
                 }
                 if (found == 0) sb.Append("（没有 enabled 的 Image）");
-                Debug.Log(sb.ToString());
+                DiagSwitch.Log(sb.ToString().Substring(Plugin.LogTag.Length));   // sb 自带 LogTag，去掉避免双份
             }
             catch (System.Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建槽位树dump失败 " + e.Message); }
         }
@@ -212,7 +213,7 @@ namespace TraitsProbablyFun
                 if (!_logged)
                 {
                     _logged = true;
-                    Debug.Log(Plugin.LogTag + " 自建槽位：红框高亮已强制关闭（ClearHighlight 关不掉的那种）");
+                    DiagSwitch.Log("自建槽位：红框高亮已强制关闭（ClearHighlight 关不掉的那种）");
                 }
             }
             catch { }
@@ -245,7 +246,7 @@ namespace TraitsProbablyFun
             if (on > 0 && !_loggedSweep)
             {
                 _loggedSweep = true;
-                Debug.Log(Plugin.LogTag + " 自建槽位：高亮记账补刀生效，关掉 " + on + " 个残留红框");
+                DiagSwitch.Log("自建槽位：高亮记账补刀生效，关掉 " + on + " 个残留红框");
             }
         }
 
@@ -263,7 +264,7 @@ namespace TraitsProbablyFun
                 if (!_loggedHook)
                 {
                     _loggedHook = true;
-                    Debug.Log(Plugin.LogTag + " 自建槽位：HighlightManager.Clear 补刀已接管（登记槽 "
+                    DiagSwitch.Log("自建槽位：HighlightManager.Clear 补刀已接管（登记槽 "
                               + _registry.Count + " 个）");
                 }
                 ClearRegistered();
@@ -328,6 +329,7 @@ namespace TraitsProbablyFun
         {
             try
             {
+                if (!DiagSwitch.Enabled) return;   // 诊断模式关着时整段红框扫描不跑（省性能）
                 if (_registry.Count == 0) return;
                 if (Time.unscaledTime < _nextRedScan) return;
                 _nextRedScan = Time.unscaledTime + 1f;   // 每秒一次
@@ -372,11 +374,11 @@ namespace TraitsProbablyFun
                         sb.Append("\n  父链 ").Append(s.handler.gameObject.name).Append(":");
                         AppendParentChain(s.handler.gameObject, sb);
                     }
-                    Debug.Log(sb.ToString());
+                    DiagSwitch.Log(sb.ToString().Substring(Plugin.LogTag.Length));   // sb 自带 LogTag，去掉避免双份
                 }
                 else
                 {
-                    Debug.Log(Plugin.LogTag + " 红框扫描：本次又发现 " + reds.Count + " 个偏红 Image（累计 " + _redHitCount + "），已打过首次快照不再展开");
+                    DiagSwitch.Log("红框扫描：本次又发现 " + reds.Count + " 个偏红 Image（累计 " + _redHitCount + "），已打过首次快照不再展开");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 红框扫描失败 " + e.Message); }
@@ -406,20 +408,50 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>全树收集偏红 Image：节点路径 + sprite + 颜色 + enabled。</summary>
+        /// <summary>
+        /// 收集偏红 Image：槽子子树（递归）+ 父链逐级（红可能在槽外父级容器 —— owner 2026-11-29
+        /// 本机实测九层+TreeDump 全白、红在父级，若只扫子树 reds 永远为空、首次快照永不触发）。
+        /// 纯观察，不改任何行为。多个槽共享同一父面板时同一父级红 Image 会重复计入，
+        /// 这里用路径字符串去重（快照更可读）。
+        /// </summary>
         private static void CollectRedAndParents(GameObject root, List<string> into)
         {
             if (root == null) return;
+            var seen = new HashSet<string>();
+            // ① 槽子子树（原有逻辑）
             foreach (var im in root.GetComponentsInChildren<UnityEngine.UI.Image>(true))
             {
                 if (im == null) continue;
                 var c = im.color;
                 if (c.r > c.g + 0.1f && c.r > c.b + 0.1f && c.a > 0.1f)
                 {
-                    into.Add(PathOf(im.transform) + " sprite=" + (im.sprite != null ? im.sprite.name : "无sprite")
+                    string path = PathOf(im.transform);
+                    if (!seen.Add(path)) continue;
+                    into.Add(path + " sprite=" + (im.sprite != null ? im.sprite.name : "无sprite")
                              + " color=(" + c.r.ToString("F2") + "," + c.g.ToString("F2") + "," + c.b.ToString("F2") + "," + c.a.ToString("F2") + ")"
                              + " enabled=" + (im.enabled ? "1" : "0") + " active=" + (im.gameObject.activeSelf ? "1" : "0"));
                 }
+            }
+            // ② 父链逐级（红在槽外时兜底；逐级 GetComponents 不递归，避免和①重复扫子树）
+            var t = root.transform;
+            int depth = 0;
+            while (t != null && depth < 40)
+            {
+                foreach (var im in t.GetComponents<UnityEngine.UI.Image>())
+                {
+                    if (im == null) continue;
+                    var c = im.color;
+                    if (c.r > c.g + 0.1f && c.r > c.b + 0.1f && c.a > 0.1f)
+                    {
+                        string path = "[父链] " + PathOf(im.transform);
+                        if (!seen.Add(path)) continue;
+                        into.Add(path + " sprite=" + (im.sprite != null ? im.sprite.name : "无sprite")
+                                 + " color=(" + c.r.ToString("F2") + "," + c.g.ToString("F2") + "," + c.b.ToString("F2") + "," + c.a.ToString("F2") + ")"
+                                 + " enabled=" + (im.enabled ? "1" : "0") + " active=" + (im.gameObject.activeSelf ? "1" : "0"));
+                    }
+                }
+                t = t.parent;
+                depth++;
             }
         }
 
@@ -444,7 +476,7 @@ namespace TraitsProbablyFun
             {
                 var clear = AccessTools.Method(typeof(HighlightManager), nameof(HighlightManager.Clear));
                 var update = AccessTools.Method(typeof(StoreUIManager), "Update");
-                Debug.Log(Plugin.LogTag + " 自建槽位自检：HighlightManager.Clear="
+                DiagSwitch.Log("自建槽位自检：HighlightManager.Clear="
                           + (clear != null ? "找到" : "**没找到**")
                           + "，StoreUIManager.Update="
                           + (update != null ? "找到" : "**没找到**")

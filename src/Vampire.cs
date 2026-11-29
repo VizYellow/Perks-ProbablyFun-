@@ -392,10 +392,14 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>开局送一个血袋。</summary>
+        /// <summary>幂等标记：开局血袋 + 开局即饥渴只结算一次（owner 2026-11-29，同蛇油/洗钱口径）。</summary>
+        private const string GrantedStartKey = "dsp_vampire_granted_start";
+
+        /// <summary>开局送一个血袋并置开局即饥渴 —— 只结算一次（GrantedKey 短路，连 LastBloodDay 重置一起短路）。</summary>
         internal static void GrantAtStart()
         {
             if (!Active) return;
+            if (ModData.GetBool(GrantedStartKey, false)) return;   // 局中雄星壮志/重编程器再拿到也不再发、也不重置饥渴（2026-11-29 修复重发 bug）
             try
             {
                 var bag = ItemSpawner.Spawn("blood_bag");
@@ -421,6 +425,7 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 吸血鬼：开局血袋没放进任何容器（仓库满？），已销毁");
                     try { bag.Destroy(); } catch { }
                 }
+                ModData.SetBool(GrantedStartKey, true);
             }
             catch (Exception e)
             {

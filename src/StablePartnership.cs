@@ -147,11 +147,7 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>这个电话客户端是不是原版四家经销商之一（按号码对照，不看类型）。</summary>
-        private static bool IsVanillaSupplier(StorePhoneClient client)
-        {
-            return FindSupplier(client) != null;
-        }
+        // 2026-11-29 冗余清查：IsVanillaSupplier() 已删（零调用）
 
         private static void Run(StoreClientManager manager)
         {
@@ -425,10 +421,7 @@ namespace TraitsProbablyFun
                 try { return DirectoryMaster.Item("$"); } catch { return null; }
             }
 
-            /// <summary>
-            /// 气泡数是 prefab 固定的，原版最多用 3 条（下单 / 大份下单 / 挂断），我们也按 3 算上限。
-            /// </summary>
-            private const int MaxChoiceBubbles = 3;
+            // 2026-11-29 冗余清查：MaxChoiceBubbles 常量已删（零调用）
 
             /// <summary>沿 `nextDialogue` 找第一个带选项的节点（原版的下单菜单就在那里）。</summary>
             private static Dialogue FindChoiceNode(Dialogue start)

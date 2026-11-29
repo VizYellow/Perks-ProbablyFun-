@@ -176,16 +176,26 @@ namespace TraitsProbablyFun
             try { paid = ModData.GetInt(PaidCashKey, -1); } catch { paid = -1; }
             if (paid >= 0) return paid;
 
+            // ⚠ 2026-11-29 修复「开局给不了钱」（工坊评论 ct001993）：旧迁移把 GrantedKey（旧计数）
+            //   ×35 直接当成「已发金额」写回账本。但旧计数只在**成功发放**时才写，开局那次
+            //   StartNewGame 后置若因时序没发成功，GrantedKey 根本没写（=0），迁移却会把账本
+            //   写成 0——而 0 也是「已初始化」的合法值，之后永远走 `paid >= 0` 分支，diff 永远算不出。
+            //   真正安全的迁移判据是「账本键压根不存在」：用 MissingInt 哨兵探测，而不是拿 0 当缺省。
             int legacyCount = 0;
             try { legacyCount = ModData.GetInt(GrantedKey, 0); } catch { }
             int migrated = Math.Max(0, legacyCount) * CreditPerPerk;
-            try { ModData.SetInt(PaidCashKey, migrated); } catch { }
-            if (migrated > 0)
+            if (legacyCount > 0)
             {
+                // 只有旧计数确实记录过发放，才把它迁移成账本；否则留 -1，让 GrantAtStart 正常补差
+                try { ModData.SetInt(PaidCashKey, migrated); } catch { }
                 Debug.Log(Plugin.LogTag + " 知名恶棍：老档迁移已发金额 " + migrated
                           + "（旧计数 " + legacyCount + " × " + CreditPerPerk + "）");
             }
-            return migrated;
+            else
+            {
+                DiagSwitch.Log("知名恶棍：无账本且无旧计数，不做迁移（paid 留空，走正常补差）");
+            }
+            return migrated >= 0 && legacyCount > 0 ? migrated : -1;
         }
 
         /// <summary>
@@ -205,6 +215,24 @@ namespace TraitsProbablyFun
             {
                 try { GrantAtStart("开局（StartNewGame 后置，早于 InitialSave）"); }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 知名恶棍：开局发放失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>
+        /// 第二道保险（2026-11-29，工坊评论 ct001993「开局给不了钱」）：
+        /// 原版时序里 `HandleNewGamePerk()`（含原版「存款」+150 这类开局现金改动）在
+        /// `StartNewGame` 后置之后才跑（EmporiumEntry.cs:385-393），我们的 StartNewGame 后置
+        /// 发钱时还没叠加，理论上不影响。但若任一时序/别的 mod 改动让那次没发成功，
+        /// 这里在原版开局特质结算完后再补一次差额 —— GrantAtStart 本身幂等（金额账本），
+        /// 安全。
+        /// </summary>
+        [HarmonyLib.HarmonyPatch(typeof(StartingPerkContent), nameof(StartingPerkContent.HandleNewGamePerk))]
+        internal static class HandleNewGamePerkPostfix
+        {
+            private static void Postfix()
+            {
+                try { GrantAtStart("开局补差（HandleNewGamePerk 后置）"); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 知名恶棍：HandleNewGamePerk 后置补差失败 " + e.Message); }
             }
         }
 

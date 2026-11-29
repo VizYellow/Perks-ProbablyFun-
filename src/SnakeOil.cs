@@ -26,8 +26,7 @@ namespace TraitsProbablyFun
         /// <summary>设计稿：20 瓶。</summary>
         internal const int BottleCount = 20;
 
-        /// <summary>淀粉级的纯度上限（GradeProduct 里 <30 就判淀粉级）。</summary>
-        internal const int StarchMaxPurity = 29;
+        // 淀粉级的纯度上限 = 29（ChemicalProductHelper.GradeProduct 内部自己判 <30 即淀粉级，不引常量）
 
         /// <summary>我们自己发的蛇油标记（改名走 GetDisplayName 的 Postfix）。</summary>
         internal const string SnakeOilTag = "DSP_SNAKE_OIL_TAG";
@@ -116,45 +115,19 @@ namespace TraitsProbablyFun
             return "Snake Oil";
         }
 
-        /// <summary>上次没发出去、等换天补发的瓶数（技能 §60：真放下才算数）。</summary>
-        internal const string OwedKey = "dsp_snake_oil_owed_v1";
-
         /// <summary>幂等标记：20 瓶只在开局发一次（owner 2026-11-29 口径）。</summary>
         private const string GrantedKey = "dsp_snake_oil_granted";
 
         internal static void OnNewGame()
         {
             if (!Active) return;
-            // 迁移兜底：老档 OwedKey 还有欠瓶 = 已发过，视为已 granted
-            if (ModData.GetInt(OwedKey, 0) != 0 && !ModData.GetBool(GrantedKey, false))
-            { try { ModData.SetBool(GrantedKey, true); } catch { } }
             if (ModData.GetBool(GrantedKey, false)) return;   // 只发一次（局中雄星壮志/心灵重编程器再拿到也不再发）
-            ModData.SetInt(OwedKey, Fill(BottleCount));
+            Fill(BottleCount);
             ModData.SetBool(GrantedKey, true);
         }
 
-        /// <summary>换天补发：把上次没落地的瓶数再试一次；放不下就继续欠着，**不会重复发**。</summary>
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
-        internal static class BeginDayPatch
-        {
-            private static void Postfix()
-            {
-                if (!Active) return;
-                try
-                {
-                    int owed = ModData.GetInt(OwedKey, 0);
-                    if (owed <= 0) return;
-                    int left = Fill(owed);
-                    ModData.SetInt(OwedKey, left);
-                    Debug.Log(Plugin.LogTag + " 蛇油：换天补发，" + (owed - left) + " 瓶已放下"
-                              + (left > 0 ? "，" + left + " 瓶仍没放下" : ""));
-                }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 蛇油：补发失败 " + e.Message); }
-            }
-        }
-
-        /// <summary>发 count 瓶，返回**没放下**的瓶数（放不下的已销毁，不留孤儿）。</summary>
-        private static int Fill(int count)
+        /// <summary>发 count 瓶（放不下的直接销毁，不留孤儿、也不记账补发）。</summary>
+        private static void Fill(int count)
         {
             int made = 0;
             int failed = 0;
@@ -225,7 +198,7 @@ namespace TraitsProbablyFun
                     else
                     {
                         failed++;
-                        Debug.LogWarning(Plugin.LogTag + " 蛇油：第 " + (i + 1) + " 瓶没放进任何容器（仓库满？），已销毁，等换天补发");
+                        Debug.LogWarning(Plugin.LogTag + " 蛇油：第 " + (i + 1) + " 瓶没放进任何容器（仓库满？），已销毁");
                         try { item.Destroy(); } catch { }
                     }
                 }
@@ -239,8 +212,7 @@ namespace TraitsProbablyFun
             string grade = "?";
             try { grade = ChemicalProductHelper.GetCurrentChemicalConditionId(null); } catch { }
             Debug.Log(Plugin.LogTag + " 蛇油：发了 " + made + " 瓶淀粉级梦尘（显示名「" + ItemDisplayName() + "」）"
-                      + (failed > 0 ? "，" + failed + " 瓶没放下" : ""));
-            return failed;
+                      + (failed > 0 ? "，" + failed + " 瓶没放下（已销毁）" : ""));
         }
     }
 }

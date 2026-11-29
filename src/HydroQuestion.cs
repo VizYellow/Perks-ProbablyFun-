@@ -75,7 +75,7 @@ namespace TraitsProbablyFun
         private const string SeedKeyPrefix = "dsp_hydro_seed_";   // 槽内种子 id
         private const string ProgKeyPrefix = "dsp_hydro_pg_";     // 槽内进度
         private const string RipKeyPrefix = "dsp_hydro_rip_";     // 这一槽刚收过什么（"id|进度"，用来清掉被存档还原回来的旧作物）
-        private const string OutKey = "dsp_hydro_out";            // 输出斗物品 id，| 分隔
+        // 2026-11-29 冗余清查：OutKey 常量已删（SaveState/RestoreState 改原生存档后无人再写，老档残值不清）
         private static bool _restored;
         /// <summary>「槽里放的不是种子」这条诊断只打一次（避免每天刷屏）。</summary>
         private static bool _loggedNonSeed;
@@ -1225,7 +1225,7 @@ namespace TraitsProbablyFun
             "dsp_hydro_rack",        // 同上的备用拼写
             "dsp_hydro_device",      // 早期「隐形设备」方案（如果某个存档里真的留了一件）
         };
-        private const string LegacyRackId = "dsp_hydroponic_rack";
+        // 2026-11-29 冗余清查：LegacyRackId 常量已删（LegacyItemIds[0] 已含同值字符串）
 
         /// <summary>
         /// 清掉旧方案遗留在存档里的物品（0.9.314 的「水培槽」、早期「隐形设备」）。
@@ -2519,22 +2519,7 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：放进主物品栏失败 " + e.Message); }
         }
 
-        private static bool IsInside(GameItem item, GameItem container)
-        {
-            try
-            {
-                var inv = item.parentInventory;
-                for (int guard = 0; inv != null && guard < 8; guard++)
-                {
-                    var owner = GraphUtils.FindParentType<GameItem>(inv);
-                    if (owner == null) return false;
-                    if (ReferenceEquals(owner, container)) return true;
-                    inv = owner.parentInventory;
-                }
-            }
-            catch { }
-            return false;
-        }
+        // 2026-11-29 冗余清查：IsInside() 已删（SaveState/RestoreState 改原生存档后零调用）
 
         private static void EnsureParentedWindow()
         {
@@ -2836,13 +2821,13 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!Active) return;
+                if (!Active || !DiagSwitch.Enabled) return;   // 诊断模式关着时探针整段不做
                 string id = item != null ? (item.identifier ?? "?") : "null";
                 bool isPaper = item != null && !string.IsNullOrEmpty(item.identifier) && item.identifier.Contains("note");
                 bool isTap = IsTapItem(item);
                 string state = "?";
                 try { state = PlayerStore.Instance != null ? PlayerStore.Instance.storeState.ToString() : "noStore"; } catch { }
-                Debug.Log(Plugin.LogTag + " 水培入口探针：" + entry + " item=" + id
+                DiagSwitch.Log("水培入口探针：" + entry + " item=" + id
                           + " 是纸条=" + isPaper + " 是水龙头=" + isTap + " storeState=" + state
                           + (string.IsNullOrEmpty(yieldReason) ? "" : " 让路原因=" + yieldReason));
             }
@@ -2953,26 +2938,7 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>
-        /// 槽 / 产出斗一有变动就立刻把内容写进 mod data。
-        ///
-        /// 玩家反馈：「存读档会让水龙头的内容物消失」。
-        /// 原因是水培窗口不跟着存档走（水管物品是原版每局重建的），槽里的东西全靠 mod data 回填；
-        /// 而之前只在 `EndNight` 写一次 —— 白天种下去、不跨夜直接存档读档，就什么都没写进去。
-        /// 现在挂上原版自己的 `onSlotAddItemEndFunc` / `onSlotRemoveItemEndFunc`，任何增删都落盘。
-        /// </summary>
-        private static void HookSaveOnChange(GameInventory inv)
-        {
-            if (inv == null) return;
-            try
-            {
-                inv.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(
-                    inv.onSlotAddItemEndFunc, new Action<GameItem, GameInventory, SlotMarker>((it, g, mk) => SaveState()));
-                inv.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(
-                    inv.onSlotRemoveItemEndFunc, new Action<GameItem, GameInventory, SlotMarker>((it, g, mk) => SaveState()));
-            }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：挂落盘回调失败 " + e.Message); }
-        }
+        // 2026-11-29 冗余清查：HookSaveOnChange() 已删（SaveState/RestoreState 改原生存档后零调用）
 
         /// <summary>窗口标题固定为「水龙头」（本体的 `item_faucet_name`）。</summary>
         private static string TapTitle()

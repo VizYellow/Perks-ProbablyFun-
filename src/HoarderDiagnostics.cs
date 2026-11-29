@@ -87,7 +87,7 @@ namespace TraitsProbablyFun
                 bool hoarder = HoarderActive();
                 var seen = new List<string>();
                 int inInv = CountInInventory(seen);
-                Debug.Log(Plugin.LogTag + " 囤积癖诊断[" + stage + "]：hoarder=" + hoarder
+                DiagSwitch.Log("囤积癖诊断[" + stage + "]：hoarder=" + hoarder
                           + "，物品栏里的杂物堆 " + inInv + " 个"
                           + (seen.Count > 0 ? "（" + string.Join("、", seen.ToArray()) + "）" : ""));
                 if (hoarder && inInv >= 0 && inInv < 3) DumpAllPiles(stage);

@@ -37,6 +37,9 @@ namespace TraitsProbablyFun
             foreach (var perk in all)
             {
                 if (perk == null || perk.id == null) continue;
+                // 2026-11-29 加固：前缀判改为 source 判——第三方 mod 复用 dsp_* id 时
+                // 定义表里该 id 的对象是后注册者（source=它的 modId），前缀判会误放行，source 判直接挡掉
+                if (perk.source != null && perk.source != Plugin.ModId) continue;
                 if (!perk.id.StartsWith(IdPrefix, StringComparison.Ordinal)) continue;
                 yield return perk;
             }
@@ -76,12 +79,12 @@ namespace TraitsProbablyFun
                     }
                     if (skipped > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 心灵重编程器：跳过 " + skipped + " 个开局一次性特质（"
+                        DiagSwitch.Log("心灵重编程器：跳过 " + skipped + " 个开局一次性特质（"
                                   + string.Join("、", skippedIds.ToArray()) + "），它们周中拿到补不出来");
                     }
                     if (added > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 心灵重编程器：可选特质里追加了 " + added + " 个本 mod 特质");
+                        DiagSwitch.Log("心灵重编程器：可选特质里追加了 " + added + " 个本 mod 特质");
                     }
                 }
                 catch (Exception e)
@@ -100,7 +103,7 @@ namespace TraitsProbablyFun
                 if (!perkId.StartsWith(IdPrefix, StringComparison.Ordinal)) return;
                 try
                 {
-                    Debug.Log(Plugin.LogTag + " 心灵重编程器：拿到特质 " + perkId + "，补跑它的开局效果");
+                    DiagSwitch.Log("心灵重编程器：拿到特质 " + perkId + "，补跑它的开局效果");
                     StartingOptions.ApplySinglePerkStartEffect(perkId, "心灵重编程器");
                 }
                 catch (Exception e)
@@ -117,7 +120,7 @@ namespace TraitsProbablyFun
             {
                 if (string.IsNullOrEmpty(perkId)) return;
                 if (!perkId.StartsWith(IdPrefix, StringComparison.Ordinal)) return;
-                Debug.Log(Plugin.LogTag + " 心灵重编程器：摘掉特质 " + perkId
+                DiagSwitch.Log("心灵重编程器：摘掉特质 " + perkId
                           + "（钩子类立刻失效；一次性发放的物品/改动不会回收）");
             }
         }

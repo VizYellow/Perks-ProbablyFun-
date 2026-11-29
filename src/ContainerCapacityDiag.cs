@@ -39,7 +39,7 @@ namespace TraitsProbablyFun
             {
                 if (_seen.Count == 0) return;
                 var ids = new List<string>(_seen);
-                Debug.Log(Plugin.LogTag + " 容器容量诊断[清单]（" + why + "）：本局初始化过 " + ids.Count
+                DiagSwitch.Log("容器容量诊断[清单]（" + why + "）：本局初始化过 " + ids.Count
                           + " 种容器：" + string.Join("、", ids.ToArray()));
             }
             catch { }
@@ -79,7 +79,7 @@ namespace TraitsProbablyFun
                     if (id != null && _seen.Contains(id)) return;
                     if (id != null) _seen.Add(id);
 
-                    Debug.Log(Plugin.LogTag + " 容器容量诊断：容器 " + id + " 初始化 → 网格 " + w + "×" + h
+                    DiagSwitch.Log("容器容量诊断：容器 " + id + " 初始化 → 网格 " + w + "×" + h
                               + "（容量 " + (w >= 0 && h >= 0 ? (w * h).ToString() : "?") + "）"
                               + "，CONTAINER_TAG=" + containerTag
                               + "，owned=" + (item != null && GeneralHelper.IsItemOwned(item))

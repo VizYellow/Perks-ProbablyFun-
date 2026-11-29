@@ -36,6 +36,8 @@ namespace TraitsProbablyFun
 
         private const string OwedKey = "dsp_keen_nose_owed_v1";   // 没放下时欠着的瓶数（同万能液体口径）
         private const string LogKey = "dsp_keen_nose_log";
+        /// <summary>幂等标记：半瓶香水只发一次（owner 2026-11-29，同蛇油/洗钱口径）。</summary>
+        private const string GrantedKey = "dsp_keen_nose_granted";
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkKeenNose);
 
@@ -141,14 +143,16 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 开局半瓶香水
 
-        /// <summary>开局（或局中经雄星壮志/心灵重编程器拿到）时发半瓶。</summary>
+        /// <summary>开局（或局中经雄星壮志/心灵重编程器拿到）时发半瓶 —— 只发一次（GrantedKey 幂等）。</summary>
         internal static void GrantAtStart(string reason = "开局")
         {
             if (!Active) return;
+            if (ModData.GetBool(GrantedKey, false)) return;   // 局中再拿到也不再发（2026-11-29 修复重发 bug）
             try
             {
                 int left = Fill();
                 try { ModData.SetInt(OwedKey, left); } catch { }
+                ModData.SetBool(GrantedKey, true);
                 if (left <= 0)
                 {
                     Debug.Log(Plugin.LogTag + " 敏锐嗅觉：开局发了半瓶「同步」神经活性香水（剩 3 次，"

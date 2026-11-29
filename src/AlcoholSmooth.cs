@@ -52,48 +52,76 @@ namespace TraitsProbablyFun
         };
 
         /// <summary>
-        /// 把 6 种有害杂质换成 starch + alcohol（各一半）。只由水龙头（tap）出水触发
+        /// 把 6 种有害杂质换成 starch + alcohol。只由水龙头（tap）出水触发
         /// （`AddWaterPatch.IsFaucetDraw` 门禁），其它取水路径不调用。
         /// 读体积用和 `WaterHelper.RemoveContaminantFromContainer`（WaterHelper.cs:869）同一个 tag 通道。
+        ///
+        /// ⚠ 2026-11-29 修复（owner 转玩家反馈「半瓶水再接水，原有半瓶也被重新取代」）：
+        ///   旧版对**整瓶**杂质按比例搬。原版 `AddWater`（WaterHelper.cs:941-1070）每次只往瓶里
+        ///   新增 `num5 = min(addAmount, 容量-现有)` 的体积，其中杂质占比由当天水纯度决定——
+        ///   老瓶里的存量不属于这次新增。所以转换范围必须限定在**本次 delta** 上：
+        ///   `delta = 接水后总杂质 - 接水前总杂质`（Prefix 记前值、Postfix 算差），
+        ///   只对 delta 里的杂质按比例搬，瓶里原有存量（含之前已转出来的 starch/alcohol）不动。
         /// </summary>
+        /// <summary>兼容旧调用（整瓶转换，仅供非 faucet 路径手动触发时使用；faucet 路径走带 delta 的重载）。</summary>
         internal static void ReplaceContaminants(GameItem bottle)
         {
             if (!Active || bottle == null) return;
+            ReplaceContaminants(bottle,
+                ReadPart(bottle, "heavy_metal"),
+                ReadPart(bottle, "chemical_contaminant"),
+                ReadOtherTotal(bottle));
+        }
+
+        internal static void ReplaceContaminants(GameItem bottle, int deltaHeavy, int deltaChem, int deltaOther)
+        {
+            if (!Active || bottle == null) return;
+            if (deltaHeavy <= 0 && deltaChem <= 0 && deltaOther <= 0) return;
             try
             {
                 int starchAdd = 0, alcoholAdd = 0;
 
-                // ① 重金属：淀粉取代 90%
-                int heavy = ReadPart(bottle, "heavy_metal");
-                int heavyMove = (int)Math.Floor(heavy * HeavyMetalStarchShare);
+                // ① 重金属：淀粉取代 90%（只吃本次新增的 deltaHeavy）
+                int heavyMove = (int)Math.Floor(deltaHeavy * HeavyMetalStarchShare);
                 if (heavyMove > 0)
                 {
-                    SetPart(bottle, "heavy_metal", heavy - heavyMove);
+                    SetPart(bottle, "heavy_metal", Math.Max(0, ReadPart(bottle, "heavy_metal") - heavyMove));
                     starchAdd += heavyMove;
                 }
 
-                // ② 化学污染：淀粉 40% + 酒精 40%
-                int chem = ReadPart(bottle, "chemical_contaminant");
-                int chemStarch = (int)Math.Floor(chem * ChemicalStarchShare);
-                int chemAlcohol = (int)Math.Floor(chem * ChemicalAlcoholShare);
-                if (chemStarch + chemAlcohol > chem) chemAlcohol = Math.Max(0, chem - chemStarch);   // 兜底：不超过原量
+                // ② 化学污染：淀粉 40% + 酒精 40%（只吃 deltaChem）
+                int chemStarch = (int)Math.Floor(deltaChem * ChemicalStarchShare);
+                int chemAlcohol = (int)Math.Floor(deltaChem * ChemicalAlcoholShare);
+                if (chemStarch + chemAlcohol > deltaChem) chemAlcohol = Math.Max(0, deltaChem - chemStarch);   // 兜底：不超过本次新增量
                 if (chemStarch + chemAlcohol > 0)
                 {
-                    SetPart(bottle, "chemical_contaminant", chem - chemStarch - chemAlcohol);
+                    SetPart(bottle, "chemical_contaminant", Math.Max(0, ReadPart(bottle, "chemical_contaminant") - chemStarch - chemAlcohol));
                     starchAdd += chemStarch;
                     alcoholAdd += chemAlcohol;
                 }
 
-                // ③ 其他杂质：酒精取代 50%
-                for (int i = 0; i < OtherContaminants.Length; i++)
+                // ③ 其他杂质：酒精取代 50%。deltaOther 是 6 种合计的本次新增量；
+                //   按各项当前瓶内存量占「其他类现有总量」的比例分摊搬出量（存量≈历史累计，足够近似），
+                //   保证 moved ≤ otherMoveTotal 且每项不超过自身现有存量（不会把历史存量当本次新增吃掉）。
+                int otherMoveTotal = (int)Math.Floor(deltaOther * OtherAlcoholShare);
+                if (otherMoveTotal > 0)
                 {
-                    string id = OtherContaminants[i];
-                    int v = ReadPart(bottle, id);
-                    if (v <= 0) continue;
-                    int mv = (int)Math.Floor(v * OtherAlcoholShare);
-                    if (mv <= 0) continue;
-                    SetPart(bottle, id, v - mv);
-                    alcoholAdd += mv;
+                    int otherNow = 0;
+                    for (int j = 0; j < OtherContaminants.Length; j++) otherNow += ReadPart(bottle, OtherContaminants[j]);
+                    int moved = 0;
+                    for (int i = 0; i < OtherContaminants.Length && moved < otherMoveTotal; i++)
+                    {
+                        string id = OtherContaminants[i];
+                        int cur = ReadPart(bottle, id);
+                        if (cur <= 0) continue;
+                        int share = otherNow > 0 ? (int)((long)otherMoveTotal * cur / otherNow) : 0;
+                        share = Math.Min(share, cur);
+                        share = Math.Min(share, otherMoveTotal - moved);
+                        if (share <= 0) continue;
+                        moved += share;
+                        SetPart(bottle, id, cur - share);
+                    }
+                    alcoholAdd += moved;
                 }
 
                 // ④ 把搬出来的量加进淀粉 / 酒精（不动 water 自身）
@@ -104,11 +132,11 @@ namespace TraitsProbablyFun
                 // 成分变了必须刷新水质特性（WaterHelper.cs:889/:915/:936 同款口径）
                 try { WaterFeatureHelper.UpdateWaterFeature(bottle, false); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 酒精畅通：按类型取代（" + (bottle != null ? bottle.identifier : "?") + "）"
-                          + " 重金属→淀粉 +" + starchAdd + "（原 " + heavy + "）"
-                          + "，化学→淀粉/酒精 共 +" + (chemStarch + chemAlcohol) + "（原 " + chem + "）"
-                          + "，其他→酒精 +" + (alcoholAdd - chemAlcohol) + "，淀粉共 +" + starchAdd
-                          + "、酒精共 +" + alcoholAdd);
+                Debug.Log(Plugin.LogTag + " 酒精畅通：按本次新增量取代（" + (bottle != null ? bottle.identifier : "?") + "）"
+                          + " delta重金属=" + deltaHeavy + "→淀粉 +" + starchAdd
+                          + "，delta化学=" + deltaChem + "→淀粉/酒精 共 +" + (chemStarch + chemAlcohol)
+                          + "，delta其他=" + deltaOther + "→酒精 +" + (alcoholAdd - chemAlcohol)
+                          + "；瓶内原有存量未动");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 酒精畅通：替换杂质失败 " + e.Message); }
         }
@@ -159,10 +187,49 @@ namespace TraitsProbablyFun
         private const string DiagKey = "dsp_alcohol_smooth_diag";
         private const int DiagPerKind = 3;
 
+        /// <summary>本次 AddWater 调用前，瓶内三组杂质的体积（Prefix 记、Postfix 算 delta）。线程内静态，单线程 UI 调用安全。</summary>
+        private static GameItem _pendingBottle;
+        private static int _preHeavy, _preChem, _preOther;
+
+        private static int ReadOtherTotal(GameItem bottle)
+        {
+            int n = 0;
+            for (int i = 0; i < OtherContaminants.Length; i++) n += ReadPart(bottle, OtherContaminants[i]);
+            return n;
+        }
+
         [HarmonyPatch(typeof(WaterHelper), "AddWater",
             new[] { typeof(GameItem), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool) })]
         internal static class AddWaterPatch
         {
+            /// <summary>Prefix：只在命中 faucet 签名时记录「接水前」的杂质体积，供 Postfix 算本次 delta。</summary>
+            private static void Prefix(GameItem waterContainer, int grade, int addAmount,
+                                       bool useRange, int lowPara, int highPara)
+            {
+                _pendingBottle = null;
+                _preHeavy = _preChem = _preOther = -1;   // -1 = 读取失败标记（见 Postfix 回退）
+                try
+                {
+                    if (!Active || waterContainer == null) return;
+                    string why;
+                    if (!IsFaucetDraw(grade, addAmount, useRange, lowPara, highPara, out why)) return;
+                    _pendingBottle = waterContainer;
+                    // ⚠ 2026-11-29 防御性改造：不要在 catch 里清 _pendingBottle——
+                    //   一旦 ReadPart 抛异常，旧代码清瓶会导致 Postfix 回退分支把 before 读成 after
+                    //   → delta 全 0 → 静默不转换。现在保留瓶子引用，_pre 置 -1 当标记，
+                    //   Postfix 发现 -1 就退回整瓶转换（宁可多转存量，不能不转）。
+                    //   （审计核查：water_tank 与 6L 水桶走同一个 InitLiquidContainerItem，tag 结构一致，
+                    //   ReadPart 实际不会抛异常——这层是防御性兜底。20L 水箱失效的真因仍待玩家日志，
+                    //   f6181b4 的三路诊断会暴露。新嫌疑（未证）：water_tank 容量 20,000,000 part
+                    //   > AddWater 接满哨兵 9,999,999（WaterHelper.cs:976 num5 = min(addAmount, num4)），
+                    //   所以 20L 水箱一次只能接约 10L、永远接不满；但这不破坏 delta 计算，不是根因。）
+                    _preHeavy = ReadPart(waterContainer, "heavy_metal");
+                    _preChem = ReadPart(waterContainer, "chemical_contaminant");
+                    _preOther = ReadOtherTotal(waterContainer);
+                }
+                catch { /* 保留 _pendingBottle，_pre 留 -1 作为读取失败标记 */ }
+            }
+
             private static void Postfix(GameItem waterContainer, int grade, int addAmount,
                                         bool useRange, int lowPara, int highPara)
             {
@@ -189,16 +256,44 @@ namespace TraitsProbablyFun
                         return;
                     }
 
-                    // 命中：先把替换前的三组杂质体积记下来（哪怕 floor 后是 0，也能看出「体积太小」）
-                    int heavyBefore = ReadPart(waterContainer, "heavy_metal");
-                    int chemBefore = ReadPart(waterContainer, "chemical_contaminant");
-                    int otherBefore = 0;
-                    for (int i = 0; i < OtherContaminants.Length; i++) otherBefore += ReadPart(waterContainer, OtherContaminants[i]);
+                    // 命中：用 Prefix 记下的「接水前」体积算本次新增 delta（只转换这次接进来的水里的杂质）
+                    bool pendingOk = _pendingBottle == waterContainer && _preHeavy >= 0 && _preChem >= 0 && _preOther >= 0;
+                    int heavyBefore, chemBefore, otherBefore;
+                    if (pendingOk)
+                    {
+                        heavyBefore = _preHeavy;
+                        chemBefore = _preChem;
+                        otherBefore = _preOther;
+                    }
+                    else
+                    {
+                        // 回退分支：_pendingBottle 对不上（别的 mod 插队/静态残留）或 _pre=-1（Prefix 读取失败）。
+                        // ⚠ 2026-11-29：_pre=-1 时绝不能把当前值当 before（那样 delta 永远 0、静默不转换），
+                        //   改为退回整瓶转换（旧版行为：宁可多转存量，不能不转）。
+                        heavyBefore = ReadPart(waterContainer, "heavy_metal");
+                        chemBefore = ReadPart(waterContainer, "chemical_contaminant");
+                        otherBefore = ReadOtherTotal(waterContainer);
+                        if (_pendingBottle == waterContainer && _preHeavy < 0)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 酒精畅通：接水前杂质读取失败（容器 tag 结构异常？），退回整瓶转换（"
+                                           + waterContainer.identifier + "）");
+                            _pendingBottle = null;
+                            ReplaceContaminants(waterContainer);   // 整瓶重载 = 旧版语义
+                            return;
+                        }
+                        Debug.Log(Plugin.LogTag + " 酒精畅通：Prefix 前值缺失（_pendingBottle 不匹配），按当前值算 delta=0 兜底");
+                    }
+                    _pendingBottle = null;
+
+                    int deltaHeavy = Math.Max(0, ReadPart(waterContainer, "heavy_metal") - heavyBefore);
+                    int deltaChem = Math.Max(0, ReadPart(waterContainer, "chemical_contaminant") - chemBefore);
+                    int deltaOther = Math.Max(0, ReadOtherTotal(waterContainer) - otherBefore);
 
                     Diag("命中", grade, addAmount, useRange, lowPara, highPara, todayRust, todayGutter,
-                         "替换前 重金属=" + heavyBefore + "、化学污染=" + chemBefore + "、其他杂质=" + otherBefore);
+                         "接水前 重金属=" + heavyBefore + "、化学=" + chemBefore + "、其他=" + otherBefore
+                         + "；本次新增 delta 重金属=" + deltaHeavy + "、化学=" + deltaChem + "、其他=" + deltaOther);
 
-                    ReplaceContaminants(waterContainer);
+                    ReplaceContaminants(waterContainer, deltaHeavy, deltaChem, deltaOther);
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 酒精畅通：取水挂钩失败 " + e.Message); }
             }
@@ -256,6 +351,9 @@ namespace TraitsProbablyFun
                 if (n >= DiagPerKind) return;
                 ModData.SetInt(key, n + 1);
 
+                // 2026-11-29：从 DiagSwitch 门控放出来——诊断开关默认关，玩家不主动打开的话
+                // 这三路一行都没有，「等日志」的排障路被默认配置堵死（第 3 次报「不生效」）。
+                // 本身已按同类限次（DiagPerKind=3），无条件打不会刷屏。
                 Debug.Log(Plugin.LogTag + " 酒精畅通诊断：AddWater(grade=" + grade + ", addAmount=" + addAmount
                           + ", useRange=" + useRange + ", low=" + lowPara + ", high=" + highPara
                           + ", todayRust=" + todayRust + ", todayGutter=" + todayGutter + ") → " + outcome

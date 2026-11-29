@@ -462,9 +462,6 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null || store.IsPropertyPaid) return;
 
-                var done = new Dialogue();
-                try { done.SetText("PLAYER", Txt.Get("dsp_selfbuilt_dispute_paid")); } catch { }
-
                 // ⚠ 2026-11-21 修（玩家 LEMOON 报软锁）：选项必须挂到对话链的**最后一格**，
                 //   不能直接挂 `mainDialogue`。
                 //   · 收租日房东（CreateLandlordClient）`mainDialogue` 是单格（nextDialogue==null），
@@ -476,8 +473,81 @@ namespace TraitsProbablyFun
                 var host = client.mainDialogue;
                 while (host.nextDialogue != null) host = host.nextDialogue;
 
+                // ⚠ 2026-11-29 P0 软锁修复（玩家 Snake-Eating Eater of Eating，线上 0.9.790 仍复现）：
+                //   贩卖机房东（CreateLandlordVendingMachineClient）的 lastLine 带 `startAction`，
+                //   原版 3 个选项是在 startAction 里**进节点时才加**的（StoreClientList.cs:2733-2772），
+                //   而我们这条在 Postfix 里一次性 AddChoice —— 若玩家反复进出该节点，原版 startAction
+                //   会重复 AddChoice，choices 越堆越多；DisplayChoice()（DialogUIManager.cs:486-495）
+                //   按 `dialogChoiceBubbles[i]` 索引（prefab 固定槽位数），越界即异常、选项全不出，
+                //   配合 `dismissable=false` 就是软锁。
+                //   修法：把我们的选项挂到 startAction 链的**最后**（包住原版 startAction），
+                //   这样原版每次重跑只加它自己的 3 个，我们的永远只有 1 个，总数恒定 ≤4。
+                Dialogue last = host;
+                Action prevStart = last.startAction;
+                last.startAction = delegate
+                {
+                    try { if (prevStart != null) prevStart(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：原版 startAction 失败 " + e.Message); }
+                    AddChoiceOnce(last);
+                };
+                // 若该节点没有 startAction（收租日房东 mainDialogue 单格就是这种情况），直接加一次
+                if (prevStart == null) AddChoiceOnce(last);
+                return;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 自建房：加房东纠纷选项失败（" + reason + "）" + e.Message);
+            }
+        }
+
+        /// <summary>纠纷选项的图标物品 id（已在 OnModItemDirectoryInit 里注册，见 RegisterDisputeIcon）。</summary>
+        internal const string DisputeIconId = "dsp_selfbuilt_dispute";
+
+        /// <summary>注册纠纷选项图标物品（方案 B，照 HydroQuestion.OnItemDirectoryInit 抄）：空壳物品即可，
+        /// 对话选项里 TransformItemChoice 只清 state/effects，不碰贴图。注册失败时 AddChoiceOnce 会回退 deed。</summary>
+        internal static void OnItemDirectoryInit(ModItemDirectory dir)
+        {
+            try
+            {
+                if (dir == null) return;
+                if (DirectoryMaster.GetFactory<GameItem>(DisputeIconId) == null)
+                    dir.Add(DisputeIconId, delegate
+                    {
+                        var it = ItemDirectory.CreateEmptyItem(DisputeIconId);
+                        try { it.SetSpriteAndShape("Items/itematlas", "deed"); } catch { }
+                        return it;
+                    });
+                Debug.Log(Plugin.LogTag + " 自建房：纠纷选项图标已注册 " + DisputeIconId);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：注册纠纷图标失败 " + e.Message); }
+        }
+
+        /// <summary>往节点加纠纷选项，但同一节点只加一次（靠节点自身 choices 里是否已存在同名项判断，幂等）。</summary>
+        private static void AddChoiceOnce(Dialogue host)
+        {
+            try
+            {
+                if (host == null) return;
+                // 幂等判据：注册成功的 marker 或兜底 deed 任一命中都算已加过
+                // （回退 deed 时 icon.identifier=="deed"≠marker，不放宽判据会重复加选项）
+                foreach (var c in host.choices)
+                {
+                    if (c.Item1 != null
+                        && (c.Item1.identifier == DisputeIconId || c.Item1.identifier == "deed"))
+                        return;   // 已加过
+                }
+                var store = PlayerStore.Instance;
+                if (store == null || store.IsPropertyPaid) return;
+                if (!StartingOptions.Has(StartingOptions.PerkSelfBuilt)) return;
+
+                var done = new Dialogue();
+                try { done.SetText("PLAYER", Txt.Get("dsp_selfbuilt_dispute_paid")); } catch { }
+
+                // 2026-11-29：marker 必须是注册过的物品 id（未注册时 DirectoryMaster.Item 返回 null，
+                //   AddChoice 直接静默跳过、选项永不显示）。注册失败时兜底用原版 deed。
+                var icon = DirectoryMaster.Item(marker);
+                if (icon == null) icon = DirectoryMaster.Item("deed");
                 host.AddChoice(
-                    DirectoryMaster.Item("$"),
+                    icon,
                     Txt.Get("dsp_selfbuilt_dispute_choice"),
                     "",
                     done,
@@ -491,7 +561,7 @@ namespace TraitsProbablyFun
                             {
                                 try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_selfbuilt_dispute_poor")); } catch { }
                                 Debug.Log(Plugin.LogTag + " 自建房：现金不足（" + s2.playerCash + " < "
-                                          + SelfBuiltDisputeCost + "），未付款（" + reason + "）");
+                                          + SelfBuiltDisputeCost + "），未付款");
                                 return;
                             }
                             s2.playerCash -= SelfBuiltDisputeCost;
@@ -499,16 +569,10 @@ namespace TraitsProbablyFun
                             s2.rentValue = 0;
                             s2.startingRent = 0;
                             s2.temporaryRent = 0;
-                            // ⚠ 必须补发「房产证」物品：原版只有两条路会给它 —— 房东买断对话
-                            // （StoreClientList.cs:2698）和还清房贷（:3050），都是
-                            // `AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("deed"), isOwend: true)`。
-                            // 我们这条 2000 的路原来只翻 `IsPropertyPaid` 标志、不发证，
-                            // 玩家付完钱手里和柜台上都空着 —— 2026-11-20 玩家报「2000元付了但是没给房产证」。
-                            // 落在中间柜台，和原版买断一致；柜台塞满时原版也是直接销毁，这里保持同样行为。
                             try { s2.AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("deed"), isOwend: true); }
                             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：发放房产证失败 " + e.Message); }
                             Debug.Log(Plugin.LogTag + " 自建房：支付 " + SelfBuiltDisputeCost
-                                      + " 处理房产纠纷 → 已持有房产（IsPropertyPaid=true）+ 房产证已放到中间柜台，本局继续（" + reason + "）");
+                                      + " 处理房产纠纷 → 已持有房产（IsPropertyPaid=true）+ 房产证已放到中间柜台，本局继续");
                             try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
                         }
                         catch (Exception e)
@@ -528,7 +592,7 @@ namespace TraitsProbablyFun
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 自建房：加房东纠纷选项失败（" + reason + "）" + e.Message);
+                Debug.LogWarning(Plugin.LogTag + " 自建房：AddChoiceOnce 失败 " + e.Message);
             }
         }
 
@@ -538,11 +602,17 @@ namespace TraitsProbablyFun
             private static void Postfix(StoreClient __result) => AddDisputeChoice(__result, "收租日房东");
         }
 
-        [HarmonyPatch(typeof(StoreClientList), nameof(StoreClientList.CreateLandlordVendingMachineClient))]
-        internal static class LandlordVendingDisputeChoicePatch
-        {
-            private static void Postfix(StoreClient __result) => AddDisputeChoice(__result, "贩卖机房东");
-        }
+        // 2026-11-29 P0 软锁：贩卖机房东的 Patch 整个删掉（方案 C）。
+        //   真机制（2026-11-29 审计最终定性，修正了此前「共享 $ 实例被改名」的错误说法）：
+        //   原版 CreateLandlordVendingMachineClient 的 lastLine 选项是在 startAction 里**动态 AddChoice**
+        //   （StoreClientList.cs:2733-2772），且**没有 areChoicesAdded 幂等保护**
+        //   （对照收租日房东 CreateLandlordClient:2631-2636 是有这个守卫的）。
+        //   于是每次进 lastLine 都会再 AddChoice 一轮，choices 数量随进出次数累加；
+        //   而 DialogUIManager.DisplayChoice()（:486-495）按 choices.Count 索引 Inspector 固定长度的
+        //   dialogChoiceBubbles 列表 —— 超过槽位数就抛异常、选项一个都不显示，
+        //   配合 dismissable=false（:2721）就是软锁。我们的第 4 个选项只是放大了触发概率，
+        //   原版自身也有这个隐患。
+        //   取舍：收租日房东（CreateLandlordClient，每 7 天必来）仍然可以办证，不差贩卖机房东这条。
 
         /// <summary>原版那两个标识符（StoreClientListStory.cs:500 / 524），改错就静默失效。</summary>
         private const string WildDeedVisitId = "wild_deed_visit";
@@ -928,228 +998,9 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ---------------------------------------------------------------- 窖藏：催陈器 + 2 瓶
-        // 窖藏：一个催陈器（内含电池 + 说明书）+ 2 瓶**最低品质**的成品酒，酒直接放在催陈器里。
-        //
-        // 品质档位（WineHelper.GetWineQualityTier / ItemConditionList）：
-        //   score 0 → 不可饮用（条件 modValue -100，价值直接归零，不能算「酒」）
-        //   score 1 → 桶酿 -15%   ← 最低的、仍然能喝的酒，就是这一档
-        //   score 2 → 家酿 0%，3~4 → 量产 +25%，5 → 珍藏 +50%，≥6 → 琼浆玉液 +75%
-        //
-        // 价值口径（owner 定）：**基础价值 85 → 陈化后 100**。
-        // 原版粗桶劣酿的 -15% 是挂在品质条件上、只在「预估价值」那一档扣，界面基础价照旧显示 100。
-        // 这里把那 -15% 直接烘进底价（85）、并把条件的价值修正归零，于是：
-        //   底价 85 = 100 × 0.85，之后每天陈化 +3，5 天到 100 → 基础 100、预估 100，两瓶合计 ≈200。
-        private const int CellarWineScore = 1;              // 桶酿：最低品质的可饮用酒
-        private const int CellarWineBottles = 2;
-        private const int CellarWineStartValue = 85;        // 烘焙 -15% 后的开局底价
-        private const int CellarWineTargetValue = 100;      // 陈化到基础价值 100 为止
-        private const int CellarWineAgedBaseValue = 100;    // 陈化加到「底价 100」为止（85 + 5×3），之后底价再钉回 85
-        private const int CellarWineMaxAgeDays = 90;        // 陈化上限，防止异常时死循环
-
-        internal static void GrantCellar()
-        {
-            GameItem rack = null;
-            try
-            {
-                rack = ModHelper.SpawnItem("wine_rack");   // 催陈器（MachineWineRack.AgeWell）
-                if (rack == null) { Debug.LogWarning(Plugin.LogTag + " 窖藏：催陈器生成失败"); return; }
-
-                // ⚠ 同 §60：`MoveItemToInventory` 是 void，只有 `parentInventory != null` 才算真放下。
-                //   催陈器要是没落地，后面 `PutInto(rack, …)` 会把电池/说明书/酒瓶塞进一个**玩家看不见的
-                //   孤儿容器**里 → 等于直接吞掉。所以这里放不下就销毁并置 null，让酒瓶改走「直接放物品栏」。
-                try { ModHelper.MoveItemToInventory(rack); } catch { }
-                if (rack.parentInventory == null) { try { GraphUtils.EmporiumTryAdd(rack); } catch { } }
-                if (rack.parentInventory != null)
-                {
-                    Debug.Log(Plugin.LogTag + " 窖藏：已发放催陈器");
-                }
-                else
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 窖藏：催陈器没放进任何容器（仓库满？），已销毁；"
-                                     + "电池/说明书/酒瓶改为直接放物品栏");
-                    try { rack.Destroy(); } catch { }
-                    rack = null;
-                }
-
-                // 电池：催陈器每个周期都要耗电（电池槽只收 power_source_item）
-                try
-                {
-                    var battery = ModHelper.SpawnItem("energy_credit");
-                    if (battery != null) PutInto(rack, battery, "电池", battery.identifier);
-                    else Debug.LogWarning(Plugin.LogTag + " 窖藏：energy_credit 生成失败");
-                }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 窖藏：放电池失败 " + e.Message); }
-
-                // 说明书：催陈器自己的「系统说明」（原版 MachineWineRack.CreateNote）
-                try { PutInto(rack, MachineWineRack.CreateNote(), "说明书", "催陈器说明"); }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 窖藏：放说明书失败 " + e.Message); }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 窖藏：发放催陈器失败 " + e.Message);
-            }
-
-            for (int n = 0; n < CellarWineBottles; n++)
-            {
-                try
-                {
-                    // 用原版成品酒工厂：它会正确关掉发酵窗口、去掉「日用品 / 液体容器」标签、
-                    // 把状态置成 2（成品）—— 之前直接调 FinishFermentation 漏了这些，
-                    // 所以酒还带着「日用品」标签、还能像空瓶一样打开去发酵。
-                    var bottle = WineHelper.CreateFinishedWineForDebug(CellarWineScore);
-                    if (bottle == null) { Debug.LogWarning(Plugin.LogTag + " 窖藏：生成成品酒失败"); continue; }
-
-                    // 把品质的 -15% 从「预估」挪进「基础」：底价 85、标签仍是「粗桶劣酿」
-                    BakeQualityIntoBaseValue(bottle);
-                    bottle.unitValue = CellarWineStartValue;
-                    bottle.Validate();
-
-                    // 陈化 5 天（AGE_INT=5 → tooltip 显示「陈化期：5 天」），
-                    // 但这 15 点增值**不回到底价**：底价固定 85，增值改用一个隐藏特性（+18% ≈ 15/85）表达。
-                    // 于是界面就是设计稿要的：基础价值 85 / 预估价值 100。
-                    int days = 0;
-                    while (days < CellarWineMaxAgeDays && bottle.GetBaseValue() < CellarWineAgedBaseValue)
-                    {
-                        WineHelper.OnAgeWine(bottle);
-                        days++;
-                    }
-                    long agedBase = bottle.GetBaseValue();                  // 85 + 3×天数
-                    bottle.unitValue = CellarWineStartValue;                 // 底价钉回 85
-                    bottle.Validate();
-                    AddHiddenAgingBonus(bottle);
-
-                    if (rack != null) PutInto(rack, bottle, "第 " + (n + 1) + " 瓶酒", "荧光莓果酿");
-                    else
-                    {
-                        // ⚠ 同 §60：放不下就如实告警并销毁孤儿，别静默丢。
-                        try { ModHelper.MoveItemToInventory(bottle); } catch { }
-                        if (bottle.parentInventory == null) { try { GraphUtils.EmporiumTryAdd(bottle); } catch { } }
-                        if (bottle.parentInventory == null)
-                        {
-                            Debug.LogWarning(Plugin.LogTag + " 窖藏：第 " + (n + 1) + " 瓶酒没放进任何容器（仓库满？），已销毁");
-                            try { bottle.Destroy(); } catch { }
-                        }
-                    }
-
-                    Debug.Log(Plugin.LogTag + " 窖藏：第 " + (n + 1) + " 瓶（评分 " + CellarWineScore
-                              + " / 品质档 " + WineHelper.GetWineQualityTier(bottle) + "），陈化 " + days
-                              + " 天，基础价值 " + bottle.GetBaseValue()
-                              + "（陈化把底价推到过 " + agedBase + "，已钉回）"
-                              + "，预估价值 " + EstimateWine(bottle));
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 窖藏：第 " + (n + 1) + " 瓶处理失败 " + e.Message);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 陈化增值（15 点）用一个隐藏特性表达：Market 阶段 +18%，只影响「预估价值」，
-        /// 不出现在 tooltip 的特性列表里（initiallyShown=false + isPublicHidden）。
-        /// </summary>
-        private static void AddHiddenAgingBonus(GameItem bottle)
-        {
-            try
-            {
-                long baseValue = bottle.GetBaseValue();
-                long est = EstimateWine(bottle);
-                if (baseValue <= 0 || est >= CellarWineTargetValue) return;
-
-                // 需要的百分比：ceil(100 × 目标 / 底价) − 100
-                int pct = (int)((CellarWineTargetValue * 100L + baseValue - 1) / baseValue) - 100;
-                if (pct <= 0) return;
-
-                var f = new ItemFeature("dspCellarAgingValue");
-                f.identifier = "dspCellarAgingValue";
-                f.SetValueStage(ItemFeature.ValueStage.Market);
-                f.isPublicHidden = true;
-                f.isExposable = false;
-
-                // 关键：useCondition=false 的特性，只有「已暴露(IsExposed)」时才走 valueModifier，
-                // 否则要用 preExposeValueModifier（usePreExposeValue=true）。
-                // 我们不想让它出现在 UI 里，所以走 preExpose 这条路。
-                // 直接写 typeof(ItemFeature)：经局部变量转手时扫描器可能看不到 ldtoken，
-                // 会退化成 "computed type" 而被判 reflection-external（12/10 起拒载）。
-                AccessTools.Field(typeof(ItemFeature), "valueModifier")?.SetValue(f, pct);
-                AccessTools.Field(typeof(ItemFeature), "preExposeValueModifier")?.SetValue(f, pct);
-                AccessTools.Field(typeof(ItemFeature), "usePreExposeValue")?.SetValue(f, true);
-                AccessTools.Field(typeof(ItemFeature), "initiallyShown")?.SetValue(f, false);
-                AccessTools.Field(typeof(ItemFeature), "publicDisplay")?.SetValue(f, "");
-                AccessTools.Field(typeof(ItemFeature), "actualDisplay")?.SetValue(f, "");
-
-                bottle.AddItemFeature(f);
-                bottle.Validate();
-                Debug.Log(Plugin.LogTag + " 窖藏：陈化增值以隐藏特性表达 +" + pct + "%（底价 " + baseValue
-                          + " → 预估 " + EstimateWine(bottle) + "）");
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 窖藏：加陈化增值失败 " + e.Message);
-            }
-        }
-
-        /// <summary>
-        /// 把品质条件上的价值修正（粗桶劣酿 -15%）清零并改由底价承担，
-        /// 同时保留原版的条件文字（「粗桶劣酿」），这样界面标签不变、基础价就是 85。
-        /// publicDisplay / actualDisplay / valueModifier 都是私有字段，走反射。
-        /// </summary>
-        private static void BakeQualityIntoBaseValue(GameItem bottle)
-        {
-            try
-            {
-                var f = bottle.FindItemFeatureByCategory("CATEGORY_WINE_QUALITY");
-                if (f == null) return;
-
-                string label = f.realCondition != null ? f.realCondition.display : null;
-                f.useCondition = false;
-
-                AccessTools.Field(typeof(ItemFeature), "valueModifier")?.SetValue(f, 0);
-                if (!string.IsNullOrEmpty(label))
-                {
-                    AccessTools.Field(typeof(ItemFeature), "actualDisplay")?.SetValue(f, label);
-                    AccessTools.Field(typeof(ItemFeature), "publicDisplay")?.SetValue(f, label);
-                }
-                Debug.Log(Plugin.LogTag + " 窖藏：品质修正已并入底价（标签 " + (label ?? "?") + "）");
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 窖藏：处理品质修正失败 " + e.Message);
-            }
-        }
-
-        /// <summary>界面上的「预估价值」= GetCurrentValue（含市场/事件倍率）。</summary>
-        private static long EstimateWine(GameItem bottle)
-        {
-            try { return bottle.GetCurrentValue(); }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 窖藏：取预估价值失败 " + e.Message);
-                return 0;
-            }
-        }
-
-        /// <summary>把物品塞进容器（电池槽 / 说明书槽 / 酒槽），塞不进就退回库存。</summary>
-        private static void PutInto(GameItem container, GameItem item, string what, string itemName)
-        {
-            if (item == null) return;
-            try
-            {
-                GraphUtils.TryAcceptAll(container, item);
-                if (item.parentInventory != null)
-                {
-                    Debug.Log(Plugin.LogTag + " 窖藏：" + what + "已放入（" + itemName + "）");
-                    return;
-                }
-                Debug.LogWarning(Plugin.LogTag + " 窖藏：" + what + "塞不进容器（" + itemName + "），改放库存");
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 窖藏：" + what + "放入失败 " + e.Message);
-            }
-            try { ModHelper.MoveItemToInventory(item); } catch { }
-        }
+        // （2026-11-29 冗余清查：窖藏开局发货 GrantCellar + CellarWine* 常量 + AddHiddenAgingBonus/
+        //   BakeQualityIntoBaseValue/EstimateWine/PutInto 已整体删除——天然酒窖效果全部由 NaturalCellar
+        //   的 Harmony 钩子实现，此链全仓库零调用。）
 
         // 「干净的手」= ACH_HONEST_MERCHANT（AchievementTracker.CheckHonestMerchant，
         // 条件是 !PlayerStore.soldStolenOrContrabandThisRun）。莫问来路下直接拦住，不再解锁。

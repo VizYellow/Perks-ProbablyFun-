@@ -62,7 +62,7 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch { }
-                Debug.Log(Plugin.LogTag + " 诊断[心照不宣] 激活=" + (active ? "开" : "关")
+                DiagSwitch.Log("诊断[心照不宣] 激活=" + (active ? "开" : "关")
                           + " GetSecReputation=" + secRep + " FACTION_SECURITY.amount=" + raw
                           + "（" + why + "）");
             }
@@ -94,7 +94,7 @@ namespace TraitsProbablyFun
                     int visitor = -1;
                     try { visitor = PlayerStore.Instance != null ? PlayerStore.Instance.GetShowcaseTypeVisitorCount() : -1; }
                     catch { }
-                    Debug.Log(Plugin.LogTag + " 诊断[肖申克] 墙洞形状=" + shape + " 洞里=" + count
+                    DiagSwitch.Log("诊断[肖申克] 墙洞形状=" + shape + " 洞里=" + count
                               + " 件 展示柜买家计数=" + visitor + "（" + why + "）");
                 }
             }
@@ -123,7 +123,7 @@ namespace TraitsProbablyFun
                         nonOwned = ne != null ? ne.Count : -1;
                     }
                     catch { }
-                    Debug.Log(Plugin.LogTag + " 诊断[批发价] " + bpInfo + " 柜台非自有货=" + nonOwned + " 件（" + why + "）");
+                    DiagSwitch.Log("诊断[批发价] " + bpInfo + " 柜台非自有货=" + nonOwned + " 件（" + why + "）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 诊断[批发价] 失败 " + e.Message); }

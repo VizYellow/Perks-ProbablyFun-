@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -45,15 +45,11 @@ namespace TraitsProbablyFun
 
         private const string SoldKey = "dsp_paper_sold";     // "day:id,id,id"
         /// <summary>
-        /// 每卖一份报纸的声望（0.05）。
-        ///
-        /// ⚠ 以前用「攒 100 个百分位再给 1 点」的累加器 —— 玩家 2026-11-16 报的
-        /// 「卖报纸没加声望」就是它：声望面板显示的是 `GetReputationExact().ToString("F2")`
-        /// （ReputationElement.cs:56，形如 `0.05/200`），而攒着不给的那 19 份在界面上一点变化都没有。
-        /// 现在每份**真的**加 0.05（走原版 `StoreReputation.ModReputation(double)`，
-        /// 难度加成 / 花言巧语 / 谄媚这些特性倍率都由原版算）。
+        /// 每卖一份报纸的声望（owner 2026-11-27 拍板 A 方案：**0.1**；历史 0.05 已废弃）。
+        /// 走原版 `StoreReputation.ModReputation(double)`，难度加成 / 花言巧语 / 谄媚倍率由原版算。
+        /// （更早以前用「攒 100 个百分位再给 1 点」的累加器 —— 玩家 2026-11-16 报的
+        /// 「卖报纸没加声望」就是它：面板显示 `GetReputationExact().ToString("F2")`，攒着不给界面无变化。）
         /// </summary>
-        /// <summary>每卖一份报纸的声望（owner 2026-11-27 拍板 A 方案：0.05 → 0.1）。</summary>
         private const double RepPerSale = 0.1;
         private const string ServiceTooltipKey = "dsp_service_paper_delivery_tooltip";
 
@@ -336,29 +332,36 @@ namespace TraitsProbablyFun
                     //   塞不进去只是不落地），以前无条件 `placed = true` → 日志写「配送了 4 份」，
                     //   玩家手里却没有。这里直接看 `TryAcceptAll` 的返回值：
                     //   **返回「没塞进去的件数」，0 = 全部落地**（合并进现有堆也算落地）。
-                    bool placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
-                    // ⚠ 2026-11-27（问题清单 #6）：玩家「睡觉很奇怪吗123」报——夜里付 10 信用点的 4 份报纸，
-                    //   前柜没空间时既不进买卖区也不补发，直接被吞掉（钱货两空）。
-                    //   先把「放不下」降级成「换个能看见的地方」：店内主格 invElement（24×10，永不丢失），
-                    //   再不行才放弃；放弃时日志写清楚「已销毁、未计入」，不再静默。
+                    // ⚠ 2026-11-29 修复「读档丢失额外 3 份报纸」（工坊评论 ct001993）：
+                    //   前柜 `frontInvinvElement` 根本**不进存档**（SaveGame 只编码 mainInv/backInv/hidden/
+                    //   showcase/sold/hireling/vending/trashcan/dossier，前柜没有 JSON 字段），
+                    //   而 EndNight 又会 `ClearFrontInv()` 清空前柜 —— 夜里投到前柜的报纸天生"不存档"。
+                    //   改投店内主格 invElement（24×10，随 mainInvJSON 存档、EndNight 不清），
+                    //   放不下再退回前柜（宁可丢也别凭空消失）。
+                    bool placed = false;
+                    try
+                    {
+                        var inv = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.invElement : null;
+                        placed = inv != null && GraphUtils.TryAcceptAll(inv, paper) == 0
+                                 && paper.parentInventory != null;
+                        if (placed)
+                        {
+                            Debug.Log(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸已放店内主格（随档保存）");
+                        }
+                    }
+                    catch { }
                     if (!placed)
                     {
-                        try
+                        placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
+                        if (placed)
                         {
-                            var inv = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.invElement : null;
-                            placed = inv != null && GraphUtils.TryAcceptAll(inv, paper) == 0
-                                     && paper.parentInventory != null;
-                            if (placed)
-                            {
-                                Debug.Log(Plugin.LogTag + " 报亭：第 " + (i + 1)
-                                          + " 份报纸柜台放不下，已改放店内主格（未丢）");
-                            }
+                            Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1)
+                                           + " 份报纸主格满，退回前柜（注意：前柜不进存档，读档会丢）");
                         }
-                        catch { }
                     }
                     if (!placed)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸柜台和店内主格都放不下（"
+                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸主格和前柜都放不下（"
                                          + PaperId + "），已销毁、未计入发放数");
                         try { paper.Destroy(); } catch { }
                         break;
@@ -473,14 +476,7 @@ namespace TraitsProbablyFun
             catch { }
         }
 
-        /// <summary>这一行显不显示：有顾客、手里是报纸、而且这位今天还没买过。</summary>
-        internal static bool CanSell(GameItem item)
-        {
-            if (!Active || !IsPaper(item)) return false;
-            var client = CurrentClient();
-            if (client == null) return false;
-            return !SoldToday(client);
-        }
+        // 2026-11-29 冗余清查：CanSell() 已删（零调用）
 
         /// <summary>
         /// 右键「卖一份」这一行**始终显示**（只要是报纸），文案说明当前为什么不能卖。
@@ -630,11 +626,7 @@ namespace TraitsProbablyFun
             catch (Exception re) { Debug.LogWarning(Plugin.LogTag + " 报亭：加声望失败 " + re.Message); }
         }
 
-        /// <summary>顾客已经买过一份时的台词（菜单行被隐藏了，这里给个兜底提示入口）。</summary>
-        internal static void NotifyAlready()
-        {
-            StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_already"));
-        }
+        // 2026-11-29 冗余清查：NotifyAlready() 已删（零调用）
 
         // ---------------------------------------------------------------- 让顾客真的愿意买报纸
         //

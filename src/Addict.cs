@@ -289,7 +289,13 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                // ③ 洗牌（runID + 欠点 固定种子）后从「没发过、也不在身上」的池子里取 need 个
+                // ③ 洗牌后从「没发过、也不在身上」的池子里取 need 个。
+                // ⚠ 2026-11-29 修复（owner 口径「瘾君子应该随机」，工坊评论 ct001993）：
+                //   旧种子 `Fnv1a(runID + "|" + missing)` 在开局结算时 runID 还是空串
+                //   （runID 只在 InitialSave 里赋值，PlayerStore.cs:861，而我们在 AddStartingItem
+                //   阶段结算，早于 InitialSave），所以 seed 跨局固定 ⇒ 洗牌结果固定 ⇒ 成瘾组合/顺序固定。
+                //   改用真随机：UnityEngine.Random（游戏内置 RNG，每局独立、不依赖 runID）。
+                //   幂等不受影响：结果写进 startingPerks + GrantedIdsKey 名单，读档不会重摇。
                 var pool = new List<string>();
                 foreach (var pid in AddictionPool) if (!grantedIds.Contains(pid) && !present.Contains(pid)) pool.Add(pid);
                 if (pool.Count == 0)
@@ -299,12 +305,9 @@ namespace TraitsProbablyFun
                               + " → 发 0 个成瘾（池子已空，剩下没发过的都被身上已有的占了）");
                     return;
                 }
-                int seed = Fnv1a((store.runID ?? "") + "|" + missing);
-                if (seed == 0) seed = 12345;
                 for (int i = pool.Count - 1; i > 0; i--)
                 {
-                    seed = XorShift(seed);
-                    int j = (int)((uint)seed % (uint)(i + 1));
+                    int j = UnityEngine.Random.Range(0, i + 1);
                     var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
                 }
 
@@ -375,7 +378,7 @@ namespace TraitsProbablyFun
                         sb.Append(id).Append('=').Append(c);
                     }
                 }
-                Debug.Log(Plugin.LogTag + " 瘾君子诊断（" + where + "）：点数合计 " + total
+                DiagSwitch.Log("瘾君子诊断（" + where + "）：点数合计 " + total
                           + "（" + (perks != null ? perks.Count : 0) + " 个特质：" + sb + "）"
                           + "，替换送点补偿=" + ModData.GetInt(CompKey, 0)
                           + "，已结算标记=" + ModData.GetBool(DoneKey, false));
@@ -496,33 +499,7 @@ namespace TraitsProbablyFun
             }
         }
 
-        private static int Fnv1a(string s)
-        {
-            unchecked
-            {
-                uint h = 2166136261u;
-                if (!string.IsNullOrEmpty(s))
-                {
-                    for (int i = 0; i < s.Length; i++)
-                    {
-                        h ^= s[i];
-                        h *= 16777619u;
-                    }
-                }
-                return (int)(h & 0x7FFFFFFF);
-            }
-        }
-
-        private static int XorShift(int x)
-        {
-            unchecked
-            {
-                uint v = (uint)x;
-                v ^= v << 13;
-                v ^= v >> 17;
-                v ^= v << 5;
-                return (int)(v & 0x7FFFFFFF);
-            }
-        }
+        // 2026-11-29 冗余清查：Fnv1a/XorShift 已随"真随机"改造删除（洗牌改用 UnityEngine.Random，
+        // 不再依赖 runID 种子——开局结算时 runID 还是空串，旧种子跨局固定导致顺序不随机）。
     }
 }
