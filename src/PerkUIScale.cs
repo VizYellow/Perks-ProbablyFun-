@@ -43,7 +43,7 @@ namespace TraitsProbablyFun
         /// 这里按「父矩形可用高 / 面板高」夹取；**下限取 1.0，不开到缩小**（超宽屏取舍留给后续单子）。
         /// 设置关闭（desired ≤ 1.001）时一律原样返回，什么都不改。
         /// </summary>
-        private static float ClampToPanelHeight(RectTransform parentOfPanel, RectTransform panel, float desired, string label)
+        private static float ClampToPanelHeight(RectTransform panel, float desired, string label)
         {
             if (desired <= 1.001f) return desired;      // 关闭放大 = 原版大小，绝不碰
             try
@@ -90,7 +90,7 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                float s = ClampToPanelHeight(rt, panel, desired, label);
+                float s = ClampToPanelHeight(panel, desired, label);
                 if (_logged.Add(label + "@" + s.ToString("F2")))
                 {
                     Debug.Log(Plugin.LogTag + " 界面放大：" + label + " 原始 sizeDelta=" + rt.sizeDelta
@@ -127,8 +127,14 @@ namespace TraitsProbablyFun
                     var win = ModReflect.GetStatic(t, "window") as CustomUIWindow;
                     if (win == null || win.Rect == null) continue;
                     string label = t == typeof(NewGamePerksUI) ? "NewGamePerksUI" : "NewGameSpecializationUI";
-                    if (s <= 1.001f) continue;      // 关闭放大：不改任何几何
-                    float clamped = ClampToPanelHeight(win.Rect, GetPanel(t), s, label);
+                    // 关闭放大：窗口开着也要当场复位成原版大小（否则要重开窗口才生效，违背 Reapply 承诺）
+                    if (s <= 1.001f)
+                    {
+                        win.Rect.localScale = Vector3.one;
+                        try { win.Rect.anchoredPosition = Vector2.zero; } catch { }
+                        continue;
+                    }
+                    float clamped = ClampToPanelHeight(GetPanel(t), s, label);
                     win.Rect.localScale = new Vector3(clamped, clamped, 1f);
                     try { win.Rect.anchoredPosition = Vector2.zero; } catch { }
                 }
