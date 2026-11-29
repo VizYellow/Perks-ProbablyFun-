@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -23,6 +23,53 @@ namespace TraitsProbablyFun
     internal static class WildRation
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkWildRation);
+
+        /// <summary>
+        /// 镜像对账快照：上次对账时的 `redeemedCredit`（-1 = 未初始化，首次对账把现状当基准）。
+        /// 静态字段，读档/新局靠 Ensure 钩子重新初始化（见 Reconcile 首次分支）。
+        /// </summary>
+        private static int _lastCredit = -1;
+
+        /// <summary>
+        /// 镜像对账（核心，2026-11-29 #67 方案 B'）：wildFavor 是真账本，redeemedCredit 只当第三方读的镜像。
+        /// delta = redeemedCredit - _lastCredit：
+        ///   首次（_lastCredit<0）→ 不动 wildFavor，快照 = 当前值（特质开局时两者都应是 0，正常局无感）；
+        ///   delta>0（券激活/别的 mod 加了余额）→ wildFavor += delta，redeemedCredit = wildFavor（写回镜像）；
+        ///   delta<0（对方 Checkout 直扣了字段，Packing.cs:175）→ wildFavor += delta（恩惠跟扣，保持恒等）；
+        ///   delta==0 → 不动。
+        /// 每个 delta≠0 分支打一行日志。
+        /// </summary>
+        internal static void Reconcile(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null || store.commissaryData == null) return;
+                int credit = store.commissaryData.redeemedCredit;
+                if (_lastCredit < 0)
+                {
+                    _lastCredit = credit;   // 首次：把现状当基准
+                    DiagSwitch.Log("王尔德的配给站：对账初始化快照 redeemedCredit=" + credit + "（" + reason + "）");
+                    return;
+                }
+                int delta = credit - _lastCredit;
+                if (delta == 0) return;
+                store.wildFavor += delta;
+                store.commissaryData.redeemedCredit = store.wildFavor;   // 写回镜像
+                _lastCredit = store.commissaryData.redeemedCredit;
+                Debug.Log(Plugin.LogTag + " 王尔德的配给站：镜像对账余额变化 " + (delta > 0 ? "+" : "") + delta
+                          + " → 恩惠跟到 " + store.wildFavor + "，配给额镜像为 " + store.commissaryData.redeemedCredit
+                          + "（" + reason + "）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 王尔德的配给站：对账失败 " + e.Message); }
+        }
+
+        /// <summary>开局/读档/换天时跑一次，初始化或校准快照（幂等）。</summary>
+        internal static void Ensure(string reason)
+        {
+            Reconcile(reason);
+        }
 
         /// <summary>
         /// 券激活改走「余额差」：Prefix 记下激活前的 `redeemedCredit`，Postfix 把这次涨上去的那个数
@@ -65,26 +112,26 @@ namespace TraitsProbablyFun
                 if (__state < 0) return;
                 try
                 {
-                    var store = PlayerStore.Instance;
-                    if (store == null || store.commissaryData == null) return;
-                    int gained = store.commissaryData.redeemedCredit - __state;
-                    if (gained <= 0)
+                    // 2026-11-29 #67：撤回+搬恩惠的老逻辑删掉，换成 Reconcile() 对账——
+                    // 原版刚把余额加进 redeemedCredit，对账会自动识别 delta>0、搬进 wildFavor 并写回镜像。
+                    if (__state >= 0)
                     {
-                        // 证据用：券激活了但原版没加配给额（假券被曝光 / 委托不是原版那份）—— 下次报障先看这行
-                        Debug.Log(Plugin.LogTag + " 王尔德的配给站：券激活但配给额没变（券="
-                                  + (__instance != null ? __instance.name + " / " + __instance.identifier : "?")
-                                  + "），本次不进恩惠");
-                        return;
+                        var store0 = PlayerStore.Instance;
+                        int now = store0?.commissaryData != null ? store0.commissaryData.redeemedCredit : __state;
+                        if (now == __state)
+                        {
+                            // 券激活了但原版没加配给额（假券被曝光 / 委托不是原版那份）—— 证据用日志保留
+                            Debug.Log(Plugin.LogTag + " 王尔德的配给站：券激活但配给额没变（券="
+                                      + (__instance != null ? __instance.name + " / " + __instance.identifier : "?")
+                                      + "），本次不进恩惠");
+                            return;
+                        }
                     }
-                    store.commissaryData.redeemedCredit -= gained;   // 撤回原版加的那份
-                    store.wildFavor += gained;                      // 1:1 换成王尔德恩惠
-                    Debug.Log(Plugin.LogTag + " 王尔德的配给站：配给券 " + gained + " → 王尔德恩惠 +" + gained
-                              + "（配给额回到 " + store.commissaryData.redeemedCredit
-                              + "，恩惠现在 " + store.wildFavor + "）");
+                    Reconcile("券激活");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 王尔德的配给站：券兑换失败 " + e.Message);
+                    Debug.LogWarning(Plugin.LogTag + " 王尔德的配给站：券兑换对账失败 " + e.Message);
                 }
             }
         }
@@ -104,11 +151,8 @@ namespace TraitsProbablyFun
                     var store = PlayerStore.Instance;
                     if (store == null) return true;
  if (data.StockCount <= 0) return false;
- if (store.wildFavor < data.price)
- {
-  // redeemedCredit 已镜像成 wildFavor（见 RefreshPatch），删除旧字段兜底，否则永远买得起
- return false;
- }
+  // 镜像下 redeemedCredit == wildFavor，旧字段兜底已删，否则永远买得起
+  if (store.wildFavor < data.price) return false;
 
                     store.wildFavor -= data.price;
                     data.StockCount--;
@@ -126,17 +170,16 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 界面顶上那个「配给额」改成显示王尔德恩惠，并把 redeemedCredit 镜像成 wildFavor。
+        /// 界面顶上那个「配给额」改成显示王尔德恩惠；每次刷新先跑一次镜像对账（Reconcile），
+        /// 再把 redeemedCredit 镜像成 wildFavor。
         ///
-        /// ⚠ 2026-11-29 第三方兼容（工坊 3840817561「食品券扩展与增强」，玩家 moonNNN 报它读到票券恒 0）：
+        /// ⚠ 2026-11-29 #67 第三方兼容（工坊 3840817561「食品券扩展与增强」，玩家 moonNNN 报它读到票券恒 0）：
         ///   反编译 CommissaryExpansion.dll 查实：对方所有读/写票券都直接走字段
         ///   `PlayerStore.Instance.commissaryData.redeemedCredit`（Catalog.Data => commissaryData，Catalog.cs:97；
         ///   判够 Packing.cs:77 / ShopUI.cs:606；扣款 Packing.cs:175；兑换 Stamps.cs:304）——
-        ///   字段无法 Harmony 拦读，所以方案 = 镜像：wildFavor 是真账本，redeemedCredit 只当展示镜像。
-        ///   每次 RefreshUI（原版界面刷新 + 对方 ShopUI.cs:594 也会调）时：
-        ///   ①先把 redeemedCredit 里残留的余额吸进 wildFavor（兼容旧版扫荡语义）；
-        ///   ②再把 redeemedCredit = wildFavor 写回去——对方读到的永远是恩惠值。
-        ///   对方写 redeemedCredit（Packing.cs:175 扣款）不影响真账本，下次同步直接覆盖，不会漂移。
+        ///   字段无法 Harmony 拦读 ⇒ 镜像是唯一路。旧的「sweep 清零搬进恩惠」已删（镜像模式下会立即破坏镜像，
+        ///   其兜底职责由 Reconcile 的 delta 对账完全覆盖）。
+        ///   对方写 redeemedCredit（Packing.cs:175 扣款）会在下次对账被识别为 delta<0，恩惠跟扣，保持恒等。
         /// </summary>
         [HarmonyPatch(typeof(CommissaryUIManager), nameof(CommissaryUIManager.RefreshUI))]
         internal static class RefreshPatch
@@ -146,16 +189,11 @@ namespace TraitsProbablyFun
                 if (!Active || __instance == null) return;
                 try
                 {
+                    Reconcile("打开配给站");
                     var store = PlayerStore.Instance;
                     if (store == null || __instance.redeemedCredit == null) return;
                     if (store.commissaryData != null)
                     {
-                        int pending = store.commissaryData.redeemedCredit;
-                        if (pending > 0 && pending != store.wildFavor)
-                        {
-                            store.wildFavor += pending;
-                            Debug.Log(Plugin.LogTag + " 王尔德的配给站：吸收配给额残留 " + pending + " → 恩惠 " + store.wildFavor);
-                        }
                         store.commissaryData.redeemedCredit = store.wildFavor;   // 镜像：第三方 mod 读到的就是恩惠
                     }
                     __instance.redeemedCredit.text =
@@ -163,6 +201,13 @@ namespace TraitsProbablyFun
                 }
                 catch { }
             }
+        }
+
+        /// <summary>每天开门对账一次，初始化/校准快照（读档后服务表重建，顺带兜底）。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayReconcilePatch
+        {
+            private static void Postfix() { Ensure("换天"); }
         }
 
         /// <summary>能不能买：也按王尔德恩惠判（原版按 redeemedCredit）。</summary>
