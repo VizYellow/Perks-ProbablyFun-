@@ -1584,10 +1584,13 @@ namespace TraitsProbablyFun
         // ---------------------------------------------------------------- #C 卖方向交易奖励特征
         // 玩家报「散烟后卖方向交易奖励从没生效」：成交价 GetNegociatedValue（PlayerStore.cs:2738）读的是
         // 物品上的特征，而我们卖货给顾客走 OnAddedToWeightedArea（GameItem.cs:2090），没人给贴
-        // TemporarySelling 特征。这里补挂：上后仓/成交台时给散过烟的客户所卖物品贴 +N% 特征，
-        // 离开时摘掉（RemoveFeatureTemporarySelling，GameItem.cs:2246，原版 OnRemovedFromWeightedArea
-        // :2166-2194 的清理表不含它，所以自己摘）。顾客卖货侧（OnAddedToClientArea）的逻辑
-        // 已在上面的 TradeRepBonusPatch 走 OnItemTraded，不动。
+        // TemporarySelling 特征。这里补挂：上后仓/成交台时给散过烟的客户所卖物品贴 +N% 特征。
+        // ⚠ 只对**我方自有**物品贴（照原版 GameItem.cs:2096 `IsItemOwned && (BUY||SELLNBUY)` 口径）：
+        //   同一个方法里 :2129 还有「非自有 + SELL/SELLNBUY」分支（顾客卖给我们、玩家掏钱），
+        //   若无条件贴 +pct，玩家买东西反而更贵 5~10%（GetNegociatedValue 无方向参数，Market 段正数直接加）。
+        // 清理：原版 OnRemovedFromWeightedArea（GameItem.cs:2176-2179）**已经** RemoveAt 掉 TemporarySelling，
+        //   但那段清理被 `IsTag("IS_OWNED_TAG")` 挡着（:2168）⇒ 非自有物品不会被清。
+        //   我们的 RemoveFeatureTemporarySelling() Postfix 对 owned 是冗余的、对非 owned 才有价值，保留。
 
         /// <summary>给「我们卖给当前顾客」的物品贴交易奖励特征（正值 = 卖价 +N%）。</summary>
         private static void ApplySellBonusFeature(GameItem item)
@@ -1595,6 +1598,8 @@ namespace TraitsProbablyFun
             if (item == null || !Active) return;
             try
             {
+                // #A：只对自有物品贴（原版卖向口径），否则会反向抬高我们的买入价
+                if (!GeneralHelper.IsItemOwned(item)) return;
                 var current = PlayerStore.Instance?.currentClientInstance;
                 var bp = current?.GetClientBlueprint();
                 if (bp == null || !IsShared(bp)) return;
@@ -1610,6 +1615,7 @@ namespace TraitsProbablyFun
                 f.SetPublicDisplay(display);
                 f.SetActualDisplay(display);
                 f.isFeatureMatch = true;
+                f.isExposable = false;   // 别进鉴定链（未匹配 category 会让 GetExposeDialog 打 ERROR）
                 f.SetPreExposedValueMod(pct);
                 f.SetValueModifier(pct);
                 item.AddItemFeature(f);
