@@ -46,6 +46,8 @@ namespace TraitsProbablyFun
         private static readonly Dictionary<StoreClient, int> _tradePct = new Dictionary<StoreClient, int>();
         // 该客户已拿到的声望加成（赝品 0.6 / 正品 1.2），供 `RepBonusMultiplierPatch` 相乘用。
         private static readonly Dictionary<StoreClient, double> _repBonus = new Dictionary<StoreClient, double>();
+        /// <summary>已打过「找不到奖励记录」miss 日志的客户 id（每客户只打一次，2026-11-29 #66）。</summary>
+        private static readonly HashSet<string> _missLogged = new HashSet<string>();
 
         private static StoreClient _shared;
         /// <summary>
@@ -1575,59 +1577,9 @@ namespace TraitsProbablyFun
             return boosted;
         }
 
-        private static int TradePct(StoreClient client)
-        {
-            int pct;
-            if (client == null || !_tradePct.TryGetValue(client, out pct)) pct = TradeBonusPercent;
-            return pct;
-        }
 
-        [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToClientArea))]
-        internal static class TradeBonusPatch
-        {
-            private static void Postfix(GameItem __instance)
-            {
-                if (__instance == null || !Active) return;
 
-                StoreClientInstance current;
-                StoreClient blueprint;
-                try
-                {
-                    current = PlayerStore.Instance?.currentClientInstance;
-                    blueprint = current?.GetClientBlueprint();
-                }
-                catch { return; }
-
-                if (blueprint == null || !IsShared(blueprint)) return;
-
-                bool buying = !GeneralHelper.IsItemOwned(__instance)
-                              && (blueprint.clientIntent == StoreClient.ClientIntent.SELL
-                                  || blueprint.clientIntent == StoreClient.ClientIntent.SELLNBUY);
-
-                string id = buying ? FeatureBuy : FeatureSell;
-                __instance.RemoveItemFeatureByID(id);
-
-                var feature = new ItemFeature(buying
-                    ? ItemFeature.FeatureType.TemporaryBuying
-                    : ItemFeature.FeatureType.TemporarySelling);
-                feature.identifier = id;
-                feature.category = id;
-                feature.valueStage = ItemFeature.ValueStage.Market;
-
-                int pct = TradePct(blueprint);
-                string display = Txt.Get(buying ? "dsp_share_cigarette_bonus_buy" : "dsp_share_cigarette_bonus_sell")
-                                 + (buying ? " -" : " +") + pct + "%";
-                feature.SetPublicDisplay(display);
-                feature.SetActualDisplay(display);
-                feature.isFeatureMatch = true;
-                // ⚠ 双设（技能 §46.1）：未暴露读 preExposeValueModifier、暴露后读 valueModifier，只设前者会归零。
-                feature.SetPreExposedValueMod(buying ? -pct : pct);
-                feature.SetValueModifier(buying ? -pct : pct);
-
-                __instance.AddItemFeature(feature);
-            }
-        }
-
+        // 2026-11-29 #66：老路 TradeBonusPatch（OnAddedToClientArea 贴 Temporary 特征改成交价）整类删除——交易奖励已走 TradeRepBonusPatch（OnItemTraded Prefix），两路量纲不同、并存会在重上柜时叠加双重奖励；TradePct() 一并删除（全仓唯一调用者）。CSV 键 dsp_share_cigarette_bonus_buy/sell 变孤儿，转文件处理。
         // ---------------------------------------------------------------- 倍率/奖励：改成「相乘」而不是依赖快照
 
         /// <summary>
@@ -1679,7 +1631,22 @@ namespace TraitsProbablyFun
                 {
                     if (!Active || storeClient == null) return;
                     int pct;
-                    if (!_tradePct.TryGetValue(storeClient, out pct) || pct <= 0) return;
+                    if (!_tradePct.TryGetValue(storeClient, out pct) || pct <= 0)
+                    {
+                        // 2026-11-29 #66 补 miss 日志：静默 miss 分不清「生效但玩家看成交价」vs「真没记录」。
+                        // 不走 DiagSwitch（玩家不开开关也要能排障），同 client 只打一次。
+                        try
+                        {
+                            string cid = storeClient.identifier ?? storeClient.GetHashCode().ToString();
+                            if (_missLogged.Add(cid))
+                            {
+                                Debug.Log(Plugin.LogTag + " 有烟同享：成交结算时找不到该顾客的奖励记录（"
+                                          + cid + "，可能换日/读档后过期）——本次不加交易奖励");
+                            }
+                        }
+                        catch { }
+                        return;
+                    }
                     int before = value;
                     value = UnityEngine.Mathf.RoundToInt(value * (1f + pct / 100f));
                     Debug.Log(Plugin.LogTag + " 有烟同享：交易奖励 +" + pct + "%（结算值 " + before
