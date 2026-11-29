@@ -498,7 +498,10 @@ namespace TraitsProbablyFun
             new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) })]
         internal static class FrontCounterOverflowPatch
         {
-            private static bool Prefix(GameItem gameItem, ref bool __result)
+            // 2026-11-29 #73：Prefix 必须透传 isOwend/isStolen/forcedHeat——原方法体 :2562-2566 里
+            // SetItemOwned + StolenHelper.InitStolenItem 在我们 return false 时被整体跳过，
+            // 出厂带 IS_OWNED_TAG 的货会保留"已拥有"=白送（前助理+随叫随到报的杰克逊白送一部分）。
+            private static bool Prefix(GameItem gameItem, bool isOwend, bool isStolen, bool ignorePerk, int forcedHeat, ref bool __result)
             {
                 try
                 {
@@ -509,10 +512,16 @@ namespace TraitsProbablyFun
                     var floor = entry == null ? null : entry.invElement;
                     if (front == null || floor == null) return true;
                     if (front.CanTakeAnything()) return true;            // 前柜还有位置 → 原版放
+                    // #73：兜底路径里先补原方法体跳过的两步（照 PhoneFrugal.TryIntoMainInventory :504-517 先例）
+                    GeneralHelper.SetItemOwned(gameItem, isOwend);
+                    if (isStolen && PlayerStore.Instance != null && PlayerStore.Instance.isStolenItemIntroduced)
+                    {
+                        StolenHelper.InitStolenItem(gameItem, forcedHeat);
+                    }
                     if (GraphUtils.TryAcceptAll(floor, gameItem) != 0) return true;
                     if (gameItem.parentInventory == null) return true;
                     __result = true;
-                    DiagSwitch.Log("随叫随到：前柜满，" + gameItem.identifier + " 改放店内地面（没丢）");
+                    DiagSwitch.Log("随叫随到：前柜满，" + gameItem.identifier + " 改放店内地面（没丢，已按 isOwend=" + isOwend + " 处理归属）");
                     return false;
                 }
                 catch { return true; }
