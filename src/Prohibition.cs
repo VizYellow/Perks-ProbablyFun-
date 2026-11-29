@@ -64,7 +64,7 @@ namespace TraitsProbablyFun
                 if (_done.Contains(item)) return;                                   // ② 这个实例已处理过
 
                 // ⚠ 2026-11-29 #77（owner 报「装箱啤酒卖出时犯罪嫌疑度结算两次」）：
-                //   只让**真正会被卖出去的那一层**当违禁品，容器本体**只有在它不含同 id 子物品时**才算。
+                //   只让**真正会被卖出去的那一层**当违禁品，**含货的容器本体一律不算**（不给它打违禁品标签）。
                 //
                 //   原版 `PlayerStore.PerformOnSoldCheck`（PlayerStore.cs:2768-2787）卖货时把
                 //   「本体 + FindAllChildItems() 的全部子物品」摊成一个 list，逐个调
@@ -73,10 +73,10 @@ namespace TraitsProbablyFun
                 //   禁酒令若把 `beerCase` 本体和箱内 8 个 `red_beer` 都打上 `CONTRABAND_ITEM_TAG`，
                 //   卖一箱 = 1（整箱打包价）+ 8（单价）= 约等于整箱总价 ×2 —— 玩家说的「两次」。
                 //
-                //   判据用 `GraphUtils.FindChildrenType`（只取**直接**子节点，1 层），与
-                //   `ContrabandHelper.RecursiveInspect`（ContrabandHelper.cs:370）同一口径；
-                //   identifier 剥 `#N` 后缀再比（同 BeerHallOrator.cs:203 BaseId，读档/克隆会给 id 加后缀）。
-                if (HasSameIdChild(item)) { Remember(item); return; }
+                //   判据与 `ContainerSaleDedup.ShouldSkipBody` 同口径（单一真相）：
+                //   本体含任意子物品且本体没打 IGNORE_CHILD_VALUE ⇒ 不给本体打标签
+                //   （物品本体价已摊入子物品价，再打标就是重复计；盘查时箱子不被当违禁品也更干净）。
+                if (ContainerSaleDedup.ShouldSkipBody(item)) { Remember(item); return; }
 
                 if (ContrabandHelper.IsContraband(item)) { Remember(item); return; }
 
@@ -117,40 +117,6 @@ namespace TraitsProbablyFun
             if (item == null) return;
             if (_done.Count > 4096) _done.Clear();
             _done.Add(item);
-        }
-
-        /// <summary>剥掉 identifier 的 `#N` 唯一化后缀（读档/克隆/复合物品实例化后会被加后缀）。</summary>
-        private static string BaseId(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return id;
-            int cut = id.IndexOf('#');
-            return cut > 0 ? id.Substring(0, cut) : id;
-        }
-
-        /// <summary>
-        /// 这件容器是否含有**同 id 的直接子物品**（例：`beerCase` 里装着 `red_beer` ⇒ false；
-        /// 而 `red_beer` 若自己又套了一层 `red_beer` ⇒ true）。
-        ///
-        /// 用途见 `Apply` 里的 #77 注：容器本体与箱内货物同 id 时，卖出去的其实是叶子，
-        /// 本体不该再单独记一次犯罪嫌疑度。
-        /// </summary>
-        private static bool HasSameIdChild(GameItem item)
-        {
-            try
-            {
-                string self = BaseId(item.identifier);
-                if (string.IsNullOrEmpty(self)) return false;
-                var kids = GraphUtils.FindChildrenType<GameItem>(item);   // 直接子节点（1 层）
-                if (kids == null || kids.Count == 0) return false;
-                for (int i = 0; i < kids.Count; i++)
-                {
-                    var kid = kids[i];
-                    if (kid == null) continue;
-                    if (string.Equals(BaseId(kid.identifier), self, StringComparison.Ordinal)) return true;
-                }
-            }
-            catch { }
-            return false;
         }
 
         /// <summary>

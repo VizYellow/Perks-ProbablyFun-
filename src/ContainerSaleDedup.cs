@@ -16,12 +16,17 @@ namespace TraitsProbablyFun
     /// 箱本体那笔用的是**整箱打包价**、8 瓶那 8 笔是单价之和 ⇒ 合计约整箱总价 ×2。
     ///
     /// 修法（B 方案，不碰 SecData / Vanessa / Prohibition）：
-    ///   ① `PerformOnSoldCheck` 的 **Prefix** 只做一件事：若「容器本体含有与本体**同 identifier** 的子物品」
-    ///      （剥 `#N` 后缀比较，照 BeerHallOrator.BaseId 先例），就把本体记进一个"跳过集合"；
+    ///   ① `PerformOnSoldCheck` 的 **Prefix** 只做一件事：若「本体含任意子物品」且本体**没打**
+    ///      `IGNORE_CHILD_VALUE`（`GameItem.cs:1869-1872`：带这个 tag 时 `GetItemMiscValue` 不摊子物品价），
+    ///      就把本体记进一个"跳过集合"；
     ///   ② 我们自己新挂一个 `SecData.CheckSoldContraband` 的 **Prefix**：只当 `gameItem` 在跳过集合里
     ///      才 `return false`（等价于原方法对本体不结算），其余一律放行 ⇒ 无标记时与原版完全一致；
     ///   ③ 方法结束时（Postfix）清空标记，避免跨次残留。
     ///   只跳过**本体那一次**，叶子（8 瓶）照旧各结算一次 ⇒ 合计 = 单价之和 ≈ 整箱价的正常量级。
+    ///
+    ///   ⚠ 判据必须是「含任意子物品」而不是「含同 identifier 子物品」：标准装箱是
+    ///   `beerCase` 装 8 个 `red_beer`（id 天然不同，ContainerItemDirectory.cs:317-343 /
+    ///   PreBuiltItemHelper.FullBeer :129-137），同 id 判据对真实场景恒为 false。
     ///
     /// 不动 Vanessa 的 `NoContrabandCrimePatch`（同目标方法，Harmony 多 Prefix 都会跑，互不干扰）。
     /// </summary>
@@ -30,32 +35,22 @@ namespace TraitsProbablyFun
         /// <summary>本次 PerformOnSoldCheck 里「不参与违禁品结算」的容器本体。</summary>
         private static readonly HashSet<GameItem> _skipContraband = new HashSet<GameItem>();
 
-        /// <summary>剥 `#N` 后缀（克隆/读档/复合物品实例化会给 id 加序号），照 BeerHallOrator.BaseId（:203-208）。</summary>
-        private static string BaseId(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return id;
-            int cut = id.IndexOf('#');
-            return cut > 0 ? id.Substring(0, cut) : id;
-        }
-
-        /// <summary>本体是否含有与本体同 identifier 的子物品（表明"容器 + 同款内容物"被重复计费）。</summary>
-        private static bool ContainsSameIdChild(GameItem item)
+        /// <summary>
+        /// 卖出去时是否「本体那一份不该再单独结算」：本体含任意子物品，且本体没打 `IGNORE_CHILD_VALUE`。
+        /// 依据：`GetItemMiscValue`（GameItem.cs:1867-1879）在无 IGNORE_CHILD_VALUE 时会把
+        /// `GetCurrentChildValue` 摊进本体价 ⇒ 本体那笔已经等于"含货整箱价"，再对每件子物品各记一次就是 ×2。
+        /// 与 `PerformOnSoldCheck:2768-2774` 的 `FindAllChildItems()` 同口径。
+        /// </summary>
+        internal static bool ShouldSkipBody(GameItem item)
         {
             try
             {
-                string baseId = BaseId(item.identifier);
-                if (string.IsNullOrEmpty(baseId)) return false;
+                if (item == null) return false;
+                if (item.IsTag("IGNORE_CHILD_VALUE")) return false;      // 本体价不含子物品 ⇒ 本体那笔合法
                 var kids = item.FindAllChildItems();
-                if (kids == null) return false;
-                for (int i = 0; i < kids.Count; i++)
-                {
-                    var k = kids[i];
-                    if (k == null) continue;
-                    if (string.Equals(BaseId(k.identifier), baseId, StringComparison.Ordinal)) return true;
-                }
+                return kids != null && kids.Count > 0;
             }
-            catch { }
-            return false;
+            catch { return false; }
         }
 
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.PerformOnSoldCheck))]
@@ -67,10 +62,10 @@ namespace TraitsProbablyFun
                 {
                     _skipContraband.Clear();
                     if (item == null) return;
-                    if (!ContainsSameIdChild(item)) return;
+                    if (!ShouldSkipBody(item)) return;
                     _skipContraband.Add(item);
                     Debug.Log(Plugin.LogTag + " 卖出结算去重：" + item.identifier
-                              + " 含同 identifier 子物品，跳过本体那一次违禁品结算（只记叶子，避免嫌疑度翻倍）");
+                              + " 含子物品且本体价已摊入，跳过本体那一次违禁品结算（只记叶子，避免嫌疑度翻倍）");
                 }
                 catch { }
             }
