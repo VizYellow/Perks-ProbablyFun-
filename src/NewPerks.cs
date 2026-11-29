@@ -573,11 +573,14 @@ namespace TraitsProbablyFun
             private static void Postfix(StoreClient __result) => AddDisputeChoice(__result, "收租日房东");
         }
 
-        [HarmonyPatch(typeof(StoreClientList), nameof(StoreClientList.CreateLandlordVendingMachineClient))]
-        internal static class LandlordVendingDisputeChoicePatch
-        {
-            private static void Postfix(StoreClient __result) => AddDisputeChoice(__result, "贩卖机房东");
-        }
+        // 2026-11-29 P0 软锁：贩卖机房东的 Patch 整个删掉（方案 C）。
+        //   原版 CreateLandlordVendingMachineClient 的 lastLine 里三个选项共用同一个
+        //   DirectoryMaster.Item("$") 实例，AddChoice 第一行会改它的 name（Dialogue.cs:62）——
+        //   我们再 AddChoice 第 4 个就会把共享 $ 的显示文本覆盖成「处理房产纠纷」，
+        //   原版三个选项文本全毁 + choices 数量变化可能越 dialogChoiceBubbles 槽位
+        //   → dismissable=false 下软锁。收租日房东（CreateLandlordClient）每 7 天必来，
+        //   办证不差贩卖机房东这条；历史注释也写过这是"便利"不是必需。
+        //   （71c775b 的 startAction 包装对收租日房东那条仍然保留且安全）
 
         /// <summary>原版那两个标识符（StoreClientListStory.cs:500 / 524），改错就静默失效。</summary>
         private const string WildDeedVisitId = "wild_deed_visit";

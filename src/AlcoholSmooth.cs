@@ -206,18 +206,23 @@ namespace TraitsProbablyFun
             private static void Prefix(GameItem waterContainer, int grade, int addAmount,
                                        bool useRange, int lowPara, int highPara)
             {
+                _pendingBottle = null;
+                _preHeavy = _preChem = _preOther = -1;   // -1 = 读取失败标记（见 Postfix 回退）
                 try
                 {
-                    _pendingBottle = null;
                     if (!Active || waterContainer == null) return;
                     string why;
                     if (!IsFaucetDraw(grade, addAmount, useRange, lowPara, highPara, out why)) return;
                     _pendingBottle = waterContainer;
+                    // ⚠ 2026-11-29 P1 修复（20L 水箱失效）：不要在 catch 里清 _pendingBottle——
+                    //   某个杂质 part 的 ReadPart 抛异常（水箱 tag 初始化结构与水桶不同）时，
+                    //   旧代码清瓶导致 Postfix 回退分支把 before 读成 after → delta 全 0 → 静默不转换。
+                    //   现在保留瓶子引用，_pre 置 -1 当标记，Postfix 发现 -1 就退回整瓶转换。
                     _preHeavy = ReadPart(waterContainer, "heavy_metal");
                     _preChem = ReadPart(waterContainer, "chemical_contaminant");
                     _preOther = ReadOtherTotal(waterContainer);
                 }
-                catch { _pendingBottle = null; }
+                catch { /* 保留 _pendingBottle，_pre 留 -1 作为读取失败标记 */ }
             }
 
             private static void Postfix(GameItem waterContainer, int grade, int addAmount,
@@ -247,9 +252,32 @@ namespace TraitsProbablyFun
                     }
 
                     // 命中：用 Prefix 记下的「接水前」体积算本次新增 delta（只转换这次接进来的水里的杂质）
-                    int heavyBefore = _pendingBottle == waterContainer ? _preHeavy : ReadPart(waterContainer, "heavy_metal");
-                    int chemBefore = _pendingBottle == waterContainer ? _preChem : ReadPart(waterContainer, "chemical_contaminant");
-                    int otherBefore = _pendingBottle == waterContainer ? _preOther : ReadOtherTotal(waterContainer);
+                    bool pendingOk = _pendingBottle == waterContainer && _preHeavy >= 0 && _preChem >= 0 && _preOther >= 0;
+                    int heavyBefore, chemBefore, otherBefore;
+                    if (pendingOk)
+                    {
+                        heavyBefore = _preHeavy;
+                        chemBefore = _preChem;
+                        otherBefore = _preOther;
+                    }
+                    else
+                    {
+                        // 回退分支：_pendingBottle 对不上（别的 mod 插队/静态残留）或 _pre=-1（Prefix 读取失败）。
+                        // ⚠ 2026-11-29：_pre=-1 时绝不能把当前值当 before（那样 delta 永远 0、静默不转换），
+                        //   改为退回整瓶转换（旧版行为：宁可多转存量，不能不转）。
+                        heavyBefore = ReadPart(waterContainer, "heavy_metal");
+                        chemBefore = ReadPart(waterContainer, "chemical_contaminant");
+                        otherBefore = ReadOtherTotal(waterContainer);
+                        if (_pendingBottle == waterContainer && _preHeavy < 0)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 酒精畅通：接水前杂质读取失败（容器 tag 结构异常？），退回整瓶转换（"
+                                           + waterContainer.identifier + "）");
+                            _pendingBottle = null;
+                            ReplaceContaminants(waterContainer);   // 整瓶重载 = 旧版语义
+                            return;
+                        }
+                        Debug.Log(Plugin.LogTag + " 酒精畅通：Prefix 前值缺失（_pendingBottle 不匹配），按当前值算 delta=0 兜底");
+                    }
                     _pendingBottle = null;
 
                     int deltaHeavy = Math.Max(0, ReadPart(waterContainer, "heavy_metal") - heavyBefore);
