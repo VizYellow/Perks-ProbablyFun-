@@ -1461,6 +1461,9 @@ namespace TraitsProbablyFun
 
             SayClientLine(genuine, client);
 
+            // 2026-11-30：把「已经在成交台上」的货当场补刷，别等玩家去挪一下（见 RefreshOnCounterItems）
+            RefreshOnCounterItems();
+
             Debug.Log(Plugin.LogTag + " 有烟同享：递给 " + key + " 一包烟（"
                       + (genuine ? "正品" : "赝品") + "，预算 +" + _budgetFlat[client] + " 再 +" + _budgetPct[client]
                       + "%，交易 +" + _tradePct[client] + "%，声望倍率 +" + (genuine ? RepBonus : FakeRepBonus)
@@ -1623,7 +1626,7 @@ namespace TraitsProbablyFun
                 f.identifier = FeatureSell;
                 f.category = FeatureSell;
                 f.valueStage = ItemFeature.ValueStage.Market;
-                string display = Txt.Get("dsp_share_cigarette_bonus_sell") + " +" + pct + "%";
+                string display = Txt.Get("dsp_share_cigarette_bonus_sell");   // 只写「有烟同享」，+N% 让游戏自己叠
                 f.SetPublicDisplay(display);
                 f.SetActualDisplay(display);
                 f.isFeatureMatch = true;
@@ -1639,6 +1642,67 @@ namespace TraitsProbablyFun
         internal static class WeightedSellBonusPatch
         {
             private static void Postfix(GameItem __instance) => ApplySellBonusFeature(__instance);
+        }
+
+        /// <summary>
+        /// 2026-11-30 玩家实测「散烟后要先把柜台上的货挪一下才有 +5%」：
+        /// 根因是当时**只有** `OnAddedToWeightedArea` 这一个挂点 —— 货已经在成交台上、之后才散烟时，
+        /// 没有任何东西会再调它，特征就永远贴不上。
+        ///
+        /// 这里补两条路：
+        ///   ① `OnAddedToClientArea`（GameItem.cs:2036）—— 顾客区那条；
+        ///   ② 散烟成功那一刻，把**已经在成交台上**的我方自有货当场补一遍（见 `RefreshOnCounterItems`）。
+        /// 两处都走同一个 `ApplySellBonusFeature`，内部有 `RemoveItemFeatureByID(FeatureSell)` 去重，重复贴不会叠。
+        /// </summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToClientArea))]
+        internal static class ClientAreaSellBonusPatch
+        {
+            private static void Postfix(GameItem __instance) => ApplySellBonusFeature(__instance);
+        }
+
+        /// <summary>
+        /// 散烟成功后，把**现在就在成交台上**的我方自有货补一遍特征。
+        ///
+        /// 为什么需要：`OnAddedToWeightedArea` / `OnAddedToClientArea` 都只在「物品被加进某个区」时触发；
+        /// 玩家最常见的顺序是「货先摆好 → 讲价时散烟」，那时上架早就发生过了，两个钩子都不会再响。
+        /// 玩家原话（2026-11-30）：「在散烟后移动一下柜台上待贩卖的物品会刷新状态，加 5%」—— 正是这个。
+        /// </summary>
+        private static void RefreshOnCounterItems()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                int n = 0;
+                // 后仓 / 成交台（玩家实际卖货的那张）
+                if (entry.backInvinvElement?.childItems != null)
+                {
+                    foreach (var it in entry.backInvinvElement.childItems)
+                    {
+                        if (it == null) continue;
+                        ApplySellBonusFeature(it);
+                        n++;
+                    }
+                }
+                // 前柜（买卖区，也可能直接成交）
+                if (entry.frontInvinvElement?.childItems != null)
+                {
+                    foreach (var it in entry.frontInvinvElement.childItems)
+                    {
+                        if (it == null) continue;
+                        ApplySellBonusFeature(it);
+                        n++;
+                    }
+                }
+                if (n > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 有烟同享：散烟后补刷成交台上的 " + n + " 件货（不必再手动挪动）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 有烟同享：补刷成交台失败 " + e.Message);
+            }
         }
 
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnRemovedFromWeightedArea))]
