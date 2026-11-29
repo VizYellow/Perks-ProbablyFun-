@@ -1580,6 +1580,58 @@ namespace TraitsProbablyFun
 
 
         // 2026-11-29 #66：老路 TradeBonusPatch（OnAddedToClientArea 贴 Temporary 特征改成交价）整类删除——交易奖励已走 TradeRepBonusPatch（OnItemTraded Prefix），两路量纲不同、并存会在重上柜时叠加双重奖励；TradePct() 一并删除（全仓唯一调用者）。CSV 键 dsp_share_cigarette_bonus_buy/sell 变孤儿，转文件处理。
+
+        // ---------------------------------------------------------------- #C 卖方向交易奖励特征
+        // 玩家报「散烟后卖方向交易奖励从没生效」：成交价 GetNegociatedValue（PlayerStore.cs:2738）读的是
+        // 物品上的特征，而我们卖货给顾客走 OnAddedToWeightedArea（GameItem.cs:2090），没人给贴
+        // TemporarySelling 特征。这里补挂：上后仓/成交台时给散过烟的客户所卖物品贴 +N% 特征，
+        // 离开时摘掉（RemoveFeatureTemporarySelling，GameItem.cs:2246，原版 OnRemovedFromWeightedArea
+        // :2166-2194 的清理表不含它，所以自己摘）。顾客卖货侧（OnAddedToClientArea）的逻辑
+        // 已在上面的 TradeRepBonusPatch 走 OnItemTraded，不动。
+
+        /// <summary>给「我们卖给当前顾客」的物品贴交易奖励特征（正值 = 卖价 +N%）。</summary>
+        private static void ApplySellBonusFeature(GameItem item)
+        {
+            if (item == null || !Active) return;
+            try
+            {
+                var current = PlayerStore.Instance?.currentClientInstance;
+                var bp = current?.GetClientBlueprint();
+                if (bp == null || !IsShared(bp)) return;
+                int pct;
+                if (!_tradePct.TryGetValue(bp, out pct) || pct <= 0) return;
+
+                item.RemoveItemFeatureByID(FeatureSell);
+                var f = new ItemFeature(ItemFeature.FeatureType.TemporarySelling);
+                f.identifier = FeatureSell;
+                f.category = FeatureSell;
+                f.valueStage = ItemFeature.ValueStage.Market;
+                string display = Txt.Get("dsp_share_cigarette_bonus_sell") + " +" + pct + "%";
+                f.SetPublicDisplay(display);
+                f.SetActualDisplay(display);
+                f.isFeatureMatch = true;
+                f.SetPreExposedValueMod(pct);
+                f.SetValueModifier(pct);
+                item.AddItemFeature(f);
+            }
+            catch { }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToWeightedArea))]
+        internal static class WeightedSellBonusPatch
+        {
+            private static void Postfix(GameItem __instance) => ApplySellBonusFeature(__instance);
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnRemovedFromWeightedArea))]
+        internal static class WeightedSellBonusRemovePatch
+        {
+            private static void Postfix(GameItem __instance)
+            {
+                try { __instance?.RemoveFeatureTemporarySelling(); } catch { }
+            }
+        }
+
         // ---------------------------------------------------------------- 倍率/奖励：改成「相乘」而不是依赖快照
 
         /// <summary>

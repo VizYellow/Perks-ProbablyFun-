@@ -311,6 +311,79 @@ namespace TraitsProbablyFun
         //   所以这个 FeaturePatch 纯属多余且有害，**整类删除**。
         //   （「展示层藏不利特征」若要恢复，应挂纯展示方法做临时过滤，绝不能再改 IsItemAffectedByThisEvent 的返回值。）
 
+        // ---------------------------------------------------------------- #42 补贴事件特征
+        // 根因（A 类）：实价 GetNegociatedValue（GameItem.cs:1740-1755）只读贴在物品上的 Event 特征，
+        //   特征只在上柜台那一刻贴一次（OnAddedToWeightedArea→AddFeatureRelatedToEvent, GameItem.cs:2162/:2268，
+        //   按 identifier 去重）。读档后/事件激活早于上柜时，物品上就没有该特征 ⇒ 展示价有、实价没有。
+        // 修法：读档（OnGameLoadedLate）和事件激活（ActivateEvent Postfix）时，对店内物品补一次
+        //   RemoveFeatureRelatedToEvent + AddFeatureRelatedToEvent（复用迟滞市场 ReAttachCounterFeatures 同款，
+        //   AddFeatureRelatedToEvent 内部按 identifier 去重 ⇒ 幂等，多跑不叠）。
+        // 日志：补贴 N 条 / 跳过 M 条（已有）。
+
+        /// <summary>对店内所有物品重贴事件特征（幂等）。返回 (补贴数, 已有跳过数)。</summary>
+        internal static (int attached, int skipped) ReattachStoreEventFeatures(string reason)
+        {
+            int attached = 0, skipped = 0;
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return (0, 0);
+                attached += ReattachOnGrid(entry.frontInvinvElement, ref skipped);
+                attached += ReattachOnGrid(entry.backInvinvElement, ref skipped);
+                attached += ReattachOnGrid(entry.invElement, ref skipped);
+                attached += ReattachOnGrid(entry.showcaseElement, ref skipped);
+                if (attached > 0 || skipped > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 囤货居奇：补贴事件特征 " + attached + " 条 / 跳过 " + skipped
+                              + " 条（已有）（" + reason + "）");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 囤货居奇：补贴事件特征失败 " + e.Message); }
+            return (attached, skipped);
+        }
+
+        private static int ReattachOnGrid(GameGridInventory grid, ref int skipped)
+        {
+            if (grid == null) return 0;
+            List<GameItem> items = null;
+            try { items = GraphUtils.FindAllChildrenType<GameItem>(grid); }
+            catch { try { items = grid.childItems; } catch { return 0; } }
+            if (items == null) return 0;
+            int n = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                if (it == null) continue;
+                try
+                {
+                    int before = it.itemFeatures != null ? it.itemFeatures.Count : 0;
+                    it.RemoveFeatureRelatedToEvent();     // GameItem.cs:2224
+                    it.AddFeatureRelatedToEvent();        // GameItem.cs:2268（内部按 identifier 去重，幂等）
+                    int after = it.itemFeatures != null ? it.itemFeatures.Count : 0;
+                    if (after > before) n++;
+                    else skipped++;
+                }
+                catch { }
+            }
+            return n;
+        }
+
+        /// <summary>读档后补一次（Plugin.HandleGameLoadedLate 调）。</summary>
+        internal static void OnGameLoaded()
+        {
+            try { if (CornerMarketActive) ReattachStoreEventFeatures("读档"); } catch { }
+        }
+
+        /// <summary>事件激活时补一次（StoreEventManager.ActivateEvent 的 Postfix）。</summary>
+        [HarmonyPatch(typeof(StoreEventManager), nameof(StoreEventManager.ActivateEvent))]
+        internal static class ActivateEventPatch
+        {
+            private static void Postfix()
+            {
+                try { if (CornerMarketActive) ReattachStoreEventFeatures("事件激活"); } catch { }
+            }
+        }
+
         // ② 人力成本 dsp_labor_cost（cost=-2）
         //
         // 「要付的钱 +30%」的两处标的，现在**两处都做了**，而且互不叠加（各管各的字段）：

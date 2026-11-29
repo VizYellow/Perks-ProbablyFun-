@@ -412,6 +412,8 @@ namespace TraitsProbablyFun
                 NotoriousVillain.OnGameLoaded();
                 // 迟滞市场：读档后把「已过首日但存档里还记着减半」的事件还原
                 LaggingMarket.ReconcileAfterLoad();
+                // 囤货居奇 #42：读档后给店内物品补贴事件特征（实价链只认物品上的特征）
+                Trait34.OnGameLoaded();
                 // 没有垃圾：垃圾桶（走私暗格化）拒收存储类道具（照抄原版走私暗格判定）
                 if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashFilter.EnsureHook();
                 // 没有垃圾：读档后服务表是重建的，补挂「地下交易」开关（默认关）
