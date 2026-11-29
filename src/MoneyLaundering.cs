@@ -16,8 +16,8 @@ namespace TraitsProbablyFun
     ///      勾选并结束当夜时由原版扣费（`PlayerStore.EndNight` :1730-1742：`playerCash -= item.cost`），
     ///      我们在扣费之后的 Postfix 里按**每次触发**消债：
     ///      · 债务 -= 本次还的金额（服务价格），不低于 0；
-    ///      · 消除等额罪证：`secData.evidenceLevel = max(0, evidenceLevel - 本次还的金额)`
-    ///        （owner 明确：罪证 = 可用证据数值，SecData.cs:38，不是 crimeAmount 犯罪记录）；
+    ///      · 降低等额犯罪嫌疑度：`secData.crimeAmount` 各项合计 -= 本次还的金额（B1 等额分摊，
+    ///        见 DebtSuspicion.ReduceSuspicion；#72 起不再碰 evidenceLevel 调查进度）；
     ///      · 王尔德恩惠 +300（固定值，不是 1:1 也不是 ×40）：`wildFavor += 300`（PlayerStore.cs:62）。
     ///   ③ 服务价格 = 一次还多少：默认 100，超过债务余额时自动降到余额（还清即止，不为负）。
     /// </summary>
@@ -134,7 +134,7 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 每次「还债」触发（服务被勾选且结束当夜、原版已扣费之后）：
-        /// 债务 -= 本次金额（不低于 0）；罪证（evidenceLevel）-= 等额；王尔德恩惠 +300 固定。
+        /// 债务 -= 本次金额（不低于 0）；犯罪嫌疑度（crimeAmount）-= 等额；王尔德恩惠 +300 固定。
         /// 挂 `PlayerStore.EndNight` 的 Postfix，此时 :1738 的 `playerCash -= item.cost` 已执行。
         /// </summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]
