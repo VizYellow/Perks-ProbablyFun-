@@ -18,10 +18,10 @@ namespace TraitsProbablyFun
         private const string StorePercentKey = "dsp_ui_scale_percent";
 
         private static bool _loaded;
-        private static bool _uiScale = true;
+        private static bool _uiScale = false;
         private static int _uiScalePercent = 115;
 
-        /// <summary>界面放大是否启用（默认开）。</summary>
+        /// <summary>界面放大是否启用（默认关，2026-11-29 owner 拍板）。</summary>
         internal static bool UIScaleEnabled
         {
             get { EnsureLoaded(); return _uiScale; }
@@ -53,10 +53,10 @@ namespace TraitsProbablyFun
             _loaded = true;
             try
             {
-                string v = SaveFiles.IndexLoad<string>(StoreKey, "1");
+                string v = SaveFiles.IndexLoad<string>(StoreKey, "0");
                 _uiScale = v != "0";
             }
-            catch { _uiScale = true; }
+            catch { _uiScale = false; }
             try
             {
                 string p = SaveFiles.IndexLoad<string>(StorePercentKey, "115");
