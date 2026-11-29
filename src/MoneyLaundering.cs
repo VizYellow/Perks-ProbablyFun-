@@ -158,17 +158,14 @@ namespace TraitsProbablyFun
                     int newDebt = Math.Max(0, debtBefore - paid);
                     Debt = newDebt;
 
-                    int clearedEvidence = Math.Min(paid, Math.Max(0, store.secData != null ? store.secData.evidenceLevel : 0));
-                    if (store.secData != null && clearedEvidence > 0)
-                    {
-                        store.secData.evidenceLevel = Math.Max(0, store.secData.evidenceLevel - paid);
-                    }
+                    // 2026-11-29 #72：还款降「犯罪嫌疑度」(crimeAmount)，不再碰 evidenceLevel（调查进度）。
+                    // B1 等额分摊，总额 = min(paid, 嫌疑度合计)，见 DebtSuspicion.ReduceSuspicion。
+                    int reduced = DebtSuspicion.ReduceSuspicion(paid, "洗钱还债 " + paid);
 
                     store.wildFavor += FavorPerRepay;
 
                     Debug.Log(Plugin.LogTag + " 洗钱：还债 " + paid + " 信用点 —— 债务 " + debtBefore + " → " + newDebt
-                              + "，消除罪证 " + clearedEvidence + "（evidenceLevel 剩 "
-                              + (store.secData != null ? store.secData.evidenceLevel : -1) + "）"
+                              + "，降低犯罪嫌疑度 " + reduced
                               + "，王尔德恩惠 +" + FavorPerRepay + "（现 " + store.wildFavor + "）");
 
                     // 还清后把服务价格收到 0，避免再扣；下次 EnsureSetup 会同步
