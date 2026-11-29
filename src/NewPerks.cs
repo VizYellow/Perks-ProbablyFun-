@@ -499,13 +499,35 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>纠纷选项的图标物品 id（已在 OnModItemDirectoryInit 里注册，见 RegisterDisputeIcon）。</summary>
+        internal const string DisputeIconId = "dsp_selfbuilt_dispute";
+
+        /// <summary>注册纠纷选项图标物品（方案 B，照 HydroQuestion.OnItemDirectoryInit 抄）：空壳物品即可，
+        /// 对话选项里 TransformItemChoice 只清 state/effects，不碰贴图。注册失败时 AddChoiceOnce 会回退 deed。</summary>
+        internal static void OnItemDirectoryInit(ModItemDirectory dir)
+        {
+            try
+            {
+                if (dir == null) return;
+                if (DirectoryMaster.GetFactory<GameItem>(DisputeIconId) == null)
+                    dir.Add(DisputeIconId, delegate
+                    {
+                        var it = ItemDirectory.CreateEmptyItem(DisputeIconId);
+                        try { it.SetSpriteAndShape("Items/itematlas", "deed"); } catch { }
+                        return it;
+                    });
+                Debug.Log(Plugin.LogTag + " 自建房：纠纷选项图标已注册 " + DisputeIconId);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：注册纠纷图标失败 " + e.Message); }
+        }
+
         /// <summary>往节点加纠纷选项，但同一节点只加一次（靠节点自身 choices 里是否已存在同名项判断，幂等）。</summary>
         private static void AddChoiceOnce(Dialogue host)
         {
             try
             {
                 if (host == null) return;
-                string marker = "dsp_selfbuilt_dispute";
+                string marker = DisputeIconId;
                 foreach (var c in host.choices)
                 {
                     if (c.Item1 != null && c.Item1.identifier == marker) return;   // 已加过
@@ -517,8 +539,12 @@ namespace TraitsProbablyFun
                 var done = new Dialogue();
                 try { done.SetText("PLAYER", Txt.Get("dsp_selfbuilt_dispute_paid")); } catch { }
 
+                // 2026-11-29：marker 必须是注册过的物品 id（未注册时 DirectoryMaster.Item 返回 null，
+                //   AddChoice 直接静默跳过、选项永不显示）。注册失败时兜底用原版 deed。
+                var icon = DirectoryMaster.Item(marker);
+                if (icon == null) icon = DirectoryMaster.Item("deed");
                 host.AddChoice(
-                    DirectoryMaster.Item(marker),
+                    icon,
                     Txt.Get("dsp_selfbuilt_dispute_choice"),
                     "",
                     done,

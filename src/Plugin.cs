@@ -112,6 +112,7 @@ namespace TraitsProbablyFun
         // 水管水培：水管一旦解锁（不管是谁解锁的）就立刻补纸条，不等开门/结算
         ModHook.OnNetworkUpgradeUnlocked += HydroQuestion.OnNetworkUpgradeUnlocked;
             ModHook.OnModItemDirectoryInit += HydroQuestion.OnItemDirectoryInit;
+            ModHook.OnModItemDirectoryInit += NewPerks.OnItemDirectoryInit;   // 自建房纠纷选项图标（dsp_selfbuilt_dispute）
                         ModHook.OnModAssetsLoaded += HandleAssetsLoaded;
             ModHook.OnGameLoadedLate += HandleGameLoaded;
             ModHook.OnShutterOpenedLate += HandleShutterOpened;
@@ -130,6 +131,7 @@ namespace TraitsProbablyFun
             ModHook.OnNewGameStarted -= StartingOptions.OnNewGame;
         try { ModHook.OnNetworkUpgradeUnlocked -= HydroQuestion.OnNetworkUpgradeUnlocked; } catch { }
             ModHook.OnModItemDirectoryInit -= HydroQuestion.OnItemDirectoryInit;
+            try { ModHook.OnModItemDirectoryInit -= NewPerks.OnItemDirectoryInit; } catch { }
                         ModHook.OnModAssetsLoaded -= HandleAssetsLoaded;
             ModHook.OnGameLoadedLate -= HandleGameLoaded;
             ModHook.OnShutterOpenedLate -= HandleShutterOpened;
