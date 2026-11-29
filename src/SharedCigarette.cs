@@ -1318,12 +1318,24 @@ namespace TraitsProbablyFun
                 }
                 if (button != null && SnackAddiction.EatButton != null && button == SnackAddiction.EatButton)
                 {
+                    GameItem eatItem = null;
                     try
                     {
-                        var eatItem = CurrentItem(__instance);
+                        eatItem = CurrentItem(__instance);
+                        bool isSnack = SnackAddiction.IsSnackItem(eatItem);
+                        // ⚠ 2026-11-29 #78 诊断（无条件打，不走 DiagSwitch）：玩家「未来 喵」报
+                        //   「零食成瘾吃不了零食」。这一行把「点了谁、点的是什么物品、是不是零食、
+                        //   特质到底选没选、EatButton 是哪个实例」一次性钉住 ——
+                        //   之前只有成功路径（EatFromMenu 里那句「吃掉 xxx」）有日志，
+                        //   `CanEat` 提前 return 时**一行都没有**，A/B 根本分不开。
+                        Debug.Log(Plugin.LogTag + " 零食成瘾：点了吃掉 —— item="
+                                  + (eatItem != null ? eatItem.identifier : "null")
+                                  + " 是零食=" + isSnack
+                                  + " 特质生效=" + SnackAddiction.Active
+                                  + " EatButton=" + (SnackAddiction.EatButton != null ? SnackAddiction.EatButton.GetHashCode().ToString() : "null"));
                         SnackAddiction.EatFromMenu(eatItem);
                     }
-                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 零食成瘾：菜单吃零食失败 " + e.Message); }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 零食成瘾：菜单吃零食失败 " + e); }
                     try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
                     return false;
                 }

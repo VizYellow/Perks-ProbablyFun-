@@ -127,9 +127,18 @@ namespace TraitsProbablyFun
         internal const string EatButtonName = "nodeButtonEatSnack";
         internal const string ButtonTextKey = "dsp_snack_addiction_menu";
 
-        internal static bool CanEat(GameItem item)
+        /// <summary>
+        /// 这件物品我们认不认它是「零食」——**与是否选了特质无关**。
+        ///
+        /// ⚠ 2026-11-29 #78 玩家「未来 喵」报「零食成瘾吃不了零食」后的拆分：
+        ///   原来只有 `CanEat`，而 `CanEat` 第一句就是 `if (!Active) return false;`，
+        ///   于是「是不是零食」和「特质生效没有」被糅在同一处 —— 想给菜单行刷文字、
+        ///   想排查玩家是不是根本没选这个特质时，没有任何可用的纯判据。
+        ///   现在把类型判定单独抽出来，`CanEat` = `Active && IsSnackItem(item)`，行为不变。
+        /// </summary>
+        internal static bool IsSnackItem(GameItem item)
         {
-            if (!Active || item == null) return false;
+            if (item == null) return false;
             // owner 2026-11-16 定稿：「普通食物不能吃」—— 只有**真正的零食**才算：
             //   · 原版零食 = `TREAT` 类型（工具提示显示 [零食]）；
             //   · 零嚼 `zerochew`（owner 指定，它是食欲抑制剂，原版只标了 [食物][日用品]）。
@@ -143,6 +152,12 @@ namespace TraitsProbablyFun
             }
             catch { }
             return false;
+        }
+
+        internal static bool CanEat(GameItem item)
+        {
+            if (!Active) return false;
+            return IsSnackItem(item);
         }
 
         /// <summary>点了右键「吃掉」：加回计数并销毁这一件。</summary>
