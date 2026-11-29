@@ -328,6 +328,12 @@ namespace TraitsProbablyFun
                         try { StartingOptions.ApplySinglePerkStartEffect(id, "瘾君子发放"); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：" + id + " 开局效果失败 " + e.Message); }
                     }
+                    // 2026-11-29 #68：补发该成瘾的开局物资。时序实锤：原版按 startingPerks 判发
+                    //   (NewGameData.HandleInitialItem :384-399 的 scratcher/nudka/烟/红针、
+                    //   StartingPerkContent :91 的 gambler coin) 早于 FireOnNewGameStarted(:401)，
+                    //   而我们 Addict 发放成瘾在 FireOnNewGameStarted 末尾 ⇒ 原版没发这些物资。
+                    //   只对本次 granted 跑（池筛已排掉玩家自选的 present，不会双发）。
+                    GrantStartingItemFor(id);
                 }
 
                 // ④ 原版的开局戒断初始化（幂等：把 daysSince* 设 3，HealthData.cs:233-248）
@@ -345,6 +351,47 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(Plugin.LogTag + " 瘾君子：结算失败 " + e.GetType().Name + "：" + e.Message);
             }
         }
+
+        /// <summary>
+        /// #68：给瘾君子本次新抽中的原版成瘾补发对应开局物资（照原版 NewGameData.HandleInitialItem :384-399
+        /// 与 StartingPerkContent.HandleNewGamePerk :91 的判定逐条抄）。每条 try-catch 包住，互不影响。
+        /// </summary>
+        private static void GrantStartingItemFor(string addictionId)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                var inv = entry != null ? entry.invElement : null;
+                if (inv == null) return;
+                switch (addictionId)
+                {
+                    case "nicotine_addiction":
+                        try { GraphUtils.EmporiumTryAdd(inv, PreBuiltItemHelper.CounterfeitCigarette()); }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发烟失败 " + e.Message); }
+                        Debug.Log(Plugin.LogTag + " 瘾君子：补发开局物资 CounterfeitCigarette（原版按特质判定早于我们的发放）");
+                        break;
+                    case "narcotic_addiction":
+                        try { GraphUtils.EmporiumTryAdd(inv, DirectoryMaster.Item("pink_injector")); }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发红针失败 " + e.Message); }
+                        Debug.Log(Plugin.LogTag + " 瘾君子：补发开局物资 pink_injector（原版按特质判定早于我们的发放）");
+                        break;
+                    case "alcohol_addiction":
+                        try { GraphUtils.EmporiumTryAdd(inv, DirectoryMaster.Item("nudka")); }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发努特加失败 " + e.Message); }
+                        Debug.Log(Plugin.LogTag + " 瘾君子：补发开局物资 nudka（原版按特质判定早于我们的发放）");
+                        break;
+                    case "gambling_addiction":
+                        try { GraphUtils.EmporiumTryAdd(inv, DirectoryMaster.Item("scratcher")); }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发刮刮卡失败 " + e.Message); }
+                        try { LotteryHelper.GiveStartingGamblersCoin(); }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发彩票币失败 " + e.Message); }
+                        Debug.Log(Plugin.LogTag + " 瘾君子：补发开局物资 scratcher + gamblers_coin（原版按特质判定早于我们的发放）");
+                        break;
+                }
+            }
+            catch { }
+        }
+
 
         /// <summary>
         /// 诊断（owner 2026-11-27 报「瘾君子没生效、负点数开不了局」）：
