@@ -106,7 +106,7 @@ namespace TraitsProbablyFun
  if (data.StockCount <= 0) return false;
  if (store.wildFavor < data.price)
  {
- if (__instance.redeemedCredit >= data.price) return true;
+  // redeemedCredit 已镜像成 wildFavor（见 RefreshPatch），删除旧字段兜底，否则永远买得起
  return false;
  }
 
@@ -125,7 +125,19 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>界面顶上那个「配给额」改成显示王尔德恩惠。</summary>
+        /// <summary>
+        /// 界面顶上那个「配给额」改成显示王尔德恩惠，并把 redeemedCredit 镜像成 wildFavor。
+        ///
+        /// ⚠ 2026-11-29 第三方兼容（工坊 3840817561「食品券扩展与增强」，玩家 moonNNN 报它读到票券恒 0）：
+        ///   反编译 CommissaryExpansion.dll 查实：对方所有读/写票券都直接走字段
+        ///   `PlayerStore.Instance.commissaryData.redeemedCredit`（Catalog.Data => commissaryData，Catalog.cs:97；
+        ///   判够 Packing.cs:77 / ShopUI.cs:606；扣款 Packing.cs:175；兑换 Stamps.cs:304）——
+        ///   字段无法 Harmony 拦读，所以方案 = 镜像：wildFavor 是真账本，redeemedCredit 只当展示镜像。
+        ///   每次 RefreshUI（原版界面刷新 + 对方 ShopUI.cs:594 也会调）时：
+        ///   ①先把 redeemedCredit 里残留的余额吸进 wildFavor（兼容旧版扫荡语义）；
+        ///   ②再把 redeemedCredit = wildFavor 写回去——对方读到的永远是恩惠值。
+        ///   对方写 redeemedCredit（Packing.cs:175 扣款）不影响真账本，下次同步直接覆盖，不会漂移。
+        /// </summary>
         [HarmonyPatch(typeof(CommissaryUIManager), nameof(CommissaryUIManager.RefreshUI))]
         internal static class RefreshPatch
         {
@@ -136,18 +148,16 @@ namespace TraitsProbablyFun
                 {
                     var store = PlayerStore.Instance;
                     if (store == null || __instance.redeemedCredit == null) return;
- // 2026-11-25 玩家 Yoshi：「兑换券使用后恩惠不增加」兜底：把还留在配给额里的券钱 1:1 扫进恩惠。
- // 不管是右键使用、配给站一键兑换、还是别的 mod 触发的路径，只要打开配给站时还有余额，就当它是没换的券钱。
- if (store.commissaryData != null)
- {
- int pending = store.commissaryData.redeemedCredit;
- if (pending > 0)
- {
- store.commissaryData.redeemedCredit = 0;
- store.wildFavor += pending;
- Debug.Log(Plugin.LogTag + " sweep unredeemed stamps " + pending + " -" + store.wildFavor);
- }
- }
+                    if (store.commissaryData != null)
+                    {
+                        int pending = store.commissaryData.redeemedCredit;
+                        if (pending > 0 && pending != store.wildFavor)
+                        {
+                            store.wildFavor += pending;
+                            Debug.Log(Plugin.LogTag + " 王尔德的配给站：吸收配给额残留 " + pending + " → 恩惠 " + store.wildFavor);
+                        }
+                        store.commissaryData.redeemedCredit = store.wildFavor;   // 镜像：第三方 mod 读到的就是恩惠
+                    }
                     __instance.redeemedCredit.text =
                         LocHelper.GetLocalizedMechanic("mech_commissary_token", store.wildFavor);
                 }
@@ -169,7 +179,6 @@ namespace TraitsProbablyFun
                     if (data == null || store == null) return;
  if (data.StockCount <= 0) { __result = false; return; }
  __result = store.wildFavor >= data.price;
- if (!__result) __result = store.commissaryData.redeemedCredit >= data.price;
                 }
                 catch { }
             }
