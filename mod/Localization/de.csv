@@ -615,6 +615,8 @@ dsp_option_ui_scale,UI-Vergrößerung
 dsp_option_ui_scale_tooltip,Vergrößert Perk- und Spezialisierungsauswahl um 15 %. Aus = Originalgröße.
 dsp_option_ui_scale_percent,Vergrößerung in Prozent
 dsp_option_ui_scale_percent_tooltip,Skalierung der Perk- und Spezialisierungsauswahl (100 % = Originalgröße).
+dsp_option_diag_mode,Diagnosemodus
+dsp_option_diag_mode_tooltip,"Wenn aktiviert, schreibt das Log ausführliche Diagnosemeldungen dieser Mod (zur Fehlersuche). Standardmäßig aus; nur wichtige Warnungen und Fehler bleiben erhalten."
 dsp_hydro_tt_upgrade,Upgrades:
 dsp_hydro_tt_up_output,Ausgabe ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,Saatgutplätze ({0}): {1}/{2}

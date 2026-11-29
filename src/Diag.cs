@@ -37,7 +37,7 @@ namespace TraitsProbablyFun
                 while (t < HeartbeatSeconds) { t += Time.unscaledDeltaTime; yield return null; }
 
                 string line = Snapshot();
-                if (line != null) Debug.Log(Plugin.LogTag + " 心跳 " + line);
+                if (line != null) DiagSwitch.Log("心跳 " + line);
             }
         }
 

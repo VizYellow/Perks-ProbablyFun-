@@ -615,6 +615,8 @@ dsp_option_ui_scale,UI 확대
 dsp_option_ui_scale_tooltip,특성 선택·전문화 선택 화면을 15% 확대합니다. 끄면 원래 크기.
 dsp_option_ui_scale_percent,확대 비율
 dsp_option_ui_scale_percent_tooltip,특성 선택·전문화 선택 화면의 확대 비율 (100% = 원래 크기).
+dsp_option_diag_mode,진단 모드
+dsp_option_diag_mode_tooltip,"켜면 이 모드의 상세 진단 정보가 로그에 출력됩니다(문제 해결용). 기본값은 꺼짐이며, 중요한 경고와 오류만 기록됩니다."
 dsp_hydro_tt_upgrade,업그레이드:
 dsp_hydro_tt_up_output,출력 ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,씨앗 슬롯 ({0}): {1}/{2}

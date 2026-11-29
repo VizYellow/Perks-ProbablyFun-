@@ -92,7 +92,7 @@ namespace TraitsProbablyFun
                 var p = new Probe { Prev = cur };
                 p._self = p;
                 inv.mayInventoryAddItemFunc = new Func<GameItem, GameInventory, bool>(p.Call);
-                Debug.Log(Plugin.LogTag + " 垃圾桶诊断：已挂上「拒收原因」探针（" + reason + "）");
+                DiagSwitch.Log("垃圾桶诊断：已挂上「拒收原因」探针（" + reason + "）");
             }
             catch (Exception e)
             {

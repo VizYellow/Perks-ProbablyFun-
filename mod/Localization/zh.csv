@@ -614,6 +614,8 @@ dsp_option_ui_scale,界面放大
 dsp_option_ui_scale_tooltip,放大选特质 / 选专精界面（+15%）。关掉就是原版大小。
 dsp_option_ui_scale_percent,放大百分比
 dsp_option_ui_scale_percent_tooltip,选特质 / 选专精界面的缩放比例（100% = 原版大小）。
+dsp_option_diag_mode,诊断模式
+dsp_option_diag_mode_tooltip,勾上后日志会输出本模组的详细诊断信息（排查问题用）；默认关闭，只保留关键警告与错误。
 dsp_hydro_tt_upgrade,升级：
 dsp_hydro_tt_up_output,输出区（{0}）：{1}/{2}
 dsp_hydro_tt_up_seeds,种子槽（{0}）：{1}/{2}

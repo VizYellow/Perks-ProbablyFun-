@@ -168,13 +168,13 @@ namespace TraitsProbablyFun
             {
                 store.wildFavor += StampAmount;
                 how = "王尔德恩惠";
-                Debug.Log(Plugin.LogTag + " 献血站：兑换 +" + StampAmount + " 王尔德恩惠（当前 "
+                DiagSwitch.Log("献血站：兑换 +" + StampAmount + " 王尔德恩惠（当前 "
                           + store.wildFavor + "）");
                 return true;
             }
 
             store.commissaryData.redeemedCredit += StampAmount;
-            Debug.Log(Plugin.LogTag + " 献血站：兑换 +" + StampAmount + " 供给券余额（当前 "
+            DiagSwitch.Log("献血站：兑换 +" + StampAmount + " 供给券余额（当前 "
                       + store.commissaryData.redeemedCredit + "）");
             return true;
         }

@@ -712,7 +712,7 @@ namespace TraitsProbablyFun
                 if (!_loggedBorderOff)
                 {
                     _loggedBorderOff = true;
-                    Debug.Log(Plugin.LogTag + " 水管水培：种子槽红框已强制关闭（ClearHighlight 关不掉的那种）");
+                    DiagSwitch.Log("水管水培：种子槽红框已强制关闭（ClearHighlight 关不掉的那种）");
                 }
             }
             catch { }

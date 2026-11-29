@@ -191,7 +191,7 @@ namespace TraitsProbablyFun
                     if (sum != 0 && _cornerLogged.Add(key))
                     {
                         bool eat = playerBuys.Value ? (sum < 0) : (sum > 0);
-                        Debug.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id + " 修正 " + sum
+                        DiagSwitch.Log("囤货居奇：" + side + " 物品 " + id + " 修正 " + sum
                                   + (sum > 0 ? "%" : "%") + " " + (eat ? "吃" : "不吃")
                                   + "（" + (playerBuys.Value ? "我方买货：抬价不利、压价有利" : "我方卖货：抬价有利、压价不利") + "）");
                     }
@@ -287,7 +287,7 @@ namespace TraitsProbablyFun
                     string key = "trade|" + side + "|" + id + "|" + suppressed;
                     if (_cornerLogged.Add(key))
                     {
-                        Debug.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id
+                        DiagSwitch.Log("囤货居奇：" + side + " 物品 " + id
                                   + " 成交价口径：吃" + (playerBuys.Value ? "压价" : "抬价")
                                   + "、不吃" + (playerBuys.Value ? "抬价" : "压价")
                                   + "（本次屏蔽事件特征 " + suppressed + " 条）");

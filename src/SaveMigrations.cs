@@ -10,11 +10,41 @@ namespace TraitsProbablyFun
     /// 触发点：读档完成（Plugin.HandleGameLoaded）。每条迁移：
     ///   · 只读判断 + 最小写入（能不写就不写）；
     ///   · 自带 ModData 幂等键，跑过一次就不再跑；
-    ///   · 每步打一行日志（走 DiagSwitch 门控之外的关键行用 Log，保证迁移痕迹始终可见——
-    ///     迁移是修老档的，不该被诊断开关吞掉；普通步骤用 DiagSwitch.Log）；
-    ///   · 任何异常都吞掉，绝不阻断读档。
+    ///   · 每步打一行日志：**真改了存档的那一行恒定可见**（Debug.Log，不被诊断开关吞，
+    ///     迁移是修老档的，必须能在玩家日志里查到；也让玩家知道我们动了他的数据），
+    ///     常规跳过/无需处理走 DiagSwitch.Log 门控；
+    ///   · 任何异常都吞掉，绝不阻断读档；**失败不落 DoneKey**，下次读档重试。
     ///
     /// 结构：`Migrations` 是可扩展列表，以后加新迁移往里塞一个 IMigration 即可。
+    ///
+    /// ── 加一条新迁移的模板（照抄改）────────────────────────────────────────
+    ///   private class MyMigration : IMigration
+    ///   {
+    ///       public string Name => "一句话说明这条在修什么";
+    ///       private const string DoneKey = "dsp_migration_xxx_v1";   // 换版本号就换新键 = 可重跑
+    ///       private const string EvidenceKey = "...";                // 铁证键（没有就不删数据）
+    ///
+    ///       public void Run(string reason)
+    ///       {
+    ///           try
+    ///           {
+    ///               if (ModData.GetBool(DoneKey, false)) { DiagSwitch.Log("…跳过"); return; }
+    ///               // ① 先做「可能失败的前置检查」（Game 对象就绪没有）→ 没就绪就 return，绝不落 Done
+    ///               // ② 只读判断：这一档到底需不需要改
+    ///               // ③ 最小写入：改完立刻 ModData.SetBool(DoneKey, true)
+    ///               // ④ 真改了存档 → Debug.Log 恒定可见；没改 → DiagSwitch.Log
+    ///           }
+    ///           catch (Exception e) { Debug.LogWarning(…失败（下次读档重试）…); }   // 不落 Done
+    ///       }
+    ///   }
+    ///   → 然后把它加进下面 `Migrations` 列表。
+    ///
+    /// ⚠ 两条铁律：
+    ///   ① **没有铁证不许改数据**。老档里「看起来不对」的东西，可能是玩家自己合法选的
+    ///      （#40 油嘴滑舌第一版就是「非吸血鬼档 ⇒ 删」，会误删合法特质，被审计判 P0）。
+    ///   ② **「做不成」和「做完了不需要做」必须分开**。前置对象没就绪 → 不落 Done，等下次；
+    ///      确定这档不需要改 → 落 Done。搞混一次，这条迁移对这一档就永久失效了。
+    /// ────────────────────────────────────────────────────────────────
     /// </summary>
     internal static class SaveMigrations
     {
@@ -83,6 +113,7 @@ namespace TraitsProbablyFun
                 {
                     if (ModData.GetBool(DoneKey, false))
                     {
+                        // 已判定过的档不再重复跑（这一行是「每步打日志」里的常规步骤，走门控）
                         DiagSwitch.Log("老档迁移[油嘴滑舌]：本档已迁移过，跳过");
                         return;
                     }
@@ -90,6 +121,7 @@ namespace TraitsProbablyFun
                     // 铁证：旧 bug 写过这个键才删；没有铁证一律不动（玩家合法持有油嘴滑舌的三条来路都保）
                     if (!ModData.GetBool(OldVampireGrantKey, false))
                     {
+                        // 没有铁证 = 这个档从来没被旧 bug 误加过，属于**终局判定**，可以落 Done。
                         DiagSwitch.Log("老档迁移[油嘴滑舌]：无旧授予铁证，保留现状（" + reason + "）");
                         ModData.SetBool(DoneKey, true);
                         return;
@@ -98,21 +130,18 @@ namespace TraitsProbablyFun
                     var store = PlayerStore.Instance;
                     if (store == null || store.startingPerks == null)
                     {
-                        DiagSwitch.Log("老档迁移[油嘴滑舌]：PlayerStore 未就绪，跳过");
-                        ModData.SetBool(DoneKey, true);
+                        // ⚠ 不落 DoneKey：这一刻 PlayerStore 还没建好，下一次读档必须还能重试。
+                        //   （旧写法在这里直接置 Done，等于把这一档永久跳过 —— 迁移器等于没跑。）
+                        DiagSwitch.Log("老档迁移[油嘴滑舌]：PlayerStore 未就绪，本次跳过（下次读档重试）");
                         return;
                     }
 
-                    bool hasStray = false;
-                    foreach (var p in store.startingPerks)
+                    int removed = RemoveAll(StartingOptions.PerkSilvertongue);
+                    if (removed > 0)
                     {
-                        if (p != null && p.id == StartingOptions.PerkSilvertongue) { hasStray = true; break; }
-                    }
-
-                    if (hasStray)
-                    {
-                        StartingPerk.RemovePerk(StartingOptions.PerkSilvertongue);
-                        Debug.Log(Plugin.LogTag + " 老档迁移[油嘴滑舌]：已移除旧 bug 误加的 dsp_silvertongue（有旧授予铁证，" + reason + "）");
+                        // 真改了存档数据，这一行恒定可见（不走诊断开关），方便玩家日志里追责
+                        Debug.Log(Plugin.LogTag + " 老档迁移[油嘴滑舌]：已移除旧 bug 误加的 dsp_silvertongue ×"
+                                  + removed + "（有旧授予铁证，" + reason + "）");
                     }
                     else
                     {
@@ -123,9 +152,45 @@ namespace TraitsProbablyFun
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 老档迁移[油嘴滑舌]：失败 " + e.Message);
-                    try { ModData.SetBool(DoneKey, true); } catch { }
+                    // 失败不落 DoneKey：下次读档还会再试一次（迁移器本来就该幂等重试）
+                    Debug.LogWarning(Plugin.LogTag + " 老档迁移[油嘴滑舌]：失败（下次读档重试）" + e.Message);
                 }
+            }
+
+            /// <summary>
+            /// 把某个 id 的特质从 <c>PlayerStore.startingPerks</c> 里**全部**去掉，返回去掉的条数。
+            ///
+            /// 为什么不用 `StartingPerk.RemovePerk`：
+            ///   · 它只删**第一个**匹配项（`StartingPerk.cs:239-249` 里 `break`），重复项会漏；
+            ///   · 它内部 `startingPerks[i].id.Equals(...)` 对 `id == null` 的元素会抛
+            ///     NullReferenceException，脏档上会直接中断。
+            /// 这里自己倒序删，两个问题一起避开。
+            /// </summary>
+            private static int RemoveAll(string perkId)
+            {
+                int removed = 0;
+                try
+                {
+                    var list = PlayerStore.Instance != null ? PlayerStore.Instance.startingPerks : null;
+                    if (list == null) return 0;
+                    for (int i = list.Count - 1; i >= 0; i--)
+                    {
+                        var p = list[i];
+                        if (p == null) continue;
+                        string id = null;
+                        try { id = p.id; } catch { }
+                        if (string.Equals(id, perkId, StringComparison.Ordinal))
+                        {
+                            list.RemoveAt(i);
+                            removed++;
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 老档迁移[油嘴滑舌]：删除过程异常 " + e.Message);
+                }
+                return removed;
             }
         }
     }

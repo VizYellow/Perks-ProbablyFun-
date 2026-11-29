@@ -97,7 +97,7 @@ namespace TraitsProbablyFun
                         mainType = BloodDonor.CommissaryType,
                     };
                     cd.commissaryItemDatas.Add(found);
-                    Debug.Log(Plugin.LogTag + " 献血站：配给站列表已加入「" + BloodDonor.CommissaryId + "」条目");
+                    DiagSwitch.Log("献血站：配给站列表已加入「" + BloodDonor.CommissaryId + "」条目");
                 }
 
                 // 每天对账（原版补货/事件补货会动 StockCount，这里按"今天献没献"重新钉死）
@@ -180,7 +180,7 @@ namespace TraitsProbablyFun
                 // 「叫基础绷带、按钮是购买，点击后才变成献血」）。
                 try { DspRunner.Run(Reassert()); } catch { }
                 LogStructure(clone, parent);
-                Debug.Log(Plugin.LogTag + " 献血站：献血格已插进配给站列表（最后一位）");
+                DiagSwitch.Log("献血站：献血格已插进配给站列表（最后一位）");
             }
             catch (Exception e)
             {
@@ -215,7 +215,7 @@ namespace TraitsProbablyFun
             var lg = parent.GetComponent<AdvancedHorizontalFlowLayoutGroup>();
             if (lg == null)
             {
-                Debug.Log(Plugin.LogTag + " 献血站：配给站容器上没有 AdvancedHorizontalFlowLayoutGroup，布局按原样");
+                DiagSwitch.Log("献血站：配给站容器上没有 AdvancedHorizontalFlowLayoutGroup，布局按原样");
                 return;
             }
 
@@ -252,7 +252,7 @@ namespace TraitsProbablyFun
 
             if (changed) LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
 
-            Debug.Log(Plugin.LogTag + " 献血站：配给站一行布局 容器宽=" + width + " 内边距=" + padL + "/" + padR
+            DiagSwitch.Log("献血站：配给站一行布局 容器宽=" + width + " 内边距=" + padL + "/" + padR
                       + " 格子数=" + n + " 宽度和=" + sum + " spacingX=" + lg.spacingX
                       + " 一行装得下=" + (padL + padR + sum + n * lg.spacingX <= width + 0.5f));
         }

@@ -78,7 +78,7 @@ namespace TraitsProbablyFun
                     }
                     catch { }
 
-                    Debug.Log(Plugin.LogTag + " 王尔德恩惠：与 " + factionId + " 成交，成交价 " + price
+                    DiagSwitch.Log("王尔德恩惠：与 " + factionId + " 成交，成交价 " + price
                               + " × 难度倍率 " + rate + "（难度 " + diff + "）→ 恩惠 +" + gain + cur
                               + (rate <= 0f
                                   ? "（困难/挑战 tradeFavorRate=0，做买卖原版不给恩惠；恩惠大头是「下层区声望 +1 → +40」）"
@@ -112,7 +112,7 @@ namespace TraitsProbablyFun
                     }
                     catch { }
 
-                    Debug.Log(Plugin.LogTag + " 王尔德恩惠：下层区声望 +" + value + " → 恩惠 +" + (value * 40)
+                    DiagSwitch.Log("王尔德恩惠：下层区声望 +" + value + " → 恩惠 +" + (value * 40)
                               + "（静态 ModReputation 的 ×40 规则；市场委托 / 举报改善 / 产品交付走这条）" + cur);
                 }
                 catch { }

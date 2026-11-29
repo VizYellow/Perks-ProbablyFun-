@@ -615,6 +615,8 @@ dsp_option_ui_scale,Ampliación de interfaz
 dsp_option_ui_scale_tooltip,Amplía las pantallas de perks y especialización un 15 %. Desactivado = tamaño original.
 dsp_option_ui_scale_percent,Porcentaje de ampliación
 dsp_option_ui_scale_percent_tooltip,Escala de las pantallas de perks y especialización (100 % = tamaño original).
+dsp_option_diag_mode,Modo de diagnóstico
+dsp_option_diag_mode_tooltip,"Si se activa, el registro muestra los mensajes de diagnóstico detallados de este mod (para solucionar problemas). Desactivado de forma predeterminada; solo se conservan los avisos y errores importantes."
 dsp_hydro_tt_upgrade,Mejoras:
 dsp_hydro_tt_up_output,Salida ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,Ranuras de semillas ({0}): {1}/{2}

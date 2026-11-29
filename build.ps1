@@ -78,6 +78,18 @@ if (Test-Path $parityAudit) {
     if ($LASTEXITCODE -ne 0) { throw "[release-parity] 设计稿 / CSV / 图标 有缺口，构建中断" }
 }
 
+# 门禁 5：诊断模式 / 老档迁移器（owner 2026-11-29）。
+# 挡三件事：①诊断日志漏收口（又冒出裸 Debug.Log，玩家没开开关也刷屏）；
+#          ②12 语缺「诊断模式」设置项词条（设置界面显示原始 key）；
+#          ③迁移器被改坏（没幂等键 / 失败路径落 DoneKey → 老档永久跳过）。
+# 脚本见 tools\audit-diagnostics.py。
+$diagAudit = Join-Path $root 'tools\audit-diagnostics.py'
+if (Test-Path $diagAudit) {
+    $diagOut = & python $diagAudit 2>&1
+    $diagOut | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { throw "[diagnostics] 诊断门控 / 迁移器结构有问题，构建中断" }
+}
+
 & $dotnet build $project -c Release -nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 

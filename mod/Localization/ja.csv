@@ -615,6 +615,8 @@ dsp_option_ui_scale,UI拡大
 dsp_option_ui_scale_tooltip,特性選択・専精選択画面を15%拡大します。オフで原寸。
 dsp_option_ui_scale_percent,拡大率
 dsp_option_ui_scale_percent_tooltip,特性選択・専精選択画面の拡大率（100% = 原寸）。
+dsp_option_diag_mode,診断モード
+dsp_option_diag_mode_tooltip,オンにすると、このMODの詳細な診断情報がログに出力されます（トラブルシューティング用）。既定ではオフで、重要な警告とエラーのみが記録されます。
 dsp_hydro_tt_upgrade,アップグレード：
 dsp_hydro_tt_up_output,出力（{0}）：{1}/{2}
 dsp_hydro_tt_up_seeds,種スロット（{0}）：{1}/{2}

@@ -615,6 +615,8 @@ dsp_option_ui_scale,Powiększenie interfejsu
 dsp_option_ui_scale_tooltip,Powiększa ekrany perków i specjalizacji o 15%. Wyłączone = oryginalny rozmiar.
 dsp_option_ui_scale_percent,Procent powiększenia
 dsp_option_ui_scale_percent_tooltip,Skala ekranów perków i specjalizacji (100% = oryginalny rozmiar).
+dsp_option_diag_mode,Tryb diagnostyczny
+dsp_option_diag_mode_tooltip,Po włączeniu dziennik zawiera szczegółowe komunikaty diagnostyczne tego moda (przydatne przy rozwiązywaniu problemów). Domyślnie wyłączony; pozostają tylko ważne ostrzeżenia i błędy.
 dsp_hydro_tt_upgrade,Ulepszenia:
 dsp_hydro_tt_up_output,Wyjście ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,Sloty nasion ({0}): {1}/{2}

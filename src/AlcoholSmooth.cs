@@ -132,7 +132,7 @@ namespace TraitsProbablyFun
                 // 成分变了必须刷新水质特性（WaterHelper.cs:889/:915/:936 同款口径）
                 try { WaterFeatureHelper.UpdateWaterFeature(bottle, false); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 酒精畅通：按本次新增量取代（" + (bottle != null ? bottle.identifier : "?") + "）"
+                DiagSwitch.Log("酒精畅通：按本次新增量取代（" + (bottle != null ? bottle.identifier : "?") + "）"
                           + " delta重金属=" + deltaHeavy + "→淀粉 +" + starchAdd
                           + "，delta化学=" + deltaChem + "→淀粉/酒精 共 +" + (chemStarch + chemAlcohol)
                           + "，delta其他=" + deltaOther + "→酒精 +" + (alcoholAdd - chemAlcohol)
@@ -281,7 +281,7 @@ namespace TraitsProbablyFun
                             ReplaceContaminants(waterContainer);   // 整瓶重载 = 旧版语义
                             return;
                         }
-                        Debug.Log(Plugin.LogTag + " 酒精畅通：Prefix 前值缺失（_pendingBottle 不匹配），按当前值算 delta=0 兜底");
+                        DiagSwitch.Log("酒精畅通：Prefix 前值缺失（_pendingBottle 不匹配），按当前值算 delta=0 兜底");
                     }
                     _pendingBottle = null;
 

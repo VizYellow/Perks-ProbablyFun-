@@ -614,6 +614,8 @@ dsp_option_ui_scale,UI scale
 dsp_option_ui_scale_tooltip,Enlarges the perk and specialization screens by 15%. Turn it off for the vanilla size.
 dsp_option_ui_scale_percent,UI scale percent
 dsp_option_ui_scale_percent_tooltip,Scale of the perk and specialization screens (100% = vanilla size).
+dsp_option_diag_mode,Diagnostic mode
+dsp_option_diag_mode_tooltip,"When enabled, the log prints this mod's detailed diagnostic messages (useful for troubleshooting). Off by default; only key warnings and errors are kept."
 dsp_hydro_tt_upgrade,Upgrades:
 dsp_hydro_tt_up_output,Output ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,Seed slots ({0}): {1}/{2}
