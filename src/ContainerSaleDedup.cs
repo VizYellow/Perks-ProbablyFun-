@@ -36,10 +36,13 @@ namespace TraitsProbablyFun
         private static readonly HashSet<GameItem> _skipContraband = new HashSet<GameItem>();
 
         /// <summary>
-        /// 卖出去时是否「本体那一份不该再单独结算」：本体含任意子物品，且本体没打 `IGNORE_CHILD_VALUE`。
+        /// 卖出去时是否「本体那一份不该再单独结算」：本体含**会被结算的**子物品，且本体没打 `IGNORE_CHILD_VALUE`。
         /// 依据：`GetItemMiscValue`（GameItem.cs:1867-1879）在无 IGNORE_CHILD_VALUE 时会把
         /// `GetCurrentChildValue` 摊进本体价 ⇒ 本体那笔已经等于"含货整箱价"，再对每件子物品各记一次就是 ×2。
-        /// 与 `PerformOnSoldCheck:2768-2774` 的 `FindAllChildItems()` 同口径。
+        /// ⚠ 计数必须排除 `ITEM_BEHIND_LOCK_TAG`（暗格子物品），与两条原版口径一致：
+        ///   · `PerformOnSoldCheck`（PlayerStore.cs:2768-2774）暗格子物品**不进结算列表**；
+        ///   · `GetCurrentChildValue`（GameItem.cs:1884+）同样跳过它 ⇒ 本体价里也不含暗格货物。
+        ///   若不排除，走私暗格塞满、明面空着的容器会被判成"含货"，本体那一次也跳过 ⇒ 一次犯罪都不记。
         /// </summary>
         internal static bool ShouldSkipBody(GameItem item)
         {
@@ -48,7 +51,16 @@ namespace TraitsProbablyFun
                 if (item == null) return false;
                 if (item.IsTag("IGNORE_CHILD_VALUE")) return false;      // 本体价不含子物品 ⇒ 本体那笔合法
                 var kids = item.FindAllChildItems();
-                return kids != null && kids.Count > 0;
+                if (kids == null || kids.Count == 0) return false;
+                for (int i = 0; i < kids.Count; i++)
+                {
+                    var k = kids[i];
+                    if (k == null) continue;
+                    bool behindLock = false;
+                    try { behindLock = k.IsTag("ITEM_BEHIND_LOCK_TAG"); } catch { }
+                    if (!behindLock) return true;                          // 有任意一件"真会被结算"的子物品
+                }
+                return false;                                              // 子物品全在暗格里 ⇒ 本体照常结算
             }
             catch { return false; }
         }
