@@ -100,8 +100,8 @@ namespace TraitsProbablyFun
                     var data = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientData : null;
                     var list = data != null ? data.louBoughtItemIds : null;
                     string ids = (list == null || list.Count == 0) ? "（空，用默认玩具）" : string.Join("、", list.ToArray());
-                    Debug.Log(Plugin.LogTag + " 卢玩具箱诊断[造箱前]：louBoughtItemIds 共 "
-                              + (list != null ? list.Count : 0) + " 件 → " + ids);
+                    DiagSwitch.Log("卢玩具箱诊断[造箱前]：louBoughtItemIds 共 "
+                                   + (list != null ? list.Count : 0) + " 件 → " + ids);
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 卢玩具箱诊断：造箱前日志失败 " + e.Message); }
             }
@@ -129,8 +129,8 @@ namespace TraitsProbablyFun
                         }
                     }
                     catch { }
-                    Debug.Log(Plugin.LogTag + " 卢玩具箱诊断[造箱后]：记录件数=" + placed + "，实际 LOU_TOY_TAG 子物件="
-                              + actual + "（" + string.Join("、", ids.ToArray()) + "）");
+                    DiagSwitch.Log("卢玩具箱诊断[造箱后]：记录件数=" + placed + "，实际 LOU_TOY_TAG 子物件="
+                                   + actual + "（" + string.Join("、", ids.ToArray()) + "）");
                     if (placed != actual)
                     {
                         Debug.LogWarning(Plugin.LogTag + " 卢玩具箱诊断：⚠ 记录件数(" + placed + ") ≠ 实际子物件(" + actual
@@ -171,7 +171,7 @@ namespace TraitsProbablyFun
                         catch { }
                         try { opened = box.IsTag("OPENED_TAG"); } catch { }
                     }
-                    Debug.Log(Plugin.LogTag + " 卢玩具箱诊断[收箱]：结果=" + __result
+                    DiagSwitch.Log("卢玩具箱诊断[收箱]：结果=" + __result
                               + "，箱子" + (box != null ? "在" : "不在（已收走）")
                               + "，记录件数=" + recorded + "，实际=" + actual + "，开过=" + opened
                               + "，isLouBoxNotPlaced=" + (data != null && data.isLouBoxNotPlaced));

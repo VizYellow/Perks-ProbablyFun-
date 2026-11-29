@@ -181,7 +181,7 @@ namespace TraitsProbablyFun
                 try { lottery = LotteryHelper.IsLotteryUnlocked(); } catch { }
 
                 int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
-                Debug.Log(Plugin.LogTag + " 事件诊断：第 " + day + " 天 进行中=[" + string.Join(", ", actives.ToArray())
+                DiagSwitch.Log("事件诊断：第 " + day + " 天 进行中=[" + string.Join(", ", actives.ToArray())
                           + "] 队列=[" + string.Join(", ", future.ToArray())
                           + "] 彩票解锁=" + lottery + " 事件数=" + mgr.GetEventCounter());
             }

@@ -100,7 +100,7 @@ namespace TraitsProbablyFun
                     {
                         _logged = true;
                         var tables = string.Join(",", new List<string>(mod.Localization.Keys).ToArray());
-                        Debug.Log(Plugin.LogTag + " 本地化诊断：游戏 locale code='" + code
+                        DiagSwitch.Log("本地化诊断：游戏 locale code='" + code
                                   + "'，本模组表=" + tables
                                   + "，精确命中=" + (mod.Localization.ContainsKey(code) ? "是" : "否"));
                     }

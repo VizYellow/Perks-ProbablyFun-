@@ -653,7 +653,7 @@ namespace TraitsProbablyFun
                         if (_lastDiagItem != id)
                         {
                             _lastDiagItem = id;
-                            Debug.Log(Plugin.LogTag + " 右键菜单诊断：item=" + id
+                            DiagSwitch.Log("右键菜单诊断：item=" + id
                                       + " 香烟=" + IsCigarette(item)
                                       + " 拥有=" + (item != null && GeneralHelper.IsItemOwned(item))
                                       + " 零食=" + SnackAddiction.CanEat(item)

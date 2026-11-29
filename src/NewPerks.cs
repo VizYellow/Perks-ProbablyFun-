@@ -850,7 +850,7 @@ namespace TraitsProbablyFun
                         string formula = worth < 0
                             ? "估值读不到"
                             : (worth / 400 + 3).ToString() + "（估值 " + worth + "/400 + 3）";
-                        Debug.Log(Plugin.LogTag + " 保险诊断：保险 " + __instance.cost
+                        DiagSwitch.Log("保险诊断：保险 " + __instance.cost
                                   + " = 原版 " + formula
                                   + " × 难度系数 " + Difficulty.Rules.insuranceCostMultiplier
                                   + "（自建房=" + (selfBuilt ? "开" : "关") + " 鼠患=" + (rat ? "开" : "关")

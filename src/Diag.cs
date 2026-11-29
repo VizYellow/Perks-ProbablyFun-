@@ -36,6 +36,9 @@ namespace TraitsProbablyFun
                 float t = 0f;
                 while (t < HeartbeatSeconds) { t += Time.unscaledDeltaTime; yield return null; }
 
+                // ⚠ 先判开关再取样：Snapshot() 要碰 PlayerStore/EmporiumEntry/clientStack，
+                //   诊断关着时这些都是白干（心跳每 60 秒一次，白干也没意义）。
+                if (!DiagSwitch.Enabled) continue;
                 string line = Snapshot();
                 if (line != null) DiagSwitch.Log("心跳 " + line);
             }

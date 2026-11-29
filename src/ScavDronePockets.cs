@@ -78,7 +78,7 @@ namespace TraitsProbablyFun
                 {
                     var ps = PlayerStore.Instance != null ? PlayerStore.Instance.startingPerks : null;
                     string ids = ps == null ? "（null）" : (ps.Count == 0 ? "（空）" : string.Join("、", ps.ConvertAll(p => p != null ? p.id : "null").ToArray()));
-                    Debug.Log(Plugin.LogTag + " 拾荒无人机诊断：Active=" + active + "，startingPerks=" + ids);
+                    DiagSwitch.Log("拾荒无人机诊断：Active=" + active + "，startingPerks=" + ids);
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机诊断：读列表失败 " + e.Message); }
 

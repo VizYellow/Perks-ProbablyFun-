@@ -3158,7 +3158,8 @@ namespace TraitsProbablyFun
                 {
                     Tick();
                     // 结算后打一行摘要：和「开店就绪」那行对照，就能看出东西是哪一步离开槽位的
-                    Debug.Log(Plugin.LogTag + " 水管水培：夜间结算完成 —— " + SlotsDump());
+                    // （先判开关再 SlotsDump()：诊断关着时不必拼那一长串）
+                    if (DiagSwitch.Enabled) DiagSwitch.Log("水管水培：夜间结算完成 —— " + SlotsDump());
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：结算失败 " + e.Message); }
             }
@@ -3802,7 +3803,7 @@ namespace TraitsProbablyFun
                 try { mineAlive = _window != null && _window.rectTransform != null; } catch { }
                 try { same = itemAlive && mineAlive && ReferenceEquals(itemWin, _window); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 水管水培[读档对账] 纸条=" + (manual == null ? "无" : manual.identifier)
+                DiagSwitch.Log("水管水培[读档对账] 纸条=" + (manual == null ? "无" : manual.identifier)
                           + " 物品窗口=" + (itemWin == null ? "null" : (itemAlive ? "活" : "死"))
                           + " 缓存窗口=" + (_window == null ? "null" : (mineAlive ? "活" : "死"))
                           + (itemAlive && mineAlive ? (same ? " 同一张" : " ⚠ 不是同一张") : ""));
@@ -3838,10 +3839,10 @@ namespace TraitsProbablyFun
                         try { detail += " 在容器=" + (kid.parentInventory != null); } catch { }
                         try { detail += " 拥有=" + GeneralHelper.IsItemOwned(kid); } catch { }
                     }
-                    Debug.Log(Plugin.LogTag + " 水管水培[读档对账] 槽 " + i + "="
+                    DiagSwitch.Log("水管水培[读档对账] 槽 " + i + "="
                               + (_slots[i] == null ? "null" : (kid == null ? "空" : kid.identifier)) + detail);
                 }
-                Debug.Log(Plugin.LogTag + " 水管水培[读档对账] 槽位数=" + SeedSlotCount()
+                DiagSwitch.Log("水管水培[读档对账] 槽位数=" + SeedSlotCount()
                           + " 产出斗=" + (_output == null ? "null" : CountOutput() + " 件")
                           + " 水管解锁=" + TapUnlocked());
             }

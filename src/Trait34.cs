@@ -832,7 +832,7 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch { }
-                Debug.Log(Plugin.LogTag + " 装修诊断（" + where + "）：Has=" + has + " day=" + day
+                DiagSwitch.Log("装修诊断（" + where + "）：Has=" + has + " day=" + day
                           + " startingPerks=" + (ids.Length > 0 ? ids.ToString() : "(空或存档未就绪)"));
             }
             catch { }

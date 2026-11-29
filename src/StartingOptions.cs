@@ -1086,13 +1086,13 @@ namespace TraitsProbablyFun
                 client.currentCooldown = 0;
                 // 诊断：before > 0 = 一个「正在冷却」的电话被这里清成 0（= re-unlock 触发，bug 证据）；
                 // before == 0 才是正常的「跳过首次通话」。玩家再报「CD 被刷新」时，日志能一眼看出。
-                Debug.Log(Plugin.LogTag + " 经销商：" + label + " 跳过首次通话，currentCooldown " + before + " → 0");
+                DiagSwitch.Log("经销商：" + label + " 跳过首次通话，currentCooldown " + before + " → 0");
             }
             else if (client.phoneState == StorePhoneClient.PhoneState.Cooldown)
             {
                 // 诊断：冷却还在不在（只在冷却期间打，不刷屏）。玩家再报「CD 被刷新」时，
                 // 若这里每天还能看到 currentCooldown 递减，说明冷却本身是好的、是他旧版/误判。
-                Debug.Log(Plugin.LogTag + " 经销商冷却诊断：" + label + " 冷却中 currentCooldown=" + client.currentCooldown);
+                DiagSwitch.Log("经销商冷却诊断：" + label + " 冷却中 currentCooldown=" + client.currentCooldown);
             }
             client.dialedBefore = true;
             // ⚠ 不能无条件 `currentCooldown = 0`：`EnsureUnlocks()` 每天开门/读档都会跑到这里，
