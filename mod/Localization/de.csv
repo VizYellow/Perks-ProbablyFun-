@@ -753,6 +753,8 @@ dsp_lagging_market_description,Marktereignisse dauern einen Tag länger und wirk
 dsp_keen_nose_name,Feine Nase
 dsp_keen_nose_description,Jedes aktive Ereignis gibt 2 % Handelsbonus. Du startest mit einer halb verbrauchten Flasche SYNC-Neuroaktiv-Parfüm.
 dsp_money_laundering_name,Geldwäsche
-dsp_money_laundering_description,Du startest mit 210 Credits und 2.100 Schulden. Jede Schuldenzahlung entfernt entsprechend viele Beweise und gewährt 300 Wilds Gunst.
+dsp_money_laundering_description,Du startest mit 210 Credits und 2.100 Schulden. Jede Schuldenzahlung senkt deinen Tatverdacht um denselben Betrag und gewährt 300 Wilds Gunst.
 dsp_perk_tab_all,Alle
 dsp_perk_tab_uncategorized,Unkategorisiert
+dsp_option_diag_mode,Diagnosemodus
+dsp_option_diag_mode_tooltip,"Wenn aktiviert, schreibt das Log ausführliche Diagnosemeldungen dieser Mod (zur Fehlersuche). Standardmäßig aus; nur wichtige Warnungen und Fehler bleiben erhalten."

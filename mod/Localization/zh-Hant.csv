@@ -745,6 +745,8 @@ dsp_lagging_market_description,市場事件多持續一天，且在首日只會�
 dsp_keen_nose_name,敏銳嗅覺
 dsp_keen_nose_description,正在生效的每個事件提供2%交易獎勵。開局獲得半瓶「同步」神經活性香水。
 dsp_money_laundering_name,洗錢
-dsp_money_laundering_description,初始獲得210信用點和2100債務。每次還債會消除等額罪證並獲得300點王爾德的恩惠。
+dsp_money_laundering_description,初始獲得210信用點和2100債務。每次還債會降低等額犯罪嫌疑度並獲得300點王爾德的恩惠。
 dsp_perk_tab_all,全部
 dsp_perk_tab_uncategorized,未分類
+dsp_option_diag_mode,診斷模式
+dsp_option_diag_mode_tooltip,勾上後日誌會輸出本模組的詳細診斷資訊（排查問題用）；預設關閉，只保留關鍵警告與錯誤。

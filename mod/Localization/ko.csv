@@ -753,6 +753,8 @@ dsp_lagging_market_description,"시장 이벤트가 하루 더 지속되며, 첫
 dsp_keen_nose_name,예민한 후각
 dsp_keen_nose_description,발동 중인 이벤트마다 2% 거래 보너스를 받습니다. 시작 시 SYNC 뉴로액티브 향수를 반쯤 사용한 상태로 소지합니다.
 dsp_money_laundering_name,자금 세탁
-dsp_money_laundering_description,"시작 시 210 크레딧과 2,100의 빚을 얻습니다. 빚을 갚을 때마다 같은 양의 증거가 사라지고 300의 와일드의 호의를 얻습니다."
+dsp_money_laundering_description,"시작 시 210 크레딧과 2,100의 빚을 얻습니다. 빚을 갚을 때마다 같은 양만큼 범죄 혐의가 낮아지고 300의 와일드의 호의를 얻습니다."
 dsp_perk_tab_all,전체
 dsp_perk_tab_uncategorized,미분류
+dsp_option_diag_mode,진단 모드
+dsp_option_diag_mode_tooltip,"켜면 이 모드의 상세 진단 정보가 로그에 출력됩니다(문제 해결용). 기본값은 꺼짐이며, 중요한 경고와 오류만 기록됩니다."

@@ -753,6 +753,8 @@ dsp_lagging_market_description,Los eventos de mercado duran un día más y el pr
 dsp_keen_nose_name,Olfato fino
 dsp_keen_nose_description,Cada evento activo otorga un 2 % de bonificación comercial. Empiezas con medio frasco de Perfume neuroactivador SYNC.
 dsp_money_laundering_name,Blanqueo de dinero
-dsp_money_laundering_description,Empiezas con 210 créditos y 2.100 de deuda. Cada pago de la deuda elimina la misma cantidad de pruebas y otorga 300 de Favor de Wild.
+dsp_money_laundering_description,Empiezas con 210 créditos y 2.100 de deuda. Cada pago de la deuda reduce la misma cantidad de sospecha criminal y otorga 300 de Favor de Wild.
 dsp_perk_tab_all,Todos
 dsp_perk_tab_uncategorized,Sin categoría
+dsp_option_diag_mode,Modo de diagnóstico
+dsp_option_diag_mode_tooltip,"Si se activa, el registro muestra los mensajes de diagnóstico detallados de este mod (para solucionar problemas). Desactivado de forma predeterminada; solo se conservan los avisos y errores importantes."
