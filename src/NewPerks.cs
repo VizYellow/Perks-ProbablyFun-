@@ -544,7 +544,7 @@ namespace TraitsProbablyFun
 
                 // 2026-11-29：marker 必须是注册过的物品 id（未注册时 DirectoryMaster.Item 返回 null，
                 //   AddChoice 直接静默跳过、选项永不显示）。注册失败时兜底用原版 deed。
-                var icon = DirectoryMaster.Item(marker);
+                var icon = DirectoryMaster.Item(DisputeIconId);
                 if (icon == null) icon = DirectoryMaster.Item("deed");
                 host.AddChoice(
                     icon,
