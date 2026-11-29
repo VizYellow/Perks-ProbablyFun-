@@ -336,6 +336,8 @@ namespace TraitsProbablyFun
                 // 老档幂等迁移（owner 2026-11-29）：读档完成后跑一次，失败不阻断读档
                 try { SaveMigrations.RunAll("读档"); } catch (Exception e) { Debug.LogWarning(LogTag + " 老档迁移调用失败 " + e.Message); }
                 try { DiagSwitch.AnnounceOnce("读档"); } catch { }
+                // 2026-11-29 P1：读档后先复位对账快照再重建基准，避免同进程换档算出虚假 delta 污染恩惠
+                try { WildRation.ResetSession(); WildRation.Ensure("读档"); } catch { }
                 // 夏威夷之旅：老存档（用旧版本选的这个特质）也要补上那 3 个随机特质。
                 // 幂等：mod data 标记 dsp_hawaii_injected 记录过就不再加。
                 try { HawaiiTraining.InjectIfNeeded("读档"); } catch { }

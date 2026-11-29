@@ -820,6 +820,7 @@ namespace TraitsProbablyFun
                 TheyreMillions.ResetSession();
                 Vanessa.ResetSession();
                 NotoriousVillain.ResetSession();
+                WildRation.ResetSession();   // 2026-11-29 P1：静态对账快照换档必须清零，否则跨档虚假 delta 污染恩惠
             if (Has(PerkMeetingRoom)) MeetingRoom.Apply();
                 TrashcanText.Refresh();
 

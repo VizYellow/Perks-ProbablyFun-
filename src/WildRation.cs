@@ -95,6 +95,16 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// 换档/新开局时复位快照（2026-11-29 P1：_lastCredit 是静态字段，同进程换档不清零会算出虚假 delta，
+        /// 把 A 档的恩惠污染进 B 档）。照 Vanessa.ResetSession 先例：读档/开局都调，先复位再 Ensure 重建基准。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            _lastCredit = -1;
+            _lastFavor = -1;
+        }
+
+        /// <summary>
         /// 券激活改走「余额差」：Prefix 记下激活前的 `redeemedCredit`，Postfix 把这次涨上去的那个数
         /// 原封不动挪进王尔德恩惠。
         ///
