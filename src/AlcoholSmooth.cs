@@ -214,10 +214,15 @@ namespace TraitsProbablyFun
                     string why;
                     if (!IsFaucetDraw(grade, addAmount, useRange, lowPara, highPara, out why)) return;
                     _pendingBottle = waterContainer;
-                    // ⚠ 2026-11-29 P1 修复（20L 水箱失效）：不要在 catch 里清 _pendingBottle——
-                    //   某个杂质 part 的 ReadPart 抛异常（水箱 tag 初始化结构与水桶不同）时，
-                    //   旧代码清瓶导致 Postfix 回退分支把 before 读成 after → delta 全 0 → 静默不转换。
-                    //   现在保留瓶子引用，_pre 置 -1 当标记，Postfix 发现 -1 就退回整瓶转换。
+                    // ⚠ 2026-11-29 防御性改造：不要在 catch 里清 _pendingBottle——
+                    //   一旦 ReadPart 抛异常，旧代码清瓶会导致 Postfix 回退分支把 before 读成 after
+                    //   → delta 全 0 → 静默不转换。现在保留瓶子引用，_pre 置 -1 当标记，
+                    //   Postfix 发现 -1 就退回整瓶转换（宁可多转存量，不能不转）。
+                    //   （审计核查：water_tank 与 6L 水桶走同一个 InitLiquidContainerItem，tag 结构一致，
+                    //   ReadPart 实际不会抛异常——这层是防御性兜底。20L 水箱失效的真因仍待玩家日志，
+                    //   f6181b4 的三路诊断会暴露。新嫌疑（未证）：water_tank 容量 20,000,000 part
+                    //   > AddWater 接满哨兵 9,999,999（WaterHelper.cs:976 num5 = min(addAmount, num4)），
+                    //   所以 20L 水箱一次只能接约 10L、永远接不满；但这不破坏 delta 计算，不是根因。）
                     _preHeavy = ReadPart(waterContainer, "heavy_metal");
                     _preChem = ReadPart(waterContainer, "chemical_contaminant");
                     _preOther = ReadOtherTotal(waterContainer);

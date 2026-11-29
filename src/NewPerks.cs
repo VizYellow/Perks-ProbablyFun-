@@ -527,10 +527,13 @@ namespace TraitsProbablyFun
             try
             {
                 if (host == null) return;
-                string marker = DisputeIconId;
+                // 幂等判据：注册成功的 marker 或兜底 deed 任一命中都算已加过
+                // （回退 deed 时 icon.identifier=="deed"≠marker，不放宽判据会重复加选项）
                 foreach (var c in host.choices)
                 {
-                    if (c.Item1 != null && c.Item1.identifier == marker) return;   // 已加过
+                    if (c.Item1 != null
+                        && (c.Item1.identifier == DisputeIconId || c.Item1.identifier == "deed"))
+                        return;   // 已加过
                 }
                 var store = PlayerStore.Instance;
                 if (store == null || store.IsPropertyPaid) return;
@@ -600,13 +603,16 @@ namespace TraitsProbablyFun
         }
 
         // 2026-11-29 P0 软锁：贩卖机房东的 Patch 整个删掉（方案 C）。
-        //   原版 CreateLandlordVendingMachineClient 的 lastLine 里三个选项共用同一个
-        //   DirectoryMaster.Item("$") 实例，AddChoice 第一行会改它的 name（Dialogue.cs:62）——
-        //   我们再 AddChoice 第 4 个就会把共享 $ 的显示文本覆盖成「处理房产纠纷」，
-        //   原版三个选项文本全毁 + choices 数量变化可能越 dialogChoiceBubbles 槽位
-        //   → dismissable=false 下软锁。收租日房东（CreateLandlordClient）每 7 天必来，
-        //   办证不差贩卖机房东这条；历史注释也写过这是"便利"不是必需。
-        //   （71c775b 的 startAction 包装对收租日房东那条仍然保留且安全）
+        //   真机制（2026-11-29 审计最终定性，修正了此前「共享 $ 实例被改名」的错误说法）：
+        //   原版 CreateLandlordVendingMachineClient 的 lastLine 选项是在 startAction 里**动态 AddChoice**
+        //   （StoreClientList.cs:2733-2772），且**没有 areChoicesAdded 幂等保护**
+        //   （对照收租日房东 CreateLandlordClient:2631-2636 是有这个守卫的）。
+        //   于是每次进 lastLine 都会再 AddChoice 一轮，choices 数量随进出次数累加；
+        //   而 DialogUIManager.DisplayChoice()（:486-495）按 choices.Count 索引 Inspector 固定长度的
+        //   dialogChoiceBubbles 列表 —— 超过槽位数就抛异常、选项一个都不显示，
+        //   配合 dismissable=false（:2721）就是软锁。我们的第 4 个选项只是放大了触发概率，
+        //   原版自身也有这个隐患。
+        //   取舍：收租日房东（CreateLandlordClient，每 7 天必来）仍然可以办证，不差贩卖机房东这条。
 
         /// <summary>原版那两个标识符（StoreClientListStory.cs:500 / 524），改错就静默失效。</summary>
         private const string WildDeedVisitId = "wild_deed_visit";
