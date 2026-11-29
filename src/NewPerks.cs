@@ -462,9 +462,6 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null || store.IsPropertyPaid) return;
 
-                var done = new Dialogue();
-                try { done.SetText("PLAYER", Txt.Get("dsp_selfbuilt_dispute_paid")); } catch { }
-
                 // ⚠ 2026-11-21 修（玩家 LEMOON 报软锁）：选项必须挂到对话链的**最后一格**，
                 //   不能直接挂 `mainDialogue`。
                 //   · 收租日房东（CreateLandlordClient）`mainDialogue` 是单格（nextDialogue==null），
@@ -476,8 +473,52 @@ namespace TraitsProbablyFun
                 var host = client.mainDialogue;
                 while (host.nextDialogue != null) host = host.nextDialogue;
 
+                // ⚠ 2026-11-29 P0 软锁修复（玩家 Snake-Eating Eater of Eating，线上 0.9.790 仍复现）：
+                //   贩卖机房东（CreateLandlordVendingMachineClient）的 lastLine 带 `startAction`，
+                //   原版 3 个选项是在 startAction 里**进节点时才加**的（StoreClientList.cs:2733-2772），
+                //   而我们这条在 Postfix 里一次性 AddChoice —— 若玩家反复进出该节点，原版 startAction
+                //   会重复 AddChoice，choices 越堆越多；DisplayChoice()（DialogUIManager.cs:486-495）
+                //   按 `dialogChoiceBubbles[i]` 索引（prefab 固定槽位数），越界即异常、选项全不出，
+                //   配合 `dismissable=false` 就是软锁。
+                //   修法：把我们的选项挂到 startAction 链的**最后**（包住原版 startAction），
+                //   这样原版每次重跑只加它自己的 3 个，我们的永远只有 1 个，总数恒定 ≤4。
+                Dialogue last = host;
+                Action prevStart = last.startAction;
+                last.startAction = delegate
+                {
+                    try { if (prevStart != null) prevStart(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：原版 startAction 失败 " + e.Message); }
+                    AddChoiceOnce(last);
+                };
+                // 若该节点没有 startAction（收租日房东 mainDialogue 单格就是这种情况），直接加一次
+                if (prevStart == null) AddChoiceOnce(last);
+                return;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 自建房：加房东纠纷选项失败（" + reason + "）" + e.Message);
+            }
+        }
+
+        /// <summary>往节点加纠纷选项，但同一节点只加一次（靠节点自身 choices 里是否已存在同名项判断，幂等）。</summary>
+        private static void AddChoiceOnce(Dialogue host)
+        {
+            try
+            {
+                if (host == null) return;
+                string marker = "dsp_selfbuilt_dispute";
+                foreach (var c in host.choices)
+                {
+                    if (c.Item1 != null && c.Item1.identifier == marker) return;   // 已加过
+                }
+                var store = PlayerStore.Instance;
+                if (store == null || store.IsPropertyPaid) return;
+                if (!StartingOptions.Has(StartingOptions.PerkSelfBuilt)) return;
+
+                var done = new Dialogue();
+                try { done.SetText("PLAYER", Txt.Get("dsp_selfbuilt_dispute_paid")); } catch { }
+
                 host.AddChoice(
-                    DirectoryMaster.Item("$"),
+                    DirectoryMaster.Item(marker),
                     Txt.Get("dsp_selfbuilt_dispute_choice"),
                     "",
                     done,
@@ -491,7 +532,7 @@ namespace TraitsProbablyFun
                             {
                                 try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_selfbuilt_dispute_poor")); } catch { }
                                 Debug.Log(Plugin.LogTag + " 自建房：现金不足（" + s2.playerCash + " < "
-                                          + SelfBuiltDisputeCost + "），未付款（" + reason + "）");
+                                          + SelfBuiltDisputeCost + "），未付款");
                                 return;
                             }
                             s2.playerCash -= SelfBuiltDisputeCost;
@@ -499,16 +540,10 @@ namespace TraitsProbablyFun
                             s2.rentValue = 0;
                             s2.startingRent = 0;
                             s2.temporaryRent = 0;
-                            // ⚠ 必须补发「房产证」物品：原版只有两条路会给它 —— 房东买断对话
-                            // （StoreClientList.cs:2698）和还清房贷（:3050），都是
-                            // `AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("deed"), isOwend: true)`。
-                            // 我们这条 2000 的路原来只翻 `IsPropertyPaid` 标志、不发证，
-                            // 玩家付完钱手里和柜台上都空着 —— 2026-11-20 玩家报「2000元付了但是没给房产证」。
-                            // 落在中间柜台，和原版买断一致；柜台塞满时原版也是直接销毁，这里保持同样行为。
                             try { s2.AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("deed"), isOwend: true); }
                             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：发放房产证失败 " + e.Message); }
                             Debug.Log(Plugin.LogTag + " 自建房：支付 " + SelfBuiltDisputeCost
-                                      + " 处理房产纠纷 → 已持有房产（IsPropertyPaid=true）+ 房产证已放到中间柜台，本局继续（" + reason + "）");
+                                      + " 处理房产纠纷 → 已持有房产（IsPropertyPaid=true）+ 房产证已放到中间柜台，本局继续");
                             try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
                         }
                         catch (Exception e)
@@ -528,7 +563,7 @@ namespace TraitsProbablyFun
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 自建房：加房东纠纷选项失败（" + reason + "）" + e.Message);
+                Debug.LogWarning(Plugin.LogTag + " 自建房：AddChoiceOnce 失败 " + e.Message);
             }
         }
 
