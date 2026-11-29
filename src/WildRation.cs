@@ -39,6 +39,14 @@ namespace TraitsProbablyFun
         ///   delta==0 → 不动。
         /// 每个 delta≠0 分支打一行日志。
         /// </summary>
+        /// <summary>
+        /// 双向对账：不只认 redeemedCredit 的变化，也认 wildFavor 自己的变化（原版 5 个写点：
+        ///   StoreReputation.cs:221 交易返利、:428 声望×40、PlayerStore.cs:1716 服务退款、
+        ///   StoreClientListStory.cs:377/:452 剧情奖励、WildNetworkUI.cs:572 网络消费）。
+        /// 任一方向漂移都把另一方拉平，保证 redeemedCredit == wildFavor 恒成立。
+        /// </summary>
+        private static int _lastFavor = -1;
+
         internal static void Reconcile(string reason)
         {
             if (!Active) return;
@@ -47,20 +55,35 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null || store.commissaryData == null) return;
                 int credit = store.commissaryData.redeemedCredit;
-                if (_lastCredit < 0)
+                int favor = store.wildFavor;
+                if (_lastCredit < 0 || _lastFavor < 0)
                 {
                     _lastCredit = credit;   // 首次：把现状当基准
-                    DiagSwitch.Log("王尔德的配给站：对账初始化快照 redeemedCredit=" + credit + "（" + reason + "）");
+                    _lastFavor = favor;
+                    DiagSwitch.Log("王尔德的配给站：对账初始化快照 redeemedCredit=" + credit + ", wildFavor=" + favor + "（" + reason + "）");
                     return;
                 }
-                int delta = credit - _lastCredit;
-                if (delta == 0) return;
-                store.wildFavor += delta;
-                store.commissaryData.redeemedCredit = store.wildFavor;   // 写回镜像
+                int dCredit = credit - _lastCredit;
+                int dFavor = favor - _lastFavor;
+                if (dCredit == 0 && dFavor == 0) return;
+                // 谁变了就以谁为准拉平另一方：
+                //   券/第三方改了余额（dCredit≠0）→ 恩惠跟着动，镜像写回；
+                //   原版改了恩惠（dFavor≠0）→ 余额镜像成恩惠（口子❶：恩惠其他写点不触发 RefreshUI 也能追平）。
+                if (dCredit != 0)
+                {
+                    store.wildFavor = favor + dCredit;
+                    store.commissaryData.redeemedCredit = store.wildFavor;
+                }
+                else
+                {
+                    store.commissaryData.redeemedCredit = favor;
+                }
                 _lastCredit = store.commissaryData.redeemedCredit;
-                Debug.Log(Plugin.LogTag + " 王尔德的配给站：镜像对账余额变化 " + (delta > 0 ? "+" : "") + delta
-                          + " → 恩惠跟到 " + store.wildFavor + "，配给额镜像为 " + store.commissaryData.redeemedCredit
-                          + "（" + reason + "）");
+                _lastFavor = store.wildFavor;
+                Debug.Log(Plugin.LogTag + " 王尔德的配给站：镜像对账 余额" + (dCredit > 0 ? "+" : "") + dCredit
+                          + "，恩惠" + (dFavor > 0 ? "+" : "") + dFavor
+                          + " → 现 redeemedCredit=" + store.commissaryData.redeemedCredit
+                          + ", wildFavor=" + store.wildFavor + "（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 王尔德的配给站：对账失败 " + e.Message); }
         }
@@ -208,6 +231,19 @@ namespace TraitsProbablyFun
         internal static class BeginDayReconcilePatch
         {
             private static void Postfix() { Ensure("换天"); }
+        }
+
+        /// <summary>
+        /// 交易返利写 wildFavor（StoreReputation.cs:221）后同步对账一次——
+        /// 把「恩惠变动 → 镜像过期」的漂移窗口从"到下次开配给站"压到"到下一笔交易"。
+        /// （口子❶ 补丁：原版 wildFavor 另几个写点 :428 声望×40、PlayerStore.cs:1716 服务退款、
+        ///   StoreClientListStory.cs:377/:452 剧情奖励、WildNetworkUI.cs:572 网络消费 ——
+        ///   都走换天 BeginDay 这一拍追平，窗口一天以内，对方场景全在配给站打开时，够用。）
+        /// </summary>
+        [HarmonyPatch(typeof(StoreReputation), nameof(StoreReputation.OnItemTraded))]
+        internal static class TradeReconcilePatch
+        {
+            private static void Postfix() { Ensure("交易返利"); }
         }
 
         /// <summary>能不能买：也按王尔德恩惠判（原版按 redeemedCredit）。</summary>
