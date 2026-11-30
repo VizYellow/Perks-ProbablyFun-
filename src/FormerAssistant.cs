@@ -210,8 +210,14 @@ namespace TraitsProbablyFun
                 if (result < 1) result = 1;
                 if (result != value)
                 {
-                    Debug.Log(Plugin.LogTag + " 前助理：谈价 " + item.identifier + " " + value + " → " + result
-                              + "（" + (ours ? "+" : "-") + BonusPercent + "%）");
+                    // #79：这行在议价面板刷新路径上会被 5Hz × 每行物品反复调用（约 12k 行/分，玩家日志爆掉）。
+                    // 闸必须放在**字符串拼接之前**——DiagSwitch.Log(string) 是参数先求值再判 Enabled，
+                    // 直接换 Log("…" + …) 仍会每次拼 3~4 个字符串 + 装箱。诊断开时输出文本与原来逐字一致。
+                    if (DiagSwitch.Enabled)
+                    {
+                        Debug.Log(Plugin.LogTag + " 前助理：谈价 " + item.identifier + " " + value + " → " + result
+                                  + "（" + (ours ? "+" : "-") + BonusPercent + "%）");
+                    }
                 }
                 value = result;
             }
