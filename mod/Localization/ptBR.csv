@@ -21,8 +21,8 @@ dsp_former_assistant_name,Ex-Assistente
 dsp_former_assistant_discount_name,Ex-Assistente
 dsp_former_assistant_description,Desbloqueia Jackson Investment I desde o início. Você ganha um bônus de negociação de 10% ao negociar com o Dr. Jackson. A cada 3 dias você pode ligar para ele e pedir que venha negociar na sua loja.
 dsp_former_assistant_contact,Dr. Jackson
-dsp_former_assistant_bonus_buy,"Negociando com o Dr. Jackson: preço de compra -10%"
-dsp_former_assistant_bonus_sell,"Negociando com o Dr. Jackson: preço de venda +10%"
+dsp_former_assistant_bonus_buy,Ex-assistente
+dsp_former_assistant_bonus_sell,Ex-assistente
 dsp_former_assistant_call_1,"Sou eu. Doutor, o senhor pode passar na loja amanhã? Tem uma coisa que eu gostaria que o senhor desse uma olhada."
 dsp_former_assistant_call_2,Combinado. Até amanhã.
 dsp_phone_frugal_name,Conta de Telefone Salgada
@@ -85,8 +85,8 @@ dsp_no_questions_name,"Sem Perguntas"
 dsp_no_questions_description,"As etiquetas de roubado e contrabando são removidas de todos os itens. As inspeções são removidas. Este save não pode completar a conquista “Clean Hands”."
 dsp_share_cigarette_name,"Compartilhar o Cigarro"
 dsp_share_cigarette_description,Voce pode compartilhar um maco de cigarros com um cliente: +50+10% de orcamento, +0.6 de multiplicador de reputacao comercial e 5% de bonus comercial. Cigarros genuinos dao o dobro dos falsos.
-dsp_share_cigarette_bonus_buy,"Compartilhar o Cigarro: preço de compra"
-dsp_share_cigarette_bonus_sell,"Compartilhar o Cigarro: preço de venda"
+dsp_share_cigarette_bonus_buy,Compartilhar cigarro
+dsp_share_cigarette_bonus_sell,Compartilhar cigarro
 dsp_share_cigarette_no_customer,Atenda um cliente primeiro, depois compartilhe um cigarro.
 dsp_share_cigarette_already,Este cliente já fumou um cigarro com você.
 dsp_share_cigarette_line_genuine_1,"Agora sim, isso é do bom. Valeu — hoje eu consigo gastar um pouco mais."
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"Na verdade é um compartimento oculto, não uma lixei
 dsp_trashcan_desc_ondump,"Esta lixeira não tem fundo — tudo o que você colocar cai direto no chão do lixão. Você pode pegar de volta antes que a noite termine."
 dsp_opening_bonus_name,Bônus de Abertura
 dsp_opening_bonus_description,Voce ganha 7% de bonus comercial, reduzido em 1% por dia ate acabar. Ao chegar a zero, o perk e removido.
-dsp_opening_bonus_bonus_buy,Bônus de Abertura: preço de compra -X%
-dsp_opening_bonus_bonus_sell,Bônus de Abertura: preço de venda +X%
+dsp_opening_bonus_bonus_buy,Bonus de abertura
+dsp_opening_bonus_bonus_sell,Bonus de abertura
 dsp_byproduct_name,Negócio Paralelo do Fornecedor
 dsp_byproduct_description,"Depois de uma negociação bem-sucedida, todos os fornecedores voltam mais uma vez com itens parecidos com a linha principal. O valor total desses itens cresce com os dias e eles são sempre vendidos a preço de atacado."
-dsp_byproduct_wholesale,Preço de atacado: preço de compra -X%
+dsp_byproduct_wholesale,Atacado
 dsp_byproduct_return_brewer,O representante mandou eu trazer o resto da mercadoria também. Dá uma olhada.
 dsp_byproduct_return_chemist,Fiz de bobeira. Quer?
 dsp_byproduct_return_pharma,Um amigo seu me pediu para avisar: não pergunte.
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,Suprimento da sorte
 dsp_lucky_supply_description,Toda semana Georgio passa para negociar trazendo 1 garrafa de Sorte Líquida e 4 itens totalmente aleatórios.
 dsp_thousand_miles_name,A Thousand Miles
 dsp_thousand_miles_description,Enquanto a música toca você ganha 5% de bônus de negociação.
-dsp_thousand_miles_bonus_buy,Música tocando: +X% de bônus
-dsp_thousand_miles_bonus_sell,Música tocando: +X% de bônus
+dsp_thousand_miles_bonus_buy,Musica tocando
+dsp_thousand_miles_bonus_sell,Musica tocando
 dsp_one_for_ten_thousand_name,Um por dez mil
 dsp_one_for_ten_thousand_description,A reputação de todas as facções muda ao mesmo tempo e na mesma medida.
 dsp_buddy_hi_1,"E aí, parceiro, aqui estou eu de novo."
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,Tóquio-3
 dsp_tokyo_3_description,Seu aluguel aumenta pela metade e os preços dos imóveis dobram. Você começa com um letreiro de neon de armas de fogo.
 dsp_double_minded_name,Dupla opinião
 dsp_double_minded_description,Nos dias ímpares você ganha 5% de bônus de comércio ao negociar com mulheres; nos dias pares passa para os homens.
-dsp_double_minded_bonus,Gênero correspondente: +X% de bônus de comércio
+dsp_double_minded_bonus,Genero compativel
 dsp_berserker_name,Berserker
 dsp_berserker_description,Tomar pó dos sonhos faz você sonambular à noite. Ferimentos leves não atrapalham suas ações.
 dsp_vampire_name,Vampiro
 dsp_vampire_description,Voce precisa beber bolsas de sangue regularmente, senao sofre -8% de penalidade comercial. Beber sangue azul concede o perk Bonus de abertura.
-dsp_vampire_penalty,Sedento: -X% de penalidade de comércio
+dsp_vampire_penalty,Sede
 dsp_vampire_bc_soon,Vampiro: sede em {0} dia(s)
 dsp_vampire_bc_now,Vampiro: sedento
 dsp_vampire_bc_bags,bolsas de sangue {0}

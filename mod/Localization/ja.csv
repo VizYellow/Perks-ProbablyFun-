@@ -21,8 +21,8 @@ dsp_former_assistant_name,元助手
 dsp_former_assistant_discount_name,元助手
 dsp_former_assistant_description,最初からジャクソン投資Iが解放される。ジャクソン博士との取引で10%の取引ボーナスを得る。3日に1回、彼に電話して店へ来てもらえる。
 dsp_former_assistant_contact,ジャクソン博士
-dsp_former_assistant_bonus_buy,"ジャクソン博士との取引：買値 -10%"
-dsp_former_assistant_bonus_sell,"ジャクソン博士との取引：売値 +10%"
+dsp_former_assistant_bonus_buy,元助手
+dsp_former_assistant_bonus_sell,元助手
 dsp_former_assistant_call_1,"俺だ。博士、明日店に寄ってもらえないか。見てもらいたい物があるんだ。"
 dsp_former_assistant_call_2,わかった。明日会おう。
 dsp_phone_frugal_name,泣ける通話料
@@ -85,8 +85,8 @@ dsp_no_questions_name,"詮索無用"
 dsp_no_questions_description,"すべての物品から盗品・密輸品のタグが取り除かれる。検査もなくなる。このセーブでは「クリーンハンズ」実績を達成できない。"
 dsp_share_cigarette_name,"煙草のお裾分け"
 dsp_share_cigarette_description,お客とタバコを一箱分け合うと、その予算が50+10%、取引声望倍率が0.6増え、5%の取引ボーナスを得ます。正規品は偽物の2倍の効果があります。
-dsp_share_cigarette_bonus_buy,"煙草のお裾分け：買値"
-dsp_share_cigarette_bonus_sell,"煙草のお裾分け：売値"
+dsp_share_cigarette_bonus_buy,タバコの共有
+dsp_share_cigarette_bonus_sell,タバコの共有
 dsp_share_cigarette_no_customer,先に客を1人接客してから、煙草を差し出そう。
 dsp_share_cigarette_already,この客にはもう煙草を勧めている。
 dsp_share_cigarette_line_genuine_1,"こいつはいい奴だ。ありがてえ、今日は少し多く買えるな。"
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"これは実は隠し区画で、ゴミ箱ではな�
 dsp_trashcan_desc_ondump,"このゴミ箱には底がない。入れた物はそのまま廃棄場の地面まで落ちる。夜が明ける前に取り戻せる。"
 dsp_opening_bonus_name,開店ボーナス
 dsp_opening_bonus_description,7%の取引ボーナスを得ます。毎日1%ずつ減り、0になるとこのパークは消滅します。
-dsp_opening_bonus_bonus_buy,開店ボーナス：買値 -X%
-dsp_opening_bonus_bonus_sell,開店ボーナス：売値 +X%
+dsp_opening_bonus_bonus_buy,開店祝い
+dsp_opening_bonus_bonus_sell,開店祝い
 dsp_byproduct_name,取引先の副業
 dsp_byproduct_description,取引が成立すると、すべてのサプライヤーが主力商品に似た品を持ってもう一度やって来る。それら品の合計価値は日数とともに上がり、常に卸値で手に入る。
-dsp_byproduct_wholesale,卸値：買値 -X%
+dsp_byproduct_wholesale,卸売価格
 dsp_byproduct_return_brewer,代表に、余り物も届けるよう言われまして。ご覧ください。
 dsp_byproduct_return_chemist,ついでに作ったやつだ。いるか？
 dsp_byproduct_return_pharma,あなたの知り合いから伝言を預かっています。詮索はなしだ、と。
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,幸運の補給
 dsp_lucky_supply_description,ジョルジオは毎週、液体幸運1本と完全にランダムな4個の品を持って取引に訪れる。
 dsp_thousand_miles_name,千千静聴
 dsp_thousand_miles_description,音楽を再生している間、取引ボーナス+5%。
-dsp_thousand_miles_bonus_buy,音楽再生中：取引ボーナス+X%
-dsp_thousand_miles_bonus_sell,音楽再生中：取引ボーナス+X%
+dsp_thousand_miles_bonus_buy,音楽再生中
+dsp_thousand_miles_bonus_sell,音楽再生中
 dsp_one_for_ten_thousand_name,万人一心
 dsp_one_for_ten_thousand_description,すべての派閥の評判が同時に同じだけ変動する。
 dsp_buddy_hi_1,よお、相棒。また来たぜ。
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,第三新東京市
 dsp_tokyo_3_description,家賃が半分上がり、物件価格が倍になる。開始時に銃器ネオン看板を所持。
 dsp_double_minded_name,二心
 dsp_double_minded_description,奇数日は女性との取引で5%の取引ボーナス、偶数日は男性との取引で5%の取引ボーナス。
-dsp_double_minded_bonus,性別一致：+X% 取引ボーナス
+dsp_double_minded_bonus,性別一致
 dsp_berserker_name,バーサーカー
 dsp_berserker_description,夢の粉を服用すると夜に夢遊する。軽傷は行動を妨げない。
 dsp_vampire_name,吸血鬼
 dsp_vampire_description,定期的に血液バッグを飲まないと-8%の取引ペナルティを受けます。青い血を飲むと「開店祝い」パークを獲得します。
-dsp_vampire_penalty,渇き：-X% 取引ペナルティ
+dsp_vampire_penalty,渇き
 dsp_vampire_bc_soon,吸血鬼：{0}日後に渇き
 dsp_vampire_bc_now,吸血鬼：渇き中
 dsp_vampire_bc_bags,血液パック {0}

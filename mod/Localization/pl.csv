@@ -21,8 +21,8 @@ dsp_former_assistant_name,Były asystent
 dsp_former_assistant_discount_name,Były asystent
 dsp_former_assistant_description,Od początku odblokowuje Inwestycję Jacksona I. Handel z dr. Jacksonem daje ci 10% premii do handlu. Raz na 3 dni możesz zadzwonić po niego — przyjdzie i będzie handlował w twoim sklepie.
 dsp_former_assistant_contact,Dr Jackson
-dsp_former_assistant_bonus_buy,"Handel z dr. Jacksonem: cena kupna -10%"
-dsp_former_assistant_bonus_sell,"Handel z dr. Jacksonem: cena sprzedaży +10%"
+dsp_former_assistant_bonus_buy,Byly asystent
+dsp_former_assistant_bonus_sell,Byly asystent
 dsp_former_assistant_call_1,"To ja. Doktorze, możesz wpaść do sklepu jutro? Chciałbym, żebyś na coś spojrzał."
 dsp_former_assistant_call_2,Umowa. Do jutra.
 dsp_phone_frugal_name,Bolesny rachunek za telefon
@@ -85,8 +85,8 @@ dsp_no_questions_name,"Bez zbędnych pytań"
 dsp_no_questions_description,"Znaczniki „kradzione” i „kontrabanda” znikają z każdego przedmiotu. Kontrole zostają wyłączone. W tym zapisie nie zdobędziesz osiągnięcia „Czyste ręce”."
 dsp_share_cigarette_name,"Postaw papierosa"
 dsp_share_cigarette_description,Mozesz podzielic sie paczka papierosow z klientem: +50+10% budzetu, +0.6 mnoznika reputacji handlowej i 5% bonusu handlowego. Prawdziwe papierosy daja dwa razy tyle co podrobki.
-dsp_share_cigarette_bonus_buy,"Postaw papierosa: cena kupna"
-dsp_share_cigarette_bonus_sell,"Postaw papierosa: cena sprzedaży"
+dsp_share_cigarette_bonus_buy,Dzielenie sie papierosem
+dsp_share_cigarette_bonus_sell,Dzielenie sie papierosem
 dsp_share_cigarette_no_customer,Najpierw obsłuż klienta — dopiero potem postaw papierosa.
 dsp_share_cigarette_already,Ten klient już z tobą palił.
 dsp_share_cigarette_line_genuine_1,"O, to jest dobre. Dzięki — dziś stać mnie na trochę więcej."
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"To właściwie skrytka, a nie kosz na śmieci. Glinia
 dsp_trashcan_desc_ondump,"Ten kosz nie ma dna — cokolwiek do niego włożysz, spada prosto na podłogę wysypiska. Możesz to odzyskać przed końcem nocy."
 dsp_opening_bonus_name,Premia na otwarcie
 dsp_opening_bonus_description,Otrzymujesz 7% bonusu handlowego, ktory spada o 1% dziennie, az zniknie. Przy zerze perk zostaje usuniety.
-dsp_opening_bonus_bonus_buy,Premia na otwarcie: cena kupna -X%
-dsp_opening_bonus_bonus_sell,Premia na otwarcie: cena sprzedaży +X%
+dsp_opening_bonus_bonus_buy,Bonus otwarcia
+dsp_opening_bonus_bonus_sell,Bonus otwarcia
 dsp_byproduct_name,Dodatkowy biznes dostawców
 dsp_byproduct_description,Po udanej transakcji każdy dostawca przychodzi jeszcze raz z towarem podobnym do swojej głównej oferty. Łączna wartość tych towarów rośnie z upływem dni i zawsze jest to cena hurtowa.
-dsp_byproduct_wholesale,Cena hurtowa: cena kupna -X%
+dsp_byproduct_wholesale,Cena hurtowa
 dsp_byproduct_return_brewer,Przedstawiciel kazał mi przywieźć też resztę towaru. Niech pan spojrzy.
 dsp_byproduct_return_chemist,Zrobione przy okazji. Chcesz?
 dsp_byproduct_return_pharma,"Pewien pański znajomy prosił, żebym przekazał: nie pytać."
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,Zapas szczęścia
 dsp_lucky_supply_description,"Georgio co tydzień przychodzi handlować, przynosząc 1 butelkę Płynnego Szczęścia i 4 całkowicie losowe przedmioty."
 dsp_thousand_miles_name,A Thousand Miles
 dsp_thousand_miles_description,"Gdy gra muzyka, dostajesz 5% bonusu do handlu."
-dsp_thousand_miles_bonus_buy,Muzyka gra: +X% bonusu
-dsp_thousand_miles_bonus_sell,Muzyka gra: +X% bonusu
+dsp_thousand_miles_bonus_buy,Gra muzyka
+dsp_thousand_miles_bonus_sell,Gra muzyka
 dsp_one_for_ten_thousand_name,Jeden za dziesięć tysięcy
 dsp_one_for_ten_thousand_description,Reputacja wszystkich frakcji zmienia się naraz i o tyle samo.
 dsp_buddy_hi_1,"Hej stary, to znowu ja."
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,Tokyo-3
 dsp_tokyo_3_description,"Twój czynsz rośnie o połowę, a ceny nieruchomości się podwajają. Zaczynasz z neonową reklamą broni palnej."
 dsp_double_minded_name,Dwulicowość
 dsp_double_minded_description,W dni nieparzyste zyskujesz 5% premii handlowej przy handlu z kobietami; w dni parzyste dotyczy to mężczyzn.
-dsp_double_minded_bonus,Zgodna płeć: +X% premii handlowej
+dsp_double_minded_bonus,Zgodna plec
 dsp_berserker_name,Berserker
 dsp_berserker_description,"Zażycie pyłu snów sprawia, że lunatykujesz nocą. Lekkie rany nie utrudniają twoich działań."
 dsp_vampire_name,Wampir
 dsp_vampire_description,Musisz regularnie pic worki z krwia, inaczej otrzymujesz -8% kary handlowej. Picie niebieskiej krwi daje perk Bonus otwarcia.
-dsp_vampire_penalty,Spragniony: -X% kary handlowej
+dsp_vampire_penalty,Pragnienie
 dsp_vampire_bc_soon,Wampir: pragnienie za {0} dzień/dni
 dsp_vampire_bc_now,Wampir: spragniony
 dsp_vampire_bc_bags,worki z krwią {0}

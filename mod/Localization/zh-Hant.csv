@@ -20,8 +20,8 @@ dsp_former_assistant_name,前助理
 dsp_former_assistant_discount_name,前助理
 dsp_former_assistant_description,初始解鎖傑克遜投資I。你在和傑克遜博士交易時獲得10%的交易獎勵。每3天一次，你可以通過電話聯繫博士上門交易。
 dsp_former_assistant_contact,傑克遜博士
-dsp_former_assistant_bonus_buy,與傑克遜博士交易：買入價格 -10%
-dsp_former_assistant_bonus_sell,與傑克遜博士交易：賣出價格 +10%
+dsp_former_assistant_bonus_buy,前助理
+dsp_former_assistant_bonus_sell,前助理
 dsp_former_assistant_call_1,是我。博士，明天有空來店裡一趟嗎？有些東西想請你看看。
 dsp_former_assistant_call_2,成交。明天見。
 dsp_phone_frugal_name,令人心疼的話費
@@ -84,8 +84,8 @@ dsp_no_questions_name,莫問來路
 dsp_no_questions_description,移除所有物品的贓物和違禁品標籤。移除搜查。本存檔不能完成「乾淨的手」成就。
 dsp_share_cigarette_name,有煙同享
 dsp_share_cigarette_description,你可以和顧客分享一包菸來增加其50+10%預算和0.6交易聲望倍率並獲得5%交易獎勵。正品菸會提供兩倍於贗品的好處。
-dsp_share_cigarette_bonus_buy,有煙同享：買入價格
-dsp_share_cigarette_bonus_sell,有煙同享：賣出價格
+dsp_share_cigarette_bonus_buy,有菸同享
+dsp_share_cigarette_bonus_sell,有菸同享
 dsp_share_cigarette_no_customer,先接待一位顧客，再分享香菸。
 dsp_share_cigarette_already,這位顧客已經抽過你的煙了。
 dsp_share_cigarette_line_genuine_1,這可是好東西。謝了，今天我可以多買點。
@@ -123,11 +123,11 @@ dsp_trashcan_desc_notrash,這其實是個暗格而非垃圾桶，條子看不到
 dsp_trashcan_desc_ondump,這個垃圾桶根本沒有底，放進去的物品會立刻掉到垃圾傾倒場的地面。但你可以在過夜前取回。
 dsp_opening_bonus_name,開門紅
 dsp_opening_bonus_description,獲得7%的交易獎勵，每天減少1%，直到這個效果消失。效果歸零後本特質會消失。
-dsp_opening_bonus_bonus_buy,開門紅：買入價格 -X%
-dsp_opening_bonus_bonus_sell,開門紅：賣出價格 +X%
+dsp_opening_bonus_bonus_buy,開門紅
+dsp_opening_bonus_bonus_sell,開門紅
 dsp_byproduct_name,廠商副業
 dsp_byproduct_description,在成功交易後，所有廠商會攜帶和主營業務相似的物品再來一次。這些物品的總價值會隨天數提升且總是批發價。
-dsp_byproduct_wholesale,批發價：買入價格 -X%
+dsp_byproduct_wholesale,批發價
 dsp_byproduct_return_brewer,代表讓我連餘貨也送過來，您看看吧。
 dsp_byproduct_return_chemist,順手做的，來點？
 dsp_byproduct_return_pharma,一位您認識的朋友託我告訴您：別多問。
@@ -537,8 +537,8 @@ dsp_lucky_supply_name,幸運補給
 dsp_lucky_supply_description,喬治奧每週都會攜帶1瓶液體好運和4件完全隨機的物品上門交易。
 dsp_thousand_miles_name,千千靜聽
 dsp_thousand_miles_description,播放音樂時，獲得5%交易獎勵。
-dsp_thousand_miles_bonus_buy,音樂中：+X% 交易獎勵
-dsp_thousand_miles_bonus_sell,音樂中：+X% 交易獎勵
+dsp_thousand_miles_bonus_buy,音樂中
+dsp_thousand_miles_bonus_sell,音樂中
 dsp_one_for_ten_thousand_name,萬眾一心
 dsp_one_for_ten_thousand_description,所有派系聲望相同且平均變化。
 dsp_buddy_hi_1,夥計，我又來了。
@@ -647,12 +647,12 @@ dsp_tokyo_3_name,第三新東京市
 dsp_tokyo_3_description,房租提高一半，房價翻倍。初始獲得槍械霓虹燈牌。
 dsp_double_minded_name,搖擺
 dsp_double_minded_description,在奇數日和女性交易時獲得5%交易獎勵，在偶數日則改為和男性。
-dsp_double_minded_bonus,性別匹配：+X% 交易獎勵
+dsp_double_minded_bonus,性別匹配
 dsp_berserker_name,狂戰士
 dsp_berserker_description,服用夢塵會讓你在夜間夢遊。輕傷不會阻礙你的行動。
 dsp_vampire_name,吸血鬼
 dsp_vampire_description,你需要定期吸取血袋，否則會受到-8%交易懲罰。吸取藍血會使你獲得開門紅特質。
-dsp_vampire_penalty,飢渴：-X% 交易懲罰
+dsp_vampire_penalty,飢渴
 dsp_vampire_bc_soon,吸血鬼 {0}天後飢渴
 dsp_vampire_bc_now,吸血鬼 飢渴中
 dsp_vampire_bc_bags,血袋 {0}

@@ -21,8 +21,8 @@ dsp_former_assistant_name,Ehemaliger Assistent
 dsp_former_assistant_discount_name,Ehemaliger Assistent
 dsp_former_assistant_description,"Schaltet Jackson-Investition I von Anfang an frei. Beim Handel mit Dr. Jackson bekommst du 10% Handelsbonus. Alle 3 Tage kannst du ihn anrufen, damit er kommt und mit deinem Laden handelt."
 dsp_former_assistant_contact,Dr. Jackson
-dsp_former_assistant_bonus_buy,"Handel mit Dr. Jackson: Einkaufspreis -10%"
-dsp_former_assistant_bonus_sell,"Handel mit Dr. Jackson: Verkaufspreis +10%"
+dsp_former_assistant_bonus_buy,Ehem. Assistent
+dsp_former_assistant_bonus_sell,Ehem. Assistent
 dsp_former_assistant_call_1,"Ich bin's. Doktor, kannst du morgen im Laden vorbeikommen? Ich habe da etwas, das du dir ansehen solltest."
 dsp_former_assistant_call_2,Abgemacht. Bis morgen.
 dsp_phone_frugal_name,Schmerzhafte Telefonrechnung
@@ -85,8 +85,8 @@ dsp_no_questions_name,"Keine Fragen"
 dsp_no_questions_description,"Gestohlen- und Schmuggelware-Markierungen werden von allen Gegenständen entfernt. Kontrollen entfallen. Dieser Spielstand kann die Errungenschaft ""Saubere Hände"" nicht abschließen."
 dsp_share_cigarette_name,"Eine rauchen"
 dsp_share_cigarette_description,Du kannst eine Packung Zigaretten mit einem Kunden teilen: +50+10% Budget, +0.6 Handelsruf-Multiplikator und 5% Handelsbonus. Echte Zigaretten geben doppelt so viel wie gefaelschte.
-dsp_share_cigarette_bonus_buy,"Eine rauchen: Einkaufspreis"
-dsp_share_cigarette_bonus_sell,"Eine rauchen: Verkaufspreis"
+dsp_share_cigarette_bonus_buy,Zigaretten teilen
+dsp_share_cigarette_bonus_sell,Zigaretten teilen
 dsp_share_cigarette_no_customer,"Bediene zuerst einen Kunden, dann rauchst du eine mit ihm."
 dsp_share_cigarette_already,Dieser Kunde hat mit dir schon eine geraucht.
 dsp_share_cigarette_line_genuine_1,"Das ist mal das Gute. Danke – heute kann ich mir etwas mehr leisten."
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"Er ist eigentlich ein Geheimfach, kein Mülleimer. Di
 dsp_trashcan_desc_ondump,"Dieser Mülleimer hat keinen Boden – alles, was du hineinlegst, fällt direkt auf den Boden der Deponie. Du kannst es vor Tagesende zurückholen."
 dsp_opening_bonus_name,Eröffnungsbonus
 dsp_opening_bonus_description,Du erhaeltst 7% Handelsbonus, der taeglich um 1% sinkt, bis er weg ist. Bei null wird der Perk entfernt.
-dsp_opening_bonus_bonus_buy,Eröffnungsbonus: Einkaufspreis -X%
-dsp_opening_bonus_bonus_sell,Eröffnungsbonus: Verkaufspreis +X%
+dsp_opening_bonus_bonus_buy,Eroeffnungsbonus
+dsp_opening_bonus_bonus_sell,Eroeffnungsbonus
 dsp_byproduct_name,Nebengeschäft der Lieferanten
 dsp_byproduct_description,"Nach einem erfolgreichen Geschäft kommen alle Lieferanten noch einmal mit Waren vorbei, die ihrem Hauptsortiment ähneln. Der Gesamtwert dieser Waren steigt mit den Tagen, und sie gehen immer zum Großhandelspreis."
-dsp_byproduct_wholesale,Großhandelspreis: Einkaufspreis -X%
+dsp_byproduct_wholesale,Grosshandel
 dsp_byproduct_return_brewer,"Der Vertreter hat mich gebeten, auch die übrige Ware vorbeizubringen. Sehen Sie selbst."
 dsp_byproduct_return_chemist,Nebenbei gemacht. Willst du was?
 dsp_byproduct_return_pharma,"Ein Freund von Ihnen hat mich gebeten, Ihnen auszurichten: Fragen Sie nicht."
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,Glücksnachschub
 dsp_lucky_supply_description,Georgio kommt jede Woche zum Handeln vorbei und bringt 1 Flasche Flüssiges Glück sowie 4 völlig zufällige Gegenstände mit.
 dsp_thousand_miles_name,A Thousand Miles
 dsp_thousand_miles_description,"Solange Musik läuft, bekommst du einen Handelsbonus von 5%."
-dsp_thousand_miles_bonus_buy,Musik läuft: +X% Handelsbonus
-dsp_thousand_miles_bonus_sell,Musik läuft: +X% Handelsbonus
+dsp_thousand_miles_bonus_buy,Musik laeuft
+dsp_thousand_miles_bonus_sell,Musik laeuft
 dsp_one_for_ten_thousand_name,Einer für Zehntausend
 dsp_one_for_ten_thousand_description,Der Ruf aller Fraktionen ändert sich gleichzeitig und gleich stark.
 dsp_buddy_hi_1,"Alter, ich bin wieder da."
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,Tokyo-3
 dsp_tokyo_3_description,Deine Miete ist um die Hälfte erhöht und die Immobilienpreise sind verdoppelt. Du beginnst mit einer Neonreklame für Schusswaffen.
 dsp_double_minded_name,Wankelmütig
 dsp_double_minded_description,An ungeraden Tagen erhältst du einen Handelsbonus von 5% beim Handel mit Frauen; an geraden Tagen gilt er für Männer.
-dsp_double_minded_bonus,Geschlecht passend: +X% Handelsbonus
+dsp_double_minded_bonus,Geschlecht passt
 dsp_berserker_name,Berserker
 dsp_berserker_description,Traumstaub lässt dich nachts schlafwandeln. Leichte Verletzungen behindern deine Handlungen nicht.
 dsp_vampire_name,Vampir
 dsp_vampire_description,Du musst regelmaessig Blutbeutel trinken, sonst erleidest du -8% Handelsstrafe. Blaues Blut verleiht dir den Perk Eroeffnungsbonus.
-dsp_vampire_penalty,Durstig: -X% Handelsnachteil
+dsp_vampire_penalty,Durst
 dsp_vampire_bc_soon,Vampir: durstig in {0} Tag(en)
 dsp_vampire_bc_now,Vampir: durstig
 dsp_vampire_bc_bags,Blutbeutel {0}

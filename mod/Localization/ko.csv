@@ -21,8 +21,8 @@ dsp_former_assistant_name,전직 비서
 dsp_former_assistant_discount_name,전직 비서
 dsp_former_assistant_description,시작부터 잭슨 투자 I이 해금됩니다. 잭슨 박사와 거래할 때 10% 거래 보너스를 받습니다. 3일마다 한 번 그를 불러 가게로 오게 할 수 있습니다.
 dsp_former_assistant_contact,잭슨 박사
-dsp_former_assistant_bonus_buy,"잭슨 박사와 거래: 구매가 -10%"
-dsp_former_assistant_bonus_sell,"잭슨 박사와 거래: 판매가 +10%"
+dsp_former_assistant_bonus_buy,전임 비서
+dsp_former_assistant_bonus_sell,전임 비서
 dsp_former_assistant_call_1,"나야. 박사님 내일 가게에 들러 주실 수 있나요? 보여 드리고 싶은 게 있습니다."
 dsp_former_assistant_call_2,좋아. 내일 봐.
 dsp_phone_frugal_name,뼈아픈 전화요금
@@ -85,8 +85,8 @@ dsp_no_questions_name,"묻지도 따지지도 않음"
 dsp_no_questions_description,"모든 물건에서 장물과 밀수품 태그가 제거됩니다. 검문이 사라집니다. 이 세이브에서는 ""깨끗한 손"" 업적을 달성할 수 없습니다."
 dsp_share_cigarette_name,"담배 한 대 나눔"
 dsp_share_cigarette_description,손님과 담배 한 갑을 나누면 예산이 50+10%, 거래 평판 배율이 0.6 증가하고 5% 거래 보너스를 얻습니다. 정품은 가짜의 두 배 효과입니다.
-dsp_share_cigarette_bonus_buy,"담배 한 대 나눔: 구매가"
-dsp_share_cigarette_bonus_sell,"담배 한 대 나눔: 판매가"
+dsp_share_cigarette_bonus_buy,담배 나눔
+dsp_share_cigarette_bonus_sell,담배 나눔
 dsp_share_cigarette_no_customer,먼저 손님을 응대한 뒤 담배를 권하세요.
 dsp_share_cigarette_already,이 손님은 이미 당신과 담배를 나눴습니다.
 dsp_share_cigarette_line_genuine_1,"이거야 진짜 좋은 거. 고마워 — 오늘은 좀 더 쓸 수 있겠어."
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"실은 쓰레기통이 아니라 은밀한 보관칸�
 dsp_trashcan_desc_ondump,"이 쓰레기통은 바닥이 없어 넣은 물건이 곧바로 쓰레기장 바닥으로 떨어집니다. 밤이 끝나기 전에 되찾을 수 있습니다."
 dsp_opening_bonus_name,개업 보너스
 dsp_opening_bonus_description,7%의 거래 보너스를 얻습니다. 매일 1%씩 줄어들며, 0이 되면 이 특성은 사라집니다.
-dsp_opening_bonus_bonus_buy,개업 보너스: 구매가 -X%
-dsp_opening_bonus_bonus_sell,개업 보너스: 판매가 +X%
+dsp_opening_bonus_bonus_buy,개업 특수
+dsp_opening_bonus_bonus_sell,개업 특수
 dsp_byproduct_name,공급업자의 부업
 dsp_byproduct_description,거래가 성사되면 모든 공급업체가 주력 상품과 비슷한 물건을 들고 한 번 더 찾아옵니다. 그 물건들의 총가치는 날이 갈수록 올라가며 항상 도매가입니다.
-dsp_byproduct_wholesale,도매가: 구매가 -X%
+dsp_byproduct_wholesale,도매가
 dsp_byproduct_return_brewer,대표가 남는 물건도 가져오라고 했습니다. 한번 보시죠.
 dsp_byproduct_return_chemist,만드는 김에 만든 거야. 좀 할래?
 dsp_byproduct_return_pharma,아시는 분이 전해 달라고 하셨습니다. 캐묻지 마시라고요.
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,행운 보급
 dsp_lucky_supply_description,조르지오는 매주 액체 행운 1병과 완전히 무작위인 물건 4개를 가지고 거래하러 옵니다.
 dsp_thousand_miles_name,천천정청
 dsp_thousand_miles_description,음악을 재생하는 동안 거래 보너스 5%를 얻습니다.
-dsp_thousand_miles_bonus_buy,음악 재생 중: 거래 보너스 +X%
-dsp_thousand_miles_bonus_sell,음악 재생 중: 거래 보너스 +X%
+dsp_thousand_miles_bonus_buy,음악 재생 중
+dsp_thousand_miles_bonus_sell,음악 재생 중
 dsp_one_for_ten_thousand_name,만인일심
 dsp_one_for_ten_thousand_description,모든 파벌의 평판이 동시에 같은 폭으로 변합니다.
 dsp_buddy_hi_1,"이봐 친구, 나 또 왔어."
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,제3신도쿄시
 dsp_tokyo_3_description,"집세가 절반 오르고, 부동산 가격이 두 배가 된다. 시작 시 총기 네온 간판을 가진다."
 dsp_double_minded_name,이중적인 마음
 dsp_double_minded_description,"홀수일에는 여성과 거래할 때 5% 거래 보너스, 짝수일에는 남성과 거래할 때 5% 거래 보너스."
-dsp_double_minded_bonus,성별 일치: +X% 거래 보너스
+dsp_double_minded_bonus,성별 일치
 dsp_berserker_name,버서커
 dsp_berserker_description,꿈가루를 복용하면 밤에 몽유한다. 가벼운 부상은 행동을 방해하지 않는다.
 dsp_vampire_name,뱀파이어
 dsp_vampire_description,정기적으로 혈액팩을 마셔야 하며, 그러지 않으면 -8% 거래 페널티를 받습니다. 푸른 피를 마시면 '개업 특수' 특성을 얻습니다.
-dsp_vampire_penalty,목마름: -X% 거래 패널티
+dsp_vampire_penalty,갈증
 dsp_vampire_bc_soon,뱀파이어: {0}일 후 갈증
 dsp_vampire_bc_now,뱀파이어: 갈증
 dsp_vampire_bc_bags,혈액팩 {0}

@@ -21,8 +21,8 @@ dsp_former_assistant_name,Бывший ассистент
 dsp_former_assistant_discount_name,Бывший ассистент
 dsp_former_assistant_description,«Инвестиции Джексона I» открыты с самого начала. При торговле с доктором Джексоном вы получаете 10% бонус к торговле. Раз в 3 дня вы можете позвонить ему, чтобы он пришёл и поторговал с вашим магазином.
 dsp_former_assistant_contact,Доктор Джексон
-dsp_former_assistant_bonus_buy,"Торговля с доктором Джексоном: цена покупки -10%"
-dsp_former_assistant_bonus_sell,"Торговля с доктором Джексоном: цена продажи +10%"
+dsp_former_assistant_bonus_buy,Бывший ассистент
+dsp_former_assistant_bonus_sell,Бывший ассистент
 dsp_former_assistant_call_1,"Это я. Доктор, вы можете зайти в магазин завтра? Есть кое-что, на что я хотел бы, чтобы вы взглянули."
 dsp_former_assistant_call_2,Договорились. До завтра.
 dsp_phone_frugal_name,Болезненный счёт за телефон
@@ -85,8 +85,8 @@ dsp_no_questions_name,"Без лишних вопросов"
 dsp_no_questions_description,"С всех предметов снимаются метки «краденое» и «контрабанда». Проверки отключены. В этом сохранении нельзя получить достижение ""Clean Hands""."
 dsp_share_cigarette_name,"Угостить сигареткой"
 dsp_share_cigarette_description,Вы можете поделиться пачкой сигарет с покупателем: +50+10% бюджета, +0.6 множителя торговой репутации и 5% бонуса к сделке. Настоящие сигареты дают вдвое больше поддельных.
-dsp_share_cigarette_bonus_buy,"Угостить сигареткой: цена покупки"
-dsp_share_cigarette_bonus_sell,"Угостить сигареткой: цена продажи"
+dsp_share_cigarette_bonus_buy,Угощение сигаретой
+dsp_share_cigarette_bonus_sell,Угощение сигаретой
 dsp_share_cigarette_no_customer,Сначала обслужите клиента, а потом угощайте сигаретой.
 dsp_share_cigarette_already,Этот клиент уже получал от вас сигарету.
 dsp_share_cigarette_line_genuine_1,"Вот это хорошая вещь. Спасибо — сегодня я могу позволить себе чуть больше."
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"На самом деле это тайник, а не
 dsp_trashcan_desc_ondump,"У этого мусорного бака нет дна — всё, что вы положите внутрь, падает прямо на пол Свалки. До конца ночи вы можете это забрать."
 dsp_opening_bonus_name,Стартовый бонус
 dsp_opening_bonus_description,Вы получаете 7% к торговле, каждый день минус 1%, пока эффект не иссякнет. При нуле перк исчезает.
-dsp_opening_bonus_bonus_buy,Стартовый бонус: цена покупки -X%
-dsp_opening_bonus_bonus_sell,Стартовый бонус: цена продажи +X%
+dsp_opening_bonus_bonus_buy,Бонус открытия
+dsp_opening_bonus_bonus_sell,Бонус открытия
 dsp_byproduct_name,Побочный бизнес поставщиков
 dsp_byproduct_description,"После успешной сделки каждый поставщик приходит ещё раз с товаром, похожим на его основной ассортимент. Общая стоимость этих товаров растёт со днями, и они всегда идут по оптовой цене."
-dsp_byproduct_wholesale,Оптовая цена: цена покупки -X%
+dsp_byproduct_wholesale,Опт
 dsp_byproduct_return_brewer,Представитель попросил меня привезти и остатки товара. Взгляните.
 dsp_byproduct_return_chemist,Сделал по-быстрому. Нужно?
 dsp_byproduct_return_pharma,Один ваш знакомый просил передать: не спрашивайте.
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,Поставка удачи
 dsp_lucky_supply_description,Каждую неделю Джорджио приходит торговать и приносит 1 бутылку Жидкой удачи и 4 совершенно случайных предмета.
 dsp_thousand_miles_name,A Thousand Miles
 dsp_thousand_miles_description,"Пока играет музыка, вы получаете 5% бонуса к сделкам."
-dsp_thousand_miles_bonus_buy,Играет музыка: +X% к сделкам
-dsp_thousand_miles_bonus_sell,Играет музыка: +X% к сделкам
+dsp_thousand_miles_bonus_buy,Играет музыка
+dsp_thousand_miles_bonus_sell,Играет музыка
 dsp_one_for_ten_thousand_name,Один за десять тысяч
 dsp_one_for_ten_thousand_description,Репутация всех фракций меняется одновременно и одинаково.
 dsp_buddy_hi_1,"Здорово, приятель, это снова я."
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,Токио-3
 dsp_tokyo_3_description,"Ваша аренда увеличена наполовину, а цены на недвижимость удвоены. Вы начинаете с неоновой вывеской «Оружие»."
 dsp_double_minded_name,Двойственность
 dsp_double_minded_description,В нечётные дни вы получаете 5% торгового бонуса при торговле с женщинами; в чётные — с мужчинами.
-dsp_double_minded_bonus,Совпадение пола: +X% торгового бонуса
+dsp_double_minded_bonus,Совпадение пола
 dsp_berserker_name,Берсерк
 dsp_berserker_description,Приём пыльцы снов заставляет вас лунатить ночью. Лёгкие ранения не мешают вашим действиям.
 dsp_vampire_name,Вампир
 dsp_vampire_description,Нужно регулярно пить пакеты крови, иначе получите -8% штрафа к торговле. Синяя кровь даёт перк «Бонус открытия».
-dsp_vampire_penalty,Жажда: -X% торгового штрафа
+dsp_vampire_penalty,Жажда
 dsp_vampire_bc_soon,Вампир: жажда через {0} дн.
 dsp_vampire_bc_now,Вампир: жажда
 dsp_vampire_bc_bags,пакеты крови {0}

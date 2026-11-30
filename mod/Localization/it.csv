@@ -21,8 +21,8 @@ dsp_former_assistant_name,Ex assistente
 dsp_former_assistant_discount_name,Ex assistente
 dsp_former_assistant_description,Sblocca Investimento Jackson I fin dall'inizio. Ottieni un bonus commerciale del 10% quando tratti con il Dott. Jackson. Ogni 3 giorni puoi chiamarlo per farlo venire a commerciare nel tuo negozio.
 dsp_former_assistant_contact,Dott. Jackson
-dsp_former_assistant_bonus_buy,"Commercio con il Dott. Jackson: prezzo d'acquisto -10%"
-dsp_former_assistant_bonus_sell,"Commercio con il Dott. Jackson: prezzo di vendita +10%"
+dsp_former_assistant_bonus_buy,Ex assistente
+dsp_former_assistant_bonus_sell,Ex assistente
 dsp_former_assistant_call_1,"Sono io. Dottore, può passare domani in negozio? C'è una cosa che vorrei farle vedere."
 dsp_former_assistant_call_2,Affare fatto. A domani.
 dsp_phone_frugal_name,Bolletta del telefono salata
@@ -85,8 +85,8 @@ dsp_no_questions_name,"Nessuna domanda"
 dsp_no_questions_description,"I tag rubato e contrabbando vengono rimossi da ogni oggetto. Le ispezioni vengono rimosse. Con questo salvataggio non puoi completare l'obiettivo ""Mani pulite""."
 dsp_share_cigarette_name,"Offri da fumare"
 dsp_share_cigarette_description,Puo condividere un pacchetto di sigarette con un cliente: +50+10% di budget, +0.6 di moltiplicatore di reputazione commerciale e 5% di bonus commerciale. Le sigarette autentiche danno il doppio delle false.
-dsp_share_cigarette_bonus_buy,"Offri da fumare: prezzo d'acquisto"
-dsp_share_cigarette_bonus_sell,"Offri da fumare: prezzo di vendita"
+dsp_share_cigarette_bonus_buy,Condivisione della sigaretta
+dsp_share_cigarette_bonus_sell,Condivisione della sigaretta
 dsp_share_cigarette_no_customer,Prima servi un cliente, poi offri una sigaretta.
 dsp_share_cigarette_already,Questo cliente ha già fumato con te.
 dsp_share_cigarette_line_genuine_1,"Questa sì che è roba buona. Grazie, oggi posso permettermi qualcosa in più."
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"In realtà è uno scomparto segreto, non un bidone de
 dsp_trashcan_desc_ondump,"Questo bidone non ha fondo: tutto ciò che ci metti cade dritto sul pavimento della discarica. Puoi riprendertelo prima che finisca la notte."
 dsp_opening_bonus_name,Bonus di apertura
 dsp_opening_bonus_description,Ottieni un 7% di bonus commerciale, ridotto dell'1% al giorno finche non svanisce. A zero il perk viene rimosso.
-dsp_opening_bonus_bonus_buy,Bonus di apertura: prezzo d'acquisto -X%
-dsp_opening_bonus_bonus_sell,Bonus di apertura: prezzo di vendita +X%
+dsp_opening_bonus_bonus_buy,Bonus di apertura
+dsp_opening_bonus_bonus_sell,Bonus di apertura
 dsp_byproduct_name,Attività collaterale dei fornitori
 dsp_byproduct_description,"Dopo una trattativa andata a buon fine, tutti i fornitori tornano una volta in più con merci simili alla loro linea principale. Il valore totale di queste merci cresce con i giorni e sono sempre a prezzo all'ingrosso."
-dsp_byproduct_wholesale,Prezzo all'ingrosso: prezzo d'acquisto -X%
+dsp_byproduct_wholesale,Ingrosso
 dsp_byproduct_return_brewer,Il rappresentante mi ha chiesto di portare anche il resto della merce. Dia un'occhiata.
 dsp_byproduct_return_chemist,Roba fatta di sfroso. Ne vuoi?
 dsp_byproduct_return_pharma,Un suo amico mi ha chiesto di dirle: non faccia domande.
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,Rifornimento fortunato
 dsp_lucky_supply_description,Ogni settimana Georgio passa a commerciare portando 1 bottiglia di Fortuna Liquida e 4 oggetti del tutto casuali.
 dsp_thousand_miles_name,A Thousand Miles
 dsp_thousand_miles_description,Mentre la musica suona ottieni un 5% di bonus commerciale.
-dsp_thousand_miles_bonus_buy,Musica attiva: +X% di bonus
-dsp_thousand_miles_bonus_sell,Musica attiva: +X% di bonus
+dsp_thousand_miles_bonus_buy,Musica in corso
+dsp_thousand_miles_bonus_sell,Musica in corso
 dsp_one_for_ten_thousand_name,Uno per diecimila
 dsp_one_for_ten_thousand_description,La reputazione di tutte le fazioni cambia insieme e nella stessa misura.
 dsp_buddy_hi_1,"Ehi amico, eccomi di nuovo."
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,Tokyo-3
 dsp_tokyo_3_description,Il tuo affitto aumenta della metà e i prezzi degli immobili raddoppiano. Inizi con un'insegna al neon per armi da fuoco.
 dsp_double_minded_name,Doppio pensiero
 dsp_double_minded_description,Nei giorni dispari ottieni un bonus commerciale del 5% commerciando con donne; nei giorni pari vale per gli uomini.
-dsp_double_minded_bonus,Genere corrispondente: +X% bonus commerciale
+dsp_double_minded_bonus,Sesso corrispondente
 dsp_berserker_name,Berserker
 dsp_berserker_description,La polvere dei sogni ti fa sonnambulare di notte. Le ferite lievi non ostacolano le tue azioni.
 dsp_vampire_name,Vampiro
 dsp_vampire_description,Devi bere sacche di sangue regolarmente, altrimenti subisci -8% di penalita commerciale. Bere sangue blu ti concede il perk Bonus di apertura.
-dsp_vampire_penalty,Assetato: -X% penalità commerciale
+dsp_vampire_penalty,Sete
 dsp_vampire_bc_soon,Vampiro: sete tra {0} giorno/i
 dsp_vampire_bc_now,Vampiro: assetato
 dsp_vampire_bc_bags,sacche di sangue {0}

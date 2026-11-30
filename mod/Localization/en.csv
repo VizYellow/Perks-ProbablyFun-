@@ -20,8 +20,8 @@ dsp_former_assistant_name,Former Assistant
 dsp_former_assistant_discount_name,Former Assistant
 dsp_former_assistant_description,Unlocks Jackson Investment I from the start. You get a 10% trade bonus when dealing with Dr. Jackson. Once every 3 days you can call him to come and trade with your store.
 dsp_former_assistant_contact,Dr. Jackson
-dsp_former_assistant_bonus_buy,"Trading with Dr. Jackson: buy price -10%"
-dsp_former_assistant_bonus_sell,"Trading with Dr. Jackson: sell price +10%"
+dsp_former_assistant_bonus_buy,Former Assistant
+dsp_former_assistant_bonus_sell,Former Assistant
 dsp_former_assistant_call_1,"It's me. Doctor, can you drop by the store tomorrow? There is something I would like you to look at."
 dsp_former_assistant_call_2,Deal. See you tomorrow.
 dsp_phone_frugal_name,Painful Phone Bill
@@ -84,8 +84,8 @@ dsp_no_questions_name,"No Questions Asked"
 dsp_no_questions_description,"Stolen and contraband tags are removed from every item. Inspections are removed. This save cannot complete the ""Clean Hands"" achievement."
 dsp_share_cigarette_name,"Share the Smoke"
 dsp_share_cigarette_description,You can share a pack of cigarettes with a customer to raise their budget by 50+10% and their trade reputation multiplier by 0.6, and gain a 5% trade bonus. Genuine cigarettes give twice the benefit of fakes.
-dsp_share_cigarette_bonus_buy,"Share the Smoke: buy price"
-dsp_share_cigarette_bonus_sell,"Share the Smoke: sell price"
+dsp_share_cigarette_bonus_buy,Share the Smoke
+dsp_share_cigarette_bonus_sell,Share the Smoke
 dsp_share_cigarette_no_customer,Serve a customer first, then share a cigarette.
 dsp_share_cigarette_already,This customer already had a smoke with you.
 dsp_share_cigarette_line_genuine_1,"Now that's the good stuff. Thanks - I can afford a bit more today."
@@ -123,11 +123,11 @@ dsp_trashcan_desc_notrash,"It is actually a hidden compartment, not a trash can.
 dsp_trashcan_desc_ondump,"This trash can has no bottom - anything you put in drops straight to the dumping grounds floor. You can take it back before the night ends."
 dsp_opening_bonus_name,Opening Bonus
 dsp_opening_bonus_description,Gain a 7% trade bonus, reduced by 1% each day until it runs out. Once it reaches zero the perk is removed.
-dsp_opening_bonus_bonus_buy,Opening Bonus: buy price -X%
-dsp_opening_bonus_bonus_sell,Opening Bonus: sell price +X%
+dsp_opening_bonus_bonus_buy,Opening Bonus
+dsp_opening_bonus_bonus_sell,Opening Bonus
 dsp_byproduct_name,Supplier Side Business
 dsp_byproduct_description,"After a successful deal, every supplier comes back once more with goods similar to their main line. The total value of those goods grows with the days, and they are always at wholesale price."
-dsp_byproduct_wholesale,Wholesale price: buy price -X%
+dsp_byproduct_wholesale,Wholesale
 dsp_byproduct_return_brewer,The rep asked me to bring the leftover goods over too. Take a look.
 dsp_byproduct_return_chemist,Made it on the side. Want some?
 dsp_byproduct_return_pharma,A friend of yours asked me to tell you: do not ask.
@@ -537,8 +537,8 @@ dsp_lucky_supply_name,Lucky Supply
 dsp_lucky_supply_description,"Every week Georgio comes by to trade, bringing 1 bottle of Liquid Luck and 4 completely random items."
 dsp_thousand_miles_name,A Thousand Miles
 dsp_thousand_miles_description,"While music is playing you gain a 5% trade bonus."
-dsp_thousand_miles_bonus_buy,Music playing: +X% trade bonus
-dsp_thousand_miles_bonus_sell,Music playing: +X% trade bonus
+dsp_thousand_miles_bonus_buy,Music Playing
+dsp_thousand_miles_bonus_sell,Music Playing
 dsp_one_for_ten_thousand_name,One for Ten Thousand
 dsp_one_for_ten_thousand_description,"Every faction's reputation changes by the same amount at the same time."
 dsp_buddy_hi_1,"Hey pal, it's me again."
@@ -647,12 +647,12 @@ dsp_tokyo_3_name,Tokyo-3
 dsp_tokyo_3_description,Your rent is increased by half and property prices are doubled. Start with a firearm neon sign.
 dsp_double_minded_name,Double-minded
 dsp_double_minded_description,On odd days you gain a 5% trade bonus when trading with women; on even days it switches to men.
-dsp_double_minded_bonus,Gender match: +X% trade bonus
+dsp_double_minded_bonus,Gender Match
 dsp_berserker_name,Berserker
 dsp_berserker_description,Taking dream dust makes you sleepwalk at night. Light injuries do not hinder your actions.
 dsp_vampire_name,Vampire
 dsp_vampire_description,You must drink blood bags regularly, or suffer a -8% trade penalty. Drinking blue blood grants you the Opening Bonus perk.
-dsp_vampire_penalty,Thirsty: -X% trade penalty
+dsp_vampire_penalty,Thirst
 dsp_vampire_bc_soon,Vampire: thirsty in {0} day(s)
 dsp_vampire_bc_now,Vampire: thirsty
 dsp_vampire_bc_bags,blood bags {0}

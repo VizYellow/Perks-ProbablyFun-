@@ -21,8 +21,8 @@ dsp_former_assistant_name,Antiguo ayudante
 dsp_former_assistant_discount_name,Antiguo ayudante
 dsp_former_assistant_description,Desbloquea Inversión Jackson I desde el principio. Obtienes un 10% de bonificación comercial al tratar con el Dr. Jackson. Cada 3 días puedes llamarle para que venga a comerciar con tu tienda.
 dsp_former_assistant_contact,Dr. Jackson
-dsp_former_assistant_bonus_buy,"Comerciar con el Dr. Jackson: precio de compra -10%"
-dsp_former_assistant_bonus_sell,"Comerciar con el Dr. Jackson: precio de venta +10%"
+dsp_former_assistant_bonus_buy,Antiguo asistente
+dsp_former_assistant_bonus_sell,Antiguo asistente
 dsp_former_assistant_call_1,"Soy yo. Doctor, ¿puede pasarse mañana por la tienda? Hay algo que me gustaría que viera."
 dsp_former_assistant_call_2,Hecho. Hasta mañana.
 dsp_phone_frugal_name,Factura telefónica dolorosa
@@ -85,8 +85,8 @@ dsp_no_questions_name,"Sin preguntas"
 dsp_no_questions_description,"Se eliminan las etiquetas de robado y de contrabando de todos los objetos. Se eliminan las inspecciones. Esta partida no puede completar el logro ""Manos limpias""."
 dsp_share_cigarette_name,"Invita a fumar"
 dsp_share_cigarette_description,Puedes compartir un paquete de cigarrillos con un cliente: +50+10% de presupuesto, +0.6 de multiplicador de reputacion comercial y 5% de bonificacion comercial. Los cigarrillos genuinos dan el doble que los falsos.
-dsp_share_cigarette_bonus_buy,"Invita a fumar: precio de compra"
-dsp_share_cigarette_bonus_sell,"Invita a fumar: precio de venta"
+dsp_share_cigarette_bonus_buy,Compartir cigarrillo
+dsp_share_cigarette_bonus_sell,Compartir cigarrillo
 dsp_share_cigarette_no_customer,Atiende primero a un cliente y luego invita a fumar.
 dsp_share_cigarette_already,Este cliente ya ha fumado contigo.
 dsp_share_cigarette_line_genuine_1,"Esto sí que es bueno. Gracias, hoy puedo permitirme algo más."
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"En realidad es un escondite, no un cubo de basura. La
 dsp_trashcan_desc_ondump,"Este cubo de basura no tiene fondo: todo lo que metas cae directo al suelo del vertedero. Puedes recuperarlo antes de que acabe la noche."
 dsp_opening_bonus_name,Bonificación de apertura
 dsp_opening_bonus_description,Obtienes un 7% de bonificacion comercial que baja 1% cada dia hasta desaparecer. Al llegar a cero, el perk se elimina.
-dsp_opening_bonus_bonus_buy,Bonificación de apertura: precio de compra -X%
-dsp_opening_bonus_bonus_sell,Bonificación de apertura: precio de venta +X%
+dsp_opening_bonus_bonus_buy,Bonificacion inicial
+dsp_opening_bonus_bonus_sell,Bonificacion inicial
 dsp_byproduct_name,Negocio paralelo de proveedores
 dsp_byproduct_description,"Tras una operación exitosa, todos los proveedores vuelven una vez más con artículos similares a su línea principal. El valor total de esos artículos crece con los días y siempre van a precio de mayorista."
-dsp_byproduct_wholesale,Precio de mayorista: precio de compra -X%
+dsp_byproduct_wholesale,Mayoreo
 dsp_byproduct_return_brewer,El representante me pidió traer también el resto de la mercancía. Échele un vistazo.
 dsp_byproduct_return_chemist,Lo hice de paso. ¿Quieres?
 dsp_byproduct_return_pharma,Un amigo suyo me pidió que le dijera: no pregunte.
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,Suministro de la suerte
 dsp_lucky_supply_description,Cada semana Georgio viene a comerciar con 1 botella de Suerte Líquida y 4 objetos totalmente aleatorios.
 dsp_thousand_miles_name,A Thousand Miles
 dsp_thousand_miles_description,Mientras suena la música obtienes un 5% de bonificación en el comercio.
-dsp_thousand_miles_bonus_buy,Con música: +X% de bonificación
-dsp_thousand_miles_bonus_sell,Con música: +X% de bonificación
+dsp_thousand_miles_bonus_buy,Musica sonando
+dsp_thousand_miles_bonus_sell,Musica sonando
 dsp_one_for_ten_thousand_name,Uno por diez mil
 dsp_one_for_ten_thousand_description,La reputación de todas las facciones cambia a la vez y por igual.
 dsp_buddy_hi_1,"Hola colega, ya estoy aquí otra vez."
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,Tokio-3
 dsp_tokyo_3_description,Tu alquiler aumenta a la mitad y los precios de las propiedades se duplican. Empiezas con un letrero de neón de armas de fuego.
 dsp_double_minded_name,Doble ánimo
 dsp_double_minded_description,En los días impares obtienes un bono de comercio del 5% al comerciar con mujeres; en los días pares pasa a los hombres.
-dsp_double_minded_bonus,Coincidencia de género: +X% de bono de comercio
+dsp_double_minded_bonus,Genero coincidente
 dsp_berserker_name,Berserker
 dsp_berserker_description,El polvo de sueños te hace sonámbulo por la noche. Las heridas leves no obstaculizan tus acciones.
 dsp_vampire_name,Vampiro
 dsp_vampire_description,Debes beber bolsas de sangre con regularidad o sufriras -8% de penalizacion comercial. Beber sangre azul te otorga el perk Bonificacion inicial.
-dsp_vampire_penalty,Sediento: -X% de penalización de comercio
+dsp_vampire_penalty,Sed
 dsp_vampire_bc_soon,Vampiro: sed en {0} día(s)
 dsp_vampire_bc_now,Vampiro: sediento
 dsp_vampire_bc_bags,bolsas de sangre {0}

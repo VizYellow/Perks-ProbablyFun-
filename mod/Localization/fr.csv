@@ -21,8 +21,8 @@ dsp_former_assistant_name,Ancien assistant
 dsp_former_assistant_discount_name,Ancien assistant
 dsp_former_assistant_description,Débloque Investissement I dès le départ. Vous obtenez un bonus commercial de 10 % avec le Dr Jackson. Tous les 3 jours, vous pouvez l'appeler pour qu'il vienne commercer dans votre boutique.
 dsp_former_assistant_contact,Dr Jackson
-dsp_former_assistant_bonus_buy,"Commerce avec le Dr Jackson : prix d'achat -10 %"
-dsp_former_assistant_bonus_sell,"Commerce avec le Dr Jackson : prix de vente +10 %"
+dsp_former_assistant_bonus_buy,Ancien assistant
+dsp_former_assistant_bonus_sell,Ancien assistant
 dsp_former_assistant_call_1,"C'est moi. Docteur, vous pouvez passer à la boutique demain ? J'aimerais que vous jetiez un œil à quelque chose."
 dsp_former_assistant_call_2,Entendu. À demain.
 dsp_phone_frugal_name,Facture téléphonique douloureuse
@@ -85,8 +85,8 @@ dsp_no_questions_name,"Sans poser de questions"
 dsp_no_questions_description,"Les étiquettes « volé » et « contrebande » sont retirées de tous les objets. Les inspections sont supprimées. Cette partie ne peut pas débloquer le succès « Clean Hands »."
 dsp_share_cigarette_name,"Partage de clope"
 dsp_share_cigarette_description,Vous pouvez partager un paquet de cigarettes avec un client : +50+10% de budget, +0.6 de multiplicateur de reputation commerciale et 5% de bonus commercial. Les vraies cigarettes donnent le double des fausses.
-dsp_share_cigarette_bonus_buy,"Partage de clope : prix d'achat"
-dsp_share_cigarette_bonus_sell,"Partage de clope : prix de vente"
+dsp_share_cigarette_bonus_buy,Partage de cigarette
+dsp_share_cigarette_bonus_sell,Partage de cigarette
 dsp_share_cigarette_no_customer,Servez d'abord un client, puis partagez une cigarette.
 dsp_share_cigarette_already,Ce client a déjà fumé une cigarette avec vous.
 dsp_share_cigarette_line_genuine_1,"Ça, c'est de la bonne. Merci, je peux me permettre un peu plus aujourd'hui."
@@ -124,11 +124,11 @@ dsp_trashcan_desc_notrash,"C'est en fait un compartiment secret, pas une poubell
 dsp_trashcan_desc_ondump,"Cette poubelle n'a pas de fond : tout ce que vous y mettez tombe directement au sol de la décharge. Vous pouvez le récupérer avant la fin de la nuit."
 dsp_opening_bonus_name,Bon démarrage
 dsp_opening_bonus_description,Vous gagnez 7% de bonus commercial, reduit de 1% chaque jour jusqu'a disparition. A zero, le perk est retire.
-dsp_opening_bonus_bonus_buy,Bon démarrage : prix d'achat -X %
-dsp_opening_bonus_bonus_sell,Bon démarrage : prix de vente +X %
+dsp_opening_bonus_bonus_buy,Bonus d'ouverture
+dsp_opening_bonus_bonus_sell,Bonus d'ouverture
 dsp_byproduct_name,Activité annexe des fournisseurs
 dsp_byproduct_description,"Après une transaction réussie, tous les fournisseurs reviennent une fois de plus avec des articles proches de leur gamme principale. La valeur totale de ces articles augmente avec les jours et ils sont toujours au prix de gros."
-dsp_byproduct_wholesale,Prix de gros : prix d'achat -X %
+dsp_byproduct_wholesale,Gros
 dsp_byproduct_return_brewer,Le représentant m'a demandé d'apporter aussi le reste de la marchandise. Jetez-y un œil.
 dsp_byproduct_return_chemist,Fait en passant. Tu en veux ?
 dsp_byproduct_return_pharma,Un de vos amis m'a chargé de vous dire : ne posez pas de questions.
@@ -538,8 +538,8 @@ dsp_lucky_supply_name,Ravitaillement chanceux
 dsp_lucky_supply_description,"Chaque semaine, Georgio passe pour commercer et apporte 1 bouteille de Chance Liquide ainsi que 4 objets totalement aléatoires."
 dsp_thousand_miles_name,A Thousand Miles
 dsp_thousand_miles_description,"Pendant la musique, vous gagnez 5% de bonus de commerce."
-dsp_thousand_miles_bonus_buy,Musique en cours : +X% de bonus
-dsp_thousand_miles_bonus_sell,Musique en cours : +X% de bonus
+dsp_thousand_miles_bonus_buy,Musique en cours
+dsp_thousand_miles_bonus_sell,Musique en cours
 dsp_one_for_ten_thousand_name,Un pour dix mille
 dsp_one_for_ten_thousand_description,La réputation de toutes les factions change en même temps et de la même façon.
 dsp_buddy_hi_1,"Salut l'ami, me revoilà."
@@ -648,12 +648,12 @@ dsp_tokyo_3_name,Tokyo-3
 dsp_tokyo_3_description,Votre loyer augmente de moitié et les prix de l'immobilier doublent. Vous commencez avec une enseigne néon d'armes à feu.
 dsp_double_minded_name,Double jeu
 dsp_double_minded_description,"Les jours impairs, vous gagnez un bonus de commerce de 5% en commerçant avec les femmes ; les jours pairs, il s'applique aux hommes."
-dsp_double_minded_bonus,Genre correspondant : +X% de bonus de commerce
+dsp_double_minded_bonus,Sexe correspondant
 dsp_berserker_name,Berserker
 dsp_berserker_description,La poussière de rêve vous fait somnambuler la nuit. Les blessures légères ne gênent pas vos actions.
 dsp_vampire_name,Vampire
 dsp_vampire_description,Vous devez boire des poches de sang regulierement, sinon vous subissez -8% de penalite commerciale. Boire du sang bleu vous accorde le perk Bonus d'ouverture.
-dsp_vampire_penalty,Assoiffé : -X% de pénalité de commerce
+dsp_vampire_penalty,Soif
 dsp_vampire_bc_soon,Vampire : soif dans {0} jour(s)
 dsp_vampire_bc_now,Vampire : assoiffé
 dsp_vampire_bc_bags,poches de sang {0}
