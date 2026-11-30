@@ -138,7 +138,14 @@ namespace TraitsProbablyFun
         }
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkShareCigarette);
-        internal static bool IsShared(StoreClient client) => client != null && client == _shared;
+        /// <summary>
+        /// 这个客户是不是「刚散过烟的那位」。
+        /// ⚠ 2026-11-30：`StoreClient` 实例是复用的，只判 `client == _shared` 会让后面同 identifier 的
+        /// 顾客白吃散烟加成（`_tradePct` / `_repBonus` / 卖向·买向特征都按它判）。
+        /// 补一条「必须仍是当前顾客」（与 `IsCurrentClient` 同一道防线，不另起清理逻辑）。
+        /// </summary>
+        internal static bool IsShared(StoreClient client)
+            => client != null && client == _shared && IsCurrentClient(client);
 
         /// <summary>
         /// 这件东西**是不是香烟**（行显不显示只看这个）。

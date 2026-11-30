@@ -189,6 +189,13 @@ namespace TraitsProbablyFun
                 Ecommerce.SetupAtStart();    // 开局奖励（每存档一次）+ 每日额外
                 Ecommerce.AddDailyRequest();
                 // 知名恶棍：别的 mod 的预设负面特质可能晚于 OnNewGameStarted 才进列表，开门时补一次差额（幂等）
+                // #85（2026-11-30）：`GrantAtStart` 里 `if (!Active) return;` 是静默的，玩家报「不给钱」时
+                //   日志里一行都没有 —— 这里补一行门控诊断，便于下次直接看出「特质没生效」还是「算出差额 0」。
+                if (DiagSwitch.Enabled)
+                {
+                    DiagSwitch.Log("知名恶棍：Active=" + NotoriousVillain.Active
+                                   + " 特质=" + string.Join(",", NotoriousVillain.Describe()));
+                }
                 if (NotoriousVillain.Active) NotoriousVillain.GrantAtStart("开门补差");
 
                 // 哥斯拉：周一开门时把「企业废弃物管理员」排到队首（新游戏第一天的 BeginDay
