@@ -281,8 +281,10 @@ namespace TraitsProbablyFun
                 if (list == null || list.Count == 0) return;
 
                 // ⚠ 2026-11-30 #80：不再只认 startDay 那一天——重复投递时 startDay 可能没变，
-                //   旧实现会去查一个不存在的键 ⇒ 新键挂着没人还、值停在减半。改成前缀扫「未还的那条」。
+                //   旧实现会去查一个不存在的键 ⇒ 新键挂着没人还、值停在减半。改成前缀扫「未还的那条」；
+                //   扫不到再退回原来按 startDay/Today 精确取键（兼容没有跨天残留的正常存档）。
                 string key = FindPendingHalfKey(ev);
+                if (string.IsNullOrEmpty(key)) key = KeyOf(ev, ev.startDay >= 0 ? ev.startDay : Today);
                 if (string.IsNullOrEmpty(key)) return;
                 if (!ModData.GetBool(key, false)) return;
 
@@ -425,7 +427,10 @@ namespace TraitsProbablyFun
                     if (ev.currentDay < 1) continue;         // 还在首日，保持减半
                     var list = ev.negociationDatas;
                     if (list == null || list.Count == 0) continue;
-                    string key = KeyOf(ev, ev.startDay >= 0 ? ev.startDay : Today);
+                    // 单1（2026-11-30）：这里也改成前缀扫——只认 startDay 那天会漏掉
+                    // 「重复投递把键写到新的一天」的残留键，值就永远停在减半。
+                    string key = FindPendingHalfKey(ev);
+                    if (string.IsNullOrEmpty(key)) key = KeyOf(ev, ev.startDay >= 0 ? ev.startDay : Today);
                     if (string.IsNullOrEmpty(key)) continue;
                     if (!ModData.GetBool(key, false)) continue;
                     Restore(ev, "读档");
