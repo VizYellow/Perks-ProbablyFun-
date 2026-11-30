@@ -161,9 +161,41 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：重触发夜间面板失败 " + e.Message); }
         }
 
+
+        /// <summary>
+        /// 2026-11-30 红框根治：把自建 `GameSlotInventory` 按**原版机械面板**的样子打扮一遍。
+        ///
+        /// 为什么以前会红：我们裸建 `new GameSlotInventory()` 直接塞进窗口，从没走过原版
+        /// `MachineHelper.Panel(...)` → `WrapInIntake`（MachineHelper.cs:90-97）→
+        /// `MachineryStyle.ApplyInventoryStyle`（MachineryStyle.cs:294-348）→
+        /// `GameSlotInventory.SetMachineryStyle()`（GameSlotInventory.cs:138-152）这条链，
+        /// 于是 `background`（构造里 :116 就是 enabled=true、上了 Tan 色 :104）和 `insideBorder`（:117）
+        /// 一直亮着，`inner` 也从没人关 ⇒ 拖拽高亮 `doReplace:true` 一点就留下红边。
+        /// 对齐第三方「三头六臂」（DspTraits FourArmsTrait.cs:42-53 走 MachineHelper.Panel）与
+        /// 原版口袋的做法：这里手动补 `SetMachineryStyle()`（它会把 background alpha 打成 0、
+        /// 关掉 insideBorder、补一层 `cellNode` 平底），并把 `inner` 也关掉。
+        /// </summary>
+        internal static void StyleLikeVanillaPocket(GameSlotInventory slot)
+        {
+            if (slot == null) return;
+            try { slot.SetMachineryStyle(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：套机械面板样式失败 " + e.Message); }
+            try
+            {
+                // inner 层：原版 MachineryPanel 组件会显式关（MachineHelper.WrapInIntake 那条链），
+                // 裸建槽没人关 —— 关掉能再少一层可能的红。
+                var f = typeof(GameSlotInventory).GetField("inner",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                var tr = f != null ? f.GetValue(slot) as TreeNodeRender : null;
+                if (tr != null && tr.image != null) tr.image.enabled = false;
+            }
+            catch { }
+        }
+
         private static GameSlotInventory NewPocket(string label)
         {
             var slot = new GameSlotInventory();
+            try { StyleLikeVanillaPocket(slot); } catch { }
             try { slot.SetTooltipName("[" + label + "]"); } catch { }
             try { slot.SetBackgroundFadeSprite("Items/items_container", "pouch"); } catch { }
             try { ContainerHelper.AllowOnlyOwnedItems(slot); } catch { }
@@ -226,13 +258,16 @@ namespace TraitsProbablyFun
             var ground = new GameGridInventory(12, 9);
 
             var p1 = new GameSlotInventory();
+            try { StyleLikeVanillaPocket(p1); } catch { }
             p1.SetTooltipName("[" + labelPocket1 + "]");
             p1.SetBackgroundFadeSprite("Items/items_container", "pouch");
 
             var bag = new GameSlotInventory(3, 3, stealUI: true);
+            try { StyleLikeVanillaPocket(bag); } catch { }
             bag.SetBackgroundFadeSprite("Items/items_backpack2", "simple_backpack_medium");
 
             var p2 = new GameSlotInventory();
+            try { StyleLikeVanillaPocket(p2); } catch { }
             p2.SetTooltipName("[" + labelPocket2 + "]");
             p2.SetBackgroundFadeSprite("Items/items_container", "pouch");
 
