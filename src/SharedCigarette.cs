@@ -1594,7 +1594,9 @@ namespace TraitsProbablyFun
 
 
 
-        // 2026-11-29 #66：老路 TradeBonusPatch（OnAddedToClientArea 贴 Temporary 特征改成交价）整类删除——交易奖励已走 TradeRepBonusPatch（OnItemTraded Prefix），两路量纲不同、并存会在重上柜时叠加双重奖励；TradePct() 一并删除（全仓唯一调用者）。CSV 键 dsp_share_cigarette_bonus_buy/sell 变孤儿，转文件处理。
+        // 2026-11-29 #66：老路 TradeBonusPatch 整类删除（与新路量纲不同、并存会双重奖励）；TradePct() 一并删除（全仓唯一调用者）。
+        // ⚠ CSV 键 dsp_share_cigarette_bonus_sell / dsp_share_cigarette_bonus_buy **不是孤儿**：现由卖向/买向的加成特征
+        //    各自使用（本文件 :1629 / :1678），不要再当孤儿键清理，否则界面会显示裸键名。
 
         // ---------------------------------------------------------------- #C 卖方向交易奖励特征
         // 玩家报「散烟后卖方向交易奖励从没生效」：成交价 GetNegociatedValue（PlayerStore.cs:2738）读的是
