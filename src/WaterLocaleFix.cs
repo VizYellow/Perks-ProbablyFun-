@@ -168,10 +168,55 @@ namespace TraitsProbablyFun
         private static readonly System.Collections.Generic.Dictionary<string, string[]> Cache =
             new System.Collections.Generic.Dictionary<string, string[]>();
 
+        /// <summary>
+        /// 这六条文本是不是「英文兜底」（#82）。英文语言本身直接放行；
+        /// 其它语言则要求：至少有一条不含 ASCII 字母为主（即确实被翻译过），否则视为兜底。
+        /// 判据故意保守——宁可多等一轮 ticker 重试，也不要把英文写死。
+        /// </summary>
+        private static bool LooksLikeEnglishFallback(string code, string[] texts)
+        {
+            try
+            {
+                if (string.Equals(code, "en", StringComparison.OrdinalIgnoreCase)) return true;
+                if (texts == null || texts.Length == 0) return false;
+                for (int i = 0; i < texts.Length; i++)
+                {
+                    string t = texts[i];
+                    if (string.IsNullOrEmpty(t)) continue;
+                    bool hasNonAscii = false;
+                    for (int k = 0; k < t.Length; k++)
+                    {
+                        if (t[k] > 127) { hasNonAscii = true; break; }
+                    }
+                    if (hasNonAscii) return true;      // 有一条明显是翻译过的 → 放行
+                }
+                return false;                          // 全 ASCII ⇒ 当作英文兜底
+            }
+            catch { return false; }
+        }
+
         /// <summary>把六个纯度文本按当前语言取齐再写；任何一条取不到就整轮放弃（返回 false）。</summary>
         private static bool Apply(string code)
         {
             if (!LocReady()) return false;      // 未就绪时连读都不要读（碰脆弱的静态字段会永久损坏类型初始化）
+
+            // ---------------------------------------------------------------- #82 语言闸（2026-11-30）
+            // 玩家报「光谱仪里原版成分变英文」：只要同步那一刻表停在英文，我们就把英文写死进
+            // WaterFeatureHelper.*_DISPLAY + 共享 ItemCondition，之后 _syncedLocale 已置位、ticker 不再重试
+            // ⇒ 中文环境永久英文。LocReady() 只判「取不到/等于键名」，挡不住「取到的是英文兜底」。
+            // 两道闸：①code 必须仍等于当前语言；②非英文时探测文本不能是英文兜底。
+            // 不满足就整轮放弃（返回 false）⇒ EnsureSynced 会把 Pending 置回 true，ticker 继续重试。
+            try
+            {
+                string now = LocHelper.GetCurrentLocaleCode();
+                if (!string.IsNullOrEmpty(now) && !string.Equals(now, code, StringComparison.OrdinalIgnoreCase))
+                {
+                    Debug.Log(Plugin.LogTag + " 水质文本同步：语言已变（" + code + " → " + now + "），本轮放弃、稍后重试");
+                    return false;
+                }
+            }
+            catch { }
+
             string[] texts = ReadFromGame();
             if (texts == null)
             {
@@ -180,6 +225,14 @@ namespace TraitsProbablyFun
                 // 「第一次同步失败就再也修不好」就是死在这里。
                 if (!Cache.TryGetValue(code, out texts)) return false;
                 Debug.Log(Plugin.LogTag + " 水质文本同步：本地化表暂不可用，改用上次成功缓存；locale=" + code);
+            }
+
+            // ② 非英文语言：文本必须「不是英文兜底」，否则不写、保持 Pending 让 ticker 重试
+            if (!LooksLikeEnglishFallback(code, texts))
+            {
+                Debug.Log(Plugin.LogTag + " 水质文本同步：locale=" + code + " 取到的是英文兜底文本，"
+                          + "本轮不写、稍后重试（避免把英文写死）");
+                return false;
             }
 
             WaterFeatureHelper.PURE_WATER_DISPLAY = texts[0];
