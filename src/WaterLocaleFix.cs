@@ -56,6 +56,7 @@ namespace TraitsProbablyFun
         };
 
         private static string _syncedLocale;
+        private static string _syncedSource;
         private static bool _inHook;
         private static bool _loggedOnce;
         private static string[] _texts = new string[6];
@@ -67,6 +68,35 @@ namespace TraitsProbablyFun
                 try { return LocHelper.GetCurrentLocaleCode(); }
                 catch { return null; }
             }
+        }
+
+        /// <summary>
+        /// 当前语言是**从哪一档**定下来的 —— 只用来判「要不要再同步一次」，不参与写值。
+        ///
+        /// 原版 `DetectPlayerLocale()`（`LocHelper.cs:299-327`）的兜底顺序是
+        /// 存档 locale → Steam 游戏语言 → `Application.systemLanguage` → en。
+        /// 启动早期前两档可能还没就位，于是先落到「系统语言 / en」，等存档和 Steam 语言读出来再往下落。
+        /// 如果两个时刻的 code 撞成同一个串（英文档最容易），只比 code 就会以为「已同步」而永不重写 ——
+        /// 「光谱仪里原版成分变英文」就是踩在这儿。所以把能看到的几档**现状**拼成一个来源指纹一起比，
+        /// 指纹一变就再同步一次。
+        ///
+        /// 只用两个够得着的信号：存档里记的起始语言（`PlayerStore.startLocale`，`PlayerStore.cs:633`，
+        /// 开局时由 `LocHelper.GetCurrentLocaleCode()` 写入 :826）+ 操作系统语言。
+        /// Steam 那一档不取：本工程没引用 Steamworks 程序集，为一行「来源指纹」去加程序集引用不值得
+        /// （Steam 语言和存档 locale 在正常启动后是同步的）。全部只读，取不到就退化成空串。
+        /// </summary>
+        private static string LocaleSource()
+        {
+            string saved = "";
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store != null) saved = store.startLocale;
+            }
+            catch { }
+            string sys = "";
+            try { sys = Application.systemLanguage.ToString(); } catch { }
+            return (saved ?? "") + "|" + (sys ?? "");
         }
 
         /// <summary>还有没同步成功的语言（等下一帧再试）。</summary>
@@ -113,7 +143,16 @@ namespace TraitsProbablyFun
         /// <summary>启动时只登记「欠一次同步」，绝不在本地化就绪前碰脆弱类型。</summary>
         internal static void MarkPending() { Pending = true; }
 
-        /// <summary>幂等：语言没变就直接返回（只是两次短字符串比较）。</summary>
+        /// <summary>
+        /// 幂等：语言没变就直接返回（只是两次短字符串比较）。
+        ///
+        /// 「语言」的判据是 **code + 语言来源**（`LocaleSource`）两段。只看 code 是不够的：
+        /// 原版 `DetectPlayerLocale()` 的兜底顺序是 存档 → Steam → `Application.systemLanguage` → en
+        /// （`LocHelper.cs:299-327`），启动早期可能先落到「系统语言/en」这一档，等存档和 Steam 语言
+        /// 就位再落到真正那一档。两个时刻的 code 有可能撞成同一个串（尤其英文档），
+        /// 只比 code 就会认为「已经同步过」而永远不再写 —— 这正是「光谱仪成分变英文」的成因。
+        /// 把来源一起比，来源一变就再同步一次，错误的那一次自然被覆盖。
+        /// </summary>
         internal static void EnsureSynced()
         {
             if (_inHook) return;
@@ -123,13 +162,15 @@ namespace TraitsProbablyFun
                 string code = CurrentLocale;
                 if (string.IsNullOrEmpty(code)) { Pending = true; return; }
                 if (!LocReady()) { Pending = true; return; }      // 本地化没就绪：什么都别碰，等下一次
-                if (code == _syncedLocale) { Pending = false; return; }
+                string source = LocaleSource();
+                if (code == _syncedLocale && source == _syncedSource) { Pending = false; return; }
 
                 if (Apply(code))
                 {
                     Pending = false;
                     _errorCount = 0;
                     _warnedLocale = null;
+                    _syncedSource = source;
                 }
                 else
                 {
@@ -164,72 +205,23 @@ namespace TraitsProbablyFun
         private static int _errorCount;
         private static string _warnedLocale;
 
-        /// <summary>按 key 限流：同一 key 只打一次日志（口径同 EnsureSynced 里的 `_warnedLocale`）。</summary>
-        private static void WarnOnce(string key, string message)
-        {
-            if (_warnedLocale == key) return;
-            _warnedLocale = key;
-            Debug.Log(Plugin.LogTag + " " + message);
-        }
-
         /// <summary>每语言「上次成功取到的那 6 条文本」。本地化表被别的 mod 换坏时用它顶上。</summary>
         private static readonly System.Collections.Generic.Dictionary<string, string[]> Cache =
             new System.Collections.Generic.Dictionary<string, string[]>();
-
-        /// <summary>
-        /// 这条文本是不是「英文兜底」（#82 第二版，2026-11-30）。
-        ///
-        /// 第一版用「全 ASCII ⇒ 当英文兜底」，0.9.798 上线后误伤两类语言、把日志刷爆：
-        ///   · 英语变体（`en-US` / `en-GB`…）：第一版只对精确的 "en" 短路 → 变体进不了短路，
-        ///     英文文本当然全是 ASCII → 判成兜底 → `Apply` 永远返回 false → `Pending` 恒 true
-        ///     → `WaterLocaleTicker` 每 ~0.5 秒重试并打一条日志。
-        ///   · 纯 ASCII 译名的语言（德语 `Reines Wasser` / `Basiswasser` 这类）：同样被误判，
-        ///     那 6 个静态字段永远不写 + 同样刷屏。
-        ///
-        /// 现在的判据跟「是不是 ASCII」彻底脱钩：
-        ///   ① 语言码以 `en` 开头（`en` / `en-US` / `en-GB`…）→ 直接放行，英文本来就该是英文；
-        ///   ② 否则与**英文表** `Cache["en"]` 逐条 `string.Equals` 比对，**全部相同**才算英文兜底；
-        ///   ③ `Cache["en"]` 不存在（英文从没同步成功过）→ **放行**：
-        ///      宁可把一个可能是英文的文本写进去，也不要卡死在这儿永远不写。
-        /// </summary>
-        private static bool LooksLikeEnglishFallback(string code, string[] texts)
-        {
-            try
-            {
-                if (IsEnglish(code)) return true;
-                if (texts == null || texts.Length == 0) return false;
-
-                string[] en;
-                if (!Cache.TryGetValue("en", out en) || en == null) return true;   // 没有对照 → 放行
-
-                int n = Math.Min(texts.Length, en.Length);
-                if (n <= 0) return true;
-                for (int i = 0; i < n; i++)
-                {
-                    if (!string.Equals(texts[i], en[i], StringComparison.Ordinal)) return true; // 有条不同 ⇒ 不是兜底
-                }
-                return false;                          // 六条字面完全等于英文表 ⇒ 英文兜底
-            }
-            catch { return true; }                     // 判不了就当没问题，别卡住同步
-        }
-
-        /// <summary>语言码是否英文族（`en` / `en-US` / `en-GB` / `en_US`…）。</summary>
-        private static bool IsEnglish(string code)
-        {
-            return code != null && code.StartsWith("en", StringComparison.OrdinalIgnoreCase);
-        }
 
         /// <summary>把六个纯度文本按当前语言取齐再写；任何一条取不到就整轮放弃（返回 false）。</summary>
         private static bool Apply(string code)
         {
             if (!LocReady()) return false;      // 未就绪时连读都不要读（碰脆弱的静态字段会永久损坏类型初始化）
 
-            // ---------------------------------------------------------------- #82 语言闸（2026-11-30）
-            // 玩家报「光谱仪里原版成分变英文」：只要同步那一刻表停在英文，我们就把英文写死进
-            // WaterFeatureHelper.*_DISPLAY + 共享 ItemCondition，之后 _syncedLocale 已置位、ticker 不再重试
-            // ⇒ 中文环境永久英文。LocReady() 只判「取不到/等于键名」，挡不住「取到的是英文兜底」。
-            // 两道闸：①code 必须仍等于当前语言；②非英文时探测文本不能是英文兜底。
-            // 不满足就整轮放弃（返回 false）⇒ EnsureSynced 会把 Pending 置回 true，ticker 继续重试。
+            // ---------------------------------------------------------- 写前时机闸（2026-11-30，取代原 #82 兜底闸）
+            // 玩家报「光谱仪里原版成分变英文」的真实链条是：
+            //   同步那一刻语言还没定 → 取到英文 → 写进静态字段 → 成功 → **从此不再重新同步** → 永久英文。
+            // 致命的从来不是「这一轮取到了英文」，而是「这一轮之后没有回头路」。
+            // 所以这里只守时机：code 必须仍等于当下语言，变了就整轮放弃、让 ticker 带新 code 重来；
+            // 写入成功后也不再把这个语言永久锁死（见下面 _syncedLocale / _applied 的说明）。
+            // 曾经在这里加的「猜这 6 条是不是英文兜底」判据已删除：那是给一次写坏做事后识别，
+            // 判据本身在语言边界上必然出错（英语变体 / 纯 ASCII 译名全被误伤、刷屏）。
             try
             {
                 string now = LocHelper.GetCurrentLocaleCode();
@@ -249,15 +241,6 @@ namespace TraitsProbablyFun
                 // 「第一次同步失败就再也修不好」就是死在这里。
                 if (!Cache.TryGetValue(code, out texts)) return false;
                 Debug.Log(Plugin.LogTag + " 水质文本同步：本地化表暂不可用，改用上次成功缓存；locale=" + code);
-            }
-
-            // ② 非英文语言：文本必须「不是英文兜底」，否则不写、保持 Pending 让 ticker 重试
-            if (!LooksLikeEnglishFallback(code, texts))
-            {
-                // 这条日志按 locale 只打一次（ticker 每 ~0.5 秒重试一次，每轮都打会把日志刷爆）
-                WarnOnce("fallback:" + code, "水质文本同步：locale=" + code + " 取到的是英文兜底文本，"
-                                             + "本轮不写、稍后重试（避免把英文写死）");
-                return false;
             }
 
             WaterFeatureHelper.PURE_WATER_DISPLAY = texts[0];
@@ -284,19 +267,12 @@ namespace TraitsProbablyFun
                 }
             }
 
+            // 「这个语言已经写对了」—— 只是省掉重复写入，**不阻止重新同步**：
+            // 语言一变（EnsureSynced 里 code != _syncedLocale）或语言来源被改（下文 LocaleSource）
+            // 都会再走一遍，所以踩在错误语言上的那一次不会被永久缓存。
             _syncedLocale = code;
             _texts = texts;
             Cache[code] = texts;
-            // 英文表是 #82 语言闸的对照基准：英文族同步成功时补记一份 "en"，任何语言同步成功后
-            // 用它的 6 条作为「英文兜底长什么样」的样本（同一台机器上表只有一份，值是一样的）。
-            if (IsEnglish(code))
-            {
-                Cache["en"] = texts;
-            }
-            else if (!Cache.ContainsKey("en"))
-            {
-                Cache["en"] = texts;
-            }
             LogApplied(code, texts);
 
             return true;
