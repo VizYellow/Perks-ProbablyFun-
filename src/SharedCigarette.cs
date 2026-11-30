@@ -1638,10 +1638,71 @@ namespace TraitsProbablyFun
             catch { }
         }
 
+        /// <summary>
+        /// 给「**顾客卖给我们的**物品」贴买入折扣特征（负值 = 我们买得更便宜）。
+        ///
+        /// ⚠ 2026-11-30 玩家反馈「散烟后卖出有奖励，买入还是不生效」——
+        ///   原来只有 `ApplySellBonusFeature`，而它第一句就是 `if (!IsItemOwned(item)) return;`
+        ///   （`ea1db00` 为了修「别抬高玩家买入价」加的闸），所以**买入方向整块是空的**：
+        ///   既不会被抬高，也不会被降低。
+        ///
+        /// 原版买入侧贴特征的入口有两处，口径一致（`!IsItemOwned && (SELL || SELLNBUY)`）：
+        ///   · `GameItem.OnAddedToWeightedArea`（GameItem.cs:2129）
+        ///   · `GameItem.OnAddedToClientArea`（GameItem.cs:2044）
+        /// 它们贴的是惩罚（成瘾/香水/议价差），我们要的是反向的减法，所以自己贴一条 `TemporaryBuying`。
+        /// `GetNegociatedValue`（GameItem.cs:1711-1721）不区分方向，只累加 Market 段 —— 负值自然就是减价。
+        ///
+        /// owner 2026-11-30 定：折扣比例**与卖方向一致**（赝品 5% / 正品 10%），不做对折。
+        /// </summary>
+        private static void ApplyBuyBonusFeature(GameItem item)
+        {
+            if (item == null || !Active) return;
+            try
+            {
+                // 只对「不是我们的」物品贴（= 顾客卖给我们、玩家掏钱那一侧）
+                if (GeneralHelper.IsItemOwned(item)) return;
+                var current = PlayerStore.Instance?.currentClientInstance;
+                var bp = current?.GetClientBlueprint();
+                if (bp == null || !IsShared(bp)) return;
+                // 方向闸：顾客得是「卖给我们」的意图，照原版 GameItem.cs:2044/2129 的口径
+                var intent = bp.clientIntent;
+                if (intent != StoreClient.ClientIntent.SELL && intent != StoreClient.ClientIntent.SELLNBUY) return;
+                int pct;
+                if (!_tradePct.TryGetValue(bp, out pct) || pct <= 0) return;
+
+                item.RemoveItemFeatureByID(FeatureBuy);
+                var f = new ItemFeature(ItemFeature.FeatureType.TemporaryBuying);
+                f.identifier = FeatureBuy;
+                f.category = FeatureBuy;
+                f.valueStage = ItemFeature.ValueStage.Market;
+                string display = Txt.Get("dsp_share_cigarette_bonus_buy");   // 「有烟同享：买入价格」，负号让游戏自己显示
+                f.SetPublicDisplay(display);
+                f.SetActualDisplay(display);
+                f.isFeatureMatch = true;
+                f.isExposable = false;
+                f.SetPreExposedValueMod(-pct);   // 负值 = 减价
+                f.SetValueModifier(-pct);
+                item.AddItemFeature(f);
+            }
+            catch { }
+        }
+
+        /// <summary>买卖两侧一起判：我们的货走卖方向，顾客的货走买方向。两者互斥（由 IsItemOwned 分流）。</summary>
+        private static void ApplyShareBonusFeature(GameItem item)
+        {
+            if (item == null || !Active) return;
+            try
+            {
+                if (GeneralHelper.IsItemOwned(item)) ApplySellBonusFeature(item);
+                else ApplyBuyBonusFeature(item);
+            }
+            catch { }
+        }
+
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToWeightedArea))]
         internal static class WeightedSellBonusPatch
         {
-            private static void Postfix(GameItem __instance) => ApplySellBonusFeature(__instance);
+            private static void Postfix(GameItem __instance) => ApplyShareBonusFeature(__instance);
         }
 
         /// <summary>
@@ -1651,13 +1712,14 @@ namespace TraitsProbablyFun
         ///
         /// 这里补两条路：
         ///   ① `OnAddedToClientArea`（GameItem.cs:2036）—— 顾客区那条；
-        ///   ② 散烟成功那一刻，把**已经在成交台上**的我方自有货当场补一遍（见 `RefreshOnCounterItems`）。
-        /// 两处都走同一个 `ApplySellBonusFeature`，内部有 `RemoveItemFeatureByID(FeatureSell)` 去重，重复贴不会叠。
+        ///   ② 散烟成功那一刻，把**已经在成交台上**的货当场补一遍（见 `RefreshOnCounterItems`）。
+        /// 两处都走同一个 `ApplyShareBonusFeature`（按 `IsItemOwned` 分流买卖两侧），
+        /// 内部有 `RemoveItemFeatureByID(FeatureSell/FeatureBuy)` 去重，重复贴不会叠。
         /// </summary>
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToClientArea))]
         internal static class ClientAreaSellBonusPatch
         {
-            private static void Postfix(GameItem __instance) => ApplySellBonusFeature(__instance);
+            private static void Postfix(GameItem __instance) => ApplyShareBonusFeature(__instance);
         }
 
         /// <summary>
@@ -1680,7 +1742,7 @@ namespace TraitsProbablyFun
                     foreach (var it in entry.backInvinvElement.childItems)
                     {
                         if (it == null) continue;
-                        ApplySellBonusFeature(it);
+                        ApplyShareBonusFeature(it);
                         n++;
                     }
                 }
@@ -1690,7 +1752,7 @@ namespace TraitsProbablyFun
                     foreach (var it in entry.frontInvinvElement.childItems)
                     {
                         if (it == null) continue;
-                        ApplySellBonusFeature(it);
+                        ApplyShareBonusFeature(it);
                         n++;
                     }
                 }
