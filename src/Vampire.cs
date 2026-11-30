@@ -23,12 +23,12 @@ namespace TraitsProbablyFun
     ///     所以这里给它们挂 `onActivateSlotItemFunc`（激活=吸食，走原版「使用」那条路，同啤酒的吃法）。
     ///   · 交易惩罚照抄「摇摆/千千静听」的 ItemFeature：饥渴时给柜台上的货挂
     ///     TemporaryBuying/TemporarySelling，卖出方向 −8%、买入方向 +8%。
-    ///   · 授予/收回舌灿莲花：`PlayerStore.Instance.startingPerks.Add(PerkDefs.Find("diplomatic"))`
-    ///     / `StartingPerk.RemovePerk("diplomatic")`（同 Cyberpsychosis / CarelessTutor 的口径）。
-    ///     ⚠ 只收回「我们自己加进去的那一次」：`StartingPerk` 没有重写 Equals（_global\StartingPerk.cs:4-14，
-    ///     只有 `public string id`），`List.Contains(def)` 是**引用比较**，存档反序列化 / 心灵重编程器给的实例
-    ///     会比不上，所以一律**按 id 遍历** `store.startingPerks`；玩家本来就有原版舌灿莲花时
-    ///     不加、`GrantedSilverKey` 置 false，饥渴时也就不动它。
+    ///   · 授予「开门红」（2026-11-30 owner 新稿取代旧的舌灿莲花方案）：
+    ///     `PlayerStore.Instance.startingPerks.Add(PerkDefs.Find("dsp_opening_bonus"))`，
+    ///     按 **id** 判重（`StartingPerk` 没重写 Equals，存档反序列化后引用比对会 miss）。
+    ///     **不收回**：开门红自己是「7% 起、每天 −1%、归零即消失」的一次性特质
+    ///     （`OpeningBonus.Expire` 负责摘），饥渴不需要再动它。
+    ///   · 吸血鬼**不再与舌灿莲花互斥**（新稿把蓝血的奖励从 tongue 换掉了，互斥前提消失）。
     ///
     /// ⚠ TODO（等 owner 拍板）：设计稿只写「定期」，没写间隔。这里先用 **3 天**（与成瘾戒断 debuff 同款）：
     ///     超过 3 天没吸血 → 饥渴（−8% 交易惩罚 + 收回舌灿莲花）。要改间隔只改 `ThirstDays`。
@@ -38,10 +38,11 @@ namespace TraitsProbablyFun
         internal const int PenaltyPercent = 8;
         private const int ThirstDays = 3;
         private const string LastBloodDayKey = "dsp_vampire_last_blood_day";
-        // 换过 key：老档里的 `dsp_vampire_granted_silvertongue` 记录的是「我们加过 dsp_silvertongue」，
-        // 若继续复用，升级后饥渴会误删玩家自己选的 diplomatic。
-        private const string GrantedSilverKey = "dsp_vampire_granted_diplomatic";
-        private const string SilvertongueId = "diplomatic";   // 原版「舌灿莲花」（不是本模组的 dsp_silvertongue）
+        /// <summary>
+        /// 2026-11-30 owner 新稿：吸蓝血给的是「**开门红**」。
+        /// （旧版给原版「舌灿莲花」`diplomatic` 并于饥渴时收回；新稿换掉，互斥也随之取消。）
+        /// </summary>
+        private const string OpeningBonusPerkId = "dsp_opening_bonus";
 
         private const string FeatureBuy = "dspVampireBuy";
         private const string FeatureSell = "dspVampireSell";
@@ -205,7 +206,7 @@ namespace TraitsProbablyFun
 
                 if (blue)
                 {
-                    GrantSilvertongue();
+                    GrantOpeningBonus();
                 }
 
                 // 吸完血，把柜台/物品栏上还挂着的 −8% 惩罚标签刷掉
@@ -234,50 +235,47 @@ namespace TraitsProbablyFun
             return false;
         }
 
-        private static void GrantSilvertongue()
+        /// <summary>
+        /// 吸蓝血 → 获得「开门红」。
+        ///
+        /// ⚠ 2026-11-30 owner 新稿：「吸取蓝血会使你获得**开门红**特质。」
+        ///   旧版给的是原版「舌灿莲花」`diplomatic`，且与吸血鬼互斥；新稿换掉了这个奖励，
+        ///   互斥也随之取消（`StartingOptions.AddPerk(PerkVampire, …)` 已不再列 `diplomatic`）。
+        ///
+        /// 为什么**不收回**：新稿只写「获得」，没写「直到再次饥渴」。
+        /// 而开门红本身是「7% 起、每天 −1%、归零即消失」的一次性特质（见 `OpeningBonus.Expire`），
+        /// 它自己会烧完，不需要我们再去摘 —— 再摘一次反而会和 Expire 抢。
+        ///
+        /// **已经有了就刷新回 7%**（owner 2026-11-30：「如果有了开门红，刷新其效果为 7%」）：
+        /// 不叠加第二份，只把衰减起点重置到今天 ⇒ 立刻又是满值，并重贴场上已有的货。
+        /// </summary>
+        private static void GrantOpeningBonus()
         {
             try
             {
-                if (ModData.GetBool(GrantedSilverKey, false)) return;   // 已经是我们加的了，不叠加
-                var def = PerkDefs.Find(SilvertongueId);
-                if (def == null)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：找不到舌灿莲花定义 " + SilvertongueId);
-                    return;
-                }
                 var store = PlayerStore.Instance;
                 if (store == null) return;
-                if (HasPerkById(store.startingPerks, SilvertongueId))
+
+                if (HasPerkById(store.startingPerks, OpeningBonusPerkId))
                 {
-                    // 玩家本来就有原版舌灿莲花（开局选的 / 心灵重编程器给的）：不是我们加的，饥渴时不能删。
-                    // 显式置 false，把 flag 的语义钉在「是我们加上去的」而不是「现在身上有」。
-                    ModData.SetBool(GrantedSilverKey, false);
-                    Debug.Log(Plugin.LogTag + " 吸血鬼：已有原版舌灿莲花 " + SilvertongueId
-                              + "（非本特质所加），不重复授予，饥渴也不收回");
+                    OpeningBonus.RefreshToFull("吸蓝血刷新");
+                    return;
+                }
+
+                var def = PerkDefs.Find(OpeningBonusPerkId);
+                if (def == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：找不到开门红定义 " + OpeningBonusPerkId);
                     return;
                 }
                 store.startingPerks.Add(def);
-                ModData.SetBool(GrantedSilverKey, true);
-                Debug.Log(Plugin.LogTag + " 吸血鬼：吸蓝血获得原版舌灿莲花 " + SilvertongueId + "（饥渴后收回）");
+                OpeningBonus.MarkStart("蓝血授予");
+                OpeningBonus.RefreshToFull("蓝血授予");
+                Debug.Log(Plugin.LogTag + " 吸血鬼：吸蓝血获得开门红（7% 交易奖励，逐日递减至消失）");
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 吸血鬼：授予舌灿莲花失败 " + e.Message);
-            }
-        }
-
-        private static void RevokeSilvertongue()
-        {
-            try
-            {
-                if (!ModData.GetBool(GrantedSilverKey, false)) return;   // 只收回我们自己加的那次
-                StartingPerk.RemovePerk(SilvertongueId);
-                ModData.SetBool(GrantedSilverKey, false);
-                Debug.Log(Plugin.LogTag + " 吸血鬼：饥渴，收回原版舌灿莲花 " + SilvertongueId);
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 吸血鬼：收回舌灿莲花失败 " + e.Message);
+                Debug.LogWarning(Plugin.LogTag + " 吸血鬼：授予开门红失败 " + e.Message);
             }
         }
 
@@ -415,7 +413,8 @@ namespace TraitsProbablyFun
                 if (!Active) return;
                 try
                 {
-                    if (IsThirsty()) RevokeSilvertongue();
+                    // 2026-11-30 新稿：蓝血给的是「开门红」，它自己会烧完（OpeningBonus.Expire），
+                    // 饥渴不再需要收回任何东西。
                     RescanCounters("换天");
                 }
                 catch (Exception e)

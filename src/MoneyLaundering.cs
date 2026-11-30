@@ -6,75 +6,100 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 洗钱（`dsp_money_laundering`，-2 点，owner 2026-11-28 最终版）：
-    ///   ① 开局 +210 信用点、+2100 债务（自建 ModData 账本，不滚利息；
-    ///      **原版没有可复用的债务余额/还款 API** —— `PlayerStore.GetLoan()`/`PaidLoan()` 是空方法体
-    ///      （PlayerStore.cs:2440-2446），`loanValue/dayUntilLoan`（:82/:79）只是高利贷剧情的演示字段、
-    ///      由 `LoanPanelUIManager.OpenUI`（:33-46）展示合同，没有还款入口；`StoreUIManager.OpenDebtsUI()`
-    ///      （StoreUIManager.cs:629-631）是空方法；`StartingPerkList.DEBT` 只有 id 常量无工厂）。
-    ///   ② 「还债」= 夜间服务里挂一条自建服务（照 Vendetta「专业人士」的写法挂 `StoreService`），
-    ///      勾选并结束当夜时由原版扣费（`PlayerStore.EndNight` :1730-1742：`playerCash -= item.cost`），
-    ///      我们在扣费之后的 Postfix 里按**每次触发**消债：
-    ///      · 债务 -= 本次还的金额（服务价格），不低于 0；
-    ///      · 降低等额犯罪嫌疑度：`secData.crimeAmount` 各项合计 -= 本次还的金额（B1 等额分摊，
-    ///        见 DebtSuspicion.ReduceSuspicion；#72 起不再碰 evidenceLevel 调查进度）；
-    ///      · 王尔德恩惠 +300（固定值，不是 1:1 也不是 ×40）：`wildFavor += 300`（PlayerStore.cs:62）。
-    ///   ③ 服务价格 = 一次还多少：默认 100，超过债务余额时自动降到余额（还清即止，不为负）。
+    /// 洗钱（`dsp_money_laundering`，-1 点）—— **owner 2026-11-30 重做版**。
+    ///
+    /// owner 原文（照抄）：
+    ///   洗钱 -1
+    ///   作为一项夜间服务，你可以花费20信用点（随时间增加）来获得两倍的王尔德的恩惠。夜间服务会消除等同于信用点花费的犯罪嫌疑度。
+    ///
+    /// 数值（owner 2026-11-30 定稿）：**初始 15，每 2 天 +1，封顶 999**。
+    ///
+    /// ## 与旧版的本质区别（重做的原因）
+    /// 旧版把自己做成「开局 +210 现金 / +2100 债务 + 一条自建还债夜间服务」，那 2100 **不是原版的债务**
+    /// —— 它存在我们自己的 ModData 键里，跟原版债务系统（房贷/高利贷/学前贷）毫无交集，
+    /// 玩家在债务界面看不到、原版催收也碰不到。owner 定性：「整个做错掉了」。
+    ///
+    /// 新版**取消虚构债务**，只保留 owner 稿子里真正要的三件事：
+    ///   ① 一条夜间服务「洗钱」；
+    ///   ② 花 `cost` 信用点 → 得 `cost × 2` 的王尔德恩惠；
+    ///   ③ 消除 `cost` 的犯罪嫌疑度（`SecData.crimeAmount`，走 `DebtSuspicion.ReduceSuspicion`）。
+    ///
+    /// ## 为什么不复用原版债务字段
+    /// 房贷那套 `PlayerStore.isPayingMortgage` / `IsPropertyPaid`（PlayerStore.cs:376-382）
+    /// 还完时会走 `OnMortgagePaidOff()`（:4005-4011）：
+    ///     isPayingMortgage = false;
+    ///     IsPropertyPaid = true;      // ← 白拿店铺
+    ///     OnStoreOwned();             // ← 还有这一句
+    /// 且 `isPayingMortgage = true` 还会挡住买房入口（:3957）并让原版按周没收货抵债（:2346）。
+    /// 洗钱本质是「洗白罪证」，不是「买店铺」，所以**不碰原版房贷字段**。
+    ///
+    /// ## 服务价格为什么由我们自己每日刷新
+    /// 原版 `StoreService.cost` 只在两处变动：难度倍率（StoreService.cs:214-216）与
+    /// 网络升级 `cost += 100`（NetworkUpgradeList.cs:201/:224）—— **没有逐日递增机制**。
+    /// 所以「随时间加价」由我们在 `BeginDay` 里按 `dayCounter` 重算。
     /// </summary>
     internal static class MoneyLaundering
     {
-        internal const int StartCash = 210;
-        internal const int StartDebt = 2100;
-        internal const int FavorPerRepay = 300;
-        internal const int DefaultRepayAmount = 100;
+        /// <summary>初始价格（第 1 天）。</summary>
+        internal const int BaseCost = 15;
+        /// <summary>每 N 天涨 1 点。</summary>
+        internal const int StepDays = 2;
+        /// <summary>价格封顶（防长局后期异常）。</summary>
+        internal const int MaxCost = 999;
+        /// <summary>恩惠倍率：花 cost 得 cost × 这个数。</summary>
+        internal const int FavorMultiplier = 2;
 
-        internal const string ServiceId = "DSP_DEBT_REPAY";
-        private const string DebtKey = "dsp_ml_debt";
+        internal const string ServiceId = "DSP_MONEY_LAUNDER";
 
-        /// <summary>
-        /// 一次性初始化标记。⚠ 不能拿 DebtKey==0 当「已初始化」判据：
-        /// 债务还清后 Debt 会归零，再走 GrantAtStart（真实路径 = 还清后被心灵重编程器删掉再加回，
-        /// 走单发派发 :883）会被误判成「没发过」→ 重发 +210 现金/+2100 债务（2026-11-28 全量审计的真 bug）。
-        /// 调用点：开局 OnNewGame 一次 + 单发派发（重编程器）；读档/开门不调，读档不会重发。
-        /// </summary>
-        private const string GrantedKey = "dsp_ml_granted";
+        /// <summary>旧版的自建债务键 —— 重做后不再使用，只用于清场（见 <see cref="CleanupLegacyDebt"/>）。</summary>
+        private const string LegacyDebtKey = "dsp_ml_debt";
+        /// <summary>旧版的一次性发放标记，一并清掉，避免老档迁移分支继续跑。</summary>
+        private const string LegacyGrantedKey = "dsp_ml_granted";
+        /// <summary>「旧版债务已废弃」提示只弹一次。</summary>
+        private const string LegacyNoticeKey = "dsp_ml_legacy_notice";
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMoneyLaundering);
 
-        // ---------------------------------------------------------------- 账本
-
-        internal static int Debt
+        /// <summary>当前天数（服务价格按它算）。</summary>
+        private static int Today
         {
-            get { try { return Math.Max(0, ModData.GetInt(DebtKey, 0)); } catch { return 0; } }
-            private set { try { ModData.SetInt(DebtKey, Math.Max(0, value)); } catch { } }
+            get { try { return StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 1; } catch { return 1; } }
         }
 
-        /// <summary>开局：+210 现金、+2100 债务。幂等靠独立的一次性 bool 键（不能拿 DebtKey==0 判，还清后会归零）。</summary>
+        /// <summary>
+        /// 当前该收多少：第 1 天 = <see cref="BaseCost"/>，之后每 <see cref="StepDays"/> 天 +1，封顶 <see cref="MaxCost"/>。
+        /// 例：第 1~2 天 15、第 3~4 天 16、第 5~6 天 17 …
+        /// </summary>
+        internal static int CurrentCost
+        {
+            get
+            {
+                int day = Today;
+                if (day < 1) day = 1;
+                int steps = (day - 1) / StepDays;
+                int cost = BaseCost + steps;
+                if (cost > MaxCost) cost = MaxCost;
+                if (cost < 1) cost = 1;
+                return cost;
+            }
+        }
+
+        // ---------------------------------------------------------------- 旧版清场
+
+        /// <summary>
+        /// 开局 / 单发派发（心灵重编程器）入口 —— **名字沿用旧版**，否则 `StartingOptions.cs:783/:883`
+        /// 两处调用点会编译不过。
+        ///
+        /// 新版**不再发钱、不再生成债务**（owner 2026-11-30 重做：取消虚构债务账本），
+        /// 这里只做两件事：清掉旧版残留的虚构债务、把夜间服务挂上。
+        /// </summary>
         internal static void GrantAtStart(string reason = "开局")
         {
             if (!Active) return;
             try
             {
-                // 迁移兜底：0.9.785 已开局但没这个标记的老档，若债务还挂着（DebtKey!=0）就视为已发
-                if (ModData.GetInt(DebtKey, 0) != 0 && !ModData.GetBool(GrantedKey, false))
-                {
-                    try { ModData.SetBool(GrantedKey, true); } catch { }
-                    Debug.Log(Plugin.LogTag + " 洗钱：老档迁移——检测到债务 " + ModData.GetInt(DebtKey, 0)
-                              + " 且无 granted 标记，记为已发放");
-                }
-                if (ModData.GetBool(GrantedKey, false)) return;    // 已经初始化过，不重复加
-                if (ModData.GetInt(DebtKey, 0) == 0 && !ModData.GetBool(GrantedKey, false))
-                {
-                    // 无法区分「新档」和「0.9.785 已还清的老档」：前者该发，后者会误发一次（仅局中重编程器路径会走到）
-                    Debug.Log(Plugin.LogTag + " 洗钱：（注意：本档 DebtKey=0 且无 granted 标记，"
-                              + "若非新档可能是 0.9.785 已还清档的迁移盲区）");
-                }
-                var store = PlayerStore.Instance;
-                if (store == null) return;
-                store.playerCash += StartCash;
-                Debt = StartDebt;
-                ModData.SetBool(GrantedKey, true);
-                Debug.Log(Plugin.LogTag + " 洗钱：开局 +" + StartCash + " 信用点，债务 " + StartDebt + "（" + reason + "）");
+                CleanupLegacyDebt(reason);
+                EnsureSetup(reason);
             }
             catch (Exception e)
             {
@@ -82,9 +107,47 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ---------------------------------------------------------------- 夜间服务入口
+        /// <summary>
+        /// 清掉旧版留下的虚构债务与标记（幂等）。
+        ///
+        /// 为什么要给提示：玩家升级后会发现「我欠的钱不见了」，不加提示会以为是 bug。
+        /// 提示走夜间报告（`PlayerStore.AddNightLog`），每次进游戏最多弹一次。
+        /// </summary>
+        internal static void CleanupLegacyDebt(string reason)
+        {
+            try
+            {
+                int legacyDebt = 0;
+                try { legacyDebt = ModData.GetInt(LegacyDebtKey, 0); } catch { }
+                bool legacyGranted = false;
+                try { legacyGranted = ModData.GetBool(LegacyGrantedKey, false); } catch { }
+                if (legacyDebt <= 0 && !legacyGranted) return;
 
-        /// <summary>把「还债」服务挂进夜间服务表（照 Vendetta 专业人士的写法，幂等）。价格随债务余额自动收口。</summary>
+                try { ModData.SetInt(LegacyDebtKey, 0); } catch { }
+                try { ModData.SetBool(LegacyGrantedKey, false); } catch { }
+                Debug.Log(Plugin.LogTag + " 洗钱：已清理旧版虚构债务 " + legacyDebt
+                          + "（重做为纯夜间服务，不再有债务账本，" + reason + "）");
+
+                if (legacyDebt > 0 && ModData.GetBool(LegacyNoticeKey, false) == false)
+                {
+                    try { ModData.SetBool(LegacyNoticeKey, true); } catch { }
+                    try
+                    {
+                        PlayerStore.Instance?.AddNightLog(
+                            Txt.Get("dsp_money_laundering_legacy_notice"), "cc7755");
+                    }
+                    catch { }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 洗钱：清理旧版债务失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 夜间服务
+
+        /// <summary>把「洗钱」服务挂进夜间服务表（照 Vendetta 专业人士的写法，幂等），价格按天数刷新。</summary>
         internal static void EnsureSetup(string reason)
         {
             if (!Active) return;
@@ -94,21 +157,20 @@ namespace TraitsProbablyFun
                 if (services == null || services.Count == 0) return;
 
                 StoreService svc = null;
-                foreach (var s in services)
+                for (int i = 0; i < services.Count; i++)
                 {
+                    var s = services[i];
                     if (s != null && s.id == ServiceId) { svc = s; break; }
                 }
 
-                int debt = Debt;
-                int cost = Math.Min(DefaultRepayAmount, debt);   // 还清即止，不为负
-                if (cost <= 0) cost = 0;                          // 债务清了服务仍挂着但价格 0（不再生效）
+                int cost = CurrentCost;
 
                 if (svc == null)
                 {
                     services.Add(new StoreService
                     {
                         id = ServiceId,
-                        // 复用特质自己的文案键，不新增 CSV 键（文案那边只有 name/description 两键）
+                        // 复用特质自己的文案键（CSV 只有 name / description 两键）
                         displayName = Txt.Get("dsp_money_laundering_name"),
                         description = "",
                         cost = cost,
@@ -116,14 +178,26 @@ namespace TraitsProbablyFun
                         introduced = true,
                         isUsing = false,
                         isMandatory = false,
-                        tooltip = "dsp_money_laundering_description",
+                        // 夜间服务面板的 ⓘ 走 LocHelper.GetLocalizedUI(tooltipKey)
+                        // （`EndOfDayUIManager.cs:219-223`），查的是游戏 UI 表、不含本 mod 的 CSV 键；
+                        // 填 dsp_* 键只会让玩家看到裸键名 → 留空，219 行有 IsNullOrEmpty 守卫，不画 ⓘ。
+                        tooltip = "",
                     });
-                    Debug.Log(Plugin.LogTag + " 洗钱：夜间服务挂上「还债」（每次 " + cost + "，当前债务 " + debt + "，" + reason + "）");
+                    Debug.Log(Plugin.LogTag + " 洗钱：夜间服务已挂上，本次 " + cost
+                              + "（第 " + Today + " 天，" + reason + "）");
                 }
-                else if (svc.cost != cost)
+                else
                 {
-                    svc.cost = cost;
-                    Debug.Log(Plugin.LogTag + " 洗钱：还债价格随债务更新 → " + cost + "（" + reason + "）");
+                    if (!svc.unlocked) svc.unlocked = true;
+                    // 老存档里这行可能被填过 dsp_* 键（会在 ⓘ 里显示裸键名）→ 清掉，幂等
+                    if (!string.IsNullOrEmpty(svc.tooltip)) svc.tooltip = "";
+                    if (svc.cost != cost)
+                    {
+                        int before = svc.cost;
+                        svc.cost = cost;
+                        Debug.Log(Plugin.LogTag + " 洗钱：服务价格 " + before + " → " + cost
+                                  + "（第 " + Today + " 天，每 " + StepDays + " 天 +1，" + reason + "）");
+                    }
                 }
             }
             catch (Exception e)
@@ -133,12 +207,14 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 每次「还债」触发（服务被勾选且结束当夜、原版已扣费之后）：
-        /// 债务 -= 本次金额（不低于 0）；犯罪嫌疑度（crimeAmount）-= 等额；王尔德恩惠 +300 固定。
-        /// 挂 `PlayerStore.EndNight` 的 Postfix，此时 :1738 的 `playerCash -= item.cost` 已执行。
+        /// 夜间结算：服务被勾选时，原版已扣过 `playerCash -= item.cost`
+        /// （`PlayerStore.EndNight` :1730-1742），这里补做效果：
+        ///   · 王尔德恩惠 += cost × 2；
+        ///   · 犯罪嫌疑度 -= cost（`DebtSuspicion.ReduceSuspicion`，B1 等额分摊，总额 = min(cost, 合计)）。
+        /// **不再改任何债务字段**（旧版的虚构债务已废）。
         /// </summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]
-        internal static class EndNightRepayPatch
+        internal static class EndNightLaunderPatch
         {
             private static void Postfix()
             {
@@ -154,42 +230,35 @@ namespace TraitsProbablyFun
                     int paid = svc.cost;
                     if (paid <= 0) return;
 
-                    int debtBefore = Debt;
-                    int newDebt = Math.Max(0, debtBefore - paid);
-                    Debt = newDebt;
+                    int favor = paid * FavorMultiplier;
+                    store.wildFavor += favor;
 
-                    // 2026-11-29 #72：还款降「犯罪嫌疑度」(crimeAmount)，不再碰 evidenceLevel（调查进度）。
-                    // B1 等额分摊，总额 = min(paid, 嫌疑度合计)，见 DebtSuspicion.ReduceSuspicion。
-                    int reduced = DebtSuspicion.ReduceSuspicion(paid, "洗钱还债 " + paid);
+                    int reduced = DebtSuspicion.ReduceSuspicion(paid, "洗钱 " + paid);
 
-                    store.wildFavor += FavorPerRepay;
-
-                    Debug.Log(Plugin.LogTag + " 洗钱：还债 " + paid + " 信用点 —— 债务 " + debtBefore + " → " + newDebt
-                              + "，降低犯罪嫌疑度 " + reduced
-                              + "，王尔德恩惠 +" + FavorPerRepay + "（现 " + store.wildFavor + "）");
-
-                    // 还清后把服务价格收到 0，避免再扣；下次 EnsureSetup 会同步
-                    if (newDebt <= 0 && svc.cost > 0)
-                    {
-                        svc.cost = 0;
-                        Debug.Log(Plugin.LogTag + " 洗钱：债务已还清，还债服务价格置 0");
-                    }
+                    Debug.Log(Plugin.LogTag + " 洗钱：夜间服务花 " + paid
+                              + " —— 王尔德恩惠 +" + favor + "（现 " + store.wildFavor + "）"
+                              + "，降低犯罪嫌疑度 " + reduced);
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 洗钱：还债结算失败 " + e.Message);
+                    Debug.LogWarning(Plugin.LogTag + " 洗钱：夜间结算失败 " + e.Message);
                 }
             }
         }
 
-        /// <summary>每天开门再确认一次服务存在且价格跟债务走（读档后服务表重建，照 Vendetta 口径）。</summary>
+        /// <summary>
+        /// 每天开门：先清旧版虚构债务（读档进入的老档也要清 + 弹一次提示），
+        /// 再确认服务存在、价格按天数刷新（读档后服务表会重建，照 Vendetta 口径）。
+        /// </summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
         internal static class BeginDayPatch
         {
             private static void Postfix()
             {
                 if (!Active) return;
-                try { EnsureSetup("每日确认"); } catch { }
+                // CleanupLegacyDebt 本身幂等：键是 0/false 就直接 return，提示有 dsp_ml_legacy_notice 挡着只弹一次
+                try { CleanupLegacyDebt("每日刷新"); } catch { }
+                try { EnsureSetup("每日刷新"); } catch { }
             }
         }
     }

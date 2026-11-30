@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
@@ -45,10 +46,72 @@ namespace TraitsProbablyFun
         {
             get
             {
+                int start = StartDay;
+                if (start <= 0) return 0;
                 int day = CurrentDay;
-                if (day < 1) day = 1;
-                int bonus = BaseBonusPercent - (day - 1) * DecayPerDay;
+                if (day < start) day = start;
+                int bonus = BaseBonusPercent - (day - start) * DecayPerDay;
                 return bonus > 0 ? bonus : 0;
+            }
+        }
+
+        /// <summary>
+        /// 「从哪天开始算 7%」。
+        ///
+        /// ⚠ 2026-11-30 owner：**拿到开门红的那天才从 7% 开始衰减**，不是固定按开局第 1 天算。
+        ///   原因：吸血鬼吸蓝血也会给开门红，而那可能发生在第 5 天、第 20 天；
+        ///   如果仍按 dayCounter-1 算，后拿到的人一进来就是 0%，等于白给。
+        ///
+        /// 怎么维护这个起点：
+        ///   · 开局自带（`StartingOptions` 选了这个特质）→ `MarkStart("开局")`（开局时调）；
+        ///   · 吸血鬼吸蓝血授予 / 身上已经有 → `RefreshToFull("蓝血")`（重置回 7%）；
+        ///   · 老档没有这个键 → 退回「按开局第 1 天算」，与旧行为一致，不需要迁移。
+        /// </summary>
+        private const string StartDayKey = "dsp_opening_bonus_start_day";
+
+        private static int StartDay
+        {
+            get
+            {
+                int v = 0;
+                try { v = ModData.GetInt(StartDayKey, 0); } catch { }
+                if (v > 0) return v;
+                // 老档 / 没标记：按开局第 1 天算（旧口径）
+                return Active ? 1 : 0;
+            }
+        }
+
+        /// <summary>把衰减起点钉在今天（开局拿到时调）。已经有起点就不覆盖。</summary>
+        internal static void MarkStart(string reason)
+        {
+            try
+            {
+                int cur = 0;
+                try { cur = ModData.GetInt(StartDayKey, 0); } catch { }
+                if (cur > 0) return;
+                ModData.SetInt(StartDayKey, Math.Max(1, CurrentDay));
+                Debug.Log(Plugin.LogTag + " 开门红：衰减起点 = 第 " + Math.Max(1, CurrentDay) + " 天（" + reason + "）");
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 重新拿到开门红时把效果**刷回满值 7%**（owner 2026-11-30：
+        /// 「如果有了开门红，刷新其效果为 7%」——不叠加，只是把起点重置到今天）。
+        /// </summary>
+        internal static void RefreshToFull(string reason)
+        {
+            try
+            {
+                int today = Math.Max(1, CurrentDay);
+                ModData.SetInt(StartDayKey, today);
+                // 柜台/物品栏上还挂着旧百分比的特征要重贴
+                try { RescanAll(reason); } catch { }
+                Debug.Log(Plugin.LogTag + " 开门红：效果刷新回 " + BaseBonusPercent + "%（起点重置到第 " + today + " 天，" + reason + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 开门红：刷新失败 " + e.Message);
             }
         }
 
@@ -56,6 +119,105 @@ namespace TraitsProbablyFun
 
         internal const string FeatureBuy = "dspOpeningBonusBuy";
         internal const string FeatureSell = "dspOpeningBonusSell";
+
+        /// <summary>
+        /// 2026-11-30 owner：「开门红要在效果降为 0 时消失」。
+        ///
+        /// 之前只让百分比掉到 0，特质**一直留在特质表里**占着一个格子，玩家看不出它已经烧完了。
+        /// 现在降到 0 就摘掉（`StartingPerk.RemovePerk`，原版 `StartingPerk.cs:239-249`，
+        /// 它只是按 id 从 `PlayerStore.startingPerks` 里移除一项，不做别的）。
+        ///
+        /// 三个细节：
+        ///   · **幂等**：摘过一次后 `Active` 就是 false，`Expire()` 自然不再动作；
+        ///   · **不另存标记键**：直接看 `startingPerks` 里还有没有这个 id ——
+        ///     这样连老档都能自愈（老档里特质还在、天号已过期的，进游戏就补摘）；
+        ///   · **判据用 `BonusPercent`**，和实际加成同源，不会出现「显示没了但还在加」的错位。
+        /// </summary>
+        internal static void Expire(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                if (BonusPercent > 0) return;    // 还有效果，不动
+
+                StartingPerk.RemovePerk(StartingOptions.PerkOpeningBonus);
+                Debug.Log(Plugin.LogTag + " 开门红：效果已降到 0（第 " + CurrentDay + " 天），特质移除（" + reason + "）");
+
+                try { PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_opening_bonus_expired"), "5c6f46"); }
+                catch { }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 开门红：移除特质失败 " + e.Message);
+            }
+        }
+
+        /// <summary>每天开门对一次：效果为 0 就摘掉特质（读档后也会经由开门这条跑到）。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayPatch
+        {
+            private static void Postfix()
+            {
+                try { Expire("换天"); } catch { }
+            }
+        }
+
+        /// <summary>
+        /// 把「已经在场上」的货身上的开门红特征按**当前百分比**重贴一遍。
+        ///
+        /// 为什么要它：特征是在物品**被加进客户区/成交区那一刻**贴上去的（`Apply` 由
+        /// `OnAddedToClientArea` / `OnAddedToWeightedArea` 的 Postfix 调），贴完就固定在物品上。
+        /// 如果中途百分比变了（吸蓝血刷新回 7%），那些早就摆好的货还挂着旧数字，
+        /// 不重贴的话玩家会看到「写着 2% 实际按 7% 算」之类的错位。
+        ///
+        /// 扫描范围：柜台（前柜/后仓）+ 店内主格，够覆盖所有会成交的货。
+        /// </summary>
+        private static void RescanAll(string reason)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                int n = 0;
+                n += RescanOne(entry.frontInvinvElement);
+                n += RescanOne(entry.backInvinvElement);
+                n += RescanOne(entry.invElement);
+                if (n > 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 开门红：已按 " + BonusPercent + "% 重贴 " + n + " 件货（" + reason + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 开门红：重贴失败 " + e.Message);
+            }
+        }
+
+        private static int RescanOne(GameGridInventory grid)
+        {
+            if (grid == null) return 0;
+            List<GameItem> items = null;
+            try { items = GraphUtils.FindAllChildrenType<GameItem>(grid); } catch { items = null; }
+            if (items == null) { try { items = grid.childItems; } catch { return 0; } }
+            if (items == null) return 0;
+
+            int n = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                if (it == null) continue;
+                try
+                {
+                    // 先摘旧的（不管还加不加得上，旧数字必须清掉）
+                    it.RemoveItemFeatureByID(FeatureBuy);
+                    it.RemoveItemFeatureByID(FeatureSell);
+                    Apply(it, "重贴");
+                    n++;
+                }
+                catch { }
+            }
+            return n;
+        }
 
         /// <summary>两个入口共用的加法：判定逐字照抄原版「不善议价」的两条分支。</summary>
         internal static void Apply(GameItem item, string from)

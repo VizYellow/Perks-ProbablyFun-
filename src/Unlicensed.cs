@@ -37,13 +37,13 @@ namespace TraitsProbablyFun
         /// <summary>贸易委员会定期上门的间隔（天）。</summary>
         internal const int PeriodicDays = 7;
 
-        /// <summary>整条时间线提前的天数 = 原版首访日 38 − 我们的首访日 3。</summary>
+        /// <summary>整条时间线提前的天数 = 原版首访日 38 − 我们的首访日。</summary>
         internal const int ShiftDays = VanillaFirstDay - OfficialDay;
 
         /// <summary>原版首次上门日（`StoreClientManager.HandleAlwayClient` 里写死的 38）。</summary>
         internal const int VanillaFirstDay = 38;
 
-        /// <summary>原版开始累加贿赂的那一天（写死的 45）挪前之后 = 10。</summary>
+        /// <summary>原版开始累加贿赂的那一天（写死的 45），按同一偏移挪前。</summary>
         internal const int BribeStartDay = 45 - ShiftDays;
         /// <summary>上一次安排贸易委员会上门的日期（防止同一天重复安排）。</summary>
         private const string OfficialDayKey = "dsp_unlicensed_official_day";
@@ -52,8 +52,14 @@ namespace TraitsProbablyFun
 
         /// <summary>导师的警告：**第 2 天**（owner 定稿）。</summary>
         internal const int MentorDay = 2;
-        /// <summary>贸易委员会官员：**第 3 天**首访（owner 2026-11-24：「原版第 38 天的挪到第三天」）。</summary>
-        internal const int OfficialDay = 3;
+        /// <summary>
+        /// 贸易委员会官员首访日 —— **第 5 天**（owner 2026-11-30 定稿）。
+        ///
+        /// 历史：早先按「原版第 38 天整条挪前 35 天」口径取第 3 天（注释写 owner 2026-11-24 定稿）；
+        /// 2026-11-30 owner 重新拍板为**第五天**，所以这里改成 5，`ShiftDays` 随之变成 33。
+        /// 后续相位跟着变：首访 5 起每 7 天（5、12、19、26…）。
+        /// </summary>
+        internal const int OfficialDay = 5;
         /// <summary>导师警告的最晚日期（首周内补放，防止玩家第 2 天没开店）。</summary>
         internal const int LatestDay = 7;
 
@@ -215,7 +221,7 @@ namespace TraitsProbablyFun
                     if (day < 0) return;
                     int equivalent = day + ShiftDays;          // 等价原版日期
                     __result = 25 + (equivalent / 7) * 10;     // 整型除 = ⌊…⌋
-                    if (day % 7 == 3)
+                    if (day % 7 == OfficialDay % 7)            // 相位跟首访日联动，别再硬编码 3
                     {
                         Debug.Log(Plugin.LogTag + " 无证经营：贿赂额按等价原版日计（第 " + day + " 天 ≈ 原版第 "
                                   + equivalent + " 天 → " + __result + "）");

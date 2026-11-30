@@ -483,10 +483,10 @@ namespace TraitsProbablyFun
         AddPerk(PerkDoubleMinded, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 狂战士 0（中性）：服用梦尘→夜间梦游，轻伤不阻碍行动
         AddPerk(PerkBerserker, 0, StartingPerk.StartingPerkType.NEUTRAL);
-        // 吸血鬼 1（红，送 1 点）：定期吸血袋否则 -8% 交易惩罚；吸蓝血得**原版**舌灿莲花(`diplomatic`)直到再次饥渴；
-        // 与原版舌灿莲花互斥（owner 2026-11-27：改接原版 diplomatic，不再接 dsp_silvertongue）
+        // 吸血鬼 1（红，送 1 点）：定期吸血袋否则 -8% 交易惩罚；吸蓝血得**开门红**（owner 2026-11-30 新稿，
+        // 旧版是原版舌灿莲花 diplomatic 且与吸血鬼互斥——新稿换掉奖励后互斥前提消失，故不再列 diplomatic）
         AddPerk(PerkVampire, -1, StartingPerk.StartingPerkType.NEGATIVE,
-            new[] { "diplomatic", PerkAddict });   // 外加与瘾君子互斥（owner 2026-11-28 双向写）
+            new[] { PerkAddict });   // 与瘾君子互斥（owner 2026-11-28 双向写）
         // 第五共和国 1（红，送 1 点）：每周「治安部预算增加」事件 + 当天突击检查
         AddPerk(PerkFifthRepublic, -1, StartingPerk.StartingPerkType.NEGATIVE);
         // 9-ELEVEn -2（绿，花 2 点）：初始自动售货机+售水机；举报过卢，她不久后回来
@@ -759,6 +759,9 @@ namespace TraitsProbablyFun
                 }
                 if (Has(PerkFormerAssistant)) FormerAssistant.Setup();
                 if (Has(PerkZeroCost)) ZeroCostShopping.Setup();
+                // 开门红：钉住「从哪天开始算 7%」（owner 2026-11-30：拿到的那天才从满值衰减）。
+                // 老档没有这个键时 OpeninBonus.StartDay 会退回「按开局第 1 天算」，与旧行为一致。
+                if (Has(PerkOpeningBonus)) OpeningBonus.MarkStart("开局");
                 if (Has(PerkShawshank) || Has(PerkWallExpansion)) Shawshank.Setup();
                 // owner 定稿（v6）：没有垃圾不再发背包 —— 效果只保留「垃圾桶=走私暗格 / 自行打扫 / 仍可交易」
                 if (Has(PerkNoQuestions)) NewPerks.ApplyCleanSlate();

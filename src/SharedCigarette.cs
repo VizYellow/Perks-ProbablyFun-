@@ -124,6 +124,7 @@ namespace TraitsProbablyFun
             _shareButton = null;
             _lastDiagItem = null;
             Godzilla.EatButton = null;
+            CharmMushroom.CoffeeButton = null;
             SnackAddiction.EatButton = null;
             FormerGeologist.SipButton = null;
             BloodDonor.DonateButton = null;
@@ -292,6 +293,7 @@ namespace TraitsProbablyFun
                     bool needShare = StartingOptions.Has(StartingOptions.PerkShareCigarette);
                     bool needSnack = StartingOptions.Has(StartingOptions.PerkSnackAddiction);
                     bool needGodzilla = StartingOptions.Has(StartingOptions.PerkGodzilla);
+                    bool needCharm = StartingOptions.Has(StartingOptions.PerkCharmMushroom);   // 魅惑菇：咖啡豆催熟梦帽菇
                     bool needSip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
                     bool needDonor = false;   // 献血/兑换已移到配给站窗口（owner 2026-11-22：「应该在这里这个界面而不是原来的」）
                     bool needPaper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
@@ -300,6 +302,7 @@ namespace TraitsProbablyFun
                     if (needShare) extraRows++;
                     if (needSnack) extraRows++;
                     if (needGodzilla) extraRows++;
+                    if (needCharm) extraRows++;
                     if (needSip) extraRows++;
                     if (needDonor) extraRows++;   // 献血
                     if (needDonor) extraRows++;   // 兑换（同一特质两行）
@@ -416,6 +419,7 @@ namespace TraitsProbablyFun
                     AttachOne(grid, ref _shareButton, ButtonName, Txt.Get("dsp_share_cigarette_menu"), needShare, color);
                     AttachOne(grid, ref SnackAddiction.EatButton, SnackAddiction.EatButtonName, Txt.Get(SnackAddiction.ButtonTextKey), needSnack, color);
                     AttachOne(grid, ref Godzilla.EatButton, Godzilla.EatButtonName, Txt.Get(Godzilla.ButtonTextKey), needGodzilla, color);
+                    AttachOne(grid, ref CharmMushroom.CoffeeButton, CharmMushroom.CoffeeButtonName, Txt.Get(CharmMushroom.CoffeeButtonTextKey), needCharm, color);
                     AttachOne(grid, ref FormerGeologist.SipButton, FormerGeologist.SipButtonName, Txt.Get(FormerGeologist.ButtonTextKey), needSip, color);
                     AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), needDonor, color);
                     AttachOne(grid, ref BloodDonor.RedeemButton, BloodDonor.RedeemButtonName, Txt.Get(BloodDonor.RedeemTextKey), needDonor, color);
@@ -623,6 +627,8 @@ namespace TraitsProbablyFun
                         changed |= ApplyRow(FormerGeologist.SipButton, FormerGeologist.CanSip(item), Txt.Get(FormerGeologist.ButtonTextKey));
                     if (Alive(Godzilla.EatButton))
                         changed |= ApplyRow(Godzilla.EatButton, Godzilla.CanEat(item), Txt.Get(Godzilla.ButtonTextKey));
+                    if (Alive(CharmMushroom.CoffeeButton))
+                        changed |= ApplyRow(CharmMushroom.CoffeeButton, CharmMushroom.ShowRow(item), Txt.Get(CharmMushroom.CoffeeButtonTextKey));
                     if (Alive(SnackAddiction.EatButton))
                         changed |= ApplyRow(SnackAddiction.EatButton, SnackAddiction.CanEat(item), Txt.Get(SnackAddiction.ButtonTextKey));
                     if (Alive(BloodDonor.DonateButton))
@@ -1086,12 +1092,14 @@ namespace TraitsProbablyFun
                 bool share = StartingOptions.Has(StartingOptions.PerkShareCigarette);
                 bool snack = StartingOptions.Has(StartingOptions.PerkSnackAddiction);
                 bool godzilla = StartingOptions.Has(StartingOptions.PerkGodzilla);
+                bool charm = StartingOptions.Has(StartingOptions.PerkCharmMushroom);
                 bool sip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
                 bool donor = false;   // 献血/兑换已移到配给站窗口（owner 2026-11-22）
                 bool paper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                 AttachOne(grid, ref _shareButton, ButtonName, Txt.Get("dsp_share_cigarette_menu"), share, color);
                 AttachOne(grid, ref SnackAddiction.EatButton, SnackAddiction.EatButtonName, Txt.Get(SnackAddiction.ButtonTextKey), snack, color);
                 AttachOne(grid, ref Godzilla.EatButton, Godzilla.EatButtonName, Txt.Get(Godzilla.ButtonTextKey), godzilla, color);
+                AttachOne(grid, ref CharmMushroom.CoffeeButton, CharmMushroom.CoffeeButtonName, Txt.Get(CharmMushroom.CoffeeButtonTextKey), charm, color);
                 AttachOne(grid, ref FormerGeologist.SipButton, FormerGeologist.SipButtonName, Txt.Get(FormerGeologist.ButtonTextKey), sip, color);
                 AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), donor, color);
                 // ⚠ 2026-11-26 owner 实测「血袋右键没有兑换」的真因：这条补挂路径只建了 DonateButton，
@@ -1138,6 +1146,7 @@ namespace TraitsProbablyFun
                 if (ReferenceEquals(e, _shareButton)) return true;
                 if (ReferenceEquals(e, SnackAddiction.EatButton)) return true;
                 if (ReferenceEquals(e, Godzilla.EatButton)) return true;
+                if (ReferenceEquals(e, CharmMushroom.CoffeeButton)) return true;
                 if (ReferenceEquals(e, FormerGeologist.SipButton)) return true;
                 if (ReferenceEquals(e, BloodDonor.DonateButton)) return true;
                 if (ReferenceEquals(e, BloodDonor.RedeemButton)) return true;   // 2026-11-26 加固
@@ -1158,6 +1167,7 @@ namespace TraitsProbablyFun
             ButtonName,
             SnackAddiction.EatButtonName,
             Godzilla.EatButtonName,
+            CharmMushroom.CoffeeButtonName,
             FormerGeologist.SipButtonName,
             BloodDonor.ButtonName,
             BloodDonor.RedeemButtonName,   // 2026-11-26 加固：兑换行也是我们自己的行
@@ -1174,6 +1184,7 @@ namespace TraitsProbablyFun
                 if (StartingOptions.Has(StartingOptions.PerkShareCigarette) && !InGrid(grid, _shareButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkSnackAddiction) && !InGrid(grid, SnackAddiction.EatButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkGodzilla) && !InGrid(grid, Godzilla.EatButton)) return true;
+                if (StartingOptions.Has(StartingOptions.PerkCharmMushroom) && !InGrid(grid, CharmMushroom.CoffeeButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkFormerGeologist) && !InGrid(grid, FormerGeologist.SipButton)) return true;
                 // 2026-11-27 P0：献血/兑换两行**自 2026-11-22 起就不再建了**（needDonor 写死 false，
                 //   已移到配给站窗口）。这里原来还要求它们「必须在」，导致带「献血者」的存档
@@ -1269,6 +1280,17 @@ namespace TraitsProbablyFun
                         FormerGeologist.SipFromMenu(sipItem);
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 前地质学家：菜单尝一口失败 " + e.Message); }
+                    try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
+                    return false;
+                }
+                if (button != null && CharmMushroom.CoffeeButton != null && button == CharmMushroom.CoffeeButton)
+                {
+                    try
+                    {
+                        var capItem = CurrentItem(__instance);
+                        CharmMushroom.BrewFromMenu(capItem);
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魅惑菇：菜单催熟失败 " + e); }
                     try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
                     return false;
                 }
