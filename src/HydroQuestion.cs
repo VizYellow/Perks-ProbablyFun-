@@ -611,6 +611,8 @@ namespace TraitsProbablyFun
         private static GameSlotInventory CreateSeedSlot()
         {
             var slot = new GameSlotInventory();
+            // 2026-11-30 红框根治：裸建槽补原版机械面板样式（SetMachineryStyle + 关 inner）
+            try { SlotHighlightFix.StyleLikeVanillaSlot(slot); } catch { }
             try { slot.slotPriorityFunc = (GameItem it, GameInventory inv, SlotMarker mk) => 2; } catch { }
             // 玩家 2026-11-14「水培的格子也是红色的」：自建槽的高亮层会残留（HighlightManager 只清它记录过的节点）。
             // 2026-11-24 根治：`SlotHighlightFix.Clear` 现在会把槽登记进注册表，
