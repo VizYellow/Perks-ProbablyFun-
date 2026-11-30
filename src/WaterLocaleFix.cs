@@ -164,35 +164,59 @@ namespace TraitsProbablyFun
         private static int _errorCount;
         private static string _warnedLocale;
 
+        /// <summary>按 key 限流：同一 key 只打一次日志（口径同 EnsureSynced 里的 `_warnedLocale`）。</summary>
+        private static void WarnOnce(string key, string message)
+        {
+            if (_warnedLocale == key) return;
+            _warnedLocale = key;
+            Debug.Log(Plugin.LogTag + " " + message);
+        }
+
         /// <summary>每语言「上次成功取到的那 6 条文本」。本地化表被别的 mod 换坏时用它顶上。</summary>
         private static readonly System.Collections.Generic.Dictionary<string, string[]> Cache =
             new System.Collections.Generic.Dictionary<string, string[]>();
 
         /// <summary>
-        /// 这六条文本是不是「英文兜底」（#82）。英文语言本身直接放行；
-        /// 其它语言则要求：至少有一条不含 ASCII 字母为主（即确实被翻译过），否则视为兜底。
-        /// 判据故意保守——宁可多等一轮 ticker 重试，也不要把英文写死。
+        /// 这条文本是不是「英文兜底」（#82 第二版，2026-11-30）。
+        ///
+        /// 第一版用「全 ASCII ⇒ 当英文兜底」，0.9.798 上线后误伤两类语言、把日志刷爆：
+        ///   · 英语变体（`en-US` / `en-GB`…）：第一版只对精确的 "en" 短路 → 变体进不了短路，
+        ///     英文文本当然全是 ASCII → 判成兜底 → `Apply` 永远返回 false → `Pending` 恒 true
+        ///     → `WaterLocaleTicker` 每 ~0.5 秒重试并打一条日志。
+        ///   · 纯 ASCII 译名的语言（德语 `Reines Wasser` / `Basiswasser` 这类）：同样被误判，
+        ///     那 6 个静态字段永远不写 + 同样刷屏。
+        ///
+        /// 现在的判据跟「是不是 ASCII」彻底脱钩：
+        ///   ① 语言码以 `en` 开头（`en` / `en-US` / `en-GB`…）→ 直接放行，英文本来就该是英文；
+        ///   ② 否则与**英文表** `Cache["en"]` 逐条 `string.Equals` 比对，**全部相同**才算英文兜底；
+        ///   ③ `Cache["en"]` 不存在（英文从没同步成功过）→ **放行**：
+        ///      宁可把一个可能是英文的文本写进去，也不要卡死在这儿永远不写。
         /// </summary>
         private static bool LooksLikeEnglishFallback(string code, string[] texts)
         {
             try
             {
-                if (string.Equals(code, "en", StringComparison.OrdinalIgnoreCase)) return true;
+                if (IsEnglish(code)) return true;
                 if (texts == null || texts.Length == 0) return false;
-                for (int i = 0; i < texts.Length; i++)
+
+                string[] en;
+                if (!Cache.TryGetValue("en", out en) || en == null) return true;   // 没有对照 → 放行
+
+                int n = Math.Min(texts.Length, en.Length);
+                if (n <= 0) return true;
+                for (int i = 0; i < n; i++)
                 {
-                    string t = texts[i];
-                    if (string.IsNullOrEmpty(t)) continue;
-                    bool hasNonAscii = false;
-                    for (int k = 0; k < t.Length; k++)
-                    {
-                        if (t[k] > 127) { hasNonAscii = true; break; }
-                    }
-                    if (hasNonAscii) return true;      // 有一条明显是翻译过的 → 放行
+                    if (!string.Equals(texts[i], en[i], StringComparison.Ordinal)) return true; // 有条不同 ⇒ 不是兜底
                 }
-                return false;                          // 全 ASCII ⇒ 当作英文兜底
+                return false;                          // 六条字面完全等于英文表 ⇒ 英文兜底
             }
-            catch { return false; }
+            catch { return true; }                     // 判不了就当没问题，别卡住同步
+        }
+
+        /// <summary>语言码是否英文族（`en` / `en-US` / `en-GB` / `en_US`…）。</summary>
+        private static bool IsEnglish(string code)
+        {
+            return code != null && code.StartsWith("en", StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>把六个纯度文本按当前语言取齐再写；任何一条取不到就整轮放弃（返回 false）。</summary>
@@ -230,8 +254,9 @@ namespace TraitsProbablyFun
             // ② 非英文语言：文本必须「不是英文兜底」，否则不写、保持 Pending 让 ticker 重试
             if (!LooksLikeEnglishFallback(code, texts))
             {
-                Debug.Log(Plugin.LogTag + " 水质文本同步：locale=" + code + " 取到的是英文兜底文本，"
-                          + "本轮不写、稍后重试（避免把英文写死）");
+                // 这条日志按 locale 只打一次（ticker 每 ~0.5 秒重试一次，每轮都打会把日志刷爆）
+                WarnOnce("fallback:" + code, "水质文本同步：locale=" + code + " 取到的是英文兜底文本，"
+                                             + "本轮不写、稍后重试（避免把英文写死）");
                 return false;
             }
 
@@ -262,6 +287,16 @@ namespace TraitsProbablyFun
             _syncedLocale = code;
             _texts = texts;
             Cache[code] = texts;
+            // 英文表是 #82 语言闸的对照基准：英文族同步成功时补记一份 "en"，任何语言同步成功后
+            // 用它的 6 条作为「英文兜底长什么样」的样本（同一台机器上表只有一份，值是一样的）。
+            if (IsEnglish(code))
+            {
+                Cache["en"] = texts;
+            }
+            else if (!Cache.ContainsKey("en"))
+            {
+                Cache["en"] = texts;
+            }
             LogApplied(code, texts);
 
             return true;
