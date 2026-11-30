@@ -216,9 +216,94 @@ namespace TraitsProbablyFun
         //   的事件特征 `valueModifier` / `preExposeValueModifier` 压成 0，算完 finally 还原。
         //   这样同一件物品身上挂着两条方向相反的事件修正时，买/卖各自只吃自己的那一侧，互不影响。
         // -------------------------------------------------------------------------------------
+        /// <summary>
+        /// 这条事件特征对**当前这笔**是不是不利。
+        ///
+        /// ⚠ 2026-11-30 玩家反馈「囤货居奇不生效」（截图：买入营养果，界面仍列出
+        /// 「受营养果种子短缺影响…(+50%)」）—— 界面那行是
+        /// `NegociationUIManager.AddFeatureSection`（NegociationUIManager.cs:1241-1256）
+        /// **只读 `item.itemFeatures`** 画出来的，**不读 `negociationDatas`**；
+        /// 而 `CornerMarketPricePatch` 改的是活表 `d.value`（算完 finally 还原），
+        /// `CornerMarketTradePricePatch` 改的是 `isDisabled`（也算完还原）——
+        /// 两处都只覆盖「算价那一瞬间」，**UI 渲染时早已还原** ⇒ 那行 +50% 永远不会消失。
+        ///
+        /// 所以界面上「+50% 还在」**不代表**结算没屏蔽，玩家据此判断「不生效」是不可靠的。
+        /// 方向判据统一收在这里，价格补丁与界面补丁共用一份，避免两边判反。
+        /// </summary>
+        private static bool IsUnfavorableForSide(int valueMod, bool playerBuys)
+        {
+            // 我方买：抬价（>0）不利；我方卖：压价（<0）不利
+            return playerBuys ? (valueMod > 0) : (valueMod < 0);
+        }
+
         [ThreadStatic] private static int _cornerNegDepth;
         private static readonly List<KeyValuePair<ItemFeature, bool>> _cornerFeatSaved
             = new List<KeyValuePair<ItemFeature, bool>>();
+
+        // -------------------------------------------------------------------------------------
+        // ★ 2026-11-30 补：界面那行也要跟着藏（玩家「囤货居奇不生效」= 界面仍列着 +50%）
+        //
+        // 上面已经说明：`NegociationUIManager.AddFeatureSection`（:1241-1256）**只读 item.itemFeatures**，
+        // 不读活表；而我们两个价格补丁都只在「算价那一瞬间」改，算完还原 ⇒ 界面永远显示原始事件修正。
+        //
+        // 这里挂同一个方法的 **Postfix**：先让原版把所有行（含别的 mod 加的行）建好，
+        // 我们只把「对当前这笔不利的事件特征」从结果里**摘掉**，绝不清空别人的结果。
+        //   · 不改任何数据（不写 isDisabled / 不写 negociationDatas）⇒ 无存档污染、无时序问题；
+        //   · 原版在 list.Count == 0 时压根不 Add 这一段（:1252）⇒ 摘光了它自然整段消失；
+        //   · 不利判据与价格补丁共用 IsUnfavorableForSide，两边不会判反。
+        // -------------------------------------------------------------------------------------
+        [HarmonyPatch(typeof(NegociationUIManager), "AddFeatureSection")]
+        internal static class CornerHideUnfavorableRowPatch
+        {
+            private static void Postfix(GameItem item, List<(string, List<ItemFeature>)> sections)
+            {
+                try
+                {
+                    if (item == null || sections == null || sections.Count == 0) return;
+                    bool active;
+                    try { active = CornerMarketActive; } catch { return; }
+                    if (!active) return;
+
+                    bool? playerBuys = CornerPlayerBuys();
+                    if (playerBuys == null) return;      // 判不出方向 ⇒ 保守放行，一行都不动
+
+                    for (int s = 0; s < sections.Count; s++)
+                    {
+                        var rows = sections[s].Item2;
+                        if (rows == null || rows.Count == 0) continue;
+                        removedInRow = 0;
+                        rows.RemoveAll(IsUnfavorableRow);
+                        if (removedInRow > 0)
+                        {
+                            // 全被摘光 ⇒ 整段不要（与原版「list.Count == 0 就不 Add」同口径）
+                            sections.RemoveAt(s);
+                            s--;
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            [ThreadStatic] private static int removedInRow;
+
+            private static bool IsUnfavorableRow(ItemFeature f)
+            {
+                if (f == null) return false;
+                try
+                {
+                    if (f.featureType != ItemFeature.FeatureType.Event) return false;   // 只动事件修正
+                    bool? pb = CornerPlayerBuys();
+                    if (pb == null) return false;
+                    int v;
+                    try { v = f.GetActualValueModifier(); } catch { return false; }
+                    if (v == 0) return false;
+                    if (!IsUnfavorableForSide(v, pb.Value)) return false;
+                    removedInRow++;
+                    return true;
+                }
+                catch { return false; }
+            }
+        }
 
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
         internal static class CornerMarketTradePricePatch
@@ -258,8 +343,7 @@ namespace TraitsProbablyFun
                         int v;
                         try { v = f.GetActualValueModifier(); } catch { continue; }
                         if (v == 0) continue;
-                        bool unfavorable = playerBuys.Value ? (v > 0) : (v < 0);
-                        if (!unfavorable) continue;
+                        if (!IsUnfavorableForSide(v, playerBuys.Value)) continue;
                         bool was;
                         try { was = f.isDisabled; } catch { continue; }
                         if (was) continue;                              // 已经禁用，不重复记
