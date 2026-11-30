@@ -65,11 +65,43 @@ namespace TraitsProbablyFun
             set { ModData.SetInt(LastBloodDayKey, value); }
         }
 
-        /// <summary>饥渴 = 距上次吸血 ≥ ThirstDays 天。</summary>
+        // ---------------------------------------------------------------------------------------------
+        // 2026-11-30 owner 加强：血袋多管 2 天、蓝血多管一周。
+        //
+        // 口径照**原版成瘾那一套**（`HealthData.cs:378-396`）：
+        //   进食时 `daysSinceXxx = -value`（负值 = 欠着几天不犯瘾），判定是 `>= 3`（`:566/:575/:584`）
+        //   ⇒ **实际能顶 N + 3 天**，N 就是那件东西的等级（尼古丁/酒精直接传 value，
+        //   麻醉品读物品标签 `NARCOTIC_VALUE`，`HealthData.cs:400`）。
+        //
+        // 吸血鬼先前没有这个等级概念 —— `DrinkBlood` 一律 `LastBloodDay = Today`，
+        // 不管吸哪种血都只顶 3 天。现在补上：
+        //   血袋 `blood_bag`      → 等级 2 ⇒ 3 + 2 = **5 天**
+        //   蓝血 `blue_blood_bag` → 等级 7 ⇒ 3 + 7 = **10 天**（一周）
+        // ---------------------------------------------------------------------------------------------
+        internal const int BagCover = 2;    // 血袋等级
+        internal const int BlueCover = 7;   // 蓝血等级（一周）
+
+        private const string CoverKey = "dsp_vampire_cover";
+
+        /// <summary>上次吸血给的等级（老档没有这个键 ⇒ 0，等价于旧行为的「管 3 天」）。</summary>
+        private static int Cover
+        {
+            get { return ModData.GetInt(CoverKey, 0); }
+            set { ModData.SetInt(CoverKey, value); }
+        }
+
+        /// <summary>距犯瘾还剩几天（&lt;= 0 表示已经饥渴）。播报与饥渴判定共用这一份。</summary>
+        private static int DaysLeft()
+        {
+            try { return ThirstDays + Cover - (Today - LastBloodDay); }
+            catch { return 0; }
+        }
+
+        /// <summary>饥渴 = 距上次吸血超过「3 + 上次那瓶的等级」天。</summary>
         internal static bool IsThirsty()
         {
             if (!Active) return false;
-            try { return Today - LastBloodDay >= ThirstDays; }
+            try { return DaysLeft() <= 0; }
             catch { return false; }
         }
 
@@ -92,7 +124,7 @@ namespace TraitsProbablyFun
             if (!Active) return null;
             try
             {
-                int left = ThirstDays - (Today - LastBloodDay);
+                int left = DaysLeft();
                 string head = left > 0 ? Txt.Fmt(BcSoonKey, left) : Txt.Get(BcNowKey);
 
                 string tail = Txt.Fmt(BcBagsKey, CountBloodBags());
@@ -167,8 +199,9 @@ namespace TraitsProbablyFun
             try
             {
                 LastBloodDay = Today;
+                Cover = blue ? BlueCover : BagCover;     // 等级：蓝血 7 / 血袋 2（见 BagCover/BlueCover 注释）
                 Debug.Log(Plugin.LogTag + " 吸血鬼：吸食" + (blue ? "蓝血" : "血袋")
-                          + "，距下次饥渴重新计时（当前日 " + Today + "）");
+                          + "（等级 " + Cover + "），可顶 " + (ThirstDays + Cover) + " 天（当前日 " + Today + "）");
 
                 if (blue)
                 {
