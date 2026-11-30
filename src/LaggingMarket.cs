@@ -257,10 +257,19 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 对柜台上的物品重贴事件特征（原版同款写法：`WaterHelper.cs:603-604`
+        /// 对**店内所有**物品重贴事件特征（原版同款写法：`WaterHelper.cs:603-604`
         /// `RemoveFeatureRelatedToEvent()` → `AddFeatureRelatedToEvent()`）。
-        /// 只动柜台两个网格（`EmporiumEntry.frontInvinvElement` / `backInvinvElement`，都是 GameGridInventory，
-        /// `childItems` 见 GameGridInventory.cs:50），不碰 `IsItemAffectedByThisEvent`。
+        ///
+        /// ⚠ 2026-11-30 玩家「吾有三罪，未能闪手电」报「迟滞市场第一天过了也还是只有 50% 的效果」：
+        ///   原来这里**只贴两个柜台**（`frontInvinvElement` / `backInvinvElement`）。
+        ///   但 `negociationDatas` 还原是全局的，而实价 `GetNegociatedValue`（GameItem.cs:1740-1755）
+        ///   读的是**贴在物品身上**的那份 ItemFeature —— 首日按减半值贴死之后，
+        ///   躺在主物品栏 / 展示柜 / 垃圾桶 / 暗格里的货**没人给它重贴**，实价就永远停在减半值。
+        ///   现在改成扫 `EmporiumEntry.GetAllItems()`（`EmporiumEntry.cs:1405-1449`，
+        ///   覆盖 inv / back / front / doc / showcase / trash / hidden / afterhour / vending×2），
+        ///   与 `#42` 的 `Trait34.ReattachStoreEventFeatures` 同口径。
+        ///
+        /// 不碰 `IsItemAffectedByThisEvent`；`AddFeatureRelatedToEvent` 内部按 identifier 去重，幂等。
         /// </summary>
         private static void ReAttachCounterFeatures(string reason)
         {
@@ -269,18 +278,44 @@ namespace TraitsProbablyFun
             {
                 var entry = EmporiumEntry.Instance;
                 if (entry == null) return;
-                touched += ReAttachOn(entry.frontInvinvElement);
-                touched += ReAttachOn(entry.backInvinvElement);
+
+                List<GameItem> items = null;
+                try { items = entry.GetAllItems(); } catch { items = null; }
+
+                if (items != null && items.Count > 0)
+                {
+                    for (int i = 0; i < items.Count; i++) touched += ReAttachOne(items[i]);
+                }
+                else
+                {
+                    // 兜底：`GetAllItems()` 不可用时退回原来的两格口径（至少不退化）
+                    touched += ReAttachOn(entry.frontInvinvElement);
+                    touched += ReAttachOn(entry.backInvinvElement);
+                }
+
                 if (touched > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 迟滞市场：已重贴柜台上 " + touched + " 件物品的事件特征（"
+                    Debug.Log(Plugin.LogTag + " 迟滞市场：已重贴店内 " + touched + " 件物品的事件特征（"
                               + reason + "，避免实价停在减半值）");
                 }
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 迟滞市场：重贴柜台事件特征失败 " + e.Message);
+                Debug.LogWarning(Plugin.LogTag + " 迟滞市场：重贴店内事件特征失败 " + e.Message);
             }
+        }
+
+        /// <summary>给单件物品重贴事件特征；返回 1 表示处理过。</summary>
+        private static int ReAttachOne(GameItem it)
+        {
+            if (it == null) return 0;
+            try
+            {
+                it.RemoveFeatureRelatedToEvent();     // GameItem.cs:2224
+                it.AddFeatureRelatedToEvent();        // GameItem.cs:2268（内部按 identifier 去重，幂等）
+                return 1;
+            }
+            catch { return 0; }
         }
 
         private static int ReAttachOn(GameGridInventory grid)
@@ -298,18 +333,7 @@ namespace TraitsProbablyFun
             if (items == null || items.Count == 0) return 0;
 
             int n = 0;
-            for (int i = 0; i < items.Count; i++)
-            {
-                var it = items[i];
-                if (it == null) continue;
-                try
-                {
-                    it.RemoveFeatureRelatedToEvent();     // GameItem.cs:2224
-                    it.AddFeatureRelatedToEvent();        // GameItem.cs:2268（内部按 identifier 去重，幂等）
-                    n++;
-                }
-                catch { }
-            }
+            for (int i = 0; i < items.Count; i++) n += ReAttachOne(items[i]);
             return n;
         }
 
