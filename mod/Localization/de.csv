@@ -26,7 +26,7 @@ dsp_former_assistant_bonus_sell,"Handel mit Dr. Jackson: Verkaufspreis +10%"
 dsp_former_assistant_call_1,"Ich bin's. Doktor, kannst du morgen im Laden vorbeikommen? Ich habe da etwas, das du dir ansehen solltest."
 dsp_former_assistant_call_2,Abgemacht. Bis morgen.
 dsp_phone_frugal_name,Schmerzhafte Telefonrechnung
-dsp_phone_frugal_description,"Anrufe kosten 10 Credits. Jeder per Telefon herbeigerufene Dienst bringt 50% mehr Ware und 25% mehr Budget, aufgerundet."
+dsp_phone_frugal_description,Anrufe kosten 10 Credits. Alle Telefon-Lieferdienste bringen 50% mehr Ware und 25% mehr Budget, aufgerundet.
 dsp_presbyopia_name,Hornhautverkrümmung
 dsp_presbyopia_description,Die Lupe macht das Sehen schwer.
 dsp_zero_cost_name,Fünf-Finger-Rabatt
@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Zeitungen zählen jetzt als Flussmittel, als s
 dsp_newspaper_recipe_taste,Unappetitlich
 dsp_newspaper_recipe_tooltip_flux,"Flussmittel (Basis): ein praktisches Zusatzmittel, das die Reinheit von Metallerz erhöht, wenn man es beim Schmelzen verwendet. Es wird dabei verbraucht."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetische Hefe: eine illegale Substanz, die Hefe ersetzen kann, um sehr billig leicht krebserregenden Wein zu brauen. Sie braucht nur Wasser."
-dsp_mortgage_description,Du kaufst den Laden am Anfang mit 7.000 Schulden.\n\nWarnung: ein extrem schwerer Start.
+dsp_mortgage_description,Du kaufst den Laden zu Beginn mit 7000 Credits Schulden.
 dsp_self_built_name,"Selbst gebaut"
 dsp_self_built_description,"Du besitzt das Grundstück von Anfang an, aber die Grundkosten für Strom und Reinigung betragen 10 Credits, plus 5 weitere für jede Schwierigkeitsstufe über der Basisschwierigkeit. Du brauchst 2000 Credits, um den Immobilienstreit zu klären und die Urkunde zu erhalten."
 dsp_selfbuilt_dispute_paid,Hier sind 2000 Credits. Die Urkunde gehört mir.
@@ -84,7 +84,7 @@ dsp_mortgage_name,Hypothek
 dsp_no_questions_name,"Keine Fragen"
 dsp_no_questions_description,"Gestohlen- und Schmuggelware-Markierungen werden von allen Gegenständen entfernt. Kontrollen entfallen. Dieser Spielstand kann die Errungenschaft ""Saubere Hände"" nicht abschließen."
 dsp_share_cigarette_name,"Eine rauchen"
-dsp_share_cigarette_description,"Biete einem Kunden eine Packung Zigaretten an, um sein Budget und seinen Handelsruf-Multiplikator zu erhöhen und einen kleinen Handelsbonus zu bekommen. Echte Zigaretten bringen doppelt so viel wie Fälschungen."
+dsp_share_cigarette_description,Du kannst eine Packung Zigaretten mit einem Kunden teilen: +50+10% Budget, +0.6 Handelsruf-Multiplikator und 5% Handelsbonus. Echte Zigaretten geben doppelt so viel wie gefaelschte.
 dsp_share_cigarette_bonus_buy,"Eine rauchen: Einkaufspreis"
 dsp_share_cigarette_bonus_sell,"Eine rauchen: Verkaufspreis"
 dsp_share_cigarette_no_customer,"Bediene zuerst einen Kunden, dann rauchst du eine mit ihm."
@@ -123,7 +123,7 @@ dsp_trashcan_name_notrash,"""Mülleimer"""
 dsp_trashcan_desc_notrash,"Er ist eigentlich ein Geheimfach, kein Mülleimer. Die Bullen sehen nicht, was drin ist."
 dsp_trashcan_desc_ondump,"Dieser Mülleimer hat keinen Boden – alles, was du hineinlegst, fällt direkt auf den Boden der Deponie. Du kannst es vor Tagesende zurückholen."
 dsp_opening_bonus_name,Eröffnungsbonus
-dsp_opening_bonus_description,"Du erhältst 7% Handelsbonus. Er sinkt um 1% pro Tag, bis der Effekt weg ist."
+dsp_opening_bonus_description,Du erhaeltst 7% Handelsbonus, der taeglich um 1% sinkt, bis er weg ist. Bei null wird der Perk entfernt.
 dsp_opening_bonus_bonus_buy,Eröffnungsbonus: Einkaufspreis -X%
 dsp_opening_bonus_bonus_sell,Eröffnungsbonus: Verkaufspreis +X%
 dsp_byproduct_name,Nebengeschäft der Lieferanten
@@ -155,7 +155,7 @@ dsp_harsh_bargain_name,Kunden unter Druck setzen
 dsp_harsh_bargain_description,"Du verlierst 2 Ruf, wenn du einen Kunden herbeirufst und keinen Abschluss schaffst."
 dsp_wild_lover_remark,Lao Wang
 dsp_silvertongue_name,Silberne Zunge
-dsp_silvertongue_description,"Verbessert deine Erfolgsquote beim Feilschen. Der Rufverlust durch Feilschen wird halbiert, und beim Feilschen gewährte Zugeständnisse bringen mehr Ruf."
+dsp_silvertongue_description,Hoehere Chance auf Preiserhoehungen, und der Rufverlust durch Preiserhoehungen wird halbiert. Der Rufgewinn durch Rabatte wird um die Haelfte erhoeht.
 dsp_snack_addiction_menu,Essen
 # Wildes Informant: Telefon-Texte (neu aufgebaut)
 # Wildes Informant: Telefon-Texte (neu aufgebaut)
@@ -448,7 +448,7 @@ dsp_trust_fund_description,Jeden Donnerstag bekommst du 50 Credits.
 dsp_snake_oil_name,Schlangenöl
 dsp_snake_oil_description,Du startest mit 20 Flaschen Traumstaub aus Stärke; sie gelten nicht als Schmuggelware.
 dsp_charm_mushroom_name,Bezaubernder Pilz
-dsp_charm_mushroom_description,Traumkappe und Albtraumkappe gelten sowohl als Essen als auch als Droge.
+dsp_charm_mushroom_description,Traumkappen und Albtraumkappen gelten als Nahrung und als Rauschmittel. Eine Kaffeebohne auf einer Traumkappe macht daraus eine Albtraumkappe.
 dsp_jane_smith_male_name,Max Mustermann
 dsp_jane_smith_name,Erika Mustermann
 dsp_jane_smith_description,Jeder Name wird als Max Mustermann / Erika Mustermann angezeigt.
@@ -460,7 +460,7 @@ dsp_mutual_choice_name,Gegenseitige Wahl
 dsp_mutual_choice_description,"Zweimal pro Tag: Verlässt ein Kunde den Laden ohne Handel, rückt ein weiterer Kunde in die Warteschlange."
 dsp_snake_oil_item_name,Schlangenöl
 dsp_newspaper_stand_name,Zeitungsstand
-dsp_newspaper_stand_description,"Bezahle 10 Credits in den Nachtdiensten, um 4 zusätzliche Zeitungen zu erhalten. Du kannst jedem Kunden jederzeit eine Ausgabe der heutigen Zeitung für je 8 Credits verkaufen."
+dsp_newspaper_stand_description,Zahle 10 Credits im Nachtservice fuer 4 zusaetzliche Zeitungen. Du kannst jedem Kunden immer eine Tageszeitung fuer 8 Credits verkaufen und erhaeltst 0.1 Ruf.
 dsp_newspaper_stand_menu,Verkaufen
 dsp_service_paper_delivery,Zeitungslieferung
 dsp_service_paper_delivery_tooltip,10 Credits: 4 zusätzliche Ausgaben der heutigen Zeitung kommen über Nacht an
@@ -531,7 +531,7 @@ dsp_hydro_open_menu,Öffnen
 dsp_hydro_manual_name,Das Geheimnis der Rohr-Hydroponik
 dsp_hydro_manual_desc,"Ohne sie kannst du keine Pflanzen im Wasserhahn anbauen.\nEin Doppelklick auf dieses Dokument öffnet ebenfalls die Rohr-Hydroponik.\nDu musst die Wasserleitung freischalten, bevor du etwas anbauen kannst."
 dsp_unlicensed_name,Betrieb ohne Lizenz
-dsp_unlicensed_description,Der Beamte der Handelskommission kommt am dritten Tag.
+dsp_unlicensed_description,Der Beamte der Handelskommission kommt bereits an Tag 5.
 dsp_water_vending_name,Wasserautomat
 dsp_water_vending_description,Du startest mit einem Wasserautomaten vor dem Laden. Kunden können außerhalb der Öffnungszeiten selbst Trinkwasser kaufen.
 dsp_lucky_supply_name,Glücksnachschub
@@ -562,7 +562,7 @@ dsp_phone_bill_half_2,Hier ist die andere Hälfte.
 dsp_buddy_end_choice_yes,Okay, ich mache das auf.
 dsp_buddy_end_choice_no,Warum sollte ich das sein?
 dsp_hawaii_training_name,Was ich auf Hawaii lernte
-dsp_hawaii_training_description,"Zu Spielbeginn erhältst du 3 zufällige Perks, deren Perkpunkte zusammen -2 ergeben. Nicht alles, was man auf Hawaii lernt, ist gut."
+dsp_hawaii_training_description,Starte mit 3 zufaelligen Perks mit insgesamt -2 Punkten. Perks, die nicht aus Traits: Probably Fun stammen, werden bevorzugt.
 dsp_hawaii_announce,Was ich auf Hawaii lernte: {0} erhalten
 dsp_paid_training_name,Bezahlte Ausbildung
 dsp_paid_training_description,Dein Startlimit für Perkplätze steigt um 3. Du startest mit einem Vorstudienkredit über 648 Credits. Dank der Werbung des Sponsors wird dieser Perk als positiv angezeigt.
@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,Führt jede Nacht den Untergrundhandel mit
 dsp_service_underground_trade_hint,Schalte zuerst den Reinigungsdienst ein.
 dsp_service_stable_partnership,Stabile Partnerschaft
 dsp_sunday_name,Sonntag
-dsp_sunday_description,"Jeden Tag kommt ein Kunde mehr, aber sonntags kommen keine normalen Kunden. Am Sonntag erhältst du eine Flasche Wein und bekommst vorübergehend den Perk Glückspilz (die Weinqualität steigt mit dem Ruf in den Unterdecks), außerdem kommt ein Tafellieferant vorbei und kauft Lebensmittel zum halben Preis."
+dsp_sunday_description,Jeden Tag ein Kunde mehr, aber am Sonntag kommen keine normalen Kunden. Am Sonntag erhaeltst du eine Flasche Wein und den Glueckspilz-Perk.
 dsp_career_advice_name,Karriereberatung
 dsp_career_advice_description,"Dein Startlimit für Perkplätze sinkt um 1, weil der professionelle Berater dich von jedem falschen Karriereweg ferngehalten hat. Dank der Werbung des Sponsors wird dieser Perk als positiv angezeigt."
 dsp_millions_event_name,Aug-Raserei
@@ -633,7 +633,7 @@ dsp_millions_event_desc,"Augs strömen herein; Waffen, Munition und Rüstung +25
 
 dsp_vanessa_1_4,"Das brauchen wir nicht, nimm es."
 dsp_hydro_alcohol_smooth_name,Alkoholfluss
-dsp_hydro_alcohol_smooth_description,"Dank des Aufstiegs der Rohr-Hydroponik sind die Wasserleitungen von Schilf, Nutrifrucht und fermentierten Blühbeeren überwuchert. Stärke ersetzt 90 % der Schwermetalle und 40 % der chemischen Verunreinigung, Alkohol ersetzt 40 % der chemischen Verunreinigung und 50 % aller übrigen Verunreinigungen."
+dsp_hydro_alcohol_smooth_description,Dank der Verbreitung der Hydrokultur-Leitungen wurde die Wasserversorgung von Wasserrohr, Nutrifrucht und fermentierten Leuchtbeeren uebernommen. Die meisten Verunreinigungen im Leitungswasser werden durch Staerke und Alkohol ersetzt.
 dsp_blood_donor_redeem,Einlösen
 dsp_blood_donor_redeem_done,Eingelöst: Die Blutkonserve wurde zu einem Guthaben von 40 Lebensmittelmarken.
 dsp_around_world_80_name,In 80 Tagen um die Welt
@@ -652,7 +652,7 @@ dsp_double_minded_bonus,Geschlecht passend: +X% Handelsbonus
 dsp_berserker_name,Berserker
 dsp_berserker_description,Traumstaub lässt dich nachts schlafwandeln. Leichte Verletzungen behindern deine Handlungen nicht.
 dsp_vampire_name,Vampir
-dsp_vampire_description,"Du musst regelmäßig Blutkonserven trinken, sonst erleidest du einen Handelsnachteil von -8%. Blaues Blut verleiht dir das Merkmal „Silberzunge“, bis du wieder durstig bist."
+dsp_vampire_description,Du musst regelmaessig Blutbeutel trinken, sonst erleidest du -8% Handelsstrafe. Blaues Blut verleiht dir den Perk Eroeffnungsbonus.
 dsp_vampire_penalty,Durstig: -X% Handelsnachteil
 dsp_vampire_bc_soon,Vampir: durstig in {0} Tag(en)
 dsp_vampire_bc_now,Vampir: durstig
@@ -660,7 +660,7 @@ dsp_vampire_bc_bags,Blutbeutel {0}
 dsp_tainted_witness_name,Belasteter Zeuge
 dsp_tainted_witness_description,Nach dem Töten eines Augs oder einer gültigen Meldung: Ermittlungsfortschritt -10
 dsp_summon_anytime_name,Stets verfügbar
-dsp_summon_anytime_description,"Alle Kontakte kommen sofort vorbei, und die Abklingzeit der Kontakte ist um einen Tag kürzer. Ist ein Kontakt schon unterwegs, führt ein weiterer Anruf nicht zu einem doppelten Besuch - der Besuch verschiebt sich um einen Tag (jeder weitere Anruf verschiebt ihn erneut), die Anruf-Abklingzeit wird trotzdem verbraucht."
+dsp_summon_anytime_description,Alle Kontakte kommen sofort in deinen Laden. Abklingzeiten von Kontakten sind um einen Tag kürzer.
 dsp_summon_anytime_line,Platz da.
 dsp_fifth_republic_name,Die 5. Republik
 dsp_fifth_republic_description,"Jede Woche erscheint das Ereignis „Budgeterhöhung der Sicherheitsbehörde“. An dem Tag, an dem es erscheint, gibt es immer eine Überraschungsinspektion."
@@ -753,8 +753,12 @@ dsp_lagging_market_description,Marktereignisse dauern einen Tag länger und wirk
 dsp_keen_nose_name,Feine Nase
 dsp_keen_nose_description,Jedes aktive Ereignis gibt 2 % Handelsbonus. Du startest mit einer halb verbrauchten Flasche SYNC-Neuroaktiv-Parfüm.
 dsp_money_laundering_name,Geldwäsche
-dsp_money_laundering_description,Du startest mit 210 Credits und 2.100 Schulden. Jede Schuldenzahlung senkt deinen Tatverdacht um denselben Betrag und gewährt 300 Wilds Gunst.
+dsp_money_laundering_description,Als Nachtservice kannst du 15 Credits ausgeben (mit der Zeit steigend) und mindestens das Doppelte an Wildes Gunst erhalten (mehr auf hoeherer Schwierigkeit); zugleich wird Kriminalverdacht in Hoehe der Ausgaben beseitigt.
 dsp_perk_tab_all,Alle
 dsp_perk_tab_uncategorized,Unkategorisiert
 dsp_option_diag_mode,Diagnosemodus
 dsp_option_diag_mode_tooltip,"Wenn aktiviert, schreibt das Log ausführliche Diagnosemeldungen dieser Mod (zur Fehlersuche). Standardmäßig aus; nur wichtige Warnungen und Fehler bleiben erhalten."
+dsp_money_laundering_legacy_notice,Geldwäsche: Die alte "Schuld" ist weg - jetzt ein Nachtservice (Credits gegen Wildes Gunst und entsprechenden Kriminalverdacht-Abbau).
+dsp_opening_bonus_expired,Eroeffnungsbonus: Der Handelsbonus ist aufgebraucht, der Perk ist weg.
+dsp_charm_mushroom_menu,Kaffeebohne fuettern
+dsp_charm_mushroom_no_coffee,Zauberpilz: Du hast keine Kaffeebohnen.

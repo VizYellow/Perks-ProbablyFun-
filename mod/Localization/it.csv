@@ -26,7 +26,7 @@ dsp_former_assistant_bonus_sell,"Commercio con il Dott. Jackson: prezzo di vendi
 dsp_former_assistant_call_1,"Sono io. Dottore, può passare domani in negozio? C'è una cosa che vorrei farle vedere."
 dsp_former_assistant_call_2,Affare fatto. A domani.
 dsp_phone_frugal_name,Bolletta del telefono salata
-dsp_phone_frugal_description,"Le chiamate costano 10 crediti. Ogni servizio convocato per telefono porta il 50% di merce in più e il 25% di budget in più, arrotondato per eccesso."
+dsp_phone_frugal_description,Le chiamate costano 10 crediti. Tutti i servizi di consegna telefonici portano il 50% di merce in piu e il 25% di budget in piu, arrotondato per eccesso.
 dsp_presbyopia_name,Astigmatismo
 dsp_presbyopia_description,La lente d'ingrandimento rende difficile vedere le cose.
 dsp_zero_cost_name,Sconto a cinque dita
@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"I giornali ora contano come agente flussante, 
 dsp_newspaper_recipe_taste,Poco appetitoso
 dsp_newspaper_recipe_tooltip_flux,"Agente flussante (base): un additivo pratico che aumenta la purezza del minerale metallico se usato durante la fusione. Viene consumato nel processo."
 dsp_newspaper_recipe_tooltip_yeast,"Lievito sintetico: una sostanza illegale che può sostituire il lievito per produrre a pochissimo prezzo un vino leggermente cancerogeno. Basta solo acqua."
-dsp_mortgage_description,All'inizio compri il negozio con un debito di 7.000.\n\nAvviso: un inizio estremamente difficile.
+dsp_mortgage_description,Compri il negozio all'inizio con un debito di 7000 crediti.
 dsp_self_built_name,"Costruito da sé"
 dsp_self_built_description,"Sei proprietario dell'immobile fin dall'inizio, ma il costo base di elettricità e pulizia diventa di 10 crediti, più 5 per ogni livello di difficoltà superiore a quello base. Ti servono 2000 crediti per risolvere la disputa immobiliare e ottenere l'atto."
 dsp_selfbuilt_dispute_paid,Ecco 2000 crediti. L'atto è mio.
@@ -84,7 +84,7 @@ dsp_mortgage_name,Mutuo
 dsp_no_questions_name,"Nessuna domanda"
 dsp_no_questions_description,"I tag rubato e contrabbando vengono rimossi da ogni oggetto. Le ispezioni vengono rimosse. Con questo salvataggio non puoi completare l'obiettivo ""Mani pulite""."
 dsp_share_cigarette_name,"Offri da fumare"
-dsp_share_cigarette_description,Offri a un cliente un pacchetto di sigarette per aumentare il suo budget e il moltiplicatore della sua reputazione commerciale, e per ottenere un piccolo bonus commerciale. Le sigarette autentiche danno il doppio dei vantaggi di quelle contraffatte.
+dsp_share_cigarette_description,Puo condividere un pacchetto di sigarette con un cliente: +50+10% di budget, +0.6 di moltiplicatore di reputazione commerciale e 5% di bonus commerciale. Le sigarette autentiche danno il doppio delle false.
 dsp_share_cigarette_bonus_buy,"Offri da fumare: prezzo d'acquisto"
 dsp_share_cigarette_bonus_sell,"Offri da fumare: prezzo di vendita"
 dsp_share_cigarette_no_customer,Prima servi un cliente, poi offri una sigaretta.
@@ -123,7 +123,7 @@ dsp_trashcan_name_notrash,"""Bidone"""
 dsp_trashcan_desc_notrash,"In realtà è uno scomparto segreto, non un bidone della spazzatura. La polizia non vede cosa c'è dentro."
 dsp_trashcan_desc_ondump,"Questo bidone non ha fondo: tutto ciò che ci metti cade dritto sul pavimento della discarica. Puoi riprendertelo prima che finisca la notte."
 dsp_opening_bonus_name,Bonus di apertura
-dsp_opening_bonus_description,Ottieni un bonus commerciale del 7%. Cala dell'1% al giorno finché l'effetto svanisce.
+dsp_opening_bonus_description,Ottieni un 7% di bonus commerciale, ridotto dell'1% al giorno finche non svanisce. A zero il perk viene rimosso.
 dsp_opening_bonus_bonus_buy,Bonus di apertura: prezzo d'acquisto -X%
 dsp_opening_bonus_bonus_sell,Bonus di apertura: prezzo di vendita +X%
 dsp_byproduct_name,Attività collaterale dei fornitori
@@ -155,7 +155,7 @@ dsp_harsh_bargain_name,Spadroneggia con i clienti
 dsp_harsh_bargain_description,Perdi 2 di reputazione quando fai avvicinare un cliente e non chiudi l'affare.
 dsp_wild_lover_remark,Lao Wang
 dsp_silvertongue_name,Parlantina
-dsp_silvertongue_description,"Migliora la tua percentuale di successo nelle trattative. La reputazione persa nelle trattative è dimezzata, e le concessioni che offri nelle trattative fruttano più reputazione."
+dsp_silvertongue_description,Maggiore probabilita di alzare i prezzi, e la perdita di reputazione dovuta agli aumenti e dimezzata. La reputazione guadagnata con gli sconti aumenta della meta.
 dsp_snack_addiction_menu,Mangia
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
@@ -448,7 +448,7 @@ dsp_trust_fund_description,Ogni giovedì ricevi 50 crediti.
 dsp_snake_oil_name,Olio di serpente
 dsp_snake_oil_description,Inizi con 20 flaconi di polvere di sogno all'amido; non contano come contrabbando.
 dsp_charm_mushroom_name,Fungo ammaliatore
-dsp_charm_mushroom_description,Il Fungo del sogno e il Fungo dell'incubo contano sia come cibo che come narcotico.
+dsp_charm_mushroom_description,I cappelli del sogno e i cappelli dell'incubo valgono sia come cibo sia come stupefacenti. Usare un chicco di caffe su un cappello del sogno lo trasforma in cappello dell'incubo.
 dsp_jane_smith_male_name,Mario Rossi
 dsp_jane_smith_name,Maria Rossi
 dsp_jane_smith_description,Tutti i nomi appaiono come Mario Rossi / Maria Rossi.
@@ -460,7 +460,7 @@ dsp_mutual_choice_name,Scelta reciproca
 dsp_mutual_choice_description,"Due volte al giorno, un cliente che esce senza comprare aggiunge 1 cliente alla coda."
 dsp_snake_oil_item_name,Olio di serpente
 dsp_newspaper_stand_name,Edicola
-dsp_newspaper_stand_description,Paga 10 crediti nei servizi notturni per ottenere 4 giornali in più. Puoi sempre vendere una copia del giornale di oggi a ogni cliente per 8 crediti.
+dsp_newspaper_stand_description,Paga 10 crediti nel servizio notturno per 4 giornali extra. Puoi sempre vendere un giornale del giorno a ogni cliente per 8 crediti e guadagnare 0.1 di reputazione.
 dsp_newspaper_stand_menu,Vendere
 dsp_service_paper_delivery,Consegna dei giornali
 dsp_service_paper_delivery_tooltip,10 crediti: 4 copie in più del giornale di oggi arrivano durante la notte
@@ -531,7 +531,7 @@ dsp_hydro_open_menu,Apri
 dsp_hydro_manual_name,Il segreto dell'idroponica nel tubo
 dsp_hydro_manual_desc,Senza di essa non puoi coltivare piante nel rubinetto.\nUn doppio clic su questo documento apre anche l'idroponica nel tubo.\nDevi sbloccare la conduttura dell'acqua per poter coltivare.
 dsp_unlicensed_name,Attività senza licenza
-dsp_unlicensed_description,Il funzionario della commissione arriva il terzo giorno.
+dsp_unlicensed_description,L'agente della Commissione Commerciale si presenta gia al giorno 5.
 dsp_water_vending_name,Distributore d'acqua
 dsp_water_vending_description,Inizi con un distributore d'acqua fuori dal negozio. I clienti possono comprare acqua da soli fuori orario.
 dsp_lucky_supply_name,Rifornimento fortunato
@@ -562,7 +562,7 @@ dsp_phone_bill_half_2,Ecco l'altra metà.
 dsp_buddy_end_choice_yes,Va bene, lo apro io.
 dsp_buddy_end_choice_no,E perché dovrei essere io?
 dsp_hawaii_training_name,Quello che ho imparato alle Hawaii
-dsp_hawaii_training_description,All'inizio della partita ottieni 3 vantaggi casuali i cui punti sommano -2. Non tutto ciò che si impara alle Hawaii è positivo.
+dsp_hawaii_training_description,Inizi con 3 perk casuali il cui costo totale e -2. Vengono preferiti i perk non di Traits: Probably Fun.
 dsp_hawaii_announce,Quello che ho imparato alle Hawaii: hai ottenuto {0}
 dsp_paid_training_name,Formazione a pagamento
 dsp_paid_training_description,"Il limite degli slot dei vantaggi iniziali aumenta di 3. Inizi con un prestito pre-studio di 648 crediti. Grazie alla pubblicità dello sponsor, questo vantaggio viene mostrato come positivo."
@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,Ogni notte avvia il mercato nero con gli o
 dsp_service_underground_trade_hint,Attiva prima le pulizie.
 dsp_service_stable_partnership,Partnership stabile
 dsp_sunday_name,Domenica
-dsp_sunday_description,"Ogni giorno ricevi un cliente in più, ma la domenica non arrivano clienti normali. La domenica ricevi una bottiglia di vino e ottieni temporaneamente il tratto Fortunato (la qualità del vino sale con la reputazione nei Livelli inferiori), e un Fornitore della banca alimentare passa ad acquistare cibo a metà prezzo."
+dsp_sunday_description,Un cliente in piu ogni giorno, ma la domenica non arrivano clienti normali. La domenica ricevi una bottiglia di vino e il perk Fortunello.
 dsp_career_advice_name,Servizio di consulenza professionale
 dsp_career_advice_description,"Il limite degli slot dei vantaggi iniziali si riduce di 1, perché il consulente professionista ti ha allontanato da ogni strada sbagliata della carriera. Grazie alla pubblicità dello sponsor, questo vantaggio viene mostrato come positivo."
 dsp_millions_event_name,Febbre degli aumentati
@@ -633,7 +633,7 @@ dsp_millions_event_desc,"Gli aumentati arrivano in massa; armi, munizioni e arma
 
 dsp_vanessa_1_4,"Questo non ci serve, prendilo."
 dsp_hydro_alcohol_smooth_name,Flusso alcolico
-dsp_hydro_alcohol_smooth_description,"Grazie all'ascesa dell'idroponica nei tubi, le tubature sono state invase da canne, Nutrifrutto e bloomberry fermentate. L'amido sostituisce il 90% dei metalli pesanti e il 40% della contaminazione chimica, l'alcol sostituisce il 40% della contaminazione chimica e il 50% delle altre impurità."
+dsp_hydro_alcohol_smooth_description,Con la diffusione dell'idroponica, l'approvvigionamento idrico e stato occupato da giunchi d'acqua, nutrifrutta e bacche luminose fermentate. La maggior parte delle impurezze dell'acqua del rubinetto e sostituita da amido e alcol.
 dsp_blood_donor_redeem,Scambia
 dsp_blood_donor_redeem_done,Scambiato: la sacca di sangue è diventata un credito di 40 buoni pasto.
 dsp_around_world_80_name,Il giro del mondo in 80 giorni
@@ -652,7 +652,7 @@ dsp_double_minded_bonus,Genere corrispondente: +X% bonus commerciale
 dsp_berserker_name,Berserker
 dsp_berserker_description,La polvere dei sogni ti fa sonnambulare di notte. Le ferite lievi non ostacolano le tue azioni.
 dsp_vampire_name,Vampiro
-dsp_vampire_description,"Devi bere regolarmente sacche di sangue, altrimenti subisci una penalità commerciale del -8%. Bere sangue blu ti conferisce il tratto Lingua d'argento finché non avrai di nuovo sete."
+dsp_vampire_description,Devi bere sacche di sangue regolarmente, altrimenti subisci -8% di penalita commerciale. Bere sangue blu ti concede il perk Bonus di apertura.
 dsp_vampire_penalty,Assetato: -X% penalità commerciale
 dsp_vampire_bc_soon,Vampiro: sete tra {0} giorno/i
 dsp_vampire_bc_now,Vampiro: assetato
@@ -660,7 +660,7 @@ dsp_vampire_bc_bags,sacche di sangue {0}
 dsp_tainted_witness_name,Testimone compromesso
 dsp_tainted_witness_description,Dopo aver ucciso un aumentato o aver presentato una denuncia valida: progresso delle indagini -10
 dsp_summon_anytime_name,Sempre reperibile
-dsp_summon_anytime_description,"Tutti i contatti vengono subito e il tempo di attesa dei contatti è ridotto di un giorno. Se un contatto è già in arrivo, una nuova chiamata non lo fa venire due volte: la visita slitta di un giorno (ogni chiamata successiva la slitta ancora) e il tempo di attesa viene comunque consumato."
+dsp_summon_anytime_description,Tutti i contatti vengono subito nel tuo negozio. Il tempo di ricarica dei contatti e ridotto di un giorno.
 dsp_summon_anytime_line,Levati.
 dsp_fifth_republic_name,La 5ª Repubblica
 dsp_fifth_republic_description,"Ogni settimana appare un evento ""Aumento del budget della sicurezza"". Il giorno in cui appare, c'è sempre un'ispezione a sorpresa."
@@ -746,8 +746,12 @@ dsp_lagging_market_description,Gli eventi di mercato durano un giorno in più e 
 dsp_keen_nose_name,Fiuto
 dsp_keen_nose_description,Ogni evento attivo concede un 2% di bonus commerciale. Inizi con mezza boccetta di profumo neuroattivo SYNC.
 dsp_money_laundering_name,Riciclaggio
-dsp_money_laundering_description,Inizi con 210 crediti e 2.100 di debito. Ogni pagamento del debito riduce di altrettanto i sospetti a tuo carico e concede 300 Favore di Wilde.
+dsp_money_laundering_description,Come servizio notturno, puoi spendere 15 crediti (che aumentano col tempo) per ottenere almeno il doppio in favore di Wilde (di piu a difficolta alta) ed eliminare un sospetto criminale pari alla spesa.
 dsp_perk_tab_all,Tutti
 dsp_perk_tab_uncategorized,Non categorizzati
 dsp_option_diag_mode,Modalità diagnostica
 dsp_option_diag_mode_tooltip,"Se attiva, il registro mostra i messaggi diagnostici dettagliati di questa mod (per la risoluzione dei problemi). Disattivata per impostazione predefinita; restano solo avvisi ed errori importanti."
+dsp_money_laundering_legacy_notice,Riciclaggio: il vecchio "debito" non c'e piu - ora e un servizio notturno (crediti in cambio di favore di Wilde e altrettanto sospetto rimosso).
+dsp_opening_bonus_expired,Bonus di apertura: il bonus commerciale e esaurito e il perk e sparito.
+dsp_charm_mushroom_menu,Dai un chicco di caffe
+dsp_charm_mushroom_no_coffee,Fungo incantato: non hai chicchi di caffe.

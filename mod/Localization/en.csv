@@ -25,7 +25,7 @@ dsp_former_assistant_bonus_sell,"Trading with Dr. Jackson: sell price +10%"
 dsp_former_assistant_call_1,"It's me. Doctor, can you drop by the store tomorrow? There is something I would like you to look at."
 dsp_former_assistant_call_2,Deal. See you tomorrow.
 dsp_phone_frugal_name,Painful Phone Bill
-dsp_phone_frugal_description,"Calls cost 10 credits. Every phone-summoned service brings 50% more goods and 25% more budget, rounded up."
+dsp_phone_frugal_description,Calls cost 10 credits. All phone delivery services bring 50% more goods and 25% more budget, rounded up.
 dsp_presbyopia_name,Astigmatism
 dsp_presbyopia_description,The magnifying glass makes things hard to see.
 dsp_zero_cost_name,Five-Finger Discount
@@ -38,7 +38,7 @@ dsp_newspaper_recipe_description,"Newspapers now count as a flux agent, syntheti
 dsp_newspaper_recipe_taste,Unappetizing
 dsp_newspaper_recipe_tooltip_flux,"Flux agent (Basic): a practical additive that raises the purity of metal ore when used while smelting. It is consumed in the process."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetic yeast: an illegal substance that can replace yeast to brew slightly carcinogenic wine very cheaply. Water is all it needs."
-dsp_mortgage_description,"You buy the store at the start with a debt of 7,000.\n\nWarning: an extremely difficult start."
+dsp_mortgage_description,You buy the store at the start of the run with a 7000 credit debt.
 dsp_self_built_name,"Self-Built"
 dsp_self_built_description,"You own the property from the start, but the base cost of power and janitorial services becomes 10 credits, plus 5 more for each difficulty step above the base difficulty. You need 2000 credits to settle the property dispute and obtain the deed."
 dsp_selfbuilt_dispute_paid,Here are 2000 credits. The deed is mine.
@@ -83,7 +83,7 @@ dsp_mortgage_name,Mortgage
 dsp_no_questions_name,"No Questions Asked"
 dsp_no_questions_description,"Stolen and contraband tags are removed from every item. Inspections are removed. This save cannot complete the ""Clean Hands"" achievement."
 dsp_share_cigarette_name,"Share the Smoke"
-dsp_share_cigarette_description,Offer a customer a pack of cigarettes to raise their budget and their trade reputation multiplier and gain a slight trade bonus. Genuine cigarettes give twice the benefits of counterfeits.
+dsp_share_cigarette_description,You can share a pack of cigarettes with a customer to raise their budget by 50+10% and their trade reputation multiplier by 0.6, and gain a 5% trade bonus. Genuine cigarettes give twice the benefit of fakes.
 dsp_share_cigarette_bonus_buy,"Share the Smoke: buy price"
 dsp_share_cigarette_bonus_sell,"Share the Smoke: sell price"
 dsp_share_cigarette_no_customer,Serve a customer first, then share a cigarette.
@@ -122,7 +122,7 @@ dsp_trashcan_name_notrash,"""Trash Can"""
 dsp_trashcan_desc_notrash,"It is actually a hidden compartment, not a trash can. The cops cannot see what is inside."
 dsp_trashcan_desc_ondump,"This trash can has no bottom - anything you put in drops straight to the dumping grounds floor. You can take it back before the night ends."
 dsp_opening_bonus_name,Opening Bonus
-dsp_opening_bonus_description,Gain a 7% trade bonus. It drops by 1% per day until the effect is gone.
+dsp_opening_bonus_description,Gain a 7% trade bonus, reduced by 1% each day until it runs out. Once it reaches zero the perk is removed.
 dsp_opening_bonus_bonus_buy,Opening Bonus: buy price -X%
 dsp_opening_bonus_bonus_sell,Opening Bonus: sell price +X%
 dsp_byproduct_name,Supplier Side Business
@@ -154,7 +154,7 @@ dsp_harsh_bargain_name,Bully the Customers
 dsp_harsh_bargain_description,Lose 2 reputation when you call a customer over and fail to close a deal.
 dsp_wild_lover_remark,Lao Wang
 dsp_silvertongue_name,Silver Tongue
-dsp_silvertongue_description,"Improves your bargaining success rate. Reputation lost from bargaining is halved, and concessions you offer in bargaining earn more reputation."
+dsp_silvertongue_description,Higher chance to raise prices, and the reputation loss from raising prices is halved. The reputation gain from giving discounts is increased by half.
 dsp_snack_addiction_menu,Eat
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
@@ -447,7 +447,7 @@ dsp_trust_fund_description,You get 50 credits every Thursday.
 dsp_snake_oil_name,Snake Oil
 dsp_snake_oil_description,Start with 20 bottles of starch dream dust. They do not count as contraband.
 dsp_charm_mushroom_name,Charming Mushroom
-dsp_charm_mushroom_description,"Dream Cap and Nightmare Cap count as both food and narcotics."
+dsp_charm_mushroom_description,Dream Caps and Nightmare Caps count as both food and narcotics. Using a coffee bean on a Dream Cap turns it into a Nightmare Cap.
 dsp_jane_smith_male_name,John Smith
 dsp_jane_smith_name,Jane Smith
 dsp_jane_smith_description,Every name shows as John Smith / Jane Smith.
@@ -459,7 +459,7 @@ dsp_mutual_choice_name,Mutual Choice
 dsp_mutual_choice_description,"Twice per day, a customer who leaves without trading adds 1 customer to the queue."
 dsp_snake_oil_item_name,Snake Oil
 dsp_newspaper_stand_name,Newsstand
-dsp_newspaper_stand_description,Pay 10 credits in the nightly services to get 4 extra newspapers. You can always sell one copy of today's newspaper to every customer for 8 credits each and gain a little reputation.
+dsp_newspaper_stand_description,Pay 10 credits in the night service for 4 extra newspapers. You can always sell one newspaper of the day to each customer for 8 credits and gain 0.1 reputation.
 dsp_newspaper_stand_menu,Sell
 dsp_service_paper_delivery,Newspaper Delivery
 dsp_service_paper_delivery_tooltip,10 credits: 4 extra copies of today's newspaper arrive overnight
@@ -530,7 +530,7 @@ dsp_hydro_open_menu,Open
 dsp_hydro_manual_name,The Secret of Pipe Hydroponics
 dsp_hydro_manual_desc,Without it you cannot grow plants in the water pipe.\nDouble-clicking this document also opens the pipe hydroponics screen.\nYou need to unlock the water pipe before you can grow anything.
 dsp_unlicensed_name,Unlicensed Operation
-dsp_unlicensed_description,The trade commission officer visits on day three.
+dsp_unlicensed_description,The Trade Commission officer shows up on day 5 instead.
 dsp_water_vending_name,Water Vending Machine
 dsp_water_vending_description,You start with a water vending machine outside the shop. Customers can buy drinking water on their own outside business hours.
 dsp_lucky_supply_name,Lucky Supply
@@ -561,7 +561,7 @@ dsp_phone_bill_half_2,Here is the other half.
 dsp_buddy_end_choice_yes,Fine, I will open it.
 dsp_buddy_end_choice_no,Why should I be the one?
 dsp_hawaii_training_name,What I Learned in Hawaii
-dsp_hawaii_training_description,At the start of the game you gain 3 random perks whose perk points add up to -2. Not everything you learn in Hawaii is good.
+dsp_hawaii_training_description,Start with 3 random perks whose total point cost is -2. Perks not from Traits: Probably Fun are preferred.
 dsp_hawaii_announce,What I Learned in Hawaii: gained {0}
 dsp_paid_training_name,Paid Training
 dsp_paid_training_description,"Your starting perk slot limit is increased by 3. You start with a 648-credit pre-study loan. Thanks to the sponsor's ads, this perk is shown as a positive one."
@@ -624,7 +624,7 @@ dsp_service_underground_trade_tooltip,Runs the underground trade each night usin
 dsp_service_underground_trade_hint,Turn on the janitorial service first.
 dsp_service_stable_partnership,Stable Partnership
 dsp_sunday_name,Sunday
-dsp_sunday_description,"Every day brings one extra customer, but no regular customers come on Sunday. On Sunday you receive a bottle of wine and temporarily gain the Lucky perk (wine quality rises with Lower Levels reputation), and a Food Bank Supplier visits to buy food at half price."
+dsp_sunday_description,One extra customer every day, but no regular customers on Sunday. On Sunday you receive a bottle of wine and gain the Lucky perk.
 dsp_career_advice_name,Career Counseling Service
 dsp_career_advice_description,"Your starting perk slot limit is reduced by 1, because the professional counselor steered you clear of every wrong path in your career. Thanks to the sponsor's ads, this perk is shown as a positive one."
 dsp_millions_event_name,Aug Frenzy
@@ -632,7 +632,7 @@ dsp_millions_event_desc,"Augs pour in, and weapons, ammo and armor sell for +25%
 
 dsp_vanessa_1_4,"We don't need this, take it."
 dsp_hydro_alcohol_smooth_name,Alcohol Flow
-dsp_hydro_alcohol_smooth_description,"Thanks to the rise of pipe hydroponics, the water mains have been overrun by reeds, nutrifruit and fermented bloomberries. Starch replaces 90% of heavy metals and 40% of chemical contamination, while alcohol replaces 40% of chemical contamination and 50% of all other impurities."
+dsp_hydro_alcohol_smooth_description,Thanks to the popularity of hydroponic plumbing, the water supply has been taken over by water reeds, nutrifruit and fermented glow berries. Most of the impurities in the tap water are replaced by starch and alcohol.
 dsp_blood_donor_redeem,Redeem
 dsp_blood_donor_redeem_done,Redeemed: the blood bag became 40 food stamp credit.
 dsp_around_world_80_name,Around the World in 80 Days
@@ -651,7 +651,7 @@ dsp_double_minded_bonus,Gender match: +X% trade bonus
 dsp_berserker_name,Berserker
 dsp_berserker_description,Taking dream dust makes you sleepwalk at night. Light injuries do not hinder your actions.
 dsp_vampire_name,Vampire
-dsp_vampire_description,"You must regularly drink blood bags, or suffer a -8% trade penalty. Drinking blue blood grants you the Silvertongue trait until you are thirsty again."
+dsp_vampire_description,You must drink blood bags regularly, or suffer a -8% trade penalty. Drinking blue blood grants you the Opening Bonus perk.
 dsp_vampire_penalty,Thirsty: -X% trade penalty
 dsp_vampire_bc_soon,Vampire: thirsty in {0} day(s)
 dsp_vampire_bc_now,Vampire: thirsty
@@ -659,7 +659,7 @@ dsp_vampire_bc_bags,blood bags {0}
 dsp_tainted_witness_name,Tainted Witness
 dsp_tainted_witness_description,"After killing an augmented or filing a valid report, investigation progress -10"
 dsp_summon_anytime_name,Summon Anytime
-dsp_summon_anytime_description,"All contacts come over immediately, and contact cooldowns are reduced by one day. If a contact is already on the way, calling again does not send him twice - the visit is pushed back by one day instead (further calls push it back again), and the phone cooldown is still spent."
+dsp_summon_anytime_description,All contacts come to your store immediately. Contact cooldowns are reduced by one day.
 dsp_summon_anytime_line,Move it.
 dsp_fifth_republic_name,The 5th Republic
 dsp_fifth_republic_description,"A ""Security Budget Increase"" event appears every week. On the day that event appears, there is always a surprise inspection."
@@ -745,8 +745,12 @@ dsp_lagging_market_description,"Market events last one day longer, and only prod
 dsp_keen_nose_name,Keen Nose
 dsp_keen_nose_description,Each active event grants a 2% trade bonus. Start with a half-used bottle of SYNC Neuroactive Perfume.
 dsp_money_laundering_name,Money Laundering
-dsp_money_laundering_description,"Start with 210 credits and 2,100 debt. Each debt payment lowers your criminal suspicion by an equal amount and grants 300 Wild's Favor."
+dsp_money_laundering_description,As a night service, you can spend 15 credits (rising over time) to gain at least twice that amount in Wilde's Favor (more on higher difficulty) and clear criminal suspicion equal to what you spent.
 dsp_perk_tab_all,All
 dsp_perk_tab_uncategorized,Uncategorized
 dsp_option_diag_mode,Diagnostic mode
 dsp_option_diag_mode_tooltip,"When enabled, the log prints this mod's detailed diagnostic messages (useful for troubleshooting). Off by default; only key warnings and errors are kept."
+dsp_money_laundering_legacy_notice,Money Laundering: the old "debt" is gone - it is now a night service (spend credits for Wilde's Favor and clear an equal amount of criminal suspicion).
+dsp_opening_bonus_expired,Opening Bonus: the trade bonus has run out and the perk is gone.
+dsp_charm_mushroom_menu,Feed coffee bean
+dsp_charm_mushroom_no_coffee,Charm Mushroom: you have no coffee beans.

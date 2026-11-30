@@ -26,7 +26,7 @@ dsp_former_assistant_bonus_sell,"ジャクソン博士との取引：売値 +10%
 dsp_former_assistant_call_1,"俺だ。博士、明日店に寄ってもらえないか。見てもらいたい物があるんだ。"
 dsp_former_assistant_call_2,わかった。明日会おう。
 dsp_phone_frugal_name,泣ける通話料
-dsp_phone_frugal_description,電話には10クレジットかかる。電話で呼べるサービスは商品が50%、予算が25%増え、端数は切り上げられる。
+dsp_phone_frugal_description,電話には10クレジットかかります。電話配達サービスは商品が50%、予算が25%増え、端数は切り上げます。
 dsp_presbyopia_name,乱視
 dsp_presbyopia_description,拡大鏡のせいで物がはっきり見えない。
 dsp_zero_cost_name,万引きの心得
@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"新聞は融剤、合成イースト、そし�
 dsp_newspaper_recipe_taste,飲み込みにくい
 dsp_newspaper_recipe_tooltip_flux,"融剤（ベーシック）：精錬時に使うと金属鉱石の純度を高める実用的な添加物。使用すると消費される。"
 dsp_newspaper_recipe_tooltip_yeast,"合成イースト：イーストの代わりに使える違法物質。ごく安価に、わずかに発がん性のある酒を造れる。必要なのは水だけ。"
-dsp_mortgage_description,7000の借金を背負って、最初から店を買い取る。\n\n警告：極めて厳しい序盤。
+dsp_mortgage_description,開始時に7000クレジットの借金で店を買い取ります。
 dsp_self_built_name,"自前物件"
 dsp_self_built_description,最初から店舗の所有権を持つが、電力と清掃サービスの基本費用は10クレジットになり、基本難易度より1段階ごとに5クレジット加算される。不動産紛争を解決して権利書を得るには2000クレジットが必要。
 dsp_selfbuilt_dispute_paid,ここに2000クレジット。権利書はもらった。
@@ -84,7 +84,7 @@ dsp_mortgage_name,担保ローン
 dsp_no_questions_name,"詮索無用"
 dsp_no_questions_description,"すべての物品から盗品・密輸品のタグが取り除かれる。検査もなくなる。このセーブでは「クリーンハンズ」実績を達成できない。"
 dsp_share_cigarette_name,"煙草のお裾分け"
-dsp_share_cigarette_description,客に煙草を一箱差し出すと、その客の予算と取引評判の倍率が上がり、自分もわずかな取引ボーナスを得る。正規品の煙草なら偽物の2倍の効果がある。
+dsp_share_cigarette_description,お客とタバコを一箱分け合うと、その予算が50+10%、取引声望倍率が0.6増え、5%の取引ボーナスを得ます。正規品は偽物の2倍の効果があります。
 dsp_share_cigarette_bonus_buy,"煙草のお裾分け：買値"
 dsp_share_cigarette_bonus_sell,"煙草のお裾分け：売値"
 dsp_share_cigarette_no_customer,先に客を1人接客してから、煙草を差し出そう。
@@ -123,7 +123,7 @@ dsp_trashcan_name_notrash,""ゴミ箱""
 dsp_trashcan_desc_notrash,"これは実は隠し区画で、ゴミ箱ではない。中身は警官には見えない。"
 dsp_trashcan_desc_ondump,"このゴミ箱には底がない。入れた物はそのまま廃棄場の地面まで落ちる。夜が明ける前に取り戻せる。"
 dsp_opening_bonus_name,開店ボーナス
-dsp_opening_bonus_description,7%の取引ボーナスを得る。効果が切れるまで毎日1%ずつ下がる。
+dsp_opening_bonus_description,7%の取引ボーナスを得ます。毎日1%ずつ減り、0になるとこのパークは消滅します。
 dsp_opening_bonus_bonus_buy,開店ボーナス：買値 -X%
 dsp_opening_bonus_bonus_sell,開店ボーナス：売値 +X%
 dsp_byproduct_name,取引先の副業
@@ -155,7 +155,7 @@ dsp_harsh_bargain_name,客を泣かせる
 dsp_harsh_bargain_description,客を呼びつけて取引をまとめられなかったとき、評判を2失う。
 dsp_wild_lover_remark,ワイルドのおやじ
 dsp_silvertongue_name,弁舌巧み
-dsp_silvertongue_description,値切りの成功率が上がる。値切りで失う評判が半減し、値切りで譲歩するとより多くの評判を得る。
+dsp_silvertongue_description,値上げの成功率が上がり、値上げによる声望の損失が半分になります。値下げによる声望の獲得が半分増えます。
 dsp_snack_addiction_menu,食べる
 # ワイルドの情報屋：電話のセリフ（再構築）
 # ワイルドの情報屋：電話のセリフ（再構築）
@@ -448,7 +448,7 @@ dsp_trust_fund_description,毎週木曜日に50クレジットを受け取る。
 dsp_snake_oil_name,スネークオイル
 dsp_snake_oil_description,デンプン製のドリームダストを20本持って開始する。これらは密輸品として扱われない。
 dsp_charm_mushroom_name,魅惑キノコ
-dsp_charm_mushroom_description,ドリームキノコとナイトメアキノコは、食品と麻薬の両方として扱われる。
+dsp_charm_mushroom_description,夢帽子と悪夢帽子は食料かつ麻薬として扱われます。夢帽子にコーヒー豆を使うと悪夢帽子になります。
 dsp_jane_smith_male_name,山田太郎
 dsp_jane_smith_name,山田花子
 dsp_jane_smith_description,すべての名前が山田太郎 / 山田花子と表示される。
@@ -460,7 +460,7 @@ dsp_mutual_choice_name,相互選択
 dsp_mutual_choice_description,1日2回まで、取引なしで帰った客1人が行列に1人追加される。
 dsp_snake_oil_item_name,ヘビ油
 dsp_newspaper_stand_name,新聞スタンド
-dsp_newspaper_stand_description,"夜間サービスで10クレジットを支払うと、新聞を4部追加で受け取れる。いつでもどの客にも、当日の新聞を1部8クレジットで売ることができる。"
+dsp_newspaper_stand_description,夜間サービスで10クレジットを払うと新聞が4部増えます。いつでも各客に当日の新聞を1部8クレジットで売れ、0.1の声望を得られます。
 dsp_newspaper_stand_menu,売る
 dsp_service_paper_delivery,新聞配達
 dsp_service_paper_delivery_tooltip,"10クレジット：翌朝、当日の新聞が4部多く届く"
@@ -531,7 +531,7 @@ dsp_hydro_open_menu,開く
 dsp_hydro_manual_name,水道水耕の秘訣
 dsp_hydro_manual_desc,これがないと水道の蛇口では植物を育てられない。\nこの書類をダブルクリックしても水道水耕の画面を開ける。\n水耕栽培をするには水道管を解放する必要がある。
 dsp_unlicensed_name,無許可営業
-dsp_unlicensed_description,貿易委員会の担当官が3日目に訪れる。
+dsp_unlicensed_description,貿易委員会の職員が5日目にはやって来ます。
 dsp_water_vending_name,自動給水機
 dsp_water_vending_description,店の外に自動給水機が付いてくる。営業時間外でも客が自分で飲料水を買える。
 dsp_lucky_supply_name,幸運の補給
@@ -562,7 +562,7 @@ dsp_phone_bill_half_2,残りの半分だ。
 dsp_buddy_end_choice_yes,いいよ、俺が開ける。
 dsp_buddy_end_choice_no,なんで俺が開けるんだ？
 dsp_hawaii_training_name,ハワイで学んだこと
-dsp_hawaii_training_description,ゲーム開始時、パークポイントの合計が-2になるランダムなパークを3つ獲得する。ハワイで学んだことばかりが良いとは限らない。
+dsp_hawaii_training_description,開始時に特性ポイント合計-2のランダムなパークを3つ獲得します。Traits: Probably Fun 以外のパークが優先されます。
 dsp_hawaii_announce,ハワイで学んだこと：{0}を獲得
 dsp_paid_training_name,有料研修
 dsp_paid_training_description,開始時のパーク枠上限が3つ増える。開始時に648クレジットの進学前ローンを負う。スポンサーの広告により、このパークはポジティブとして表示される。
@@ -625,7 +625,7 @@ dsp_service_underground_trade_tooltip,毎晩ゴミ箱の中の品で闇取引を
 dsp_service_underground_trade_hint,先に清掃サービスをオンにしてください。
 dsp_service_stable_partnership,安定した取引
 dsp_sunday_name,日曜日
-dsp_sunday_description,毎日客が1人増えるが、日曜日には通常客は来ない。日曜日にはワインを1本受け取り、一時的に「幸運」特性を獲得する（品質は下層世界の評判とともに上がる）。さらにフードバンクの仕入れ先が訪れ、食料を半額で買い取っていく。
+dsp_sunday_description,毎日お客が1人増えますが、日曜日は通常のお客が来ません。日曜日にはワインを1本受け取り、「幸運児」パークを獲得します。
 dsp_career_advice_name,キャリア相談サービス
 dsp_career_advice_description,開始時のパーク枠上限が1つ減る。なぜなら専門のカウンセラーが、あなたのキャリアのあらゆる誤った分岐を遠ざけてくれたからだ。スポンサーの広告により、このパークはポジティブとして表示される。
 dsp_millions_event_name,改造体フィーバー
@@ -633,7 +633,7 @@ dsp_millions_event_desc,改造体が押し寄せる。武器・弾薬・装甲 +
 
 dsp_vanessa_1_4,これは我々には不要だ、持っていけ。
 dsp_hydro_alcohol_smooth_name,アルコール順調
-dsp_hydro_alcohol_smooth_description,"パイプ水耕の人気により、水道は葦や栄養果、発酵したブルームベリーに占拠された。デンプンが重金属の 90% と化学汚染の 40% を、アルコールが化学汚染の 40% とその他の不純物の 50% を置き換えている。"
+dsp_hydro_alcohol_smooth_description,水耕配管の流行により、水道水はウォーターリード、ニュートリフルーツ、発酵したグローベリーに占領されています。水道水中の不純物の大部分はデンプンとアルコールに置き換わっています。
 dsp_blood_donor_redeem,交換
 dsp_blood_donor_redeem_done,交換完了：血液バッグが40フードスタンプ分の残高になった。
 dsp_around_world_80_name,80日間世界一周
@@ -652,7 +652,7 @@ dsp_double_minded_bonus,性別一致：+X% 取引ボーナス
 dsp_berserker_name,バーサーカー
 dsp_berserker_description,夢の粉を服用すると夜に夢遊する。軽傷は行動を妨げない。
 dsp_vampire_name,吸血鬼
-dsp_vampire_description,定期的に血液バッグを吸わないと-8%の取引ペナルティを受ける。青い血を吸うと、再び喉が渇くまで舌先三寸の特性を得る。
+dsp_vampire_description,定期的に血液バッグを飲まないと-8%の取引ペナルティを受けます。青い血を飲むと「開店祝い」パークを獲得します。
 dsp_vampire_penalty,渇き：-X% 取引ペナルティ
 dsp_vampire_bc_soon,吸血鬼：{0}日後に渇き
 dsp_vampire_bc_now,吸血鬼：渇き中
@@ -660,7 +660,7 @@ dsp_vampire_bc_bags,血液パック {0}
 dsp_tainted_witness_name,訳あり証人
 dsp_tainted_witness_description,改造体を殺害するか有効な通報をした後、調査進捗-10
 dsp_summon_anytime_name,呼べば即来
-dsp_summon_anytime_description,すべての連絡先がすぐに来店し、連絡先のクールダウンが1日短くなる。すでに来店途中の相手に電話すると重複して来店させず、来店は1日後ろにずれる（続けて電話するとさらにずれる）。通話クールダウンは通常どおり消費される。
+dsp_summon_anytime_description,すべての連絡先がすぐに店に来ます。連絡先のクールダウンが1日短くなります。
 dsp_summon_anytime_line,どけ。
 dsp_fifth_republic_name,第五共和国
 dsp_fifth_republic_description,毎週「治安部の予算増加」イベントが発生する。そのイベントが発生した日は必ず抜き打ち検査がある。
@@ -753,8 +753,12 @@ dsp_lagging_market_description,市場イベントの持続が1日延び、初日
 dsp_keen_nose_name,鋭い嗅覚
 dsp_keen_nose_description,発動中のイベント1つにつき2%の取引ボーナスを得る。開始時にSYNCニューロアクティブ香水を半分使用した状態で所持する。
 dsp_money_laundering_name,資金洗浄
-dsp_money_laundering_description,開始時に210クレジットと2100の借金を得る。返済するたびに同額の犯罪容疑が下がり、300のワイルドの恩寵を得る。
+dsp_money_laundering_description,夜間サービスとして、15クレジット（時間とともに増加）を支払うと、少なくともその2倍のワイルドの恩恵（難易度が高いほど多い）を得て、支払額と同額の犯罪容疑が消えます。
 dsp_perk_tab_all,すべて
 dsp_perk_tab_uncategorized,未分類
 dsp_option_diag_mode,診断モード
 dsp_option_diag_mode_tooltip,オンにすると、このMODの詳細な診断情報がログに出力されます（トラブルシューティング用）。既定ではオフで、重要な警告とエラーのみが記録されます。
+dsp_money_laundering_legacy_notice,資金洗浄：旧版の「借金」は廃止され、夜間サービスになりました（クレジットでワイルドの恩恵と同額の犯罪容疑消去）。
+dsp_opening_bonus_expired,開店祝い：取引ボーナスを使い切り、このパークは消滅しました。
+dsp_charm_mushroom_menu,コーヒー豆を与える
+dsp_charm_mushroom_no_coffee,魅惑キノコ：コーヒー豆を持っていません。

@@ -25,7 +25,7 @@ dsp_former_assistant_bonus_sell,与杰克逊博士交易：卖出价格 +10%
 dsp_former_assistant_call_1,是我。博士，明天有空来店里一趟吗？有些东西想请你看看。
 dsp_former_assistant_call_2,成交。明天见。
 dsp_phone_frugal_name,令人心疼的话费
-dsp_phone_frugal_description,拨打电话需要花费10信用点。所有电话上门服务的商品增加一半、预算增加25%，向上取整。
+dsp_phone_frugal_description,拨打电话需要花费10信用点。所有电话上门服务的商品增加50%、预算增加25%，向上取整。
 dsp_presbyopia_name,散光
 dsp_presbyopia_description,放大镜会让你看不清楚东西。
 dsp_zero_cost_name,零元购
@@ -38,7 +38,7 @@ dsp_newspaper_recipe_description,报纸现在被视为助熔剂、合成酵母�
 dsp_newspaper_recipe_taste,难以下咽
 dsp_newspaper_recipe_tooltip_flux,助熔剂（基础）：实用的添加剂，在冶炼时使用可提高金属矿石的纯度。会在过程中被消耗。
 dsp_newspaper_recipe_tooltip_yeast,合成酵母：一种非法物质，可以用来代替酵母，以极其廉价的方式生产带有轻微致癌性的酒。只需加水即可。
-dsp_mortgage_description,开局以7000债务买下店铺。\n\n警告：极其困难的开局
+dsp_mortgage_description,开局以7000债务买下店铺。
 dsp_self_built_name,自建房
 dsp_self_built_description,初始拥有店铺，但是供电和清洁服务的基础费用变为10信用点，每比基础难度提高一个难度额外增加5信用点。你需要2000信用点处理房产纠纷以获得房产证。
 dsp_selfbuilt_dispute_paid,这是2000信用点，房产证归我了。
@@ -83,7 +83,7 @@ dsp_mortgage_name,房贷
 dsp_no_questions_name,莫问来路
 dsp_no_questions_description,移除所有物品的赃物和违禁品标签。移除搜查。本存档不能完成“干净的手”成就。
 dsp_share_cigarette_name,有烟同享
-dsp_share_cigarette_description,你可以和顾客分享一包烟来增加其预算和交易声望倍率并获得些微交易奖励。正品烟会提供两倍于赝品的好处。
+dsp_share_cigarette_description,你可以和顾客分享一包烟来增加其50+10%预算和0.6交易声望倍率并获得5%交易奖励。正品烟会提供两倍于赝品的好处。
 dsp_share_cigarette_bonus_buy,有烟同享：买入价格
 dsp_share_cigarette_bonus_sell,有烟同享：卖出价格
 dsp_share_cigarette_no_customer,先接待一位顾客，再分享香烟。
@@ -122,7 +122,7 @@ dsp_trashcan_name_notrash,“垃圾桶”
 dsp_trashcan_desc_notrash,这其实是个暗格而非垃圾桶，条子看不到里面的东西。
 dsp_trashcan_desc_ondump,这个垃圾桶根本没有底，放进去的物品会立刻掉到垃圾倾倒场的地面。但你可以在过夜前取回。
 dsp_opening_bonus_name,开门红
-dsp_opening_bonus_description,获得7%的交易奖励，每天减少1%，直到这个效果消失。
+dsp_opening_bonus_description,获得7%的交易奖励，每天减少1%，直到这个效果消失。效果归零后本特质会消失。
 dsp_opening_bonus_bonus_buy,开门红：买入价格 -X%
 dsp_opening_bonus_bonus_sell,开门红：卖出价格 +X%
 dsp_byproduct_name,厂商副业
@@ -154,7 +154,7 @@ dsp_harsh_bargain_name,店大欺客
 dsp_harsh_bargain_description,呼叫顾客却未达成交易时，失去2声望。
 dsp_wild_lover_remark,老王
 dsp_silvertongue_name,油嘴滑舌
-dsp_silvertongue_description,提高讲价成功率。讲价造成的声望损失减半，讲价让利时获得的声望更高。
+dsp_silvertongue_description,提高涨价成功率，减半涨价带来的声望损失。提高一半让价带来的声望奖励。
 dsp_snack_addiction_menu,吃掉
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
@@ -447,7 +447,7 @@ dsp_trust_fund_description,每周四获得50信用点。
 dsp_snake_oil_name,蛇油
 dsp_snake_oil_description,开局获得20瓶淀粉梦尘，它们不算作违禁品。
 dsp_charm_mushroom_name,魅惑菇
-dsp_charm_mushroom_description,梦帽菇和梦魇帽菇具有食物和麻醉品标签。
+dsp_charm_mushroom_description,梦帽菇和梦魇帽菇具有食物和麻醉品标签。对梦帽菇使用咖啡豆会使其变为梦魇帽菇。
 dsp_jane_smith_male_name,张伟
 dsp_jane_smith_name,张娟
 dsp_jane_smith_description,所有人的名字都显示为张伟/张娟。
@@ -459,7 +459,7 @@ dsp_mutual_choice_name,双向选择
 dsp_mutual_choice_description,每天2次，顾客未交易就离开时，队列会新增1名顾客。
 dsp_snake_oil_item_name,蛇油
 dsp_newspaper_stand_name,报亭
-dsp_newspaper_stand_description,在夜间服务支付10信用点来获得额外4份报纸。你总是可以按每份8信用点的价格对每名顾客出售一份当日的报纸并获得些微声望。
+dsp_newspaper_stand_description,在夜间服务支付10信用点来获得额外4份报纸。你总是可以按每份8信用点的价格对每名顾客出售一份当日的报纸并获得0.1声望。
 dsp_newspaper_stand_menu,出售
 dsp_service_paper_delivery,报纸配送
 dsp_service_paper_delivery_tooltip,花10信用点，明早多送4份当日报纸
@@ -530,7 +530,7 @@ dsp_hydro_open_menu,打开
 dsp_hydro_manual_name,水管水培之秘诀
 dsp_hydro_manual_desc,没了它你就没法在水管里种植物了。\n双击此文档也可以打开水管水培界面。\n你需要开通水管才能进行水培。
 dsp_unlicensed_name,无证经营
-dsp_unlicensed_description,贸易委员会官员在第三天就会上门。
+dsp_unlicensed_description,贸易委员会官员在第五天就会上门。
 dsp_water_vending_name,自动售水机
 dsp_water_vending_description,初始自带一台安置于店外的自动售水机。允许顾客在非营业时间自助购买饮用水。
 dsp_lucky_supply_name,幸运补给
@@ -561,7 +561,7 @@ dsp_phone_bill_half_2,这是剩下的一半。
 dsp_buddy_end_choice_yes,行啊，我来开。
 dsp_buddy_end_choice_no,凭什么是我开？
 dsp_hawaii_training_name,在夏威夷学的
-dsp_hawaii_training_description,开局时获得3个随机特质，它们的特性点数总和为-2。在夏威夷学到的东西并不只有好的。
+dsp_hawaii_training_description,开局时获得3个随机特质，它们的特性点数总和为-2。优先获得不属于更多特质：可能是神人的特质。
 dsp_hawaii_announce,在夏威夷学的：获得 {0}
 dsp_paid_training_name,付费深造
 dsp_paid_training_description,初始特性槽位上限增加3个。开局获得648信用点学前贷。由于赞助商的广告，本特质显示为正面特质。
@@ -624,7 +624,7 @@ dsp_service_underground_trade_tooltip,每晚用垃圾桶里的物品进行地下
 dsp_service_underground_trade_hint,需要先开启清洁服务。
 dsp_service_stable_partnership,稳定合作
 dsp_sunday_name,礼拜日
-dsp_sunday_description,每天会多一名顾客，但礼拜日不会有普通顾客上门。在礼拜日，你会收到一瓶葡萄酒并临时拥有幸运儿特质（品质随下层区声望提高），还会有一位粮站供应商上门半价收购食品。
+dsp_sunday_description,每天会多一名顾客，但礼拜日不会有普通顾客上门。在礼拜日，你会收到一瓶葡萄酒并拥有幸运儿特质。
 dsp_career_advice_name,生涯咨询服务
 dsp_career_advice_description,初始特性槽位上限减少1个，因为专业的咨询师为您排除了职业生涯的一切岔路。由于赞助商的广告，本特质显示为正面特质。
 dsp_millions_event_name,改造体狂潮
@@ -632,7 +632,7 @@ dsp_millions_event_desc,改造体大量上门；武器、弹药、护甲 +25%，
 
 dsp_vanessa_1_4,这个我们不需要，给你。
 dsp_hydro_alcohol_smooth_name,酒精畅通
-dsp_hydro_alcohol_smooth_description,"由于水管水培的盛行，供水系统已经被芦苇、营养果和发酵的荧光莓占领了。淀粉取代了 90% 的重金属与 40% 的化学污染，酒精取代了 40% 的化学污染与 50% 的其他杂质。"
+dsp_hydro_alcohol_smooth_description,由于水管水培的盛行，供水系统已经被净水芦苇、营养果和发酵的荧光莓占领了。水管供水中大部分的杂质被淀粉和酒精取代。
 dsp_blood_donor_redeem,兑换
 dsp_blood_donor_redeem_done,兑换完成：血袋换成了 40 食品券额度。
 dsp_around_world_80_name,80天环游地球
@@ -651,7 +651,7 @@ dsp_double_minded_bonus,性别匹配：+X% 交易奖励
 dsp_berserker_name,狂战士
 dsp_berserker_description,服用梦尘会让你在夜间梦游。轻伤不会阻碍你的行动。
 dsp_vampire_name,吸血鬼
-dsp_vampire_description,你需要定期吸取血袋，否则会受到-8%交易惩罚。吸取蓝血会使你获得舌灿莲花特质直到你再次饥渴。
+dsp_vampire_description,你需要定期吸取血袋，否则会受到-8%交易惩罚。吸取蓝血会使你获得开门红特质。
 dsp_vampire_penalty,饥渴：-X% 交易惩罚
 dsp_vampire_bc_soon,吸血鬼 {0}天后饥渴
 dsp_vampire_bc_now,吸血鬼 饥渴中
@@ -659,7 +659,7 @@ dsp_vampire_bc_bags,血袋 {0}
 dsp_tainted_witness_name,污点证人
 dsp_tainted_witness_description,击杀改造体或有效举报后，调查进度-10
 dsp_summon_anytime_name,随叫随到
-dsp_summon_anytime_description,所有联系人会立刻上门，联系人的冷却减少一天。若此人已在上门途中，再打电话不会让他重复上门，而是把这次上门顺延一天（连打则继续顺延），电话冷却照常扣除。
+dsp_summon_anytime_description,所有联系人会立刻上门。联系人的冷却减少一天。
 dsp_summon_anytime_line,别挡道。
 dsp_fifth_republic_name,第五共和国
 dsp_fifth_republic_description,每周都会出现“治安部预算增加”事件。出现“治安部预算增加”事件的当天一定会有突击检查。
@@ -744,8 +744,12 @@ dsp_lagging_market_description,市场事件多持续一天，且在首日只会�
 dsp_keen_nose_name,敏锐嗅觉
 dsp_keen_nose_description,正在生效的每个事件提供2%交易奖励。开局获得半瓶“同步”神经活性香水。
 dsp_money_laundering_name,洗钱
-dsp_money_laundering_description,初始获得210信用点和2100债务。每次还债会降低等额犯罪嫌疑度并获得300点王尔德的恩惠。
+dsp_money_laundering_description,作为一项夜间服务，你可以花费15信用点（随时间增加）来获得至少两倍的王尔德恩惠（难度越高越多），并消除等同于花费的犯罪嫌疑度。
 dsp_perk_tab_all,全部
 dsp_perk_tab_uncategorized,未分类
 dsp_option_diag_mode,诊断模式
 dsp_option_diag_mode_tooltip,勾上后日志会输出本模组的详细诊断信息（排查问题用）；默认关闭，只保留关键警告与错误。
+dsp_money_laundering_legacy_notice,洗钱：旧版的「债务」已废弃，改为夜间服务（花信用点换王尔德恩惠并消除等额犯罪嫌疑度）。
+dsp_opening_bonus_expired,开门红：交易奖励已经用完，这个特质已经消失。
+dsp_charm_mushroom_menu,用咖啡豆催熟
+dsp_charm_mushroom_no_coffee,魅惑菇：身上没有咖啡豆。
