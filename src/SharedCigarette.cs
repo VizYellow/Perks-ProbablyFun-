@@ -1773,6 +1773,12 @@ namespace TraitsProbablyFun
             private static void Postfix(GameItem __instance)
             {
                 try { __instance?.RemoveFeatureTemporarySelling(); } catch { }
+                // 2026-11-30：买方向特征也要清。原版清理表（GameItem.cs:2166-2194）没有 TemporaryBuying，
+                // 只在买入成交（PlayerStore.cs:2707）/以物易物（:3167）之后才摘 ⇒ 玩家拿起再放下、
+                // 顾客带货离开、以及 BuyAllItemFromTable（:2709-2721）全买路径都会把 -pct 留在物品上，
+                // 之后玩家再卖这件货照样减价（吃亏）。这里**按 id 摘**，不要用 RemoveFeatureTemporaryBuying()，
+                // 那会连原版的香水/议价折扣/成瘾买入惩罚一起摘掉。
+                try { __instance?.RemoveItemFeatureByID(FeatureBuy); } catch { }
             }
         }
 
