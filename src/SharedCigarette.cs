@@ -1853,8 +1853,11 @@ namespace TraitsProbablyFun
                     }
                     int before = value;
                     value = UnityEngine.Mathf.RoundToInt(value * (1f + pct / 100f));
-                    Debug.Log(Plugin.LogTag + " 有烟同享：交易奖励 +" + pct + "%（结算值 " + before
-                              + " → " + value + "）");
+                    if (DiagSwitch.Enabled)
+                    {
+                        Debug.Log(Plugin.LogTag + " 有烟同享：交易奖励 +" + pct + "%（结算值 " + before
+                                  + " → " + value + "）");
+                    }
                 }
                 catch { }
             }

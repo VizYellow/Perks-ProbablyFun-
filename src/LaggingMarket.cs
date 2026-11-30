@@ -85,6 +85,61 @@ namespace TraitsProbablyFun
             catch { return null; }
         }
 
+        /// <summary>
+        /// 这个事件是不是**已经**在活动列表里（重复投递判定，2026-11-30 #80）。
+        /// `StoreEventManager.ActivateEvent` 对已激活事件只 `ExtendActiveEvent` 然后就 return，
+        /// 不会跑到 `OnEventActive()`；我们是 Prefix 所以能看到这一次投递。
+        /// </summary>
+        private static bool IsAlreadyActive(StoreEvent ev)
+        {
+            try
+            {
+                if (ev == null) return false;
+                var station = StoreStation.Instance;
+                var mgr = station != null ? station.storeEventManager : null;
+                var active = mgr != null ? mgr.GetActiveEvents() : null;
+                if (active == null || active.Count == 0) return false;
+                string id = ev.identifier;
+                for (int i = 0; i < active.Count; i++)
+                {
+                    var a = active[i];
+                    if (a == null) continue;
+                    if (ReferenceEquals(a, ev)) return true;
+                    if (!string.IsNullOrEmpty(id) && string.Equals(a.identifier, id, StringComparison.Ordinal)) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>
+        /// 按前缀 `dsp_lag_half:&lt;identifier&gt;:` 找出这条事件**还没还**的那条减半记录键。
+        /// 同一事件最多只会有一条未还（Halve 有 flag 守卫），所以按候选天号逐个探即可，
+        /// 不依赖 startDay / Today 恰好相等（重复投递后 startDay 可能没变，旧实现会漏还）。
+        /// </summary>
+        private static string FindPendingHalfKey(StoreEvent ev)
+        {
+            try
+            {
+                if (ev == null || string.IsNullOrEmpty(ev.identifier)) return null;
+                string prefix = HalfKeyPrefix + ev.identifier + ":";
+                // 候选天号：激活当天、事件 startDay、今天，以及往前 30 天（覆盖跨天/读档边界）
+                var days = new List<int>();
+                void AddDay(int d) { if (d >= 0 && !days.Contains(d)) days.Add(d); }
+                AddDay(Today);
+                try { AddDay(ev.startDay); } catch { }
+                for (int d = 0; d <= 30; d++) AddDay(Today - d);
+
+                for (int i = 0; i < days.Count; i++)
+                {
+                    string key = prefix + days[i];
+                    try { if (ModData.GetBool(key, false)) return key; } catch { }
+                }
+            }
+            catch { }
+            return null;
+        }
+
         // ---------------------------------------------------------------- 激活：+1 天 + 首日减半
 
         [HarmonyPatch(typeof(StoreEventManager), nameof(StoreEventManager.ActivateEvent))]
@@ -117,7 +172,13 @@ namespace TraitsProbablyFun
                     }
 
                     // ② 首日只产生一半效果（startDay 还没赋值，用自己的 today 记键）
-                    Halve(storeEvent, Today);
+                    // ⚠ 2026-11-30 玩家第 2 次报「第二天还是一半」：`ActivateEvent`（StoreEventManager.cs:176-219）
+                    //   对**已激活事件**走 `ExtendActiveEvent` 后直接 return，根本到不了 `OnEventActive()`；
+                    //   而我们是 Prefix，排在那个 if 之前 ⇒ 同一事件被重复投递时会再减半一次（45→22→11），
+                    //   且 startDay 没变、Restore 认的是旧键，新键挂着没人还。
+                    //   所以减半前先判「是否已在活动列表里」，在就不减半（+1 天那条照旧，那是另一回事）。
+                    if (!IsAlreadyActive(storeEvent)) Halve(storeEvent, Today);
+                    else DiagSwitch.Log("迟滞市场：事件「" + Name(storeEvent) + "」已在活动列表，跳过首日减半（重复投递）");
                 }
                 catch (Exception e)
                 {
@@ -219,7 +280,9 @@ namespace TraitsProbablyFun
                 var list = ev != null ? ev.negociationDatas : null;
                 if (list == null || list.Count == 0) return;
 
-                string key = KeyOf(ev, ev.startDay >= 0 ? ev.startDay : Today);
+                // ⚠ 2026-11-30 #80：不再只认 startDay 那一天——重复投递时 startDay 可能没变，
+                //   旧实现会去查一个不存在的键 ⇒ 新键挂着没人还、值停在减半。改成前缀扫「未还的那条」。
+                string key = FindPendingHalfKey(ev);
                 if (string.IsNullOrEmpty(key)) return;
                 if (!ModData.GetBool(key, false)) return;
 

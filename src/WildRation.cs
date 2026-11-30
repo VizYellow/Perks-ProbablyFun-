@@ -80,10 +80,13 @@ namespace TraitsProbablyFun
                 }
                 _lastCredit = store.commissaryData.redeemedCredit;
                 _lastFavor = store.wildFavor;
-                Debug.Log(Plugin.LogTag + " 王尔德的配给站：镜像对账 余额" + (dCredit > 0 ? "+" : "") + dCredit
-                          + "，恩惠" + (dFavor > 0 ? "+" : "") + dFavor
-                          + " → 现 redeemedCredit=" + store.commissaryData.redeemedCredit
-                          + ", wildFavor=" + store.wildFavor + "（" + reason + "）");
+                if (DiagSwitch.Enabled)
+                {
+                    Debug.Log(Plugin.LogTag + " 王尔德的配给站：镜像对账 余额" + (dCredit > 0 ? "+" : "") + dCredit
+                              + "，恩惠" + (dFavor > 0 ? "+" : "") + dFavor
+                              + " → 现 redeemedCredit=" + store.commissaryData.redeemedCredit
+                              + ", wildFavor=" + store.wildFavor + "（" + reason + "）");
+                }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 王尔德的配给站：对账失败 " + e.Message); }
         }
@@ -154,9 +157,12 @@ namespace TraitsProbablyFun
                         if (now == __state)
                         {
                             // 券激活了但原版没加配给额（假券被曝光 / 委托不是原版那份）—— 证据用日志保留
-                            Debug.Log(Plugin.LogTag + " 王尔德的配给站：券激活但配给额没变（券="
-                                      + (__instance != null ? __instance.name + " / " + __instance.identifier : "?")
-                                      + "），本次不进恩惠");
+                            if (DiagSwitch.Enabled)
+                            {
+                                Debug.Log(Plugin.LogTag + " 王尔德的配给站：券激活但配给额没变（券="
+                                          + (__instance != null ? __instance.name + " / " + __instance.identifier : "?")
+                                          + "），本次不进恩惠");
+                            }
                             return;
                         }
                     }

@@ -189,9 +189,12 @@ namespace TraitsProbablyFun
 
             try
             {
-                Debug.Log(Plugin.LogTag + " 万众一心：一次声望变化 " + st.FactionId + " " + st.Value
-                          + "（原版实际改 " + delta + "）→ 派系数 " + n + "，每家补到 " + each
-                          + "（总和不变，" + names + "）");
+                if (DiagSwitch.Enabled)
+                {
+                    Debug.Log(Plugin.LogTag + " 万众一心：一次声望变化 " + st.FactionId + " " + st.Value
+                              + "（原版实际改 " + delta + "）→ 派系数 " + n + "，每家补到 " + each
+                              + "（总和不变，" + names + "）");
+                }
             }
             catch { }
         }
