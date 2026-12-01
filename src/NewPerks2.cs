@@ -398,12 +398,41 @@ namespace TraitsProbablyFun
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkSpeculator);
 
+        internal const float Scale = 1.5f;
+
         /// <summary>已经放大过的事件实例（同一实例只放大一次，防止重复激活越翻越大）。</summary>
         private static readonly HashSet<StoreEvent> _scaled = new HashSet<StoreEvent>();
 
         internal static void ResetSession()
         {
             _scaled.Clear();
+        }
+
+        /// <summary>局中获得投机者时，对当前还在跑、且从未被放大过的事件补一次放大（幂等靠 _scaled）。</summary>
+        internal static void ApplyLateScale(string reason)
+        {
+            try
+            {
+                var mgr = StoreStation.Instance != null ? StoreStation.Instance.storeEventManager : null;
+                var events = mgr != null ? mgr.GetActiveEvents() : null;
+                if (events == null) return;
+                int n = 0;
+                foreach (var ev in events)
+                {
+                    if (ev == null || !_scaled.Add(ev)) continue;
+                    var datas = ev.negociationDatas;
+                    if (datas == null || datas.Count == 0) continue;
+                    for (int i = 0; i < datas.Count; i++)
+                    {
+                        var d = datas[i];
+                        if (d == null || d.value == 0) continue;
+                        d.value = Mathf.RoundToInt(d.value * Scale);
+                    }
+                    n++;
+                }
+                if (n > 0) Debug.Log(Plugin.LogTag + " 投机者：迟到补放大 " + n + " 个在跑事件（" + reason + "）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 投机者：迟到补放大失败 " + e.Message); }
         }
 
         /// <summary>
@@ -429,7 +458,7 @@ namespace TraitsProbablyFun
                     {
                         var data = datas[i];
                         if (data == null || data.value == 0) continue;   // 0 放大还是 0，跳过
-                        data.value = Mathf.RoundToInt(data.value * 1.5f);
+                        data.value = Mathf.RoundToInt(data.value * Scale);
                         changed++;
                     }
                     if (changed > 0)

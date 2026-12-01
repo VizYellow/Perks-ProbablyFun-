@@ -892,6 +892,7 @@ namespace TraitsProbablyFun
                     case PerkNewWorld: NewWorld.Ensure(reason); break;
                     case PerkTheyreMillions: TheyreMillions.StartFrenzyNow(reason); break;   // owner 2026-11-28：周中拿到就立刻开潮 + 立刻排梵妮莎
                     case PerkGodzilla: Godzilla.TryDeliverIfMonday(); break;
+                    case PerkSpeculator: Speculator.ApplyLateScale("单发派发"); break;
                     case PerkMeetingRoom: MeetingRoom.Apply(); break;
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
                     // 礼拜日：钩子已生效（顾客数），这里补一次「当天是不是礼拜日」的对账 ——

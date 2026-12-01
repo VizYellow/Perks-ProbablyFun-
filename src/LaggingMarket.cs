@@ -300,9 +300,12 @@ namespace TraitsProbablyFun
                     if (nd == null) continue;
                     int v;
                     if (!int.TryParse(parts[i], out v)) continue;
-                    if (nd.value == v) continue;
-                    nd.value = v;
-                    restored++;
+                    int halved = HalfValue(v);
+                    int amplifiedFromHalved = Mathf.RoundToInt(halved * Speculator.Scale);
+                    if (nd.value == halved) { nd.value = v; restored++; }
+                    else if (nd.value == amplifiedFromHalved) { nd.value = Mathf.RoundToInt(v * Speculator.Scale); restored++; }
+                    else if (nd.value == Mathf.RoundToInt(v * Speculator.Scale)) { /* 已是放大后的原值，不动 */ }
+                    else { Debug.Log(Plugin.LogTag + " 迟滞市场：" + Name(ev) + " 还原跳过一条（当前 " + nd.value + " / saved " + v + "，两种口径都不匹配）"); continue; }
                 }
 
                 ModData.SetBool(key, false);
