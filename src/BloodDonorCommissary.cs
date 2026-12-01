@@ -6,23 +6,30 @@ using UnityEngine.UI;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 献血站 → 配给站窗口里的一行「献血」。
+    /// 献血站 → 配给站窗口里的两行：「献血」和「兑换」。
     ///
     /// owner 2026-11-22：献血行动放到配给站界面（不是血袋右键菜单）。
     /// owner 2026-11-23：「不要单独做一个血袋的位置，将其插入原版的供给站列表里」——
     ///   之前是克隆一个格子再 `ignoreLayout` + 手动 `anchoredPosition` 自己找位置，结果压在
     ///   「基础绷带」那一格上面（截图 283×442，血袋和基础绷带重叠）。
     ///
-    /// 现在改成真正「插进列表」：
-    ///   ① 在 `PlayerStore.Instance.commissaryData.commissaryItemDatas` 里加一条
-    ///      `identifier = "dsp_blood_donor"` 的 `CommissaryItemData`（price 0 / maxStock 1 / mainType "BLOOD"），
-    ///      这样原版 `RefreshUI` 的 `GetItemData(id).price`、`GetStock(id)`、`CanBuy(id)` 都认得这一行，
+    /// ⚠ 2026-12-01 #89（工坊玩家 Roy：「献血站不生效，血袋无法兑换」）：
+    ///   右键菜单那两行传的是 `needDonor = false`（SharedCigarette.cs:298）⇒ 永远不建；
+    ///   而配给站这边只做了「献血」，**没有实现「兑换」** ⇒ 「血袋 → 40 额度」根本没有入口。
+    ///   本次把「兑换」也做成配给站里的一条独立条目（`BloodDonor.RedeemCommissaryId`），
+    ///   发放逻辑复用 `BloodDonor.GrantForty`（不重写数値口径）。
+    ///
+    /// 结构：
+    ///   ① 在 `PlayerStore.Instance.commissaryData.commissaryItemDatas` 里加两条
+    ///      （`identifier = "dsp_blood_donor"` 献血 / `"dsp_blood_donor_redeem"` 兑换；
+    ///       price 0 / maxStock 1 / mainType "BLOOD"），
+    ///      这样原版 `RefreshUI` 的 `GetItemData(id).price`、`GetStock(id)`、`CanBuy(id)` 都认得这两行，
     ///      存档里也会跟着 `commissaryData` 一起序列化；
     ///   ② 克隆列表里最后一个 `CommissaryElement`，**不脱离布局组** —— 交给原版的 LayoutGroup
     ///      把它排在最后一格（没有 LayoutGroup 的极端情况才按最后两格的位移推一格）；
     ///   ③ 按钮重新绑到克隆体自己的 `OnBuyClick`（不依赖原版持久化 UnityEvent 是否重定向），
     ///      点击仍然走原版那条 `CanBuy(id)` → `BuyItem(id)`，我们只在 `CommissaryData.BuyItem` 上
-    ///      用 Prefix 把 `dsp_blood_donor` 这条换成「献血」。
+    ///      用 Prefix 把这两个 id 换成「献血 / 兑换」。
     ///
     /// 为什么不能真造一个 id 为 `dsp_blood_donor` 的物品：`DirectoryMaster` 里没有这个 id，
     /// 原版 `BuyItem` 末尾会 `DirectoryMaster.Item(id)` 生成空壳物品塞进柜台。
@@ -31,33 +38,67 @@ namespace TraitsProbablyFun
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkBloodDonor);
 
-        private static CommissaryElement _row;
+        /// <summary>我们要往配给站列表里插的一行。</summary>
+        private sealed class Row
+        {
+            internal readonly string Id;
+            internal readonly string ButtonKey;
+            internal readonly string GameObjectName;
+            internal CommissaryElement Element;
 
-        /// <summary>给「献血」这一行准备数据条目（OpenUI / RefreshUI 都会跑，幂等）。</summary>
+            internal Row(string id, string buttonKey, string goName)
+            {
+                Id = id; ButtonKey = buttonKey; GameObjectName = goName;
+            }
+        }
+
+        private static readonly Row DonateRow =
+            new Row(BloodDonor.CommissaryId, BloodDonor.ButtonTextKey, "dsp_blood_donor_row");
+
+        private static readonly Row RedeemRow =
+            new Row(BloodDonor.RedeemCommissaryId, BloodDonor.RedeemTextKey, "dsp_blood_donor_redeem_row");
+
+        private static Row[] AllRows()
+        {
+            return new[] { DonateRow, RedeemRow };
+        }
+
+        /// <summary>给两行准备数据条目（OpenUI / RefreshUI 都会跑，幂等）。</summary>
         [HarmonyPatch(typeof(CommissaryUIManager), nameof(CommissaryUIManager.OpenUI))]
         internal static class OpenPatch
         {
             private static void Prefix() { EnsureData(); }
-            private static void Postfix(CommissaryUIManager __instance) { EnsureRow(__instance); RefreshRow(); }
+            private static void Postfix(CommissaryUIManager __instance) { EnsureRows(__instance); RefreshRows(); }
         }
 
         [HarmonyPatch(typeof(CommissaryUIManager), nameof(CommissaryUIManager.RefreshUI))]
         internal static class RefreshPatch
         {
             private static void Prefix() { EnsureData(); }
-            private static void Postfix(CommissaryUIManager __instance) { EnsureRow(__instance); RefreshRow(); }
+            private static void Postfix(CommissaryUIManager __instance) { EnsureRows(__instance); RefreshRows(); }
         }
 
-        /// <summary>点「献血」：原版走 `CommissaryElement.OnBuyClick` → `CommissaryData.BuyItem(id)`，这里换成献血。</summary>
+        /// <summary>
+        /// 点这两行：原版走 `CommissaryElement.OnBuyClick` → `CommissaryData.BuyItem(id)`，
+        /// 这里按 id 路由到献血 / 兑换。
+        /// </summary>
         [HarmonyPatch(typeof(CommissaryData), nameof(CommissaryData.BuyItem))]
         internal static class BuyItemPatch
         {
             [HarmonyPriority(Priority.High)]   // 必须先于「王尔德的配给站」那个 BuyItem Prefix
             private static bool Prefix(string id)
             {
-                if (id != BloodDonor.CommissaryId) return true;
-                BloodDonor.DonateFromCommissary();
-                return false;                   // 原版那段会 GetItemData/发物品，不能再跑
+                if (id == BloodDonor.CommissaryId)
+                {
+                    BloodDonor.DonateFromCommissary();
+                    return false;               // 原版那段会 GetItemData/发物品，不能再跑
+                }
+                if (id == BloodDonor.RedeemCommissaryId)
+                {
+                    BloodDonor.RedeemFromCommissary();
+                    return false;
+                }
+                return true;
             }
         }
 
@@ -71,41 +112,18 @@ namespace TraitsProbablyFun
                 var cd = store != null ? store.commissaryData : null;
                 if (cd == null || cd.commissaryItemDatas == null) return;
 
-                CommissaryItemData found = null;
-                for (int i = cd.commissaryItemDatas.Count - 1; i >= 0; i--)
-                {
-                    var d = cd.commissaryItemDatas[i];
-                    if (d != null && d.identifier == BloodDonor.CommissaryId) { found = d; break; }
-                }
-
                 if (!Active)
                 {
-                    if (found != null) cd.commissaryItemDatas.Remove(found);
+                    RemoveEntry(cd, BloodDonor.CommissaryId);
+                    RemoveEntry(cd, BloodDonor.RedeemCommissaryId);
                     return;
                 }
 
                 bool canDonate = BloodDonor.CanDonateToday();
-                if (found == null)
-                {
-                    found = new CommissaryItemData
-                    {
-                        identifier = BloodDonor.CommissaryId,
-                        price = 0,
-                        StockCount = 0,
-                        restockPerDay = 0,
-                        maxStock = 1,
-                        mainType = BloodDonor.CommissaryType,
-                    };
-                    cd.commissaryItemDatas.Add(found);
-                    Debug.Log(Plugin.LogTag + " 献血站：配给站列表已加入「" + BloodDonor.CommissaryId + "」条目");
-                }
+                bool canRedeem = BloodDonor.HasRedeemableBloodBag();
 
-                // 每天对账（原版补货/事件补货会动 StockCount，这里按"今天献没献"重新钉死）
-                found.price = 0;
-                found.restockPerDay = 0;
-                found.maxStock = 1;
-                found.mainType = BloodDonor.CommissaryType;
-                found.StockCount = canDonate ? 1 : 0;
+                EnsureEntry(cd, BloodDonor.CommissaryId, canDonate);
+                EnsureEntry(cd, BloodDonor.RedeemCommissaryId, canRedeem);
             }
             catch (Exception e)
             {
@@ -113,14 +131,72 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ------------------------------------------------------------------ 列表里那一格
+        private static void RemoveEntry(CommissaryData cd, string id)
+        {
+            for (int i = cd.commissaryItemDatas.Count - 1; i >= 0; i--)
+            {
+                var d = cd.commissaryItemDatas[i];
+                if (d != null && d.identifier == id) cd.commissaryItemDatas.RemoveAt(i);
+            }
+        }
 
-        private static void EnsureRow(CommissaryUIManager mgr)
+        private static void EnsureEntry(CommissaryData cd, string id, bool available)
+        {
+            CommissaryItemData found = null;
+            for (int i = cd.commissaryItemDatas.Count - 1; i >= 0; i--)
+            {
+                var d = cd.commissaryItemDatas[i];
+                if (d != null && d.identifier == id) { found = d; break; }
+            }
+
+            if (found == null)
+            {
+                found = new CommissaryItemData
+                {
+                    identifier = id,
+                    price = 0,
+                    StockCount = 0,
+                    restockPerDay = 0,
+                    maxStock = 1,
+                    mainType = BloodDonor.CommissaryType,
+                };
+                cd.commissaryItemDatas.Add(found);
+                Debug.Log(Plugin.LogTag + " 献血站：配给站列表已加入「" + id + "」条目");
+            }
+
+            // 每天对账（原版补货/事件补货会动 StockCount，这里按当前条件重新钉死）
+            found.price = 0;
+            found.restockPerDay = 0;
+            found.maxStock = 1;
+            found.mainType = BloodDonor.CommissaryType;
+            found.StockCount = available ? 1 : 0;
+        }
+
+        // ------------------------------------------------------------------ 列表里那两格
+
+        private static void EnsureRows(CommissaryUIManager mgr)
         {
             try
             {
-                if (!Active) { DestroyRow(); return; }
-                if (_row != null && _row.gameObject != null) return;
+                if (!Active)
+                {
+                    DestroyRow(DonateRow);
+                    DestroyRow(RedeemRow);
+                    return;
+                }
+                foreach (var row in AllRows()) EnsureRow(mgr, row);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 献血站：插配给站格失败 " + e.Message);
+            }
+        }
+
+        private static void EnsureRow(CommissaryUIManager mgr, Row row)
+        {
+            try
+            {
+                if (row.Element != null && row.Element.gameObject != null) return;
 
                 var parent = mgr != null ? mgr.elementParent : null;
                 if (parent == null) return;
@@ -139,7 +215,7 @@ namespace TraitsProbablyFun
                 if (last == null) return;
 
                 var clone = UnityEngine.Object.Instantiate(last.gameObject, parent.transform);
-                clone.name = "dsp_blood_donor_row";
+                clone.name = row.GameObjectName;
                 var el = clone.GetComponent<CommissaryElement>();
                 if (el == null)
                 {
@@ -147,13 +223,13 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                el.id = BloodDonor.CommissaryId;     // 数据条目同名，原版 RefreshUI / CanBuy / GetStock 都认
+                el.id = row.Id;                      // 数据条目同名，原版 RefreshUI / CanBuy / GetStock 都认
 
-                _row = el;                           // 先登记，后面 el.Register() 会同步触发 RefreshUI（防递归重建）
+                row.Element = el;                    // 先登记，后面 el.Register() 会同步触发 RefreshUI（防递归重建）
 
-                // 布局：交给原版那个流式布局组，顺带把「8 格挤进同一行」算好
+                // 布局：交给原版那个流式布局组，顺带把「多一格」算好
                 try { PlaceLikeNextCell(clone.transform, last.transform, prev != null ? prev.transform : null); }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 献血站：给献血格定位失败 " + e.Message); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 献血站：给配给站格定位失败 " + e.Message); }
                 try { FitOneRow(parent); }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 献血站：算一行布局失败 " + e.Message); }
 
@@ -169,22 +245,22 @@ namespace TraitsProbablyFun
                         el.buyButton.onClick.AddListener(el.OnBuyClick);
                     }
                 }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 献血站：绑献血按钮失败 " + e.Message); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 献血站：绑配给站按钮失败 " + e.Message); }
 
                 // 让原版的 commissaryElements 也管这一行（Start() 里还会再注册一次，重复无害）
                 try { el.Register(); } catch { }
 
-                RefreshRow();
+                RefreshRow(row);
                 // 原版那些格子的文字有「原件作者文字」在 Start/OnEnable 里回填（ProductName「基础绷带」、
                 // 按钮「购买」），会在我们赋值之后又把文字盖回去 —— 下一帧再钉一次（玩家报：
                 // 「叫基础绷带、按钮是购买，点击后才变成献血」）。
                 try { DspRunner.Run(Reassert()); } catch { }
                 LogStructure(clone, parent);
-                Debug.Log(Plugin.LogTag + " 献血站：献血格已插进配给站列表（最后一位）");
+                Debug.Log(Plugin.LogTag + " 献血站：配给站格已插进列表（" + row.Id + "）");
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 献血站：插配给站献血格失败 " + e.Message);
+                Debug.LogWarning(Plugin.LogTag + " 献血站：插配给站格失败 " + e.Message);
             }
         }
 
@@ -196,13 +272,13 @@ namespace TraitsProbablyFun
         private static System.Collections.IEnumerator Reassert()
         {
             yield return null;
-            RefreshRow();
+            RefreshRows();
             yield return null;
-            RefreshRow();
+            RefreshRows();
         }
 
         /// <summary>
-        /// 让 8 个格子排在同一行：原版容器是 `AdvancedHorizontalFlowLayoutGroup`（等比放不下就换行），
+        /// 让所有格子排在同一行：原版容器是 `AdvancedHorizontalFlowLayoutGroup`（等比放不下就换行），
         /// 7 格本来就刚好填满，多一格一定掉到第二行、跑到面板底框外面。
         /// 这里按它的算法把 spacingX 收到刚好塞下 n 格：
         ///   `padL + padR + ΣpreferredWidth + n × spacingX ≤ 容器宽`
@@ -257,15 +333,15 @@ namespace TraitsProbablyFun
                       + " 一行装得下=" + (padL + padR + sum + n * lg.spacingX <= width + 0.5f));
         }
 
-        private static void DestroyRow()
+        private static void DestroyRow(Row row)
         {
-            if (_row == null) return;
+            if (row.Element == null) return;
             try
             {
-                if (_row.gameObject != null) UnityEngine.Object.Destroy(_row.gameObject);
+                if (row.Element.gameObject != null) UnityEngine.Object.Destroy(row.Element.gameObject);
             }
             catch { }
-            _row = null;
+            row.Element = null;
         }
 
         /// <summary>
@@ -294,41 +370,51 @@ namespace TraitsProbablyFun
 
         // ------------------------------------------------------------------ 文字 / 图标
 
-        private static void RefreshRow()
+        private static void RefreshRows()
         {
-            if (_row == null) return;
+            foreach (var row in AllRows()) RefreshRow(row);
+        }
+
+        private static void RefreshRow(Row row)
+        {
+            var el = row.Element;
+            if (el == null) return;
             try
             {
-                if (_row.productName != null)
+                if (el.productName != null)
                 {
                     string n = null;
                     try { n = LocHelper.GetLocalizedItem("item_blood_bag_name"); } catch { }
-                    _row.productName.text = string.IsNullOrEmpty(n) ? "血袋" : n;
+                    el.productName.text = string.IsNullOrEmpty(n) ? "血袋" : n;
                 }
-                if (_row.price != null)
+                if (el.price != null)
                 {
-                    _row.price.text = BloodDonor.CanDonateToday()
-                        ? Txt.Get("dsp_blood_donor_daily")            // 每日限一次
-                        : Txt.Get("dsp_blood_donor_row_done");        // 今天已经献过血了
+                    // 献血行：显示今天还能不能献（复用已有键，不新增文案）。
+                    // 兑换行：留空 —— 按钮上已经写着「兑换」，不重复占一列（也避免新增文案键）。
+                    el.price.text = row == DonateRow
+                        ? (BloodDonor.CanDonateToday()
+                            ? Txt.Get("dsp_blood_donor_daily")        // 每日限一次
+                            : Txt.Get("dsp_blood_donor_row_done"))    // 今天已经献过血了
+                        : "";
                 }
-                if (_row.stock != null) _row.stock.text = "";
+                if (el.stock != null) el.stock.text = "";
                 try
                 {
-                    var label = _row.buyButton != null
-                        ? _row.buyButton.GetComponentInChildren<TMPro.TextMeshProUGUI>(true)
+                    var label = el.buyButton != null
+                        ? el.buyButton.GetComponentInChildren<TMPro.TextMeshProUGUI>(true)
                         : null;
-                    if (label != null) label.text = Txt.Get(BloodDonor.ButtonTextKey);
+                    if (label != null) label.text = Txt.Get(row.ButtonKey);
                 }
                 catch { }
-                try { SetIcon(); } catch { }
+                try { SetIcon(el); } catch { }
             }
             catch { }
         }
 
         /// <summary>把「图标」那个 Image 换成血袋：取面积最小的非按钮 Image（底板比图标大）。</summary>
-        private static void SetIcon()
+        private static void SetIcon(CommissaryElement el)
         {
-            if (_row == null) return;
+            if (el == null) return;
             Sprite sprite = null;
             try { sprite = RenderHandler.TryLoadFromAtlas("Items/items_medical", "blood_bag"); } catch { }
             if (sprite == null)
@@ -343,11 +429,11 @@ namespace TraitsProbablyFun
 
             Image best = null;
             float bestArea = float.MaxValue;
-            foreach (var img in _row.GetComponentsInChildren<Image>(true))
+            foreach (var img in el.GetComponentsInChildren<Image>(true))
             {
                 if (img == null) continue;
-                if (_row.buyButton != null && img.transform.IsChildOf(_row.buyButton.transform)) continue;
-                if (img.transform == _row.transform) continue;
+                if (el.buyButton != null && img.transform.IsChildOf(el.buyButton.transform)) continue;
+                if (img.transform == el.transform) continue;
                 var r = img.rectTransform.rect;
                 float area = Mathf.Abs(r.width * r.height);
                 if (area < bestArea) { bestArea = area; best = img; }
@@ -369,7 +455,7 @@ namespace TraitsProbablyFun
             {
                 var sb = new System.Text.StringBuilder();
                 var lg = parent != null ? parent.GetComponent<LayoutGroup>() : null;
-                sb.Append("献血站：配给站献血格结构 容器=" + (parent != null ? parent.name : "?")
+                sb.Append("献血站：配给站格结构 容器=" + (parent != null ? parent.name : "?")
                           + " 布局组=" + (lg != null ? lg.GetType().Name : "无")
                           + " 容器子物体=" + (parent != null ? parent.transform.childCount : -1));
                 foreach (var t in clone.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))

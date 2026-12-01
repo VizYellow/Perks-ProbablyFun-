@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
@@ -31,6 +32,11 @@ namespace TraitsProbablyFun
         internal const string RedeemButtonName = "nodeButtonBloodRedeem";
         /// <summary>配给站列表里这一行的 id（不是物品 id —— `DirectoryMaster` 里没有它，不能给 `DirectoryMaster.Item` 用）。</summary>
         internal const string CommissaryId = "dsp_blood_donor";
+        /// <summary>
+        /// 配给站列表里「**兑换**」那一行的 id（2026-12-01 #89：玩家 Roy 报「血袋无法兑换」）。
+        /// 和 `CommissaryId`（献血）分开两条，互不干扰。
+        /// </summary>
+        internal const string RedeemCommissaryId = "dsp_blood_donor_redeem";
         /// <summary>配给站数据条目的分类：故意不和原版的 FOOD/BREVAGE/WATER/MEDICAL 撞，原版补货不会动它。</summary>
         internal const string CommissaryType = "BLOOD";
         /// <summary>一张食品券的面额（owner 2026-11-21 定稿 40）。</summary>
@@ -347,6 +353,93 @@ namespace TraitsProbablyFun
         internal static bool RedeemRowVisible(GameItem item) => Active && IsBloodBag(item);
         internal static bool RedeemRowEnabled(GameItem item) => CanRedeem(item);   // 4 参只影响颜色，用与献血解耦的判定
         internal static string RedeemRowText(GameItem item) => Txt.Get(RedeemTextKey);
+
+        // ---------------------------------------------------------------- 配给站「兑换」（#89）
+
+        /// <summary>
+        /// 扫一遍店里所有容器 + 随身三个口袋/背包，找一袋还能兑换的血袋。
+        /// 2026-12-01 #89（Roy：血袋无法兑换）：配给站那一行不绑定具体某一件，
+        /// 所以按「有没有血袋」决定能不能点，点下去再取第一袋。
+        ///
+        /// ⚠ `GetAllItems()`（EmporiumEntry.cs:1406-1449）**不含随身三个口袋/背包**
+        ///   （它只扫 invElement / backInv / frontInv / docInv / showcase / trash / hidden /
+        ///   afterhourWindow / 两台售货机），而献血正是把血袋放到 `afterhourInventory`（在地面窗口里），
+        ///   玩家也可能塞进背包 —— 所以这里照 `UniversalLiquid.cs:194-219` 的写法把
+        ///   `afterhourPocketSlotInvLeft/Right/Backpack` 也纳入，见下。
+        /// </summary>
+        internal static GameItem FindRedeemableBloodBag()
+        {
+            var entry = EmporiumEntry.Instance;
+            if (entry == null) return null;
+            var all = new List<GameItem>();
+            try
+            {
+                foreach (var it in entry.GetAllItems()) if (it != null) all.Add(it);
+            }
+            catch { }
+            try
+            {
+                if (entry.afterhourPocketSlotInvLeft != null)
+                    all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvLeft));
+                if (entry.afterhourPocketSlotInvRight != null)
+                    all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvRight));
+                if (entry.afterhourPocketSlotInvBackpack != null)
+                    all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvBackpack));
+            }
+            catch { }
+
+            var seen = new HashSet<GameItem>();
+            foreach (var item in all)
+            {
+                if (item == null) continue;
+                if (!seen.Add(item)) continue;
+                if (IsBloodBag(item) && CanRedeem(item)) return item;
+            }
+            return null;
+        }
+
+        /// <summary>配给站现在有没有可兑换的血袋（决定那一行的 StockCount）。</summary>
+        internal static bool HasRedeemableBloodBag()
+        {
+            if (!Active) return false;
+            try { return FindRedeemableBloodBag() != null; }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// 配给站窗口里点「兑换」：销毁一袋血 → 加 40 额度（复用右键那条发放路径 `GrantForty`，
+        /// 不重写数值口径；王尔德配给站同时生效时自动变成 40 王尔德恩惠）。
+        /// </summary>
+        internal static void RedeemFromCommissary()
+        {
+            Debug.Log(Plugin.LogTag + " 献血站：配给站兑换点击（Active=" + Active + "）");
+            if (!Active) { Debug.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 特质未生效"); return; }
+            try
+            {
+                var bag = FindRedeemableBloodBag();
+                if (bag == null)
+                {
+                    // 正常情况下这一行 StockCount=0、根本点不动，走到这里只是保险 —— 不弹窗（避免为此新增文案键）
+                    Debug.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 身上/店里没有血袋");
+                    return;
+                }
+
+                if (!GrantForty(out string how))
+                {
+                    Notify(Txt.Get("dsp_blood_donor_no_space"));
+                    Debug.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 加余额没成功（配给数据为空？）");
+                    return;
+                }
+                try { bag.Destroy(); } catch { }
+                Notify(Txt.Get("dsp_blood_donor_redeem_done"));
+                try { CommissaryUIManager.Instance?.RefreshUI(); } catch { }
+                Debug.Log(Plugin.LogTag + " 献血站：配给站兑换血袋 → " + StampAmount + " " + how);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 献血站：配给站兑换失败 " + e.Message);
+            }
+        }
 
         private static void Notify(string message)
         {

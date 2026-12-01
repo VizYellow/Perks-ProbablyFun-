@@ -295,7 +295,10 @@ namespace TraitsProbablyFun
                     bool needGodzilla = StartingOptions.Has(StartingOptions.PerkGodzilla);
                     bool needCharm = StartingOptions.Has(StartingOptions.PerkCharmMushroom);   // 魅惑菇：咖啡豆催熟梦帽菇
                     bool needSip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
-                    bool needDonor = false;   // 献血/兑换已移到配给站窗口（owner 2026-11-22：「应该在这里这个界面而不是原来的」）
+                    // ⚠ 献血**和兑换**都已经移到配给站窗口，这里两行都不建（`BloodDonorCommissary.cs`
+                    //   在配给站里加了两条：献血 `dsp_blood_donor` / 兑换 `dsp_blood_donor_redeem`）。
+                    //   2026-12-01 #89 玩家 Roy「血袋无法兑换」根因就是这里恒 false 而配给站只做了献血。
+                    bool needDonor = false;
                     bool needPaper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                     bool needJackie = StartingOptions.Has(StartingOptions.PerkJackieChan);   // 成龙：垃圾拼合
                     int extraRows = 0;
