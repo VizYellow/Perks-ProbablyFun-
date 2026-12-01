@@ -444,7 +444,9 @@ namespace TraitsProbablyFun
                 }
                 if (item.IsTag("CHEMICAL_PRODUCT_TAG"))
                 {
-                    RollChemicalPurity(item, minStreetGrade);
+                    // owner 2026-12-01：化学家的芬太片只出「街头标准」档（60-80），不再出近制药/制药级/实验室纯。
+                    bool streetOnly = minStreetGrade && item.identifier == "fanta_pill";
+                    RollChemicalPurity(item, minStreetGrade, streetOnly);
                 }
             }
             catch (Exception e)
@@ -479,12 +481,23 @@ namespace TraitsProbablyFun
         /// <summary>街头标准档的下界（纯度 60%）—— 化学家的药再差也不会低于这里。</summary>
         private const int StreetGradeFloor = 60;
 
-        private static void RollChemicalPurity(GameItem item, bool minStreetGrade = false)
+        /// <param name="streetOnly">
+        /// true = 只抽「街头标准」那一档（60-80），芬太片专用（owner 2026-12-01）。
+        /// </param>
+        private static void RollChemicalPurity(GameItem item, bool minStreetGrade = false, bool streetOnly = false)
         {
+            if (streetOnly)
+            {
+                Debug.Log(Plugin.LogTag + " 厂商副业：芬太片限定街头标准（60-80）");
+            }
             int total = 0;
             foreach (var b in ChemicalPurityBands)
             {
-                if (minStreetGrade && b.min < StreetGradeFloor) continue;
+                if (streetOnly)
+                {
+                    if (b.min != StreetGradeFloor) continue;
+                }
+                else if (minStreetGrade && b.min < StreetGradeFloor) continue;
                 total += b.weight;
             }
             if (total <= 0) total = 1;
@@ -492,7 +505,11 @@ namespace TraitsProbablyFun
             int acc = 0;
             foreach (var band in ChemicalPurityBands)
             {
-                if (minStreetGrade && band.min < StreetGradeFloor) continue;
+                if (streetOnly)
+                {
+                    if (band.min != StreetGradeFloor) continue;
+                }
+                else if (minStreetGrade && band.min < StreetGradeFloor) continue;
                 acc += band.weight;
                 if (roll >= acc) continue;
 
