@@ -102,7 +102,12 @@ namespace TraitsProbablyFun
         /// <summary>还有没同步成功的语言（等下一帧再试）。</summary>
         internal static bool Pending { get; private set; }
 
-        /// <summary>已经成功写进去的那个 locale（`Apply` 成功时更新）。</summary>
+        /// <summary>
+        /// 已经成功写进去的那个 locale（`Apply` 成功时更新）。
+        /// ⚠ 2026-12-02 审计：目前**没有调用方**，是留给排查用的只读探针
+        /// （例如在 `/dsp_diag` 面板或临时日志里读一眼）。不要据此判断同步状态 ——
+        /// 真正的判据是 `Pending` 与 `_syncedSource`。
+        /// </summary>
         internal static string SyncedLocale => _syncedLocale;
 
         /// <summary>
