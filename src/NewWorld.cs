@@ -804,18 +804,96 @@ namespace TraitsProbablyFun
         private static void WalkItem(GameItem item, System.Collections.Generic.List<GameItem> result)
         {
             if (item == null) return;
-            try { if (item.IsTag("CONTRABAND_ITEM_TAG")) result.Add(item); } catch { }
             try
             {
-                var nested = GraphUtils.FindAllChildrenType<GameItem>(item);
-                if (nested == null) return;
-                foreach (var child in nested)
+                // ⚠ 2026-12-02 #87：原版 `RecursiveInspect`（ContrabandHelper.cs:355-361）遇到
+                //   阻断搜索的容器（走私暗格 / `ITEM_HIDDEN_TAG` / 「没有垃圾」改造后的垃圾桶）是
+                //   `CollectConcealed` 之后**直接 return**，根本不进内容。我们以前只豁免了容器**本体**
+                //   （`CountsAsContraband` 里的 `IsBlockSearchContainer`），却仍然对子件逐个判 ⇒
+                //   「藏起来的东西」照样计 20% 犯罪度，正是玩家报的原始症状（#87 只修了壳）。
+                //
+                //   ① 顶层就是阻断容器 → 整棵跳过（连本体都不判）；
+                if (ContrabandHelper.IsBlockSearchContainer(item)) return;
+
+                //   ② 嵌套在别的物品里的阻断容器 → 把它和它下面的所有后代整批标出来，平铺判定时跳过。
+                var blocked = new System.Collections.Generic.HashSet<GameItem>();
+                var all = GraphUtils.FindAllChildrenType<GameItem>(item);
+                if (all != null)
+                {
+                    foreach (var c in all)
+                    {
+                        if (c == null || ReferenceEquals(c, item)) continue;
+                        try
+                        {
+                            if (!ContrabandHelper.IsBlockSearchContainer(c)) continue;
+                            blocked.Add(c);
+                            var sub = GraphUtils.FindAllChildrenType<GameItem>(c);
+                            if (sub == null) continue;
+                            foreach (var s in sub)
+                            {
+                                if (s != null) blocked.Add(s);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+
+                try { if (!blocked.Contains(item) && CountsAsContraband(item)) result.Add(item); } catch { }
+
+                if (all == null) return;
+                foreach (var child in all)
                 {
                     if (child == null || ReferenceEquals(child, item)) continue;
-                    try { if (child.IsTag("CONTRABAND_ITEM_TAG")) result.Add(child); } catch { }
+                    if (blocked.Contains(child)) continue;
+                    try { if (CountsAsContraband(child)) result.Add(child); } catch { }
                 }
             }
             catch { }
+        }
+
+        /// <summary>
+        /// 这一件算不算「友好谈话里的违禁品」。
+        ///
+        /// ⚠ 2026-12-01 #87：以前只看 `IsTag("CONTRABAND_ITEM_TAG")`，把原版
+        /// `ContrabandHelper.RecursiveInspect`（ContrabandHelper.cs:355-373）配的**整套豁免**全丢了。
+        /// 而且我们的 `FriendlyTalkInspectionPatch`（NewWorld.cs:703-720）是 Prefix `return false`，
+        /// **原版流程整个被跳过** —— `NoTrashInspection` 那两道豁免补丁根本没机会跑，于是
+        /// 走私暗格 / 改造垃圾桶 / 锁着的东西全被照计进犯罪度。
+        ///
+        /// 这里直接复用原版的两个公开判据，不自己重写规则：
+        ///   · `ContrabandHelper.IsBlockSearchContainer`（:826-833）—— `ITEM_HIDDEN_TAG` + 走私暗格
+        ///     （`IsSmugglerBay`）。⚠ 它还**带着我们的 Postfix**（`NoTrashInspection.BlockSearchPatch`），
+        ///     所以「没有垃圾」把垃圾桶改造成暗格时，这里会自动跟着豁免 —— 和原版完全同口径。
+        ///   · `ContrabandHelper.InspectItem`（:504-526）—— 逐条实现 `ITEM_BEHIND_LOCK_TAG` /
+        ///     `ITEM_HIDDEN_TAG` / `LOCKED_TAG` / `CONTRABAND_LEVEL_NONE` 四条 false 分支。
+        ///
+        /// 海报暗格（`hiddenElement`）**照旧计入**：`isPulled` 时只是多扫一个容器
+        /// （`CollectContraband` :774-776，owner 口径：检查海报暗格本身是对的），
+        /// 单个物品身上的 `ITEM_HIDDEN_TAG` 与否仍按原版判。
+        ///
+        /// ⚠ 赃物（`STOLEN_TAG`）目前我们**不收**（原版收），owner 未定 ⇒ 保持现状：
+        ///   下面第一道闸要求必须带 `CONTRABAND_ITEM_TAG`，所以纯赃物仍然不计。
+        /// </summary>
+        private static bool CountsAsContraband(GameItem item)
+        {
+            if (item == null) return false;
+            try
+            {
+                // ① 我们不收赃物（owner 未定），所以仍然要求本体的违禁品标签
+                if (!item.IsTag("CONTRABAND_ITEM_TAG")) return false;
+
+                // ② 阻断搜索的容器（走私暗格 / 隐藏 / 「没有垃圾」改造后的垃圾桶）→ 原版只记藏匿、不计罪
+                if (ContrabandHelper.IsBlockSearchContainer(item)) return false;
+
+                // ③ 原版逐条豁免（闸后 / 上锁 / CONTRABAND_LEVEL_NONE 等）
+                if (!ContrabandHelper.InspectItem(item)) return false;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 美丽新世界：违禁品判定失败（按不计入处理）" + e.Message);
+                return false;
+            }
+            return true;
         }
 
         /// <summary>自定义 crime id 显示成「在谈话中表现不佳」（原版对未知 id 一律显示「其他」）。</summary>
