@@ -726,7 +726,7 @@ namespace TraitsProbablyFun
 
         private static void RunFriendlyTalk(int personality, bool fromShowcase)
         {
-            var items = CollectContraband();
+            var items = CollectContraband(personality);
             var sec = PlayerStore.Instance != null ? PlayerStore.Instance.secData : null;
             int found = 0, crimeTotal = 0;
             long valueTotal = 0;
@@ -754,12 +754,18 @@ namespace TraitsProbablyFun
             DialogUIManager.Instance.StartDialogue(StoreClientDialogList.SecurityDialogInspectionCleared());
 
             Debug.Log(Plugin.LogTag + " 美丽新世界：友好谈话完毕（fromShowcase=" + fromShowcase
-                      + "，personality=" + personality + "），查到违禁品 " + found + " 件、价值合计 " + valueTotal
+                      + "，personality=" + personality + (personality == 2 ? "（懒检查员，未翻垃圾桶）" : "")
+                      + "），查到违禁品 " + found + " 件、价值合计 " + valueTotal
                       + "，计入犯罪度 " + crimeTotal + "（罪名：在谈话中表现不佳）");
         }
 
         /// <summary>按原版检查的目录扫一遍违禁品：主物品栏、柜台、后柜、展示柜、垃圾桶（海报拉下时连暗格）。</summary>
-        private static System.Collections.Generic.List<GameItem> CollectContraband()
+        /// <param name="personality">
+        /// 原版检查员性格；**2 = 懒检查员**（`StartInspection` :130 里 `isLazyInspector` 强制置 2）。
+        /// 原版 :159 是 `if (personality != 2)` 才扫垃圾桶 —— 懒检查员不翻垃圾。
+        /// 这里沿用同一口径，否则友好谈话会比原版多查到垃圾桶里的东西，玩家被判「表现不佳」。
+        /// </param>
+        private static System.Collections.Generic.List<GameItem> CollectContraband(int personality)
         {
             var result = new System.Collections.Generic.List<GameItem>();
             try
@@ -770,7 +776,8 @@ namespace TraitsProbablyFun
                 ScanContainer(emp.frontInvinvElement, result);
                 ScanContainer(emp.backInvinvElement, result);
                 ScanContainer(emp.showcaseElement, result);
-                ScanContainer(emp.trashInvElement, result);
+                // 原版 ContrabandHelper.cs:159-165：性格 2（懒检查员）不翻垃圾桶
+                if (personality != 2) ScanContainer(emp.trashInvElement, result);
                 bool posterPulled = false;
                 try { posterPulled = StorePoster.Instance != null && StorePoster.Instance.isPulled; } catch { }
                 if (posterPulled) ScanContainer(emp.hiddenElement, result);
