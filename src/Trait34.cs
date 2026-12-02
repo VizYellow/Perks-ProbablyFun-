@@ -116,6 +116,27 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetCurrentValue))]
         internal static class CornerMarketPricePatch
         {
+            // -----------------------------------------------------------------------------
+            // #97（2026-12-02）Harmony 反补丁（reverse patch）：拿到「未打补丁的原方法体」入口。
+            //
+            // 本 Prefix 为了临时抹掉不利事件修正，会在屏蔽后重入调一次 GetCurrentValue，
+            // 把结果写进 __result 再 return false。Harmony 在 Prefix 返回 false 时**仍会执行
+            // 所有 Postfix** —— 第三方「Off the Books: Stacking」（工坊 3846399246）在这两个
+            // 价格方法上挂了「×unitCount」Postfix，于是同一件堆叠物品被乘两次（20 个 = ×400
+            // 而非 ×20），买卖双向价格全错（玩家实测 20 废金属应 259₵、显示 5165₵）。
+            //
+            // 修法：重入那一跳改走反补丁入口 —— 它执行的是**原版方法体**，不经过任何
+            // Prefix / Postfix，因此 Stacking 的 ×unitCount 只在最外层那一次真实调用里跑一次。
+            // stub 方法体只是占位，Harmony 在 PatchAll 阶段会替换成原方法体拷贝；
+            // 目标由类上的 [HarmonyPatch] 指定，签名与原方法一致（可选参数也照写）。
+            // -----------------------------------------------------------------------------
+            [HarmonyReversePatch]
+            private static long GetCurrentValueVanilla(GameItem __instance, bool useRetailMarkup, bool withChild,
+                                                       bool includeEvents, bool forceMarkup, long extraMarketMod)
+            {
+                throw new NotImplementedException("Harmony reverse patch stub");
+            }
+
             private static bool Prefix(GameItem __instance, bool useRetailMarkup, bool withChild, bool includeEvents,
                                        bool forceMarkup, long extraMarketMod, ref long __result)
             {
@@ -155,7 +176,11 @@ namespace TraitsProbablyFun
                             d.value = 0;
                         }
                     }
-                    __result = __instance.GetCurrentValue(useRetailMarkup, withChild, includeEvents, forceMarkup, extraMarketMod);
+                    // #97：改走反补丁原始入口，不再重入被补丁链包裹的 GetCurrentValue。
+                    // 兜底：反补丁若在游戏 PatchAll 阶段没能落地（stub 抛 NotImplementedException），
+                    // 退回老的重入调用 —— 宁可保留 Stacking 双乘，也绝不能让 __result 留在 0（价格归零）。
+                    try { __result = GetCurrentValueVanilla(__instance, useRetailMarkup, withChild, includeEvents, forceMarkup, extraMarketMod); }
+                    catch (NotImplementedException) { __result = __instance.GetCurrentValue(useRetailMarkup, withChild, includeEvents, forceMarkup, extraMarketMod); }
                 }
                 finally
                 {
@@ -308,6 +333,13 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
         internal static class CornerMarketTradePricePatch
         {
+            // #97 reverse patch：原版 GetNegociatedValue 的原始方法体（详见上面展示价补丁的注释）。
+            [HarmonyReversePatch]
+            private static long GetNegociatedValueVanilla(GameItem __instance)
+            {
+                throw new NotImplementedException("Harmony reverse patch stub");
+            }
+
             private static bool Prefix(GameItem __instance, ref long __result)
             {
                 if (__instance == null || _cornerNegDepth > 0) return true;
@@ -351,7 +383,10 @@ namespace TraitsProbablyFun
                         _cornerFeatSaved.Add(new KeyValuePair<ItemFeature, bool>(f, was));
                         suppressed++;
                     }
-                    __result = __instance.GetNegociatedValue();
+                    // #97：改走反补丁原始入口，不再重入被补丁链包裹的 GetNegociatedValue。
+                    // 兜底同上：反补丁没落地就退回重入，绝不把价格留在 0。
+                    try { __result = GetNegociatedValueVanilla(__instance); }
+                    catch (NotImplementedException) { __result = __instance.GetNegociatedValue(); }
                 }
                 finally
                 {
