@@ -78,11 +78,36 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (ev == null || string.IsNullOrEmpty(ev.identifier)) return null;
-                if (day < 0) return null;
-                return HalfKeyPrefix + ev.identifier + ":" + day;
+                if (ev == null) return null;
+                if (day < 0) day = 0;                        // 见 Halve 的说明：天号未知时钉在 0，不能用 -1 丢键
+                string id = EventKeyId(ev);
+                if (string.IsNullOrEmpty(id)) return null;
+                return HalfKeyPrefix + id + ":" + day;
             }
             catch { return null; }
+        }
+
+        /// <summary>
+        /// 事件用来做键的 id：优先 `identifier`，为空时退化成 `newsName`/`displayName`。
+        ///
+        /// ⚠ 2026-12-01 #86 玩家「吾有三罪」报「羊群+迟滞，种子短缺第二天种子只加 50」：
+        ///   旧 `KeyOf` 在 `day &lt; 0` 时返回 null，而 `Halve` 里是
+        ///   `if (!string.IsNullOrEmpty(key)) { 记原值; 记 flag; }` —— 于是「首日减半」照做（值真的 /2 了），
+        ///   但**原值和 flag 一个都没落盘** ⇒ `Restore` 永远找不到键 ⇒ 这个事件的数值永远停在减半。
+        ///   开局第一天（`dayCounter` 还没就绪，Today=-1）激活的事件就会踩到，而且再也修不回来。
+        ///   同理 `identifier` 为空的事件（THREAT 类）也会丢键 —— 退化成按名字造键。
+        /// </summary>
+        private static string EventKeyId(StoreEvent ev)
+        {
+            try
+            {
+                if (ev == null) return null;
+                if (!string.IsNullOrEmpty(ev.identifier)) return ev.identifier;
+                if (!string.IsNullOrEmpty(ev.newsName)) return "n:" + ev.newsName;
+                if (!string.IsNullOrEmpty(ev.displayName)) return "d:" + ev.displayName;
+            }
+            catch { }
+            return null;
         }
 
         /// <summary>
@@ -121,13 +146,16 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (ev == null || string.IsNullOrEmpty(ev.identifier)) return null;
-                string prefix = HalfKeyPrefix + ev.identifier + ":";
+                if (ev == null) return null;
+                string id = EventKeyId(ev);
+                if (string.IsNullOrEmpty(id)) return null;
+                string prefix = HalfKeyPrefix + id + ":";
                 // 候选天号：激活当天、事件 startDay、今天，以及往前 30 天（覆盖跨天/读档边界）
                 var days = new List<int>();
                 void AddDay(int d) { if (d >= 0 && !days.Contains(d)) days.Add(d); }
                 AddDay(Today);
                 try { AddDay(ev.startDay); } catch { }
+                AddDay(0);                        // Halve 在天号未知时钉 0，这里必须探
                 for (int d = 0; d <= 30; d++) AddDay(Today - d);
 
                 for (int i = 0; i < days.Count; i++)
@@ -196,7 +224,17 @@ namespace TraitsProbablyFun
                 if (list == null || list.Count == 0) return;
 
                 string key = KeyOf(ev, today);
-                if (!string.IsNullOrEmpty(key) && ModData.GetBool(key, false)) return;   // 这次激活已经处理过
+                if (string.IsNullOrEmpty(key))
+                {
+                    // ⚠ 2026-12-01 #86：以前这里是静默 return（`if (!IsNullOrEmpty(key))` 才记档），
+                    //   于是「值已经 /2 了、但原值和 flag 都没落盘」⇒ 永远还原不回来。
+                    //   现在 KeyOf 保证只要事件有 identifier/newsName/displayName 就给得出键，
+                    //   真的连名字都没有就干脆不减半（宁可不生效，也不留下还不了的半价）。
+                    Debug.LogWarning(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev)
+                                     + "」没有可用标识，跳过首日减半（避免留下无法还原的减半）");
+                    return;
+                }
+                if (ModData.GetBool(key, false)) return;   // 这次激活已经处理过
 
                 var saved = new StringBuilder();
                 int changed = 0;
@@ -219,7 +257,7 @@ namespace TraitsProbablyFun
                     try { ModData.SetBool(key, true); } catch { }
                 }
                 Debug.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」首日减半 "
-                          + changed + " 条谈判修正（次日恢复）");
+                          + changed + " 条谈判修正（次日恢复，键=" + key + "）");
             }
             catch (Exception e)
             {
@@ -263,7 +301,16 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!Active || __instance == null) return;
-                    Restore(__instance, "事件结束");
+                    // ⚠ 这里**不能**重贴事件特征（reattach: false）：`StoreEventManager.DeactivateEvent`
+                    //   （StoreEventManager.cs:147-154）的顺序是
+                    //     storeEvent.OnEventRemove();   ← 我们的 Postfix 在这里
+                    //     activeEvents.Remove(storeEvent);
+                    //   也就是说此刻这条**已经结束**的事件还挂在 activeEvents 里。
+                    //   在这里 `RemoveFeatureRelatedToEvent()` + `AddFeatureRelatedToEvent()` 会把它的
+                    //   特征**重新贴回去**，随后事件才被移出列表 —— 物品身上于是留下一份「当天不存在的事件」
+                    //   的价格修正（2026-12-01 玩家 aaa 报的「柜台上有个当天不存在的日用品 -40%，放仓库再摆
+                    //   上去就恢复正常」）。重贴改到 DeactivateEvent 的 Postfix，那时列表已经干净了。
+                    Restore(__instance, "事件结束", reattach: false);
                 }
                 catch (Exception e)
                 {
@@ -272,8 +319,35 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 事件真正从 `activeEvents` 里移走**之后**，把店内物品身上的事件特征重算一遍。
+        ///
+        /// 原版只在「物品进出柜台」时重算（`PlayerStore.cs:2853-2857 AddedItemToClientArea` →
+        /// `AddFeatureRelatedToEvent`、`:2864-2872 RemovedItemToClientArea` → `RemoveFeatureRelatedToEvent`），
+        /// 事件结束**不会**主动清理躺着不动的货 ⇒ 玩家把货留在柜台/展示柜上不碰，就会一直看到
+        /// 一个「当天不存在的事件」给的折价/加价。这里在事件结束之后补一刀全店重算。
+        /// （`RemoveFeatureRelatedToEvent` 清掉**所有** Event 类特征，`AddFeatureRelatedToEvent` 只按
+        ///  **当前还活着**的事件重贴，所以这一步天然幂等。）
+        /// </summary>
+        [HarmonyPatch(typeof(StoreEventManager), nameof(StoreEventManager.DeactivateEvent))]
+        internal static class DeactivatePatch
+        {
+            private static void Postfix(StoreEvent storeEvent)
+            {
+                try
+                {
+                    if (!Active || storeEvent == null) return;
+                    ReAttachCounterFeatures("事件结束");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 迟滞市场：事件结束后重算特征失败 " + e.Message);
+                }
+            }
+        }
+
         /// <summary>按存档里的原值把谈判修正写回（幂等：没有记录就什么都不做）。</summary>
-        private static void Restore(StoreEvent ev, string reason)
+        private static void Restore(StoreEvent ev, string reason, bool reattach = true)
         {
             try
             {
@@ -316,7 +390,7 @@ namespace TraitsProbablyFun
                 // 展示价 `GetCurrentValue`（GameItem.cs:1771-1814）是实时读 negociationDatas 的，还原即生效；
                 // 但实价 `GetNegociatedValue`（:1740-1755）读的是**贴在物品上的 ItemFeature**，
                 // 首日按减半值贴死的那份不会自己变 ⇒ 不重贴的话次日实价仍是减半（与 #42 同源）。
-                if (restored > 0) ReAttachCounterFeatures(reason);
+                if (restored > 0 && reattach) ReAttachCounterFeatures(reason);
             }
             catch (Exception e)
             {
