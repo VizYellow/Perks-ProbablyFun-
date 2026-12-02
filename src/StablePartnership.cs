@@ -304,37 +304,79 @@ namespace TraitsProbablyFun
                     if (StablePartnershipToggle.Enabled(number))
                     {
                         // ---- 这一家自动上门中 ----
-                        // owner 2026-11-16 逐条定稿：固定第一句 hello；「服务开」出现 ask_off；
-                        //   「取消成功」出现 off_done；选项文字统一为「停止订购」。
-                        root.SetText(who, Txt.Get(sup.KeyPrefix + "_hello"));
+                        // ⚠ 2026-12-01 #92（玩家 NOSTEP620）：「稳定合作会导致无法主动订货…
+                        //   其他模组（如化学拓展）为已有的厂商加入了额外的订货项目的话，就订不了了。」
+                        //   根因：以前这里**整个替换** `__result`，第三方 mod 往这家对话里加的订货项
+                        //   一起被扔掉。现在改成：**保留原版对话树**，只把原版那两条订货选项摘掉，
+                        //   再追加我们自己的「停止订购 / 切换订货量」。
+                        //   → 第三方 mod 加的选项留在原位，照样能点。
+                        //
+                        // 气泡数安全性：原版这一节点最多 3 个选项（小份 / 大份 / 结束通话），
+                        // 摘掉订货后剩 1（结束通话），再加我们 2 个 = 3，不超过原版上限
+                        //   （`dialogChoiceBubbles` 是 Inspector 定长列表，DisplayChoice 按
+                        //   `choices.Count` 索引，超了会抛异常）。
+                        // ⚠ 2026-12-02 #92 返工：必须**先找到选项所在节点再摘**，不能在根节点上摘。
+                        //   原版四家 `*Regular()` 的根 `dialogue` 只有台词 + `nextDialogue`，
+                        //   选项全在 `dialogue2`（`PhoneDialogList.cs:220-224` RedImp；Chemist / Mining /
+                        //   Pharma 同构，约 :304 / :395 / :496）⇒ 以前在 `__result` 上摘时
+                        //   `choices.Count == 0`、直接 return 0，原版订货项一条没摘掉；
+                        //   随后又往 `dialogue2` 追加 2 条 ⇒ 正常拨号 4~5 条对 3 格气泡，
+                        //   `DialoguePhoneUIManager.DisplayChoice` 按 `choices.Count` 索引定长列表
+                        //   （:363-371）→ 越界崩电话 UI；即使不崩也是「自动上门 + 手动订货」双份。
+                        //   快速拨号时 `__result` 恰好就是 `dialogue2`，所以这个 bug 表现为
+                        //   「有时好有时坏」，极易漏测。
+                        var node = FindChoiceNode(__result);
+                        if (node == null)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 稳定合作：" + sup.Label
+                                             + " 的原版对话里找不到选项节点，只做日志、不改对话");
+                            return;
+                        }
+                        int removed = RemoveVanillaOrderChoices(node, sup);
 
-                        var ask = new Dialogue();
-                        ask.SetText(who, Txt.Get(sup.KeyPrefix + "_ask_off"));
-                        root.SetNextDialogue(ask);
+                        // 气泡数防御（2026-12-02 #92）：`dialogChoiceBubbles` 是 Inspector 定长列表，
+                        // 超了直接抛异常。原版这一节点上限 3（小份 / 大份 / 结束通话），摘掉订货后
+                        // 正常只剩「结束通话」1 条、正好能放我们 2 条；但第三方 mod 也会往里加行，
+                        // 所以按剩余额度追加：额度只够 1 条时只加「停止订购」，一条都放不下就只告警。
+                        const int MaxBubbles = 3;
+                        int budget = MaxBubbles - node.choices.Count;
+                        if (budget <= 0)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 稳定合作：" + sup.Label
+                                             + " 的对话选项已有 " + node.choices.Count + " 条（含第三方），达上限 "
+                                             + MaxBubbles + "，本次不追加我们的选项以免电话 UI 越界");
+                            return;
+                        }
 
                         var off = new Dialogue();
                         off.SetText("PLAYER", Txt.Get("dsp_sp_option_stop"))
                             .NextDialogue()
                             .SetText(who, Txt.Get(sup.KeyPrefix + "_off_done"))
                             .SetEndAction(HangUp);
-                        ask.AddChoice(ChoiceIcon(), "", "", off, delegate
+                        node.AddChoice(ChoiceIcon(), "", "", off, delegate
                         {
                             StablePartnershipToggle.SetEnabled(number, false, "电话里要求停止订购（" + sup.Label + "）");
                         });
+                        budget--;
 
-                        // ②「切换订货量」——只有两档可选时才给（原版口径：累计成交额够门槛才有大份）
+                        // 「切换订货量」——只有两档可选时才给（原版口径：累计成交额够门槛才有大份）
                         //   owner 2026-11-16：「如果有两档配送量可选，在开启服务时新增一个选项：切换订货量」
-                        if (__instance.amountSpent >= sup.BulkThreshold)
+                        bool bulkUnlocked = __instance.amountSpent >= sup.BulkThreshold;
+                        if (bulkUnlocked && budget > 0)
                         {
                             var tierEntry = new Dialogue();
                             tierEntry.SetText("PLAYER", Txt.Get("dsp_sp_option_tier"))
                                 .SetNextDialogue(BuildTierDialog(who, sup, __instance));
-                            ask.AddChoice(ChoiceIcon(), "", "", tierEntry);
+                            node.AddChoice(ChoiceIcon(), "", "", tierEntry);
                         }
 
-                        Debug.Log(Plugin.LogTag + " 稳定合作：接管了对 " + __instance.locID + "（" + sup.Label
-                                  + "）的电话（自动上门中，可「停止订购」"
-                                  + (__instance.amountSpent >= sup.BulkThreshold ? " / 切换订货量" : "") + "）");
+                        Debug.Log(Plugin.LogTag + " 稳定合作：「" + sup.Label + "」自动上门中 → 摘掉原版 "
+                                  + removed + " 条订货选项，保留第三方选项；追加「停止订购」"
+                                  + (bulkUnlocked ? " / 「切换订货量」" : "") + "；选项共 " + node.choices.Count + " 条");
+
+                        // ⚠ 自动上门这一支**不改 `__result`**：我们是在原版对话树上原地改的，
+                        //   直接 return 才能让第三方 mod 加的选项和原版台词都保留下来。
+                        return;
                     }
                     else
                     {
@@ -434,6 +476,92 @@ namespace TraitsProbablyFun
                     node = node.nextDialogue;
                 }
                 return null;
+            }
+
+            /// <summary>
+            /// 只摘掉「原版订货」那几条选项，**保留第三方 mod 加的选项和原版台词**（2026-12-01 #92）。
+            ///
+            /// 认法（三重保险，宁可少删也绝不误删第三方的行）：
+            ///   ① 选项的下一节点 `plainText` 里含原版订货台词键的去方括号文本前缀
+            ///      （`PhoneDialogue` 表的 `red_imp_order1` / `chem_order2` / … 全 8 条，见
+            ///      `PhoneDialogList.cs:180-497`）——
+            ///      ⚠ 这些文案带 `{0}/{1}` 参数（数量/天数），实际 rendered 文案**不带占位符**，
+            ///        所以只能拿「占位符之前那段固定前缀」比；
+            ///   ② 选项支持对象是 `$`（钱）且名字为空（原版订货行就是这样建的：
+            ///      `AddChoice(DirectoryMaster.Item("$"), "", "", order1, …)`）；
+            ///   ③ 它的下一节点最终会挂一个 `QueueFuturClient("courrier…")` 的 endAction —— 这条太弱，不用。
+            ///
+            /// 只有 ① 命中才删。第三方 mod 加的订货项用的是它们自己的文案，不会命中 ①。
+            /// </summary>
+            private static int RemoveVanillaOrderChoices(Dialogue from, Supplier sup)
+            {
+                int removed = 0;
+                try
+                {
+                    if (from?.choices == null || from.choices.Count == 0) return 0;
+
+                    // 收集「原版订货行」的固定前缀（8 条 × 各语种）
+                    var prefixes = VanillaOrderPrefixes();
+                    if (prefixes.Count == 0)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 稳定合作：取不到原版订货台词，无法区分第三方选项，本次不改对话");
+                        return 0;
+                    }
+
+                    for (int i = from.choices.Count - 1; i >= 0; i--)
+                    {
+                        var next = from.choices[i].Item2;
+                        if (next == null) continue;
+                        string text = next.plainText;
+                        if (string.IsNullOrEmpty(text)) continue;
+
+                        if (!IsVanillaOrderLine(text, prefixes)) continue;
+
+                        from.choices.RemoveAt(i);
+                        removed++;
+                        Debug.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 摘掉原版订货选项「" + text + "」");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 稳定合作：摘原版订货选项失败 " + e.Message);
+                }
+                return removed;
+            }
+
+            /// <summary>原版 8 条订货台词的「占位符之前那段固定文本」，全部语种都收。</summary>
+            private static System.Collections.Generic.List<string> VanillaOrderPrefixes()
+            {
+                var list = new System.Collections.Generic.List<string>();
+                string[] keys =
+                {
+                    "red_imp_order1", "red_imp_order2",
+                    "chem_order1", "chem_order2",
+                    "mining_order1", "mining_order2",
+                    "pharma_order1", "pharma_order2",
+                };
+                for (int i = 0; i < keys.Length; i++)
+                {
+                    string raw = Loc.Table("PhoneDialogue", keys[i], null);
+                    if (string.IsNullOrEmpty(raw)) continue;
+                    // 模板带 {0}/{1}：只取第一个占位符之前的固定部分
+                    int brace = raw.IndexOf('{');
+                    string head = brace > 0 ? raw.Substring(0, brace) : raw;
+                    head = head.Trim().Trim('[', ']', '（', '(', ' ', '\u3000');
+                    if (head.Length >= 2) list.Add(head);
+                }
+                return list;
+            }
+
+            /// <summary>这一行的文案像不像原版订货台词（前缀命中即算）。</summary>
+            private static bool IsVanillaOrderLine(string text, System.Collections.Generic.List<string> prefixes)
+            {
+                string s = text.Trim().Trim('[', ']', ' ', '\u3000');
+                for (int i = 0; i < prefixes.Count; i++)
+                {
+                    if (s.StartsWith(prefixes[i], StringComparison.Ordinal)) return true;
+                }
+                return false;
             }
 
             /// <summary>
