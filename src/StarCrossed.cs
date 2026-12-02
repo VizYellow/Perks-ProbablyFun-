@@ -139,21 +139,27 @@ namespace TraitsProbablyFun
         /// 想再加/去掉谁，改这一个集合即可。
         /// </summary>
         // 白名单制度（owner 2026-11-28）：只抽「运行期有效」的特质，开局一次性的一律不抽。
-        //   · 自研运行期有效 83 个（有 Active/Has 钩子或单发 case）；原版 48 里运行期有效 29 个。
+        //   · 自研运行期有效 86 个（有 Active/Has 钩子或单发 case）；原版 48 里运行期有效 29 个。
+        //     2026-12-02 补 3 个（#94 审计定性为「漏加」，三者都是纯 Has 钩子、无开局注册依赖）：
+        //       `dsp_corner_market`（Trait34.cs:31/117/309）、`dsp_phone_frugal`（PhoneFrugal.cs:62/249）、
+        //       `dsp_tacit_understanding`（PerkPatches.cs:58）。
         //   · 排除（兜底仍走 NeverGrant / StartOnlyPerks 过滤）：StartOnlyPerks 4 个 + 原版开局一次性 20 个 + dsp_addict（开局一次性口径）。
         internal static readonly HashSet<string> AmbitionWhitelist = new HashSet<string>
         {
             "dsp_beer_hall_orator", "dsp_berserker", "dsp_better_broker", "dsp_blood_donor", "dsp_built_on_dump", "dsp_byproduct",
-            "dsp_careless_tutor", "dsp_cellar", "dsp_charm_mushroom", "dsp_cold_shop", "dsp_double_minded", "dsp_ecommerce",
+            "dsp_careless_tutor", "dsp_cellar", "dsp_charm_mushroom", "dsp_cold_shop", "dsp_corner_market", "dsp_double_minded",
+            "dsp_ecommerce",
             "dsp_fifth_republic", "dsp_force_open", "dsp_foreknowledge", "dsp_former_assistant", "dsp_former_geologist", "dsp_fruit_battery",
             "dsp_gathering_storm", "dsp_godzilla", "dsp_harsh_bargain", "dsp_hawaii_training", "dsp_hero_history", "dsp_hydro_alcohol_smooth",
             "dsp_hydro_question", "dsp_jackie_chan", "dsp_jane_smith", "dsp_keen_nose", "dsp_lagging_market", "dsp_lucky_supply",
             "dsp_magician_piper", "dsp_manifest_destiny", "dsp_meeting_room", "dsp_money_laundering", "dsp_mortgage", "dsp_mutual_choice",
             "dsp_never_empty_handed", "dsp_new_world", "dsp_newspaper_recipe", "dsp_newspaper_stand", "dsp_nine_eleven", "dsp_no_questions",
-            "dsp_no_trash", "dsp_notorious_villain", "dsp_one_for_ten_thousand", "dsp_opening_bonus", "dsp_patience_limit", "dsp_picky_customers",
+            "dsp_no_trash", "dsp_notorious_villain", "dsp_one_for_ten_thousand", "dsp_opening_bonus", "dsp_patience_limit",
+            "dsp_phone_frugal", "dsp_picky_customers",
             "dsp_poet_admirer", "dsp_prohibition", "dsp_rat_infestation", "dsp_revolutionary_influence", "dsp_scav_drone", "dsp_self_built",
             "dsp_share_cigarette", "dsp_shawshank", "dsp_silvertongue", "dsp_smelting", "dsp_snack_addiction", "dsp_snake_oil",
-            "dsp_speculator", "dsp_stable_partnership", "dsp_strict_crackdown", "dsp_summon_anytime", "dsp_sunday", "dsp_tainted_witness",
+            "dsp_speculator", "dsp_stable_partnership", "dsp_strict_crackdown", "dsp_summon_anytime", "dsp_sunday",
+            "dsp_tacit_understanding", "dsp_tainted_witness",
             "dsp_theyre_millions", "dsp_thousand_miles", "dsp_tobacco_tax", "dsp_tokyo_3", "dsp_trust_fund", "dsp_universal_liquid",
             "dsp_unlicensed", "dsp_vampire", "dsp_vendetta", "dsp_wall_expansion", "dsp_wanderlust", "dsp_water_vending",
             "dsp_watermelon_merge", "dsp_wild_favor", "dsp_wild_lover", "dsp_wild_ration", "dsp_zero_cost",

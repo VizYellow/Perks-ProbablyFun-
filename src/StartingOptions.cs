@@ -898,6 +898,10 @@ namespace TraitsProbablyFun
                     // 礼拜日：钩子已生效（顾客数），这里补一次「当天是不是礼拜日」的对账 ——
                     // 心灵重编程器若在礼拜日当天拿到它，能立刻补上蒙福与葡萄酒（幂等）。
                     case PerkSunday: SundayBlessing.Reconcile(reason); break;
+                    // 囤货居奇：效果本身是纯钩子（挂上即生效），但成交价读的是**贴在物品上的** Event 特征，
+                    // 而补贴只在读档 / 事件激活时做（Trait34.cs:458 / :467）。周中拿到时，当前已激活的事件
+                    // 对已在架商品没有特征 ⇒ 面板价对、成交价没吃满（#42 A 类）。这里补一次全店重贴（幂等）。
+                    case PerkCornerMarket: Trait34.ReattachStoreEventFeatures(reason); break;
                     default:
                         // 其余都是运行期钩子 / 纯数值特质，挂上列表即生效
                         Debug.Log(Plugin.LogTag + " " + reason + "：特质 " + perkId + " 无需一次性开局动作（钩子类）");
