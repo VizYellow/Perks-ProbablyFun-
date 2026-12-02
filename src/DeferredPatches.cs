@@ -24,48 +24,57 @@ namespace TraitsProbablyFun
         internal static void EnsureAll(string reason)
         {
             if (_allDone) return;
-            try
-            {
-                NewspaperRecipe.FurnaceFluxPatch.EnsureInstalled(reason);
-                WaterLocaleFix.GetWaterFeaturePatch.EnsureInstalled(reason);
-                PoetAdmirer.CreateNotePatch.EnsureInstalled(reason);
-                BetterBroker.InstallPatches(reason);
-                GatheringStorm.ShotPatch.EnsureInstalled(reason);
-                PerkPatches.InspectionBribeProbe.EnsureInstalled(reason);
-                // 这两处也会在别的类型上打补丁：OnEnable 时本地化没就绪容易触发对方的静态构造，
-                // 所以同样放到读档/开门（那时已经安全）再挂一次，失败也无所谓（它们内部幂等）。
-                try { PerkPointSign.Install(); } catch { }
-                try { CompatHydroHooch.EnsureInstalled(); } catch { }
-                // 「状态播报」（PSBroadcast）兼容：把零食成瘾的戒断/戒除倒计时播报进去。
-                // 没装那个 mod 就静静跳过；它不在 PatchAll 阶段挂，避免我们自己的加载被它拖死。
-                try { CompatBroadcast.EnsureInstalled(reason); } catch { }
+            // 每一项各自 try：以前这 6 行共用一个大 try，只要前面某一行 throw，
+            // 后面的补丁（尤其文件末尾才排到的 AlcoholSmooth）就永远轮不到；
+            // 而 _allDone 仍是 false ⇒ 每次读档/开门都在同一行死一次，日志里只看到一句
+            // 「安装失败（下次再试）」却不知道是谁。酒精畅通第 4 次报「不生效」时排查了很久才落到这里。
+            // 现在逐项兜住，单点失败只损失它自己。
+            Try(reason, "FurnaceFlux", () => NewspaperRecipe.FurnaceFluxPatch.EnsureInstalled(reason));
+            Try(reason, "WaterLocale", () => WaterLocaleFix.GetWaterFeaturePatch.EnsureInstalled(reason));
+            Try(reason, "PoetNote", () => PoetAdmirer.CreateNotePatch.EnsureInstalled(reason));
+            Try(reason, "BetterBroker", () => BetterBroker.InstallPatches(reason));
+            Try(reason, "GatheringStorm", () => GatheringStorm.ShotPatch.EnsureInstalled(reason));
+            Try(reason, "BribeProbe", () => PerkPatches.InspectionBribeProbe.EnsureInstalled(reason));
+            // 这两处也会在别的类型上打补丁：OnEnable 时本地化没就绪容易触发对方的静态构造，
+            // 所以同样放到读档/开门（那时已经安全）再挂一次，失败也无所谓（它们内部幂等）。
+            Try(reason, "PerkPointSign", () => PerkPointSign.Install());
+            Try(reason, "HydroHooch", () => CompatHydroHooch.EnsureInstalled());
+            // 「状态播报」（PSBroadcast）兼容：把零食成瘾的戒断/戒除倒计时播报进去。
+            // 没装那个 mod 就静静跳过；它不在 PatchAll 阶段挂，避免我们自己的加载被它拖死。
+            Try(reason, "Broadcast", () => CompatBroadcast.EnsureInstalled(reason));
 
-                // 污点证人（owner 2026-11-25）：击杀改造体 / 有效举报 → 调查进度 -10。
-                // 目标是 `AugHelper`（静态构造碰本地化，绝不能走 PatchAll）→ 同样在这一步懒挂。
-                try { TaintedWitness.EnsureInstalled(reason); } catch { }
+            // 污点证人（owner 2026-11-25）：击杀改造体 / 有效举报 → 调查进度 -10。
+            // 目标是 `AugHelper`（静态构造碰本地化，绝不能走 PatchAll）→ 同样在这一步懒挂。
+            Try(reason, "TaintedWitness", () => TaintedWitness.EnsureInstalled(reason));
 
-                // 随叫随到（owner 2026-11-25）：联系人冷却 -1 天 + 叫了立刻上门。
-                try { SummonAnytime.EnsureInstalled(reason); } catch { }
+            // 随叫随到（owner 2026-11-25）：联系人冷却 -1 天 + 叫了立刻上门。
+            Try(reason, "SummonAnytime", () => SummonAnytime.EnsureInstalled(reason));
 
-                // 酒精畅通（owner 2026-12-02 改法）：不再挂 WaterHelper.AddWater 钩子，
-                // 改成在**产水源头**改各等级水管的杂质分布表（WaterPremadeHelper.*ContaminantDistribution）。
-                // 这里仍放在懒挂阶段：WaterPremadeHelper 的静态构造会碰本地化，PatchAll 阶段不能触。
-                // 读档 / 开门 / 新局都会走到这里，`Apply` 内部幂等，并且会随「本局有没有勾酒精畅通」还原或改写。
-                try { AlcoholSmooth.EnsureInstalled(reason); } catch { }
+            // 酒精畅通（owner 2026-12-02 改法）：不再挂 WaterHelper.AddWater 钩子，
+            // 改成在**产水源头**改各等级水管的杂质分布表（WaterPremadeHelper.*ContaminantDistribution）。
+            // 这里仍放在懒挂阶段：WaterPremadeHelper 的静态构造会碰本地化，PatchAll 阶段不能触。
+            // 读档 / 开门 / 新局都会走到这里，`Apply` 内部幂等，并且会随「本局有没有勾酒精畅通」还原或改写。
+            Try(reason, "AlcoholSmooth", () => AlcoholSmooth.EnsureInstalled(reason));
 
+            // 注意：`_allDone` 里**不含** AlcoholSmooth 的安装标志。
+            // 它跟「本局有没有勾这个特质」无关（没勾也要跑一次把表还原成原版），
+            // 早先把它算进「全挂好了」的条件里，会让没勾该特质的存档天天重跑一遍整个 EnsureAll。
+            _allDone = NewspaperRecipe.FurnaceFluxPatch.FurnaceFluxInstalled
+                       && WaterLocaleFix.GetWaterFeaturePatch.WaterLocalePatchesInstalled
+                       && PoetAdmirer.CreateNotePatch.PoetNotePatchInstalled
+                       && BetterBroker.RequestPatchesInstalled
+                       && GatheringStorm.ShotPatch.ShotPatchInstalled
+                       && PerkPatches.InspectionBribeProbe.InspectionProbeInstalled;
+            if (_allDone) Debug.Log(Plugin.LogTag + " 延迟补丁：全部已挂上（" + reason + "）");
+        }
 
-                _allDone = NewspaperRecipe.FurnaceFluxPatch.FurnaceFluxInstalled
-                           && WaterLocaleFix.GetWaterFeaturePatch.WaterLocalePatchesInstalled
-                           && PoetAdmirer.CreateNotePatch.PoetNotePatchInstalled
-                           && BetterBroker.RequestPatchesInstalled
-                           && GatheringStorm.ShotPatch.ShotPatchInstalled
-                           && PerkPatches.InspectionBribeProbe.InspectionProbeInstalled
-                           && AlcoholSmooth.AlcoholPatchesInstalled;
-                if (_allDone) Debug.Log(Plugin.LogTag + " 延迟补丁：全部已挂上（" + reason + "）");
-            }
+        /// <summary>单点兜底：某一项装不上只记一条带名字的警告，不影响后面的人。</summary>
+        private static void Try(string reason, string name, Action install)
+        {
+            try { install(); }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 延迟补丁：安装失败（下次再试）" + e.Message);
+                Debug.LogWarning(Plugin.LogTag + " 延迟补丁：" + name + " 安装失败（" + reason + "）" + e.Message);
             }
         }
     }
