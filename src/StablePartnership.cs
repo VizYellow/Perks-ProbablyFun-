@@ -500,9 +500,9 @@ namespace TraitsProbablyFun
                 {
                     if (from?.choices == null || from.choices.Count == 0) return 0;
 
-                    // 收集「原版订货行」的固定前缀（8 条 × 各语种）
-                    var prefixes = VanillaOrderPrefixes();
-                    if (prefixes.Count == 0)
+                    // 收集「原版订货行」的固定文本：前缀（占位符之前）与后缀（占位符在句首时取之后那段）
+                    var prefixes = VanillaOrderPrefixes(out var tails);
+                    if (prefixes.Count == 0 && tails.Count == 0)
                     {
                         Debug.LogWarning(Plugin.LogTag + " 稳定合作：取不到原版订货台词，无法区分第三方选项，本次不改对话");
                         return 0;
@@ -515,7 +515,7 @@ namespace TraitsProbablyFun
                         string text = next.plainText;
                         if (string.IsNullOrEmpty(text)) continue;
 
-                        if (!IsVanillaOrderLine(text, prefixes)) continue;
+                        if (!IsVanillaOrderLine(text, prefixes, tails)) continue;
 
                         from.choices.RemoveAt(i);
                         removed++;
@@ -529,10 +529,17 @@ namespace TraitsProbablyFun
                 return removed;
             }
 
-            /// <summary>原版 8 条订货台词的「占位符之前那段固定文本」，全部语种都收。</summary>
-            private static System.Collections.Generic.List<string> VanillaOrderPrefixes()
+            /// <summary>
+            /// 原版 8 条订货台词的固定文本，全部语种都收。
+            ///   · `prefixes`：占位符**之前**那段固定文本（数量在中间/句尾的语言）→ 用 StartsWith 判
+            ///   · `tails`   ：占位符**在句首**时取占位符**之后**那段 → 用 Contains 判
+            /// 两者分开是因为句首占位符的语言拿不到有意义的「前缀」（前缀会是空串，而 StartsWith("") 恒真）。
+            /// </summary>
+            private static System.Collections.Generic.List<string> VanillaOrderPrefixes(
+                out System.Collections.Generic.List<string> tails)
             {
                 var list = new System.Collections.Generic.List<string>();
+                tails = new System.Collections.Generic.List<string>();
                 string[] keys =
                 {
                     "red_imp_order1", "red_imp_order2",
@@ -546,20 +553,44 @@ namespace TraitsProbablyFun
                     if (string.IsNullOrEmpty(raw)) continue;
                     // 模板带 {0}/{1}：只取第一个占位符之前的固定部分
                     int brace = raw.IndexOf('{');
-                    string head = brace > 0 ? raw.Substring(0, brace) : raw;
+                    string head;
+                    if (brace > 0)
+                    {
+                        head = raw.Substring(0, brace);
+                    }
+                    else if (brace == 0)
+                    {
+                        // ⚠ 2026-12-02 审计 P2：数量在句首的语言，第一个占位符就在开头 ⇒ `Substring(0, 0)` 是空串，
+                        //   而 `StartsWith("")` 恒为 true ⇒ 会把**所有**选项都当成原版订货摘掉（含第三方 mod 的）。
+                        //   这时改取「第一个占位符之后」的固定部分，按「整段包含」判定。
+                        int end = raw.IndexOf('}');
+                        string tail = end >= 0 ? raw.Substring(end + 1) : raw;
+                        tail = tail.Trim().Trim('[', ']', '（', '(', ' ', '\u3000');
+                        if (tail.Length >= 3) tails.Add(tail);
+                        continue;
+                    }
+                    else
+                    {
+                        head = raw;   // 没有占位符：整句都是固定文本
+                    }
                     head = head.Trim().Trim('[', ']', '（', '(', ' ', '\u3000');
                     if (head.Length >= 2) list.Add(head);
                 }
                 return list;
             }
 
-            /// <summary>这一行的文案像不像原版订货台词（前缀命中即算）。</summary>
-            private static bool IsVanillaOrderLine(string text, System.Collections.Generic.List<string> prefixes)
+            /// <summary>这一行的文案像不像原版订货台词（前缀命中，或句首占位符语言的固定尾段被包含即算）。</summary>
+            private static bool IsVanillaOrderLine(string text, System.Collections.Generic.List<string> prefixes,
+                                                   System.Collections.Generic.List<string> tails)
             {
                 string s = text.Trim().Trim('[', ']', ' ', '\u3000');
                 for (int i = 0; i < prefixes.Count; i++)
                 {
                     if (s.StartsWith(prefixes[i], StringComparison.Ordinal)) return true;
+                }
+                for (int i = 0; i < tails.Count; i++)
+                {
+                    if (s.IndexOf(tails[i], StringComparison.Ordinal) >= 0) return true;
                 }
                 return false;
             }
