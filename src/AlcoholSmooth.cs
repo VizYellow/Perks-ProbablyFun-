@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using HarmonyLib;
 using UnityEngine;
 
@@ -138,9 +139,42 @@ namespace TraitsProbablyFun
                 _appliedEnabled = want;
                 Debug.Log(Plugin.LogTag + " 酒精畅通：水管产水分布已"
                           + (want ? "改写为淀粉/酒精" : "还原为原版（未勾该特质）")
-                          + "（" + touched + " 张表；" + reason + "）");
+                          + "（" + touched + " 张表；" + reason + "）" + RatioSummary());
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 酒精畅通：改写产水分布失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 诊断尾巴：把改写后主要两张表里 starch / alcohol 的占比回读出来，拼进日志。
+        /// 玩家第 5 次报「不生效」时，只要看这一行就知道是「特质没生效」还是「生效了但量太小」。
+        /// </summary>
+        private static string RatioSummary()
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                sb.Append("；Active=").Append(Active ? "1" : "0");
+                for (int i = 0; i < TableNames.Length && i < 2; i++)      // 只报前两张（water / rust），别刷屏
+                {
+                    var t = GetTable(TableNames[i]);
+                    if (t == null) { sb.Append("；").Append(TableNames[i]).Append("=null"); continue; }
+                    sb.Append("；").Append(TableNames[i]).Append("=");
+                    sb.Append(ReadPart(t, "starch").ToString("0.###")).Append('/')
+                      .Append(ReadPart(t, "alcohol").ToString("0.###"));
+                }
+                return sb.ToString();
+            }
+            catch { return string.Empty; }
+        }
+
+        /// <summary>按液体 id 读表里的占比；取不到键或没这项就返回 0（只用于诊断日志）。</summary>
+        private static float ReadPart(Dictionary<string, float> table, string liquidId)
+        {
+            if (table == null) return 0f;
+            string key = PartKey(liquidId);
+            if (string.IsNullOrEmpty(key)) return 0f;
+            float v;
+            return table.TryGetValue(key, out v) ? v : 0f;
         }
 
         /// <summary>
