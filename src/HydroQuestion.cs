@@ -1574,7 +1574,10 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：倒空水瓶失败 " + e.Message); }
                 try { WaterHelper.AddWater(bottle, 1, 9999999, useRange: true, purity2, purity2); }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：灌水失败 " + e.Message); }
-                // 酒精畅通：把 6 种有害杂质换成淀粉/酒精（两者都算污染，见 AlcoholSmooth.cs）
+                // 酒精畅通：owner 2026-12-02 起改为在产水源头改各等级水管的杂质分布表
+                // （AlcoholSmooth.Apply / WaterPremadeHelper.*ContaminantDistribution），
+                // 这句 AddWater 灌出来的水天然就带淀粉/酒精，不用再事后搬一次。
+                // 保留这次调用是为了兼容老特质的「配置还没重算」边缘时序（空实现）。
                 try { AlcoholSmooth.ReplaceContaminants(bottle); } catch { }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：补瓶子失败 " + e.Message); }

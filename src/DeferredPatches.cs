@@ -47,8 +47,10 @@ namespace TraitsProbablyFun
                 // 随叫随到（owner 2026-11-25）：联系人冷却 -1 天 + 叫了立刻上门。
                 try { SummonAnytime.EnsureInstalled(reason); } catch { }
 
-                // 酒精畅通（P0 2026-11-29）：WaterHelper.AddWater 的 IL 会触发 Liquid/WaterPremadeHelper 的
-                // 静态构造 → 本地化未就绪时 TypeInitializationException，PatchAll 阶段绝不能碰，懒挂。
+                // 酒精畅通（owner 2026-12-02 改法）：不再挂 WaterHelper.AddWater 钩子，
+                // 改成在**产水源头**改各等级水管的杂质分布表（WaterPremadeHelper.*ContaminantDistribution）。
+                // 这里仍放在懒挂阶段：WaterPremadeHelper 的静态构造会碰本地化，PatchAll 阶段不能触。
+                // 读档 / 开门 / 新局都会走到这里，`Apply` 内部幂等，并且会随「本局有没有勾酒精畅通」还原或改写。
                 try { AlcoholSmooth.EnsureInstalled(reason); } catch { }
 
 
