@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -17,7 +18,9 @@ namespace TraitsProbablyFun
     ///     IngotPurityHelper.SetPurityFromInput 的 fluxLevel 保底到 1（抵消高炉模组的 -1，也就是提纯）。
     ///     所以这里做两件事：
     ///       ① 让熔炉投料口接受报纸（包装原来的 mayInventoryAddItemFunc）
-    ///       ② 出锭时若投料格里有一份报纸，就按助熔剂处理：fluxLevel 保底 1，并把这份报纸消耗掉
+    ///       ② 出锭时若投料格里有一份报纸，就按普通助熔剂处理：fluxLevel 保底 1，一炉只消耗
+    ///         一份报纸。高炉模组一炉出两块锭，原版是在出锭**前**把 num3 保底再传给两块锭，
+    ///         所以这里靠「同一炉的 range 列表对象是同一个」让两块锭都吃到保底（详见补丁处注释）。
     ///     数值上与原版 flux_agent 完全一致（同样是"低于 1 时补到 1、用过即消耗"），不会压过它。
     ///
     /// 仍然不存在的：
@@ -244,11 +247,33 @@ namespace TraitsProbablyFun
                 }
             }
 
+            //
+            // 2026-12-02 修复（玩家实测）：高炉模组下一次熔炼出**两块**锭，原版在出锭前就把
+            //   num3 保底到 1（MachineFurnace.cs:107-111），两次 SetPurityFromInput 传的同一个 num3，
+            //   所以原版助熔剂两块都是中等。老实现挂在 SetPurityFromInput 的 Prefix 上，
+            //   第一块时找到了报纸 → 保底 + 销毁；第二块时报纸已经没了 → fluxLevel 保持 -1
+            //   （高炉模组的 num3--，MachineFurnace.cs:98）⇒ 极低纯度。玩家看到「一中一极低」。
+            //
+            // 修法：原版两次调用传的是**同一个** `List<GameItem> range` 对象（MachineFurnace.cs:112-120），
+            //   拿它当「本次熔炼」的身份标识：第一次见到就保底+销毁报纸并登记，第二次见到同一对象
+            //   直接沿用保底，不再找报纸。这样两块锭都吃到 flux=1，而报纸只消耗一份 —— 与原版
+            //   普通助熔剂逐项对齐。用 ConditionalWeakTable，熔炼结束 range 被 GC 时条目自动消失，
+            //   不泄漏、也不会跨熔炼串 flag。
+            private static readonly ConditionalWeakTable<object, object> _fluxedBatches =
+                new ConditionalWeakTable<object, object>();
+
             private static void Prefix(List<GameItem> consumedInputs, ref int fluxLevel)
             {
                 if (!Active) return;
                 if (consumedInputs == null || consumedInputs.Count == 0) return;
-                if (fluxLevel >= 1) return;   // 已经有助熔剂/高级助熔剂在生效，不用报纸
+                if (fluxLevel >= 1) return;   // 原版已有助熔剂/高级助熔剂生效，报纸不抢、也不消耗
+
+                // 同一炉的第二块锭（range 对象相同）：报纸已在上一次销毁，直接沿用保底。
+                if (_fluxedBatches.TryGetValue(consumedInputs, out _))
+                {
+                    fluxLevel = 1;
+                    return;
+                }
 
                 try
                 {
@@ -259,9 +284,10 @@ namespace TraitsProbablyFun
                     if (paper == null) return;
 
                     fluxLevel = 1;          // 与 flux_agent 完全一致：保底到 1
-                    paper.Destroy();        // 用过即消耗（与原版助熔剂一致）
+                    paper.Destroy();        // 用过即消耗：一炉只烧一份报纸
+                    _fluxedBatches.Add(consumedInputs, paper);
 
-                    Debug.Log(Plugin.LogTag + " 报纸指南：报纸作为助熔剂，熔炼纯度保底 1（已消耗一份报纸）");
+                    Debug.Log(Plugin.LogTag + " 报纸指南：报纸作为助熔剂，本次熔炼全部锭纯度保底 1（已消耗一份报纸）");
                 }
                 catch (Exception e)
                 {
