@@ -6,6 +6,13 @@
 - 游戏版本：0.46D
 - 模组 ID：`traits_probably_fun`
 
+## 想参与？
+
+欢迎修 bug、加自己的特质、或提反馈：
+
+- **报告问题 / 提特质点子** → 开 [Issue](../../issues)，选对应模板（附 Player.log 能省很多来回）
+- **自己动手改** → 先看 [CONTRIBUTING.md](CONTRIBUTING.md)：分支约定、新增特质清单、本地构建、自检脚本，照着做即可开 PR
+
 ## 这个仓库是什么
 
 一个 Unity / Harmony 补丁式 mod 的源码与打包工程，用 `build.ps1` 编译成 `mod/TraitsProbablyFun.dll`，
