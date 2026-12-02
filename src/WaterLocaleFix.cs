@@ -102,6 +102,41 @@ namespace TraitsProbablyFun
         /// <summary>还有没同步成功的语言（等下一帧再试）。</summary>
         internal static bool Pending { get; private set; }
 
+        /// <summary>已经成功写进去的那个 locale（`Apply` 成功时更新）。</summary>
+        internal static string SyncedLocale => _syncedLocale;
+
+        /// <summary>
+        /// 心跳入口（`WaterLocaleTicker` 每 30 帧调一次）。
+        ///
+        /// 为什么不能只靠 `Pending`：`Pending` 是**被动**置位的 —— 只有在有人调
+        /// `LocHelper.GetCurrentLocaleCode()`（`LocaleCodePatch`）、开门、读档时才亮。
+        /// 玩家**在游戏设置里改语言**时，游戏不一定会再调那个函数（`EmporiumEntry.ChangeLanguage`
+        /// 走的是 `LocHelper.SetLocale` 协程，里面只写 `LocalizationSettings.SelectedLocale`），
+        /// 于是 `Pending` 一直是 false、ticker 直接 return ⇒ 水质文本停在启动时那一次
+        /// （2026-12-01 工坊玩家 Dog 第 4 次报：「按系统区域语言而不是游戏内设置」）。
+        ///
+        /// 所以这里在 `Pending == false` 时也**主动比一次**：当前 locale 和已同步的不一样就补一轮。
+        /// 成本只是每 30 帧一次 `LocHelper.GetCurrentLocaleCode()` + 一次字符串比较。
+        /// </summary>
+        internal static void Poll()
+        {
+            try
+            {
+                if (!Pending)
+                {
+                    string code = CurrentLocale;
+                    if (string.IsNullOrEmpty(code)) return;
+                    if (code == _syncedLocale) return;
+                    // 语言被换掉了（游戏内设置 / 别的 mod 换表）：登记待办，下面走正常同步。
+                    Pending = true;
+                    Debug.Log(Plugin.LogTag + " 水质文本：检测到语言变化（" + (_syncedLocale ?? "未定")
+                              + " → " + code + "），重新同步");
+                }
+                EnsureSynced();
+            }
+            catch { }
+        }
+
         /// <summary>
         /// 只登记「等会儿要同步一次」，**什么都不做**。
         ///

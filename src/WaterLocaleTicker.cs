@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace TraitsProbablyFun
 {
@@ -10,8 +10,16 @@ namespace TraitsProbablyFun
     /// `LocHelper.GetLocalizedMechanic` 抛 invalid operation handle。如果就此放弃，
     /// 水质文本会永远停在错的语言（玩家反馈：第一次同步失败就出 bug，之后也没恢复）。
     ///
-    /// 所以这里挂一个常驻的空 GameObject，每 30 帧问一次「还欠一次同步吗」，欠就再试。
-    /// 同步成功一次就彻底安静（`Pending` 变 false），没有任何常驻开销。
+    /// 早先这里只认 `Pending`：`if (!WaterLocaleFix.Pending) return;`。
+    /// 但 `Pending` 是**被动**置位的 —— 玩家在游戏设置里改语言时游戏未必会调
+    /// `LocHelper.GetCurrentLocaleCode`（`EmporiumEntry.ChangeLanguage` 走 `LocHelper.SetLocale`
+    /// 协程，只写 `LocalizationSettings.SelectedLocale`），于是永远不重试、
+    /// 水质文本停在启动时那一次（2026-12-01 工坊玩家 Dog 第 4 次报同一条）。
+    ///
+    /// 现在改成每 30 帧调 `WaterLocaleFix.Poll()`：
+    ///   · `Pending` 亮着 → 照旧重试；
+    ///   · `Pending` 灭着 → 主动比一次「当前 locale vs 已同步 locale」，不一致就补一轮。
+    /// 成本只是每 30 帧一次 `GetCurrentLocaleCode()` + 一次字符串比较，没有常驻分配。
     /// </summary>
     internal sealed class WaterLocaleTicker : MonoBehaviour
     {
@@ -21,10 +29,9 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!WaterLocaleFix.Pending) return;
                 if (_cooldown-- > 0) return;
-                _cooldown = 30;                 // 约半秒试一次，失败也不刷屏
-                WaterLocaleFix.EnsureSynced();
+                _cooldown = 30;                 // 约半秒一次，失败也不刷屏
+                WaterLocaleFix.Poll();
             }
             catch { }
         }
