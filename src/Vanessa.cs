@@ -132,12 +132,19 @@ namespace TraitsProbablyFun
 
         internal static bool Suppressed()
         {
+            // ⚠ 2026-12-01 #93：以前 `IndexLoad` 的位置在 `ModData` **之前**，而 `IndexLoad` 抛异常
+            //   会落到下面那个 `ModData` 兜底 —— 逻辑本身没错。真正的问题在 `ModOptions` 那边
+            //   把开关语义写反了（勾上反而放她来），已在 ModOptions 修正。
+            //   这里额外把「读不到 = 不抑制」写明确，并补一行诊断，方便玩家再报时定位。
             try
             {
                 string v = SaveFiles.IndexLoad<string>(OffKey, null);
                 if (!string.IsNullOrEmpty(v)) return v == "1";
             }
-            catch { }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 梵妮莎：读开关(dsp_vanessa_off)失败，改读存档内设置 " + e.Message);
+            }
             try { return ModData.GetInt(OffKey, 0) == 1; } catch { return false; }
         }
 

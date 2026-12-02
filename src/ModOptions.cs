@@ -127,18 +127,29 @@ namespace TraitsProbablyFun
 
                 // 玩家 hokaho2000（工坊 2026-11-27）：选了「百万大军」会跳出卖 AI 模组的商人（梵妮莎），
                 // 想要一个关掉她的选项。写 SaveFiles 索引 `dsp_vanessa_off`（1=不要她来 / 0=正常）。
+                //
+                // ⚠ 2026-12-01 #93（玩家 Roy：「勾选了不要凡妮莎还是一直出现」）——
+                //   这里以前**语义是反的**：标签写「不要梵妮莎」，但
+                //     · get  = `!Vanessa.Suppressed()`  ⇒ 开关显示「开」= **她照常来**
+                //     · set  = `on ? "0" : "1"`        ⇒ 勾上存 0（正常）
+                //   于是玩家把「不要梵妮莎」勾上，她偏偏继续上门 —— 和标签字面意思完全相反。
+                //   现在改成与标签 / 与索引含义（1=不要她来）一致：
+                //     · get  = `Vanessa.Suppressed()`   ⇒ 勾上 = 已抑制
+                //     · set  = `on ? "1" : "0"`         ⇒ 勾上存 1
+                // 注意：老存档里如果玩家勾过这个开关，含义会跟着翻正（原来勾=要她，现在勾=不要她），
+                //       这正是玩家想要的语义，不需要迁移。
                 ModHelper.AddGameOptionToggle(
                     Plugin.ModId,
                     GameOptionRegistry.SECTION_DISPLAY,
                     Vanessa.OffKey,
                     delegate { return Text("dsp_option_vanessa_off", "不要梵妮莎（AI 模组商人）"); },
-                    delegate { return !Vanessa.Suppressed(); },
+                    delegate { return Vanessa.Suppressed(); },
                     delegate (bool on)
                     {
-                        try { SaveFiles.IndexSave<string>(Vanessa.OffKey, on ? "0" : "1"); } catch { }
-                        Debug.Log(Plugin.LogTag + " 设置：梵妮莎上门 = " + (on ? "开" : "关"));
+                        try { SaveFiles.IndexSave<string>(Vanessa.OffKey, on ? "1" : "0"); } catch { }
+                        Debug.Log(Plugin.LogTag + " 设置：不要梵妮莎 = " + (on ? "开（她不再上门）" : "关（正常上门）"));
                     },
-                    delegate { return Text("dsp_option_vanessa_off_tooltip", "开启=「百万大军」照常会来这位卖 AI 模组的商人；关闭=她不再上门（改造人翻倍等特质效果不受影响）。"); });
+                    delegate { return Text("dsp_option_vanessa_off_tooltip", "开启=这位卖 AI 模组的商人不再上门；关闭=「百万大军」照常会来她。特质本身的改造人翻倍等效果不受影响。"); });
 
                 Debug.Log(Plugin.LogTag + " 设置：已注册「界面放大 + 放大百分比」（显示分区）");
             }
