@@ -199,6 +199,35 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// 清掉金额账本。**只在真正的新局**调用（`StartNewGame` 后置），读档不要调。
+        ///
+        /// ⚠ 2026-12-02 #95（工坊「摸鱼人」报「知名恶棍不给钱」）：
+        /// `ModData` 是**全局文件**（`persistentDataPath/ModData/&lt;modId&gt;/`，
+        /// `ModHelper.GetModDataFolder`），**不按存档槽分区** ⇒ 账本跨局残留。
+        /// 上一局记了 `dsp_villain_paid_cash = 630`，新局 `due` 还是 630、`diff == 0`，
+        /// `GrantAtStart` 直接判「已结清」一分钱不发 —— 这才是「不给钱」的真因。
+        ///
+        /// 作者原先的解释是「钱给早了，被首次存档清零」，但核对反编译后不成立：
+        /// `InitialSave`（`PlayerStore.cs:858-870`）只做 `SaveFiles.NextFreeSlotId()` +
+        /// `SaveGame()`，**不碰 `playerCash`**；而 `StartNewGame` 里的 `playerCash = 600`
+        /// （`PlayerStore.cs:821`）在 `EmporiumEntry.cs:387`，早于我们的 Postfix。
+        /// </summary>
+        private static void ResetLedger(string reason)
+        {
+            try
+            {
+                ModData.SetInt(PaidCashKey, -1);
+                ModData.SetInt(GrantedKey, 0);
+                _grantedN = -1;
+                Debug.Log(Plugin.LogTag + " 知名恶棍：金额账本已清空（" + reason + "），本局重新对账");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 知名恶棍：清账本失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
         /// 开局**存档之前**发钱（owner 2026-11-28：「发放的时间点要比存档早」）。
         ///
         /// 时序（反编译）：`EmporiumEntry.cs:385-393` 新局分支依次是
@@ -213,7 +242,13 @@ namespace TraitsProbablyFun
         {
             private static void Postfix()
             {
-                try { GrantAtStart("开局（StartNewGame 后置，早于 InitialSave）"); }
+                try
+                {
+                    // ⚠ 顺序不能反：先清账本，再发钱（#95）。清完 ReadPaidCash 返回 -1，
+                    //   本局必然补一次全额；补完立刻写账本，不会重复。
+                    ResetLedger("新局开始（StartNewGame 后置）");
+                    GrantAtStart("开局（StartNewGame 后置，早于 InitialSave）");
+                }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 知名恶棍：开局发放失败 " + e.Message); }
             }
         }
