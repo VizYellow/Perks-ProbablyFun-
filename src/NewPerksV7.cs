@@ -489,11 +489,15 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// owner 2026-11-13：「不能扣到负数吗」—— 这条**照扣**，现金不够就扣成负数（真·债务）。
-        /// 但原版 `EndOfDayUIManager.RefreshUI`（EndOfDayUIManager.cs:108-130）在「总额 &gt; 现金」时
-        /// 会把「结束营业」按钮禁用 —— 那就是卡死点。
-        /// 这里在原版判定之后补一刀：只要**去掉我们这条**其它服务都付得起，就强制放行按钮，
-        /// 让玩家把这一天结掉、现金扣成负数。别的服务自己付不起时保持原版拦截不变。
+        /// 2026-12-01 #91（玩家五行：「付费深造好像导致第一天无法跳过了，无法存档，一直在重复第一天」）：
+        ///
+        /// 原版 `EndOfDayUIManager.RefreshUI`（EndOfDayUIManager.cs:104-130）算的是
+        /// 「所有 unlocked 且 isUsing 的服务 cost 之和」(`num`)，`endDayButton.SetInteractable(num &lt;= cash)`。
+        /// 以前这里只在「**去掉我们这条**其它服务都付得起」时才放行 —— 于是
+        /// 「其它服务也付不起」时按钮仍然禁用 ⇒ 结不了账 ⇒ 卡在第一天、也无法存档。
+        ///
+        /// owner 口径：**一律放行**，但只把我们自己这条封顶到现金（见 `ClampOwnCostToCash`），
+        /// 不让玩家因为我们的服务凭空背上负债；其它服务的扣款照旧由原版负责。
         /// </summary>
         private static AccessTools.FieldRef<EndOfDayUIManager, TabletButton> _endDayButton;
 
@@ -515,19 +519,25 @@ namespace TraitsProbablyFun
                         if (s.id == ServiceId) { hasOurs = true; ours = s.cost; }
                         total += s.cost;
                     }
-                    if (!hasOurs || ours <= 0) return;
+                    // ⚠ 2026-12-02 #91：以前这里是 `|| ours <= 0` 提前返回 —— 第一次刷新把
+                    //   `s.cost` 封顶到 0 后，下一次 `RefreshUI`（`OnToggled` 会触发，
+                    //   `EndOfDayUIManager.cs:233-239`）就走这个 return，按钮交回原版判定，
+                    //   现金 0 且还有其它服务时按钮会**再次变灰**，又卡住结账。
+                    //   现在只要「我们这条已解锁且在选用中」就一律放行。
+                    if (!hasOurs) return;
+
+                    // 先把我们这条封顶到现金（改的是 cost 本身，原版 EndNight 就是扣 cost）
                     int cash = PlayerStore.Instance.playerCash;
-                    if (total <= cash) return;            // 本来就付得起，别动
-                    if (total - ours > cash) return;      // 其它服务自己都付不起，保持原版拦截
+                    int clamped = ClampOwnCostToCash(services, cash);
 
                     if (_endDayButton == null)
                         _endDayButton = AccessTools.FieldRefAccess<EndOfDayUIManager, TabletButton>("endDayButton");
                     var btn = _endDayButton(__instance);
                     if (btn != null)
                     {
-                        btn.SetInteractable(true);
-                        Debug.Log(Plugin.LogTag + " 付费深造：现金 " + cash + " 不够这期 " + ours
-                                  + " → 允许扣成负数，放行「结束营业」");
+                        btn.SetInteractable(true);      // owner 2026-12-01：一律放行，绝不再卡住结账
+                        Debug.Log(Plugin.LogTag + " 付费深造：现金 " + cash + "，服务总额 " + total
+                                  + "（我们这条 " + ours + " → 封顶后 " + clamped + "）→ 放行「结束营业」");
                     }
                 }
                 catch (Exception e)
@@ -535,6 +545,55 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 付费深造：放行结束营业失败 " + e.Message);
                 }
             }
+        }
+
+        /// <summary>
+        /// 把我们这条服务这一期的 cost 封顶到「扣掉其它已选服务后剩下的现金」，返回封顶后的值。
+        ///
+        /// ⚠ 只动 `ServiceId` 这一条，其它服务一毛钱都不碰（owner 2026-12-01 明确要求）。
+        ///
+        /// ⚠ 2026-12-02 #91 返工：以前按**总现金**封顶是错的。
+        ///   原版 `PlayerStore.EndNight`（`PlayerStore.cs:1710-1721`）按 `storeService` 列表顺序
+        ///   逐条 `playerCash -= item.cost`，而我们的服务是 `Refresh` 里后追加的（:462-469）⇒
+        ///   轮到我们时现金已经被前面的服务扣过。例：现金 100、我们 100、其它 100 →
+        ///   我们没被削 → 其它先扣 100 → 现金 0 → 再扣我们 100 → **-100**。
+        ///   现在改成「现金 − 其它已选服务之和」，才真正满足 owner 的「不因我们负债」。
+        ///   （其它服务若排在我们后面，这里也一并预留 —— 保守方向是少扣我们，不会多扣。）
+        ///
+        /// `Refresh` 每次换天都会把 `svc.cost = pay` 重算回来，所以这里改是安全的、不会固化。
+        /// </summary>
+        private static int ClampOwnCostToCash(System.Collections.Generic.List<StoreService> services, int cash)
+        {
+            if (services == null) return 0;
+            int safeCash = Math.Max(0, cash);
+
+            int others = 0;
+            for (int i = 0; i < services.Count; i++)
+            {
+                var s = services[i];
+                if (s == null || s.id == ServiceId) continue;
+                if (!s.unlocked || !s.isUsing) continue;
+                others += Math.Max(0, s.cost);
+            }
+            int available = Math.Max(0, safeCash - others);
+
+            for (int i = 0; i < services.Count; i++)
+            {
+                var s = services[i];
+                if (s == null || s.id != ServiceId) continue;
+                if (!s.unlocked || !s.isUsing) return 0;
+                int original = Math.Max(0, s.cost);
+                int capped = Math.Min(original, available);
+                if (capped != original)
+                {
+                    s.cost = capped;
+                    Debug.Log(Plugin.LogTag + " 付费深造：现金 " + safeCash + " 扣掉其它服务 " + others
+                              + " 后可用 " + available + " → 本期只扣 " + capped
+                              + "（原 " + original + "），放行结束营业");
+                }
+                return capped;
+            }
+            return 0;
         }
 
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
@@ -571,7 +630,9 @@ namespace TraitsProbablyFun
                     foreach (var s in services)
                     {
                         if (s == null || s.id != ServiceId) continue;
-                        // 只认「实际会被扣的钱」：原版 `playerCash -= item.cost` 扣的就是 cost
+                        // 只认「实际会被扣的钱」：原版 `playerCash -= item.cost` 扣的就是 cost。
+                        // cost 已在 EndOfDayRefreshPatch → ClampOwnCostToCash 里封顶到现金，
+                        // 所以这里读到多少就是玩家实际付出多少（记账不会多记）。
                         _chargedAmount = s.unlocked && s.isUsing ? Math.Max(0, s.cost) : 0;
                         _chargedTonight = _chargedAmount > 0;
                         return;
