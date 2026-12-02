@@ -871,7 +871,10 @@ namespace TraitsProbablyFun
                         HydroQuestion.EnsureSeeds();
                         HydroQuestion.EnsureSlotsAtStart("局中获得特质");
                         break;
-                    case PerkEcommerce: Ecommerce.SetupAtStart(); break;
+                    // 电商：SetupAtStart 只塞委托，市场服务（MARKETPLACE_REQUESTS）本身不在这里解锁；
+                    // 开局路径 OnNewGame 是「先 EnsureUnlocks 再 SetupAtStart」，局中拿到（#98）走本函数，
+                    // 少了这一行就要玩家自己去买王哥的服务。EnsureUnlocks 幂等（state==2 / day>=0 跳过）。
+                    case PerkEcommerce: EnsureUnlocks(); Ecommerce.SetupAtStart(); break;
                     // 自动售水机：它的开局发放挂在 OnScenarioStart（经销商/开箱者）里、不在 OnNewGame 那串
                     // Has 分支中，周中拿到必须自己补一次（Ensure 幂等，场景没建好会下次开门补）。
                     case PerkWaterVending: WaterVending.Ensure("雄星壮志发放"); break;
