@@ -78,6 +78,16 @@ if (Test-Path $parityAudit) {
     if ($LASTEXITCODE -ne 0) { throw "[release-parity] 设计稿 / CSV / 图标 有缺口，构建中断" }
 }
 
+# 门禁 5：雄心壮志候选池完整性 —— 每个 AddPerk 的特质必须「在白名单」或「在显式排除表」。
+# （#94：囤货居奇 cost=3 但白名单漏加，玩家永远抽不到它，构建/运行/日志全正常，只在群里被报出来。）
+# 判定口径与维护方式见脚本头注释。脚本：_tools\audit-ambition-whitelist.py
+$wlAudit = Join-Path $root '..\_tools\audit-ambition-whitelist.py'
+if (Test-Path $wlAudit) {
+    $wlOut = & python $wlAudit $root 2>&1
+    $wlOut | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { throw "[ambition-whitelist] 有特质既不在白名单也不在排除表，构建中断（否则玩家永远抽不到它）" }
+}
+
 & $dotnet build $project -c Release -nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
