@@ -337,6 +337,11 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!Active || storeEvent == null) return;
+                    // ⚠ 2026-12-02 审计 P2：原实现对**所有**事件结束都做全店 `GetAllItems()` 重贴。
+                    //   `RemoveFeatureRelatedToEvent` 会清掉**所有** Event 类特征（不区分来源），
+                    //   非价格事件（INNATE / THREAT 等）结束时也扫一遍，等于替第三方 mod 清特征 ——
+                    //   既没必要也有跨 mod 风险。只有真的改过价格的 `StoreEvent` 才值得重扫。
+                    if (!HasPriceModifier(storeEvent)) return;
                     ReAttachCounterFeatures("事件结束");
                 }
                 catch (Exception e)
@@ -367,6 +372,7 @@ namespace TraitsProbablyFun
 
                 var parts = saved.Split('|');
                 int restored = 0;
+                int aligned = 0;
                 int n = Math.Min(parts.Length, list.Count);
                 for (int i = 0; i < n; i++)
                 {
@@ -378,19 +384,23 @@ namespace TraitsProbablyFun
                     int amplifiedFromHalved = Mathf.RoundToInt(halved * Speculator.Scale);
                     if (nd.value == halved) { nd.value = v; restored++; }
                     else if (nd.value == amplifiedFromHalved) { nd.value = Mathf.RoundToInt(v * Speculator.Scale); restored++; }
-                    else if (nd.value == Mathf.RoundToInt(v * Speculator.Scale)) { /* 已是放大后的原值，不动 */ }
+                    // ⚠ 2026-12-02 审计 P2：case C 原来不计数 ⇒ 若某轮全部命中 case C，
+                    //   `restored == 0` 使下面的 `if (restored > 0 && reattach)` 不成立、不重贴，
+                    //   实价就停在旧特征上（展示价已经对了，成交价没跟上）。
+                    //   这里单独记「已确认对齐」的条数，两种情况都触发重贴。
+                    else if (nd.value == Mathf.RoundToInt(v * Speculator.Scale)) { aligned++; }
                     else { Debug.Log(Plugin.LogTag + " 迟滞市场：" + Name(ev) + " 还原跳过一条（当前 " + nd.value + " / saved " + v + "，两种口径都不匹配）"); continue; }
                 }
 
                 ModData.SetBool(key, false);
                 Debug.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」" + reason + "还原 "
-                          + restored + " 条谈判修正");
+                          + restored + " 条谈判修正" + (aligned > 0 ? "（另有 " + aligned + " 条已是原值，无需改动）" : ""));
 
                 // 还原完必须重贴「柜台物品身上」的事件特征：
                 // 展示价 `GetCurrentValue`（GameItem.cs:1771-1814）是实时读 negociationDatas 的，还原即生效；
                 // 但实价 `GetNegociatedValue`（:1740-1755）读的是**贴在物品上的 ItemFeature**，
                 // 首日按减半值贴死的那份不会自己变 ⇒ 不重贴的话次日实价仍是减半（与 #42 同源）。
-                if (restored > 0 && reattach) ReAttachCounterFeatures(reason);
+                if ((restored > 0 || aligned > 0) && reattach) ReAttachCounterFeatures(reason);
             }
             catch (Exception e)
             {
