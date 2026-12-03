@@ -111,6 +111,13 @@ namespace TraitsProbablyFun
         private static GameSlotInventory[] _slots = new GameSlotInventory[MaxSeedSlots];
 
         /// <summary>
+        /// `GameItemElement.destroyed`（私有字段，GameItemElement.cs:57）的反射读取器。
+        /// 只读一次字段、缓存委托；不要在热循环里反复反射。
+        /// 取不到字段时为 null，此时退回 `IsDestroyed()`（见 `TakeTabletsFromBottle` 里的注释）。
+        /// </summary>
+        private static AccessTools.FieldRef<GameItemElement, bool> _destroyedFlag;
+
+        /// <summary>
         /// 第 i 个逻辑种子槽在**种子网格里**的落格坐标（`_slots[i]` 是哪个格子）。
         ///
         /// ⚠ 为什么必须存：`_slots[i]` 的下标语义是「第 i 个槽」（`ApplySeedSlots` 的显隐、
@@ -239,10 +246,52 @@ namespace TraitsProbablyFun
             return total;
         }
 
-        /// <summary>从瓶里拿走 <paramref name="want"/> 张（叠放按 unitCount 递减，拿空才 Destroy），返回实拿张数。</summary>
+        /// <summary>
+        /// 从瓶里拿走 <paramref name="want"/> 张，返回实拿张数。
+        ///
+        /// 2026-12-04（玩家「Viz的大肥鱼」实测）：整瓶路径以前直接 `Destroy()` / 减叠，绕过了原版
+        /// `StartingPerkContent.ConsumeUpgradeMaterial`，所以「改装能手」的 20% 免消耗在瓶装路径上
+        /// 不触发（单片路径 `OnNutrientUsed` 会经过它）。现在改成**逐张拆出来交给原版消费入口**。
+        ///
+        /// 依据（反编译核实）：
+        ///   · `GameItem.GetSplitItem(1)`（GameItem.cs:1313）**先**把原叠 `unitCount -= 1` 并 `Validate()`，
+        ///     **再** `DirectoryMaster.Item(identifier)` 造一张新的、未入栏的 1 张实例返回。所以拆分后
+        ///     原叠数量已经扣好，返回的新实例是游离的。
+        ///   · `ConsumeUpgradeMaterial`（StartingPerkContent.cs:406）只有 `IsTinkerer() && RNG.Roll(20)`
+        ///     （20%）才保留，否则 `Destroy()`。
+        ///   · `Destroy()` 只置 `destroyed` 标志（GameItemElement.cs:928-961），**引用不会变成 null**，
+        ///     而且 `GameItem` 本来就不是 Unity 对象，`== null` 判不出来；可靠判据是直接读私有字段
+        ///     `destroyed`（GameItemElement.cs:57）。
+        ///
+        /// ⚠ **不能用 `IsDestroyed()` 判**（GameItemElement.cs:954-960）：
+        /// <code>
+        /// public bool IsDestroyed()
+        /// {
+        ///     if (!destroyed) return handler == null;
+        ///     return true;
+        /// }
+        /// </code>
+        /// 我们从叠里 `GetSplitItem(1)` 拆出来的游离实例**从未挂到任何 inventory**，`handler` 本来就是
+        /// null ⇒ `IsDestroyed()` 恒返回 true ⇒ 会把「改装能手保留的那张」误判成已消耗 ⇒ 玩家实际少一张。
+        /// 所以走 `AccessTools.FieldRefAccess&lt;GameItemElement, bool&gt;("destroyed")` 读原始标志。
+        ///
+        /// 保留的那张怎么处理（选型）：**不走 `GraphUtils.TryAcceptAll(bottle, one)`**——瓶子是否收、
+        /// 收进哪个槽都受 `mayInventoryAddItemFunc`/槽位影响，不能保证。改用最稳的还原法：
+        ///   · 如果拆出去的新实例被保留 → 把它那 1 张加回原叠 `k.unitCount`（抵消刚才的 `-= 1`），
+        ///     再销毁这只游离实例；
+        ///   · 如果交给原版的就是原叠本身（`unitCount &lt;= 1`，没拆）→ 它本来就还在瓶里，原样不动。
+        ///
+        /// 每张都算「已用」（`taken++`）：升级进度看的是用了几张，改装能手只决定材料留不留。
+        /// </summary>
         private static int TakeTabletsFromBottle(GameItem bottle, int want)
         {
             int taken = 0;
+            // 反射取 `destroyed` 字段放在方法入口只做一次并缓存，别在每张片的循环里反复取。
+            if (_destroyedFlag == null)
+            {
+                try { _destroyedFlag = AccessTools.FieldRefAccess<GameItemElement, bool>("destroyed"); }
+                catch { }
+            }
             try
             {
                 if (bottle == null || want <= 0) return 0;
@@ -253,17 +302,59 @@ namespace TraitsProbablyFun
                     if (want - taken <= 0) break;
                     if (k == null) continue;
                     if (!string.Equals(k.identifier, NutrientTabletId, StringComparison.Ordinal)) continue;
-                    int have = Math.Max(1, k.unitCount);
-                    int take = Math.Min(have, want - taken);
-                    if (take >= have)
+
+                    int need = Math.Min(Math.Max(1, k.unitCount), want - taken);
+                    for (int i = 0; i < need; i++)
                     {
-                        try { k.Destroy(); } catch { }
+                        // 每次都看当前叠数：被保留的会还回原叠，不能拿初始 have 推算剩余。
+                        int remaining = Math.Max(1, k.unitCount);
+                        bool split = remaining > 1;
+                        GameItem one;
+                        if (split)
+                        {
+                            one = null;
+                            try { one = k.GetSplitItem(1); } catch { one = null; }
+                            if (one == null) break;
+                        }
+                        else
+                        {
+                            one = k;   // 只剩一张：直接交给原版，销毁与否由它决定
+                        }
+
+                        bool destroyed;
+                        try
+                        {
+                            StartingPerkContent.ConsumeUpgradeMaterial(one);
+                            var ge = one as GameItemElement;
+                            if (ge != null && _destroyedFlag != null)
+                                destroyed = _destroyedFlag(ge);          // 直接读原始标志，见方法注释
+                            else if (ge != null)
+                                destroyed = ge.IsDestroyed();            // 反射失败时的兜底（游离实例会误判）
+                            else
+                                destroyed = one.parentInventory == null; // 非 GameItemElement 的兜底
+                        }
+                        catch
+                        {
+                            // 原版入口异常：按「已消耗」兜底，别把这张留在游离状态
+                            try { one.Destroy(); } catch { }
+                            destroyed = true;
+                        }
+
+                        if (!destroyed && split)
+                        {
+                            // 改装能手保住了这一张：还原刚才拆出去的数量，再清掉游离实例
+                            try
+                            {
+                                k.unitCount += 1;
+                                k.Validate();
+                                one.Destroy();
+                            }
+                            catch { }
+                        }
+                        // !destroyed && !split：`one` 就是 `k` 本身，原样留在瓶里即可。
+
+                        taken++;
                     }
-                    else
-                    {
-                        try { k.unitCount = have - take; k.Validate(); } catch { }
-                    }
-                    taken += take;
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：从瓶里取营养片失败 " + e.Message); }
