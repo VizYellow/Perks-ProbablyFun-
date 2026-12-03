@@ -22,9 +22,9 @@ namespace TraitsProbablyFun
     ///     ② 换出来的量是按 floor 一位一位搬的，瓶里会残留一堆 0 头杂质量；
     ///     ③ 只要原版哪天改了 AddWater 形状，门禁就失配（历史上反复报「没效果」）。
     /// · 新实现直接在**产水源头**改：把酒精畅通要取代的那些杂质，从各等级水管的
-    ///   `WaterPremadeHelper` 分布表里搬到 starch / alcohol 名下。之后**任何**用该等级制水的
-    ///   路径（水龙头接水、水培水槽灌水、`FillWith*` 系列、按等级取水的配方）
+    ///   `WaterPremadeHelper` 分布表里搬到 starch / alcohol 名下。之后**水龙头接水**
     ///   出来的水，成分天然就是「酒精 + 淀粉」，不需要事后搬家，也不需要派发 delta。
+    ///   非水龙头调用（`FillWith*` / 商人带来的水等）在调用期间临时换回原版表，保持原版。
     ///
     /// 改的是**分布表的条目比例**（把杂质那一份挪到 starch / alcohol 名下），总占比守恒 ——
     ///   因此 `AddWater` 里 `num10 = num5 - num9`（杂质总量）那一套分配不会被撑破。
@@ -38,13 +38,14 @@ namespace TraitsProbablyFun
     ///      **酒精**取 50%（矿物也算，owner 明确要求）；
     ///   ④ 只动这 6 类有害杂质，`water` 自身、以及表里本来没有的项一律不碰。
     ///
-    /// 覆盖的表（`AddWater` 的 grade → 表映射，见 WaterHelper.cs:941 的 switch）：
-    ///   · `waterContaminantDistribution`        ← grade 0 / 1 / 3（纯净水 / 高品质水 / 幽靈水）
-    ///   · `baseWaterContaminantDistribution`    ← grade 2（基础水）
-    ///   · `rustWaterContaminantDistribution`    ← grade 4（锈水水管 RUSTWATER_TAP）
-    ///   · `gutterflowContaminantDistribution`   ← 默认（沟渠水水管 GUTTERFLOW_TAP）
-    ///   · `ghostwaterContaminantDistribution`   ← 原版 AddWater 的 switch 里**没有**用到它，
-    ///      但幽靈水配方走的是 grade 3（= water 表），为免以后有人直接拿这张表制水，一并改。
+    /// 覆盖的表（`AddWater` 的 grade → 表映射，见 `WaterHelper.cs:940-960` 的 switch）：
+    ///   · `waterContaminantDistribution`        ← grade 0 / 1 / 3（纯净水 / 高品质水 / 幽靈水；
+    ///      **水龙头接水用的就是 grade 1**，见 `WaterHelper.cs:152-161`）
+    ///   · `rustWaterContaminantDistribution`    ← grade 4（`FillWithRustWater`，见 `WaterHelper.cs:1239-1241`）
+    ///   · `gutterflowContaminantDistribution`   ← grade 5 / 默认（沟渠水）
+    /// 刻意不改 `baseWaterContaminantDistribution`（grade 2 = 商人基础水 / 配给 / 酿酒）。
+    /// water 表还和其它非水龙头路径（grade 0/1/3）共用，所以 `AddWater` 的 Prefix/Postfix
+    /// 会在非水龙头调用期间临时换回原版表，调用结束再换回来（判据见 `AddWaterPatch`）。
     ///
     /// 生效条件：只在「本局开始前就勾了酒精畅通」时改（`StartingOptions.Has`）。
     ///   改完一直有效；新开一局若没勾该特质，会先把表还原成原版再重算（见 `Apply` 的 `enabled` 分支）。
@@ -78,14 +79,31 @@ namespace TraitsProbablyFun
             "microbe", "organic_waste", "acid", "base", "physical_contaminant", "mineral"
         };
 
-        /// <summary>被改写的分布表（懒取，取不到就跳过——本地化未就绪时静态构造会抛）。</summary>
+        /// <summary>
+        /// 被改写的分布表（懒取，取不到就跳过——本地化未就绪时静态构造会抛）。
+        ///
+        /// 覆盖三张表（`AddWater` 的 grade → 表映射，见 `WaterHelper.cs:940-960`）：
+        ///   · `waterContaminantDistribution`      ← grade 0 / 1 / 3；水龙头接水走 grade 1
+        ///     （`WaterHelper.cs:152-161`），**必须**改这张表，否则接水没有效果。
+        ///   · `rustWaterContaminantDistribution`  ← grade 4（`FillWithRustWater`，`WaterHelper.cs:1239-1241`）。
+        ///   · `gutterflowContaminantDistribution` ← grade 5 / 默认（沟渠水）。
+        ///
+        /// 刻意**不**改 `baseWaterContaminantDistribution`（grade 2）：商人基础水 / 配给倒瓶 /
+        /// 酿酒加水都走这张表，必须保持原版分布。
+        ///
+        /// water 表同时被非水龙头路径（grade 0/1/3：商人纯净水 / 高品质水 / 配给等）共用，
+        /// 那些调用不能吃到酒精畅通。为此 `AddWaterPatch` 在「本次调用不是水龙头接水」时
+        /// （`useRange == false` 或 `lowPara != highPara`）把这张表的内容临时换成 `_vanilla`
+        /// 快照，调用返回后再还原成改写后的版本。
+        ///
+        /// `ghostwaterContaminantDistribution` 不在此列：原版 `AddWater` 的 switch 从没用过它，
+        /// 改它没有实际效果。
+        /// </summary>
         private static readonly string[] TableNames =
         {
-            "waterContaminantDistribution",
-            "baseWaterContaminantDistribution",
-            "rustWaterContaminantDistribution",
-            "gutterflowContaminantDistribution",
-            "ghostwaterContaminantDistribution",
+            "waterContaminantDistribution",          // grade 0 / 1 / 3（水龙头 = grade 1）
+            "rustWaterContaminantDistribution",      // grade 4
+            "gutterflowContaminantDistribution",     // grade 5 / 默认
         };
 
         /// <summary>原版分布表快照：表名 → (液体 currentPart → 原占比)。第一次动手前拍，之后只读。</summary>
@@ -285,18 +303,26 @@ namespace TraitsProbablyFun
             catch { return null; }
         }
 
-        // ---------------------------------------------------------------- 安装（2026-12-02 起不再挂 Harmony 补丁）
+        // ---------------------------------------------------------------- 安装 / 临时换表补丁
         //
-        // 老实现挂过三个补丁：AddWaterPatch(Prefix+Postfix) 做替换、AddWaterEntryDiagPatch 证明入口被调到、
-        // AddWaterOldDiagPatch 看是否被别的 mod 绕到旧入口。改法换成「改产水分布」之后这些都不需要了：
-        // 分布表一改，任何下游取水路径（水龙头接水 / 水培水槽灌水 / FillWith* / 按等级取水的配方）
-        // 自动带上新成分，没有 delta 要算、没有门签名要匹配。
+        // 2026-12-02 起不再用 AddWater 钩子做 delta 替换：分布表一改，水龙头接水自动带上新成分。
+        // 但 water 表（grade 0/1/3）同时被非水龙头路径共用，所以又挂回一个 `AddWaterPatch`：
+        // 它只在「本次调用不是水龙头接水」时临时换回原版水表，调用结束再换回改写后的版本。
+        // 老实现里的 AddWaterEntryDiagPatch / AddWaterOldDiagPatch 仍然不需要。
         //
-        // ⚠ 仍然**不能**把这段挪到 PatchAll 阶段：`WaterPremadeHelper` 的静态构造会调
+        // ⚠ `Apply` / `EnsureInstalled` 仍然**不能**挪到 PatchAll 阶段：`WaterPremadeHelper` 的静态构造会调
         //   `Liquid.GetCurrentPartFromId` → `LocHelper`，本地化未就绪时 TypeInitializationException
         //   会被永久缓存，整个 mod 一起失效（2026-11-10 的 P0 事故）。所以照旧由
         //   `DeferredPatches.EnsureAll`（读档 / 开门）来调，内部自己兜异常、失败下次再来。
+        //   （`AddWaterPatch` 本身只是 Harmony 方法钩子，不碰 `WaterPremadeHelper` 的静态构造。）
+        //
+        // ⚠ 但它**也绝不能**用 HarmonyPatch 属性把它挂到 WaterHelper.AddWater 上、交给 PatchAll：
+        //   `WaterHelper.AddWater` 的方法体 IL 引用 `WaterPremadeHelper` 的静态字典，其静态构造会调
+        //   `Liquid.GetCurrentPartFromId` → `LocHelper`；PatchAll 发生在 Init 之前，本地化未就绪时抛
+        //   TypeInitializationException 且被永久缓存 ⇒ 整个 mod 本地化全废（0.9.791 的 P0 事故）。
+        //   所以 `AddWaterPatch` 不带属性，改由下面 `EnsureInstalled` 在本地化就绪后反射懒挂。
         private static bool _installed;
+        private static bool _addWaterHooked;
         internal static bool AlcoholPatchesInstalled => _installed;
 
         /// <summary>幂等；每次读档 / 开门都会调（`SaveLoaded` 后特质才一定已生效，所以不能只看第一次）。</summary>
@@ -304,6 +330,38 @@ namespace TraitsProbablyFun
         {
             _installed = true;
             Apply(reason);
+            try
+            {
+                if (_addWaterHooked) return;
+                var target = AccessTools.Method(typeof(WaterHelper), "AddWater", new[]
+                {
+                    typeof(GameItem), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool)
+                });
+                if (target == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 酒精畅通：找不到 WaterHelper.AddWater，临时换表补丁跳过");
+                    return;
+                }
+                const System.Reflection.BindingFlags flags =
+                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+                var prefix = typeof(AddWaterPatch).GetMethod("Prefix", flags);
+                var postfix = typeof(AddWaterPatch).GetMethod("Postfix", flags);
+                if (prefix == null || postfix == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 酒精畅通：找不到 AddWaterPatch 的 Prefix/Postfix，临时换表补丁跳过");
+                    return;
+                }
+                var harmony = new Harmony(Plugin.ModId + ".alcoholsmooth");
+                harmony.Patch(target,
+                    prefix: new HarmonyMethod(prefix),
+                    postfix: new HarmonyMethod(postfix));
+                _addWaterHooked = true;
+                Debug.Log(Plugin.LogTag + " 酒精畅通：临时换表补丁已挂上（WaterHelper.AddWater，懒挂，" + reason + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 酒精畅通：挂临时换表补丁失败（不影响其它功能）" + e.Message);
+            }
         }
 
         /// <summary>
@@ -317,6 +375,65 @@ namespace TraitsProbablyFun
             {
                 try { ForceApply("新局"); }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 酒精畅通：新局重算分布失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>
+        /// `WaterHelper.AddWater`（7 参数原始签名）的临时换表补丁。
+        ///
+        /// water 表（grade 0/1/3）同时被两类调用共用：
+        ///   · 水龙头接水：`AddWater(..., useRange: true, purity, purity)`，grade 恒为 1
+        ///     （`WaterHelper.cs:152-161`），**要**读到改写后的表；
+        ///   · 其它非水龙头路径（商人水 / 配给 / 酿酒等）：`useRange == false`，或 `lowPara != highPara`，
+        ///     这些**必须**保持原版分布。
+        /// 因此非水龙头调用期间，把 `WaterPremadeHelper.waterContaminantDistribution` 的内容
+        /// 临时换成 `_vanilla` 里的原版快照；Postfix 再按「快照 + Migrate」还原成改写后的版本。
+        /// 单线程 UI 调用，短暂换表安全。
+        ///
+        /// ⚠ 不用 `[HarmonyPatch]` 属性：目标方法 `WaterHelper.AddWater` 的 IL 会碰
+        ///   `WaterPremadeHelper`（静态构造 → `Liquid` → `LocHelper`），PatchAll 早于本地化就绪会炸。
+        ///   由 `EnsureInstalled` 反射懒挂，见上面的注释。
+        /// </summary>
+        internal static class AddWaterPatch
+        {
+            private const string WaterTable = "waterContaminantDistribution";
+
+            /// <summary>本次调用是否临时换成了原版表（Prefix 置位，Postfix 清掉）。</summary>
+            private static bool _swapped;
+
+            internal static void Prefix(bool useRange, int lowPara, int highPara)
+            {
+                _swapped = false;
+                try
+                {
+                    if (!Active) return;
+                    // 水龙头接水：useRange 恒为 true 且低 / 高纯度相同，保持改写后的表。
+                    if (useRange && lowPara == highPara) return;
+
+                    var table = GetTable(WaterTable);
+                    if (table == null) return;
+                    Dictionary<string, float> vanilla;
+                    if (!_vanilla.TryGetValue(WaterTable, out vanilla)) return;   // 还没跑过改写 → 不动
+
+                    table.Clear();
+                    foreach (var kv in vanilla) table[kv.Key] = kv.Value;
+                    _swapped = true;
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 酒精畅通：临时换回原版水表失败 " + e.Message); }
+            }
+
+            internal static void Postfix()
+            {
+                if (!_swapped) return;
+                _swapped = false;
+                try
+                {
+                    var table = GetTable(WaterTable);
+                    if (table == null) return;
+                    RestoreFromSnapshot(WaterTable, table);
+                    Migrate(table);
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 酒精畅通：恢复改写后的水表失败 " + e.Message); }
             }
         }
 

@@ -137,6 +137,12 @@ namespace TraitsProbablyFun
                 if (!item.IsTag("WINE_CONTAINER_TAG")) return;
                 if (item.GetTagReadonly("WINE_CONTAINER_STATE").GetInt() != 1) return;
                 item.unitValue = FermentingValue;
+                // 2026-12-03 owner 定性：只打 ALCOHOL 不够 —— 「烟酒类」在顾客口径里是 SUBSTANCE
+                // （`StoreClientList.cs:135/243/311` 的 `clientBuyingTagList.Add("SUBSTANCE")`），
+                // 只打 ALCOHOL 的发酵酒不会被要烟酒类的顾客选中。
+                // 照成品口径补齐：`WineHelper.FinishFermentation`（WineHelper.cs:565-566）
+                // 也是 SUBSTANCE + ALCOHOL 两个都打。
+                try { item.SetGameItemType("SUBSTANCE"); } catch { }
                 try { item.SetGameItemType("ALCOHOL"); } catch { }
                 Debug.Log(Plugin.LogTag + " 禁酒令：发酵中的酒售价 " + FermentingValue + "、视为烟酒类（" + item.identifier + "）");
             }
