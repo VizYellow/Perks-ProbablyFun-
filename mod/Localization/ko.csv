@@ -652,7 +652,7 @@ dsp_double_minded_bonus,성별 일치
 dsp_berserker_name,버서커
 dsp_berserker_description,꿈가루를 복용하면 밤에 몽유한다. 가벼운 부상은 행동을 방해하지 않는다.
 dsp_vampire_name,뱀파이어
-dsp_vampire_description,정기적으로 혈액팩을 마셔야 하며, 그러지 않으면 -8% 거래 페널티를 받습니다. 푸른 피를 마시면 '개업 특수' 특성을 얻습니다.
+dsp_vampire_description,정기적으로 혈액팩을 마셔야 하며, 그러지 않으면 -8% 거래 페널티를 받습니다. 푸른 피를 마시면 '개업 특수' 특성을 얻습니다.이 특성은 치료할 수 없습니다.
 dsp_vampire_penalty,갈증
 dsp_vampire_bc_soon,뱀파이어: {0}일 후 갈증
 dsp_vampire_bc_now,뱀파이어: 갈증

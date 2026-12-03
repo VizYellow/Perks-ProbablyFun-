@@ -652,7 +652,7 @@ dsp_double_minded_bonus,性別一致
 dsp_berserker_name,バーサーカー
 dsp_berserker_description,夢の粉を服用すると夜に夢遊する。軽傷は行動を妨げない。
 dsp_vampire_name,吸血鬼
-dsp_vampire_description,定期的に血液バッグを飲まないと-8%の取引ペナルティを受けます。青い血を飲むと「開店祝い」パークを獲得します。
+dsp_vampire_description,定期的に血液バッグを飲まないと-8%の取引ペナルティを受けます。青い血を飲むと「開店祝い」パークを獲得します。このパークは治癒できません。
 dsp_vampire_penalty,渇き
 dsp_vampire_bc_soon,吸血鬼：{0}日後に渇き
 dsp_vampire_bc_now,吸血鬼：渇き中

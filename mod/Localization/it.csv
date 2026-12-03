@@ -652,7 +652,7 @@ dsp_double_minded_bonus,Sesso corrispondente
 dsp_berserker_name,Berserker
 dsp_berserker_description,La polvere dei sogni ti fa sonnambulare di notte. Le ferite lievi non ostacolano le tue azioni.
 dsp_vampire_name,Vampiro
-dsp_vampire_description,Devi bere sacche di sangue regolarmente, altrimenti subisci -8% di penalita commerciale. Bere sangue blu ti concede il perk Bonus di apertura.
+dsp_vampire_description,Devi bere sacche di sangue regolarmente, altrimenti subisci -8% di penalita commerciale. Bere sangue blu ti concede il perk Bonus di apertura. Questo perk non puo essere curato.
 dsp_vampire_penalty,Sete
 dsp_vampire_bc_soon,Vampiro: sete tra {0} giorno/i
 dsp_vampire_bc_now,Vampiro: assetato

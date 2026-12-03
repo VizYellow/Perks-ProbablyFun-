@@ -651,7 +651,7 @@ dsp_double_minded_bonus,性别匹配
 dsp_berserker_name,狂战士
 dsp_berserker_description,服用梦尘会让你在夜间梦游。轻伤不会阻碍你的行动。
 dsp_vampire_name,吸血鬼
-dsp_vampire_description,你需要定期吸取血袋，否则会受到-8%交易惩罚。吸取蓝血会使你获得开门红特质。
+dsp_vampire_description,你需要定期吸取血袋，否则会受到-8%交易惩罚。吸取蓝血会使你获得开门红特质。这一特质无法被治愈。
 dsp_vampire_penalty,饥渴
 dsp_vampire_bc_soon,吸血鬼 {0}天后饥渴
 dsp_vampire_bc_now,吸血鬼 饥渴中

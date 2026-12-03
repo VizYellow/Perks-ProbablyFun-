@@ -652,7 +652,7 @@ dsp_double_minded_bonus,Genero coincidente
 dsp_berserker_name,Berserker
 dsp_berserker_description,El polvo de sueños te hace sonámbulo por la noche. Las heridas leves no obstaculizan tus acciones.
 dsp_vampire_name,Vampiro
-dsp_vampire_description,Debes beber bolsas de sangre con regularidad o sufriras -8% de penalizacion comercial. Beber sangre azul te otorga el perk Bonificacion inicial.
+dsp_vampire_description,Debes beber bolsas de sangre con regularidad o sufriras -8% de penalizacion comercial. Beber sangre azul te otorga el perk Bonificacion inicial. Esta ventaja no se puede curar.
 dsp_vampire_penalty,Sed
 dsp_vampire_bc_soon,Vampiro: sed en {0} día(s)
 dsp_vampire_bc_now,Vampiro: sediento

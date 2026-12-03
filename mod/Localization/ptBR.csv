@@ -652,7 +652,7 @@ dsp_double_minded_bonus,Genero compativel
 dsp_berserker_name,Berserker
 dsp_berserker_description,Tomar pó dos sonhos faz você sonambular à noite. Ferimentos leves não atrapalham suas ações.
 dsp_vampire_name,Vampiro
-dsp_vampire_description,Voce precisa beber bolsas de sangue regularmente, senao sofre -8% de penalidade comercial. Beber sangue azul concede o perk Bonus de abertura.
+dsp_vampire_description,Voce precisa beber bolsas de sangue regularmente, senao sofre -8% de penalidade comercial. Beber sangue azul concede o perk Bonus de abertura. Esta vantagem nao pode ser curada.
 dsp_vampire_penalty,Sede
 dsp_vampire_bc_soon,Vampiro: sede em {0} dia(s)
 dsp_vampire_bc_now,Vampiro: sedento

@@ -651,7 +651,7 @@ dsp_double_minded_bonus,Gender Match
 dsp_berserker_name,Berserker
 dsp_berserker_description,Taking dream dust makes you sleepwalk at night. Light injuries do not hinder your actions.
 dsp_vampire_name,Vampire
-dsp_vampire_description,You must drink blood bags regularly, or suffer a -8% trade penalty. Drinking blue blood grants you the Opening Bonus perk.
+dsp_vampire_description,You must drink blood bags regularly, or suffer a -8% trade penalty. Drinking blue blood grants you the Opening Bonus perk. This perk cannot be cured.
 dsp_vampire_penalty,Thirst
 dsp_vampire_bc_soon,Vampire: thirsty in {0} day(s)
 dsp_vampire_bc_now,Vampire: thirsty

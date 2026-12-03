@@ -652,7 +652,7 @@ dsp_double_minded_bonus,Geschlecht passt
 dsp_berserker_name,Berserker
 dsp_berserker_description,Traumstaub lässt dich nachts schlafwandeln. Leichte Verletzungen behindern deine Handlungen nicht.
 dsp_vampire_name,Vampir
-dsp_vampire_description,Du musst regelmaessig Blutbeutel trinken, sonst erleidest du -8% Handelsstrafe. Blaues Blut verleiht dir den Perk Eroeffnungsbonus.
+dsp_vampire_description,Du musst regelmaessig Blutbeutel trinken, sonst erleidest du -8% Handelsstrafe. Blaues Blut verleiht dir den Perk Eroeffnungsbonus. Dieser Perk kann nicht geheilt werden.
 dsp_vampire_penalty,Durst
 dsp_vampire_bc_soon,Vampir: durstig in {0} Tag(en)
 dsp_vampire_bc_now,Vampir: durstig

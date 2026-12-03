@@ -652,7 +652,7 @@ dsp_double_minded_bonus,Sexe correspondant
 dsp_berserker_name,Berserker
 dsp_berserker_description,La poussière de rêve vous fait somnambuler la nuit. Les blessures légères ne gênent pas vos actions.
 dsp_vampire_name,Vampire
-dsp_vampire_description,Vous devez boire des poches de sang regulierement, sinon vous subissez -8% de penalite commerciale. Boire du sang bleu vous accorde le perk Bonus d'ouverture.
+dsp_vampire_description,Vous devez boire des poches de sang regulierement, sinon vous subissez -8% de penalite commerciale. Boire du sang bleu vous accorde le perk Bonus d'ouverture. Ce perk ne peut pas etre gueri.
 dsp_vampire_penalty,Soif
 dsp_vampire_bc_soon,Vampire : soif dans {0} jour(s)
 dsp_vampire_bc_now,Vampire : assoiffé
