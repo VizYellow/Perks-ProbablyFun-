@@ -294,6 +294,10 @@ namespace TraitsProbablyFun
                 float y = -(rowsTop + RowH * i);
                 // 三列文字：序号（右对齐）/ 名字（左对齐）/ 数量（右对齐）—— 列宽固定，保证每行对齐
                 // ⚠ 罗马数字最宽到 XXXVIII（7 个字符），列宽必须给够，否则会糊到名字上（owner 截图）
+                // ⚠ 2026-12-04 #110：行文字以前**完全靠模板继承颜色**，标题却显式设了 TitleColor。
+                //   REV16 的模板是透明 / 隐藏的，继承过来就是「有字看不见」。这里给三列行文字
+                //   一个明确的墨色（与 TitleColor 同一色系、略浅一点，区分标题和正文），
+                //   不再依赖模板当时是什么颜色。
                 _rowNums[i] = MakeText(textTpl, "num" + i, new Vector2(Pad, y), new Vector2(NumW, RowH - 6f), 16f,
                                        TextAlignmentOptions.Right, PerkPresets.NumberOf(SlotOfRow(i)));
                 _rowNames[i] = MakeText(textTpl, "row" + i, new Vector2(Pad + NumW + 8f, y),
@@ -302,6 +306,9 @@ namespace TraitsProbablyFun
                 _rowCounts[i] = MakeText(textTpl, "cnt" + i, new Vector2(BoxW - Pad - (DelW + BtnW * 3f + 18f) - CountW, y),
                                          new Vector2(38f, RowH - 6f), 20f, TextAlignmentOptions.Right,
                                          PerkPresets.RowCountText(SlotOfRow(i)));
+                ApplyRowTextColor(_rowNums[i]);
+                ApplyRowTextColor(_rowNames[i]);
+                ApplyRowTextColor(_rowCounts[i]);
 
                 float btnY = y - 2f;
                 // 四个按钮，右端贴边排：删除 | 命名 | 读取 | 存储
@@ -517,12 +524,77 @@ namespace TraitsProbablyFun
                 if (tpl != null) { txt.font = tpl.font; txt.fontSharedMaterial = tpl.fontSharedMaterial; }
                 ApplyFontFallback(txt);
             }
+            if (txt == null) return null;       // 克隆失败且兜底也失败：别在下面解引用
+
+            // ⚠ 2026-12-04 #110（REV16 测试版，玩家「大肥鱼」）：浮层能开、按钮有字，
+            //   但**标题栏和每一行的槽号 / 名字 / 数量全是空的**，日志无异常。
+            //   根因：REV16 重做了初始特性界面，模板控件 `frame.instruction`（NewGamePerksFrame.cs:8，字段没改名）
+            //   **本身是隐藏的**。`Instantiate` 会把「隐藏 / 透明」一起复制过来 —— 克隆出来的文字控件
+            //   创建成功、文本也设了，只是看不见。按钮走 `MakeButton`，那条路克隆后有 `go.SetActive(true)`
+            //   （见下），所以按钮有字、文字没有。
+            //   这里克隆后显式打开 + 透明度归 1 + 字体兜底，三条都做，不依赖模板当时的状态。
+            EnsureTextVisible(txt);
             txt.text = text;
             txt.enableAutoSizing = false;
             txt.fontSize = fontSize;
             txt.alignment = align;
             txt.raycastTarget = false;
             return txt;
+        }
+
+        /// <summary>
+        /// 保证克隆出来的文字控件**真的可见**（#110）。
+        ///   · `SetActive(true)`：模板在 REV16 里是隐藏的，克隆件会继承隐藏；
+        ///   · alpha 归 1：模板可能是 `color.a == 0` 的透明占位件；
+        ///   · 字体兜底：模板可能没挂字体 / 字体材质。
+        /// 只动这三样，不改颜色 RGB、不改字号、不对齐方式做任何假设。
+        /// </summary>
+        private static void EnsureTextVisible(TextMeshProUGUI txt)
+        {
+            if (txt == null) return;
+            try
+            {
+                var tgo = txt.gameObject;
+                if (tgo != null && !tgo.activeSelf) tgo.SetActive(true);
+            }
+            catch { }
+            try
+            {
+                if (txt.color.a <= 0.01f)
+                {
+                    var c = txt.color;
+                    txt.color = new Color(c.r <= 0.01f && c.g <= 0.01f && c.b <= 0.01f ? 1f : c.r,
+                                          c.r <= 0.01f && c.g <= 0.01f && c.b <= 0.01f ? 1f : c.g,
+                                          c.r <= 0.01f && c.g <= 0.01f && c.b <= 0.01f ? 1f : c.b, 1f);
+                }
+            }
+            catch { }
+            try
+            {
+                if (txt.font == null || txt.fontSharedMaterial == null) ApplyFontFallback(txt);
+            }
+            catch { }
+        }
+
+        /// <summary>行文字（序号 / 名字 / 数量）的墨色：与 TitleColor 同色系、略浅，用来区分标题与正文。</summary>
+        private static readonly Color RowTextColor = new Color(0.16f, 0.21f, 0.21f, 1f);
+
+        /// <summary>
+        /// 给行文字一个**确定可见**的颜色（#110）。
+        /// 模板颜色合理（不透明、且不是接近纯白的浅色）就保留模板的 RGB，只把 alpha 提到 1；
+        /// 模板透明 / 近白（在浅色面板上看不见）时才换成 RowTextColor。
+        /// </summary>
+        private static void ApplyRowTextColor(TextMeshProUGUI txt)
+        {
+            if (txt == null) return;
+            try
+            {
+                var c = txt.color;
+                bool tooLight = (c.r + c.g + c.b) / 3f > 0.82f;
+                if (c.a <= 0.01f || tooLight) txt.color = RowTextColor;
+                else if (c.a < 0.999f) txt.color = new Color(c.r, c.g, c.b, 1f);
+            }
+            catch { }
         }
 
         private static TextMeshProUGUI MakeButton(Button tpl, string name, Vector2 pos, Vector2 size, string label, Action onClick)
@@ -856,7 +928,13 @@ namespace TraitsProbablyFun
                 trt.sizeDelta = size;
                 txt = tgo.AddComponent<TextMeshProUGUI>();
                 if (tpl != null) { txt.font = tpl.font; txt.fontSharedMaterial = tpl.fontSharedMaterial; }
+                ApplyFontFallback(txt);      // 兜底件没有字体来源，必须补（MakeText 一直有，这里以前漏了）
             }
+            if (txt == null) return null;   // 克隆失败且兜底也失败：别在下面解引用
+
+            // ⚠ 2026-12-04 #110：与 MakeText 同一处问题 —— REV16 把模板控件 `frame.instruction` 藏起来了，
+            //   克隆件会继承「隐藏 / 透明」，文字创建了却看不见。克隆后统一显式打开（见 EnsureTextVisible）。
+            EnsureTextVisible(txt);
             txt.text = text;
             txt.enableAutoSizing = false;
             txt.fontSize = fontSize;
