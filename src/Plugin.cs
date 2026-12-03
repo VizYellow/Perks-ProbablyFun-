@@ -233,6 +233,9 @@ namespace TraitsProbablyFun
                 // 百万大军 / 梵妮莎：AugHelper 那两处只能懒挂（静态构造会碰本地化），顺带做一次上门调度
                 try { Vanessa.EnsurePatches("开门"); } catch { }
                 try { Vanessa.Schedule("开门"); } catch { }
+                // 散光（#105）：特质被移除后把放大镜视野基线自愈（老版本直接写 cam.orthographicSize，
+                // 会把 LetterboxManager 的 baseOrtho 弄歪，并随存档复活）
+                try { Presbyopia.OnStoreOpened(); } catch { }
                 // 百万大军：改造体狂潮当天的人数补塞。原版 clientStack 不进存档
                 // （StoreClientManager.cs:7-8），BeginDay 只在睡觉时跑一次，读档后不会重跑
                 // → 玩家报「在有改造人的当日 sl 之后就没有改造人了」，这里在开门时补一次。
@@ -354,6 +357,8 @@ namespace TraitsProbablyFun
                 try { Startrak.InjectIfNeeded("读档"); } catch { }
                 try { Startrak.AnnounceIfPending("读档"); } catch { }
                 try { Vanessa.EnsurePatches("读档"); } catch { }
+                // 散光（#105）：读档时若特质已不在，把被我们改歪的放大镜视野基线拉回原值
+                try { Presbyopia.OnGameLoaded(); } catch { }
                 // 梵妮莎：读档后队列是空的，清掉「今天已排过」的内存标记
                 try { Vanessa.ResetSession(); } catch { }
                 // 百万大军：读档后等待队列是空的（clientStack 不进存档），清掉内存里的「今天已塞」标记

@@ -72,11 +72,51 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- ② 柜台放大镜模式：也不让看清
 
-        /// <summary>「特质生效期间我们改过 shootingCamera 的视野」——退出时要据此还原。</summary>
-        private static bool _touchedView;
-        private static Camera _touchedCam;
-        /// <summary>进入放大模式前 shootingCamera 的「期望尺寸」（= 原版存进 magnifyBaseOrthoSize 的那个）。</summary>
-        private static float _baseBefore;
+        // ---------------------------------------------------------------- ② 柜台放大镜模式：也不让看清
+
+        /// <summary>我们**替玩家保存过** shootingCamera 的进入前基线，退出/校对时据此还原。</summary>
+        private static bool _shootSaved;
+        /// <summary>被我们改过视野的那台相机（= `StoreUIManager.shootingCamera`）。</summary>
+        private static Camera _shootRef;
+        /// <summary>进入放大模式前 shootingCamera 的「期望尺寸」（= 原版存进 `magnifyBaseOrthoSize` 的那个）。</summary>
+        private static float _shootBaseBefore;
+        /// <summary>我们写进 shootingCamera 的那个值（= 进入时的 main intended）—— 用来认「还是我留下的异常值」。</summary>
+        private static float _shootWrittenTo;
+
+        /// <summary>
+        /// 进入放大模式前的基线，**写进存档**（per-save ModData）。
+        ///
+        /// 为什么需要：玩家 2026-12 #105 说「就算移除了对存档的修改也不会复原」——
+        /// 老版本直接写 `cam.orthographicSize`，`LetterboxManager.worldCams[cam].baseOrtho`
+        /// 停在错误值并随存档复活；只修写入方式**治不了已经坏掉的档**。
+        /// 所以进入时把正确基线记进 ModData，特质一旦不再生效（读档/开门时检查），
+        /// 就把 shootingCamera 的期望尺寸按这条基线写回去，然后清键（只自愈一次）。
+        /// </summary>
+        private const string BaseOrthoKey = "dsp_presbyopia_ortho_base";
+
+        private static void RememberBase(float value)
+        {
+            try { ModData.Set(BaseOrthoKey, value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)); }
+            catch { }
+        }
+
+        private static bool TryReadBase(out float value)
+        {
+            value = 0f;
+            try
+            {
+                string raw = ModData.Get(BaseOrthoKey, null);
+                if (string.IsNullOrEmpty(raw)) return false;
+                return float.TryParse(raw, System.Globalization.NumberStyles.Float,
+                                      System.Globalization.CultureInfo.InvariantCulture, out value) && value > 0f;
+            }
+            catch { return false; }
+        }
+
+        private static void ClearBase()
+        {
+            try { ModData.Set(BaseOrthoKey, ""); } catch { }
+        }
 
         [HarmonyPatch(typeof(StoreUIManager), nameof(StoreUIManager.EnterMagnifyingMode))]
         internal static class NoLensZoomPatch
@@ -92,18 +132,20 @@ namespace TraitsProbablyFun
 
                     // ⚠ 原版这个 Postfix 跑完之后 `magnifyBaseOrthoSize` 已经存好了「进入前的期望尺寸」
                     //   （StoreUIManager.cs:1220）。我们把它记下来，退出时用它还原。
-                    _baseBefore = LetterboxManager.GetIntendedOrthographicSize(shoot);
-                    _touchedCam = shoot;
-                    _touchedView = true;
+                    _shootBaseBefore = LetterboxManager.GetIntendedOrthographicSize(shoot);
+                    _shootRef = shoot;
+                    _shootSaved = true;
+                    if (_shootBaseBefore > 0f) RememberBase(_shootBaseBefore);   // 写进存档，便于「特质移除后自愈」
 
                     float mainIntended = LetterboxManager.GetIntendedOrthographicSize(main);
                     if (mainIntended <= 0f) return;
+                    _shootWrittenTo = mainIntended;
 
                     // ✅ 走原版那套（同时更新 baseOrtho / lastApplied），不再直接写 cam.orthographicSize
                     LetterboxManager.SetIntendedOrthographicSize(shoot, mainIntended);
                     PinMagnifyView(main, shoot);
                     Debug.Log(Plugin.LogTag + " 散光：放大镜视野与正常视野相同（intended ortho "
-                              + mainIntended.ToString("F2") + "；进入前 " + _baseBefore.ToString("F2") + "）");
+                              + mainIntended.ToString("F2") + "；进入前 " + _shootBaseBefore.ToString("F2") + "）");
                 }
                 catch (Exception e)
                 {
@@ -114,10 +156,15 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 退出放大模式：原版会用 `magnifyBaseOrthoSize` 还原（StoreUIManager.cs:1249），
-        /// 那是**进入前**的期望尺寸，本来是对的。这里做的是兜底：
-        ///   · 若特质已被移除（`!Has`），或原版那条还原没跑到（异常/时序），
-        ///     我们显式把 shootingCamera 的期望尺寸写回 `_baseBefore`；
-        ///   · 之后清掉「我改过」的标记，避免下次再误还原别人的值。
+        /// 那正是**进入前**的期望尺寸（= 我们记的 `_shootBaseBefore`）。这里做兜底校对。
+        ///
+        /// 幂等性（owner 要求 ①）：原版刚把 shoot 设回 `magnifyBaseOrthoSize`，我们**再设一次同一个值**。
+        /// 读回来 `GetIntendedOrthographicSize(shoot)` 就该等于 `_shootBaseBefore`：
+        ///   · 相等 → 什么都不做（只清状态），**不产生任何写入，也就不会抖动**；
+        ///   · 不等（原版那条还原没跑到 / 被别的 mod 改了 / 特质已被移除）→ 才写一次。
+        /// `SetIntendedOrthographicSize` 内部是 `num = size * CurrentFactor(); baseOrtho = size;
+        /// lastApplied = num; cam.orthographicSize = num`（LetterboxManager.cs:414-429），
+        /// 同一 size 重复代入结果完全一致（纯函数），没有副作用。
         /// </summary>
         [HarmonyPatch(typeof(StoreUIManager), nameof(StoreUIManager.ExitMagnifyingMode))]
         internal static class ExitMagnifyRestorePatch
@@ -126,18 +173,19 @@ namespace TraitsProbablyFun
             {
                 try
                 {
-                    if (!_touchedView || _touchedCam == null || _baseBefore <= 0f) return;
+                    if (!_shootSaved || _shootRef == null || _shootBaseBefore <= 0f) return;
 
-                    float now = LetterboxManager.GetIntendedOrthographicSize(_touchedCam);
-                    if (!Mathf.Approximately(now, _baseBefore))
+                    float now = LetterboxManager.GetIntendedOrthographicSize(_shootRef);
+                    if (!Mathf.Approximately(now, _shootBaseBefore))
                     {
-                        LetterboxManager.SetIntendedOrthographicSize(_touchedCam, _baseBefore);
+                        LetterboxManager.SetIntendedOrthographicSize(_shootRef, _shootBaseBefore);
                         Debug.Log(Plugin.LogTag + " 散光：退出放大模式，视野期望值还原 "
-                                  + now.ToString("F2") + " → " + _baseBefore.ToString("F2"));
+                                  + now.ToString("F2") + " → " + _shootBaseBefore.ToString("F2"));
                     }
-                    _touchedView = false;
-                    _touchedCam = null;
-                    _baseBefore = 0f;
+                    _shootSaved = false;
+                    _shootRef = null;
+                    _shootBaseBefore = 0f;
+                    _shootWrittenTo = 0f;
                 }
                 catch (Exception e)
                 {
@@ -159,16 +207,17 @@ namespace TraitsProbablyFun
                 if (StartingOptions.Has(StartingOptions.PerkPresbyopia)) return;   // 特质在：被 NoZoomPatch 拦掉，走不到这
                 try
                 {
-                    if (!_touchedView) return;
+                    if (!_shootSaved) return;
                     var shoot = GetShotCamera(__instance);
                     if (shoot == null) return;
 
                     float now = LetterboxManager.GetIntendedOrthographicSize(shoot);
-                    if (Mathf.Approximately(now, _baseBefore)) return;
-                    if (_baseBefore > 0f) LetterboxManager.SetIntendedOrthographicSize(shoot, _baseBefore);
-                    _touchedView = false;
-                    _touchedCam = null;
-                    _baseBefore = 0f;
+                    if (Mathf.Approximately(now, _shootBaseBefore)) return;
+                    if (_shootBaseBefore > 0f) LetterboxManager.SetIntendedOrthographicSize(shoot, _shootBaseBefore);
+                    _shootSaved = false;
+                    _shootRef = null;
+                    _shootBaseBefore = 0f;
+                    _shootWrittenTo = 0f;
                     Debug.Log(Plugin.LogTag + " 散光：特质已移除，缩放时把视野期望值拉回原值");
                 }
                 catch (Exception e)
@@ -194,6 +243,117 @@ namespace TraitsProbablyFun
                 return ui != null && ui.shootingCamera != null ? ui.shootingCamera.GetComponent<Camera>() : null;
             }
             catch { return null; }
+        }
+
+        // ---------------------------------------------------------------- ③ 特质移除后校对（owner 要求 ②）
+
+        /// <summary>
+        /// 校对一次：**若我们还留着一份进入前基线，而当前 `shoot` 的期望尺寸仍是我们写进去的那个异常值**
+        /// ⇒ 强制 Set 回 `_shootBaseBefore`。
+        ///
+        /// 触发面（owner 2026-12 要求）：
+        ///   · `ExitMagnifyingMode` Postfix（见上面，已内含同类判断）
+        ///   · `PlayerStore.BeginDay`（每天开门前跑一次）
+        ///   · 读档（`Plugin.HandleGameLoaded`）
+        ///
+        /// 「移除特质」两种含义都覆盖：
+        ///   · 局内洗点 / 特质失效 → `Has()` 变 false，但我们仍然按基线还原（不看特质）。
+        ///   · 禁用 mod → 本类静态状态随之消失，此时靠**写进存档**的 `dsp_presbyopia_ortho_base`
+        ///     （`TryReadBase`）兜底，见下面的 `SelfHealFromSave`。
+        ///
+        /// 只做「认得出是我留下的值」的还原：`now ≈ _shootWrittenTo`（进入时写进去的 main intended）
+        /// 或者是 `now ≈ _shootBaseBefore` 之外的值且没有别的东西动过 —— 保守起见，只在
+        /// `now ≈ _shootWrittenTo` 时强改，避免误改别的 mod（如"放大镜增强"）特意调过的视野。
+        /// </summary>
+        internal static void Reconcile(string reason)
+        {
+            try
+            {
+                if (!_shootSaved) return;
+                var shoot = _shootRef != null ? _shootRef : GetShotCamera(StoreUIManager.Instance);
+                if (shoot == null || _shootBaseBefore <= 0f) return;
+
+                float now = LetterboxManager.GetIntendedOrthographicSize(shoot);
+                bool stillOurs = _shootWrittenTo > 0f && Mathf.Approximately(now, _shootWrittenTo);
+                bool alreadyOk = Mathf.Approximately(now, _shootBaseBefore);
+
+                if (alreadyOk)
+                {
+                    // 已经回到基线（原版 Exit 自己还原过 / 我们上一轮还原过）→ 清状态，不再写
+                    _shootSaved = false;
+                    _shootRef = null;
+                    _shootBaseBefore = 0f;
+                    _shootWrittenTo = 0f;
+                    return;
+                }
+                if (!stillOurs) return;   // 不是我们留下的值：可能是别的 mod 有意调的，别动
+
+                LetterboxManager.SetIntendedOrthographicSize(shoot, _shootBaseBefore);
+                Debug.Log(Plugin.LogTag + " 散光：视野校对 —— 仍是我留下的 " + now.ToString("F2")
+                          + "，还原为进入前 " + _shootBaseBefore.ToString("F2") + "（" + reason + "）");
+                _shootSaved = false;
+                _shootRef = null;
+                _shootBaseBefore = 0f;
+                _shootWrittenTo = 0f;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 散光：视野校对失败（" + reason + "）" + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 换天 / 开门时跑：先做内存校对，再做存档兜底自愈。
+        /// 由 `PlayerStore.BeginDay` Postfix 调用。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayReconcilePatch
+        {
+            private static void Postfix() { Reconcile("换天"); }
+        }
+
+        /// <summary>
+        /// **禁用 mod 那种「移除」的兜底**：本类静态状态已经没了，只剩存档里那条基线键
+        /// （`dsp_presbyopia_ortho_base`，`RememberBase` 写进去的）。
+        /// 当前值跟它不一样就写回去，然后清键（只自愈一次，避免覆盖玩家后来自己调的视野）。
+        /// </summary>
+        private static void SelfHealFromSave(string reason)
+        {
+            try
+            {
+                float baseSize;
+                if (!TryReadBase(out baseSize)) return;    // 没记录过：没坏，不动
+
+                var shoot = GetShotCamera(StoreUIManager.Instance);
+                if (shoot == null) return;                 // 场景还没建好，等下次
+
+                float now = LetterboxManager.GetIntendedOrthographicSize(shoot);
+                if (!Mathf.Approximately(now, baseSize))
+                {
+                    LetterboxManager.SetIntendedOrthographicSize(shoot, baseSize);
+                    Debug.Log(Plugin.LogTag + " 散光：按存档基线自愈放大镜视野 "
+                              + now.ToString("F2") + " → " + baseSize.ToString("F2") + "（" + reason + "）");
+                }
+                ClearBase();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 散光：存档基线自愈失败 " + e.Message);
+            }
+        }
+
+        /// <summary>读档兜底（由 `Plugin.HandleGameLoaded` 调用）：内存校对 + 存档自愈。</summary>
+        internal static void OnGameLoaded()
+        {
+            Reconcile("读档");
+            SelfHealFromSave("读档");
+        }
+
+        /// <summary>开门兜底（由 `Plugin.OnStoreOpened` 调用）：内存校对 + 存档自愈。</summary>
+        internal static void OnStoreOpened()
+        {
+            Reconcile("开门");
+            SelfHealFromSave("开门");
         }
 
         private static bool _pinning;
