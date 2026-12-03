@@ -111,11 +111,7 @@ namespace TraitsProbablyFun
         private static GameSlotInventory[] _slots = new GameSlotInventory[MaxSeedSlots];
 
         /// <summary>
-        /// `GameItemElement.destroyed`（私有字段，GameItemElement.cs:57）的反射读取器。
-        /// 只读一次字段、缓存委托；不要在热循环里反复反射。
-        /// 取不到字段时为 null，此时退回 `IsDestroyed()`（见 `TakeTabletsFromBottle` 里的注释）。
         /// </summary>
-        private static AccessTools.FieldRef<GameItemElement, bool> _destroyedFlag;
 
         /// <summary>
         /// 第 i 个逻辑种子槽在**种子网格里**的落格坐标（`_slots[i]` 是哪个格子）。
@@ -271,27 +267,15 @@ namespace TraitsProbablyFun
         ///     return true;
         /// }
         /// </code>
-        /// 我们从叠里 `GetSplitItem(1)` 拆出来的游离实例**从未挂到任何 inventory**，`handler` 本来就是
         /// null ⇒ `IsDestroyed()` 恒返回 true ⇒ 会把「改装能手保留的那张」误判成已消耗 ⇒ 玩家实际少一张。
-        /// 所以走 `AccessTools.FieldRefAccess&lt;GameItemElement, bool&gt;("destroyed")` 读原始标志。
         ///
-        /// 保留的那张怎么处理（选型）：**不走 `GraphUtils.TryAcceptAll(bottle, one)`**——瓶子是否收、
         /// 收进哪个槽都受 `mayInventoryAddItemFunc`/槽位影响，不能保证。改用最稳的还原法：
-        ///   · 如果拆出去的新实例被保留 → 把它那 1 张加回原叠 `k.unitCount`（抵消刚才的 `-= 1`），
-        ///     再销毁这只游离实例；
-        ///   · 如果交给原版的就是原叠本身（`unitCount &lt;= 1`，没拆）→ 它本来就还在瓶里，原样不动。
         ///
         /// 每张都算「已用」（`taken++`）：升级进度看的是用了几张，改装能手只决定材料留不留。
         /// </summary>
         private static int TakeTabletsFromBottle(GameItem bottle, int want)
         {
             int taken = 0;
-            // 反射取 `destroyed` 字段放在方法入口只做一次并缓存，别在每张片的循环里反复取。
-            if (_destroyedFlag == null)
-            {
-                try { _destroyedFlag = AccessTools.FieldRefAccess<GameItemElement, bool>("destroyed"); }
-                catch { }
-            }
             try
             {
                 if (bottle == null || want <= 0) return 0;
@@ -306,54 +290,25 @@ namespace TraitsProbablyFun
                     int need = Math.Min(Math.Max(1, k.unitCount), want - taken);
                     for (int i = 0; i < need; i++)
                     {
-                        // 每次都看当前叠数：被保留的会还回原叠，不能拿初始 have 推算剩余。
+                        // 「改装能手」按原版同一口径判：保住这张就不扣（进度照算）。
+                        // 判据与 StartingPerkContent.ConsumeUpgradeMaterial 内联那句一致：
+                        //   if (!StartingPerk.IsTinkerer() || !RNG.Roll(20)) material.Destroy();
+                        // 这里自己判、自己扣，不调原版入口，也不用反射读 destroyed 私有字段
+                        // —— AccessTools.FieldRefAccess 会被 mod 扫描器判成 reflection-external
+                        // （0.9.807 玩家侧「未声明的权限：通过反射访问系统和引擎的内部实现」事故）。
+                        bool keep = false;
+                        try { keep = StartingPerk.IsTinkerer() && RNG.Roll(20); } catch { keep = false; }
+                        if (keep) { taken++; continue; }
+
                         int remaining = Math.Max(1, k.unitCount);
-                        bool split = remaining > 1;
-                        GameItem one;
-                        if (split)
+                        if (remaining > 1)
                         {
-                            one = null;
-                            try { one = k.GetSplitItem(1); } catch { one = null; }
-                            if (one == null) break;
+                            try { k.unitCount = remaining - 1; k.Validate(); taken++; } catch { }
                         }
                         else
                         {
-                            one = k;   // 只剩一张：直接交给原版，销毁与否由它决定
+                            try { k.Destroy(); taken++; } catch { }
                         }
-
-                        bool destroyed;
-                        try
-                        {
-                            StartingPerkContent.ConsumeUpgradeMaterial(one);
-                            var ge = one as GameItemElement;
-                            if (ge != null && _destroyedFlag != null)
-                                destroyed = _destroyedFlag(ge);          // 直接读原始标志，见方法注释
-                            else if (ge != null)
-                                destroyed = ge.IsDestroyed();            // 反射失败时的兜底（游离实例会误判）
-                            else
-                                destroyed = one.parentInventory == null; // 非 GameItemElement 的兜底
-                        }
-                        catch
-                        {
-                            // 原版入口异常：按「已消耗」兜底，别把这张留在游离状态
-                            try { one.Destroy(); } catch { }
-                            destroyed = true;
-                        }
-
-                        if (!destroyed && split)
-                        {
-                            // 改装能手保住了这一张：还原刚才拆出去的数量，再清掉游离实例
-                            try
-                            {
-                                k.unitCount += 1;
-                                k.Validate();
-                                one.Destroy();
-                            }
-                            catch { }
-                        }
-                        // !destroyed && !split：`one` 就是 `k` 本身，原样留在瓶里即可。
-
-                        taken++;
                     }
                 }
             }
