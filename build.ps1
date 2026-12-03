@@ -1,4 +1,4 @@
-﻿# 构建 深空当铺 mod
+# 构建 深空当铺 mod
 #
 #   .\build.ps1            编译，产物落到 .\mod\TraitsProbablyFun.dll
 #   .\build.ps1 -Deploy     编译 + 同步到 游戏\Mods\TraitsProbablyFun\（首次启用要进游戏点确认，之后重编自动加载）
@@ -86,6 +86,16 @@ if (Test-Path $wlAudit) {
     $wlOut = & python $wlAudit $root 2>&1
     $wlOut | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) { throw "[ambition-whitelist] 有特质既不在白名单也不在排除表，构建中断（否则玩家永远抽不到它）" }
+}
+
+# 门禁 6：owner 已定稿图标锁定 —— 美术批量重画不得覆盖 _tools\ICON-LOCK.md 里的图标。
+# （2026-12-01 与 12-03 各被覆盖一次，owner 明确要求「别再第四次了」。）
+# 改动锁定图标时需同步更新 ICON-LOCK.md，否则构建中断。脚本：_tools\check-icon-lock.py
+$iconLock = Join-Path $root '_tools\check-icon-lock.py'
+if (Test-Path $iconLock) {
+    $lockOut = & python $iconLock 2>&1
+    $lockOut | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { throw "[icon-lock] 有 owner 定稿图标被改动，构建中断（确认改动已获批准后更新 _tools\ICON-LOCK.md）" }
 }
 
 & $dotnet build $project -c Release -nologo -v q
