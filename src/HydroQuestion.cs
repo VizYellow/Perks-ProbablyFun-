@@ -110,6 +110,20 @@ namespace TraitsProbablyFun
         private static GameGridInventory _output;
         private static GameSlotInventory[] _slots = new GameSlotInventory[MaxSeedSlots];
 
+        /// <summary>
+        /// 第 i 个逻辑种子槽在**种子网格里**的落格坐标（`_slots[i]` 是哪个格子）。
+        ///
+        /// ⚠ 为什么必须存：`_slots[i]` 的下标语义是「第 i 个槽」（`ApplySeedSlots` 的显隐、
+        /// `RebindNightCallback` / 存档读写全按这个语义），而我们自己的网格是
+        /// `new GridPixelElement(1, MaxSeedSlots + 1)`（`:1739`）⇒ 第 i 个槽本来就在 `(0, i)`。
+        /// 但 `Adopt()`（`:1821`）是**接管运行时已有的窗口**，如果第三方重建/套了一层 row，
+        /// 我们拿到的 `GridPixelElement` 的 `gridWidth` 可能不是 1，此时「按行优先扫描到的第 i 个槽」
+        /// **不等于** `(0, i)` —— 再去 `Attach(slot, 0, i)` 就会把槽塞进别的格子。
+        /// 所以扫描时把坐标一起记下来，`ApplySeedSlots` 新建槽时优先用**扫到的**坐标。
+        /// </summary>
+        private static readonly int[] _slotX = new int[MaxSeedSlots];
+        private static readonly int[] _slotY = new int[MaxSeedSlots];
+
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkHydroQuestion);
 
         // ---------------- 改造（照原版 MaterialDirectory + AnimalCage 的「材料用在机器上」） ----------------
@@ -756,7 +770,16 @@ namespace TraitsProbablyFun
                         if (slot == null)
                         {
                             slot = CreateSeedSlot();
-                            if (!grid.Attach(slot, 0, i)) continue;   // 格子被占（正常不会）
+                            // ⚠ 落格坐标优先用「扫描时记下的那个」（`_slotX/_slotY`）。
+                            //   自己的网格是 1 列时它就等于 (0, i)，和以前完全一致；
+                            //   第三方把网格做成多列时，用 (0, i) 会塞进别的格子（见 `_slotX` 的注释）。
+                            //   判断「记过没有」用 `_slotY` 配一个哨兵：建网格/扫描都会填，未填是默认 0 但
+                            //   (0,0) 也可能是合法槽位，所以用一个小技巧——只要 `_slots[i]` 曾经被扫描赋过值，
+                            //   坐标就是可信的；新建槽（`_slots[i] == null`）时才需要坐标，此时坐标表已由
+                            //   BuildWindow 或上一次扫描填好，直接取用即可。
+                            int ax = _slotX[i];
+                            int ay = _slotY[i];
+                            if (!grid.Attach(slot, ax, ay)) continue;   // 格子被占（正常不会）
                             _slots[i] = slot;
                         }
                         try { if (slot.handler != null && slot.handler.gameObject != null) slot.handler.gameObject.SetActive(true); } catch { }
@@ -1745,6 +1768,9 @@ namespace TraitsProbablyFun
                 var slot = CreateSeedSlot();
                 slots[i] = slot;
                 seedGrid.Attach(slot, 0, i);
+                // 建网格时就把坐标表填上（我们自己的网格恒为 1 列 ⇒ 第 i 个槽就在 (0, i)）。
+                // 不填的话 `ApplySeedSlots` 会读到 0/0 然后往 (0,0) 塞槽。
+                if (i < MaxSeedSlots) { _slotX[i] = 0; _slotY[i] = i; }
             }
             try { seedGrid.Validate(); } catch { }
 
@@ -1846,7 +1872,10 @@ namespace TraitsProbablyFun
                             try { el = seedGrid.GetElement(x, y); } catch { el = null; }
                             var slotEl = el as GameSlotInventory;
                             if (slotEl == null) continue;
-                            _slots[got++] = slotEl;
+                            _slots[got] = slotEl;
+                            _slotX[got] = x;      // ⚠ 连坐标一起记：网格未必是 1 列（见 _slotX 的注释）
+                            _slotY[got] = y;
+                            got++;
                         }
                     }
                 }
