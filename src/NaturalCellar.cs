@@ -28,6 +28,13 @@ namespace TraitsProbablyFun
         /// <summary>「被迫补陈化」的日志只打一次（热路径，别刷屏）。</summary>
         private static bool _loggedForcedAge;
 
+        /// <summary>
+        /// 「这瓶原版酒瓶的发酵加速已经处理过」的标记。跟着物品存档走，
+        /// 保证 `ForeignBarrelSpeedupPatch` 的 BeginDay 兜底对同一瓶只减一次。
+        /// 和木桶/草渣酒醪那套 `DoneTags` 数组并行，互不影响。
+        /// </summary>
+        private const string WineFastTag = "DSP_CELLAR_WINE_FAST_TAG";
+
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkCellar);
 
         // ---------------------------------------------------------------- 别的 mod 的「桶式发酵」也减一天
@@ -79,6 +86,7 @@ namespace TraitsProbablyFun
                     if (all == null || all.Count == 0) return;
 
                     int sped = 0;
+                    int wineSped = 0;
                     foreach (var it in all)
                     {
                         if (it == null) continue;
@@ -112,10 +120,45 @@ namespace TraitsProbablyFun
                             // 不管有没有减成功都打标记：只处理一次，避免变成「每天多减一天」
                             try { it.EnableTag(DoneTags[k]); } catch { }
                         }
+
+                        // ---------------------------------------------------- 原版酒瓶这一档
+                        // 酿酒扩展的主生产线（`BrewingBarrel.cs:430` 走 `WineHelper.TryStartFermentation`）
+                        // 完全**不经过** `WineHelper.StartFermentation`，上面的 Postfix 挂不到；
+                        // 它自己写 `FERMENTATION_TIME_REMAINING_INT`（:446）。这里按标签兜底：
+                        // 发酵中（`WINE_CONTAINER_STATE == 1`）且带剩余天数的瓶子，第一次见到就减
+                        // 掉一天的酵母推进量（`WINE_YEAST_POWER_INT`，取不到按 1）。
+                        // 标记用独立的 `WineFastTag`，与上面的木桶数组机制并行、互不影响。
+                        try
+                        {
+                            if (!it.IsTag(WineFastTag)
+                                && it.IsTag("WINE_CONTAINER_STATE")
+                                && it.GetTagReadonly("WINE_CONTAINER_STATE").GetInt() == 1
+                                && it.IsTag(WineHelper.FERMENTATION_TIME_REMAINING_INT))
+                            {
+                                int remaining = it.GetTagReadonly(WineHelper.FERMENTATION_TIME_REMAINING_INT).GetInt();
+                                int power = 1;
+                                try { power = it.GetTagReadonly("WINE_YEAST_POWER_INT").GetInt(); } catch { }
+                                if (power < 1) power = 1;
+
+                                int next = Math.Max(1, remaining - power);
+                                if (next < remaining)
+                                {
+                                    it.ModifyTag(WineHelper.FERMENTATION_TIME_REMAINING_INT,
+                                        delegate (TagState st) { st.Enable().SetInt(next); });
+                                    wineSped++;
+                                }
+                                it.EnableTag(WineFastTag);   // 只减一次
+                            }
+                        }
+                        catch { }
                     }
                     if (sped > 0)
                     {
                         Debug.Log(Plugin.LogTag + " 天然酒窖：标签兜底发酵 " + sped + " 件各减 1 天（木桶/草渣酒醪）");
+                    }
+                    if (wineSped > 0)
+                    {
+                        Debug.Log(Plugin.LogTag + " 天然酒窖：原版酒瓶发酵 -1 天（" + wineSped + " 瓶，酿酒扩展主生产线）");
                     }
                 }
                 catch (Exception e)
@@ -136,7 +179,17 @@ namespace TraitsProbablyFun
                 {
                     int remaining = __0
                         .GetTagReadonly(WineHelper.FERMENTATION_TIME_REMAINING_INT).GetInt();
-                    if (remaining <= 1) return;      // 已经是最短，不再压
+                    if (remaining <= 1)
+                    {
+                        // 已经是最短，不再压。但**目标标记仍要写**：否则特殊酵母场景下
+                        // 酿酒拓展的 Postfix 把剩余天数重设回 4 后，`LateFermentationSpeedupPatch`
+                        // 找不到 `DSP_CELLAR_TARGET_INT` 就直接返回，天然酒窖整段失效。
+                        __0.ModifyTag("DSP_CELLAR_TARGET_INT",
+                            delegate (TagState state) { state.Enable().SetInt(remaining); });
+                        // 这一瓶已经由本补丁处理过，BeginDay 的原版酒瓶兜底不要再减第二次。
+                        __0.EnableTag(WineFastTag);
+                        return;
+                    }
 
                     // ⚠ 玩家反馈（2026-11-11，打我的人会秃头 / 澈伊）：「发酵 −1 天不生效，
                     // 普通酵母依旧是 2 天」。原因不是没跑到，而是**换算口径**错了：
@@ -156,6 +209,8 @@ namespace TraitsProbablyFun
                     // 下面 `LateFermentationSpeedupPatch`（Priority.Last）会拿这个值把它压回来。
                     __0.ModifyTag("DSP_CELLAR_TARGET_INT",
                         delegate (TagState state) { state.Enable().SetInt(next); });
+                    // 这一瓶已经减过一天，BeginDay 的原版酒瓶兜底别再来一次（否则会变成减两天）。
+                    __0.EnableTag(WineFastTag);
 
                     Debug.Log(Plugin.LogTag + " 天然酒窖：发酵剩余 " + remaining + " - 酵母推进 " + power + " → " + next);
                 }
@@ -231,26 +286,34 @@ namespace TraitsProbablyFun
                     {
                         int before = 0;
                         try { before = AgableHelper.GetAge(__0); } catch { }
-                        try { WineHelper.OnAgeWine(__0); } catch { }
-                        int after = 0;
-                        try { after = AgableHelper.GetAge(__0); } catch { }
-                        if (after > before) continue;
 
-                        // ⚠ 2026-11-24 玩家报「天然酒窖对劣酒扩展的酒不生效」。
-                        //   反编译 HydroHooch（劣酒扩展）：它的 `OnAgeWine` 是 Prefix，且
-                        //     `Traits.Ages(kind)` —— kind 2（fillerweed，劣酒本体）与 kind 5（混合）返回 false；
-                        //     另外**已倒瓶**（`HYDROHOOCH_DECANTED_BOTTLE_TAG`）也直接 return false，
-                        //   也就是那 mod 自己规定「这类酒不陈化」，原版陈化被整段跳过 → 我们的 +3 天自然落空。
-                        //   本特质承诺的是「酿好的酒会陈化 3 天」，所以这里退到**原版陈化原语**
-                        //   `AgableHelper.OnAge(item)`（AGE_INT +1、价值 +AGE_VALUE_MOD_PER_DAY）自己补一天，
-                        //   绕过别人 Prefix 的拦截。只在「调用 OnAgeWine 后 AGE_INT 没涨」时才这么做，
-                        //   没被拦的酒仍然走原版全流程。
-                        try { AgableHelper.OnAge(__0); } catch { }
-                        if (!_loggedForcedAge)
+                        // 无论 `OnAgeWine` 是否抛异常，只要 AGE_INT 没涨，就强制补一天。
+                        bool aged = false;
+                        try
                         {
-                            _loggedForcedAge = true;
-                            Debug.Log(Plugin.LogTag + " 天然酒窖：这瓶酒的原版陈化被别的 mod 拦掉了（"
-                                      + __0.identifier + "），改走 AgableHelper.OnAge 强制补陈化");
+                            WineHelper.OnAgeWine(__0);
+                            aged = AgableHelper.GetAge(__0) > before;
+                        }
+                        catch { }
+
+                        if (!aged)
+                        {
+                            // ⚠ 2026-11-24 玩家报「天然酒窖对劣酒扩展的酒不生效」。
+                            //   反编译 HydroHooch（劣酒扩展）：它的 `OnAgeWine` 是 Prefix，且
+                            //     `Traits.Ages(kind)` —— kind 2（fillerweed，劣酒本体）与 kind 5（混合）返回 false；
+                            //     另外**已倒瓶**（`HYDROHOOCH_DECANTED_BOTTLE_TAG`）也直接 return false，
+                            //   也就是那 mod 自己规定「这类酒不陈化」，原版陈化被整段跳过 → 我们的 +3 天自然落空。
+                            //   本特质承诺的是「酿好的酒会陈化 3 天」，所以这里退到**原版陈化原语**
+                            //   `AgableHelper.OnAge(item)`（AGE_INT +1、价值 +AGE_VALUE_MOD_PER_DAY）自己补一天，
+                            //   绕过别人 Prefix 的拦截。只要「OnAgeWine 抛异常或调用后 AGE_INT 没涨」就这么做，
+                            //   没被拦的酒仍然走原版全流程。
+                            try { AgableHelper.OnAge(__0); } catch { }
+                            if (!_loggedForcedAge)
+                            {
+                                _loggedForcedAge = true;
+                                Debug.Log(Plugin.LogTag + " 天然酒窖：这瓶酒的原版陈化被别的 mod 拦掉了（"
+                                          + __0.identifier + "），改走 AgableHelper.OnAge 强制补陈化");
+                            }
                         }
                     }
 

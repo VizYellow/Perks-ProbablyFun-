@@ -40,9 +40,16 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 我方在这笔里是买方吗？判不出来返回 null（调用方**保守放行**，什么都不改）。
-        /// 语义与项目其它地方一致：client 的意图是 SELL / SELLNBUY ⇒ 对面在卖 ⇒ 我方在买。
+        ///
+        /// ⚠ 2026-12-04 修（玩家实测：「只生效了对玩家不利的那个」/「单开囤货吃不到供水危机加成」）：
+        ///   **SELLNBUY 必须按 `GeneralHelper.IsItemOwned` 分流**，不能只看 intent。
+        ///   原版 `GameItem.OnAddedToWeightedArea` 对「顾客既卖也买」是按**物品归属**决定谁卖谁买的：
+        ///     · `IsItemOwned(item) && (BUY || SELLNBUY)`      → 我方**卖**（GameItem.cs:2096）
+        ///     · `!IsItemOwned(item) && (SELL || SELLNBUY)`    → 我方**买**（GameItem.cs:2129）
+        ///   旧实现把 SELLNBUY 无条件判成「我方买」，于是「我方自有物品卖给 SELLNBUY 顾客」时方向判反：
+        ///   `IsUnfavorableForSide` 把抬价判成不利抹掉、把压价判成有利保留 —— 正好就是玩家看到的现象。
         /// </summary>
-        private static bool? CornerPlayerBuys()
+        private static bool? CornerPlayerBuys(GameItem item)
         {
             try
             {
@@ -53,8 +60,16 @@ namespace TraitsProbablyFun
                 var bp = inst.GetClientBlueprint();
                 if (bp == null) return null;
                 var intent = bp.clientIntent;
-                if (intent == StoreClient.ClientIntent.SELL || intent == StoreClient.ClientIntent.SELLNBUY) return true;
-                if (intent == StoreClient.ClientIntent.BUY) return false;
+                bool owned = true;
+                try { owned = GeneralHelper.IsItemOwned(item); } catch { owned = true; }
+                // 对齐原版 GameItem.OnAddedToWeightedArea（GameItem.cs:2096 / :2129）的 SELLNBUY 双分支：
+                if (intent == StoreClient.ClientIntent.SELL) return !owned ? true : (bool?)null;  // 纯卖：顾客卖、我方买
+                if (intent == StoreClient.ClientIntent.BUY) return owned ? false : (bool?)null;  // 纯买：顾客买、我方卖
+                if (intent == StoreClient.ClientIntent.SELLNBUY)
+                {
+                    // 顾客既卖也买：看这件物品归谁 —— 我方自有 ⇒ 我方卖；顾客的 ⇒ 我方买
+                    return owned ? false : true;
+                }
                 return null;
             }
             catch { return null; }
@@ -146,7 +161,7 @@ namespace TraitsProbablyFun
                 if (!active) return true;
 
                 // 判不出买卖 ⇒ 保守放行（一个字节都不改）
-                bool? playerBuys = CornerPlayerBuys();
+                bool? playerBuys = CornerPlayerBuys(__instance);
                 if (playerBuys == null) return true;
 
                 List<StoreEvent> events = null;
@@ -284,12 +299,13 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    _rowItem = item;                     // RemoveAll 的谓词拿不到 item，暂存给 IsUnfavorableRow
                     if (item == null || sections == null || sections.Count == 0) return;
                     bool active;
                     try { active = CornerMarketActive; } catch { return; }
                     if (!active) return;
 
-                    bool? playerBuys = CornerPlayerBuys();
+                    bool? playerBuys = CornerPlayerBuys(item);
                     if (playerBuys == null) return;      // 判不出方向 ⇒ 保守放行，一行都不动
 
                     for (int s = 0; s < sections.Count; s++)
@@ -307,9 +323,11 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch { }
+                finally { _rowItem = null; }
             }
 
             [ThreadStatic] private static int removedInRow;
+            [ThreadStatic] private static GameItem _rowItem;
 
             private static bool IsUnfavorableRow(ItemFeature f)
             {
@@ -317,7 +335,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (f.featureType != ItemFeature.FeatureType.Event) return false;   // 只动事件修正
-                    bool? pb = CornerPlayerBuys();
+                    bool? pb = CornerPlayerBuys(_rowItem);
                     if (pb == null) return false;
                     int v;
                     try { v = f.GetActualValueModifier(); } catch { return false; }
@@ -347,7 +365,7 @@ namespace TraitsProbablyFun
                 try { active = CornerMarketActive; } catch { return true; }
                 if (!active) return true;
 
-                bool? playerBuys = CornerPlayerBuys();
+                bool? playerBuys = CornerPlayerBuys(__instance);
                 if (playerBuys == null)
                 {
                     // #42 诊断：这两条早退以前**静默**，玩家日志里根本区分不出
