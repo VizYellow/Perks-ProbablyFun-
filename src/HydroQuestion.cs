@@ -1821,8 +1821,34 @@ namespace TraitsProbablyFun
                 var seedGrid = PanelContent(row, "seed") as GridPixelElement;
                 if (seedGrid != null)
                 {
-                    for (int i = 0; i < MaxSeedSlots; i++)
-                        _slots[i] = seedGrid.GetElement(0, i) as GameSlotInventory;
+                    // ⚠ 2026-12-03 #109 第一层修（玩家报「水管水培 + 牧场物语同开，种子过夜后
+                    //   悬停不显示信息」）：
+                    //   以前写死 `seedGrid.GetElement(0, i)` —— 那个坐标是建立在我们自己
+                    //   `GridPixelElement(1, MaxSeedSlots)` 的布局上的。而
+                    //     · `GetElement(x, y)` 内部是 `childElements[y * gridWidth + x]`
+                    //       （GridPixelElement.cs:392-396），**依赖 `gridWidth`**；
+                    //     · `gridWidth` 是 `public readonly int`（GridPixelElement.cs:17），建网格时就定了。
+                    //   所以只要第三方 mod 把种子槽的网格做成多列（或改了格子顺序），
+                    //   `(0, i)` 算出来的下标就会错位、甚至越界抛异常（被外层 catch 吞掉），
+                    //   结果是 `_slots[]` 全为 null ⇒ 后面 `RestoreState` 的 `total` 判据恒为 0
+                    //   ⇒ 每次都掉进「重建兜底」⇒ 重建出来的种子丢了别的 mod 挂的委托 ⇒ 悬停不显示信息。
+                    //
+                    //   现在改成**按行优先遍历整个网格、按出现顺序收集 `GameSlotInventory`**：
+                    //   不管 `gridWidth` 是 1 列还是多列、槽在第几格，都能认出来。
+                    int got = 0;
+                    int gw = Math.Max(1, seedGrid.gridWidth);
+                    int gh = seedGrid.gridHeight;    // 也是 public readonly，同 GridPixelElement.cs:18
+                    for (int y = 0; y < gh && got < MaxSeedSlots; y++)
+                    {
+                        for (int x = 0; x < gw && got < MaxSeedSlots; x++)
+                        {
+                            PixelElement el = null;
+                            try { el = seedGrid.GetElement(x, y); } catch { el = null; }
+                            var slotEl = el as GameSlotInventory;
+                            if (slotEl == null) continue;
+                            _slots[got++] = slotEl;
+                        }
+                    }
                 }
                 _output = PanelContent(row, "output") as GameGridInventory;
                 ApplySeedSlots();     // 读档后按改造进度重新显示/隐藏槽
@@ -2979,19 +3005,36 @@ namespace TraitsProbablyFun
             private static void Prefix(PixelWindow __instance, ref string title)
             {
                 if (!Active || __instance == null || _inside) return;
+
+                // ⚠⚠ 2026-12-03 **存档级 P0**（工坊玩家「粉红战车」报「更新把我存档搞崩了」）：
+                //   这里**绝对不能**调 `EnsureWindowIfExists()`（以前是 `if (!alive) EnsureWindowIfExists();`）。
+                //
+                //   `PixelWindow.SetTitle` 是**全场所有窗口创建时**的必经路径（开物品、开机器、工具箱、
+                //   界面重建……），**包括读档中途**：
+                //
+                //     SaveManager.DecodeNodesInternal 逐个创建物品
+                //       → ToolboxHelper.CreateToolboxWindow()
+                //         → PixelWindow.SetTitle()            ← 走到这里
+                //           → 我们 EnsureWindowIfExists()
+                //             → FindExistingManual()          (本文件 :2383)
+                //               → EmporiumEntry.GetAllItems()  (:2406)  ← 读档中途的嵌套读取
+                //                 → 第三方（双页物品栏 CangKu）的 Prefix 会在这里
+                //                   嵌套调 SaveManager.DecodeNodes → SaveManager.InitHeap()
+                //                   ⇒ **把外层正在用的全局静态字典 SaveManager.itemDict 清空重建**
+                //                   ⇒ 外层回来继续放物品时 itemDict[1] 抛 KeyNotFoundException
+                //                   ⇒ 主背包 107 件物品全部跳过 = 存档看起来被清空。
+                //
+                //   所以这条 Prefix 现在**只负责改标题**：窗口引用死了就直接走，
+                //   把「重新接管窗口」留给 BeginDay / 开门这些**读档已完成**的安全时机
+                //   （`EnsureWindow` 那些调用点都还在）。
+                bool alive = false;
+                try { alive = _window != null && _window.rectTransform != null; } catch { }
+                if (!alive) return;                                   // ← 死窗口：本函数什么都不做
+                if (!ReferenceEquals(__instance, _window)) return;    // 不是我们这扇窗
+
                 _inside = true;
                 try
                 {
-                    bool alive = false;
-                    try { alive = _window != null && _window.rectTransform != null; } catch { }
-                    // ⚠ 这里只能用「接管已有」，**绝不能**用 EnsureWindow()。
-                    //   SetTitle 是全场所有窗口都会走的（开物品、开机器、界面重建……），
-                    //   一整天能被调几百次；老存档读档后 _window 是死的，
-                    //   EnsureWindow() 每次都会在档案箱里再造一张纸条 →
-                    //   物品越攒越多 → 界面重建越来越慢 → 越来越卡 → 闪退
-                    //（玩家反馈 2026-11-11「更新后老存档打开会越来越卡，直到卡闪退」）。
-                    if (!alive) EnsureWindowIfExists();
-                    if (!ReferenceEquals(__instance, _window)) return;
                     string t = TapTitle();
                     if (!string.IsNullOrEmpty(t)) title = t;
                 }
@@ -3300,6 +3343,39 @@ namespace TraitsProbablyFun
                     var slot = _slots != null && i < _slots.Length ? _slots[i] : null;
                     if (slot != null && slot.childItem != null) total++;
                 }
+
+                // ⚠ 2026-12-03 #109 第二层修（同第一层，#109 工坊反馈）：
+                //   上面的 `total` **完全信任 `_slots[]`**。如果 `Adopt()` 没认全槽（第三方改了
+                //   网格布局、槽的 role 变了、或者窗口被别的 mod 套了一层），`_slots` 全是 null
+                //   ⇒ `total` 恒为 0 ⇒ 明明原生存档好好地还原了种子，我们却判定「什么都没还原」
+                //   ⇒ 掉进重建兜底 ⇒ 重建的种子丢掉别的 mod 挂的 `tooltipRichTextFunc` 等委托。
+                //
+                //   兜底：直接扫**窗口实际内容**（不看 `_slots`）。窗口里只要还有任何一件物品，
+                //   就说明原生存档确实带东西回来了，不该重建。
+                //   注意 `_window`/`childElement` 在 Adopt 之后才有值，取不到就跳过这层兜底。
+                if (total == 0)
+                {
+                    try
+                    {
+                        // `PixelWindow.childElement` 是 `PixelElement`（PixelWindow.cs:102），
+                        // 而 `GraphUtils.FindAllChildrenType<T>` 要 `GraphNodeStorage`
+                        // （GraphUtils.cs:593）。`MachineryPanelRow` 实现了 `GraphNodeStorage`
+                        // （MachineryPanelRow.cs:4 / :38 `children => CollectStorage()`），所以走 row。
+                        var row2 = _window != null ? _window.childElement as MachineryPanelRow : null;
+                        if (row2 != null)
+                        {
+                            var inWin = GraphUtils.FindAllChildrenType<GameItem>(row2);
+                            if (inWin != null && inWin.Count > 0)
+                            {
+                                total = inWin.Count;
+                                Debug.Log(Plugin.LogTag + " 水管水培：槽没认全（_slots 计 0），"
+                                          + "但窗口里实际有 " + total + " 件物品 → 判定原生存档已还原，不重建");
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
                 if (total > 0)
                 {
                     Debug.Log(Plugin.LogTag + " 水管水培：窗口里已有 " + total + " 件东西 → 不用保险丝（原生存档已还原）");
