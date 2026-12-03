@@ -52,6 +52,8 @@ namespace TraitsProbablyFun
                 // 这里只读队列就够了，不再需要夜间预抽 + 次日跳抽那一套（已删）。
 
                 var names = new List<string>();
+                // #108 去重索引：与 `ordered` 一一对应（同下标 = 同一个事件），存的是「不含倒计时的键」
+                var keys = new List<string>();
                 var future = mgr.futurEvents;
                 var days = mgr.futurEventsDay;
                 if (future != null && days != null)
@@ -111,8 +113,29 @@ namespace TraitsProbablyFun
                                      + (price ? "·" + Txt.Get("dsp_foreknowledge_price_tag")
                                                 + (detail.Length > 0 ? "：" + detail : "") : "")
                                      + "）";
-                        if (names.Contains(entry)) continue;
-                        names.Add(entry);
+                        // ⚠ 2026-12-03 #108（工坊玩家 Szara：「Some situations cause the Well Informed
+                        //   Scheduled Events to show twice」）：
+                        //   以前去重键是 `entry` 本身，而 `entry` 里**带了倒计时 `d`**（「明天」/「N 天后」）。
+                        //   同一个事件在 `futurEvents` / `futurEventsDay` 里以不同 `d` 入队两次
+                        //   （例如事件扩展的预告纸条 + 原版排期各塞了一份），两个字符串就不一样
+                        //   ⇒ `Contains` 认不出 ⇒ 夜里报两遍。
+                        //
+                        //   改成用「**不含 d 的事件主键**」去重：identifier（没有就退化成 name）+ 价格明细。
+                        //   同一个键只保留**倒计时最小**的那一条（最早的排期才是玩家该看到的）。
+                        string key = (!string.IsNullOrEmpty(e.identifier) ? e.identifier : name)
+                                     + "|" + detail;
+
+                        int dupAt = keys.IndexOf(key);
+                        if (dupAt >= 0)
+                        {
+                            // 同一事件已在表里：只在「这次的排期更早」时替换成更早的那条
+                            if (d < ordered[dupAt].Key)
+                            {
+                                ordered[dupAt] = new KeyValuePair<int, string>(d, entry);
+                            }
+                            continue;
+                        }
+                        keys.Add(key);
                         ordered.Add(new KeyValuePair<int, string>(d, entry));
                     }
                     // 按天数排序（最近的排前面）
