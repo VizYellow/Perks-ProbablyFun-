@@ -244,6 +244,18 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    // ⚠ 2026-12-04 #91+知名恶棍：一贫如洗开局（ROCK_BOTTOM）在 HandleInitialItem
+                    //   （NewGameData.cs:300）里把 playerCash = 0，发生在我们的 Postfix 之后
+                    //   （调用链：EmporiumEntry.cs:387 StartNewGame → :389 AddStartingItem →
+                    //    NewGameData.HandleInitialItem）。如果在这里发钱会被那行清零，而账本已记
+                    //   「已发」⇒ 后续不再补 ⇒ 玩家拿不到钱。一贫如洗时跳过此处发放，把全部发放
+                    //   延迟到 HandleNewGamePerk Postfix（那是在 ROCK_BOTTOM = 0 之后、
+                    //   InitialSave（EmporiumEntry.cs:392）之前，仍然满足「早于存档」）。
+                    if (NewGameData.Instance != null && NewGameData.Instance.startType == NewGameData.StartType.ROCK_BOTTOM)
+                    {
+                        Debug.Log(Plugin.LogTag + " 知名恶棍：一贫如洗开局，延迟到 HandleNewGamePerk 后发钱");
+                        return;   // 不清账本不发钱，让 HandleNewGamePerkPostfix 全权处理
+                    }
                     // ⚠ 顺序不能反：先清账本，再发钱（#95）。清完 ReadPaidCash 返回 -1，
                     //   本局必然补一次全额；补完立刻写账本，不会重复。
                     ResetLedger("新局开始（StartNewGame 后置）");
@@ -266,7 +278,18 @@ namespace TraitsProbablyFun
         {
             private static void Postfix()
             {
-                try { GrantAtStart("开局补差（HandleNewGamePerk 后置）"); }
+                try
+                {
+                    // ⚠ 2026-12-04：一贫如洗开局时 StartNewGamePostfix 跳过了发放（延迟到这里），
+                    //   此时 ROCK_BOTTOM 已把 playerCash 清零（NewGameData.cs:300），这里发钱才留得住。
+                    //   ResetLedger + GrantAtStart 不能无条件做：非 ROCK_BOTTOM 场景下
+                    //   StartNewGamePostfix 已经清账本并全额发过，再 ResetLedger 会让 GrantAtStart
+                    //   重复发一次全额。所以只在 ROCK_BOTTOM（即上面跳过的场景）才 ResetLedger。
+                    bool rockBottom = false;
+                    try { rockBottom = NewGameData.Instance != null && NewGameData.Instance.startType == NewGameData.StartType.ROCK_BOTTOM; } catch { }
+                    if (rockBottom) ResetLedger("HandleNewGamePerk 后置（ROCK_BOTTOM 延迟发放）");
+                    GrantAtStart("开局补差（HandleNewGamePerk 后置）");
+                }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 知名恶棍：HandleNewGamePerk 后置补差失败 " + e.Message); }
             }
         }
