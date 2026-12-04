@@ -307,6 +307,29 @@ namespace TraitsProbablyFun
         // ------------------------------------------------------------------ 电话铃声
 
         internal const string RingtoneKey = "jackie_ringtone";
+        /// <summary>
+        /// 响铃长度开关的 SaveFiles 索引（ModOptions「成龙：电话响铃用原版长度」）。
+        /// 1 = 原版长度（1~5 秒随机）；0 / 未设置 = 默认（7 秒固定，比原版长）。
+        /// 2026-12-04 owner 定稿（工坊玩家「粉红战车」：电话铃声比原版长）。
+        /// </summary>
+        internal const string RingLenKey = "dsp_jackie_ring_len";
+        private static bool? _useVanillaRingLen;
+
+        /// <summary>响铃是否用原版长度（设置开关，默认 false = 7 秒固定）。</summary>
+        internal static bool UseVanillaRingLength()
+        {
+            if (_useVanillaRingLen.HasValue) return _useVanillaRingLen.Value;
+            bool v = false;
+            // 读索引键照 Vanessa.Suppressed 的口径：`SaveFiles.IndexLoad<T>`（IndexSave 只写不读）。
+            try { v = SaveFiles.IndexLoad<string>(RingLenKey, "0") == "1"; } catch { }
+            _useVanillaRingLen = v;
+            return v;
+        }
+
+        /// <summary>设置变更后清缓存 —— ModOptions 的 set 回调**必须**调它：
+        /// `_useVanillaRingLen` 一旦缓存，不失效的话设置里勾选要重启游戏才生效。</summary>
+        internal static void ResetRingLenCache() { _useVanillaRingLen = null; }
+
         private static AudioClip _ringtone;
         private static bool _ringtoneTried;
         private static bool _ringtoneLogged;
@@ -374,6 +397,9 @@ namespace TraitsProbablyFun
             private static void Postfix(PhoneUIManager __instance)
             {
                 if (!Active || __instance == null) return;
+                // 2026-12-04 开关（粉红战车）：勾了「用原版长度」就不覆盖 callTimerRoll，
+                // 保持原版 1~5 秒随机；默认（未勾）才是 7 秒固定。
+                if (UseVanillaRingLength()) return;
                 try
                 {
                     if (_callTimerRollField == null)

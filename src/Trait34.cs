@@ -174,6 +174,7 @@ namespace TraitsProbablyFun
                 if (events == null || events.Count == 0) return true;
 
                 _cornerDepth++;
+                int keptHit = 0, wipedHit = 0;   // #111：命中本物品的「保留 / 屏蔽」两条账，日志与处理同源
                 try
                 {
                     for (int i = 0; i < events.Count; i++)
@@ -186,9 +187,20 @@ namespace TraitsProbablyFun
                             if (d == null || d.value == 0) continue;
                             // 不利 = 抬价（买方视角）或 压价（卖方视角）⇒ 抹掉；有利的照吃
                             bool unfavorable = playerBuys.Value ? (d.value > 0) : (d.value < 0);
-                            if (!unfavorable) continue;
-                            _cornerSaved.Add(new KeyValuePair<NegociationData, int>(d, d.value));
-                            d.value = 0;
+                            // #111：顺手记一下这条是否命中本物品（与日志同口径；抹除本身仍对全表生效，
+                            // 子物品按同一买卖方向结算，这是原 withChild 语义，不动）
+                            bool hit = false;
+                            try { hit = d.IsNegociationDataAffectItem(__instance); } catch { hit = false; }
+                            if (unfavorable)
+                            {
+                                _cornerSaved.Add(new KeyValuePair<NegociationData, int>(d, d.value));
+                                if (hit) wipedHit += d.value;
+                                d.value = 0;
+                            }
+                            else if (hit)
+                            {
+                                keptHit += d.value;
+                            }
                         }
                     }
                     // #97：改走反补丁原始入口，不再重入被补丁链包裹的 GetCurrentValue。
@@ -207,33 +219,25 @@ namespace TraitsProbablyFun
                     _cornerDepth--;
                 }
 
-                // 日志（每个物品 + 侧 只打一次）：把「吃 / 不吃」的理由写清楚，玩家复现时可直接对账
+                // 日志（每个物品 + 侧 只打一次）：#111 对齐判据 —— 以前这里在 finally **还原之后**
+                // 重新对全表求和，被抹掉的那条又加了回来，于是「吃 / 不吃」按混合后的总和判断，
+                // 与上面逐条抹除的真实处理对不上（玩家日志里会出现「+37% 吃」这种读不懂的行）。
+                // 现在直接用抹除循环里记下的 keptHit（保留） / wipedHit（屏蔽），与结算完全同源。
                 try
                 {
-                    int sum = 0;
-                    for (int i = 0; i < events.Count; i++)
-                    {
-                        var list = events[i] != null ? events[i].negociationDatas : null;
-                        if (list == null) continue;
-                        for (int j = 0; j < list.Count; j++)
-                        {
-                            var d = list[j];
-                            if (d == null) continue;
-                            bool hit;
-                            try { hit = d.IsNegociationDataAffectItem(__instance); } catch { hit = false; }
-                            if (hit) sum += d.value;
-                        }
-                    }
+                    if (keptHit == 0 && wipedHit == 0) return false;
                     string side = playerBuys.Value ? "买" : "卖";
                     string id = __instance.identifier ?? "?";
                     if (_cornerLogged.Count > 512) _cornerLogged.Clear();
-                    string key = side + "|" + id + "|" + sum;
-                    if (sum != 0 && _cornerLogged.Add(key))
+                    string key = side + "|" + id + "|" + keptHit + "|" + wipedHit;
+                    if (_cornerLogged.Add(key))
                     {
-                        bool eat = playerBuys.Value ? (sum < 0) : (sum > 0);
-                        Debug.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id + " 修正 " + sum
-                                  + (sum > 0 ? "%" : "%") + " " + (eat ? "吃" : "不吃")
-                                  + "（" + (playerBuys.Value ? "我方买货：抬价不利、压价有利" : "我方卖货：抬价有利、压价不利") + "）");
+                        Debug.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id
+                                  + " —— 保留（有利）" + keptHit + "%，屏蔽（不利）" + wipedHit
+                                  + "%，按 " + keptHit + "% 结算"
+                                  + "（" + (playerBuys.Value
+                                        ? "我方买货：抬价不利→屏蔽、压价有利→保留"
+                                        : "我方卖货：压价不利→屏蔽、抬价有利→保留") + "）");
                     }
                 }
                 catch { }

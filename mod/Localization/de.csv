@@ -1,4 +1,4 @@
-﻿# Start-Spezialisierung: Distributor
+# Start-Spezialisierung: Distributor
 # Begriffe laut offizieller englischer Fassung: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Vertriebspartner
 dsp_distributor_description,"Während deiner Ausbildung unter dem Mentor hast du bereits mit den Lieferantenvertretern gearbeitet. Wer die Lieferkette kontrolliert, ist einen Schritt voraus."
@@ -519,7 +519,7 @@ dsp_admirer_poem_38,"Ich mag es, wenn du still bist: als wärst du abwesend. —
 dsp_admirer_poem_39,"Grün, wie ich dich will, grün. — F. G. Lorca, Romanze vom Schlafwandler"
 dsp_admirer_poem_40,"Ich wäre gern ein Sturzbach, ein Bergstrom, der über rauen Weg und Felsen fließt. — S. Petőfi, Ich wäre ein Fluss"
 dsp_magician_piper_name,Rattenfänger
-dsp_magician_piper_description,"Für jede Ratte, die du auf den Schrottplatz bringst, darfst du einmal zusätzlich durchsuchen."
+dsp_magician_piper_description,"Für jede Ratte, die du auf den Schrottplatz bringst, darfst du einmal zusätzlich durchsuchen. (maximal 10-mal)"
 dsp_careless_tutor_name,Nachlässiger Mentor
 dsp_careless_tutor_description,"Dein Mentor hat die Zeitung nicht gekauft, obwohl er es glaubt. Sie kommt nicht, Ereignisse laufen, stehen aber nicht im Kalender. Ein Zeitungsabo in den Nachtdiensten entfernt das Merkmal."
 dsp_service_newspaper_subscription,Zeitungsabo

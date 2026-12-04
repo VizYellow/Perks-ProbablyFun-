@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,经销商
 dsp_distributor_description,在跟随导师训练期间，你提前打点好了和各个厂家代表之间的关系。把握供货渠道足以让你快人一步。
@@ -518,7 +518,7 @@ dsp_admirer_poem_38,我喜欢你是寂静的，仿佛你消失了一样。——
 dsp_admirer_poem_39,绿啊，我多么爱你这绿色。——洛尔迦《梦游人谣》，戴望舒 译
 dsp_admirer_poem_40,我愿意是急流，山里的小河，在崎岖的路上、岩石上经过。——裴多菲《我愿意是急流》，孙用 译
 dsp_magician_piper_name,魔笛手
-dsp_magician_piper_description,每携带一只老鼠进入垃圾场，你都可以额外进行一次拾荒。
+dsp_magician_piper_description,每携带一只老鼠进入垃圾场，你都可以额外进行一次拾荒。（最多10次）
 dsp_careless_tutor_name,粗心的导师
 dsp_careless_tutor_description,导师忘了给你买报纸，尽管他以为自己买了。你不会收到报纸，事件仍然生效，但不在日历中显示。你可以在夜间服务中订购报纸来移除这一特质。
 dsp_service_newspaper_subscription,订购报纸

@@ -20,6 +20,9 @@ namespace TraitsProbablyFun
     {
         private static List<StartingPerk> _all;
 
+        /// <summary>最后一次搜索文本（筛选/页签变化后 ReapplyCurrent 重放它）。</summary>
+        private static string _lastQuery = "";
+
         /// <summary>
         /// 当前页签（分类）下的全量子集（PerkTabs.SetTabSource 设置）。
         /// 搜索就在它上面过滤；为 null 时退回 _all。
@@ -113,6 +116,7 @@ namespace TraitsProbablyFun
 
         private static void ApplyFilter(string query)
         {
+            _lastQuery = query ?? "";
             try
             {
                 var sorted = ModReflect.GetStatic(typeof(NewGamePerksUI), "sorted") as List<StartingPerk>;
@@ -156,6 +160,16 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 特质搜索：过滤失败 " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 用最后一次搜索文本重放过滤（PerkTabs.ReapplyCurrent 在「组/来源/类型」变化后调用，
+        /// 让搜索结果始终叠在最新子集上）。
+        /// </summary>
+        internal static void ReapplyCurrent()
+        {
+            if (string.IsNullOrEmpty(_lastQuery)) return;   // 没搜过就不用重放（子集本身就是结果）
+            ApplyFilter(_lastQuery);
         }
     }
 }

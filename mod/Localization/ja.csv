@@ -1,4 +1,4 @@
-﻿# 開始時の専精：ディストリビューター
+# 開始時の専精：ディストリビューター
 # 用語は公式英語に準拠：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,ディストリビューター
 dsp_distributor_description,"導師のもとで修業していた頃から、すでに取引先の担当者たちと懇意にしていた。供給網を握れば、一歩先を行ける。"
@@ -519,7 +519,7 @@ dsp_admirer_poem_38,静かにしていてほしい。いないかのように。
 dsp_admirer_poem_39,緑よ、どれほどあなたを想うか、緑。— F. G. ロルカ「夢遊狂のロマンセ」
 dsp_admirer_poem_40,私は奔流になりたい、山の流れになって、険しい道と岩の上を流れていきたい。— S. ペテーフィ「川になりたい」
 dsp_magician_piper_name,笛吹き男
-dsp_magician_piper_description,ゴミ捨て場に連れて行くネズミ1匹につき、追加で1回探索できる。
+dsp_magician_piper_description,ゴミ捨て場に連れて行くネズミ1匹につき、追加で1回探索できる。（最大10回）
 dsp_careless_tutor_name,うっかりした導師
 dsp_careless_tutor_description,導師は新聞を買ったつもりでいるが買っていない。新聞は届かず、イベントは起きるがカレンダーに出ない。夜間サービスで購読すると外せる。
 dsp_service_newspaper_subscription,新聞の定期購読

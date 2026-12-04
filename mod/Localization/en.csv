@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributor
 dsp_distributor_description,"While training under The Mentor you already worked the supplier reps. Controlling the supply chain puts you a step ahead."
@@ -518,7 +518,7 @@ dsp_admirer_poem_38,"I like for you to be still: it is as though you were absent
 dsp_admirer_poem_39,"Green, how I want you, green. - Lorca, Romance Sonambulo (tr. Dai Wangshu)"
 dsp_admirer_poem_40,"I would be a torrent, a mountain stream, passing over the rugged road and the rocks. - Petofi, I Would Be a Torrent (tr. Sun Yong)"
 dsp_magician_piper_name,Pied Piper
-dsp_magician_piper_description,For every rat you carry into the dumping grounds you may scavenge one extra time.
+dsp_magician_piper_description,For every rat you carry into the dumping grounds you may scavenge one extra time. (up to 10 times)
 dsp_careless_tutor_name,Careless Tutor
 dsp_careless_tutor_description,"Your mentor forgot to buy you a newspaper, though he believes he did. You get no newspaper; events still happen but are not shown on the calendar. You can order a newspaper in the night services to remove this trait."
 dsp_service_newspaper_subscription,Newspaper Subscription

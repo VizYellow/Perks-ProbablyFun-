@@ -1,4 +1,4 @@
-﻿# Especialização inicial: Distribuidor
+# Especialização inicial: Distribuidor
 # Terminologia conforme o inglês oficial: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distribuidor
 dsp_distributor_description,"Enquanto treinava sob o Mentor, você já cuidava dos representantes dos fornecedores. Controlar a cadeia de suprimentos te coloca um passo à frente."
@@ -519,7 +519,7 @@ dsp_admirer_poem_38,"Gosto que você fique quieta: é como se estivesse ausente.
 dsp_admirer_poem_39,"Verde, como eu te quero, verde. — F. G. Lorca, Romance do sonâmbulo"
 dsp_admirer_poem_40,"Eu queria ser um torrente, um riacho de montanha, passando pelo caminho áspero e pelas rochas. — S. Petőfi, Eu queria ser um torrente"
 dsp_magician_piper_name,Flautista
-dsp_magician_piper_description,"Para cada rato que você levar ao lixão, pode fazer uma busca extra."
+dsp_magician_piper_description,"Para cada rato que você levar ao lixão, pode fazer uma busca extra. (até 10 vezes)"
 dsp_careless_tutor_name,Tutor descuidado
 dsp_careless_tutor_description,"Seu tutor não comprou o jornal, embora ache que comprou. Você não o recebe; os eventos acontecem mas não aparecem no calendário. Assinar nos serviços noturnos remove este traço."
 dsp_service_newspaper_subscription,Assinatura do jornal

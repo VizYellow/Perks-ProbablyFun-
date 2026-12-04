@@ -1,4 +1,4 @@
-﻿# Spécialité de départ : Distributeur
+# Spécialité de départ : Distributeur
 # Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
 dsp_distributor_name,Distributeur
 dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
@@ -519,7 +519,7 @@ dsp_admirer_poem_38,"J'aime que tu te taises : comme si tu étais absente. — P
 dsp_admirer_poem_39,"Vert, comme je te veux, vert. — F. G. Lorca, Romance du sommeil"
 dsp_admirer_poem_40,"Je voudrais être un torrent, un ruisseau de montagne, passant sur le chemin rude et les rochers. — S. Petőfi, Je voudrais être un torrent"
 dsp_magician_piper_name,Joueur de flûte
-dsp_magician_piper_description,"Pour chaque rat emmené à la décharge, vous pouvez fouiller une fois de plus."
+dsp_magician_piper_description,"Pour chaque rat emmené à la décharge, vous pouvez fouiller une fois de plus. (jusqu'à 10 fois)"
 dsp_careless_tutor_name,Tuteur négligent
 dsp_careless_tutor_description,"Votre mentor n'a pas acheté le journal, même s'il le croit. Vous ne le recevez pas ; les événements ont lieu mais n'apparaissent pas au calendrier. Un abonnement dans les services nocturnes retire ce trait."
 dsp_service_newspaper_subscription,Abonnement au journal

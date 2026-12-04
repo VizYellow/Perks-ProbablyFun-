@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributore
 dsp_distributor_description,"Durante la formazione sotto Il Mentore lavoravi già con gli agenti dei fornitori. Controllare la filiera ti dà un passo di vantaggio."
@@ -519,7 +519,7 @@ dsp_admirer_poem_38,"Mi piace che tu taccia: è come se fossi assente. — P. Ne
 dsp_admirer_poem_39,"Verde, come ti voglio, verde. — F. G. Lorca, Romanza del sonnambulo"
 dsp_admirer_poem_40,"Vorrei essere un torrente, un ruscello di montagna, che passa sul sentiero aspro e le rocce. — S. Petőfi, Vorrei essere un torrente"
 dsp_magician_piper_name,Pifferaio
-dsp_magician_piper_description,Per ogni ratto che porti alla discarica puoi fare una ricerca in più.
+dsp_magician_piper_description,Per ogni ratto che porti alla discarica puoi fare una ricerca in più. (fino a 10 volte)
 dsp_careless_tutor_name,Tutore distratto
 dsp_careless_tutor_description,"Il tuo tutore non ha comprato il giornale, anche se crede di sì. Non lo ricevi; gli eventi accadono ma non compaiono in calendario. L'abbonamento nei servizi notturni rimuove il tratto."
 dsp_service_newspaper_subscription,Abbonamento al giornale

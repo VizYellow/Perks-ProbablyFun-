@@ -1,4 +1,4 @@
-﻿# Specjalizacja startowa: Dystrybutor
+# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Dystrybutor
 dsp_distributor_description,"Podczas szkolenia u Mentora pracowałeś już z przedstawicielami dostawców. Kontrola łańcucha dostaw daje ci przewagę."
@@ -519,7 +519,7 @@ dsp_admirer_poem_38,"Lubię, gdy milczysz: jakby cię nie było. — P. Neruda, 
 dsp_admirer_poem_39,"Zielona, jak ja cię pragnę, zielona. — F. G. Lorca, Romans lunatyka"
 dsp_admirer_poem_40,"Chciałbym być potokiem, górskim strumieniem, płynącym nad stromą drogą i skałami. — S. Petőfi, Chciałbym być potokiem"
 dsp_magician_piper_name,Szczurołap
-dsp_magician_piper_description,Za każdego szczura zabranego na wysypisko możesz przeszukać je jeszcze raz.
+dsp_magician_piper_description,Za każdego szczura zabranego na wysypisko możesz przeszukać je jeszcze raz. (maksymalnie 10 razy)
 dsp_careless_tutor_name,Roztargniony mentor
 dsp_careless_tutor_description,"Mentor nie kupił gazety, choć jest pewien, że kupił. Gazeta nie przychodzi, wydarzenia trwają, ale nie ma ich w kalendarzu. Prenumerata w usługach nocnych usuwa tę cechę."
 dsp_service_newspaper_subscription,Prenumerata gazety

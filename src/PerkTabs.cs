@@ -8,40 +8,59 @@ using UnityEngine.UI;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 选特质界面「可用特性」标题行替换为**分页标签栏**（owner 2026-11-28 需求，本次只做 UI 骨架）。
+    /// 选特质界面「可用特性」标题行替换为**分类标签栏**（owner 2026-12-04 v2：8 组分类 + 全部）。
     ///
-    /// 做法（全部复用已验证的前例）：
-    ///   · 位置 = 原版 `frame.availableLabel`（"可用特性"标题）那一行：隐藏它，把标签栏挂到它同一个父节点、
+    ///   · 位置 = 原版 `frame.availableLabel`（"可用特性"标题）那一行：隐藏它，把标签栏挂到同一个父节点
     ///     同一个 RectTransform 位置（不自造坐标）；
-    ///   · 标签按钮 = 克隆 `frame.continueButton` + `frame.continueLabel`（PerkPresets.AddButton 同款，
-    ///     克隆带 label 控件才有 TMP 材质、子 RectTransform 拉满根节点）；
-    ///   · 切换 = 就地改私有静态 `sorted`（当前 tab 的子集）+ `page=0` + `ModReflect.CallStatic("Rebuild")`
-    ///     （PerkSearch.ApplyFilter 同款）；「全部」tab 恢复全量；
-    ///   · 与搜索联动：PerkSearch 的 _all 换成当前 tab 子集（见 PerkSearch.SetTabSource）；
-    ///   · 占位分类两个：「全部 / 未分类」，文案键 dsp_perk_tab_all / dsp_perk_tab_uncategorized（文件处理补 12 语）。
+    ///   · 标签按钮 = 克隆 `frame.continueButton` + `frame.continueLabel`（PerkPresets.AddButton 同款）；
+    ///   · 切换 = 就地改私有静态 `sorted`（当前 tab ∩ 来源 ∩ 类型的子集）+ `page=0` +
+    ///     `ModReflect.CallStatic("Rebuild")`（PerkSearch 同款）；「全部」恢复全量（再叠筛选）；
+    ///   · 组头一行小字 = 标签行右侧的 `_groupHeader`，显示「当前分组 · 数量」；
+    ///   · 与搜索/筛选联动：PerkSearch.SetTabSource 拿到的是「组 ∩ 来源 ∩ 类型」的子集，
+    ///     搜索文本在其上再过滤；下拉条变化走 ReapplyCurrent 重算整条管线。
     ///
     /// ⚠ 不碰原版标题控件本身（只 SetActive(false) 隐藏），也不删任何 CSV 键。
+    /// ⚠ `NewGamePerksUI.sorted` 的**排序语义**不动：我们只做子集过滤，元素顺序保持 Open 时的
+    ///   cost 排序（组内仍按 cost；分页/预设窗口依赖的「sorted=当前显示集」语义不变）。
     /// </summary>
     internal static class PerkTabs
     {
-        /// <summary>占位分类 id（后续真实分类体系再接线）。</summary>
-        internal static readonly string[] PlaceholderTabs = { "all", "uncategorized" };
+        /// <summary>「全部」tab 的 id（其余 tab id = 组名本身，见 PerkCategories.GroupNames 8 组）。</summary>
+        internal const string TabAll = "all";
 
         internal const string TabAllKey = "dsp_perk_tab_all";
-        internal const string TabUncatKey = "dsp_perk_tab_uncategorized";
+        internal const string GroupAllKey = "dsp_perk_group_all";
+        internal const string GroupHeaderKey = "dsp_perk_group_header";
 
-        private static List<StartingPerk> _all;                 // Open 时抓的全量（未分类 = 全部减已分类，现阶段=全部去掉后为空）
-        private static string _currentTab = "all";
+        private static List<StartingPerk> _all;                 // Open 时抓的全量（原版 cost 排序）
+        private static string _currentTab = TabAll;
         private static readonly List<Button> _tabButtons = new List<Button>();
         private static readonly List<TextMeshProUGUI> _tabLabels = new List<TextMeshProUGUI>();
         private static RectTransform _tabBar;
         private static TextMeshProUGUI _origLabel;
+        private static TextMeshProUGUI _groupHeader;            // 组头一行小字（当前分组 · 数量）
 
-        /// <summary>当前 tab 对应的特质子集（占位阶段：all=全量，uncategorized=空）。</summary>
+        private const float TabWidth = 86f;    // 9 个标签（全部 + 8 组）：9×86 + 8×3 = 798px
+        private const float TabGap = 3f;
+
+        /// <summary>
+        /// 当前 tab（组）∩ 来源 ∩ 类型 的子集（搜索在此基础上再过滤）。
+        /// 顺序保持 _all 的原序（= Open 时的 cost 排序）。
+        /// 多组归属的特质在每个所属组都出现（PerkCategories.InGroup）。
+        /// </summary>
         internal static List<StartingPerk> CurrentTabSource()
         {
-            if (_currentTab == "all" || _all == null) return _all;
-            return new List<StartingPerk>();   // 占位：未分类为空，UI 验证「空分类也能跑通」
+            if (_all == null) return null;
+            var result = new List<StartingPerk>();
+            for (int i = 0; i < _all.Count; i++)
+            {
+                var p = _all[i];
+                if (p == null) continue;
+                if (_currentTab != TabAll && !PerkCategories.InGroup(p.id, _currentTab)) continue;
+                if (!PerkFilters.Passes(p)) continue;
+                result.Add(p);
+            }
+            return result;
         }
 
         [HarmonyPatch(typeof(NewGamePerksUI), nameof(NewGamePerksUI.Open))]
@@ -50,6 +69,7 @@ namespace TraitsProbablyFun
             private static void Postfix()
             {
                 try { BuildTabBar(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质页签：挂标签栏失败 " + e.Message); }
+                try { PerkFilters.OnOpen(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：挂下拉条失败 " + e.Message); }
             }
         }
 
@@ -58,11 +78,11 @@ namespace TraitsProbablyFun
             var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
             var sorted = ModReflect.GetStatic(typeof(NewGamePerksUI), "sorted") as List<StartingPerk>;
             if (frame == null || sorted == null) { Debug.LogWarning(Plugin.LogTag + " 特质页签：拿不到 frame/sorted，跳过"); return; }
+            if (frame.availableSlots == null) { Debug.LogWarning(Plugin.LogTag + " 特质页签：REV16 找不到 availableSlots，跳过"); return; }
 
-            // 每次打开重新抓全量（Open 里 sorted 刚排好序）
+            // 每次打开重新抓全量（Open 里 sorted 刚按 cost 排好）
             _all = new List<StartingPerk>(sorted);
-            _currentTab = "all";
-            PerkSearch.SetTabSource(CurrentTabSource());
+            _currentTab = TabAll;
 
             var label = frame.availableLabel;
             if (label == null) { Debug.LogWarning(Plugin.LogTag + " 特质页签：找不到 availableLabel，跳过"); return; }
@@ -71,6 +91,11 @@ namespace TraitsProbablyFun
             // 标签栏挂在标题同一个父节点上，用标题自己的 RectTransform 当定位参照
             var parent = label.transform.parent;
             var labelRt = label.rectTransform;
+            if (_tabBar != null)
+            {
+                try { UnityEngine.Object.Destroy(_tabBar.gameObject); } catch { }
+                _tabBar = null;
+            }
             var barGo = new GameObject("dsp_perk_tabbar");
             var barRt = barGo.AddComponent<RectTransform>();
             barGo.transform.SetParent(parent, false);
@@ -88,18 +113,52 @@ namespace TraitsProbablyFun
             _tabButtons.Clear();
             _tabLabels.Clear();
             float x = 0f;
-            foreach (var tab in PlaceholderTabs)
+            // tab 0 = 全部，其后 7 组（PerkCategories.GroupNames 顺序）
+            AddTabButton(barRt, frame, TabLabel(TabAllKey, "全部"), new Vector2(x, 0f), TabWidth, 30f, TabAll);
+            x += TabWidth + TabGap;
+            foreach (var group in PerkCategories.GroupNames)
             {
-                string key = tab == "all" ? TabAllKey : TabUncatKey;
-                string text = Txt.Get(key);
-                if (string.IsNullOrEmpty(text) || text == key) text = tab == "all" ? "全部" : "未分类";   // CSV 键没补齐时的兜底
-                float w = 110f;
-                AddTabButton(barRt, frame, text, new Vector2(x, 0f), w, 30f, tab);
-                x += w + 8f;
+                AddTabButton(barRt, frame, group, new Vector2(x, 0f), TabWidth, 30f, group);
+                x += TabWidth + TabGap;
             }
-            SetActiveTab("all");
 
-            Debug.Log(Plugin.LogTag + " 特质页签：标签栏已挂上（" + PlaceholderTabs.Length + " 个占位标签），原标题已隐藏");
+            // 组头一行小字：标签行右端，显示「当前分组 · 数量」（不改网格结构，纯显示）
+            if (_groupHeader != null)
+            {
+                try { UnityEngine.Object.Destroy(_groupHeader.gameObject); } catch { }
+                _groupHeader = null;
+            }
+            var hgo = new GameObject("dsp_perk_group_header");
+            var hrt = hgo.AddComponent<RectTransform>();
+            hgo.transform.SetParent(barRt, false);
+            hrt.anchorMin = new Vector2(0f, 1f);
+            hrt.anchorMax = new Vector2(0f, 1f);
+            hrt.pivot = new Vector2(0f, 1f);
+            hrt.anchoredPosition = new Vector2(x + 8f, -4f);
+            hrt.sizeDelta = new Vector2(240f, 26f);
+            _groupHeader = hgo.AddComponent<TextMeshProUGUI>();
+            try
+            {
+                _groupHeader.font = label.font;
+                _groupHeader.fontSharedMaterial = label.fontSharedMaterial;
+            }
+            catch { }
+            _groupHeader.fontSize = 15f;
+            _groupHeader.enableAutoSizing = false;
+            _groupHeader.alignment = TextAlignmentOptions.Left;
+            _groupHeader.raycastTarget = false;
+            var c = _groupHeader.color; _groupHeader.color = new Color(c.r, c.g, c.b, 0.75f);
+
+            ReapplyCurrent();
+            Debug.Log(Plugin.LogTag + " 特质页签：标签栏已挂上（全部 + " + PerkCategories.GroupNames.Length + " 组，共 "
+                      + _all.Count + " 个特质），bar rect=" + barRt.rect.ToString());
+        }
+
+        private static string TabLabel(string key, string fallback)
+        {
+            string s = null;
+            try { s = Txt.Get(key); } catch { }
+            return (string.IsNullOrEmpty(s) || s == key) ? fallback : s;
         }
 
         private static void AddTabButton(Transform parent, NewGamePerksFrame frame, string text,
@@ -170,10 +229,10 @@ namespace TraitsProbablyFun
                 try { txt.font = labelTemplate.font; txt.fontSharedMaterial = labelTemplate.fontSharedMaterial; } catch { }
             }
             txt.text = text;
-            txt.fontSize = 20f;
+            txt.fontSize = 17f;
             txt.enableAutoSizing = true;
             txt.fontSizeMin = 8f;
-            txt.fontSizeMax = 20f;
+            txt.fontSizeMax = 18f;
             txt.alignment = TextAlignmentOptions.Center;
             var trt = txt.GetComponent<RectTransform>();
             if (trt != null)
@@ -196,12 +255,23 @@ namespace TraitsProbablyFun
             _tabLabels.Add(txt);
         }
 
-        /// <summary>切换分类：改 sorted 为该 tab 子集 + page=0 + Rebuild（PerkSearch 同款）。</summary>
+        /// <summary>当前页签（组）切换：重算「组 ∩ 来源 ∩ 类型」管线并重画。</summary>
         internal static void SelectTab(string tabId)
+        {
+            _currentTab = tabId ?? TabAll;
+            ReapplyCurrent();
+        }
+
+        /// <summary>
+        /// 重算整条显示管线：组 ∩ 来源 ∩ 类型 → sorted → page=0 → Rebuild，
+        /// 然后让搜索框按当前文本在新的子集上再过滤一遍。
+        /// PerkFilters 下拉变化也走这里（单一入口，保证三个控件永远看到同一份状态）。
+        /// </summary>
+        internal static void ReapplyCurrent()
         {
             try
             {
-                _currentTab = tabId;
+                if (_all == null) return;   // ⚠ REV16 结构变化等早退时，绝不碰原版 sorted（清空 = 列表全没）
                 var sorted = ModReflect.GetStatic(typeof(NewGamePerksUI), "sorted") as List<StartingPerk>;
                 var src = CurrentTabSource();
                 if (sorted != null)
@@ -209,11 +279,13 @@ namespace TraitsProbablyFun
                     sorted.Clear();
                     if (src != null) sorted.AddRange(src);
                 }
-                PerkSearch.SetTabSource(src);   // 搜索框在当前 tab 子集上过滤
+                PerkSearch.SetTabSource(src);
                 try { ModReflect.SetStatic(typeof(NewGamePerksUI), "page", 0); } catch { }
                 try { ModReflect.CallStatic(typeof(NewGamePerksUI), "Rebuild"); } catch { }
-                SetActiveTab(tabId);
-                Debug.Log(Plugin.LogTag + " 特质页签：切到「" + tabId + "」，显示 " + (sorted != null ? sorted.Count : 0) + " 个");
+                SetActiveTab(_currentTab);
+                UpdateGroupHeader(src);
+                PerkSearch.ReapplyCurrent();
+                Debug.Log(Plugin.LogTag + " 特质页签：切到「" + _currentTab + "」，显示 " + (sorted != null ? sorted.Count : 0) + " 个");
             }
             catch (Exception e)
             {
@@ -221,18 +293,35 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>高亮当前 tab（简单做法：当前标签文字加粗/放大，其余还原）。</summary>
+        private static void UpdateGroupHeader(List<StartingPerk> src)
+        {
+            if (_groupHeader == null) return;
+            try
+            {
+                string group = _currentTab == TabAll ? TabLabel(GroupAllKey, "全部") : _currentTab;
+                string tpl = TabLabel(GroupHeaderKey, "当前分组：{0} · {1} 个");
+                string text;
+                try { text = string.Format(tpl, group, src != null ? src.Count : 0); }
+                catch { text = group + " · " + (src != null ? src.Count : 0) + " 个"; }
+                _groupHeader.text = text;
+            }
+            catch { }
+        }
+
+        /// <summary>高亮当前 tab（当前标签加粗放大，其余还原）。</summary>
         private static void SetActiveTab(string tabId)
         {
-            for (int i = 0; i < PlaceholderTabs.Length; i++)
+            var tabs = new List<string> { TabAll };
+            tabs.AddRange(PerkCategories.GroupNames);
+            for (int i = 0; i < tabs.Count; i++)
             {
-                bool on = PlaceholderTabs[i] == tabId;
+                bool on = tabs[i] == tabId;
                 if (i < _tabLabels.Count && _tabLabels[i] != null)
                 {
                     try
                     {
                         _tabLabels[i].fontStyle = on ? FontStyles.Bold : FontStyles.Normal;
-                        _tabLabels[i].fontSizeMax = on ? 24f : 20f;
+                        _tabLabels[i].fontSizeMax = on ? 20f : 18f;
                     }
                     catch { }
                 }

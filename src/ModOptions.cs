@@ -151,6 +151,22 @@ namespace TraitsProbablyFun
                     },
                     delegate { return Text("dsp_option_vanessa_off_tooltip", "开启=这位卖 AI 模组的商人不再上门；关闭=「百万大军」照常会来她。特质本身的改造人翻倍等效果不受影响。"); });
 
+                // 2026-12-04（工坊玩家「粉红战车」）：成龙的电话响铃被固定成 7 秒（比原版 1~5 秒长），
+                // 给一个开关让它回到原版长度。索引 `dsp_jackie_ring_len`：1=原版长度 / 0=默认（7 秒，更长）。
+                ModHelper.AddGameOptionToggle(
+                    Plugin.ModId,
+                    GameOptionRegistry.SECTION_DISPLAY,
+                    Jackie.RingLenKey,
+                    delegate { return Text("dsp_option_jackie_ring_len", "成龙：电话响铃用原版长度"); },
+                    delegate { return Jackie.UseVanillaRingLength(); },
+                    delegate (bool on)
+                    {
+                        try { SaveFiles.IndexSave<string>(Jackie.RingLenKey, on ? "1" : "0"); } catch { }
+                        Jackie.ResetRingLenCache();   // 立即生效（StartCalling 每次重读开关）
+                        Debug.Log(Plugin.LogTag + " 设置：成龙响铃长度 = " + (on ? "原版（1~5 秒随机）" : "默认（7 秒固定）"));
+                    },
+                    delegate { return Text("dsp_option_jackie_ring_len_tooltip", "开启=响铃时长回到原版的 1~5 秒随机（铃声旋律不变）；关闭=默认的 7 秒固定响铃。只影响有「成龙」特质时的电话铃声。"); });
+
                 Debug.Log(Plugin.LogTag + " 设置：已注册「界面放大 + 放大百分比」（显示分区）");
             }
             catch (Exception e)
