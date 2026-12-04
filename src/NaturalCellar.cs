@@ -122,17 +122,34 @@ namespace TraitsProbablyFun
                         }
 
                         // ---------------------------------------------------- 原版酒瓶这一档
-                        // 酿酒扩展的主生产线（`BrewingBarrel.cs:430` 走 `WineHelper.TryStartFermentation`）
-                        // 完全**不经过** `WineHelper.StartFermentation`，上面的 Postfix 挂不到；
-                        // 它自己写 `FERMENTATION_TIME_REMAINING_INT`（:446）。这里按标签兜底：
-                        // 发酵中（`WINE_CONTAINER_STATE == 1`）且带剩余天数的瓶子，第一次见到就减
-                        // 掉一天的酵母推进量（`WINE_YEAST_POWER_INT`，取不到按 1）。
-                        // 标记用独立的 `WineFastTag`，与上面的木桶数组机制并行、互不影响。
+                        // 酿酒扩展（AgriExpansion，2026-12-04 反编译核实）的瓶装酒是
+                        // `WineHelper.TryStartFermentation` 的 **Prefix 接管**（AgriWineBottleStartPatch，
+                        // 是它自己的配方时 `return false`，原版 `StartFermentation` 方法体**根本不跑**），
+                        // 它自己写 `FERMENTATION_TIME_REMAINING_INT`（= Nights/2）⇒
+                        // 上面的 `FasterFermentationPatch`（挂在 StartFermentation 上）对它**不生效**，
+                        // 全靠这里的 BeginDay 兜底。
+                        //
+                        // ⚠ 2026-12-04 修（玩家「白令」：「天然酒窖对酿酒扩展的酒不生效」）：
+                        //   以前 `WineFastTag` 打上后**永远不摘**。而扩展的酒瓶可以**反复使用**
+                        //   （AgriWineBottleResetPatch：倒瓶重置回 STATE=0 再酿下一轮）——
+                        //   第一轮快了一天，之后每一轮标记还在 ⇒ 整局再也不加速，玩家看到的就是「不生效」。
+                        //
+                        //   现在：`WINE_CONTAINER_STATE != 1`（倒瓶 / 已完成）时**摘掉** WineFastTag；
+                        //   每一轮发酵从 STATE 0→1 时重新有资格加速一次。
+                        //   规格仍是「酿酒过程减少 1 天」= 每轮只多减一次，不是每晚减。
                         try
                         {
+                            int state = it.IsTag("WINE_CONTAINER_STATE")
+                                ? it.GetTagReadonly("WINE_CONTAINER_STATE").GetInt()
+                                : -1;
+                            if (state != 1 && it.IsTag(WineFastTag))
+                            {
+                                // 本轮发酵已结束（完成 state=2 / 倒瓶重置 state=0）：
+                                // 摘掉「只减一次」标记，下一轮发酵重新有资格快一天。
+                                it.DisableTag(WineFastTag);
+                            }
                             if (!it.IsTag(WineFastTag)
-                                && it.IsTag("WINE_CONTAINER_STATE")
-                                && it.GetTagReadonly("WINE_CONTAINER_STATE").GetInt() == 1
+                                && state == 1
                                 && it.IsTag(WineHelper.FERMENTATION_TIME_REMAINING_INT))
                             {
                                 int remaining = it.GetTagReadonly(WineHelper.FERMENTATION_TIME_REMAINING_INT).GetInt();
@@ -147,7 +164,7 @@ namespace TraitsProbablyFun
                                         delegate (TagState st) { st.Enable().SetInt(next); });
                                     wineSped++;
                                 }
-                                it.EnableTag(WineFastTag);   // 只减一次
+                                it.EnableTag(WineFastTag);   // 本轮已减，本轮内不再减
                             }
                         }
                         catch { }
