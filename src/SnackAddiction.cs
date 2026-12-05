@@ -12,6 +12,24 @@ namespace TraitsProbablyFun
     ///
     /// 吃零食的判定走 `GameItem` 的 TREAT / FOOD 钩子（`SnackAddiction` 里的 Eat 类补丁），
     /// 不直接打 `GameItem.Destroy()`（那是 abstract、无方法体，Harmony 打不了）。
+    ///
+    /// ── 2026-12-07 工坊玩家「欣馨德里」报三症状，反编译定性为三个根因 ──
+    /// 1) 吃零食后柜台特征不刷新（真 bug）：-8% 惩罚是物品特征
+    ///    （addictionSellPenalty / addictionBuyPenalty），挂载/撕除只由
+    ///    `HealthData.RefreshAddictionPenaltyFeatures()`（HealthData.cs:500-508，要求
+    ///    currentClientInstance != null）和 `GameItem.OnAddedToWeightedArea` 触发。
+    ///    我们改完 `_daysSinceSnack` 谁都没通知 ⇒ 柜台上的惩罚特征是陈旧的。
+    ///    修：`EatFromMenu`（`item.Destroy()` 之后）与 `EatSnackPatch.Prefix`（计数 / SaveDays 之后）
+    ///    各调一次 `PlayerStore.Instance?.healthData?.RefreshAddictionPenaltyFeatures()`。
+    /// 2) 纯零食玩家的 -8% 永远挂不上（真 bug）：原版所有挂载点
+    ///    （GameItem.cs:2046/:2112/:2131、HealthData.cs:512）都要求 `HasAnyAddiction()`，
+    ///    而它只认原版四项成瘾（HealthData.cs:599-606）⇒ 纯零食玩家恒 false，惩罚特征不贴。
+    ///    修：`HasAnyAddictionWidenPatch`（Postfix，InWithdrawal 时把 false 放宽成 true）。
+    /// 3) 黑针治不了零食成瘾（设计如此，但要堵浪费）：`CanUseSynaprest() = HasAnyAddiction()`
+    ///    （HealthData.cs:590-592），而黑针治愈池 `GetAddictions()` 只有原版四项。
+    ///    根因 2 放宽后纯零食玩家也能点黑针，但 `RemoveOneRandomAddiction` 抽不到东西 ⇒ 白耗一根针。
+    ///    修：`SynaprestGatePatch`（Prefix）——原版说不能用就照旧；若「无原版成瘾但处于零食戒断」
+    ///    则强制 false 并跳过原方法。
     /// </summary>
     internal static class SnackAddiction
     {
@@ -184,6 +202,10 @@ namespace TraitsProbablyFun
                 Debug.Log(Plugin.LogTag + " 零食成瘾：吃掉 " + item.identifier
                           + "，预支 " + level + " 天，合计 " + (level + DebuffDay) + " 天");
                 item.Destroy();
+
+                // 根因 1：计数改完了，柜台上的惩罚特征（addictionSellPenalty / addictionBuyPenalty）
+                // 还是旧状态，原版只在自己那几条路径上刷新。手动通知一次，否则玩家当场买卖仍按旧惩罚结算。
+                try { PlayerStore.Instance?.healthData?.RefreshAddictionPenaltyFeatures(); } catch { }
             }
             catch (Exception e)
             {
@@ -198,6 +220,51 @@ namespace TraitsProbablyFun
             {
                 if (!InWithdrawal) return;
                 __result += Penalty;
+            }
+        }
+
+        /// <summary>
+        /// 根因 2：原版所有惩罚特征挂载点（GameItem.cs:2046/:2112/:2131、HealthData.cs:512）
+        /// 都先问 `HasAnyAddiction()`，而它只认原版四项（HealthData.cs:599-606）——
+        /// 纯零食玩家恒 false，我们加在 `GetTotalAddictionPenalty` 里的 +8 根本贴不上特征。
+        /// 戒断中就把结果放宽成 true（其余情况保持原样）。
+        /// </summary>
+        [HarmonyPatch(typeof(HealthData), nameof(HealthData.HasAnyAddiction))]
+        internal static class HasAnyAddictionWidenPatch
+        {
+            private static void Postfix(ref bool __result)
+            {
+                if (__result) return;
+                try { if (InWithdrawal) __result = true; } catch { }
+            }
+        }
+
+        /// <summary>
+        /// 根因 3：`CanUseSynaprest() = HasAnyAddiction()`（HealthData.cs:590-592），
+        /// 而黑针治愈池 `GetAddictions()` 只有原版四项。根因 2 放宽后，纯零食玩家也能点黑针，
+        /// 但 `RemoveOneRandomAddiction` 抽不到零食 ⇒ 白耗一根黑针。
+        /// 这里只收回这个口子：没有原版成瘾但处于零食戒断时禁止使用。
+        /// </summary>
+        [HarmonyPatch(typeof(HealthData), nameof(HealthData.CanUseSynaprest))]
+        internal static class SynaprestGatePatch
+        {
+            private static bool Prefix(ref bool __result)
+            {
+                if (!__result) return true;   // 原版说不能用：照旧
+                try
+                {
+                    // HasAnyAddiction 被我们放宽后，纯零食（无原版成瘾）也会返回 true——
+                    // 但黑针的治愈池只有原版四项，抽不到零食 ⇒ 不能让玩家白耗一根针。
+                    bool vanilla = HealthData.IsNicotineAddicted() || HealthData.IsAlcoholAddicted()
+                                   || HealthData.IsNarcoticAddicted() || HealthData.IsGamblingAddicted();
+                    if (!vanilla && InWithdrawal)
+                    {
+                        __result = false;
+                        return false;         // 跳过原方法
+                    }
+                }
+                catch { }
+                return true;
             }
         }
 
@@ -233,6 +300,10 @@ namespace TraitsProbablyFun
                     }
                     _daysSinceSnack = Mathf.Min(_daysSinceSnack, -level);
                     SaveDays();
+
+                    // 根因 1：物品激活这条吃法也改了计数，同样要把柜台特征刷新到最新状态。
+                    try { PlayerStore.Instance?.healthData?.RefreshAddictionPenaltyFeatures(); } catch { }
+
                     StoreUIManager.Instance?.Notify(Txt.Get("dsp_snack_addiction_suppressed"));
                     Debug.Log(Plugin.LogTag + " 零食成瘾：吃了 " + __instance.identifier
                               + "，预支 " + level + " 天，合计 " + (level + DebuffDay) + " 天不犯瘾");
