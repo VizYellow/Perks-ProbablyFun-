@@ -181,7 +181,7 @@ namespace TraitsProbablyFun
         // ---- #34（owner 2026-11-28）----
         /// <summary>囤货居奇：事件的价格修正只在对你有利时生效（cost=3，绿/花点）。</summary>
         public const string PerkCornerMarket = "dsp_corner_market";
-        /// <summary>人力成本：人脉网络 + 夜间服务要付的钱 +30%（cost=-2，红/送点）。</summary>
+        /// <summary>人力成本：人脉网络 + 夜间服务要付的钱 +35%（cost=3，花 3 点，绿）。</summary>
         public const string PerkLaborCost = "dsp_labor_cost";
         /// <summary>装修：开局第一周普通顾客不上门、房东不收租、基础吸引力 +100（cost=2，绿/花点）。</summary>
         public const string PerkRenovation = "dsp_renovation";
@@ -602,8 +602,8 @@ namespace TraitsProbablyFun
             // ---- #34（owner 2026-11-28）----
             // 囤货居奇：cost=3（花 3 点）→ 界面显示 -3，绿（本质是「不吃对我们不利的事件修正」= 好处）
             AddPerk(PerkCornerMarket, 3, StartingPerk.StartingPerkType.POSITIVE);
-            // 人力成本：cost=-2（送 2 点）→ 界面显示 +2，红
-            AddPerk(PerkLaborCost, -2, StartingPerk.StartingPerkType.NEGATIVE);
+            // 人力成本：cost=3（花 3 点）→ 界面显示 -3，绿（owner 2026-12-05：-2 → +3）
+            AddPerk(PerkLaborCost, 3, StartingPerk.StartingPerkType.POSITIVE);
             // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
             AddPerk(PerkRenovation, 2, StartingPerk.StartingPerkType.POSITIVE);
             // 瘾君子：cost=0、owner 2026-11-27 定稿「黄色中性特质」→ NEUTRAL（0 点）
