@@ -24,6 +24,16 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class Byproduct
     {
+        /// <summary>
+        /// 副产标记（owner 2026-12-07）：只有「副业带来的那一次买卖」里的物品享受批发价。
+        /// `Place` 在摆上柜台之前打上；`WholesaleSettlePatch` 只给带这个标记的件结算批发。
+        ///
+        /// ⚠ 这是**现行机制**，不是遗留数据 —— `CleanLegacyFeatures()` 里不要清它。
+        /// 加它的原因：原版任何 `isOfferWholesale = true` 的客户（屠夫 wanted2、拾荒者、矿工…）
+        /// 单件购买都会走 `BuyItem`，以前不区分是谁的货，于是他们自己的商品也被打折。
+        /// </summary>
+        internal const string ByproductGoodsTag = "DSP_BYPRODUCT_GOODS_TAG";
+
         // 供应商 key
         private const string Brewer = "brewer";
         private const string Chemist = "chemist";
@@ -678,6 +688,10 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (GeneralHelper.IsItemOwned(item)) return;   // 自己的货不谈批发价
+                    // owner 2026-12-07：批发价**只限副业带来的那一次买卖**。
+                    // 原版 `isOfferWholesale = true` 的客户（屠夫 wanted2 / 拾荒者 / 矿工…）单件购买
+                    // 也会走到这里；不加这道闸，他们自己的货也会被我们按批发价结算。
+                    if (!item.IsTag(ByproductGoodsTag)) return;
                     int pct = CurrentWholesalePct();
                     if (pct <= 0) return;
                     _settleItem = item;
@@ -741,6 +755,12 @@ namespace TraitsProbablyFun
                 if (!Active) return;
                 try
                 {
+                    // owner 2026-12-07：只有「第二次上门」（副业那次买卖）才重算这一栏。
+                    // 其他带 `isOfferWholesale = true` 的原版客户（屠夫 wanted2 / 拾荒者 / 矿工…）
+                    // 的「批发价」栏交还原版算法（Σ原价 × 折扣），不再套副业的逐件折后之和。
+                    var bpId = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint()?.identifier;
+                    if (string.IsNullOrEmpty(bpId) || !bpId.StartsWith(SecondVisitPrefix, StringComparison.Ordinal)) return;
+
                     int pct = CurrentWholesalePct();
                     if (pct <= 0) return;
 
@@ -808,6 +828,7 @@ namespace TraitsProbablyFun
                             item.DisableTag(WholesalePctTagLegacy);
                             dirty = true;
                         }
+                        // ⚠ `ByproductGoodsTag` 是现行机制，不是遗留数据 —— 这里**不要**清它。
                         if (dirty) n++;
                     }
                     catch { }
@@ -917,6 +938,13 @@ namespace TraitsProbablyFun
         /// </summary>
         private static void Place(GameItem item, bool owned)
         {
+            // owner 2026-12-07：摆上柜台之前先打副产标记 —— 批发价只认这一次买卖
+            // （`WholesaleSettlePatch` / `WholesaleTotalPatch` 都靠它区分「副业的货」）。
+            if (item != null)
+            {
+                try { item.ModifyTag(ByproductGoodsTag, delegate(TagState s) { s.Enable(); }); } catch { }
+            }
+
             var store = PlayerStore.Instance;
             if (store == null) return;
             try
