@@ -81,8 +81,13 @@ namespace TraitsProbablyFun
                 if (adjusted < 0) adjusted = 0;
                 if (adjusted != value)
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 瓷娃娃：" + where + "（受伤 " + store.healthData.woundState
-                              + "）" + (buys.Value ? "买" : "卖") + "价 " + value + " → " + adjusted);
+                    // ⚠ 每次价格计算都走这里（GetCurrentValue/GetNegociatedValue 被 UI 每帧调用）
+                    // ⇒ Enabled 前置，关着诊断时连字符串拼接都不执行（2026-12-07 审核 0.9.815 发现）。
+                    if (DiagSwitch.Enabled)
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 瓷娃娃：" + where + "（受伤 " + store.healthData.woundState
+                                  + "）" + (buys.Value ? "买" : "卖") + "价 " + value + " → " + adjusted);
+                    }
                 }
                 value = adjusted;
             }
