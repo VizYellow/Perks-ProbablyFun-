@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -528,7 +528,7 @@ namespace TraitsProbablyFun
         // ② 人力成本 dsp_labor_cost（cost=-2）
         //
         // 「要付的钱 +30%」的两处标的，现在**两处都做了**，而且互不叠加（各管各的字段）：
-        //   a) 王尔德的人脉网络 = `NetworkUpgrade.GetCost()`（NetworkUpgrade.cs:937-956）⇒ Postfix ×1.3。
+        //   a) 王尔德的人脉网络 = `NetworkUpgrade.GetCost()`（NetworkUpgrade.cs:937-956）⇒ Postfix ×1.355。
         //   b) 夜间服务费 = `StoreService.cost` ⇒ 挂**外层** `PlayerStore.UpdateServiceCost()`（PlayerStore.cs:1232）
         //      的 Postfix（不是 `StoreService.UpdateCost()`，原因见下面 LaborCostServicePatch 的说明）。
         //
@@ -562,12 +562,13 @@ namespace TraitsProbablyFun
         //   INSURANCE 三条各 `cost += startXxxCostBonus`，而 UpdateCost 里 POWER/JANITORIAL 是
         //   **按天数重算覆盖**（`cost = dayCounter/10+5 …`）、INSURANCE 是 `GetTotalEstimatedValue()/400+3`，
         //   所以那三个难度起步加价本来就会被当晚 UpdateCost 洗掉 —— 这是原版既有行为，不是我们要修的 bug，
-        //   只是记一笔：本特质乘出来的价也同样会被下一次 UpdateCost 重算「重置为基准价×1.3」，
+        //   只是记一笔：本特质乘出来的价也同样会被下一次 UpdateCost 重算「重置为基准价×1.355」，
         //   不会累积、不会丢（每次重算后 Postfix 都会再乘一遍）。
         //   （`retailMarkup` 与 LANDLORD_GRACE 的赋值不受影响。）
         // =====================================================================================
         internal static bool LaborCostActive => SafeHas(StartingOptions.PerkLaborCost);
-        private const float LaborCostMultiplier = 1.3f;
+        // owner 2026-12-05：30% → 35%
+        private const float LaborCostMultiplier = 1.35f;
 
         [HarmonyPatch(typeof(NetworkUpgrade), nameof(NetworkUpgrade.GetCost))]
         internal static class LaborCostNetworkPatch
@@ -600,7 +601,7 @@ namespace TraitsProbablyFun
         private const string LaborBaseKeyPrefix = "dsp_labor_base_";
 
         /// <summary>
-        /// 夜间服务费 ×1.3，挂在**外层** `PlayerStore.UpdateServiceCost()`（PlayerStore.cs:1232）的 Postfix 上，
+        /// 夜间服务费 ×1.355，挂在**外层** `PlayerStore.UpdateServiceCost()`（PlayerStore.cs:1232）的 Postfix 上，
         /// 而不是挂在每个服务的 `StoreService.UpdateCost()` 上 —— 因为本 mod 里 `NewPerks.ServiceCostKeepPatch`
         /// 已经对 `UpdateCost` 做了 Postfix，会把清洁费/保险**盖成固定价**；两个 Postfix 谁先跑是一个
         /// 不确定的排序问题。挂外层之后：内层所有（原版 + NewPerks 的校正）都算完 → 我们最后乘，顺序确定。
@@ -629,7 +630,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 把一条服务的 cost 乘 1.3。
+        /// 把一条服务的 cost 乘 1.35。
         /// <paramref name="recomputedBase"/> = true 表示调用方刚刚让 UpdateCost 从基准值重算过这条服务
         /// （可以安全地「在当前值上乘」）；false 表示这条服务的 cost 不会被重算（常数价），
         /// 必须固定在 ModData 记下的基准价上乘，否则会跨夜/跨档复利。
@@ -674,7 +675,7 @@ namespace TraitsProbablyFun
         /// 闭店面板自己会重跑两条服务的 `UpdateCost()`（EndOfDayUIManager.cs:170-181
         /// `GetDebrisRemovalService()?.UpdateCost()` / `GetCurrentConverterService()?.UpdateCost()`，
         /// 在玩家按「结束这一天」**之前**），那会把基准价重算回来 ⇒ 面板上这两行会显示未加价的价格，
-        /// 与当晚实扣不一致。这里在面板建好之后再补一次 ×1.3（这两条刚刚重算过，乘当前值幂等）。
+        /// 与当晚实扣不一致。这里在面板建好之后再补一次 ×1.355（这两条刚刚重算过，乘当前值幂等）。
         /// </summary>
         [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.InitUI))]
         internal static class LaborCostEndOfDayPanelPatch

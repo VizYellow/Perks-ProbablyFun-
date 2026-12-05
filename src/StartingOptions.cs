@@ -202,6 +202,11 @@ namespace TraitsProbablyFun
         public const string PerkPaidTraining = "dsp_paid_training";       // 付费深造 2（绿：槽位 +3、648 债务按周还）            // 幸运补给 0（绿，乔治奥每周带幸运药水上门）
         public const string PerkSunday = "dsp_sunday";                     // 礼拜日 -1（绿：每天+1顾客、礼拜日无普通顾客、收到葡萄酒+蒙福幸运+7）
         public const string PerkCareerAdvice = "dsp_career_advice";        // 生涯咨询服务 +1（绿：初始特性槽位 -1，因赞助商广告显示为正面）
+        public const string PerkNoManSky = "dsp_no_man_sky";               // 无人深空 2（红：每天 -2 普通顾客）
+        public const string PerkPorcelainDoll = "dsp_porcelain_doll";      // 瓷娃娃 3（红：出门重伤、受伤时交易 -5%）
+        public const string PerkMissionCovers = "dsp_mission_covers";      // 碟中谍 2（黄：收尾人/销毁罪证减价减效、调查进度保留）
+        public const string PerkCivicDuty = "dsp_civic_duty";              // 公民义务 2（红：杀改造体无奖励、放走罚 100）
+        public const string PerkBulkRecharge = "dsp_bulk_recharge";        // 多充多送 -3（绿：王尔德网络消费 1:1 返恩惠）
 
         public static readonly string[] PerkIds =
         {
@@ -240,6 +245,7 @@ namespace TraitsProbablyFun
             PerkKeenNose,
             PerkLaggingMarket,
             PerkMoneyLaundering,
+            PerkNoManSky, PerkPorcelainDoll, PerkMissionCovers, PerkCivicDuty, PerkBulkRecharge,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -623,6 +629,17 @@ namespace TraitsProbablyFun
             // 生涯咨询服务：+1（绿）—— 初始特性槽位上限 -1（「专业的咨询师替你排除了职业生涯的一切岔路」），
             // 因赞助商广告而显示为正面。效果由 extraPerkSlots: -1 实现（2026-11-20 定稿，原为无效果纯玩笑）。
             AddPerk(PerkCareerAdvice, -1, StartingPerk.StartingPerkType.POSITIVE, extraPerkSlots: -1);
+            // ── 以下 5 条：owner 2026-12-05 设计稿（点数符号已翻转，正负面维持原判）──
+            // 无人深空 -2（红）：每天减少 2 名普通顾客。
+            AddPerk(PerkNoManSky, -2, StartingPerk.StartingPerkType.NEGATIVE);
+            // 瓷娃娃 -3（红）：出门时会受到重伤；受伤时交易价格 5% 不利。
+            AddPerk(PerkPorcelainDoll, -3, StartingPerk.StartingPerkType.NEGATIVE);
+            // 碟中谍 -2（黄）：收尾人/销毁罪证价格与效果减半；嫌疑归零不清调查进度。
+            AddPerk(PerkMissionCovers, -2, StartingPerk.StartingPerkType.NEUTRAL);
+            // 公民义务 -2（红）：杀改造体不给信用点/治安部声望；放走罚 100 信用点。
+            AddPerk(PerkCivicDuty, -2, StartingPerk.StartingPerkType.NEGATIVE);
+            // 多充多送 3（绿）：王尔德网络每花 1 信用点 +1 恩惠。
+            AddPerk(PerkBulkRecharge, 3, StartingPerk.StartingPerkType.POSITIVE);
             Speculator.ResetSession();
             HarshBargain.ResetSession();
             Silvertongue.ResetSession();

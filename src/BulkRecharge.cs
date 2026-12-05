@@ -1,0 +1,85 @@
+using System;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 多充多送（-3 点，绿）：在王尔德的人脉网络中每花费一点信用点就获得一点王尔德的恩惠。
+    /// （owner 2026-12-05 设计稿）
+    ///
+    /// 实现：王尔德网络里买东西的唯一扣款点 = `WildNetworkUI.OnUseClicked()`
+    /// （WildNetworkUI.cs:560-585，**private** ⇒ 懒挂 + AccessTools.Method 字面量名，
+    /// 扫描器放行；同时避开 WildNetworkUI 静态构造在加载期被触发的风险）：
+    ///   · 恩惠先抵、不足部分扣信用点 `playerCash -= num`；
+    ///   · Prefix 记购买前 playerCash，Postfix 算「实际花的信用点」，1:1 返王尔德恩惠；
+    ///   · 用恩惠付掉的部分不返（恩惠换恩惠 = 无意义，spec 说的是「信用点」）；
+    ///   · 免费解锁（EnsureUnlocks 之类）不花钱 → 返 0，天然幂等；
+    ///   · 王尔德配给站（WildRation）只花恩惠不花信用点 → 不触发。
+    /// </summary>
+    internal static class BulkRecharge
+    {
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkBulkRecharge);
+
+        private static bool _installed;
+        private static int _cashBefore;
+
+        /// <summary>由 DeferredPatches 在读档 / 开门 / 新局时调用（幂等）。</summary>
+        internal static bool EnsureInstalled(string reason)
+        {
+            if (_installed) return true;
+            try
+            {
+                var m = AccessTools.Method(typeof(WildNetworkUI), "OnUseClicked");
+                if (m == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 多充多送：找不到 WildNetworkUI.OnUseClicked，下次再试");
+                    return false;
+                }
+                var h = new Harmony(Plugin.ModId + ".bulkrecharge");
+                h.Patch(m, prefix: Har(nameof(BuyPrefix)), postfix: Har(nameof(BuyPostfix)));
+                _installed = true;
+                Debug.Log(Plugin.LogTag + " 多充多送：补丁已挂上（" + reason + "）");
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 多充多送：挂补丁失败（下次再试）" + e.Message);
+                return false;
+            }
+        }
+
+        private static HarmonyMethod Har(string name)
+        {
+            return new HarmonyMethod(typeof(BulkRecharge).GetMethod(name,
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic));
+        }
+
+        private static void BuyPrefix()
+        {
+            var store = PlayerStore.Instance;
+            _cashBefore = store != null ? store.playerCash : 0;
+        }
+
+        private static void BuyPostfix()
+        {
+            try
+            {
+                if (!Active) return;
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+
+                int spent = _cashBefore - store.playerCash;
+                if (spent <= 0) return;                     // 没花信用点（全恩惠付 / 免费解锁）
+
+                store.wildFavor += spent;
+                Debug.Log(Plugin.LogTag + " 多充多送：王尔德网络消费 " + spent
+                          + " 信用点 → 恩惠 +" + spent + "（现 " + store.wildFavor + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 多充多送：返恩惠失败 " + e.Message);
+            }
+        }
+    }
+}

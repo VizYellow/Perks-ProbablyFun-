@@ -743,7 +743,7 @@ dsp_hydro_bottle_empty,瓶は空です。
 dsp_corner_market_name,買い占め
 dsp_corner_market_description,イベントによる価格補正は、あなたに有利なときだけ適用される。
 dsp_labor_cost_name,人件費
-dsp_labor_cost_description,ワイルドの人脈と夜間サービスの費用が30%上がる。
+dsp_labor_cost_description,ワイルドの人脈と夜間サービスの費用が35%上がる。
 dsp_renovation_name,改装
 dsp_renovation_description,開始時に店の改装 I が解放される。最初の1週間は通常の客が来ず、大家も家賃を取り立てない。
 dsp_addict_name,中毒者
@@ -762,3 +762,14 @@ dsp_money_laundering_legacy_notice,資金洗浄：旧版の「借金」は廃止
 dsp_opening_bonus_expired,開店祝い：取引ボーナスを使い切り、このパークは消滅しました。
 dsp_charm_mushroom_menu,コーヒー豆を与える
 dsp_charm_mushroom_no_coffee,魅惑キノコ：コーヒー豆を持っていません。
+
+dsp_no_man_sky_name,ノーマンズスカイ
+dsp_no_man_sky_description,毎日、普段の客が2人減る。
+dsp_porcelain_doll_name,磁器人形
+dsp_porcelain_doll_description,店を出ると深刻な負傷を負う。負傷中は取引価格が5%不利になる。
+dsp_mission_covers_name,揉み消し屋
+dsp_mission_covers_description,修理工と証拠隠滅サービスの料金と効果が半分になる。犯罪容疑がゼロになっても調査進捗は消えなくなる。
+dsp_civic_duty_name,市民の義務
+dsp_civic_duty_description,強化人間を殺してもクレジットと治安の評判の報酬は得られず、見逃すと100クレジットの罰金を科される。
+dsp_bulk_recharge_name,まとめチャージ
+dsp_bulk_recharge_description,ワイルドの人脈ネットワークでクレジットを1使うごとに、ワイルドの恩恵が1点入る。

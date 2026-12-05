@@ -743,7 +743,7 @@ dsp_hydro_bottle_empty,La botella está vacía.
 dsp_corner_market_name,Acaparamiento
 dsp_corner_market_description,Las modificaciones de precio causadas por eventos solo se aplican cuando te favorecen.
 dsp_labor_cost_name,Coste de la mano de obra
-dsp_labor_cost_description,Los contactos de Wild y los servicios nocturnos cuestan un 30 % más.
+dsp_labor_cost_description,Los contactos de Wild y los servicios nocturnos cuestan un 35 % más.
 dsp_renovation_name,Reforma
 dsp_renovation_description,Renovación de la tienda I se desbloquea desde el principio. Durante la primera semana no habrá clientes normales y el casero no cobrará el alquiler.
 dsp_addict_name,Adicto
@@ -762,3 +762,14 @@ dsp_money_laundering_legacy_notice,Blanqueo: la antigua "deuda" ya no existe - a
 dsp_opening_bonus_expired,Bonificacion inicial: la bonificacion comercial se agoto y el perk desaparecio.
 dsp_charm_mushroom_menu,Dar un grano de cafe
 dsp_charm_mushroom_no_coffee,Hongo encantador: no tienes granos de cafe.
+
+dsp_no_man_sky_name,No Man's Sky
+dsp_no_man_sky_description,"Cada día, 2 clientes habituales menos."
+dsp_porcelain_doll_name,Muñeca de porcelana
+dsp_porcelain_doll_description,"Al salir de la tienda sufres una herida grave. Mientras estés herido, todos los precios de comercio se mueven un 5% en tu contra."
+dsp_mission_covers_name,Encubridor
+dsp_mission_covers_description,El arreglador y el servicio de destrucción de pruebas cuestan y funcionan a la mitad. El progreso de la investigación ya no desaparece cuando tu sospecha criminal llega a cero.
+dsp_civic_duty_name,Deber cívico
+dsp_civic_duty_description,"Matar a un cíborg no otorga créditos ni reputación de seguridad, y perdonarlo cuesta una multa de 100 créditos."
+dsp_bulk_recharge_name,Recarga por volumen
+dsp_bulk_recharge_description,Cada crédito que gastes en la red de Wilde te otorga un punto de favor de Wilde.

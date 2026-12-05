@@ -735,7 +735,7 @@ dsp_hydro_bottle_empty,The bottle is empty.
 dsp_corner_market_name,Corner the Market
 dsp_corner_market_description,Price modifiers caused by events only take effect when they benefit you.
 dsp_labor_cost_name,Labor Costs
-dsp_labor_cost_description,Wilde's connections and the nightly services cost 30% more.
+dsp_labor_cost_description,Wilde's connections and the nightly services cost 35% more.
 dsp_renovation_name,Renovation
 dsp_renovation_description,"Store Renovation I is unlocked from the start. For the first week there will be no regular customers, and the landlord will not collect rent."
 dsp_addict_name,Addict
@@ -754,3 +754,14 @@ dsp_money_laundering_legacy_notice,Money Laundering: the old "debt" is gone - it
 dsp_opening_bonus_expired,Opening Bonus: the trade bonus has run out and the perk is gone.
 dsp_charm_mushroom_menu,Feed coffee bean
 dsp_charm_mushroom_no_coffee,Charm Mushroom: you have no coffee beans.
+
+dsp_no_man_sky_name,No Man's Sky
+dsp_no_man_sky_description,"Every day, 2 regular customers fewer."
+dsp_porcelain_doll_name,Porcelain Doll
+dsp_porcelain_doll_description,"You take a serious wound whenever you leave the store. While wounded, all trade prices move 5% against you."
+dsp_mission_covers_name,Cover-Up Artist
+dsp_mission_covers_description,The fixer and the evidence-destruction service cost half as much and are half as effective. Your investigation progress no longer disappears when criminal suspicion drops to zero.
+dsp_civic_duty_name,Civic Duty
+dsp_civic_duty_description,"Killing a cyborg grants no credit or security reputation reward, and sparing one costs a 100-credit fine."
+dsp_bulk_recharge_name,Bulk Recharge
+dsp_bulk_recharge_description,Every credit you spend in Wilde's network grants you one point of Wilde's Favor.

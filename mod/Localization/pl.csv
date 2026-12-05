@@ -743,7 +743,7 @@ dsp_hydro_bottle_empty,Butelka jest pusta.
 dsp_corner_market_name,Spekulacja
 dsp_corner_market_description,"Modyfikacje cen z wydarzeń działają tylko wtedy, gdy są dla ciebie korzystne."
 dsp_labor_cost_name,Koszty pracy
-dsp_labor_cost_description,Kontakty Wilda i nocne usługi kosztują o 30% więcej.
+dsp_labor_cost_description,Kontakty Wilda i nocne usługi kosztują o 35% więcej.
 dsp_renovation_name,Remont
 dsp_renovation_description,"Renowacja sklepu I jest odblokowana od początku. W pierwszym tygodniu nie przychodzą zwykli klienci, a właściciel nie pobiera czynszu."
 dsp_addict_name,Uzależniony
@@ -762,3 +762,14 @@ dsp_money_laundering_legacy_notice,Pranie pieniedzy: stary "dlug" zniknal - tera
 dsp_opening_bonus_expired,Bonus otwarcia: bonus handlowy sie wyczerpal i perk zniknal.
 dsp_charm_mushroom_menu,Podaj ziarno kawy
 dsp_charm_mushroom_no_coffee,Czarujacy grzyb: nie masz ziaren kawy.
+
+dsp_no_man_sky_name,No Man's Sky
+dsp_no_man_sky_description,Codziennie o 2 stałych klientów mniej.
+dsp_porcelain_doll_name,Porcelanowa lalka
+dsp_porcelain_doll_description,"Wychodząc ze sklepu, odnosisz poważną ranę. Dopóki jesteś ranny, wszystkie ceny handlu przesuwają się o 5% na twoją niekorzyść."
+dsp_mission_covers_name,Spec od zatuszowania
+dsp_mission_covers_description,"Pan naprawiacz i usluga niszczenia dowodow kosztuja i dzialaja w polowie. Postep sledztwa nie znika juz, gdy twoje podejrzenie kryminalne spadnie do zera."
+dsp_civic_duty_name,Obowiązek obywatelski
+dsp_civic_duty_description,"Zabicie cyborga nie daje kredytow ani reputacji bezpieki, a puszczenie go kosztuje grzywnę 100 kredytow."
+dsp_bulk_recharge_name,Zakup hurtem
+dsp_bulk_recharge_description,Kazdy kredyt wydany w sieci Wilde'a daje ci jeden punkt przychylnosci Wilde'a.

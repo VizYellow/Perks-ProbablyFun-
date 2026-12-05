@@ -736,7 +736,7 @@ dsp_hydro_bottle_empty,O frasco está vazio.
 dsp_corner_market_name,Açambarcamento
 dsp_corner_market_description,As modificações de preço causadas por eventos só se aplicam quando são favoráveis a você.
 dsp_labor_cost_name,Custo de mão de obra
-dsp_labor_cost_description,Os contatos do Wild e os serviços noturnos custam 30% mais.
+dsp_labor_cost_description,Os contatos do Wild e os serviços noturnos custam 35% mais.
 dsp_renovation_name,Reforma
 dsp_renovation_description,Reforma da Loja I é desbloqueada desde o início. Na primeira semana não vêm clientes normais e o locador não cobra o aluguel.
 dsp_addict_name,Viciado
@@ -755,3 +755,14 @@ dsp_money_laundering_legacy_notice,Lavagem de dinheiro: a antiga "divida" acabou
 dsp_opening_bonus_expired,Bonus de abertura: o bonus comercial acabou e o perk sumiu.
 dsp_charm_mushroom_menu,Dar um grao de cafe
 dsp_charm_mushroom_no_coffee,Cogumelo encantado: voce nao tem graos de cafe.
+
+dsp_no_man_sky_name,No Man's Sky
+dsp_no_man_sky_description,"Todos os dias, 2 clientes regulares a menos."
+dsp_porcelain_doll_name,Boneca de porcelana
+dsp_porcelain_doll_description,"Ao sair da loja você sofre um ferimento grave. Enquanto estiver ferido, todos os preços de negócio movem 5% contra você."
+dsp_mission_covers_name,Artista do abafamento
+dsp_mission_covers_description,O consertador e o serviço de destruição de provas custam e funcionam pela metade. O progresso da investigação não desaparece mais quando sua suspeita criminal chega a zero.
+dsp_civic_duty_name,Dever cívico
+dsp_civic_duty_description,"Matar um ciborgue não dá créditos nem reputação de segurança, e poupar um custa uma multa de 100 créditos."
+dsp_bulk_recharge_name,Recarga em quantidade
+dsp_bulk_recharge_description,Cada crédito gasto na rede de Wilde concede um ponto de Favor de Wilde.

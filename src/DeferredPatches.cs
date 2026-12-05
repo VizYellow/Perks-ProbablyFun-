@@ -47,6 +47,14 @@ namespace TraitsProbablyFun
             // 目标是 `AugHelper`（静态构造碰本地化，绝不能走 PatchAll）→ 同样在这一步懒挂。
             Try(reason, "TaintedWitness", () => TaintedWitness.EnsureInstalled(reason));
 
+            // 公民义务（owner 2026-12-05）：杀改造体无奖励 / 放走罚 100。
+            // 目标同样是 `AugHelper`（静态构造碰本地化）→ 与污点证人同一时机懒挂。
+            Try(reason, "CivicDuty", () => CivicDuty.EnsureInstalled(reason));
+
+            // 多充多送（owner 2026-12-05）：王尔德网络消费 1:1 返恩惠。
+            // 目标 WildNetworkUI.OnUseClicked 是 private ⇒ 同样懒挂（不走 PatchAll）。
+            Try(reason, "BulkRecharge", () => BulkRecharge.EnsureInstalled(reason));
+
             // 随叫随到（owner 2026-11-25）：联系人冷却 -1 天 + 叫了立刻上门。
             Try(reason, "SummonAnytime", () => SummonAnytime.EnsureInstalled(reason));
 

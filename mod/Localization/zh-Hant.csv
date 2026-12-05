@@ -735,7 +735,7 @@ dsp_hydro_bottle_empty,瓶子是空的。
 dsp_corner_market_name,囤貨居奇
 dsp_corner_market_description,事件帶來的價格修正只在對你有利時生效。
 dsp_labor_cost_name,人力成本
-dsp_labor_cost_description,王爾德的人脈網絡和夜間服務加價30%。
+dsp_labor_cost_description,王爾德的人脈網絡和夜間服務加價35%。
 dsp_renovation_name,裝修
 dsp_renovation_description,開局解鎖店鋪翻新I。第一週不會有普通顧客，房東也不會收租。
 dsp_addict_name,癮君子
@@ -754,3 +754,14 @@ dsp_money_laundering_legacy_notice,洗錢：舊版的「債務」已廢棄，改
 dsp_opening_bonus_expired,開門紅：交易獎勵已經用完，這個特質已經消失。
 dsp_charm_mushroom_menu,用咖啡豆催熟
 dsp_charm_mushroom_no_coffee,魅惑菇：身上沒有咖啡豆。
+
+dsp_no_man_sky_name,無人深空
+dsp_no_man_sky_description,每天減少2名普通顧客。
+dsp_porcelain_doll_name,瓷娃娃
+dsp_porcelain_doll_description,出門時會受到重傷。在受傷時受到5%交易懲罰。
+dsp_mission_covers_name,碟中諜
+dsp_mission_covers_description,收尾人、銷毀罪證的價格和效果減半。調查進度不會因犯罪嫌疑度歸零而消失。
+dsp_civic_duty_name,公民義務
+dsp_civic_duty_description,殺死改造體不會給予信用點和治安部聲望獎勵，放過改造體會罰款100信用點。
+dsp_bulk_recharge_name,多充多送
+dsp_bulk_recharge_description,在王爾德的人脈網絡中每花費一點信用點就獲得一點王爾德的恩惠。

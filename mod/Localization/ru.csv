@@ -743,7 +743,7 @@ dsp_hydro_bottle_empty,Флакон пуст.
 dsp_corner_market_name,Скупка
 dsp_corner_market_description,"Ценовые поправки от событий действуют только тогда, когда они выгодны вам."
 dsp_labor_cost_name,Издержки на персонал
-dsp_labor_cost_description,Связи Уайльда и ночные услуги стоят на 30% дороже.
+dsp_labor_cost_description,Связи Уайльда и ночные услуги стоят на 35% дороже.
 dsp_renovation_name,Ремонт
 dsp_renovation_description,"«Ремонт магазина I» разблокирован с самого начала. В первую неделю обычных клиентов не будет, и арендодатель не возьмёт аренду."
 dsp_addict_name,Зависимый
@@ -762,3 +762,14 @@ dsp_money_laundering_legacy_notice,Отмывание денег: старый "
 dsp_opening_bonus_expired,Бонус открытия: торговый бонус исчерпан, перк исчез.
 dsp_charm_mushroom_menu,Дать кофейное зерно
 dsp_charm_mushroom_no_coffee,Очарованный гриб: у вас нет кофейных зёрен.
+
+dsp_no_man_sky_name,No Man's Sky
+dsp_no_man_sky_description,Каждый день на 2 постоянных клиента меньше.
+dsp_porcelain_doll_name,Фарфоровая кукла
+dsp_porcelain_doll_description,"При выходе из магазина вы получаете серьёзную рану. Пока вы ранены, все торговые цены сдвигаются на 5% против вас."
+dsp_mission_covers_name,Мастер замести
+dsp_mission_covers_description,"Мастер и услуга уничтожения улик стоят и работают вдвое слабее. Прогресс расследования больше не исчезает, когда ваша преступная подозрительность падает до нуля."
+dsp_civic_duty_name,Гражданский долг
+dsp_civic_duty_description,"Убийство киборга не даёт кредитов и репутации безопасности, а пощада обходится штрафом в 100 кредитов."
+dsp_bulk_recharge_name,Оптовое начисление
+dsp_bulk_recharge_description,"Каждый кредит, потраченный в сети Уайльда, приносит один пункт расположения Уайльда."

@@ -736,7 +736,7 @@ dsp_hydro_bottle_empty,La bouteille est vide.
 dsp_corner_market_name,Accaparement
 dsp_corner_market_description,Les modifications de prix dues aux événements ne s'appliquent que lorsqu'elles vous sont favorables.
 dsp_labor_cost_name,Coût de la main-d'œuvre
-dsp_labor_cost_description,Les contacts de Wild et les services nocturnes coûtent 30 % de plus.
+dsp_labor_cost_description,Les contacts de Wild et les services nocturnes coûtent 35 % de plus.
 dsp_renovation_name,Rénovation
 dsp_renovation_description,"Rénovations I est débloquée dès le départ. La première semaine, aucun client ordinaire ne vient et le propriétaire ne perçoit pas de loyer."
 dsp_addict_name,Accro
@@ -755,3 +755,14 @@ dsp_money_laundering_legacy_notice,Blanchiment : l'ancienne "dette" a disparu - 
 dsp_opening_bonus_expired,Bonus d'ouverture : le bonus commercial est epuise, le perk a disparu.
 dsp_charm_mushroom_menu,Donner un grain de cafe
 dsp_charm_mushroom_no_coffee,Champignon enchanteur : vous n'avez pas de grains de cafe.
+
+dsp_no_man_sky_name,No Man's Sky
+dsp_no_man_sky_description,"Chaque jour, 2 clients réguliers de moins."
+dsp_porcelain_doll_name,Poupée de porcelaine
+dsp_porcelain_doll_description,"En sortant du magasin, vous subissez une blessure grave. Tant que vous êtes blessé, tous les prix de commerce évoluent de 5% en votre défaveur."
+dsp_mission_covers_name,Arrangeur
+dsp_mission_covers_description,Le réparateur et le service de destruction de preuves coûtent et agissent à moitié. La progression de l'enquête ne disparaît plus quand votre suspicion criminelle retombe à zéro.
+dsp_civic_duty_name,Devoir civique
+dsp_civic_duty_description,"Tuer un cyborg ne donne ni crédit ni réputation de sécurité, et l'épargner coûte une amende de 100 crédits."
+dsp_bulk_recharge_name,Recharge en gros
+dsp_bulk_recharge_description,Chaque crédit dépensé dans le réseau de Wilde vous donne un point de faveur de Wilde.

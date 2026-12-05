@@ -734,7 +734,7 @@ dsp_hydro_bottle_empty,瓶子是空的。
 dsp_corner_market_name,囤货居奇
 dsp_corner_market_description,事件带来的价格修正只在对你有利时生效。
 dsp_labor_cost_name,人力成本
-dsp_labor_cost_description,王尔德的人脉网络和夜间服务加价30%。
+dsp_labor_cost_description,王尔德的人脉网络和夜间服务加价35%。
 dsp_renovation_name,装修
 dsp_renovation_description,开局解锁店铺翻新I。第一周不会有普通顾客，房东也不会收租。
 dsp_addict_name,瘾君子
@@ -753,3 +753,14 @@ dsp_money_laundering_legacy_notice,洗钱：旧版的「债务」已废弃，改
 dsp_opening_bonus_expired,开门红：交易奖励已经用完，这个特质已经消失。
 dsp_charm_mushroom_menu,用咖啡豆催熟
 dsp_charm_mushroom_no_coffee,魅惑菇：身上没有咖啡豆。
+
+dsp_no_man_sky_name,无人深空
+dsp_no_man_sky_description,每天减少2名普通顾客。
+dsp_porcelain_doll_name,瓷娃娃
+dsp_porcelain_doll_description,出门时会受到重伤。在受伤时受到5%交易惩罚。
+dsp_mission_covers_name,碟中谍
+dsp_mission_covers_description,收尾人、销毁罪证的价格和效果减半。调查进度不会因犯罪嫌疑度归零而消失。
+dsp_civic_duty_name,公民义务
+dsp_civic_duty_description,杀死改造体不会给予信用点和治安部声望奖励，放过改造体会罚款100信用点。
+dsp_bulk_recharge_name,多充多送
+dsp_bulk_recharge_description,在王尔德的人脉网络中每花费一点信用点就获得一点王尔德的恩惠。
