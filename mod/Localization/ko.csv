@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,유통업자
 dsp_distributor_description,"스승 밑에서 수련하던 시절 당신은 이미 공급업자 담당자들을 상대해 왔습니다. 공급망을 쥐고 있으면 한발 앞서 나갈 수 있습니다."
@@ -768,7 +768,7 @@ dsp_no_man_sky_description,매일 일반 손님이 2명 줄어듭니다.
 dsp_porcelain_doll_name,도자기 인형
 dsp_porcelain_doll_description,가게를 나설 때 심각한 부상을 입습니다. 부상 중에는 모든 거래 가격이 5% 불리해집니다.
 dsp_mission_covers_name,입막음 전문가
-dsp_mission_covers_description,청부업자와 증거 인멸 서비스의 가격과 효과가 절반이 됩니다. 범죄 혐의가 0이 되어도 조사 진행도가 사라지지 않습니다.
+dsp_mission_covers_description,해결사·증거 인멸의 가격과 효과가 절반이 됩니다. 조사 중에는 매일 조사 진행도가 추가로 1포인트 증가합니다.
 dsp_civic_duty_name,시민의 의무
 dsp_civic_duty_description,"사이보그를 죽여도 크레딧과 치안 평판 보상을 얻지 못하며, 놓아주면 100크레딧 벌금을 물습니다."
 dsp_bulk_recharge_name,대량 충전
@@ -779,3 +779,5 @@ dsp_fa_call_quit,잘못 걸었습니다.
 dsp_fa_call_quit_reply,"아, 괜찮다니 다행이군요."
 
 dsp_prohibition_crime_alcohol,불법 밀수 (주류)
+dsp_jackson_college_name,잭슨 전문대
+dsp_jackson_college_description,"잭슨의 공급 상회 마진이 절반이 되고, 배터리와 전류 변환기에는 마진이 붙지 않습니다. 잭슨은 저질 모듈을 더 많이 팔고 20% 할인하며, 늘어나는 수량은 잭슨 박사 관련 네트워크 업그레이드에 따라 커집니다."

@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,經銷商
 dsp_distributor_description,在跟隨導師訓練期間，你提前打點好了和各個廠家代表之間的關係。把握供貨渠道足以讓你快人一步。
@@ -760,7 +760,7 @@ dsp_no_man_sky_description,每天減少2名普通顧客。
 dsp_porcelain_doll_name,瓷娃娃
 dsp_porcelain_doll_description,出門時會受到重傷。在受傷時受到5%交易懲罰。
 dsp_mission_covers_name,碟中諜
-dsp_mission_covers_description,收尾人、銷毀罪證的價格和效果減半。調查進度不會因犯罪嫌疑度歸零而消失。
+dsp_mission_covers_description,收尾人、銷毀罪證的價格和效果減半。受調查時每天調查進度額外增加1點。
 dsp_civic_duty_name,公民義務
 dsp_civic_duty_description,殺死改造體不會給予信用點和治安部聲望獎勵，放過改造體會罰款100信用點。
 dsp_bulk_recharge_name,多充多送
@@ -771,3 +771,5 @@ dsp_fa_call_quit,打錯了。
 dsp_fa_call_quit_reply,好，沒事就行。
 
 dsp_prohibition_crime_alcohol,非法走私（酒水）
+dsp_jackson_college_name,傑克遜大專
+dsp_jackson_college_description,傑克遜的供貨商加價減半，電池和電流轉換器不會加價。傑克遜出售的劣質模組更多且打折20%，多出來的數量取決於傑克遜博士相關的網絡升級。

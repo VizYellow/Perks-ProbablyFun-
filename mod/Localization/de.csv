@@ -1,4 +1,4 @@
-# Start-Spezialisierung: Distributor
+﻿# Start-Spezialisierung: Distributor
 # Begriffe laut offizieller englischer Fassung: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Vertriebspartner
 dsp_distributor_description,"Während deiner Ausbildung unter dem Mentor hast du bereits mit den Lieferantenvertretern gearbeitet. Wer die Lieferkette kontrolliert, ist einen Schritt voraus."
@@ -768,7 +768,7 @@ dsp_no_man_sky_description,Jeden Tag 2 Stammkunden weniger.
 dsp_porcelain_doll_name,Porzellanpuppe
 dsp_porcelain_doll_description,"Wenn du das Geschäft verlässt, erlebst du eine schwere Verletzung. Während du verwundet bist, verschieben sich alle Handelspreise um 5% gegen dich."
 dsp_mission_covers_name,Vertuscher
-dsp_mission_covers_description,"Der Problemlöser und der Beweisvernichtungsdienst kosten und wirken die Hälfte. Dein Ermittlungsfortschritt verschwindet nicht mehr, wenn dein Kriminalverdacht auf null fällt."
+dsp_mission_covers_description,Fixer- und Beweisvernichtungsdienste kosten nur die Haelfte und wirken nur halb. Waehrend einer Ermittlung steigt der Ermittlungsfortschritt taeglich um 1 Punkt zusaetzlich.
 dsp_civic_duty_name,Bürgerpflicht
 dsp_civic_duty_description,"Das Töten eines Cyborgs bringt keine Kredit- oder Sicherheitsreputation, und das Verschonen kostet eine Geldstrafe von 100 Credits."
 dsp_bulk_recharge_name,Mengenbonus
@@ -779,3 +779,5 @@ dsp_fa_call_quit,"Entschuldigung, falsch verbunden."
 dsp_fa_call_quit_reply,"Ach, gut dass es nichts ist."
 
 dsp_prohibition_crime_alcohol,Illegaler Schmuggel (Alkohol)
+dsp_jackson_college_name,Jackson-College
+dsp_jackson_college_description,"Jacksons Lieferantenzuschlag ist halbiert, Batterien und Stromwandler werden nie aufgeschlagen. Jackson verkauft mehr minderwertige Module und gibt 20% Rabatt darauf; die zusätzliche Menge skaliert mit den Dr.-Jackson-Netzwerkupgrades."

@@ -1,4 +1,4 @@
-# Especialización inicial: Distribuidor
+﻿# Especialización inicial: Distribuidor
 # Términos según el inglés oficial: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distribuidor
 dsp_distributor_description,"Mientras te formabas con El Mentor ya tratabas con los representantes de los proveedores. Controlar la cadena de suministro te da un paso de ventaja."
@@ -768,7 +768,7 @@ dsp_no_man_sky_description,"Cada día, 2 clientes habituales menos."
 dsp_porcelain_doll_name,Muñeca de porcelana
 dsp_porcelain_doll_description,"Al salir de la tienda sufres una herida grave. Mientras estés herido, todos los precios de comercio se mueven un 5% en tu contra."
 dsp_mission_covers_name,Encubridor
-dsp_mission_covers_description,El arreglador y el servicio de destrucción de pruebas cuestan y funcionan a la mitad. El progreso de la investigación ya no desaparece cuando tu sospecha criminal llega a cero.
+dsp_mission_covers_description,Los servicios de fixer y destruccion de pruebas cuestan la mitad y surten la mitad del efecto. Bajo investigacion, el progreso de la investigacion aumenta 1 punto extra cada dia.
 dsp_civic_duty_name,Deber cívico
 dsp_civic_duty_description,"Matar a un cíborg no otorga créditos ni reputación de seguridad, y perdonarlo cuesta una multa de 100 créditos."
 dsp_bulk_recharge_name,Recarga por volumen
@@ -779,3 +779,5 @@ dsp_fa_call_quit,"Perdon, he marcado mal."
 dsp_fa_call_quit_reply,"Ah, menos mal."
 
 dsp_prohibition_crime_alcohol,Contrabando ilícito (alcohol)
+dsp_jackson_college_name,Colegio Jackson
+dsp_jackson_college_description,"El recargo del proveedor de Jackson se reduce a la mitad, y las baterías y convertidores de corriente nunca llevan recargo. Jackson vende más módulos de baja calidad y les aplica un 20% de descuento, con la cantidad extra escalando con las mejoras de red del Dr. Jackson."

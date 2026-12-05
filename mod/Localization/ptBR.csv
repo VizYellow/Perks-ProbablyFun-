@@ -1,4 +1,4 @@
-# Especialização inicial: Distribuidor
+﻿# Especialização inicial: Distribuidor
 # Terminologia conforme o inglês oficial: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distribuidor
 dsp_distributor_description,"Enquanto treinava sob o Mentor, você já cuidava dos representantes dos fornecedores. Controlar a cadeia de suprimentos te coloca um passo à frente."
@@ -761,7 +761,7 @@ dsp_no_man_sky_description,"Todos os dias, 2 clientes regulares a menos."
 dsp_porcelain_doll_name,Boneca de porcelana
 dsp_porcelain_doll_description,"Ao sair da loja você sofre um ferimento grave. Enquanto estiver ferido, todos os preços de negócio movem 5% contra você."
 dsp_mission_covers_name,Artista do abafamento
-dsp_mission_covers_description,O consertador e o serviço de destruição de provas custam e funcionam pela metade. O progresso da investigação não desaparece mais quando sua suspeita criminal chega a zero.
+dsp_mission_covers_description,Servicos de resolvedor e destruicao de provas custam metade e tem metade do efeito. Sob investigacao, o progresso da investigacao aumenta 1 ponto extra por dia.
 dsp_civic_duty_name,Dever cívico
 dsp_civic_duty_description,"Matar um ciborgue não dá créditos nem reputação de segurança, e poupar um custa uma multa de 100 créditos."
 dsp_bulk_recharge_name,Recarga em quantidade
@@ -772,3 +772,5 @@ dsp_fa_call_quit,"Desculpa, liguei errado."
 dsp_fa_call_quit_reply,"Ah, que bom."
 
 dsp_prohibition_crime_alcohol,Contrabando ilícito (álcool)
+dsp_jackson_college_name,Faculdade Jackson
+dsp_jackson_college_description,"A margem do fornecedor de Jackson é reduzida pela metade, e baterias e conversores de corrente nunca recebem margem. Jackson vende mais módulos de baixa qualidade com 20% de desconto, e a quantidade extra cresce com os upgrades de rede do Dr. Jackson."

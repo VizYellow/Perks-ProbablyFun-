@@ -1,4 +1,4 @@
-# Specjalizacja startowa: Dystrybutor
+﻿# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Dystrybutor
 dsp_distributor_description,"Podczas szkolenia u Mentora pracowałeś już z przedstawicielami dostawców. Kontrola łańcucha dostaw daje ci przewagę."
@@ -768,7 +768,7 @@ dsp_no_man_sky_description,Codziennie o 2 stałych klientów mniej.
 dsp_porcelain_doll_name,Porcelanowa lalka
 dsp_porcelain_doll_description,"Wychodząc ze sklepu, odnosisz poważną ranę. Dopóki jesteś ranny, wszystkie ceny handlu przesuwają się o 5% na twoją niekorzyść."
 dsp_mission_covers_name,Spec od zatuszowania
-dsp_mission_covers_description,"Pan naprawiacz i usluga niszczenia dowodow kosztuja i dzialaja w polowie. Postep sledztwa nie znika juz, gdy twoje podejrzenie kryminalne spadnie do zera."
+dsp_mission_covers_description,Uslugi naprawcze i niszczenie dowodow kosztuja polowe i dzialaja polowe slabiej. W trakcie sledztwa postep dochodzenia rosnie codziennie o dodatkowy 1 punkt.
 dsp_civic_duty_name,Obowiązek obywatelski
 dsp_civic_duty_description,"Zabicie cyborga nie daje kredytow ani reputacji bezpieki, a puszczenie go kosztuje grzywnę 100 kredytow."
 dsp_bulk_recharge_name,Zakup hurtem
@@ -779,3 +779,5 @@ dsp_fa_call_quit,"Przepraszam, zly numer."
 dsp_fa_call_quit_reply,"Ach, to dobrze."
 
 dsp_prohibition_crime_alcohol,Nielegalny przemyt (alkohol)
+dsp_jackson_college_name,Kolegium Jacksona
+dsp_jackson_college_description,"Marza dostawcy Jacksona jest o polowe nizsza, a baterie i konwertery pradu nigdy nie sa obciazone marza. Jackson sprzedaje wiecej modulow niskiej jakosci z 20% rabatem, a dodatkowa ilosc rosnie wraz z ulepszeniami sieci dr. Jacksona."

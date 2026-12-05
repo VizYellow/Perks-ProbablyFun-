@@ -1,4 +1,4 @@
-# Spécialité de départ : Distributeur
+﻿# Spécialité de départ : Distributeur
 # Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
 dsp_distributor_name,Distributeur
 dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
@@ -761,7 +761,7 @@ dsp_no_man_sky_description,"Chaque jour, 2 clients réguliers de moins."
 dsp_porcelain_doll_name,Poupée de porcelaine
 dsp_porcelain_doll_description,"En sortant du magasin, vous subissez une blessure grave. Tant que vous êtes blessé, tous les prix de commerce évoluent de 5% en votre défaveur."
 dsp_mission_covers_name,Arrangeur
-dsp_mission_covers_description,Le réparateur et le service de destruction de preuves coûtent et agissent à moitié. La progression de l'enquête ne disparaît plus quand votre suspicion criminelle retombe à zéro.
+dsp_mission_covers_description,Les services de fixer et de destruction de preuves coutent moitie prix et ont moitie moins d effet. Sous enquete, la progression de l enquete augmente de 1 point supplementaire chaque jour.
 dsp_civic_duty_name,Devoir civique
 dsp_civic_duty_description,"Tuer un cyborg ne donne ni crédit ni réputation de sécurité, et l'épargner coûte une amende de 100 crédits."
 dsp_bulk_recharge_name,Recharge en gros
@@ -772,3 +772,5 @@ dsp_fa_call_quit,"Pardon, je me suis trompe."
 dsp_fa_call_quit_reply,"Ah, tres bien alors."
 
 dsp_prohibition_crime_alcohol,Contrebande illicite (alcool)
+dsp_jackson_college_name,Université Jackson
+dsp_jackson_college_description,"La majoration du fournisseur de Jackson est réduite de moitié, et les batteries et convertisseurs de courant ne sont jamais majorés. Jackson vend plus de modules de mauvaise qualité avec 20% de remise, la quantité supplémentaire augmentant avec les améliorations réseau du Dr Jackson."

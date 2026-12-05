@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributore
 dsp_distributor_description,"Durante la formazione sotto Il Mentore lavoravi già con gli agenti dei fornitori. Controllare la filiera ti dà un passo di vantaggio."
@@ -761,7 +761,7 @@ dsp_no_man_sky_description,"Ogni giorno, 2 clienti abituali in meno."
 dsp_porcelain_doll_name,Bambola di porcellana
 dsp_porcelain_doll_description,"Uscendo dal negozio si subisce una ferita grave. Finché sei ferito, tutti i prezzi degli scambi si muovono del 5% contro di te."
 dsp_mission_covers_name,Insabbiatore
-dsp_mission_covers_description,Il riparatore e il servizio di distruzione di prove costano e funzionano alla metà. L'avanzamento dell'indagine non scompare più quando il tuo sospetto criminale arriva a zero.
+dsp_mission_covers_description,I servizi di fixer e distruzione prove costano la meta e hanno meta effetto. Sotto indagine, il progresso delle indagini aumenta di 1 punto extra ogni giorno.
 dsp_civic_duty_name,Dovere civico
 dsp_civic_duty_description,"Uccidere un cyborg non dà crediti né reputazione di sicurezza, e risparmiarlo costa una multa di 100 crediti."
 dsp_bulk_recharge_name,Ricarica volume
@@ -772,3 +772,5 @@ dsp_fa_call_quit,"Scusi, ho sbagliato numero."
 dsp_fa_call_quit_reply,"Ah, meno male allora."
 
 dsp_prohibition_crime_alcohol,Contrabbando illecito (alcolici)
+dsp_jackson_college_name,College Jackson
+dsp_jackson_college_description,"Il ricarico del fornitore di Jackson è dimezzato, e batterie e convertitori di corrente non subiscono mai ricarico. Jackson vende più moduli di bassa qualità con uno sconto del 20%, e la quantità extra cresce con i potenziamenti di rete del Dr. Jackson."
