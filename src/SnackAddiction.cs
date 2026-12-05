@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
@@ -25,11 +26,14 @@ namespace TraitsProbablyFun
     ///    （GameItem.cs:2046/:2112/:2131、HealthData.cs:512）都要求 `HasAnyAddiction()`，
     ///    而它只认原版四项成瘾（HealthData.cs:599-606）⇒ 纯零食玩家恒 false，惩罚特征不贴。
     ///    修：`HasAnyAddictionWidenPatch`（Postfix，InWithdrawal 时把 false 放宽成 true）。
-    /// 3) 黑针治不了零食成瘾（设计如此，但要堵浪费）：`CanUseSynaprest() = HasAnyAddiction()`
-    ///    （HealthData.cs:590-592），而黑针治愈池 `GetAddictions()` 只有原版四项。
-    ///    根因 2 放宽后纯零食玩家也能点黑针，但 `RemoveOneRandomAddiction` 抽不到东西 ⇒ 白耗一根针。
-    ///    修：`SynaprestGatePatch`（Prefix）——原版说不能用就照旧；若「无原版成瘾但处于零食戒断」
-    ///    则强制 false 并跳过原方法。
+    /// 3) 黑针可以治愈零食成瘾（owner 2026-12-07 拍板「代码抄同类成瘾特质」）：
+    ///    `CurePoolPatch`（`GetAddictions` Postfix）把 `dsp_snack_addiction` 加进黑针抽取池，
+    ///    口径对齐原版 `IsNicotineAddicted`——特质还在 startingPerks 列表里就算「成瘾中」，
+    ///    不看是否在戒断期。抽中后原版 `RemoveOneRandomAddiction` 自己 `RemovePerk` 摘特质、
+    ///    `RefreshAddictionPenaltyFeatures()` 刷柜台特征，Notify 走 `GetPerkById(...).GetLocalizedDisplayName()`
+    ///    = 我们 CSV 里的 `_name`；`CuredCleanupPatch`（Postfix）负责清计数 + 存档标记。
+    ///    `HasAnyAddictionWidenPatch` 保留——惩罚特征挂载点仍依赖它。
+    ///    （2026-12-07 上一轮的 `SynaprestGatePatch`「纯零食禁用黑针」已被 owner 推翻删除。）
     /// </summary>
     internal static class SnackAddiction
     {
@@ -235,36 +239,65 @@ namespace TraitsProbablyFun
             private static void Postfix(ref bool __result)
             {
                 if (__result) return;
-                try { if (InWithdrawal) __result = true; } catch { }
+                try { if (Active) __result = true; } catch { }
             }
         }
 
         /// <summary>
-        /// 根因 3：`CanUseSynaprest() = HasAnyAddiction()`（HealthData.cs:590-592），
-        /// 而黑针治愈池 `GetAddictions()` 只有原版四项。根因 2 放宽后，纯零食玩家也能点黑针，
-        /// 但 `RemoveOneRandomAddiction` 抽不到零食 ⇒ 白耗一根黑针。
-        /// 这里只收回这个口子：没有原版成瘾但处于零食戒断时禁止使用。
+        /// 根因 3：黑针治愈池 `GetAddictions()`（HealthData.cs:623-643）硬编码原版四项，
+        /// 抽不到零食。owner 2026-12-07：「黑针应该要可以解（零食成瘾），代码抄同类成瘾特质」。
+        ///
+        /// 口径对齐原版 `IsNicotineAddicted()`：只查 startingPerks 列表里有没有这个特质
+        /// = 「成瘾中」，不看是否在戒断期（和我们的 `Active` 完全同构）。
+        /// 加进去之后，`RemoveOneRandomAddiction` 的随机抽取、Notify（显示名走我们的 CSV `_name`）、
+        /// `RemovePerk` 摘特质、`RefreshAddictionPenaltyFeatures` 刷新特征，全部由原版闭环完成。
         /// </summary>
-        [HarmonyPatch(typeof(HealthData), nameof(HealthData.CanUseSynaprest))]
-        internal static class SynaprestGatePatch
+        [HarmonyPatch(typeof(HealthData), nameof(HealthData.GetAddictions))]
+        internal static class CurePoolPatch
         {
-            private static bool Prefix(ref bool __result)
+            private static void Postfix(List<string> __result)
             {
-                if (!__result) return true;   // 原版说不能用：照旧
                 try
                 {
-                    // HasAnyAddiction 被我们放宽后，纯零食（无原版成瘾）也会返回 true——
-                    // 但黑针的治愈池只有原版四项，抽不到零食 ⇒ 不能让玩家白耗一根针。
-                    bool vanilla = HealthData.IsNicotineAddicted() || HealthData.IsAlcoholAddicted()
-                                   || HealthData.IsNarcoticAddicted() || HealthData.IsGamblingAddicted();
-                    if (!vanilla && InWithdrawal)
+                    if (!Active) return;
+                    if (__result == null) return;
+                    if (!__result.Contains(StartingOptions.PerkSnackAddiction))
                     {
-                        __result = false;
-                        return false;         // 跳过原方法
+                        __result.Add(StartingOptions.PerkSnackAddiction);
                     }
                 }
                 catch { }
-                return true;
+            }
+        }
+
+        /// <summary>
+        /// 根因 3 收尾：`GetAddictions` 池子里有零食，原版抽中后 `RemovePerk` 已把特质摘掉。
+        /// 用 Harmony 的 `__state` 记「抽之前有没有零食特质」：抽之前没有 ⇒ 这根针与我们无关，
+        /// 直接放过；抽之前有、抽完还在 ⇒ 抽中的是原版成瘾，也放过；
+        /// 只有「抽之前有、抽完没了」才是零食被治愈 ⇒ 清计数 + 存档标记。
+        /// （只看 Postfix 里的 `Active` 不够：没选零食特质的玩家治原版成瘾时也会是 false，
+        ///   会误报一条「零食成瘾已被黑针治愈」的日志。）
+        /// 原版自己会 Notify 并刷新柜台特征，这里不用管。
+        /// </summary>
+        [HarmonyPatch(typeof(HealthData), nameof(HealthData.RemoveOneRandomAddiction))]
+        internal static class CuredCleanupPatch
+        {
+            private static void Prefix(ref bool __state)
+            {
+                try { __state = Active; } catch { __state = false; }
+            }
+
+            private static void Postfix(bool __state)
+            {
+                try
+                {
+                    if (!__state) return;   // 用针前就没有零食特质：与我们无关
+                    if (Active) return;     // 抽中的不是零食：照旧
+                    _daysSinceSnack = 0;
+                    SaveDays();
+                    Debug.Log(Plugin.LogTag + " 零食成瘾：已被黑针治愈（RemoveOneRandomAddiction），计数清零");
+                }
+                catch { }
             }
         }
 
