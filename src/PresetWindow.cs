@@ -674,6 +674,9 @@ namespace TraitsProbablyFun
                 txt.fontSizeMax = 18f;
                 txt.alignment = TextAlignmentOptions.Center;
                 txt.raycastTarget = false;
+                // 2026-12-07 玩家反馈「浮层按钮字与入口按钮字颜色不一致」：入口按钮在原版面板上沿用原版字色，
+                // 浮层内部是我们自画的深紫黑底，同一套字色在这里偏暗发灰 ⇒ 浮层按钮统一用行文字那套浅色。
+                try { txt.color = RowTextColor; } catch { }
                 var trt2 = txt.GetComponent<RectTransform>();
                 if (trt2 != null)
                 {
@@ -1007,6 +1010,9 @@ namespace TraitsProbablyFun
                 txt.fontSizeMax = 18f;
                 txt.alignment = TextAlignmentOptions.Center;
                 txt.raycastTarget = false;
+                // 2026-12-07 玩家反馈「浮层按钮字与入口按钮字颜色不一致」：入口按钮在原版面板上沿用原版字色，
+                // 浮层内部是我们自画的深紫黑底，同一套字色在这里偏暗发灰 ⇒ 浮层按钮统一用行文字那套浅色。
+                try { txt.color = RowTextColor; } catch { }
                 var trt2 = txt.GetComponent<RectTransform>();
                 if (trt2 != null)
                 {
@@ -1115,7 +1121,8 @@ namespace TraitsProbablyFun
                 txt.fontSizeMax = 18f;
                 txt.alignment = TextAlignmentOptions.Center;
                 txt.raycastTarget = false;
-                txt.color = TitleColor;
+                // 深紫黑底上用浅色（原值 TitleColor 是深墨 ⇒ 深底上发灰，玩家所见）
+                txt.color = RowTextColor;
                 ApplyFontFallback(txt);
                 return txt;
             }
