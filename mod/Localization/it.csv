@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributore
 dsp_distributor_description,"Durante la formazione sotto Il Mentore lavoravi già con gli agenti dei fornitori. Controllare la filiera ti dà un passo di vantaggio."
@@ -770,3 +770,5 @@ dsp_civic_duty_spare_fine,"Dovere civico: hai risparmiato un potenziato, multa d
 dsp_fa_call_come,Venga pure.
 dsp_fa_call_quit,"Scusi, ho sbagliato numero."
 dsp_fa_call_quit_reply,"Ah, meno male allora."
+
+dsp_prohibition_crime_alcohol,Contrabbando illecito (alcolici)

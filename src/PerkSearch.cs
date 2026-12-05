@@ -46,9 +46,39 @@ namespace TraitsProbablyFun
         {
             private static void Postfix()
             {
-                try { AddSearchBox(); }
+                // ⚠ 2026-12-05：搜索框现在挂在「分类标签栏」下面，而标签栏每次 Open 会重建。
+                //   本 Postfix 与 PerkTabs.OpenPatch 的 Postfix 执行顺序不固定 —— 若我们排在前面，
+                //   挂到的是**旧标签栏**（随后被销毁）⇒ 搜索框消失。所以组装只由 PerkTabs 负责调用
+                //   （见 PerkTabs.OpenPatch → PerkSearch.OnTabBarBuilt()），这里仅做兜底：
+                //   标签栏已存在且还没有搜索框时才补一个。
+                try
+                {
+                    if (PerkTabs.TabBar != null && FindExisting() == null) AddSearchBox();
+                }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质搜索：挂搜索框失败 " + e.Message); }
             }
+        }
+
+        /// <summary>由 PerkTabs 在标签栏建好后调用（唯一正常的组装入口）。</summary>
+        internal static void OnTabBarBuilt()
+        {
+            try { AddSearchBox(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质搜索：挂搜索框失败 " + e.Message); }
+        }
+
+        private static Transform FindExisting()
+        {
+            try
+            {
+                var bar = PerkTabs.TabBar;
+                if (bar == null) return null;
+                foreach (Transform t in bar)
+                {
+                    if (t != null && t.name == "dsp_perk_search") return t;
+                }
+            }
+            catch { }
+            return null;
         }
 
         private static void AddSearchBox()
@@ -66,16 +96,31 @@ namespace TraitsProbablyFun
             _all = new List<StartingPerk>(sorted);
 
             var parent = frame.panel != null ? (Transform)frame.panel : frame.transform;
-            var go = UnityEngine.Object.Instantiate(mgr.inputFieldPrefab, parent, false);
+            // ⚠ 2026-12-05（owner）：搜索框挪到**分类标签栏同一行的右侧**（紧跟「类型」下拉之后）。
+            //   标签栏由 PerkTabs 每次 Open 重建 ⇒ 这里挂到它下面，用 PerkFilters 算好的 x 排位；
+            //   标签栏还没建好（极早期）就退回原来的面板右上角。
+            var bar = PerkTabs.TabBar;
+            var host = bar != null ? (Transform)bar : parent;
+            var go = UnityEngine.Object.Instantiate(mgr.inputFieldPrefab, host, false);
             go.name = "dsp_perk_search";
             var rt = go.GetComponent<RectTransform>();
             if (rt != null)
             {
-                rt.anchorMin = new Vector2(1f, 1f);      // 贴面板右上角，尺寸固定（矮一点，别抢标题）
-                rt.anchorMax = new Vector2(1f, 1f);
-                rt.pivot = new Vector2(1f, 1f);
-                rt.anchoredPosition = new Vector2(-BoxRightMargin, BoxY);
-                rt.sizeDelta = new Vector2(BoxWidth, BoxHeight);
+                rt.sizeDelta = new Vector2(PerkFilters.SearchWidth, PerkFilters.DropHeight);
+                if (bar != null)
+                {
+                    rt.anchorMin = new Vector2(0f, 1f);
+                    rt.anchorMax = new Vector2(0f, 1f);
+                    rt.pivot = new Vector2(0f, 1f);
+                    rt.anchoredPosition = new Vector2(PerkFilters.SearchX(), PerkFilters.RowOffsetY());
+                }
+                else
+                {
+                    rt.anchorMin = new Vector2(1f, 1f);
+                    rt.anchorMax = new Vector2(1f, 1f);
+                    rt.pivot = new Vector2(1f, 1f);
+                    rt.anchoredPosition = new Vector2(-BoxRightMargin, BoxY);
+                }
             }
 
             var element = CustomUIElement.Bind(go, "dsp_perk_search");

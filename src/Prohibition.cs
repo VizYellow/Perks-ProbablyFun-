@@ -197,5 +197,86 @@ namespace TraitsProbablyFun
                 Apply(__instance);
             }
         }
+
+        // ---------------------------------------------------------------------------------------------
+        // 卖酒的罪名另立一项：非法走私（酒水）（owner 2026-12-05）
+        //
+        // 原版口径（反编译 SecData.cs:585-624 `CheckSoldContraband`）：带 `CONTRABAND_ITEM_TAG` 的物品
+        // 被卖出去时按**类型**分支计罪 —— `SUBSTANCE` → `DRUG_TRAFFICKING`（毒品交易）、
+        // `WEAPON` → 武器、`ACCESS_CARD` → 证件、其余 → `CONTRABAND_TRAFFICKING`。
+        // 而禁酒令把酒打成了违禁品，同时酒**本来就是 SUBSTANCE**（`WineHelper` 完成时同时标
+        // ALCOHOL + SUBSTANCE，见本文件 :146 的注释）⇒ 卖酒被算成「毒品交易」。
+        //
+        // 现在改成：禁酒令生效时，卖的是**酒**（ALCOHOL 类型）就走我们自己的罪名 id
+        // `dsp_illicit_alcohol`，界面上显示「非法走私（酒水）」（`GetCrimeString` Postfix）。
+        // 其它物品的罪名一律不动。
+        // ---------------------------------------------------------------------------------------------
+        internal const string AlcoholCrimeId = "dsp_illicit_alcohol";
+        internal const string AlcoholCrimeKey = "dsp_prohibition_crime_alcohol";
+
+        [HarmonyPatch(typeof(SecData), nameof(SecData.CheckSoldContraband))]
+        internal static class AlcoholCrimeRenamePatch
+        {
+            /// <summary>
+            /// 记账前拦截：`CheckSoldContraband` 内部只会记**一个**罪名，
+            /// 所以这里在 Prefix 里把「酒」这一笔记成我们自己的罪名，再 return false 跳过原版的分支判断，
+            /// 其它物品照旧走原版（返回 true）。
+            /// </summary>
+            private static bool Prefix(SecData __instance, GameItem gameItem, StoreClient client)
+            {
+                if (!Active || __instance == null || gameItem == null) return true;
+                try
+                {
+                    // 只接管「卖酒」：必须有违禁标签（禁酒令刚打的）+ ALCOHOL 类型
+                    if (!gameItem.IsTag("CONTRABAND_ITEM_TAG")) return true;
+                    if (!gameItem.IsGameItemType("ALCOHOL")) return true;
+                    // 原版对被标记「不计入调查」的客户直接不计罪，这里保持同样口径
+                    if (client != null && client.isNoContributeToEvidence) return true;
+
+                    int amount = (int)gameItem.GetNegociatedValue();
+                    try { amount = __instance.ApplyCrimeModifier(client, amount); } catch { }
+
+                    // 赃物那一笔（STOLEN_TAG → FENCING）原版是**另外记**的，这里保留
+                    // —— 我们的 Prefix 拦掉的是「违禁品」那一段，所以先把 FENCING 补上。
+                    try
+                    {
+                        if (gameItem.IsTag("STOLEN_TAG"))
+                        {
+                            int pct = gameItem.GetTagReadonly("STOLEN_VALUE_INT").GetInt();
+                            int stolen = RNG.MultiplyAndRound(amount, (float)pct / 100f);
+                            stolen = __instance.ApplyCrimeModifier(client, stolen);
+                            __instance.CommitCrime("FENCING", stolen);
+                        }
+                    }
+                    catch { }
+
+                    __instance.CommitCrime(AlcoholCrimeId, amount);
+                    DiagSwitch.Log(Plugin.LogTag + " 禁酒令：卖酒计罪 —— 非法走私（酒水）"
+                                     + amount + "（" + gameItem.identifier + "）");
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 禁酒令：改写卖酒罪名失败（退回原版口径）" + e.Message);
+                    return true;
+                }
+            }
+        }
+
+        /// <summary>把自定义罪名 id 显示成「非法走私（酒水）」（原版对未知 id 一律显示「其他」）。</summary>
+        [HarmonyPatch(typeof(SecData), nameof(SecData.GetCrimeString))]
+        internal static class AlcoholCrimeNamePatch
+        {
+            private static void Postfix(string crimeID, ref string __result)
+            {
+                if (crimeID != AlcoholCrimeId) return;
+                try
+                {
+                    string text = Txt.Get(AlcoholCrimeKey);
+                    if (!string.IsNullOrEmpty(text) && text != AlcoholCrimeKey) __result = text;
+                }
+                catch { }
+            }
+        }
     }
 }

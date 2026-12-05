@@ -1,4 +1,4 @@
-﻿# 開始時の専精：ディストリビューター
+# 開始時の専精：ディストリビューター
 # 用語は公式英語に準拠：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,ディストリビューター
 dsp_distributor_description,"導師のもとで修業していた頃から、すでに取引先の担当者たちと懇意にしていた。供給網を握れば、一歩先を行ける。"
@@ -777,3 +777,5 @@ dsp_civic_duty_spare_fine,市民の義務：改造体を見逃したため、罰
 dsp_fa_call_come,来てください。
 dsp_fa_call_quit,まちがえました。
 dsp_fa_call_quit_reply,ああ、それならいいです。
+
+dsp_prohibition_crime_alcohol,不法密輸（酒類）

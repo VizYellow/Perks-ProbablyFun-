@@ -40,8 +40,20 @@ namespace TraitsProbablyFun
         private static TextMeshProUGUI _origLabel;
         private static TextMeshProUGUI _groupHeader;            // 组头一行小字（当前分组 · 数量）
 
-        private const float TabWidth = 86f;    // 9 个标签（全部 + 8 组）：9×86 + 8×3 = 798px
-        private const float TabGap = 3f;
+        private const float TabWidth = 74f;    // 9 个标签（全部 + 8 组）：9×74 + 8×2 = 682px
+        private const float TabGap = 2f;
+
+        /// <summary>标签栏的 RectTransform（PerkFilters 把两个筛选下拉 + 搜索框挂到它右侧，同一套坐标系）。</summary>
+        internal static RectTransform TabBar { get { return _tabBar; } }
+
+        /// <summary>标签行右侧的可用起点 x（往右依次排 来源 / 类型 / 搜索）。</summary>
+        internal static float TabRowRightX
+        {
+            get { return TabWidth * (PerkCategories.GroupNames.Length + 1) + TabGap * PerkCategories.GroupNames.Length + 10f; }
+        }
+
+        /// <summary>标签行的高度（PerkFilters 用它对镜像）. </summary>
+        internal const float TabRowHeight = 30f;
 
         /// <summary>
         /// 当前 tab（组）∩ 来源 ∩ 类型 的子集（搜索在此基础上再过滤）。
@@ -70,6 +82,8 @@ namespace TraitsProbablyFun
             {
                 try { BuildTabBar(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质页签：挂标签栏失败 " + e.Message); }
                 try { PerkFilters.OnOpen(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：挂下拉条失败 " + e.Message); }
+                // 搜索框也挂在这一行（必须最后做：标签栏每次 Open 重建，先建栏再挂控件）
+                try { PerkSearch.OnTabBarBuilt(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质搜索：挂搜索框失败 " + e.Message); }
             }
         }
 
@@ -122,7 +136,8 @@ namespace TraitsProbablyFun
                 x += TabWidth + TabGap;
             }
 
-            // 组头一行小字：标签行右端，显示「当前分组 · 数量」（不改网格结构，纯显示）
+            // 组头一行小字：挪到标签行**下方**（owner 2026-12-05 把下拉/搜索挪进标签行右侧，
+            // 这里再占右端会和它们重叠），显示「当前分组 · 数量」。
             if (_groupHeader != null)
             {
                 try { UnityEngine.Object.Destroy(_groupHeader.gameObject); } catch { }
@@ -134,8 +149,8 @@ namespace TraitsProbablyFun
             hrt.anchorMin = new Vector2(0f, 1f);
             hrt.anchorMax = new Vector2(0f, 1f);
             hrt.pivot = new Vector2(0f, 1f);
-            hrt.anchoredPosition = new Vector2(x + 8f, -4f);
-            hrt.sizeDelta = new Vector2(240f, 26f);
+            hrt.anchoredPosition = new Vector2(2f, -(TabRowHeight + 2f));
+            hrt.sizeDelta = new Vector2(TabRowRightX - 4f, 22f);
             _groupHeader = hgo.AddComponent<TextMeshProUGUI>();
             try
             {

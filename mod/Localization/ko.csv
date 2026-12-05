@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,유통업자
 dsp_distributor_description,"스승 밑에서 수련하던 시절 당신은 이미 공급업자 담당자들을 상대해 왔습니다. 공급망을 쥐고 있으면 한발 앞서 나갈 수 있습니다."
@@ -777,3 +777,5 @@ dsp_civic_duty_spare_fine,시민 의무: 개조체를 놓아줘 100 크레딧 �
 dsp_fa_call_come,와 주세요.
 dsp_fa_call_quit,잘못 걸었습니다.
 dsp_fa_call_quit_reply,"아, 괜찮다니 다행이군요."
+
+dsp_prohibition_crime_alcohol,불법 밀수 (주류)

@@ -37,8 +37,20 @@ namespace TraitsProbablyFun
             "类型：所有", "类型：正面", "类型：中性", "类型：负面",
         };
 
-        private const float RowY = PerkSearch.BoxY - 5f;
-        private const float DropHeight = PerkSearch.BoxHeight;
+        // 布局（owner 2026-12-05：来源 / 类型 / 搜索 全部挪到分类标签栏**同一行的右侧**）
+        // 标签栏 9 个标签 = 74×9 + 2×8 = 682，右侧起点 692；
+        // 来源 120 + 6 + 类型 104 + 6 + 搜索 150 = 1088 ≤ 面板 1110。
+        private const float SourceWidth = 120f;
+        private const float TypeWidth = 104f;
+        internal const float SearchWidth = 150f;
+        private const float DropGap = 6f;
+        internal const float DropHeight = 26f;
+
+        internal static float SourceX() { return PerkTabs.TabRowRightX; }
+        internal static float TypeX() { return SourceX() + SourceWidth + DropGap; }
+        internal static float SearchX() { return TypeX() + TypeWidth + DropGap; }
+        /// <summary>与标签行同高、同顶边。</summary>
+        internal static float RowOffsetY() { return -2f; }
 
         /// <summary>modId → 显示名（OnOpen 时从 ModLoader.Mods 灌入）。</summary>
         private static readonly Dictionary<string, string> _modNames = new Dictionary<string, string>();
@@ -96,8 +108,8 @@ namespace TraitsProbablyFun
             if (!built)
             {
                 BuildDropdown(parent, mgr.dropdownPrefab, "dsp_perk_filter_type",
-                              new Vector2(-(PerkSearch.BoxRightMargin + PerkSearch.BoxWidth + 8f + 156f + 6f), RowY),
-                              128f, DropHeight, _typeOptionKeys, _typeFallbacks,
+                              new Vector2(TypeX(), RowOffsetY()),
+                              TypeWidth, DropHeight, _typeOptionKeys, _typeFallbacks,
                               delegate (int i) { _typeIdx = i; PerkTabs.ReapplyCurrent(); });
             }
 
@@ -116,8 +128,23 @@ namespace TraitsProbablyFun
 
             try
             {
-                // ① 灌 mod 名表
+                // ① 哪些 mod **真的注册了特质**：扫全部特质，按 StartingPerk.source 归类
+                //    （owner 2026-12-05：没有新增特质的 mod 不要出现在来源列表里）
+                var sourceIds = new HashSet<string>();
+                try
+                {
+                    foreach (var p in StartingPerkList.AllPerkDefinitionsWithMods())
+                    {
+                        if (p == null) continue;
+                        if (string.IsNullOrEmpty(p.source)) continue;   // 原版（source 为空）
+                        sourceIds.Add(p.source);
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：扫特质来源失败 " + e.Message); }
+
+                // ② modId → 显示名：只收**已启用 + 真的带特质**的 mod
                 _modNames.Clear();
+                var orderedModIds = new List<string>();
                 try
                 {
                     foreach (var mod in ModLoader.Mods)
@@ -126,57 +153,64 @@ namespace TraitsProbablyFun
                         string mid = mod.Manifest.ID;
                         string mname = mod.Manifest.Name;
                         if (string.IsNullOrEmpty(mid) || string.IsNullOrEmpty(mname)) continue;
+                        if (!mod.IsEnabled) continue;              // 未激活的不列（owner 2026-12-05）
+                        if (!sourceIds.Contains(mid)) continue;     // 没新增特质的不列
+                        if (_modNames.ContainsKey(mid)) continue;
                         _modNames[mid] = mname;
+                        orderedModIds.Add(mid);
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：枚举 ModLoader.Mods 失败 " + e.Message); }
 
-                // ② 建选项列表
+                // ③ 选项列表：[0] 所有  [1] 原版  [2+] 各 mod
                 var labels = new List<string>();
-                // [0] 所有
                 _sourceModIds.Add(null);
                 labels.Add(Label("dsp_perk_filter_source_all", "来源：所有"));
-                // [1] 原版
                 _sourceModIds.Add("");
                 labels.Add(Label("dsp_perk_filter_source_vanilla", "来源：原版"));
-                // [2+] 各 mod（按 ModLoader.Mods 的顺序）
-                foreach (var mod in ModLoader.Mods)
+                for (int i = 0; i < orderedModIds.Count; i++)
                 {
-                    if (mod?.Manifest == null) continue;
-                    string id = mod.Manifest.ID;
-                    string modName = mod.Manifest.Name;
-                    if (string.IsNullOrEmpty(id) || _sourceModIds.Contains(id)) continue;
-                    _sourceModIds.Add(id);
-                    labels.Add("来源：" + modName);
+                    string mid = orderedModIds[i];
+                    _sourceModIds.Add(mid);
+                    labels.Add("来源：" + _modNames[mid]);
                 }
 
-                // ③ 建 / 刷新下拉
+                // ④ 建 / 刷新下拉（挂到标签栏同一行的右侧）
                 var existing = FindDropdown(parent, name);
                 if (existing == null)
                 {
-                    var go = UnityEngine.Object.Instantiate(prefab, parent, false);
+                    var bar = PerkTabs.TabBar;
+                    var host = bar != null ? (Transform)bar : parent;
+                    var go = UnityEngine.Object.Instantiate(prefab, host, false);
                     go.name = name;
                     var rt = go.GetComponent<RectTransform>();
                     if (rt != null)
                     {
-                        rt.anchorMin = new Vector2(1f, 1f);
-                        rt.anchorMax = new Vector2(1f, 1f);
-                        rt.pivot = new Vector2(1f, 1f);
-                        rt.anchoredPosition = new Vector2(-(PerkSearch.BoxRightMargin + PerkSearch.BoxWidth + 8f), RowY);
-                        rt.sizeDelta = new Vector2(200f, DropHeight);
+                        rt.anchorMin = new Vector2(0f, 1f);
+                        rt.anchorMax = new Vector2(0f, 1f);
+                        rt.pivot = new Vector2(0f, 1f);
+                        rt.anchoredPosition = new Vector2(SourceX(), RowOffsetY());
+                        rt.sizeDelta = new Vector2(SourceWidth, DropHeight);
                     }
                     go.SetActive(true);
-                    existing = UnityEngine.Object.Instantiate(go).GetComponent<TMP_Dropdown>();
-                    // 重新取（Instantiate 后引用可能变）
-                    foreach (var t in parent.GetComponentsInChildren<TMP_Dropdown>(true))
+                    existing = go.GetComponentInChildren<TMP_Dropdown>(true);
+                }
+                else
+                {
+                    // 已存在：跟随标签栏坐标系重定位（标签栏每次 Open 会重建）
+                    var rt = existing.GetComponent<RectTransform>();
+                    var bar = PerkTabs.TabBar;
+                    if (rt != null && bar != null && rt.parent != bar)
                     {
-                        if (t != null && t.gameObject.name == name) { existing = t; break; }
+                        rt.SetParent(bar, false);
+                        rt.anchoredPosition = new Vector2(SourceX(), RowOffsetY());
+                        rt.sizeDelta = new Vector2(SourceWidth, DropHeight);
                     }
                 }
 
                 if (existing == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 特质筛选：来源下拉创建失败");
+                    DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：来源下拉创建失败");
                     return;
                 }
 
@@ -193,8 +227,8 @@ namespace TraitsProbablyFun
                     PerkTabs.ReapplyCurrent();
                 });
 
-                DiagSwitch.Log(Plugin.LogTag + " 特质筛选：来源下拉已刷新（" + labels.Count + " 个选项，含 "
-                          + _modNames.Count + " 个已装 mod）");
+                DiagSwitch.Log(Plugin.LogTag + " 特质筛选：来源下拉已刷新（" + labels.Count + " 个选项，"
+                          + orderedModIds.Count + " 个带特质的已启用 mod）");
             }
             catch (Exception e)
             {
