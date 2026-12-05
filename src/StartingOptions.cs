@@ -602,8 +602,8 @@ namespace TraitsProbablyFun
             // ---- #34（owner 2026-11-28）----
             // 囤货居奇：cost=3（花 3 点）→ 界面显示 -3，绿（本质是「不吃对我们不利的事件修正」= 好处）
             AddPerk(PerkCornerMarket, 3, StartingPerk.StartingPerkType.POSITIVE);
-            // 人力成本：cost=3（花 3 点）→ 界面显示 -3，绿（owner 2026-12-05：-2 → +3）
-            AddPerk(PerkLaborCost, 3, StartingPerk.StartingPerkType.POSITIVE);
+            // 人力成本：负面特质、给 3 点 ⇒ cost=-3 + NEGATIVE → 界面显示 +3，红（owner 2026-12-05：-2 → +3；2026-12-07 纠偏：是「送 3 点的负面特质」，不是「花 3 点的正面特质」，绝对值别反）
+            AddPerk(PerkLaborCost, -3, StartingPerk.StartingPerkType.NEGATIVE);
             // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
             AddPerk(PerkRenovation, 2, StartingPerk.StartingPerkType.POSITIVE);
             // 瘾君子：cost=0、owner 2026-11-27 定稿「黄色中性特质」→ NEUTRAL（0 点）
