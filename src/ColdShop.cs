@@ -57,6 +57,8 @@ namespace TraitsProbablyFun
                 var fridge = DirectoryMaster.Item(FridgeId);
                 if (fridge == null) return;
 
+                try { fridge.contentWindow?.childElement?.Validate(); } catch { }
+
                 // 破旧：价值降低（原版词条）
                 ItemFeatureHelper.SetShabby(fridge);
 
