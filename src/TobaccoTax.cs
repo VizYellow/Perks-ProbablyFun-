@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -62,17 +62,63 @@ namespace TraitsProbablyFun
         }
 
         // ---------------------------------------------------------------- 加价：成交价
+        //
+        // ⚠⚠ 2026-12-07 玩家（工坊）报「烟草税 + 《Probably Smokers》价格无限重叠、涨到几千万」：
+        //   根因不是对方 mod，是我们这两个 Postfix **没有嵌套保护**。
+        //   反编译核实（GameItem.cs:1890-1901）：
+        //     `GetCurrentChildValue(...)` 对**每个子物品**调 `item.GetCurrentValue(withChild:false, …)`；
+        //     `GetNegociatedValue` → `GetItemMiscValue(withChild:true)` → `GetCurrentChildValue`。
+        //   而《Probably Smokers》的香烟**包括整条 `carton_*` 容器**都带 `CIGARETTE_TAG`
+        //   （其 Items.cs:781 `Tag(gameItem,"CIGARETTE_TAG")` 对 IsCarton 也打），
+        //   于是「整条 → 每包 → 每支」每一层都被我们 ×1.5 ⇒ 指数级放大。
+        //   原版没有条装所以从没触发过；那个 mod 只是**触发器**。
+        //
+        //   修法：用重入深度守卫，**只在最外层加一次**（无论嵌套多少层）。
+        //   `__currentItemDepth` 是两条链共用的同一把计数（GetNegociatedValue 内部也会
+        //   递归进 GetCurrentValue，两把独立计数会漏掉跨方法的嵌套）。
+        private static int _priceDepth;
+
+        /// <summary>进入一次价格计算（两条补丁共用同一把深度计数）。</summary>
+        private static void EnterPrice()
+        {
+            _priceDepth++;
+        }
+
+        /// <summary>
+        /// 这次是不是**最外层**的那次调用。
+        /// ⚠ 只读不写：递减统一由 Finalizer 做（Harmony 里 Postfix 在原方法抛异常时不会跑，
+        ///   若在 Postfix 里递减，异常路径会永久泄漏计数 ⇒ 之后再也不加价）。
+        /// </summary>
+        private static bool IsTopLevelPrice()
+        {
+            return _priceDepth == 1;
+        }
+
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
         internal static class NegotiatedValuePatch
         {
+            private static void Prefix() { EnterPrice(); }
+
             private static void Postfix(GameItem __instance, ref long __result)
             {
+                try
+                {
+                    // 只有最顶层的这一次加价：内部递归（子物品）那几层 _priceDepth > 1，直接跳过
+                    if (!IsTopLevelPrice()) return;
  // 2026-11-25: the trade window prices the item before SellItem runs, so the
  // _selling gate made the quote stay at the base price. Direction is already
  // guaranteed by IsCigarette (owned by the player), so drop the gate.
-                if (!IsCigarette(__instance)) return;    // 先做便宜的判定，再问特质开关
-                if (!Active) return;
-                __result = MarkedUp(__result);
+                    if (!IsCigarette(__instance)) return;    // 先做便宜的判定，再问特质开关
+                    if (!Active) return;
+                    __result = MarkedUp(__result);
+                }
+                catch { }
+            }
+
+            /// <summary>配对退栈（正常路径与异常路径都会跑）。</summary>
+            private static void Finalizer()
+            {
+                if (_priceDepth > 0) _priceDepth--;
             }
         }
 
@@ -83,11 +129,24 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetCurrentValue))]
         internal static class CurrentValuePatch
         {
+            private static void Prefix() { EnterPrice(); }
+
             private static void Postfix(GameItem __instance, ref long __result)
             {
-                if (!IsCigarette(__instance)) return;
-                if (!Active) return;
-                __result = MarkedUp(__result);
+                try
+                {
+                    if (!IsTopLevelPrice()) return;   // 嵌套层：不加价（见 _priceDepth 注释）
+                    if (!IsCigarette(__instance)) return;
+                    if (!Active) return;
+                    __result = MarkedUp(__result);
+                }
+                catch { }
+            }
+
+            /// <summary>配对退栈（同上）。</summary>
+            private static void Finalizer()
+            {
+                if (_priceDepth > 0) _priceDepth--;
             }
         }
 
