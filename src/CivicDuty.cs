@@ -42,7 +42,10 @@ namespace TraitsProbablyFun
                 var m2 = AccessTools.Method(typeof(AugHelper), "OnAugLeftAlive");
                 var mc = AccessTools.Method(typeof(PlayerStore), nameof(PlayerStore.ModCash));
                 var ms = AccessTools.Method(typeof(StoreReputation), nameof(StoreReputation.ModSecReputation));
-                var ml = AccessTools.Method(typeof(PlayerStore), nameof(PlayerStore.AddDirectSellingItemToTable));
+                // ⚠ 同名重载有 2 个（string / GameItem）→ 不显式给参数类型会抛 AmbiguousMatchException。
+                //    目标 = AugHelper.OnGoodKill 里的 AddDirectSellingItemToTable(gameItem, isOwend: true) = GameItem 版。
+                var ml = AccessTools.Method(typeof(PlayerStore), nameof(PlayerStore.AddDirectSellingItemToTable),
+                    new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) });
                 if (m1 == null || m2 == null || mc == null || ms == null || ml == null)
                 {
                     Debug.LogWarning(Plugin.LogTag + " 公民义务：找不到 AugHelper/结算入口，下次再试");
@@ -127,7 +130,7 @@ namespace TraitsProbablyFun
                 if (!reallySpared) return;                                  // 被（比如梵妮莎）抓走：不罚
 
                 store.ModCash(-100);
-                try { StoreUIManager.Instance?.Notify("公民义务：放过改造体，罚款 100 信用点"); } catch { }
+                try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_civic_duty_spare_fine")); } catch { }
                 Debug.Log(Plugin.LogTag + " 公民义务：放过改造体 → 罚款 100 信用点（现 "
                           + store.playerCash + "）");
             }

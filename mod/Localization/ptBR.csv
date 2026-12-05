@@ -766,3 +766,4 @@ dsp_civic_duty_name,Dever cívico
 dsp_civic_duty_description,"Matar um ciborgue não dá créditos nem reputação de segurança, e poupar um custa uma multa de 100 créditos."
 dsp_bulk_recharge_name,Recarga em quantidade
 dsp_bulk_recharge_description,Cada crédito gasto na rede de Wilde concede um ponto de Favor de Wilde.
+dsp_civic_duty_spare_fine,"Dever civico: voce poupou um aumentado, multa de 100."

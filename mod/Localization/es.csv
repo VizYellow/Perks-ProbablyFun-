@@ -773,3 +773,4 @@ dsp_civic_duty_name,Deber cívico
 dsp_civic_duty_description,"Matar a un cíborg no otorga créditos ni reputación de seguridad, y perdonarlo cuesta una multa de 100 créditos."
 dsp_bulk_recharge_name,Recarga por volumen
 dsp_bulk_recharge_description,Cada crédito que gastes en la red de Wilde te otorga un punto de favor de Wilde.
+dsp_civic_duty_spare_fine,"Deber civico: has soltado un aumentado, multa de 100."

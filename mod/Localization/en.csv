@@ -765,3 +765,4 @@ dsp_civic_duty_name,Civic Duty
 dsp_civic_duty_description,"Killing a cyborg grants no credit or security reputation reward, and sparing one costs a 100-credit fine."
 dsp_bulk_recharge_name,Bulk Recharge
 dsp_bulk_recharge_description,Every credit you spend in Wilde's network grants you one point of Wilde's Favor.
+dsp_civic_duty_spare_fine,"Civic Duty: you spared an augment, fined 100 credits."

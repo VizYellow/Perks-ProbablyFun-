@@ -766,3 +766,4 @@ dsp_civic_duty_name,Devoir civique
 dsp_civic_duty_description,"Tuer un cyborg ne donne ni crédit ni réputation de sécurité, et l'épargner coûte une amende de 100 crédits."
 dsp_bulk_recharge_name,Recharge en gros
 dsp_bulk_recharge_description,Chaque crédit dépensé dans le réseau de Wilde vous donne un point de faveur de Wilde.
+dsp_civic_duty_spare_fine,"Devoir civique : augment relache, amende de 100."

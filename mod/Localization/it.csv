@@ -766,3 +766,4 @@ dsp_civic_duty_name,Dovere civico
 dsp_civic_duty_description,"Uccidere un cyborg non dà crediti né reputazione di sicurezza, e risparmiarlo costa una multa di 100 crediti."
 dsp_bulk_recharge_name,Ricarica volume
 dsp_bulk_recharge_description,Ogni credito speso nella rete di Wilde ti concede un punto di favore di Wilde.
+dsp_civic_duty_spare_fine,"Dovere civico: hai risparmiato un potenziato, multa di 100."

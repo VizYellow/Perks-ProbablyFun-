@@ -773,3 +773,4 @@ dsp_civic_duty_name,Obowiązek obywatelski
 dsp_civic_duty_description,"Zabicie cyborga nie daje kredytow ani reputacji bezpieki, a puszczenie go kosztuje grzywnę 100 kredytow."
 dsp_bulk_recharge_name,Zakup hurtem
 dsp_bulk_recharge_description,Kazdy kredyt wydany w sieci Wilde'a daje ci jeden punkt przychylnosci Wilde'a.
+dsp_civic_duty_spare_fine,"Obywatelski obowiazek: wypuszczono ulepszca, kara 100."

@@ -773,3 +773,4 @@ dsp_civic_duty_name,Bürgerpflicht
 dsp_civic_duty_description,"Das Töten eines Cyborgs bringt keine Kredit- oder Sicherheitsreputation, und das Verschonen kostet eine Geldstrafe von 100 Credits."
 dsp_bulk_recharge_name,Mengenbonus
 dsp_bulk_recharge_description,"Jeder Credit, den du in Wildes Netzwerk ausgibst, bringt dir einen Punkt Wildes Gunst."
+dsp_civic_duty_spare_fine,"Buergersinn: Verstarkten laufen gelassen, 100 Strafe."
