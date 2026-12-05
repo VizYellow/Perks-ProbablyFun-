@@ -76,6 +76,7 @@ namespace TraitsProbablyFun
         private static readonly Color HeaderColor = new Color(0.62f, 0.85f, 0.83f, 0.95f);
         private static readonly Color BodyColor = new Color(0.113f, 0.094f, 0.157f, 0.985f);
         private static readonly Color BorderColor = new Color(0.55f, 0.85f, 0.85f, 0.9f);
+        // 标题画在**浅青标题条**（HeaderColor）上 ⇒ 必须是深墨色，白字会看不清。
         private static readonly Color TitleColor = new Color(0.10f, 0.14f, 0.14f, 1f);
         private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.62f);
 
@@ -577,12 +578,15 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>行文字（序号 / 名字 / 数量）的墨色：与 TitleColor 同色系、略浅，用来区分标题与正文。</summary>
-        private static readonly Color RowTextColor = new Color(0.16f, 0.21f, 0.21f, 1f);
+        private static readonly Color RowTextColor = new Color(0.88f, 0.93f, 0.92f, 1f);
 
         /// <summary>
         /// 给行文字一个**确定可见**的颜色（#110）。
-        /// 模板颜色合理（不透明、且不是接近纯白的浅色）就保留模板的 RGB，只把 alpha 提到 1；
-        /// 模板透明 / 近白（在浅色面板上看不见）时才换成 RowTextColor。
+        ///
+        /// ⚠ 2026-12-07 玩家反馈「文字是灰色不是正常的白」：底色是**深紫黑**（BodyColor 0.113/0.094/0.157），
+        ///   所以判据要反过来 —— **深色墨在深底上就是看不清**。现在：
+        ///   · 模板颜色偏暗（亮度 &lt; 0.5）或透明 ⇒ 换成 RowTextColor（浅色，深底上清晰）；
+        ///   · 模板颜色本身就是浅色且不透明 ⇒ 保留（尊重 tú 面板的既有配色）。
         /// </summary>
         private static void ApplyRowTextColor(TextMeshProUGUI txt)
         {
@@ -590,8 +594,9 @@ namespace TraitsProbablyFun
             try
             {
                 var c = txt.color;
-                bool tooLight = (c.r + c.g + c.b) / 3f > 0.82f;
-                if (c.a <= 0.01f || tooLight) txt.color = RowTextColor;
+                // 深底（BodyColor 深紫黑）⇒ 判据反转为「太暗就看不清」
+                bool tooDark = (c.r + c.g + c.b) / 3f < 0.5f;
+                if (c.a <= 0.01f || tooDark) txt.color = RowTextColor;
                 else if (c.a < 0.999f) txt.color = new Color(c.r, c.g, c.b, 1f);
             }
             catch { }
