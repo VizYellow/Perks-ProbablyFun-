@@ -1,4 +1,4 @@
-# Especialização inicial: Distribuidor
+﻿# Especialização inicial: Distribuidor
 # Terminologia conforme o inglês oficial: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distribuidor
 dsp_distributor_description,"Enquanto treinava sob o Mentor, você já cuidava dos representantes dos fornecedores. Controlar a cadeia de suprimentos te coloca um passo à frente."
@@ -767,3 +767,6 @@ dsp_civic_duty_description,"Matar um ciborgue não dá créditos nem reputação
 dsp_bulk_recharge_name,Recarga em quantidade
 dsp_bulk_recharge_description,Cada crédito gasto na rede de Wilde concede um ponto de Favor de Wilde.
 dsp_civic_duty_spare_fine,"Dever civico: voce poupou um aumentado, multa de 100."
+dsp_fa_call_come,"Venha, por favor."
+dsp_fa_call_quit,"Desculpa, liguei errado."
+dsp_fa_call_quit_reply,"Ah, que bom."

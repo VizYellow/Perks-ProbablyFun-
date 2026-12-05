@@ -1,4 +1,4 @@
-# Specjalizacja startowa: Dystrybutor
+﻿# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Dystrybutor
 dsp_distributor_description,"Podczas szkolenia u Mentora pracowałeś już z przedstawicielami dostawców. Kontrola łańcucha dostaw daje ci przewagę."
@@ -774,3 +774,6 @@ dsp_civic_duty_description,"Zabicie cyborga nie daje kredytow ani reputacji bezp
 dsp_bulk_recharge_name,Zakup hurtem
 dsp_bulk_recharge_description,Kazdy kredyt wydany w sieci Wilde'a daje ci jeden punkt przychylnosci Wilde'a.
 dsp_civic_duty_spare_fine,"Obywatelski obowiazek: wypuszczono ulepszca, kara 100."
+dsp_fa_call_come,Zapraszam.
+dsp_fa_call_quit,"Przepraszam, zly numer."
+dsp_fa_call_quit_reply,"Ach, to dobrze."

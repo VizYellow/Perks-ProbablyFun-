@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributor
 dsp_distributor_description,"While training under The Mentor you already worked the supplier reps. Controlling the supply chain puts you a step ahead."
@@ -766,3 +766,6 @@ dsp_civic_duty_description,"Killing a cyborg grants no credit or security reputa
 dsp_bulk_recharge_name,Bulk Recharge
 dsp_bulk_recharge_description,Every credit you spend in Wilde's network grants you one point of Wilde's Favor.
 dsp_civic_duty_spare_fine,"Civic Duty: you spared an augment, fined 100 credits."
+dsp_fa_call_come,Please come by.
+dsp_fa_call_quit,"Sorry, wrong number."
+dsp_fa_call_quit_reply,"Ah, all good then."

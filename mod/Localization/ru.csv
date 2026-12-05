@@ -1,4 +1,4 @@
-# Стартовая специализация: Дистрибьютор
+﻿# Стартовая специализация: Дистрибьютор
 # Термины по официальной английской локализации: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Дистрибьютор
 dsp_distributor_description,"Пока вы учились у Наставника, вы уже работали с представителями поставщиков. Контроль над цепочкой поставок ставит вас на шаг впереди."
@@ -774,3 +774,6 @@ dsp_civic_duty_description,"Убийство киборга не даёт кре
 dsp_bulk_recharge_name,Оптовое начисление
 dsp_bulk_recharge_description,"Каждый кредит, потраченный в сети Уайльда, приносит один пункт расположения Уайльда."
 dsp_civic_duty_spare_fine,"Гражданский долг: вы отпустили аугмента, штраф 100 кредитов."
+dsp_fa_call_come,Приезжайте.
+dsp_fa_call_quit,"Извините, я не туда попал."
+dsp_fa_call_quit_reply,"Ах, ну и хорошо."

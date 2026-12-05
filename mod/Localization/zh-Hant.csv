@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,經銷商
 dsp_distributor_description,在跟隨導師訓練期間，你提前打點好了和各個廠家代表之間的關係。把握供貨渠道足以讓你快人一步。
@@ -766,3 +766,6 @@ dsp_civic_duty_description,殺死改造體不會給予信用點和治安部聲�
 dsp_bulk_recharge_name,多充多送
 dsp_bulk_recharge_description,在王爾德的人脈網絡中每花費一點信用點就獲得一點王爾德的恩惠。
 dsp_civic_duty_spare_fine,公民義務：放過改造體，罰款 100 信用點。
+dsp_fa_call_come,請過來。
+dsp_fa_call_quit,打錯了。
+dsp_fa_call_quit_reply,好，沒事就行。

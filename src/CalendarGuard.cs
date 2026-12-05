@@ -118,10 +118,42 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(AdvCalendarUIManager), nameof(AdvCalendarUIManager.OpenUI))]
         internal static class OpenUIGuardPatch
         {
-            private static void Prefix() { SanitizeEvents("打开日程面板"); }
+            private static int _savedDayCounter = int.MinValue;
+
+            private static void Prefix()
+            {
+                SanitizeEvents("打开日程面板");
+                // ⚠ 2026-12-05 装修 bug：装修特质把 dayCounter 压到 -6..-1，而原版 OpenUI 的
+                //   `num2 = dayCounter - (dayCounter % 7) + 1` 在 C# 负模下恒 = 1，
+                //   日历渲染第 1..14 天——但装修周的事件全在第 -6..0 天 ⇒ 一个都匹配不上 = "不显示事件"。
+                //   修法：临时再减 7（推到 -13..-8），让 num2 = -6，日历正确渲染 -6..7 的装修周范围。
+                //   Finalizer 还原。
+                try
+                {
+                    var station = StoreStation.Instance;
+                    if (station != null && station.dayCounter < 0 && station.dayCounter >= -7)
+                    {
+                        _savedDayCounter = station.dayCounter;
+                        station.dayCounter = station.dayCounter - 7;
+                    }
+                }
+                catch { }
+            }
 
             private static Exception Finalizer(Exception __exception, AdvCalendarUIManager __instance)
             {
+                // 先还原 dayCounter（装修负天数期间 Prefix 临时减了 7）
+                if (_savedDayCounter != int.MinValue)
+                {
+                    try
+                    {
+                        var station = StoreStation.Instance;
+                        if (station != null) station.dayCounter = _savedDayCounter;
+                    }
+                    catch { }
+                    _savedDayCounter = int.MinValue;
+                }
+
                 if (__exception == null) return null;
                 try
                 {

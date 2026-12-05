@@ -117,7 +117,8 @@ namespace TraitsProbablyFun
             }
         }
 
-        private static Dialogue BuildDialog(StorePhoneClient client)        {
+        private static Dialogue BuildDialog(StorePhoneClient client)
+        {
             string name = client.GetLocalizedDisplayName();
 
             if (client.phoneState == StorePhoneClient.PhoneState.Cooldown)
@@ -125,29 +126,50 @@ namespace TraitsProbablyFun
                 return PhoneDialogList.GenericCooldown(name);
             }
 
-            Dialogue dialogue = new Dialogue();
-            dialogue
-                .SetText(name, Txt.Get("dsp_former_assistant_call_1"))
-                .NextDialogue()
-                .SetText("PLAYER", Txt.Get("dsp_former_assistant_call_2"))
-                .SetEndAction(() =>
+            // ⚠ 2026-12-05（玩家 Zero-Player）：以前是线性对话（无选项），一打电话就直接排次日上门，
+            //   没有「打错了挂掉」的退路。现在照原版供货商模式改成**两个选项**：
+            //   ① 请过来 → 排次日 + 进冷却（原有行为）
+            //   ② 没事了 → 挂断，不排上门、不进冷却
+            //   选项气泡 2 个 ≤ 原版上限 3（dialogChoiceBubbles 定长列表）。
+
+            var root = new Dialogue();
+            root.SetText(name, Txt.Get("dsp_former_assistant_call_1"));
+
+            // ── 选项 ①：请过来 ──
+            var come = new Dialogue();
+            come.SetText("PLAYER", Txt.Get("dsp_fa_call_come"));
+            root.AddChoice(ChoiceIcon(), "", "", come, delegate
+            {
+                // 排到「次日」（与原版供货商一致，不插今天队列）
+                PlayerStore.Instance.QueueFuturClient("inventor", 1);
+                client.phoneState = StorePhoneClient.PhoneState.Cooldown;
+                client.currentCooldown = CallCooldownDays;
+                // 杰克逊确认
+                come.NextDialogue().SetText(name, Txt.Get("dsp_former_assistant_call_2")).SetEndAction(delegate
                 {
                     PhoneUIManager.Instance.OnPhoneDialogEnd();
-                    try
-                    {
-                        // 和原版供货商一致：排到「次日」，而不是插进今天队列的最前面。
-                        // "inventor" 在 StoreClientListDict 里注册过，QueueFuturClient 会用它生成客户。
-                        PlayerStore.Instance.QueueFuturClient("inventor", 1);
-                        client.phoneState = StorePhoneClient.PhoneState.Cooldown;
-                        client.currentCooldown = CallCooldownDays;
-                        Debug.Log(Plugin.LogTag + " 前助理：已排入次日杰克逊上门收购，冷却 " + CallCooldownDays + " 天");
-                    }
-                    catch (Exception e)
-                    {
-                        Debug.LogError(Plugin.LogTag + " 前助理：排入上门收购失败 " + e);
-                    }
                 });
-            return dialogue;
+                Debug.Log(Plugin.LogTag + " 前助理：已排入次日杰克逊上门收购，冷却 " + CallCooldownDays + " 天");
+            });
+
+            // ── 选项 ②：打错了 ──
+            var quit = new Dialogue();
+            quit.SetText("PLAYER", Txt.Get("dsp_fa_call_quit"));
+            root.AddChoice(ChoiceIcon(), "", "", quit, delegate
+            {
+                quit.NextDialogue().SetText(name, Txt.Get("dsp_fa_call_quit_reply")).SetEndAction(delegate
+                {
+                    PhoneUIManager.Instance.OnPhoneDialogEnd();
+                });
+            });
+
+            return root;
+        }
+
+        /// <summary>选项图标（照原版所有选项一样用 "$" 那一件，同 StablePartnership.ChoiceIcon）。</summary>
+        private static GameItem ChoiceIcon()
+        {
+            try { return DirectoryMaster.Item("$"); } catch { return null; }
         }
     }
 

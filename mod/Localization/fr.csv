@@ -1,4 +1,4 @@
-# Spécialité de départ : Distributeur
+﻿# Spécialité de départ : Distributeur
 # Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
 dsp_distributor_name,Distributeur
 dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
@@ -767,3 +767,6 @@ dsp_civic_duty_description,"Tuer un cyborg ne donne ni crédit ni réputation de
 dsp_bulk_recharge_name,Recharge en gros
 dsp_bulk_recharge_description,Chaque crédit dépensé dans le réseau de Wilde vous donne un point de faveur de Wilde.
 dsp_civic_duty_spare_fine,"Devoir civique : augment relache, amende de 100."
+dsp_fa_call_come,Venez donc.
+dsp_fa_call_quit,"Pardon, je me suis trompe."
+dsp_fa_call_quit_reply,"Ah, tres bien alors."
