@@ -151,7 +151,7 @@ namespace TraitsProbablyFun
             "dsp_ecommerce",
             "dsp_fifth_republic", "dsp_force_open", "dsp_foreknowledge", "dsp_former_assistant", "dsp_former_geologist", "dsp_fruit_battery",
             "dsp_gathering_storm", "dsp_godzilla", "dsp_harsh_bargain", "dsp_hawaii_training", "dsp_hero_history", "dsp_hydro_alcohol_smooth",
-            "dsp_hydro_question", "dsp_jackie_chan", "dsp_jane_smith", "dsp_keen_nose", "dsp_labor_cost", "dsp_lagging_market", "dsp_lucky_supply",
+            "dsp_hydro_question", "dsp_jackson_college", "dsp_jackie_chan", "dsp_jane_smith", "dsp_keen_nose", "dsp_labor_cost", "dsp_lagging_market", "dsp_lucky_supply",
             "dsp_magician_piper", "dsp_manifest_destiny", "dsp_meeting_room", "dsp_money_laundering", "dsp_mortgage", "dsp_mutual_choice",
             "dsp_never_empty_handed", "dsp_new_world", "dsp_newspaper_recipe", "dsp_newspaper_stand", "dsp_nine_eleven", "dsp_no_questions",
             "dsp_no_trash", "dsp_notorious_villain", "dsp_one_for_ten_thousand", "dsp_opening_bonus", "dsp_patience_limit",

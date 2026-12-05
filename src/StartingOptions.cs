@@ -207,6 +207,7 @@ namespace TraitsProbablyFun
         public const string PerkMissionCovers = "dsp_mission_covers";      // 碟中谍 2（黄：收尾人/销毁罪证减价减效、调查进度保留）
         public const string PerkCivicDuty = "dsp_civic_duty";              // 公民义务 2（红：杀改造体无奖励、放走罚 100）
         public const string PerkBulkRecharge = "dsp_bulk_recharge";        // 多充多送 -3（绿：王尔德网络消费 1:1 返恩惠）
+        public const string PerkJacksonCollege = "dsp_jackson_college";    // 杰克逊大专 -1（绿：杰克逊加价减半、电池/转换器免加价、劣质模组更多更便宜）
 
         public static readonly string[] PerkIds =
         {
@@ -245,7 +246,7 @@ namespace TraitsProbablyFun
             PerkKeenNose,
             PerkLaggingMarket,
             PerkMoneyLaundering,
-            PerkNoManSky, PerkPorcelainDoll, PerkMissionCovers, PerkCivicDuty, PerkBulkRecharge,
+            PerkNoManSky, PerkPorcelainDoll, PerkMissionCovers, PerkCivicDuty, PerkBulkRecharge, PerkJacksonCollege,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -645,6 +646,9 @@ namespace TraitsProbablyFun
             AddPerk(PerkCivicDuty, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 多充多送 3（绿）：王尔德网络每花 1 信用点 +1 恩惠。
             AddPerk(PerkBulkRecharge, 3, StartingPerk.StartingPerkType.POSITIVE);
+            // 杰克逊大专 1（绿，花 1 点）：杰克逊供货商加价减半；电池/电流转换器免加价；
+            // 劣质模组更多（多的量随杰克逊相关网络升级增长）且打折 20%。
+            AddPerk(PerkJacksonCollege, 1, StartingPerk.StartingPerkType.POSITIVE);
             Speculator.ResetSession();
             HarshBargain.ResetSession();
             Silvertongue.ResetSession();
