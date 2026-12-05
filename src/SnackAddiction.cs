@@ -125,7 +125,7 @@ namespace TraitsProbablyFun
                         if (item != null) GraphUtils.EmporiumTryAdd(inv, item);
                     }
                 }
-                Debug.Log(Plugin.LogTag + " 零食成瘾：开局给 " + StartingSnacks + " 个零嚼，并进入戒断状态");
+                DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：开局给 " + StartingSnacks + " 个零嚼，并进入戒断状态");
             }
             catch (Exception e)
             {
@@ -140,7 +140,7 @@ namespace TraitsProbablyFun
             try { _daysSinceSnack = ModData.GetInt(DaysKey, DebuffDay); }
             catch { _daysSinceSnack = DebuffDay; }
             if (_daysSinceSnack < -99) _daysSinceSnack = -99;
-            Debug.Log(Plugin.LogTag + " 零食成瘾：读档恢复 —— 已 " + _daysSinceSnack + " 天没吃（"
+            DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：读档恢复 —— 已 " + _daysSinceSnack + " 天没吃（"
                       + BroadcastSegment() + "）");
         }
 
@@ -203,7 +203,7 @@ namespace TraitsProbablyFun
                 catch { realSnack = item.identifier == SnackItemId; }
 
                 if (realSnack) StoreUIManager.Instance?.Notify(Txt.Get("dsp_snack_addiction_suppressed"));
-                Debug.Log(Plugin.LogTag + " 零食成瘾：吃掉 " + item.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：吃掉 " + item.identifier
                           + "，预支 " + level + " 天，合计 " + (level + DebuffDay) + " 天");
                 item.Destroy();
 
@@ -295,7 +295,7 @@ namespace TraitsProbablyFun
                     if (Active) return;     // 抽中的不是零食：照旧
                     _daysSinceSnack = 0;
                     SaveDays();
-                    Debug.Log(Plugin.LogTag + " 零食成瘾：已被黑针治愈（RemoveOneRandomAddiction），计数清零");
+                    DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：已被黑针治愈（RemoveOneRandomAddiction），计数清零");
                 }
                 catch { }
             }
@@ -338,7 +338,7 @@ namespace TraitsProbablyFun
                     try { PlayerStore.Instance?.healthData?.RefreshAddictionPenaltyFeatures(); } catch { }
 
                     StoreUIManager.Instance?.Notify(Txt.Get("dsp_snack_addiction_suppressed"));
-                    Debug.Log(Plugin.LogTag + " 零食成瘾：吃了 " + __instance.identifier
+                    DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：吃了 " + __instance.identifier
                               + "，预支 " + level + " 天，合计 " + (level + DebuffDay) + " 天不犯瘾");
                 }
                 catch (Exception e)
@@ -363,7 +363,7 @@ namespace TraitsProbablyFun
                         _daysSinceSnack = 0;
                         SaveDays();
                         PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_snack_addiction_cured"), "5c6f46");
-                        Debug.Log(Plugin.LogTag + " 零食成瘾：连续 " + CureDay + " 天没吃，已戒断");
+                        DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：连续 " + CureDay + " 天没吃，已戒断");
                     }
                     else
                     {
@@ -371,13 +371,13 @@ namespace TraitsProbablyFun
                         bool wrote = WriteNightStatus();
                         if (_daysSinceSnack >= DebuffDay)
                         {
-                            Debug.Log(Plugin.LogTag + " 零食成瘾：戒断中（第 " + _daysSinceSnack + " 天，"
+                            DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：戒断中（第 " + _daysSinceSnack + " 天，"
                                       + BroadcastSegment() + "）｜夜间报告=" + (wrote ? "已写" : "未写")
                                       + "，状态播报兼容=" + (CompatBroadcast.Installed ? "已挂" : "未挂"));
                         }
                         else
                         {
-                            Debug.Log(Plugin.LogTag + " 零食成瘾：还欠着 " + (DebuffDay - _daysSinceSnack)
+                            DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：还欠着 " + (DebuffDay - _daysSinceSnack)
                                       + " 天（" + BroadcastSegment() + "）｜夜间报告=" + (wrote ? "已写" : "未写")
                                       + "，状态播报兼容=" + (CompatBroadcast.Installed ? "已挂" : "未挂"));
                         }

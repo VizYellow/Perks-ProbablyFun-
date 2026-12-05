@@ -804,7 +804,7 @@ namespace TraitsProbablyFun
                         }
                         else
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 装修：网络升级表里找不到 " + Renovation1Id + "，本次没送成");
+                            DiagSwitch.Warn(Plugin.LogTag + " 装修：网络升级表里找不到 " + Renovation1Id + "，本次没送成");
                         }
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 装修：送「店铺翻新I」失败 " + e.Message); }

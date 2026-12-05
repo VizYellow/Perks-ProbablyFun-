@@ -135,7 +135,7 @@ namespace TraitsProbablyFun
             Jackie.MergeButton = null;
             BloodDonor.RedeemButton = null;   // 兑换行同理（2026-11-26 补建的那条）
             if (hadCache)
-                Debug.Log(Plugin.LogTag + " 有烟同享：右键菜单界面重建过（新实例），缓存的行全部作废、重新挂");
+                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：右键菜单界面重建过（新实例），缓存的行全部作废、重新挂");
         }
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkShareCigarette);
@@ -261,7 +261,7 @@ namespace TraitsProbablyFun
 
                     var t = typeof(ItemContextHandler);
                     var window = ModReflect.Get(__instance, "contextWindow") as PixelWindow;
-                    if (window == null) { Debug.LogWarning(Plugin.LogTag + " 有烟同享：找不到右键菜单窗口"); return; }
+                    if (window == null) { DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：找不到右键菜单窗口"); return; }
 
                     var oldGrid = FindMenuGrid(window);
                     LogIfWrapped(window, oldGrid);
@@ -319,7 +319,7 @@ namespace TraitsProbablyFun
                     if (extraRows <= 0)
                     {
                         _menuOwner = __instance;
-                        Debug.Log(Plugin.LogTag + " 有烟同享：没有扩展行，保持原版右键菜单不动");
+                        DiagSwitch.Log(Plugin.LogTag + " 有烟同享：没有扩展行，保持原版右键菜单不动");
                         return;
                     }
                     if (buttons.Count < 8)
@@ -394,7 +394,7 @@ namespace TraitsProbablyFun
                         }
                         if (foreign.Count > 0)
                         {
-                            Debug.Log(Plugin.LogTag + " 有烟同享：保留别的 mod 的菜单行 " + foreign.Count + " 行");
+                            DiagSwitch.Log(Plugin.LogTag + " 有烟同享：保留别的 mod 的菜单行 " + foreign.Count + " 行");
                         }
                         if (!movedAll)
                         {
@@ -411,7 +411,7 @@ namespace TraitsProbablyFun
                     }
                     else
                     {
-                        Debug.Log(Plugin.LogTag + " 有烟同享：原版网格还有 " + freeCells + " 个空位，直接加行、不换网格");
+                        DiagSwitch.Log(Plugin.LogTag + " 有烟同享：原版网格还有 " + freeCells + " 个空位，直接加行、不换网格");
                     }
 
                     // 我们自己加的行固定用中性灰：之前继承 textColor，遇到红色调（违禁品/危险物品）
@@ -471,7 +471,7 @@ namespace TraitsProbablyFun
                     window.Validate();
 
                     if (_shareButton != null) _shareButton.handler.gameObject.SetActive(false);
-                    Debug.Log(Plugin.LogTag + " 有烟同享：右键菜单已加入「" + Txt.Get("dsp_share_cigarette_menu") + "」"
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：右键菜单已加入「" + Txt.Get("dsp_share_cigarette_menu") + "」"
                               + "（扩展行 " + extraRows + " 行）");
             }
             catch (Exception e)
@@ -605,7 +605,7 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单修复太频繁，停止重试（防止死循环）");
                     return false;
                 }
-                Debug.Log(Plugin.LogTag + " 有烟同享：" + why);
+                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：" + why);
                 return true;
             }
 
@@ -669,7 +669,7 @@ namespace TraitsProbablyFun
                         if (_lastDiagItem != id)
                         {
                             _lastDiagItem = id;
-                            Debug.Log(Plugin.LogTag + " 右键菜单诊断：item=" + id
+                            DiagSwitch.Log(Plugin.LogTag + " 右键菜单诊断：item=" + id
                                       + " 香烟=" + IsCigarette(item)
                                       + " 拥有=" + (item != null && GeneralHelper.IsItemOwned(item))
                                       + " 零食=" + SnackAddiction.CanEat(item)
@@ -862,7 +862,7 @@ namespace TraitsProbablyFun
                 string tag = outer.gridWidth + "x" + outer.gridHeight + ">" + used.gridWidth + "x" + used.gridHeight;
                 if (_lastWrapLog == tag) return;
                 _lastWrapLog = tag;
-                Debug.Log(Plugin.LogTag + " 有烟同享：右键菜单被别的 mod 套了一层外壳（外壳 " + outer.gridWidth + "x"
+                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：右键菜单被别的 mod 套了一层外壳（外壳 " + outer.gridWidth + "x"
                           + outer.gridHeight + " → 真菜单 " + used.gridWidth + "x" + used.gridHeight + "），已按真菜单操作");
             }
             catch { }
@@ -945,7 +945,7 @@ namespace TraitsProbablyFun
                 {
                     // #28 定性用：每次修复（已被 2 秒 + 20 次节流兜住）记一行，玩家日志里能看出
                     // 「哪一行、什么时候、被重新挂上了」；出问题时可与 `右键菜单界面重建过` 对照。
-                    Debug.Log(Plugin.LogTag + " 有烟同享：右键行「" + name + "」已挂到菜单（" + grid.gridWidth + "×" + grid.gridHeight + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：右键行「" + name + "」已挂到菜单（" + grid.gridWidth + "×" + grid.gridHeight + "）");
                 }
                 else
                 {
@@ -1068,7 +1068,7 @@ namespace TraitsProbablyFun
                     bigger.Validate();
                     window.Validate();
                 }
-                Debug.Log(Plugin.LogTag + " 有烟同享：菜单没空位，已扩容到 " + bigger.gridHeight + " 行");
+                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：菜单没空位，已扩容到 " + bigger.gridHeight + " 行");
                 return bigger;
             }
             catch (Exception e)
@@ -1255,7 +1255,7 @@ namespace TraitsProbablyFun
                     sb.Append(" [").Append(i).Append("]").Append(nm).Append(act ? "+" : "-").Append(ours ? "*" : "");
                 }
                 sb.Append(" 缺行=").Append(OwnRowsMissing(grid));
-                Debug.Log(Plugin.LogTag + " " + sb);
+                DiagSwitch.Log(Plugin.LogTag + " " + sb);
             }
             catch (Exception e)
             {
@@ -1360,7 +1360,7 @@ namespace TraitsProbablyFun
                         //   特质到底选没选、EatButton 是哪个实例」一次性钉住 ——
                         //   之前只有成功路径（EatFromMenu 里那句「吃掉 xxx」）有日志，
                         //   `CanEat` 提前 return 时**一行都没有**，A/B 根本分不开。
-                        Debug.Log(Plugin.LogTag + " 零食成瘾：点了吃掉 —— item="
+                        DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：点了吃掉 —— item="
                                   + (eatItem != null ? eatItem.identifier : "null")
                                   + " 是零食=" + isSnack
                                   + " 特质生效=" + SnackAddiction.Active
@@ -1437,7 +1437,7 @@ namespace TraitsProbablyFun
             object key = PlayerStore.Instance?.currentClientInstance ?? (object)client;
             if (IsShared(client) || _usedClients.Contains(key))
             {
-                Debug.Log(Plugin.LogTag + " 有烟同享：这位顾客已经抽过（" + (key != null ? key.GetType().Name : "?") + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：这位顾客已经抽过（" + (key != null ? key.GetType().Name : "?") + "）");
                 Notify(Txt.Get("dsp_share_cigarette_already"));
                 return;
             }
@@ -1474,11 +1474,11 @@ namespace TraitsProbablyFun
                 {
                     _boosting = true;
                     int after = Boost(client, now);
-                    Debug.Log(Plugin.LogTag + " 有烟同享：预算加成 " + now + " → " + after
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：预算加成 " + now + " → " + after
                               + "（+固定 " + BudgetFlat + " 再 +" + BudgetPercent + "%）");
                     client.SetBudget(after);
                     _boosting = false;
-                    Debug.Log(Plugin.LogTag + " 有烟同享：预算 " + now + " → " + after
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：预算 " + now + " → " + after
                               + "（只放大这一次；之后原版刷新预算不会再乘）");
                 }
             }
@@ -1496,7 +1496,7 @@ namespace TraitsProbablyFun
             // 2026-11-30：把「已经在成交台上」的货当场补刷，别等玩家去挪一下（见 RefreshOnCounterItems）
             RefreshOnCounterItems();
 
-            Debug.Log(Plugin.LogTag + " 有烟同享：递给 " + key + " 一包烟（"
+            DiagSwitch.Log(Plugin.LogTag + " 有烟同享：递给 " + key + " 一包烟（"
                       + (genuine ? "正品" : "赝品") + "，预算 +" + _budgetFlat[client] + " 再 +" + _budgetPct[client]
                       + "%，交易 +" + _tradePct[client] + "%，声望倍率 +" + (genuine ? RepBonus : FakeRepBonus)
                       + "（累计 ×" + client.tradeReputationMultiplier + "））");
@@ -1523,7 +1523,7 @@ namespace TraitsProbablyFun
                 var ui = DialogUIManager.Instance;
                 if (ui == null) return;
                 ui.StartDialogue(dialogue, true);
-                Debug.Log(Plugin.LogTag + " 有烟同享：顾客台词 " + key + " → " + text);
+                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：顾客台词 " + key + " → " + text);
             }
             catch (Exception e)
             {
@@ -1601,7 +1601,7 @@ namespace TraitsProbablyFun
                 if (!_inflationLogged.Contains(client))
                 {
                     _inflationLogged.Add(client);
-                    Debug.Log(Plugin.LogTag + " 有烟同享：预算刷新收到膨胀值 " + value
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：预算刷新收到膨胀值 " + value
                               + "（名义 " + prevBase + "，加成后应 " + prevBoosted
                               + "）→ 原样放行，不再叠乘（防指数增长）；此后的名义刷新仍会抬到加成值");
                 }
@@ -1792,7 +1792,7 @@ namespace TraitsProbablyFun
                 }
                 if (n > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 有烟同享：散烟后补刷成交台上的 " + n + " 件货（不必再手动挪动）");
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：散烟后补刷成交台上的 " + n + " 件货（不必再手动挪动）");
                 }
             }
             catch (Exception e)
@@ -1843,7 +1843,7 @@ namespace TraitsProbablyFun
                     if (!_repBonus.TryGetValue(client, out bonus) || bonus <= 0.0) return;
                     double before = __result;
                     __result *= 1.0 + bonus;
-                    Debug.Log(Plugin.LogTag + " 有烟同享：声望倍率相乘 " + before.ToString("0.00")
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：声望倍率相乘 " + before.ToString("0.00")
                               + " ×(1+" + bonus.ToString("0.0") + ") → " + __result.ToString("0.00"));
                 }
                 catch { }
@@ -1876,7 +1876,7 @@ namespace TraitsProbablyFun
                             string cid = storeClient.identifier ?? storeClient.GetHashCode().ToString();
                             if (_missLogged.Add(cid))
                             {
-                                Debug.Log(Plugin.LogTag + " 有烟同享：成交结算时找不到该顾客的奖励记录（"
+                                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：成交结算时找不到该顾客的奖励记录（"
                                           + cid + "，可能换日/读档后过期）——本次不加交易奖励");
                             }
                         }
@@ -1887,7 +1887,7 @@ namespace TraitsProbablyFun
                     value = UnityEngine.Mathf.RoundToInt(value * (1f + pct / 100f));
                     if (DiagSwitch.Enabled)
                     {
-                        Debug.Log(Plugin.LogTag + " 有烟同享：交易奖励 +" + pct + "%（结算值 " + before
+                        DiagSwitch.Log(Plugin.LogTag + " 有烟同享：交易奖励 +" + pct + "%（结算值 " + before
                                   + " → " + value + "）");
                     }
                 }

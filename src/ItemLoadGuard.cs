@@ -66,7 +66,7 @@ namespace TraitsProbablyFun
                     new[] { typeof(string) });
                 if (target == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 物品加载兜底：找不到 Directory<GameItem>.Create(string)，跳过");
+                    DiagSwitch.Warn(Plugin.LogTag + " 物品加载兜底：找不到 Directory<GameItem>.Create(string)，跳过");
                     return;
                 }
                 var harmony = new Harmony(Plugin.ModId + ".itemloadguard");
@@ -74,7 +74,7 @@ namespace TraitsProbablyFun
                     typeof(ItemLoadGuard).GetMethod(nameof(Finalizer),
                         BindingFlags.Static | BindingFlags.NonPublic)));
                 _installed = true;
-                Debug.Log(Plugin.LogTag + " 物品加载兜底：已挂（Directory<GameItem>.Create(string)）");
+                DiagSwitch.Log(Plugin.LogTag + " 物品加载兜底：已挂（Directory<GameItem>.Create(string)）");
             }
             catch (Exception e)
             {

@@ -64,7 +64,7 @@ namespace TraitsProbablyFun
             {
                 if (!NoTrash && !OnDump) return;
                 var can = EmporiumEntry.Instance?.trashcan;
-                if (can == null) { Debug.LogWarning(Plugin.LogTag + " 垃圾桶文案：拿不到实例"); return; }
+                if (can == null) { DiagSwitch.Warn(Plugin.LogTag + " 垃圾桶文案：拿不到实例"); return; }
 
                 if (NoTrash)
                 {

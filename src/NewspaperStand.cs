@@ -621,7 +621,7 @@ namespace TraitsProbablyFun
                               + RepPerSale.ToString("0.00") + "）");
                     return;
                 }
-                Debug.LogWarning(Plugin.LogTag + " 报亭：找不到势力 " + faction + " 的声望记录，这次没加声望");
+                DiagSwitch.Warn(Plugin.LogTag + " 报亭：找不到势力 " + faction + " 的声望记录，这次没加声望");
             }
             catch (Exception re) { Debug.LogWarning(Plugin.LogTag + " 报亭：加声望失败 " + re.Message); }
         }

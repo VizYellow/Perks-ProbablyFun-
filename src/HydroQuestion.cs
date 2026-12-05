@@ -1141,14 +1141,14 @@ namespace TraitsProbablyFun
                     catch { }
                     if (rescued)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 水管水培：店内有一件 identifier 为空的物品，已还进物品栏（不再直接销毁，防止吞种子/产物）");
+                        DiagSwitch.Warn(Plugin.LogTag + " 水管水培：店内有一件 identifier 为空的物品，已还进物品栏（不再直接销毁，防止吞种子/产物）");
                         continue;
                     }
                     try
                     {
                         it.Destroy();
                         killed++;
-                        Debug.LogWarning(Plugin.LogTag + " 水管水培：identifier 为空的店内物品放进物品栏失败，只能销毁");
+                        DiagSwitch.Warn(Plugin.LogTag + " 水管水培：identifier 为空的店内物品放进物品栏失败，只能销毁");
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 清理空 identifier 物品失败 " + e.GetType().Name + ": " + e.Message); }
                 }
@@ -1190,7 +1190,7 @@ namespace TraitsProbablyFun
                                 catch { }
                                 if (rescued)
                                 {
-                                    Debug.LogWarning(Plugin.LogTag + " 水管水培：窗口里有一件 identifier 为空的物品，"
+                                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培：窗口里有一件 identifier 为空的物品，"
                                                      + "已还给物品栏（不再直接销毁，防止吞种子）");
                                     continue;
                                 }
@@ -1198,7 +1198,7 @@ namespace TraitsProbablyFun
                                 {
                                     it.Destroy();
                                     killed++;
-                                    Debug.LogWarning(Plugin.LogTag + " 水管水培：identifier 为空的物品放进物品栏失败，"
+                                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培：identifier 为空的物品放进物品栏失败，"
                                                      + "只能销毁（如果这是你的种子，请看这条日志）");
                                 }
                                 catch { }
@@ -1701,7 +1701,7 @@ namespace TraitsProbablyFun
                 if (dir == null) return;
                 dir.Add(ManualId, CreateManual);
                 _registered = true;
-                Debug.Log(Plugin.LogTag + " 水管水培：说明书物品 id 已注册 " + ManualId);
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：说明书物品 id 已注册 " + ManualId);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：注册说明书失败 " + e.Message); }
         }
@@ -1713,7 +1713,7 @@ namespace TraitsProbablyFun
                 if (dir == null) return;
                 if (DirectoryMaster.GetFactory<GameItem>(ManualId) == null) dir.Add(ManualId, CreateManual);
                 _registered = true;
-                Debug.Log(Plugin.LogTag + " 水管水培：说明书物品 id 已注册（目录回调）");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：说明书物品 id 已注册（目录回调）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：目录回调注册失败 " + e.Message); }
         }
@@ -2315,7 +2315,7 @@ namespace TraitsProbablyFun
             _loggedNonSeed = false;
             _loggedKeepHopper = false;
             try { for (int i = 0; i < _slots.Length; i++) _slots[i] = null; } catch { }
-            Debug.Log(Plugin.LogTag + " 水管水培：新存档会话 → 纸条闸门与窗口引用已复位（" + reason + "）");
+            DiagSwitch.Log(Plugin.LogTag + " 水管水培：新存档会话 → 纸条闸门与窗口引用已复位（" + reason + "）");
         }
 
         private static void EnsureWindow()
@@ -2448,7 +2448,7 @@ namespace TraitsProbablyFun
                         EnsureInStorage(item);
                     }
                     EnsureParentedWindow();
-                    Debug.LogWarning(Plugin.LogTag + " 水管水培：说明书上没有可用窗口，自建一个并挂回物品（下次直接沿用）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培：说明书上没有可用窗口，自建一个并挂回物品（下次直接沿用）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：准备水培窗口失败 " + e.Message); }
@@ -2766,7 +2766,7 @@ namespace TraitsProbablyFun
             try { alive = w != null && w.rectTransform != null; } catch { alive = false; }
             if (!alive)
             {
-                Debug.LogWarning(Plugin.LogTag + " 水管水培：窗口还没建好，无法弹出（w=" + (w == null ? "null" : "dead") + "）");
+                DiagSwitch.Warn(Plugin.LogTag + " 水管水培：窗口还没建好，无法弹出（w=" + (w == null ? "null" : "dead") + "）");
                 return;
             }
             try { RefreshRefs(); } catch { }
@@ -4276,7 +4276,7 @@ namespace TraitsProbablyFun
             {
                 if (_noWaterLogged) return;
                 _noWaterLogged = true;
-                Debug.LogWarning(Plugin.LogTag + " 水管水培：水龙头还没解锁，植物不生长（" + where + "）"
+                DiagSwitch.Warn(Plugin.LogTag + " 水管水培：水龙头还没解锁，植物不生长（" + where + "）"
                                  + " —— 解锁「沟渠水直供 / 铁锈水直供」后立刻恢复");
                 PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_hydro_need_tap"), "6a8f8f");
             }

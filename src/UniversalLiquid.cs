@@ -111,7 +111,7 @@ namespace TraitsProbablyFun
                     }
                     if (tool == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 万能液体：工具 " + id + " 没造出来，这一条用法缺失");
+                        DiagSwitch.Warn(Plugin.LogTag + " 万能液体：工具 " + id + " 没造出来，这一条用法缺失");
                         continue;
                     }
 

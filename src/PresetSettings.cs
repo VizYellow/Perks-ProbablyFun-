@@ -28,7 +28,7 @@ namespace TraitsProbablyFun
                 var cfg = ModHelper.GetConfig(Plugin.ModId);
                 if (cfg == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开局预设：拿不到 mod 配置对象，槽号固定用罗马数字");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开局预设：拿不到 mod 配置对象，槽号固定用罗马数字");
                     return;
                 }
                 _entry = cfg.DefineEnum(
@@ -37,7 +37,7 @@ namespace TraitsProbablyFun
                     "开局预设",
                     () => Txt.Get("dsp_preset_numeral_label"),
                     () => Txt.Get("dsp_preset_numeral_tooltip"));
-                Debug.Log(Plugin.LogTag + " 开局预设：设置项已注册（槽号数字 = " + Mode + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：设置项已注册（槽号数字 = " + Mode + "）");
             }
             catch (Exception e)
             {

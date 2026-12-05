@@ -72,7 +72,7 @@ namespace TraitsProbablyFun
                     var target = AccessTools.Method(typeof(PreBuiltItemHelper), "CreateSecretAdmirerNote");
                     if (target == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 诗人仰慕者：找不到 CreateSecretAdmirerNote，下次再试");
+                        DiagSwitch.Warn(Plugin.LogTag + " 诗人仰慕者：找不到 CreateSecretAdmirerNote，下次再试");
                         return;
                     }
                     var harmony = new Harmony(Plugin.ModId + ".poetnote");
@@ -80,11 +80,11 @@ namespace TraitsProbablyFun
                         typeof(CreateNotePatch).GetMethod(nameof(Postfix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    Debug.Log(Plugin.LogTag + " 诗人仰慕者：纸条补丁已挂上（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 诗人仰慕者：纸条补丁已挂上（" + reason + "）");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 诗人仰慕者：挂纸条补丁失败（下次再试）" + e.Message);
+                    DiagSwitch.Warn(Plugin.LogTag + " 诗人仰慕者：挂纸条补丁失败（下次再试）" + e.Message);
                 }
             }
 

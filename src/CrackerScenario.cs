@@ -450,7 +450,7 @@ namespace TraitsProbablyFun
             try { ident = item.identifier; } catch { }
             if (string.IsNullOrEmpty(ident))
             {
-                Debug.LogWarning(Plugin.LogTag + " 开箱者：造出来的物品 identifier 为空，已丢弃（避免 ? 占位物品）");
+                DiagSwitch.Warn(Plugin.LogTag + " 开箱者：造出来的物品 identifier 为空，已丢弃（避免 ? 占位物品）");
                 try { item.Destroy(); } catch { }
                 return false;
             }

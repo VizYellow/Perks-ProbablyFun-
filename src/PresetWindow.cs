@@ -99,7 +99,7 @@ namespace TraitsProbablyFun
                 //   不需要那个面板存在。
                 if (frame == null || frame.panel == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开局预设：拿不到初始特性面板（多半是装了改动该界面的 mod）→ "
+                    DiagSwitch.Warn(Plugin.LogTag + " 开局预设：拿不到初始特性面板（多半是装了改动该界面的 mod）→ "
                                      + "改用自绘窗口（不依赖原版 prefab）");
                 }
                 // ⚠ 2026-11-17（玩家「蘿蔔」：预设似乎爆炸了）：浮层是挂在**画布**上的兄弟节点，
@@ -239,7 +239,7 @@ namespace TraitsProbablyFun
             }
             if (parent == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 开局预设：连画布都找不到，无法建窗口");
+                DiagSwitch.Warn(Plugin.LogTag + " 开局预设：连画布都找不到，无法建窗口");
                 return;
             }
 

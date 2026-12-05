@@ -182,7 +182,7 @@ namespace TraitsProbablyFun
                         // 填 dsp_* 键只会让玩家看到裸键名 → 留空，219 行有 IsNullOrEmpty 守卫，不画 ⓘ。
                         tooltip = "",
                     });
-                    Debug.Log(Plugin.LogTag + " 洗钱：夜间服务已挂上，本次 " + cost
+                    DiagSwitch.Log(Plugin.LogTag + " 洗钱：夜间服务已挂上，本次 " + cost
                               + "（第 " + Today + " 天，" + reason + "）");
                 }
                 else

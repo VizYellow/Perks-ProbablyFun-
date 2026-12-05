@@ -267,7 +267,7 @@ namespace TraitsProbablyFun
                 var def = PerkDefs.Find(LuckyPerkId);
                 if (def == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 礼拜日：找不到原版「幸运儿」定义（" + LuckyPerkId + "），本次没给成");
+                    DiagSwitch.Warn(Plugin.LogTag + " 礼拜日：找不到原版「幸运儿」定义（" + LuckyPerkId + "），本次没给成");
                     return;
                 }
 

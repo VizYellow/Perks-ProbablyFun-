@@ -62,7 +62,7 @@ namespace TraitsProbablyFun
                 var scanner = ChemScannerUIManager.Instance;
                 if (scanner == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 前地质学家：化学检测器面板还没初始化");
+                    DiagSwitch.Warn(Plugin.LogTag + " 前地质学家：化学检测器面板还没初始化");
                     return;
                 }
                 scanner.Open(null, item);

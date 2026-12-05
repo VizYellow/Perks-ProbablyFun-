@@ -33,7 +33,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     HealthData.ReceiveMajorWound();
-                    Debug.Log(Plugin.LogTag + " 瓷娃娃：出门 → 受到重伤（woundState="
+                    DiagSwitch.Log(Plugin.LogTag + " 瓷娃娃：出门 → 受到重伤（woundState="
                               + PlayerStore.Instance.healthData.woundState + "，目的地 " + location.Id + "）");
                 }
                 catch (Exception e)
@@ -81,7 +81,7 @@ namespace TraitsProbablyFun
                 if (adjusted < 0) adjusted = 0;
                 if (adjusted != value)
                 {
-                    Debug.Log(Plugin.LogTag + " 瓷娃娃：" + where + "（受伤 " + store.healthData.woundState
+                    DiagSwitch.Log(Plugin.LogTag + " 瓷娃娃：" + where + "（受伤 " + store.healthData.woundState
                               + "）" + (buys.Value ? "买" : "卖") + "价 " + value + " → " + adjusted);
                 }
                 value = adjusted;

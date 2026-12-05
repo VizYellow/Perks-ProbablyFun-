@@ -65,7 +65,7 @@ namespace TraitsProbablyFun
                     harmony.Patch(target, postfix: new HarmonyMethod(typeof(CompatBroadcast)
                         .GetMethod(nameof(AddAddictionPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
                     _installed = true;
-                    Debug.Log(Plugin.LogTag + " 状态播报兼容：已接管《状态播报》的成瘾行（零食成瘾 / 吸血鬼，"
+                    DiagSwitch.Log(Plugin.LogTag + " 状态播报兼容：已接管《状态播报》的成瘾行（零食成瘾 / 吸血鬼，"
                               + reason + "）");
                     return;
                 }

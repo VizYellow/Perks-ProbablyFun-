@@ -86,7 +86,7 @@ namespace TraitsProbablyFun
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 没有垃圾：跳过搜查失败 " + e.Message);
+                    DiagSwitch.Warn(Plugin.LogTag + " 没有垃圾：跳过搜查失败 " + e.Message);
                     return true;
                 }
             }

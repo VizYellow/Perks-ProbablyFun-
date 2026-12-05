@@ -195,7 +195,7 @@ namespace TraitsProbablyFun
                     {
                         int before = storeEvent.duration;
                         storeEvent.duration += 1;
-                        Debug.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(storeEvent) + "」持续时间 "
+                        DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(storeEvent) + "」持续时间 "
                                   + before + " → " + storeEvent.duration + "（+1 天）");
                     }
 
@@ -256,7 +256,7 @@ namespace TraitsProbablyFun
                     try { ModData.Set(key + SavedSuffix, saved.ToString()); } catch { }
                     try { ModData.SetBool(key, true); } catch { }
                 }
-                Debug.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」首日减半 "
+                DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」首日减半 "
                           + changed + " 条谈判修正（次日恢复，键=" + key + "）");
             }
             catch (Exception e)
@@ -389,11 +389,11 @@ namespace TraitsProbablyFun
                     //   实价就停在旧特征上（展示价已经对了，成交价没跟上）。
                     //   这里单独记「已确认对齐」的条数，两种情况都触发重贴。
                     else if (nd.value == Mathf.RoundToInt(v * Speculator.Scale)) { aligned++; }
-                    else { Debug.Log(Plugin.LogTag + " 迟滞市场：" + Name(ev) + " 还原跳过一条（当前 " + nd.value + " / saved " + v + "，两种口径都不匹配）"); continue; }
+                    else { DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：" + Name(ev) + " 还原跳过一条（当前 " + nd.value + " / saved " + v + "，两种口径都不匹配）"); continue; }
                 }
 
                 ModData.SetBool(key, false);
-                Debug.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」" + reason + "还原 "
+                DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」" + reason + "还原 "
                           + restored + " 条谈判修正" + (aligned > 0 ? "（另有 " + aligned + " 条已是原值，无需改动）" : ""));
 
                 // 还原完必须重贴「柜台物品身上」的事件特征：
@@ -447,7 +447,7 @@ namespace TraitsProbablyFun
 
                 if (touched > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 迟滞市场：已重贴店内 " + touched + " 件物品的事件特征（"
+                    DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：已重贴店内 " + touched + " 件物品的事件特征（"
                               + reason + "，避免实价停在减半值）");
                 }
             }
@@ -525,7 +525,7 @@ namespace TraitsProbablyFun
                 }
                 if (fixedCount > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 迟滞市场：读档对账，还原了 " + fixedCount + " 个事件的谈判修正");
+                    DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：读档对账，还原了 " + fixedCount + " 个事件的谈判修正");
                 }
             }
             catch (Exception e)

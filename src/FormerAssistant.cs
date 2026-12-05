@@ -62,7 +62,7 @@ namespace TraitsProbablyFun
             }
             else
             {
-                Debug.LogWarning(Plugin.LogTag + " 前助理：找不到 JACKSON1 升级项");
+                DiagSwitch.Warn(Plugin.LogTag + " 前助理：找不到 JACKSON1 升级项");
             }
 
             // ② 交易奖励 +10%：与「成瘾惩罚 / 不善议价惩罚」同一套机制 ——
@@ -91,7 +91,7 @@ namespace TraitsProbablyFun
                 var dict = PlayerStore.Instance?.PhoneClientDict;
                 if (dict == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 前助理：PhoneClientDict 为空，跳过电话注册");
+                    DiagSwitch.Warn(Plugin.LogTag + " 前助理：PhoneClientDict 为空，跳过电话注册");
                     return;
                 }
                 if (dict.ContainsKey(JacksonNumber)) return;
@@ -109,7 +109,7 @@ namespace TraitsProbablyFun
                     dialedBefore = true,
                     alias = new List<string>(JacksonClientIds),
                 };
-                Debug.Log(Plugin.LogTag + " 前助理：电话簿已注册 " + JacksonNumber);
+                DiagSwitch.Log(Plugin.LogTag + " 前助理：电话簿已注册 " + JacksonNumber);
             }
             catch (Exception e)
             {
@@ -286,7 +286,7 @@ namespace TraitsProbablyFun
                 var target = AccessTools.Method(typeof(GameItem), "GetNegociatedValue");
                 if (target == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 前助理：找不到 GameItem.GetNegociatedValue，跳过交易奖励补丁");
+                    DiagSwitch.Warn(Plugin.LogTag + " 前助理：找不到 GameItem.GetNegociatedValue，跳过交易奖励补丁");
                     return;
                 }
                 var harmony = new Harmony(Plugin.ModId + ".jacksonvalue");
@@ -294,7 +294,7 @@ namespace TraitsProbablyFun
                     typeof(JacksonNegociatedValuePatch).GetMethod("Postfix",
                         System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                 _installed = true;
-                Debug.Log(Plugin.LogTag + " 前助理：交易奖励补丁已挂（GameItem.GetNegociatedValue）");
+                DiagSwitch.Log(Plugin.LogTag + " 前助理：交易奖励补丁已挂（GameItem.GetNegociatedValue）");
             }
             catch (Exception e)
             {
@@ -337,7 +337,7 @@ namespace TraitsProbablyFun
                 var target = AccessTools.Method(typeof(NegociationUIManager), "AddFeatureSection");
                 if (target == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 前助理：找不到 NegociationUIManager.AddFeatureSection，跳过折扣显示补丁");
+                    DiagSwitch.Warn(Plugin.LogTag + " 前助理：找不到 NegociationUIManager.AddFeatureSection，跳过折扣显示补丁");
                     return;
                 }
                 var harmony = new Harmony(Plugin.ModId + ".jacksondisplay");
@@ -345,7 +345,7 @@ namespace TraitsProbablyFun
                     typeof(JacksonDisplayPatch).GetMethod("Postfix",
                         System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                 _installed = true;
-                Debug.Log(Plugin.LogTag + " 前助理：折扣显示补丁已挂（NegociationUIManager.AddFeatureSection）");
+                DiagSwitch.Log(Plugin.LogTag + " 前助理：折扣显示补丁已挂（NegociationUIManager.AddFeatureSection）");
             }
             catch (Exception e)
             {

@@ -88,12 +88,12 @@ namespace TraitsProbablyFun
             EnsureDefaults();   // 第一次用：槽 1~3 塞三套示例组合（只塞空槽）
 
             AddButton(parent, btnTemplate, labelTemplate, PresetLabel("dsp_preset_open", "存读预设"), pos, btnW, btnH, PresetWindow.Open);
-            Debug.Log(Plugin.LogTag + " 开局预设：已挂「存读预设」按钮（尺寸 " + btnW + "x" + btnH
+            DiagSwitch.Log(Plugin.LogTag + " 开局预设：已挂「存读预设」按钮（尺寸 " + btnW + "x" + btnH
                       + "，面板宽=" + panelW + "），窗口里 " + SlotCount + " 个槽（" + SlotsPerPage
                       + " 个/页 × " + PageCount + " 页）");
             try
             {
-                Debug.Log(Plugin.LogTag + " 界面几何：panel=" + RectInfo(frame.panel)
+                DiagSwitch.Log(Plugin.LogTag + " 界面几何：panel=" + RectInfo(frame.panel)
                           + " 可用格=" + RectInfo(frame.availableSlots)
                           + " 已选格=" + RectInfo(frame.selectedSlots)
                           + " 继续键=" + (frame.continueButton != null ? RectInfo(frame.continueButton.transform as RectTransform) : "null"));
@@ -335,7 +335,7 @@ namespace TraitsProbablyFun
                 }
                 SaveFiles.IndexSave<int>(SeededKey, 1);
                 if (added > 0)
-                    Debug.Log(Plugin.LogTag + " 开局预设：已内置 " + added + " 套示例组合（"
+                    DiagSwitch.Log(Plugin.LogTag + " 开局预设：已内置 " + added + " 套示例组合（"
                               + string.Join(" / ", DefaultPresetNames) + "），可覆盖或改名");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开局预设：写入内置示例失败 " + e.Message); }
@@ -359,7 +359,7 @@ namespace TraitsProbablyFun
                 if (ids.Count == 0)
                 {
                     Say("当前没有选中任何特质，未覆盖「" + NameOf(slot) + "」");
-                    Debug.Log(Plugin.LogTag + " 开局预设：" + NumberOf(slot)
+                    DiagSwitch.Log(Plugin.LogTag + " 开局预设：" + NumberOf(slot)
                               + " 没有覆盖（当前没选特质，已存在 " + CountOf(slot) + " 个）");
                     return;
                 }
@@ -367,7 +367,7 @@ namespace TraitsProbablyFun
                 SaveFiles.IndexSave<string>(PresetKey(slot), string.Join(",", ids));
                 TouchSlot(slot);
                 Say("已存到 " + NumberOf(slot) + "「" + NameOf(slot) + "」：" + ids.Count + " 个特质");
-                Debug.Log(Plugin.LogTag + " 开局预设：" + NumberOf(slot) + " 已保存 [" + string.Join(",", ids) + "]");
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：" + NumberOf(slot) + " 已保存 [" + string.Join(",", ids) + "]");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开局预设：存槽失败 " + e.Message); }
         }
@@ -448,7 +448,7 @@ namespace TraitsProbablyFun
                 foreach (var d in defs) { try { pts += d.cost; } catch { } }
                 if (pts > 3) tail += "；⚠ 共 " + pts + " 点，超过 3 点，继续键会锁住";
                 Say("已载入 " + NumberOf(slot) + "「" + NameOf(slot) + "」：" + defs.Count + " 个特质" + tail);
-                Debug.Log(Plugin.LogTag + " 开局预设：" + NumberOf(slot) + " 已载入 ["
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：" + NumberOf(slot) + " 已载入 ["
                           + string.Join(",", defs.ConvertAll(p => p.id)) + "]");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开局预设：取槽失败 " + e.Message); }
@@ -467,7 +467,7 @@ namespace TraitsProbablyFun
                 SaveFiles.IndexSave<string>(PresetKey(slot), "");
                 SaveFiles.IndexSave<string>(NameKey(slot), "");
                 Say(PresetLabel("dsp_preset_deleted", "已删除") + "：" + old);
-                Debug.Log(Plugin.LogTag + " 开局预设：已删除 " + NumberOf(slot) + "「" + old + "」（原有 " + n + " 个特质）");
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：已删除 " + NumberOf(slot) + "「" + old + "」（原有 " + n + " 个特质）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开局预设：删除失败 " + e.Message); }
         }
@@ -480,12 +480,12 @@ namespace TraitsProbablyFun
                 if (string.IsNullOrEmpty(name) || name.Trim().Length == 0)
                 {
                     Say("名字没有改动（输入框是空的）");
-                    Debug.Log(Plugin.LogTag + " 开局预设：改名为空 → 当作取消，保持「" + NameOf(slot) + "」");
+                    DiagSwitch.Log(Plugin.LogTag + " 开局预设：改名为空 → 当作取消，保持「" + NameOf(slot) + "」");
                     return;
                 }
                 SetName(slot, name);
                 Say("已改名为「" + NameOf(slot) + "」");
-                Debug.Log(Plugin.LogTag + " 开局预设：改名为「" + NameOf(slot) + "」");
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：改名为「" + NameOf(slot) + "」");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开局预设：改名失败 " + e.Message); }
         }
@@ -498,7 +498,7 @@ namespace TraitsProbablyFun
                 if (ui == null || ui.panel == null)
                 {
                     Say("当前界面没法输入名字（改不了名）");
-                    Debug.LogWarning(Plugin.LogTag + " 开局预设：LabelerBlueUIManager 不可用，改名为空操作");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开局预设：LabelerBlueUIManager 不可用，改名为空操作");
                     return;
                 }
                 ui.OpenUI(NameOf(slot), delegate (string text)
@@ -507,7 +507,7 @@ namespace TraitsProbablyFun
                     {
                         SetName(slot, text);
                         Say("已改名为「" + NameOf(slot) + "」");
-                        Debug.Log(Plugin.LogTag + " 开局预设：改名为「" + NameOf(slot) + "」");
+                        DiagSwitch.Log(Plugin.LogTag + " 开局预设：改名为「" + NameOf(slot) + "」");
                         try { PresetWindow.Refresh(); } catch { }
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开局预设：改名回调失败 " + e.Message); }
@@ -578,7 +578,7 @@ namespace TraitsProbablyFun
                 catch (Exception ce) { Debug.LogWarning(Plugin.LogTag + " 开局预设：写剪贴板失败 " + ce.Message); }
 
                 Say("已导出 " + filled + " 个槽到 " + file + (clip ? "（当前槽已复制到剪贴板）" : ""));
-                Debug.Log(Plugin.LogTag + " 开局预设：已导出 " + filled + " 个槽 → " + file
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：已导出 " + filled + " 个槽 → " + file
                           + "；剪贴板=" + (clip ? "已写入" : "未写"));
             }
             catch (Exception e)
@@ -604,7 +604,7 @@ namespace TraitsProbablyFun
                 }
                 catch { }
             }
-            Debug.Log(Plugin.LogTag + " 开局预设：" + msg);
+            DiagSwitch.Log(Plugin.LogTag + " 开局预设：" + msg);
         }
     }
 }

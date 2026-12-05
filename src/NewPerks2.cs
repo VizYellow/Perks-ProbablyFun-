@@ -151,12 +151,12 @@ namespace TraitsProbablyFun
                 if (names.Count == 0)
                 {
                     store.AddNightLog(Txt.Get("dsp_foreknowledge_none"));
-                    Debug.Log(Plugin.LogTag + " 消息灵通：明天没有排期事件");
+                    DiagSwitch.Log(Plugin.LogTag + " 消息灵通：明天没有排期事件");
                     return;
                 }
                 string list = string.Join("、", names);
                 store.AddNightLog(Txt.Get("dsp_foreknowledge_log").Replace("X", list));
-                Debug.Log(Plugin.LogTag + " 消息灵通：明天的事件 " + list);
+                DiagSwitch.Log(Plugin.LogTag + " 消息灵通：明天的事件 " + list);
             }
             catch (Exception e)
             {
@@ -204,7 +204,7 @@ namespace TraitsProbablyFun
                 try { lottery = LotteryHelper.IsLotteryUnlocked(); } catch { }
 
                 int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
-                Debug.Log(Plugin.LogTag + " 事件诊断：第 " + day + " 天 进行中=[" + string.Join(", ", actives.ToArray())
+                DiagSwitch.Log(Plugin.LogTag + " 事件诊断：第 " + day + " 天 进行中=[" + string.Join(", ", actives.ToArray())
                           + "] 队列=[" + string.Join(", ", future.ToArray())
                           + "] 彩票解锁=" + lottery + " 事件数=" + mgr.GetEventCounter());
             }
@@ -403,7 +403,7 @@ namespace TraitsProbablyFun
                     __instance.QueueFuturEvent(withSlip, 1, true);
 
                     string id = storeEvent.identifier ?? "?";
-                    Debug.Log(Plugin.LogTag + " 消息灵通：事件「" + id + "」改为明天执行（今晚夜报可预知）");
+                    DiagSwitch.Log(Plugin.LogTag + " 消息灵通：事件「" + id + "」改为明天执行（今晚夜报可预知）");
                     return false;
                 }
                 catch (Exception e)
@@ -453,7 +453,7 @@ namespace TraitsProbablyFun
                     }
                     n++;
                 }
-                if (n > 0) Debug.Log(Plugin.LogTag + " 投机者：迟到补放大 " + n + " 个在跑事件（" + reason + "）");
+                if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 投机者：迟到补放大 " + n + " 个在跑事件（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 投机者：迟到补放大失败 " + e.Message); }
         }
@@ -486,7 +486,7 @@ namespace TraitsProbablyFun
                     }
                     if (changed > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 投机者：" + storeEvent.identifier + " 的 " + changed
+                        DiagSwitch.Log(Plugin.LogTag + " 投机者：" + storeEvent.identifier + " 的 " + changed
                                   + " 条价格影响放大 1.5 倍");
                     }
                 }
@@ -534,7 +534,7 @@ namespace TraitsProbablyFun
                         try { desc = demand(client); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 琳琅满目：应用要求失败 " + e.Message); }
                         if (string.IsNullOrEmpty(desc)) continue;
-                        Debug.Log(Plugin.LogTag + " 琳琅满目：" + client.identifier + " → " + desc);
+                        DiagSwitch.Log(Plugin.LogTag + " 琳琅满目：" + client.identifier + " → " + desc);
                         return;
                     }
                 }
@@ -820,20 +820,20 @@ namespace TraitsProbablyFun
             // 现在每次判定都留一行（含原因和顾客 id）
             if (client == _traded)
             {
-                Debug.Log(Plugin.LogTag + " 店大欺客：" + reason + " → " + client.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 店大欺客：" + reason + " → " + client.identifier
                           + " 已成交过，不扣声望");
                 return;
             }
             if (client == _punished)
             {
-                Debug.Log(Plugin.LogTag + " 店大欺客：" + reason + " → " + client.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 店大欺客：" + reason + " → " + client.identifier
                           + " 本次已经扣过，跳过（防重复）");
                 return;
             }
             _punished = client;
 
             StoreReputation.ModCurrentClientReputation(-Penalty);
-            Debug.Log(Plugin.LogTag + " 店大欺客：" + reason + " → " + client.identifier
+            DiagSwitch.Log(Plugin.LogTag + " 店大欺客：" + reason + " → " + client.identifier
                       + " 所在声望池 -" + Penalty);
         }
     }

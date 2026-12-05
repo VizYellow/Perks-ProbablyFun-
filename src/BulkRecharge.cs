@@ -33,18 +33,18 @@ namespace TraitsProbablyFun
                 var m = AccessTools.Method(typeof(WildNetworkUI), "OnUseClicked");
                 if (m == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 多充多送：找不到 WildNetworkUI.OnUseClicked，下次再试");
+                    DiagSwitch.Warn(Plugin.LogTag + " 多充多送：找不到 WildNetworkUI.OnUseClicked，下次再试");
                     return false;
                 }
                 var h = new Harmony(Plugin.ModId + ".bulkrecharge");
                 h.Patch(m, prefix: Har(nameof(BuyPrefix)), postfix: Har(nameof(BuyPostfix)));
                 _installed = true;
-                Debug.Log(Plugin.LogTag + " 多充多送：补丁已挂上（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 多充多送：补丁已挂上（" + reason + "）");
                 return true;
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 多充多送：挂补丁失败（下次再试）" + e.Message);
+                DiagSwitch.Warn(Plugin.LogTag + " 多充多送：挂补丁失败（下次再试）" + e.Message);
                 return false;
             }
         }

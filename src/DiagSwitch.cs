@@ -43,6 +43,19 @@ namespace TraitsProbablyFun
             try { Debug.Log(Plugin.LogTag + " " + message); } catch { }
         }
 
+        /// <summary>
+        /// 预期内的 WARN 门控（2026-12-07 owner「有些没必要的东西就不用 log 了」）：
+        /// 这类警告（第三方 mod 没装 / 找不到入口下次再试 / 幂等跳过 / 已拉黑不再重试 /
+        /// 存档未就绪…）在正常玩家那里只是噪音，还要付磁盘写入成本。
+        /// 默认**完全不打**；诊断模式开启时降级成 Debug.Log（不污染 WARN 语义）。
+        /// ⚠ 真异常（catch (Exception e) 里的 LogWarning）**不走这里**，必须保持原样。
+        /// </summary>
+        internal static void Warn(string message)
+        {
+            if (!Enabled) return;
+            try { Debug.Log(Plugin.LogTag + " (诊断)" + message); } catch { }
+        }
+
         /// <summary>注册设置项（Plugin.OnEnable 里调一次，幂等）。</summary>
         internal static void Init()
         {
@@ -53,7 +66,7 @@ namespace TraitsProbablyFun
                 var cfg = ModHelper.GetConfig(Plugin.ModId);
                 if (cfg == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 诊断模式：拿不到 mod 配置对象，固定关闭");
+                    DiagSwitch.Warn(Plugin.LogTag + " 诊断模式：拿不到 mod 配置对象，固定关闭");
                     return;
                 }
                 _entry = cfg.Define(
@@ -64,7 +77,7 @@ namespace TraitsProbablyFun
                     () => Txt.Get("dsp_option_diag_mode_tooltip"));
                 _enabled = _entry.Value;
                 _entry.OnChanged += OnChanged;
-                Debug.Log(Plugin.LogTag + " 诊断模式：设置项已注册（当前=" + (_enabled ? "开" : "关") + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 诊断模式：设置项已注册（当前=" + (_enabled ? "开" : "关") + "）");
             }
             catch (Exception e)
             {

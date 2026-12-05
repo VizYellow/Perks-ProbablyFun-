@@ -41,7 +41,7 @@ namespace TraitsProbablyFun
                 // 只在「跳过开场」时可用（owner 2026-11-22：「不是无尽模式限定，而是跳过开场时可用」）。
                 if (!SkipIntro())
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 80天环游地球：没跳过开场，不可用，跳过开局结算");
+                    DiagSwitch.Warn(Plugin.LogTag + " 80天环游地球：没跳过开场，不可用，跳过开局结算");
                     try { StoreUIManager.Instance?.Notify("80天环游地球：只在跳过开场时可用"); } catch { }
                     return;
                 }

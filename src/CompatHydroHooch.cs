@@ -117,7 +117,7 @@ namespace TraitsProbablyFun
                         harmony.Patch(barrelStart, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
                             .GetMethod(nameof(FasterFermentPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
                         any = true;
-                        Debug.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(barrelStart, null));
+                        DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(barrelStart, null));
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 天然酒窖：挂 StartFermenting 失败 " + e.Message); }
                 }
@@ -128,7 +128,7 @@ namespace TraitsProbablyFun
                         harmony.Patch(barrelTick, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
                             .GetMethod(nameof(AgedOnFinishPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
                         any = true;
-                        Debug.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(barrelTick, null));
+                        DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(barrelTick, null));
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 天然酒窖：挂 Tick 失败 " + e.Message); }
                 }
@@ -146,7 +146,7 @@ namespace TraitsProbablyFun
                         harmony.Patch(washTick, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
                             .GetMethod(nameof(WashTickPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
                         any = true;
-                        Debug.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(washStart, null)
+                        DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(washStart, null)
                                   + " / " + Describe(washTick, null));
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 天然酒窖：挂 Wash 失败 " + e.Message); }

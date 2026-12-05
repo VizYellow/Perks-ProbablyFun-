@@ -257,15 +257,15 @@ namespace TraitsProbablyFun
                 if (_basePx == null)
                 {
                     var sp0 = sr.sprite;
-                    if (sp0 == null) { Debug.LogWarning(Plugin.LogTag + " 肖申克：洞口 sprite 为空"); return; }
+                    if (sp0 == null) { DiagSwitch.Warn(Plugin.LogTag + " 肖申克：洞口 sprite 为空"); return; }
                     _baseSprite = sp0;
                     _baseTex = sp0.texture;
-                    if (_baseTex == null) { Debug.LogWarning(Plugin.LogTag + " 肖申克：洞口贴图为空"); return; }
+                    if (_baseTex == null) { DiagSwitch.Warn(Plugin.LogTag + " 肖申克：洞口贴图为空"); return; }
                     _basePx = ReadPixelsAnyWay(_baseTex);
                     if (_basePx == null)
                     {
                         _baseSprite = null; _baseTex = null;
-                        Debug.LogWarning(Plugin.LogTag + " 肖申克：洞口贴图读不出来，跳过放大");
+                        DiagSwitch.Warn(Plugin.LogTag + " 肖申克：洞口贴图读不出来，跳过放大");
                         return;
                     }
                     Debug.Log(Plugin.LogTag + " 肖申克：已缓存原始洞口底图 " + _baseTex.width + "×" + _baseTex.height
@@ -319,7 +319,7 @@ namespace TraitsProbablyFun
                         }
                     }
                 }
-                if (total <= 0) { Debug.LogWarning(Plugin.LogTag + " 肖申克：洞口 sprite 矩形为空"); return; }
+                if (total <= 0) { DiagSwitch.Warn(Plugin.LogTag + " 肖申克：洞口 sprite 矩形为空"); return; }
 
                 Debug.Log(Plugin.LogTag + " 肖申克：口径统计 贴图 " + tw + "×" + th
                           + " | A不透明 " + aCount + "px bbox=" + BoxText(aMinX, aMinY, aMaxX, aMaxY)
@@ -332,7 +332,7 @@ namespace TraitsProbablyFun
                 int minY = holeIsOpaque ? aMinY : bMinY;
                 int maxX = holeIsOpaque ? aMaxX : bMaxX;
                 int maxY = holeIsOpaque ? aMaxY : bMaxY;
-                if (maxX < 0 || maxY < 0) { Debug.LogWarning(Plugin.LogTag + " 肖申克：找不到洞口像素"); return; }
+                if (maxX < 0 || maxY < 0) { DiagSwitch.Warn(Plugin.LogTag + " 肖申克：找不到洞口像素"); return; }
 
                 int cw = maxX - minX + 1, ch = maxY - minY + 1;
                 int cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;

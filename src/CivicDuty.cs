@@ -48,7 +48,7 @@ namespace TraitsProbablyFun
                     new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) });
                 if (m1 == null || m2 == null || mc == null || ms == null || ml == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 公民义务：找不到 AugHelper/结算入口，下次再试");
+                    DiagSwitch.Warn(Plugin.LogTag + " 公民义务：找不到 AugHelper/结算入口，下次再试");
                     return false;
                 }
 
@@ -59,12 +59,12 @@ namespace TraitsProbablyFun
                 h.Patch(ms, prefix: Har(nameof(SecPrefix)));
                 h.Patch(ml, prefix: Har(nameof(SlipPrefix)));
                 _installed = true;
-                Debug.Log(Plugin.LogTag + " 公民义务：补丁已挂上（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 公民义务：补丁已挂上（" + reason + "）");
                 return true;
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 公民义务：挂补丁失败（下次再试）" + e.Message);
+                DiagSwitch.Warn(Plugin.LogTag + " 公民义务：挂补丁失败（下次再试）" + e.Message);
                 return false;
             }
         }

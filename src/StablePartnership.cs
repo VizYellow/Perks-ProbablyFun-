@@ -105,7 +105,7 @@ namespace TraitsProbablyFun
         internal static void SetChosenTier(long number, int tier, string reason)
         {
             ModData.SetInt(TierKey(number), tier == 1 ? 1 : 0);
-            Debug.Log(Plugin.LogTag + " 稳定合作：" + number + " 号送货量改成 " + (tier == 1 ? "大份" : "小份")
+            DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + number + " 号送货量改成 " + (tier == 1 ? "大份" : "小份")
                       + "（" + reason + "）");
         }
 
@@ -171,7 +171,7 @@ namespace TraitsProbablyFun
                 // 逐家判定：这一家关了就只有这一家不自动来（owner 2026-11-16）
                 if (!StablePartnershipToggle.Enabled(sup.Number))
                 {
-                    Debug.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 已改成电话下单，今天不自动上门");
+                    DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 已改成电话下单，今天不自动上门");
                     continue;
                 }
 
@@ -187,7 +187,7 @@ namespace TraitsProbablyFun
                     state == StorePhoneClient.PhoneState.None ||
                     state == StorePhoneClient.PhoneState.Cooldown)
                 {
-                    Debug.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 跳过（state=" + state + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 跳过（state=" + state + "）");
                     continue;
                 }
 
@@ -207,14 +207,14 @@ namespace TraitsProbablyFun
 
                 manager.AddClient(client);
                 added++;
-                Debug.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " " + (bulk ? "大份" : "小份")
+                DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " " + (bulk ? "大份" : "小份")
                           + "上门（累计成交额 " + phone.amountSpent + " / 门槛 " + sup.BulkThreshold
                           + (HasChosenTier(sup.Number) ? "，按玩家选的档位" : "") + "）");
             }
 
             if (added > 0)
             {
-                Debug.Log(Plugin.LogTag + " 稳定合作：周" + (weekday == AfterhourWeekday.Tuesday ? "二" : "五")
+                DiagSwitch.Log(Plugin.LogTag + " 稳定合作：周" + (weekday == AfterhourWeekday.Tuesday ? "二" : "五")
                           + "共 " + added + " 家经销商上门");
             }
         }
@@ -370,7 +370,7 @@ namespace TraitsProbablyFun
                             node.AddChoice(ChoiceIcon(), "", "", tierEntry);
                         }
 
-                        Debug.Log(Plugin.LogTag + " 稳定合作：「" + sup.Label + "」自动上门中 → 摘掉原版 "
+                        DiagSwitch.Log(Plugin.LogTag + " 稳定合作：「" + sup.Label + "」自动上门中 → 摘掉原版 "
                                   + removed + " 条订货选项，保留第三方选项；追加「停止订购」"
                                   + (bulkUnlocked ? " / 「切换订货量」" : "") + "；选项共 " + node.choices.Count + " 条");
 
@@ -417,7 +417,7 @@ namespace TraitsProbablyFun
                                              + " 找不到原版下单菜单，「我要订货」这一条没加");
                         }
 
-                        Debug.Log(Plugin.LogTag + " 稳定合作：对 " + __instance.locID + "（" + sup.Label
+                        DiagSwitch.Log(Plugin.LogTag + " 稳定合作：对 " + __instance.locID + "（" + sup.Label
                                   + "）的电话（电话订货中：继续订购 / 我要订货）");
                     }
 
@@ -519,7 +519,7 @@ namespace TraitsProbablyFun
 
                         from.choices.RemoveAt(i);
                         removed++;
-                        Debug.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 摘掉原版订货选项「" + text + "」");
+                        DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 摘掉原版订货选项「" + text + "」");
                     }
                 }
                 catch (Exception e)
@@ -624,7 +624,7 @@ namespace TraitsProbablyFun
                         if (isEndCall)
                         {
                             from.choices.RemoveAt(i);
-                            Debug.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 的电话菜单去掉原版「" + text + "」");
+                            DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 的电话菜单去掉原版「" + text + "」");
                             continue;
                         }
 
@@ -632,7 +632,7 @@ namespace TraitsProbablyFun
                         if (!string.IsNullOrEmpty(stripped) && stripped != text)
                         {
                             try { next.SetText(next.title, stripped); } catch { }
-                            Debug.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 下单行「" + text + "」→「" + stripped + "」");
+                            DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 下单行「" + text + "」→「" + stripped + "」");
                         }
                         kept++;
                     }

@@ -47,7 +47,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 零元购：secData 为空，记罪失败");
+                    DiagSwitch.Warn(Plugin.LogTag + " 零元购：secData 为空，记罪失败");
                 }
             }
             catch (Exception e)

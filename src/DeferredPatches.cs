@@ -73,7 +73,7 @@ namespace TraitsProbablyFun
                        && BetterBroker.RequestPatchesInstalled
                        && GatheringStorm.ShotPatch.ShotPatchInstalled
                        && PerkPatches.InspectionBribeProbe.InspectionProbeInstalled;
-            if (_allDone) Debug.Log(Plugin.LogTag + " 延迟补丁：全部已挂上（" + reason + "）");
+            if (_allDone) DiagSwitch.Log(Plugin.LogTag + " 延迟补丁：全部已挂上（" + reason + "）");
         }
 
         /// <summary>单点兜底：某一项装不上只记一条带名字的警告，不影响后面的人。</summary>

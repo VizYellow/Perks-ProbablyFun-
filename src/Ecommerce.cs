@@ -38,7 +38,7 @@ namespace TraitsProbablyFun
                 if (ActivateOne())
                 {
                     ModData.SetBool(KeyStartBonusGiven, true);
-                    Debug.Log(Plugin.LogTag + " 电商：开局白送一个市场委托（板上共 " + store.storeRequests.Count + " 个）");
+                    DiagSwitch.Log(Plugin.LogTag + " 电商：开局白送一个市场委托（板上共 " + store.storeRequests.Count + " 个）");
                 }
             }
             catch (Exception e)
@@ -76,7 +76,7 @@ namespace TraitsProbablyFun
             }
 
             var store = PlayerStore.Instance;
-            Debug.Log(Plugin.LogTag + " 电商：今日额外委托 +1（day=" + today
+            DiagSwitch.Log(Plugin.LogTag + " 电商：今日额外委托 +1（day=" + today
                       + "，板上共 " + (store != null && store.storeRequests != null ? store.storeRequests.Count : -1) + " 个）");
         }
 
@@ -114,12 +114,12 @@ namespace TraitsProbablyFun
                     bool added = store.storeRequests.Count > before;
                     if (added && !string.IsNullOrEmpty(req))
                     {
-                        Debug.Log(Plugin.LogTag + " 电商：额外委托 " + req + " 不与已有委托重复（试了 "
+                        DiagSwitch.Log(Plugin.LogTag + " 电商：额外委托 " + req + " 不与已有委托重复（试了 "
                                   + (attempt + 1) + " 次）");
                     }
                     return added;
                 }
-                Debug.Log(Plugin.LogTag + " 电商：连续 6 次都撞到已有委托，这次就不加了");
+                DiagSwitch.Log(Plugin.LogTag + " 电商：连续 6 次都撞到已有委托，这次就不加了");
                 return false;
             }
             catch (Exception e)

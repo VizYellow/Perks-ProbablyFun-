@@ -265,7 +265,7 @@ namespace TraitsProbablyFun
                 var def = PerkDefs.Find(OpeningBonusPerkId);
                 if (def == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：找不到开门红定义 " + OpeningBonusPerkId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 吸血鬼：找不到开门红定义 " + OpeningBonusPerkId);
                     return;
                 }
                 store.startingPerks.Add(def);

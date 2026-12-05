@@ -184,7 +184,7 @@ namespace TraitsProbablyFun
             {
                 var def = PerkDefs.Find(id);
                 if (def != null) return def;
-                Debug.LogWarning(Plugin.LogTag + " 瘾君子：注册表里找不到 " + id + "（本次跳过）");
+                DiagSwitch.Warn(Plugin.LogTag + " 瘾君子：注册表里找不到 " + id + "（本次跳过）");
                 return null;
             }
             return CreateVanilla(id);
@@ -207,7 +207,7 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 瘾君子：跳过（PlayerStore 还没就绪，reason=" + reason + "）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 瘾君子：跳过（PlayerStore 还没就绪，reason=" + reason + "）");
                     return;
                 }
                 var perks = store.startingPerks;

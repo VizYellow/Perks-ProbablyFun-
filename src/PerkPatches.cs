@@ -182,11 +182,11 @@ namespace TraitsProbablyFun
                             typeof(InspectionBribeProbe).GetMethod(nameof(Postfix),
                                 System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    Debug.Log(Plugin.LogTag + " 盘查贿赂诊断补丁已挂上（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 盘查贿赂诊断补丁已挂上（" + reason + "）");
                 }
                 catch (System.Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 挂盘查贿赂诊断补丁失败（下次再试）" + e.Message);
+                    DiagSwitch.Warn(Plugin.LogTag + " 挂盘查贿赂诊断补丁失败（下次再试）" + e.Message);
                 }
             }
 

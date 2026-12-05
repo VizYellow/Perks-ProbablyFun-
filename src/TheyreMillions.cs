@@ -346,7 +346,7 @@ namespace TraitsProbablyFun
                         if (!_warned)
                         {
                             _warned = true;
-                            Debug.LogWarning(Plugin.LogTag + " 百万大军：没找到 AugHelper.OnAugLeftAlive，跳过");
+                            DiagSwitch.Warn(Plugin.LogTag + " 百万大军：没找到 AugHelper.OnAugLeftAlive，跳过");
                         }
                         return;
                     }
@@ -373,11 +373,11 @@ namespace TraitsProbablyFun
                     }
 
                     _installed = true;
-                    Debug.Log(Plugin.LogTag + " 百万大军：「放走不计 presence」+「击杀奖励减半」补丁已挂上（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：「放走不计 presence」+「击杀奖励减半」补丁已挂上（" + reason + "）");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 百万大军：挂钩子失败（下次再试）" + e.Message);
+                    DiagSwitch.Warn(Plugin.LogTag + " 百万大军：挂钩子失败（下次再试）" + e.Message);
                 }
             }
 
@@ -567,12 +567,12 @@ namespace TraitsProbablyFun
 
                 var ev = BuildFrenzyEvent(daysLeft);
                 mgr.ActivateEvent(ev, debugLog: true, force: true);
-                Debug.Log(Plugin.LogTag + " 百万大军：改造体狂潮事件已挂到日历上（" + reason
+                DiagSwitch.Log(Plugin.LogTag + " 百万大军：改造体狂潮事件已挂到日历上（" + reason
                           + "，剩 " + daysLeft + " 天，武器/弹药/护甲 +25%、模组 +50%）");
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 百万大军：挂狂潮事件失败（下次再试）" + e.Message);
+                DiagSwitch.Warn(Plugin.LogTag + " 百万大军：挂狂潮事件失败（下次再试）" + e.Message);
             }
         }
 

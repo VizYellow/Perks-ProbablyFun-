@@ -167,7 +167,7 @@ namespace TraitsProbablyFun
                     },
                     delegate { return Text("dsp_option_jackie_ring_len_tooltip", "开启=响铃时长回到原版的 1~5 秒随机（铃声旋律不变）；关闭=默认的 7 秒固定响铃。只影响有「成龙」特质时的电话铃声。"); });
 
-                Debug.Log(Plugin.LogTag + " 设置：已注册「界面放大 + 放大百分比」（显示分区）");
+                DiagSwitch.Log(Plugin.LogTag + " 设置：已注册「界面放大 + 放大百分比」（显示分区）");
             }
             catch (Exception e)
             {

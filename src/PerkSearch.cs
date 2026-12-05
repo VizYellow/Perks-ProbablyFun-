@@ -58,7 +58,7 @@ namespace TraitsProbablyFun
             var mgr = CustomUIManager.Instance;
             if (frame == null || sorted == null || mgr == null || mgr.inputFieldPrefab == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 特质搜索：拿不到界面/输入框 prefab，跳过");
+                DiagSwitch.Warn(Plugin.LogTag + " 特质搜索：拿不到界面/输入框 prefab，跳过");
                 return;
             }
 
@@ -82,7 +82,7 @@ namespace TraitsProbablyFun
             var input = element != null ? element.input : go.GetComponentInChildren<TMP_InputField>(true);
             if (input == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 特质搜索：输入框 prefab 里没有 TMP_InputField，跳过");
+                DiagSwitch.Warn(Plugin.LogTag + " 特质搜索：输入框 prefab 里没有 TMP_InputField，跳过");
                 return;
             }
 
@@ -106,7 +106,7 @@ namespace TraitsProbablyFun
             {
                 float pw = frame.panel != null ? frame.panel.rect.width : 0f;
                 float ph = frame.panel != null ? frame.panel.rect.height : 0f;
-                Debug.Log(Plugin.LogTag + " 特质搜索：搜索框已挂上（共 " + _all.Count + " 个特质）"
+                DiagSwitch.Log(Plugin.LogTag + " 特质搜索：搜索框已挂上（共 " + _all.Count + " 个特质）"
                           + " 面板=" + pw + "x" + ph
                           + " 框rect=" + (rt != null ? rt.rect.ToString() : "?")
                           + " 框世界坐标=" + (rt != null ? rt.position.ToString() : "?"));
@@ -154,7 +154,7 @@ namespace TraitsProbablyFun
                 try { ModReflect.SetStatic(typeof(NewGamePerksUI), "page", 0); } catch { }
                 try { ModReflect.CallStatic(typeof(NewGamePerksUI), "Rebuild"); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 特质搜索：\"" + query + "\" → " + sorted.Count + " 个");
+                DiagSwitch.Log(Plugin.LogTag + " 特质搜索：\"" + query + "\" → " + sorted.Count + " 个");
             }
             catch (Exception e)
             {

@@ -54,7 +54,7 @@ namespace TraitsProbablyFun
                 var vsprite = CustomUIManager.Instance.GetModSprite(Plugin.ModId, vid, quiet: true);
                 if (vsprite == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 原版特质图标覆盖：找不到 Textures/Items/" + vid + ".png");
+                    DiagSwitch.Warn(Plugin.LogTag + " 原版特质图标覆盖：找不到 Textures/Items/" + vid + ".png");
                     continue;
                 }
                 perkIcons[vid] = vsprite;

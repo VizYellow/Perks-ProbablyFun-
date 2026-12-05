@@ -474,7 +474,7 @@ namespace TraitsProbablyFun
                         _rarePatched = true;
                         n++;
                     }
-                    else Debug.LogWarning(Plugin.LogTag + " 更好的掮客：找不到 ULRareItemRequest（这一处不再重试）");
+                    else DiagSwitch.Warn(Plugin.LogTag + " 更好的掮客：找不到 ULRareItemRequest（这一处不再重试）");
                 }
 
                 if (_charityPatched) n++;
@@ -488,7 +488,7 @@ namespace TraitsProbablyFun
                         _charityPatched = true;
                         n++;
                     }
-                    else Debug.LogWarning(Plugin.LogTag + " 更好的掮客：找不到 ULRareItemCharityRequest（这一处不再重试）");
+                    else DiagSwitch.Warn(Plugin.LogTag + " 更好的掮客：找不到 ULRareItemCharityRequest（这一处不再重试）");
                 }
 
                 if (_lowerPatched) n++;
@@ -502,19 +502,19 @@ namespace TraitsProbablyFun
                         _lowerPatched = true;
                         n++;
                     }
-                    else Debug.LogWarning(Plugin.LogTag + " 更好的掮客：找不到 LowerWorkerStayAwakeRequest（这一处不再重试）");
+                    else DiagSwitch.Warn(Plugin.LogTag + " 更好的掮客：找不到 LowerWorkerStayAwakeRequest（这一处不再重试）");
                 }
 
                 _requestPatchesAttempted = true;
                 _requestPatchesInstalled = n == 3;
                 if (n == 3)
-                    Debug.Log(Plugin.LogTag + " 更好的掮客：委托补丁已挂上 3 处（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 更好的掮客：委托补丁已挂上 3 处（" + reason + "）");
                 else
-                    Debug.LogWarning(Plugin.LogTag + " 更好的掮客：委托补丁只挂上 " + n + "/3 处（缺的目标已记录，不再重试）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 更好的掮客：委托补丁只挂上 " + n + "/3 处（缺的目标已记录，不再重试）");
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 更好的掮客：挂委托补丁失败（下次再试）" + e.Message);
+                DiagSwitch.Warn(Plugin.LogTag + " 更好的掮客：挂委托补丁失败（下次再试）" + e.Message);
             }
         }
 

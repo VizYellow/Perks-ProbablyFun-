@@ -339,7 +339,7 @@ namespace TraitsProbablyFun
                 });
                 if (target == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 酒精畅通：找不到 WaterHelper.AddWater，临时换表补丁跳过");
+                    DiagSwitch.Warn(Plugin.LogTag + " 酒精畅通：找不到 WaterHelper.AddWater，临时换表补丁跳过");
                     return;
                 }
                 const System.Reflection.BindingFlags flags =
@@ -348,7 +348,7 @@ namespace TraitsProbablyFun
                 var postfix = typeof(AddWaterPatch).GetMethod("Postfix", flags);
                 if (prefix == null || postfix == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 酒精畅通：找不到 AddWaterPatch 的 Prefix/Postfix，临时换表补丁跳过");
+                    DiagSwitch.Warn(Plugin.LogTag + " 酒精畅通：找不到 AddWaterPatch 的 Prefix/Postfix，临时换表补丁跳过");
                     return;
                 }
                 var harmony = new Harmony(Plugin.ModId + ".alcoholsmooth");
@@ -356,7 +356,7 @@ namespace TraitsProbablyFun
                     prefix: new HarmonyMethod(prefix),
                     postfix: new HarmonyMethod(postfix));
                 _addWaterHooked = true;
-                Debug.Log(Plugin.LogTag + " 酒精畅通：临时换表补丁已挂上（WaterHelper.AddWater，懒挂，" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 酒精畅通：临时换表补丁已挂上（WaterHelper.AddWater，懒挂，" + reason + "）");
             }
             catch (Exception e)
             {

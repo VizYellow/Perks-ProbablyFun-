@@ -975,7 +975,7 @@ namespace TraitsProbablyFun
                     var def = PerkDefs.Find(id);
                     if (def == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 美丽新世界：思想改造要送的特质找不到定义 " + id);
+                        DiagSwitch.Warn(Plugin.LogTag + " 美丽新世界：思想改造要送的特质找不到定义 " + id);
                         continue;
                     }
                     store.startingPerks.Add(def);

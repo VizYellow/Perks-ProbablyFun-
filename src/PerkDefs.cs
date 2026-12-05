@@ -81,7 +81,7 @@ namespace TraitsProbablyFun
         {
             var p = Find(id);
             if (p == null)
-                Debug.LogWarning(Plugin.LogTag + " " + who + "：特质 " + id + " 在定义表里找不到（原版 + mod 都查了）");
+                DiagSwitch.Warn(Plugin.LogTag + " " + who + "：特质 " + id + " 在定义表里找不到（原版 + mod 都查了）");
             return p;
         }
     }

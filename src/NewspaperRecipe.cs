@@ -231,7 +231,7 @@ namespace TraitsProbablyFun
                     var target = AccessTools.Method(typeof(IngotPurityHelper), "SetPurityFromInput");
                     if (target == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 报纸指南：找不到 IngotPurityHelper.SetPurityFromInput，下次再试");
+                        DiagSwitch.Warn(Plugin.LogTag + " 报纸指南：找不到 IngotPurityHelper.SetPurityFromInput，下次再试");
                         return;
                     }
                     var harmony = new Harmony(Plugin.ModId + ".newspaperflux");
@@ -239,11 +239,11 @@ namespace TraitsProbablyFun
                         typeof(FurnaceFluxPatch).GetMethod(nameof(Prefix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    Debug.Log(Plugin.LogTag + " 报纸指南：熔炼助熔剂补丁已挂上（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：熔炼助熔剂补丁已挂上（" + reason + "）");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 报纸指南：挂熔炼助熔剂补丁失败（下次再试）" + e.Message);
+                    DiagSwitch.Warn(Plugin.LogTag + " 报纸指南：挂熔炼助熔剂补丁失败（下次再试）" + e.Message);
                 }
             }
 

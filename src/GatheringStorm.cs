@@ -198,11 +198,11 @@ namespace TraitsProbablyFun
                         postfix: new HarmonyMethod(typeof(ShotPatch).GetMethod(nameof(Postfix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    Debug.Log(Plugin.LogTag + " 风云际会：击杀清理补丁已挂上（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 风云际会：击杀清理补丁已挂上（" + reason + "）");
                 }
                 catch (System.Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 风云际会：挂补丁失败（下次再试）" + e.Message);
+                    DiagSwitch.Warn(Plugin.LogTag + " 风云际会：挂补丁失败（下次再试）" + e.Message);
                 }
             }
 

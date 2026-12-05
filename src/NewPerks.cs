@@ -516,7 +516,7 @@ namespace TraitsProbablyFun
                         try { it.SetSpriteAndShape("Items/itematlas", "deed"); } catch { }
                         return it;
                     });
-                Debug.Log(Plugin.LogTag + " 自建房：纠纷选项图标已注册 " + DisputeIconId);
+                DiagSwitch.Log(Plugin.LogTag + " 自建房：纠纷选项图标已注册 " + DisputeIconId);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：注册纠纷图标失败 " + e.Message); }
         }

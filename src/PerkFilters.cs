@@ -78,7 +78,7 @@ namespace TraitsProbablyFun
             var mgr = CustomUIManager.Instance;
             if (frame == null || mgr == null || mgr.dropdownPrefab == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 特质筛选：拿不到界面/下拉 prefab，跳过");
+                DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：拿不到界面/下拉 prefab，跳过");
                 return;
             }
             var parent = frame.panel != null ? (Transform)frame.panel : frame.transform;
@@ -193,7 +193,7 @@ namespace TraitsProbablyFun
                     PerkTabs.ReapplyCurrent();
                 });
 
-                Debug.Log(Plugin.LogTag + " 特质筛选：来源下拉已刷新（" + labels.Count + " 个选项，含 "
+                DiagSwitch.Log(Plugin.LogTag + " 特质筛选：来源下拉已刷新（" + labels.Count + " 个选项，含 "
                           + _modNames.Count + " 个已装 mod）");
             }
             catch (Exception e)
@@ -238,7 +238,7 @@ namespace TraitsProbablyFun
                 var dd = element != null ? element.dropdown : go.GetComponentInChildren<TMP_Dropdown>(true);
                 if (dd == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 特质筛选：下拉 prefab 里没有 TMP_Dropdown（" + name + "），跳过");
+                    DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉 prefab 里没有 TMP_Dropdown（" + name + "），跳过");
                     return;
                 }
 
@@ -253,7 +253,7 @@ namespace TraitsProbablyFun
                 dd.onValueChanged.RemoveAllListeners();
                 dd.onValueChanged.AddListener(delegate (int i) { onChanged(i); });
 
-                Debug.Log(Plugin.LogTag + " 特质筛选：已挂 " + name + "（选项 " + options.Count + " 个）");
+                DiagSwitch.Log(Plugin.LogTag + " 特质筛选：已挂 " + name + "（选项 " + options.Count + " 个）");
             }
             catch (Exception e)
             {

@@ -533,7 +533,7 @@ namespace TraitsProbablyFun
                     var m2 = AccessTools.Method(typeof(WaterFeatureHelper), "GetCurrentWaterDisplay");
                     if (m1 == null || m2 == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 水质文案：找不到 WaterFeatureHelper 的入口方法，下次再试");
+                        DiagSwitch.Warn(Plugin.LogTag + " 水质文案：找不到 WaterFeatureHelper 的入口方法，下次再试");
                         return;
                     }
                     var harmony = new Harmony(Plugin.ModId + ".waterlocale");
@@ -544,11 +544,11 @@ namespace TraitsProbablyFun
                         typeof(GetCurrentWaterDisplayPatch).GetMethod(nameof(Postfix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    Debug.Log(Plugin.LogTag + " 水质文案：入口补丁已挂上（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水质文案：入口补丁已挂上（" + reason + "）");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 水质文案：挂入口补丁失败（下次再试）" + e.Message);
+                    DiagSwitch.Warn(Plugin.LogTag + " 水质文案：挂入口补丁失败（下次再试）" + e.Message);
                 }
             }
 

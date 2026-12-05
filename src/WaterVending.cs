@@ -165,7 +165,7 @@ namespace TraitsProbablyFun
                     try { windowOk = machine != null && machine.contentWindow != null; } catch { }
                     if (windowOk) return true;   // 一切正常，交回原版
 
-                    Debug.LogWarning(Plugin.LogTag + " 自动售水机：点售水机时发现机器/窗口缺失（机器="
+                    DiagSwitch.Warn(Plugin.LogTag + " 自动售水机：点售水机时发现机器/窗口缺失（机器="
                                      + (machine == null ? "无" : "有") + "），尝试修复");
                     Repair(slot);
                     try

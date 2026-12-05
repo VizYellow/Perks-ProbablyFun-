@@ -77,15 +77,15 @@ namespace TraitsProbablyFun
         {
             var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
             var sorted = ModReflect.GetStatic(typeof(NewGamePerksUI), "sorted") as List<StartingPerk>;
-            if (frame == null || sorted == null) { Debug.LogWarning(Plugin.LogTag + " 特质页签：拿不到 frame/sorted，跳过"); return; }
-            if (frame.availableSlots == null) { Debug.LogWarning(Plugin.LogTag + " 特质页签：REV16 找不到 availableSlots，跳过"); return; }
+            if (frame == null || sorted == null) { DiagSwitch.Warn(Plugin.LogTag + " 特质页签：拿不到 frame/sorted，跳过"); return; }
+            if (frame.availableSlots == null) { DiagSwitch.Warn(Plugin.LogTag + " 特质页签：REV16 找不到 availableSlots，跳过"); return; }
 
             // 每次打开重新抓全量（Open 里 sorted 刚按 cost 排好）
             _all = new List<StartingPerk>(sorted);
             _currentTab = TabAll;
 
             var label = frame.availableLabel;
-            if (label == null) { Debug.LogWarning(Plugin.LogTag + " 特质页签：找不到 availableLabel，跳过"); return; }
+            if (label == null) { DiagSwitch.Warn(Plugin.LogTag + " 特质页签：找不到 availableLabel，跳过"); return; }
             _origLabel = label;
 
             // 标签栏挂在标题同一个父节点上，用标题自己的 RectTransform 当定位参照
@@ -150,7 +150,7 @@ namespace TraitsProbablyFun
             var c = _groupHeader.color; _groupHeader.color = new Color(c.r, c.g, c.b, 0.75f);
 
             ReapplyCurrent();
-            Debug.Log(Plugin.LogTag + " 特质页签：标签栏已挂上（全部 + " + PerkCategories.GroupNames.Length + " 组，共 "
+            DiagSwitch.Log(Plugin.LogTag + " 特质页签：标签栏已挂上（全部 + " + PerkCategories.GroupNames.Length + " 组，共 "
                       + _all.Count + " 个特质），bar rect=" + barRt.rect.ToString());
         }
 
@@ -285,7 +285,7 @@ namespace TraitsProbablyFun
                 SetActiveTab(_currentTab);
                 UpdateGroupHeader(src);
                 PerkSearch.ReapplyCurrent();
-                Debug.Log(Plugin.LogTag + " 特质页签：切到「" + _currentTab + "」，显示 " + (sorted != null ? sorted.Count : 0) + " 个");
+                DiagSwitch.Log(Plugin.LogTag + " 特质页签：切到「" + _currentTab + "」，显示 " + (sorted != null ? sorted.Count : 0) + " 个");
             }
             catch (Exception e)
             {

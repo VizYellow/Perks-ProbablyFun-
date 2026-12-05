@@ -84,7 +84,7 @@ namespace TraitsProbablyFun
                 }
 
                 _installed = any;
-                if (any) Debug.Log(Plugin.LogTag + " 污点证人：补丁已挂（击杀改造体 / 有效举报，" + reason + "）");
+                if (any) DiagSwitch.Log(Plugin.LogTag + " 污点证人：补丁已挂（击杀改造体 / 有效举报，" + reason + "）");
             }
             catch (Exception e)
             {

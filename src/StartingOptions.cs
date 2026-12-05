@@ -282,7 +282,8 @@ namespace TraitsProbablyFun
                 if (!_hasWarned)
                 {
                     _hasWarned = true;
-                    UnityEngine.Debug.LogWarning(Plugin.LogTag + " 特质开关读取失败（多半是存档还没就绪），"
+                    // 存档未就绪期的一次性提示：预期内，走诊断门控（默认静默）
+                    DiagSwitch.Warn(" 特质开关读取失败（多半是存档还没就绪），"
                                                 + "按『未选』处理：" + e.GetType().Name + " " + e.Message);
                 }
                 return false;
@@ -633,7 +634,11 @@ namespace TraitsProbablyFun
             // 无人深空 -2（红）：每天减少 2 名普通顾客。
             AddPerk(PerkNoManSky, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 瓷娃娃 -3（红）：出门时会受到重伤；受伤时交易价格 5% 不利。
-            AddPerk(PerkPorcelainDoll, -3, StartingPerk.StartingPerkType.NEGATIVE);
+            // ⚠ owner 2026-12-05：与「残疾」（maimed）、「退行性骨关节炎」（degenerative_osteoarthritis）互斥
+            //   —— 三者都动伤口/行动力（瓷娃娃每次出门 +5 伤，另两个一个禁止拾荒、一个逐周扣次数）。
+            //   UI 的互斥判定双向（NewGamePerksUI.cs:217/:221），这里声明一次即可两边都挡。
+            AddPerk(PerkPorcelainDoll, -3, StartingPerk.StartingPerkType.NEGATIVE,
+                incompatible: new[] { "maimed", "degenerative_osteoarthritis" });
             // 碟中谍 -2（黄）：收尾人/销毁罪证价格与效果减半；嫌疑归零不清调查进度。
             AddPerk(PerkMissionCovers, -2, StartingPerk.StartingPerkType.NEUTRAL);
             // 公民义务 -2（红）：杀改造体不给信用点/治安部声望；放走罚 100 信用点。
@@ -974,11 +979,11 @@ namespace TraitsProbablyFun
             {
                 yield return wait;
                 if (!IsStoreReady()) continue;
-                Debug.Log(Plugin.LogTag + " 雄星壮志：" + perkId + " 店内界面已就绪，补跑开局发放（第 " + (i + 1) + " 次探测）");
+                DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：" + perkId + " 店内界面已就绪，补跑开局发放（第 " + (i + 1) + " 次探测）");
                 ApplySinglePerkStartEffect(perkId);
                 yield break;
             }
-            Debug.LogWarning(Plugin.LogTag + " 雄星壮志：" + perkId + " 等了 10 秒店内界面仍未就绪，放弃补发");
+            DiagSwitch.Warn(Plugin.LogTag + " 雄星壮志：" + perkId + " 等了 10 秒店内界面仍未就绪，放弃补发");
         }
 
         // ---------------- 特质：电商 ----------------
@@ -998,7 +1003,7 @@ namespace TraitsProbablyFun
             var entry = EmporiumEntry.Instance;
             if (entry == null || entry.trashcan == null || entry.trashcanInvElement == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 没有垃圾：找不到垃圾桶，跳过改造");
+                DiagSwitch.Warn(Plugin.LogTag + " 没有垃圾：找不到垃圾桶，跳过改造");
                 return;
             }
             try
@@ -1147,7 +1152,7 @@ namespace TraitsProbablyFun
                 var dossier = entry.dossier;
                 if (dossier == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 经销商：档案箱不存在，名片留在后仓 " + cardId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：档案箱不存在，名片留在后仓 " + cardId);
                     return;
                 }
 
@@ -1176,7 +1181,7 @@ namespace TraitsProbablyFun
                 var card = DirectoryMaster.Item(cardId);
                 if (card == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 经销商：拿不到名片 " + cardId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：拿不到名片 " + cardId);
                     return;
                 }
                 GeneralHelper.SetItemOwned(card, true);

@@ -123,7 +123,7 @@ namespace TraitsProbablyFun
                 //    0.9.390 就是因为这个被拒绝激活）。改为找 Hydro Hooch 自己的类型 ——
                 //    和 CompatHydroHooch 用的是同一套探测（`HydroHooch.Barrel`）。
                 _brewModPresent = AccessTools.TypeByName(BarrelTypeName) != null;
-                Debug.Log(Plugin.LogTag + " 厂商副业："
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业："
                           + ( _brewModPresent
                               ? "检测到《Hydro Hooch 水培劣酒》，副产池保留空啤酒瓶"
                               : "没装《Hydro Hooch 水培劣酒》，副产池里不出空啤酒瓶"));
@@ -280,7 +280,7 @@ namespace TraitsProbablyFun
                 if (!PhoneFrugal.IsPhoneSummoned(courierId)) return budget;
 
                 int boosted = Mathf.CeilToInt(budget * 1.25f);
-                Debug.Log(Plugin.LogTag + " 厂商副业：高昂话费 → " + supplier + " 副产预算 "
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：高昂话费 → " + supplier + " 副产预算 "
                           + budget + " → " + boosted + "（电话上门服务 +25%，向上取整）");
                 return boosted;
             }
@@ -416,7 +416,7 @@ namespace TraitsProbablyFun
                     }
                 }
 
-                Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 预算 " + budget + "（第 " + Today + " 天，" + (bulk ? "大份" : "小份")
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 预算 " + budget + "（第 " + Today + " 天，" + (bulk ? "大份" : "小份")
                           + "），实际带走 " + result.Count + " 件 / 价值 " + spent
                           + (supplier == Chemist ? "（化学家纯度下限=街头标准）" : ""));
             }
@@ -498,7 +498,7 @@ namespace TraitsProbablyFun
         {
             if (streetOnly)
             {
-                Debug.Log(Plugin.LogTag + " 厂商副业：芬太片限定街头标准（60-80）");
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：芬太片限定街头标准（60-80）");
             }
             int total = 0;
             foreach (var b in ChemicalPurityBands)
@@ -655,7 +655,7 @@ namespace TraitsProbablyFun
                     _soldToUs = null;
                     if (client.isBusinessComplete) return;
                     client.CompleteBusiness();
-                    Debug.Log(Plugin.LogTag + " 厂商副业：厂商离店时补记成交（买走一部分也算）");
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：厂商离店时补记成交（买走一部分也算）");
                 }
                 catch (Exception e)
                 {
@@ -723,7 +723,7 @@ namespace TraitsProbablyFun
                     // 口径必须和原版 `RNG.CalculatePercentageOff(v, -pct)` 一致：
                     // 那是 `v + v * -pct / 100`（整数除法截断），不是四舍五入。
                     __result = before - before * pct / 100;
-                    Debug.Log(Plugin.LogTag + " 厂商副业：结算按批发价 -" + pct + "%："
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：结算按批发价 -" + pct + "%："
                               + __instance.identifier + " " + before + " → " + __result);
                 }
                 catch { }
@@ -833,7 +833,7 @@ namespace TraitsProbablyFun
                     }
                     catch { }
                 }
-                if (n > 0) Debug.Log(Plugin.LogTag + " 厂商副业：清掉 " + n + " 件旧版批发价残留（特性/标记）");
+                if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 厂商副业：清掉 " + n + " 件旧版批发价残留（特性/标记）");
             }
             catch (Exception e)
             {
@@ -871,11 +871,11 @@ namespace TraitsProbablyFun
                     // 不在这里定价：待售货的批发价在「玩家买它的那一刻」由 `WholesaleSettlePatch` 结算，
                     // 界面照旧显示原价（见上面「批发价：怎么算、为什么这么算」）。
                     Place(item, owned);
-                    Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 带来 " + item.identifier
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 带来 " + item.identifier
                               + "（价值 " + item.unitValue + "，" + (owned ? "已拥有" : "待售")
                               + "，" + reason + "）");
                 }
-                Debug.Log(Plugin.LogTag + " 厂商副业：柜台上货 " + beforeCount + " → " + CounterCount()
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：柜台上货 " + beforeCount + " → " + CounterCount()
                           + " 件；其中 " + DreamDustId + " " + beforeDust + " → " + CounterCountOf(DreamDustId)
                           + " 件（我们新增 " + items.Count + " 件，没动过供货商自己的货）");
             }
@@ -973,7 +973,7 @@ namespace TraitsProbablyFun
                 try { ModHelper.MoveItemToInventory(item); moved = item != null && item.parentInventory != null; }
                 catch { moved = false; }
                 if (!moved) { try { if (item != null) item.Destroy(); } catch { } }
-                Debug.Log(Plugin.LogTag + " 厂商副业：柜台放不下，自有副产品" + (moved ? "改放物品栏 " : "没放下，已回收 ")
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：柜台放不下，自有副产品" + (moved ? "改放物品栏 " : "没放下，已回收 ")
                           + (item != null ? item.identifier : "?"));
             }
             catch (Exception e)
@@ -992,7 +992,7 @@ namespace TraitsProbablyFun
                 int frontNonOwned = 0, backNonOwned = 0;
                 foreach (var it in entry.frontInvinvElement.childItems) if (it != null && !GeneralHelper.IsItemOwned(it)) frontNonOwned++;
                 foreach (var it in entry.backInvinvElement.childItems) if (it != null && !GeneralHelper.IsItemOwned(it)) backNonOwned++;
-                Debug.Log(Plugin.LogTag + " 厂商副业：摆上 " + (item != null ? item.identifier : "?")
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：摆上 " + (item != null ? item.identifier : "?")
                           + "（" + (owned ? "已拥有" : "待售") + "）；柜台非自有 " + frontNonOwned
                           + " 件 / 后仓非自有 " + backNonOwned + " 件（后者也会被算进批发价）");
             }
@@ -1024,14 +1024,14 @@ namespace TraitsProbablyFun
                     if (!CourierSuppliers.TryGetValue(bp.identifier, out var arriving)) return;
                     if (arriving != _rideAlongSupplier)
                     {
-                        Debug.Log(Plugin.LogTag + " 厂商副业：到场的是 " + arriving + "，等的是 "
+                        DiagSwitch.Log(Plugin.LogTag + " 厂商副业：到场的是 " + arriving + "，等的是 "
                                   + _rideAlongSupplier + "，这趟不搭车");
                         return;
                     }
 
                     string supplier = _rideAlongSupplier;
                     _rideAlongSupplier = null;
-                    Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 到场（" + bp.identifier
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 到场（" + bp.identifier
                               + "），副产搭这一趟摆上柜台");
                     Grant(supplier, owned: false, reason: "搭话费机制的补送趟", bulk: false);
                 }
@@ -1074,7 +1074,7 @@ namespace TraitsProbablyFun
                     // ② 厂商副业（owner 2026-11-12 定稿）：「交易后会携带和主营业务相似的物品**再来一次**」。
                     //    所以这一趟**不摆**额外货，只记下「这位厂商今天来过了」；
                     //    等他这笔生意成交、离开柜台时（`SecondVisitPatch`）再排一次专门的送货上门。
-                    Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 上门（" + id
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 上门（" + id
                               + "），副产品等这笔交易结束后再单独来一趟");
                 }
                 catch (Exception e)
@@ -1133,7 +1133,7 @@ namespace TraitsProbablyFun
                     bool traded = bp.isBusinessComplete || ReferenceEquals(bp, _soldToUs);
                     if (!traded)
                     {
-                        Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 这趟没成交，不安排第二次上门");
+                        DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 这趟没成交，不安排第二次上门");
                         return;
                     }
 
@@ -1149,7 +1149,7 @@ namespace TraitsProbablyFun
                         _rideAlongSupplier = supplier;
                         if (today != _secondVisitDay) { _secondVisitDone.Clear(); _secondVisitDay = today; }
                         _secondVisitDone.Add(supplier);
-                        Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier
+                        DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier
                                   + " 今天还有一趟话费补送，副产让路、搭那趟，不再单独来一趟");
                         return;
                     }
@@ -1170,7 +1170,7 @@ namespace TraitsProbablyFun
 
             if (!_secondVisitDone.Add(supplier))
             {
-                Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 今天已经安排过第二次上门了");
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 今天已经安排过第二次上门了");
                 return;
             }
 
@@ -1202,7 +1202,7 @@ namespace TraitsProbablyFun
                 // 仍然是非自有、仍然走批发价，只是「他没卖出去就再来」。
                 PendingSprite(supplier, client != null ? (client.spriteName ?? "") : "");
                 PendingName(supplier, client != null ? (client.displayName ?? supplier) : supplier);
-                Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 交易结束，安排他再带一批相似物品来一趟");
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 交易结束，安排他再带一批相似物品来一趟");
             }
             else
             {
@@ -1279,7 +1279,7 @@ namespace TraitsProbablyFun
                 c.possibleSprites.Clear();
                 c.possibleSprites.AddRange(src.possibleSprites);
             }
-            Debug.Log(Plugin.LogTag + " 厂商副业：第二次上门形象——来源 sprite=\"" + (srcSprite ?? "")
+            DiagSwitch.Log(Plugin.LogTag + " 厂商副业：第二次上门形象——来源 sprite=\"" + (srcSprite ?? "")
                       + "\" name=\"" + (src != null ? src.displayName : "") + "\"，实际 sprite=\""
                       + c.GetSprite() + "\"（" + (fromTemplate ? "原版模板 " + courierId : "手搓") + "）");
 
@@ -1398,7 +1398,7 @@ namespace TraitsProbablyFun
                     string name = ModData.Get(PendingNameKeyPrefix + supplier, supplier);
                     StoreClient clone = CreateSecondVisitClient(supplier, null, sprite, name);
                     mgr.AddClient(clone);
-                    Debug.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 还有一趟没轮到的第二次上门，"
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：" + supplier + " 还有一趟没轮到的第二次上门，"
                               + reason + " 补排（形象 \"" + (clone != null ? clone.spriteName : "") + "\"）");
                 }
             }

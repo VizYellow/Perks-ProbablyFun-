@@ -85,7 +85,7 @@ namespace TraitsProbablyFun
                 try { MachineHelper.UnlockModuleInv(note); } catch { }
                 // 机器要「归玩家所有」才会被 `PlayerStore.FindAllItem(isOwn: true)` 扫到
                 try { GeneralHelper.SetItemOwned(note, true); } catch { }
-                Debug.Log(Plugin.LogTag + " 水管水培：纸条已注册为水培机本体（功率 0、不灌水，每晚由游戏全局扫描驱动）（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：纸条已注册为水培机本体（功率 0、不灌水，每晚由游戏全局扫描驱动）（" + reason + "）");
             }
             catch (Exception e)
             {

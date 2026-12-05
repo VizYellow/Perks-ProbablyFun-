@@ -894,7 +894,7 @@ namespace TraitsProbablyFun{
                     int kept = CrackerScenario.SanitizeCrate(item);
                     if (kept <= 0)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：箱子 " + id + " 内容为空，改用白名单重填");
+                        DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：箱子 " + id + " 内容为空，改用白名单重填");
                         CrackerScenario.FillCrateByWhitelist(item, id);
                     }
                     return item;

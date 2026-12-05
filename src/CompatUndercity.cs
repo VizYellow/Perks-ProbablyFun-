@@ -101,7 +101,7 @@ namespace TraitsProbablyFun
                     : null;
                 if (apply == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 墙洞特质：下城区的救赎里没找到 ApplyProgress，跳过容量设置");
+                    DiagSwitch.Warn(Plugin.LogTag + " 墙洞特质：下城区的救赎里没找到 ApplyProgress，跳过容量设置");
                     return;
                 }
 

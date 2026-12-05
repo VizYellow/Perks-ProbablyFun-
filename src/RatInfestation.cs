@@ -61,7 +61,7 @@ namespace TraitsProbablyFun
                 var inv = EmporiumEntry.Instance?.invElement;      // 主物品栏（柜台）
                 if (inv == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 鼠患：主物品栏还没建好，今天跳过");
+                    DiagSwitch.Warn(Plugin.LogTag + " 鼠患：主物品栏还没建好，今天跳过");
                     return;
                 }
 

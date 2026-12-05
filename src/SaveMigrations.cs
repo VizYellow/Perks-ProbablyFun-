@@ -42,7 +42,7 @@ namespace TraitsProbablyFun
                     try { m.Run(reason); }
                     catch (Exception e)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 老档迁移：" + m.Name + " 异常（已跳过，不影响读档）" + e.Message);
+                        DiagSwitch.Warn(Plugin.LogTag + " 老档迁移：" + m.Name + " 异常（已跳过，不影响读档）" + e.Message);
                     }
                 }
                 Debug.Log(Plugin.LogTag + " 老档迁移：全部完成（" + reason + "）");

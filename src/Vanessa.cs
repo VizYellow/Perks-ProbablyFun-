@@ -552,7 +552,7 @@ namespace TraitsProbablyFun
                             try { markup.SetPreExposedValueMod(pct); } catch { }
                             try { markup.SetValueModifier(pct); } catch { }
                             item.AddItemFeature(markup);
-                            Debug.Log(Plugin.LogTag + " 梵妮莎：" + moduleIds[i] + " 已挂供货商加价 " + pct
+                            DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：" + moduleIds[i] + " 已挂供货商加价 " + pct
                                       + "%（TemporaryBuying，难度×" + mult + "）；当前议价 "
                                       + item.GetNegociatedValue());
                         }
@@ -728,7 +728,7 @@ namespace TraitsProbablyFun
                 var can = DirectoryMaster.Item(CannedMeatId);
                 if (can == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 梵妮莎：合成肉罐头（" + CannedMeatId + "）取不到，跳过");
+                    DiagSwitch.Warn(Plugin.LogTag + " 梵妮莎：合成肉罐头（" + CannedMeatId + "）取不到，跳过");
                     return;
                 }
                 PlayerStore.Instance?.AddDirectSellingItemToTable(can, isOwend: true);
@@ -818,7 +818,7 @@ namespace TraitsProbablyFun
                     if (!_warned)
                     {
                         _warned = true;
-                        Debug.LogWarning(Plugin.LogTag + " 梵妮莎：没找到 AugHelper.OnAugLeftAlive / CleanupKill，跳过");
+                        DiagSwitch.Warn(Plugin.LogTag + " 梵妮莎：没找到 AugHelper.OnAugLeftAlive / CleanupKill，跳过");
                     }
                     return;
                 }
@@ -842,11 +842,11 @@ namespace TraitsProbablyFun
                         .GetMethod(nameof(OnWantedClientShotPrefix), BindingFlags.Static | BindingFlags.NonPublic)));
                 }
                 _installed = true;
-                Debug.Log(Plugin.LogTag + " 梵妮莎：放走 / 枪击两处钩子已挂上（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：放走 / 枪击两处钩子已挂上（" + reason + "）");
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 梵妮莎：挂钩子失败（下次再试）" + e.Message);
+                DiagSwitch.Warn(Plugin.LogTag + " 梵妮莎：挂钩子失败（下次再试）" + e.Message);
             }
         }
 
