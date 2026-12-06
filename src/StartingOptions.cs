@@ -435,8 +435,11 @@ namespace TraitsProbablyFun
                 new[] { PerkSelfBuilt, "prime_real_estate", "bad_lease" });   // owner 2026-11-26：房贷 ↔ 自建房 / 高昂房租(bad_lease) / 黄金地段(prime_real_estate)
             AddPerk(PerkWildFavor, 1, StartingPerk.StartingPerkType.POSITIVE);   // 显示 -1（花 1 点，绿框）
             // 自建房：设计稿 -4，但 owner 定成中性（橙框、仍花 4 点）
+            // owner 2026-12-05：自建房 ↔ 房贷 / 第三新东京市 互斥
+            //   —— 自建房本来就不交房租，第三新东京市的效果是「按难度缩放租金」，
+            //   两者同时选等于让租金缩放落空。
             AddPerk(PerkSelfBuilt, 4, StartingPerk.StartingPerkType.NEUTRAL,
-                new[] { PerkMortgage });
+                new[] { PerkMortgage, PerkTokyo3 });
             AddPerk(PerkCellar, 1, StartingPerk.StartingPerkType.POSITIVE);   // 显示 -1（花 1 点，绿框）
             // 报纸指南：报纸当助熔剂/酵母/食物。无订阅会让报纸根本不上门、报亭会把报纸卖掉 → 三者互斥
             AddPerk(PerkNewspaperRecipe, 0, StartingPerk.StartingPerkType.POSITIVE,   // owner 2026-11-14：降为 0 费、绿框
@@ -478,7 +481,11 @@ namespace TraitsProbablyFun
         // 酒精畅通 0（中性）：管道水杂质被淀粉/酒精取代（2026-11-21 设计稿新增）
         AddPerk(PerkAlcoholSmooth, 0, StartingPerk.StartingPerkType.NEUTRAL);
         // 80天环游地球 0（中性）：第 80 天开局、1000 信用点、全派系 +15、一周重放事件
-        AddPerk(PerkAroundWorld80, 0, StartingPerk.StartingPerkType.NEUTRAL);
+        // 80天环游地球 0（中性）：从第 80 天开局、补发前 80 天事件
+        // owner 2026-12-05：与「装修」互斥 —— 两者都在 `PlayerStore.startingDay` / `StoreStation.dayCounter`
+        //   上开局写值（装修写 -6、环游写 80），同时选必然后执行的那个覆盖前一个，另一个完全失效。
+        AddPerk(PerkAroundWorld80, 0, StartingPerk.StartingPerkType.NEUTRAL,
+            new[] { PerkRenovation });
         // 万能液体 -1（绿，花 1 点）：努特加可以当螺丝刀/等离子切割机/剪线钳/模组提取器用，开局送一瓶
         AddPerk(PerkUniversalLiquid, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 啤酒馆演说家 -1（绿，花 1 点）：初始一箱红魔鬼啤酒，每卖出一瓶红魔鬼啤酒给买家派系 +0.1 声望
@@ -486,7 +493,11 @@ namespace TraitsProbablyFun
         // 昭昭天命 -2（绿，花 2 点）：幸运=天数（封顶50），初始所有甜食各一份
         AddPerk(PerkManifestDestiny, 2, StartingPerk.StartingPerkType.POSITIVE);
         // 第三新东京市 3（红，送 3 点）：房租 +50%、房价翻倍、初始奢侈品灯牌
-        AddPerk(PerkTokyo3, -2, StartingPerk.StartingPerkType.NEGATIVE);   // owner 2026-11-27：送点 +3 → +2（削弱）
+        // 第三新东京市 3（红，送 3 点）：房租 +50%、房价翻倍、初始奢侈品灯牌
+        // owner 2026-12-05：与「装修」互斥 —— 装修是「第一周房东不收租」，Tokyo3 是「房租 +50%」，
+        //   不收租的周里这半倍加价完全落空，两者都在租金轴上且互相抵消。
+        AddPerk(PerkTokyo3, -2, StartingPerk.StartingPerkType.NEGATIVE,
+            new[] { PerkRenovation });   // owner 2026-11-27：送点 +3 → +2（削弱）
         // 摇摆 -1（绿，花 1 点）：奇数日和女性交易 +5% 交易奖励，偶数日改为和男性
         AddPerk(PerkDoubleMinded, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 狂战士 0（中性）：服用梦尘→夜间梦游，轻伤不阻碍行动
