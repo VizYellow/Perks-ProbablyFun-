@@ -163,6 +163,8 @@ namespace TraitsProbablyFun
                         // 我们是移植版不再调它，所以在这里按同一口径补一次（开关读 Pen 的设置）。
                         try { HydroQuestion.AutoReplantSlot(slotIndex); } catch { }
                     }
+                    // 生长阶段切换（开始生长 / 进度推进 / 多年生进入下一轮）后主动重画客户需求边框。
+                    try { HydroQuestion.RefreshDemandHighlight(slot); } catch { }
                 }
             }
             catch (Exception e)

@@ -667,6 +667,315 @@ namespace TraitsProbablyFun
             catch { }
         }
 
+        // ================= 种子槽：拖拽分发 + 客户需求高亮刷新 =================
+
+        /// <summary>
+        /// 拖「一叠种子」到种子槽上时，把**整叠**按每槽一颗分发到所有空种子槽。
+        ///
+        /// 为什么挂在 `onSlotAddItemEndFunc` 而不是自己写拖拽：
+        ///   原版 `ItemMouseDragHandler.EndDrag` 把种子落到**单格库存**上时只会
+        ///   `lastInventory.TryInventorySlot(...).TryAcceptOnce()`（ItemMouseDragHandler.cs:608-609），
+        ///   单格容量 = 1 ⇒ 只进去一颗，剩下的留在光标上。落点若是纸条物品本身，原版那条
+        ///   `lastItem` 循环（:616-631）才会逐颗分发；用户实际更容易落在窗口里的空槽上。
+        ///   而 `onSlotAddItemEndFunc` 是原版**所有**放入路径的必经点（GameSlotInventory.cs:521），
+        ///   此时拖拽器还处于 `IsDraggingItem`（EndDrag 到 :654 才置 false），所以能拿到
+        ///   「正在拖的那一叠」并继续分发 —— 完全复用原版拖拽语义。
+        ///
+        /// ⚠ 这里不是谓词、允许有副作用；所有筛选谓词（May/Can）都保持只读。
+        /// </summary>
+        private static readonly Func<GameItem, GameItem, bool> SeedTargetMay = CanSeedTarget;
+        private static readonly Action<GameItem, GameItem> SeedTargetOn = OnSeedTargeted;
+        private static readonly Action<GameItem, GameInventory, SlotMarker> SeedSlotChanged = OnSeedSlotChanged;
+
+        /// <summary>分发过程会再次触发槽的放入回调 → 防止重入（也防止一次拖拽被反复扫描）。</summary>
+        private static bool _distributingSeeds;
+
+        private static Action<GameItem, GameInventory, SlotMarker> AddUnique(
+            Action<GameItem, GameInventory, SlotMarker> current,
+            Action<GameItem, GameInventory, SlotMarker> add)
+        {
+            try
+            {
+                if (current != null)
+                {
+                    foreach (var d in current.GetInvocationList())
+                        if (d.Equals(add)) return current;
+                }
+            }
+            catch { }
+            return (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(current, add);
+        }
+
+        private static Func<GameItem, GameItem, bool> AddUnique(
+            Func<GameItem, GameItem, bool> current,
+            Func<GameItem, GameItem, bool> add)
+        {
+            try
+            {
+                if (current != null)
+                {
+                    foreach (var d in current.GetInvocationList())
+                        if (d.Equals(add)) return current;
+                }
+            }
+            catch { }
+            return (Func<GameItem, GameItem, bool>)Delegate.Combine(current, add);
+        }
+
+        private static Action<GameItem, GameItem> AddUnique(
+            Action<GameItem, GameItem> current,
+            Action<GameItem, GameItem> add)
+        {
+            try
+            {
+                if (current != null)
+                {
+                    foreach (var d in current.GetInvocationList())
+                        if (d.Equals(add)) return current;
+                }
+            }
+            catch { }
+            return (Action<GameItem, GameItem>)Delegate.Combine(current, add);
+        }
+
+        /// <summary>
+        /// 给一个种子槽挂上「内容变化」回调（幂等）。
+        /// ⚠ `onSlotAddItemEndFunc` / `onSlotRemoveItemEndFunc` 是 `{get;set;}`，只能 Combine + 判重，
+        ///   直接赋值会把原版/别的 mod 的回调顶掉。
+        /// </summary>
+        private static void HookSeedSlot(GameSlotInventory slot)
+        {
+            if (slot == null) return;
+            try
+            {
+                slot.onSlotAddItemEndFunc = AddUnique(slot.onSlotAddItemEndFunc, SeedSlotChanged);
+                slot.onSlotRemoveItemEndFunc = AddUnique(slot.onSlotRemoveItemEndFunc, SeedSlotChanged);
+            }
+            catch { }
+            try { EnsureSeedTargetHooks(slot.childItem); } catch { }
+        }
+
+        /// <summary>槽内容变化：补挂目标委托、刷新客户需求高亮、必要时继续分发整叠种子。</summary>
+        private static void OnSeedSlotChanged(GameItem item, GameInventory inv, SlotMarker marker)
+        {
+            try { EnsureSeedTargetHooks(item); } catch { }
+            try { DemandHighlightCompat.Evaluate(item); } catch { }
+
+            // 放入这一颗时拖拽还没结束（EndDrag 到 :654 / EndGroupDrag 到 :947 才复位），
+            // 从原版拖拽器读「剩下的那几颗」，继续往空槽里放。
+            try
+            {
+                var multi = ItemMultiSelectHandler.current;
+                if (multi != null && multi.IsGroupDragging)
+                {
+                    DistributeSelectedSeeds();
+                    return;
+                }
+            }
+            catch { }
+
+            try
+            {
+                var single = ItemMouseDragHandler.current;
+                if (single != null && single.IsDraggingItem)
+                {
+                    var source = single.GetCurrentItem();
+                    // source == item：这一颗就是被整颗拖进来的，没有「剩下的」可分
+                    if (source != null && !ReferenceEquals(source, item))
+                        DistributeSeedStack(source, "拖拽落槽");
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 多选拖拽：把选中的每颗（或每叠）种子都分发到空槽。
+        /// `selectedItems` 是私有列表且 `EndGroupDrag` 结束时才清空，这里用官方门面 ModReflect 读。
+        /// </summary>
+        private static void DistributeSelectedSeeds()
+        {
+            if (_distributingSeeds) return;
+            try
+            {
+                var multi = ItemMultiSelectHandler.current;
+                if (multi == null || !multi.IsGroupDragging) return;
+                var selected = ModReflect.Get(multi, "selectedItems") as System.Collections.IList;
+                if (selected == null) return;
+                for (int i = 0; i < selected.Count; i++)
+                {
+                    var seed = selected[i] as GameItem;
+                    if (seed != null && IsDistributableSeed(seed))
+                        DistributeSeedStack(seed, "多选拖拽");
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>还能不能把这颗（或这一叠）种子分发出去：已拥有、种子、不在我们自己的槽里、还在某个库存里。</summary>
+        private static bool IsDistributableSeed(GameItem item)
+        {
+            try
+            {
+                if (item == null || item.unitCount < 1) return false;
+                if (item.parentInventory == null) return false;
+                if (IsOurSeedSlot(item.parentInventory)) return false;
+                if (!GeneralHelper.IsItemOwned(item)) return false;
+                if (!item.IsTag("SEED") || item.IsTag("CONTAINER_TAG")) return false;
+                return true;
+            }
+            catch { return false; }
+        }
+
+        private static bool IsOurSeedSlot(GameInventory inv)
+        {
+            try
+            {
+                if (inv == null || _slots == null) return false;
+                for (int i = 0; i < _slots.Length; i++)
+                    if (ReferenceEquals(_slots[i], inv)) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool IsOpenSeedSlot(GameSlotInventory slot)
+        {
+            try
+            {
+                return slot != null && slot.childItem == null
+                       && slot.handler != null && slot.handler.gameObject != null
+                       && slot.handler.gameObject.activeSelf;
+            }
+            catch { return false; }
+        }
+
+        private static bool HasEmptySeedSlot()
+        {
+            try
+            {
+                if (_slots == null) return false;
+                int n = Math.Min(SeedSlotCount(), _slots.Length);
+                for (int i = 0; i < n; i++)
+                    if (IsOpenSeedSlot(_slots[i])) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>
+        /// 目标是不是「我们种子槽里的那颗种子」。目标侧委托只挂在这种专属目标上，
+        /// 不挂纸条物品本身 —— 纸条身上还挂着营养片改造的 source 侧委托，目标侧返回 false
+        /// 会把那条既有交互一并否掉（GameItem.MayTarget 的 flag/flag2 合并语义，GameItem.cs:1010-1040）。
+        /// </summary>
+        private static bool IsHydroSeedTarget(GameItem target)
+        {
+            try
+            {
+                return target != null && target.IsTag("SEED") && IsOurSeedSlot(target.parentInventory);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>MayTarget / CanTarget 的纯谓词：不写任何状态，悬停/整理反复调用也安全。</summary>
+        private static bool CanSeedTarget(GameItem source, GameItem target)
+        {
+            try
+            {
+                if (!IsHydroSeedTarget(target)) return false;
+
+                if (IsDistributableSeed(source))
+                    return HasEmptySeedSlot();
+
+                // ⚠ 目标侧委托返回 false 会参与 `GameItem.MayTarget` 的 AND 链
+                //   （GameItem.cs:1010-1040：flag 为 false 就整条否掉），不是「不参与」。
+                //   种子是原版「植物分析仪」的合法目标（HydroponicDirectory.cs:167-178），
+                //   若这里对所有非种子来源都返回 false，会把「分析仪拖到种子上」一并废掉。
+                //   所以：来源自己声明了任何 target 能力时一律放行（其余情况本来就没人能 target 它）。
+                return source != null
+                       && (source.mayItemTargetItemFunc != null || source.mayThisTargetItemFunc != null
+                           || source.canItemTargetItemFunc != null || source.canThisTargetItemFunc != null);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>真正落下时（原版 Target 阶段）才分发。</summary>
+        private static void OnSeedTargeted(GameItem source, GameItem target)
+        {
+            try
+            {
+                if (IsHydroSeedTarget(target)) DistributeSeedStack(source, "拖到种子槽");
+            }
+            catch { }
+        }
+
+        /// <summary>给种子目标补挂 may + can + on 三个委托（铁律：只挂 can 不挂 may 会完全拖不动）。</summary>
+        private static void EnsureSeedTargetHooks(GameItem target)
+        {
+            try
+            {
+                if (!IsHydroSeedTarget(target)) return;
+                target.mayItemTargetThisFunc = AddUnique(target.mayItemTargetThisFunc, SeedTargetMay);
+                target.canItemTargetThisFunc = AddUnique(target.canItemTargetThisFunc, SeedTargetMay);
+                target.onItemTargetThisFunc = AddUnique(target.onItemTargetThisFunc, SeedTargetOn);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 从 source 里逐颗取出，放进所有空种子槽（每槽一颗）。
+        /// 放不下的自然留在 source 原来的库存里 —— 不 Destroy、不悬空。
+        /// 返回实际放进去的颗数。
+        /// </summary>
+        private static int DistributeSeedStack(GameItem source, string reason)
+        {
+            if (_distributingSeeds || !IsDistributableSeed(source)) return 0;
+            _distributingSeeds = true;
+            int moved = 0;
+            try
+            {
+                if (_slots == null) return 0;
+                int n = Math.Min(SeedSlotCount(), _slots.Length);
+                for (int i = 0; i < n; i++)
+                {
+                    // 每放一颗都重新判：最后一颗是**整件**放进去的（unitCount 不变、parentInventory 变成槽），
+                    // 必须在这里停下，否则会把它从刚放好的槽里再 expel 出来、弹到后面某个空槽里。
+                    if (!IsDistributableSeed(source)) break;
+                    var slot = _slots[i];
+                    if (!IsOpenSeedSlot(slot)) continue;
+                    try
+                    {
+                        int notTaken = GraphUtils.TryAcceptOnce(slot, source, 1);
+                        if (notTaken == 0) moved++;
+                    }
+                    catch { }
+                }
+            }
+            catch (Exception e) { DiagSwitch.Warn(Plugin.LogTag + " 水管水培：种子分发失败 " + e.Message); }
+            finally { _distributingSeeds = false; }
+
+            if (moved > 0)
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：种子分发 → " + moved + " 颗放进空种子槽（" + reason + "）");
+            return moved;
+        }
+
+        /// <summary>某个槽内容变化后，让「客户需求高亮」立刻重画一次（没装对方 mod 时是空操作）。</summary>
+        internal static void RefreshDemandHighlight(GameSlotInventory slot)
+        {
+            try { DemandHighlightCompat.Evaluate(slot != null ? slot.childItem : null); } catch { }
+        }
+
+        /// <summary>所有种子槽都刷新一次（打开窗口 / 读档接管后调）。</summary>
+        internal static void RefreshAllDemandHighlights(string reason)
+        {
+            try
+            {
+                if (!Active || _slots == null) return;
+                int n = Math.Min(SeedSlotCount(), _slots.Length);
+                for (int i = 0; i < n; i++) RefreshDemandHighlight(_slots[i]);
+            }
+            catch { }
+        }
+
         /// <summary>造一个种子槽（只收「已拥有的 SEED」；生长中的不许拿走）。工厂/改造共用一个口径。</summary>
         private static GameSlotInventory CreateSeedSlot()
         {
@@ -695,6 +1004,10 @@ namespace TraitsProbablyFun
                 slot.mayInventoryRemoveItemFunc = (GameItem it, GameInventory _) => true;
             }
             catch { }
+            // owner 2026-12-07：拖进**一叠**种子时，把整叠按 unitCount 分发到所有空种子槽（每槽一颗）。
+            // ⚠ `onSlotAddItemEndFunc` 是 `{ get; set; }`（赋值不是追加）⇒ 必须用静态单例委托，
+            //   并且先 GetInvocationList 判重，否则每次重建槽都会叠一层。
+            HookSeedSlot(slot);
             return slot;
         }
 
@@ -811,6 +1124,7 @@ namespace TraitsProbablyFun
                 {
                     bool show = i < active;
                     var slot = _slots[i];
+                    if (slot != null) HookSeedSlot(slot);   // 读档接管/重建后补挂内容变化回调（幂等）
                     if (show)
                     {
                         if (slot == null)
@@ -838,6 +1152,8 @@ namespace TraitsProbablyFun
                 try { grid.Validate(); } catch { }
                 try { if (_window != null) _window.Validate(); } catch { }
                 ClearSlotHighlights();   // Validate 不碰 highlight.image → 必须我们自己补一次
+                // owner 2026-12-07：客户需求高亮兼容 —— 槽内容/改造进度变了之后，主动让对方重画一次。
+                RefreshAllDemandHighlights("ApplySeedSlots");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：调整种子槽失败 " + e.Message); }
             RebindNightCallback("ApplySeedSlots");
@@ -1919,6 +2235,7 @@ namespace TraitsProbablyFun
                             var slotEl = el as GameSlotInventory;
                             if (slotEl == null) continue;
                             _slots[got] = slotEl;
+                            HookSeedSlot(slotEl); // 读档接管已有槽：补挂内容变化回调 + 种子目标委托
                             _slotX[got] = x;      // ⚠ 连坐标一起记：网格未必是 1 列（见 _slotX 的注释）
                             _slotY[got] = y;
                             got++;
@@ -2791,6 +3108,9 @@ namespace TraitsProbablyFun
                 // 一律居中：开在鼠标位置就会压在水龙头上，压住了就接不了水（玩家反馈）
                 try { w.Center(); } catch { }
                 try { w.ToFront(); } catch { }
+                // 客户需求高亮：对方只在自己的扫描节拍里画它认得的库存；我们的种子网格不在扫描范围，
+                // 窗口重新打开时必须主动帮它刷一遍（否则关窗再开边框就没了）。
+                RefreshAllDemandHighlights("窗口打开");
                 var pos = w.rectTransform.anchoredPosition;
                 var size = w.Size();
                 Debug.Log(Plugin.LogTag + " 水管水培：水培窗口 shown=" + w.IsVisible()
