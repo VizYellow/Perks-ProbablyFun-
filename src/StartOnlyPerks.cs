@@ -40,6 +40,13 @@ namespace TraitsProbablyFun
             StartingOptions.PerkPaidTraining,    // 槽位 +3 + 648 学前贷（开局一次性结算）
             StartingOptions.PerkCyberpsychosis,  // 槽位 +3 且开局被替换成随机负面特质
             StartingOptions.PerkCareerAdvice,    // 槽位 -1（开局一次性结算）
+            // 2026-12-07（玩家 Dino：「心智重编可以看到装修，这是个bug」）：
+            //   装修的全部效果挂在 `StartNewGame` 的 Postfix 上（Trait34.cs:786 把 `startingDay` 改成 -6，
+            //   `StoreStation.dayCounter` 跟着变负 ⇒ 第一周无顾客、房东不收租），而
+            //   `ApplySinglePerkStartEffect` 里**没有**装修这一支 ⇒ 周中拿到它没有任何效果，
+            //   玩家只会白占一个特质格。所以周中不允许抽到。
+            //   （以后若能运行时补「第一周保护」+ `RENOVATION1` 解锁，再把它放出来。）
+            StartingOptions.PerkRenovation,
         };
 
         internal static bool Contains(string id)
