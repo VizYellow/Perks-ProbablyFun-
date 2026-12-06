@@ -37,7 +37,7 @@ namespace TraitsProbablyFun
         }
 
         // 搜索框尺寸（宽度/位置都交给 PerkFilters 的右锚点坐标系统一排版）
-        // BoxRightMargin 仍被 PerkPresets 的「存读预设」按钮引用（那是下一行的按钮，别改成右侧控件组的 12）
+        // BoxRightMargin 仍被 PerkPresets 的「存读预设」按钮引用（那是右侧另一行的按钮，别改成右侧控件组的 10）
         internal const float BoxRightMargin = 24f;
 
         // 常驻搜索图标：26×26 的按钮，点一下展开/收起输入框。
@@ -102,8 +102,9 @@ namespace TraitsProbablyFun
             _all = new List<StartingPerk>(sorted);
 
             var parent = frame.panel != null ? (Transform)frame.panel : frame.transform;
-            // 统一坐标系（2026-12-06）：和来源/类型下拉一样挂到 PerkTabs.RightSlot，
-            // 右边缘贴内容框右边缘、顶边贴标签行顶边；面板实际多宽由右锚点自动适配。
+            // 统一坐标系（2026-12-06）：和来源/类型/点数下拉一样挂到 PerkTabs.RightSlot，
+            // 右边缘贴内容框右边缘；顶边由 PerkFilters.RowOffsetY() 统一给出
+            // = 标签栏下方独立一行（不再与分类标签同排），面板实际多宽由右锚点自动适配。
             var slot = PerkTabs.RightSlot;
             var host = slot != null ? (Transform)slot : parent;
             if (slot == null) DiagSwitch.Warn(Plugin.LogTag + " 特质搜索：右锚点容器缺失，退回面板坐标系");
@@ -153,7 +154,7 @@ namespace TraitsProbablyFun
             try { _input.SetTextWithoutNotify(""); } catch { try { _input.text = ""; } catch { } }
             _lastQuery = "";
 
-            // 每次 Open 一律回到「收起」：输入框 SetActive(false)（不占位、不吃点击），两个下拉可见
+            // 每次 Open 一律回到「收起」：输入框 SetActive(false)（不占位、不吃点击），三个下拉可见
             _expanded = false;
             inGo.SetActive(false);
             PerkFilters.SetVisible(true);
@@ -285,12 +286,13 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 图标点击：展开 ⇄ 收起。
-        /// 展开：显示输入框并聚焦；同时把来源/类型**暂时隐藏**（状态保留）。
+        /// 展开：显示输入框并聚焦；同时把来源/类型/点数三个下拉**暂时隐藏**（状态保留）。
         ///   视觉取舍：展开占「图标 26 + 间距 3 + 输入框 150 = 179px」（含右边距共 189px），
-        ///   若把来源/类型整体左移，来源左边界会压到标签栏右端（TabRowRightX≈692）。
-        ///   所以选「展开时让出这两个下拉」：输入框占据图标左边的空位，
-        ///   左边界 = 1086 - (10 + 26 + 3 + 150) = 897 > 692，远离标签栏也不出框。
-        /// 收起：隐藏输入框、清空搜索文本、恢复下拉，并 ReapplyCurrent() 回到「组 ∩ 来源 ∩ 类型」全量。
+        ///   所以选「展开时让出这三个下拉」：输入框占据图标左边的空位，
+        ///   左边界 = 1110 - (10 + 26 + 3 + 150) = 921，稳稳在面板内。
+        ///   本行本身已经在标签栏下方独立一行（见 PerkFilters.RowOffsetY），不与分类标签同排，
+        ///   因此展开时无论占多宽都不会压到标签栏。
+        /// 收起：隐藏输入框、清空搜索文本、恢复下拉，并 ReapplyCurrent() 回到「组 ∩ 来源 ∩ 类型 ∩ 点数」全量。
         /// </summary>
         private static void ToggleExpanded()
         {

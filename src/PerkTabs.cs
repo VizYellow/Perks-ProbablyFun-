@@ -161,19 +161,36 @@ namespace TraitsProbablyFun
 
             // 组头一行小字：挪到标签行**下方**（owner 2026-12-05 把下拉/搜索挪进标签行右侧，
             // 这里再占右端会和它们重叠），显示「当前分组 · 数量」。
+            // 2026-12-07：同一纵带最左边挂上了「存读预设」按钮（PerkPresets，左锚点、面板左边 +10 起、宽 78），
+            // 组头小字改为从该按钮右侧 8px 起（PerkFilters.RowLeftReservedX()），否则会被按钮底板压住。
             if (_groupHeader != null)
             {
                 try { UnityEngine.Object.Destroy(_groupHeader.gameObject); } catch { }
                 _groupHeader = null;
             }
+            float hx = 2f, hw = TabRowRightX - 4f;
+            try
+            {
+                var prt = parent as RectTransform;
+                if (prt != null)
+                {
+                    var hc = new Vector3[4];
+                    barRt.GetWorldCorners(hc);                                     // [0] = 左下角
+                    float barLeft = prt.InverseTransformPoint(hc[0]).x - prt.rect.xMin;  // 标签栏左边缘相对父容器左边
+                    hx = PerkFilters.RowLeftReservedX() - barLeft;
+                    hw = TabRowRightX - 4f - hx;
+                    if (hw < 40f) { hx = 2f; hw = TabRowRightX - 4f; }              // 算不出来时退回原样
+                }
+            }
+            catch { }
             var hgo = new GameObject("dsp_perk_group_header");
             var hrt = hgo.AddComponent<RectTransform>();
             hgo.transform.SetParent(barRt, false);
             hrt.anchorMin = new Vector2(0f, 1f);
             hrt.anchorMax = new Vector2(0f, 1f);
             hrt.pivot = new Vector2(0f, 1f);
-            hrt.anchoredPosition = new Vector2(2f, -(TabRowHeight + 2f));
-            hrt.sizeDelta = new Vector2(TabRowRightX - 4f, 22f);
+            hrt.anchoredPosition = new Vector2(hx, -(TabRowHeight + 2f));
+            hrt.sizeDelta = new Vector2(hw, 22f);
             _groupHeader = hgo.AddComponent<TextMeshProUGUI>();
             try
             {

@@ -81,14 +81,38 @@ namespace TraitsProbablyFun
             float panelW = 0f;
             try { if (frame.panel != null) panelW = frame.panel.rect.width; } catch { }
 
-            const float btnW = 78f, btnH = 28f;
-            float rightMargin = PerkSearch.BoxRightMargin;
-            Vector2 pos = new Vector2(-rightMargin, -122f);
+            const float btnW = PerkFilters.PresetButtonWidth, btnH = PerkFilters.PresetButtonHeight;
+
+            // 新位置（owner 2026-12-07「存读预设也挪到下一行的位置，放最左边」）：
+            //   · 纵向：与筛选控件同一纵带（PerkFilters.RowOffsetY() = -34 起，高 28 ⇒ 底边 -62；
+            //     筛选行高 26 底边 -60，按钮高 2px 可接受）；
+            //   · 横向：左锚点，左边缘 = 父容器左边 + LeftMargin(10)，右边缘 = 88。
+            //     筛选链（来源/类型/点数/搜索图标）左边界 = 面板宽 1110 - 321 = 789
+            //     ⇒ 按钮与筛选链中间空 ~700px，不碰撞。
+            //
+            // ⚠ RowOffsetY 是相对**原版「可用特性」标题行顶边**（标签栏 rect 复刻它），不是相对面板顶边：
+            //   标题行本身距面板顶还有一段。所以先把标题行顶边换算成父容器局部 y（prt 坐标），再叠加
+            //   RowOffsetY，否则按钮会整体上浮、压到分类标签那一行。
+            float rowY = PerkFilters.RowOffsetY();
+            try
+            {
+                var prt = parent as RectTransform;
+                var labelRt = frame.availableLabel != null ? frame.availableLabel.rectTransform : null;
+                if (prt != null && labelRt != null)
+                {
+                    var corners = new Vector3[4];
+                    labelRt.GetWorldCorners(corners);                          // [1] = 左上角
+                    rowY += prt.InverseTransformPoint(corners[1]).y - prt.rect.yMax;
+                }
+            }
+            catch { }
+            Vector2 pos = new Vector2(PerkFilters.LeftMargin, rowY);
 
             EnsureDefaults();   // 第一次用：槽 1~3 塞三套示例组合（只塞空槽）
 
-            AddButton(parent, btnTemplate, labelTemplate, PresetLabel("dsp_preset_open", "存读预设"), pos, btnW, btnH, PresetWindow.Open);
+            AddButton(parent, btnTemplate, labelTemplate, PresetLabel("dsp_preset_open", "存读预设"), pos, btnW, btnH, PresetWindow.Open, true);
             DiagSwitch.Log(Plugin.LogTag + " 开局预设：已挂「存读预设」按钮（尺寸 " + btnW + "x" + btnH
+                      + "，左锚点 x=" + PerkFilters.LeftMargin + "，与筛选行同一纵带 y=" + rowY
                       + "，面板宽=" + panelW + "），窗口里 " + SlotCount + " 个槽（" + SlotsPerPage
                       + " 个/页 × " + PageCount + " 页）");
             try
@@ -118,8 +142,16 @@ namespace TraitsProbablyFun
             return (string.IsNullOrEmpty(s) || s == key) ? fallback : s;
         }
 
+        /// <summary>
+        /// 克隆模板建一个按钮。
+        /// <paramref name="leftAnchor"/> = false（默认）：右锚点 anchorMin=anchorMax=(1,1)、pivot=(1,1)，
+        ///   anchoredPos.x 为负、从父容器右边缘往左排（预设浮层里的按钮沿用这套）。
+        /// = true：左锚点 anchorMin=anchorMax=(0,1)、pivot=(0,1)，anchoredPos.x 为正、从父容器左边缘往右排
+        ///   （选特质界面本行最左的「存读预设」用这一种）。
+        /// </summary>
         private static void AddButton(Transform parent, Button template, TextMeshProUGUI labelTemplate,
-                                      string label, Vector2 anchoredPos, float width, float height, Action onClick)
+                                      string label, Vector2 anchoredPos, float width, float height, Action onClick,
+                                      bool leftAnchor = false)
         {
             var go = UnityEngine.Object.Instantiate(template.gameObject, parent, false);
             go.name = "dsp_preset_btn_" + label;
@@ -140,9 +172,10 @@ namespace TraitsProbablyFun
             var rt = go.GetComponent<RectTransform>();
             if (rt != null)
             {
-                rt.anchorMin = new Vector2(1f, 1f);
-                rt.anchorMax = new Vector2(1f, 1f);
-                rt.pivot = new Vector2(1f, 1f);
+                float ax = leftAnchor ? 0f : 1f;
+                rt.anchorMin = new Vector2(ax, 1f);
+                rt.anchorMax = new Vector2(ax, 1f);
+                rt.pivot = new Vector2(ax, 1f);
                 rt.anchoredPosition = anchoredPos;
                 rt.sizeDelta = new Vector2(width, height);
                 try

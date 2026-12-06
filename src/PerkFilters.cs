@@ -11,7 +11,7 @@ namespace TraitsProbablyFun
     /// 来源下拉选项（**运行时动态生成**）：
     ///   · "来源：所有" → 全部（owner 2026-12-07：只有「所有」保留「来源：」前缀）
     ///   · "原版" → `StartingPerk.source` 为空的（原版硬编码的 48 个）
-    ///   · 每个已装 mod 一行（`ModLoader.Mods` → `Manifest.Name`），**只显示 mod 名**、不带前缀（132px 放不下）
+    ///   · 每个已装 mod 一行（`ModLoader.Mods` → `Manifest.Name`），**只显示 mod 名**、不带前缀（150px 放不下）
     ///
     /// 关键发现：`StartingPerk.source`（ModHelper.cs:421）由 `AddStartingPerk(modId, …)` 自动写入，
     /// 每个 mod 注册的特质自带来源 modId —— 不需要前缀猜测，直接精确匹配。
@@ -49,20 +49,41 @@ namespace TraitsProbablyFun
             "所有", "正面", "中性", "负面",   // owner 2026-12-07：去掉「类型：」前缀
         };
 
-        // 布局（2026-12-07 owner 加「点数」下拉后重排；2026-12-07 再收紧一版；全部右锚点，与标签栏共用 PerkTabs.RightSlot）
+        // 布局（2026-12-07 owner：筛选框最左侧会挡到下面的分类标签 ⇒ 三下拉 + 搜索图标
+        //       从「与标签栏同一行」挪到**标签栏下方独立一行**；仍用 PerkTabs.RightSlot 的右锚点坐标系）
         //
-        //   父容器右边缘 = 0（anchorMin=anchorMax=(1,1)、pivot=(1,1)、anchoredPosition.x 负数向左）
+        //   父容器 = PerkTabs.RightSlot：右边缘 = 内容框右边缘、顶边 = 原「可用特性」标题行顶边
+        //   （anchorMin=anchorMax=(1,1)、pivot=(1,1)、anchoredPosition.x 负数向左）
+        //
+        //   标签按钮行（分类标签）：y 0 — -30（从右槽顶边往下算）
+        //   本行：                  y -34 — -60（RowOffsetY = -(TabRowHeight 30 + 4)）
+        //     ⇒ 顶边在标签按钮底边之下 4px；底边距下方特质格顶边 6px（Grid 顶边在右槽 y=-66）
+        //
+        //   从右往左（x 为相对父容器右边缘的负数）：
         //     -10 ┤ [搜索图标 26]        左边缘 -36
         //     -39 ┤ [点数 58]            左边缘 -97
         //    -100 ┤ [类型 68]            左边缘 -168
-        //    -171 ┤ [来源 132]           左边缘 -303
+        //    -171 ┤ [来源 150]           左边缘 -321
         //
-        // 控件链总宽 = 10(右边距) + 26 + 3 + 58 + 3 + 68 + 3 + 132 = 303（旧 362，缩短 59px ≈ -16%）
-        // 内容框可用宽约 1086；标签栏右端 TabRowRightX = 74×9 + 2×8 + 10 = 692
-        //   ⇒ 右侧控件组左边界 = 1086 - 303 = 783 > 692 ✓（与标签栏之间还留 91px）
-        // 顺序（左→右）：来源 | 类型 | 点数 | 搜索图标。面板实际宽度由右锚点自动适配，不写死。
+        // 整行含右边距 = 10 + 26 + 3 + 58 + 3 + 68 + 3 + 150 = 321
+        // 面板父宽实测 1110（Player.log「父=Panel 父宽=1110」；prefab Panel sizeDelta=1110×958）
+        //   ⇒ 本行左边界 = 1110 - 321 = 789。
+        // 标签栏右端 TabRowRightX = TabWidth×(组数+1) + TabGap×组数 + 10
+        //   = 74×9 + 2×8 + 10 = 692（当前 PerkCategories.GroupNames 8 组 = 9 个标签）；
+        //   若日后加到 9 组（10 个标签）则是 74×10 + 2×9 + 10 = 768。
+        //   ⚠ 本行已下移到标签栏下方：只需纵向分离（-34 < 标签按钮底边 -30），
+        //     横向无论怎么排都不会再压到分类标签 —— 上面这个 692/768 只用于说明标签栏自身宽度。
+        // 2026-12-07（owner「存读预设也挪到下一行的位置，放最左边」）：
+        //   本行最左端是「存读预设」按钮（PerkPresets）：左锚点、左边缘 = LeftMargin(10)，宽 78 ⇒ 右边缘 88。
+        //   本行右半是筛选链（左边界 789）⇒ 中间空 ~700px，不碰撞。
+        //   同一纵带的组头小字（PerkTabs 的 hrt）改为从 RowLeftReservedX()（= 10 + 78 + 8 = 96）起，给按钮让位。
+        // 顺序（左→右）：存读预设 | 组头小字 | ……空…… | 来源 | 类型 | 点数 | 搜索图标。
+        //   面板实际宽度由右/左锚点自动适配，不写死。
         internal const float RightMargin = 10f;      // 控件组距父容器右边缘
-        internal const float SourceWidth = 132f;     // 本体 132；太长的 mod 名靠展开列表放宽（SourceListWidth）
+        internal const float LeftMargin = 10f;       // 本行左端留白（「存读预设」按钮左边缘）
+        internal const float PresetButtonWidth = 78f;   // 「存读预设」按钮宽（PerkTabs 的组头小字据此让位）
+        internal const float PresetButtonHeight = 28f;
+        internal const float SourceWidth = 150f;     // 本体 150；太长的 mod 名靠展开列表放宽（SourceListWidth）
         internal const float TypeWidth = 68f;
         internal const float PointWidth = 58f;
         internal const float SearchIconWidth = 26f;  // 常驻搜索图标宽
@@ -81,8 +102,21 @@ namespace TraitsProbablyFun
         internal static float SearchIconX() { return -RightMargin; }
         /// <summary>搜索框展开后的右边缘：紧贴图标左边（展开时来源/类型/点数暂时隐藏，见 SetVisible）。</summary>
         internal static float SearchX() { return SearchIconX() - SearchIconWidth - DropGap; }
-        /// <summary>与标签行同顶边（图标/下拉比 30 高的标签按钮再往下 2px，视觉居中）。</summary>
-        internal static float RowOffsetY() { return -2f; }
+        /// <summary>
+        /// 标签栏**下方独立一行**：顶边 = 标签按钮底边（-TabRowHeight）再下 4px。
+        /// 标签按钮高 30 ⇒ 本行顶边 -34、底边 -60（高 26），恰好在下方特质格顶边（-66）之上 6px，
+        /// 不再与分类标签抢同一行。
+        /// </summary>
+        internal static float RowOffsetY() { return -(PerkTabs.TabRowHeight + 4f); }
+
+        /// <summary>「存读预设」按钮右边缘（本行左锚点坐标：从左往右，0 = 父容器左边缘）。</summary>
+        internal static float PresetButtonRightX() { return LeftMargin + PresetButtonWidth; }
+
+        /// <summary>
+        /// 本行左端为「存读预设」按钮预留到的 x（按钮右边缘再留 8px 间隙）。
+        /// PerkTabs 的组头小字（hrt）与本行同一纵带、也左对齐，从这之后起，避免被按钮压住。
+        /// </summary>
+        internal static float RowLeftReservedX() { return PresetButtonRightX() + 8f; }
 
         /// <summary>
         /// 把控件钉到右锚点坐标系：右边缘 = 父容器右边缘 + x（x 为负），顶边 = 父容器顶边 + RowOffsetY。
@@ -232,9 +266,9 @@ namespace TraitsProbablyFun
 
                 // ③ 选项列表：[0] 所有  [1] 原版  [2+] 各 mod
                 //    owner 2026-12-07：只有「所有」保留「来源：」前缀；原版和 mod 名都只显示名字
-                //    （本体 132px 放不下 mod 名 + 前缀；展开列表按最长项单独放宽）。
-                //    「来源：所有」本体放得下：caption 字号 14、文本区 = 132-35 = 97px，
-                //    5 个全角字 ≈ 70px，余量约 27px（见下面 SourceListWidth 的实测口径）。
+                //    （本体 150px 放不下 mod 名 + 前缀；展开列表按最长项单独放宽）。
+                //    「来源：所有」本体放得下：caption 字号 14、文本区 = 150-35 = 115px，
+                //    5 个全角字 ≈ 70px，余量约 45px（见下面 SourceListWidth 的实测口径）。
                 var labels = new List<string>();
                 _sourceModIds.Add(null);
                 labels.Add(Label("dsp_perk_filter_source_all", "来源：所有"));
@@ -263,7 +297,7 @@ namespace TraitsProbablyFun
                 }
 
                 var rt = go.GetComponent<RectTransform>();
-                // 右锚点：右边缘 = 内容框右边缘 -171，宽 132；顶边与标签行同一线
+                // 右锚点：右边缘 = 内容框右边缘 -171，宽 150；顶边 = 标签栏下方独立一行（RowOffsetY）
                 ApplyRightAnchor(rt, SourceX(), SourceWidth, DropHeight);
 
                 var existing = go.GetComponentInChildren<TMP_Dropdown>(true);
@@ -320,10 +354,10 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 来源展开列表的目标宽度：本体固定 132，长 mod 名靠**展开列表放宽**来完整显示。
+        /// 来源展开列表的目标宽度：本体固定 150，长 mod 名靠**展开列表放宽**来完整显示。
         /// 展开列表由 FitDropdownTemplate 统一「右边缘贴本体右边缘、向左加宽」，所以可用宽 =
         ///   本体右边界到内容框左边缘 = (panelW + SourceX()) - 0 = panelW - 171
-        ///   ⇒ panelW≈1086 时约 915px，350 的上限远在其内，绝不会探出内容框（也不会向右越界）。
+        ///   ⇒ panelW=1110 时约 939px，350 的上限远在其内，绝不会探出内容框（也不会向右越界）。
         /// 测量用 **itemText**（展开行实际字体 20px），不是 captionText（本体字体 14px）；
         /// 用 caption 量会低估，长 mod 名在展开行里只能被自动缩字。40 = 行左右内边距(≈20.5) + 余量。
         /// 文本测量失败时退回本体宽（行为同旧版）。
@@ -414,7 +448,7 @@ namespace TraitsProbablyFun
         /// <summary>
         /// 去掉 TMP_Dropdown prefab 自带的「下箭头」图标（owner 2026-12-07「取消下拉的单独键」）。
         ///
-        /// 为什么：三个筛选下拉本体只有 132 / 68 / 58px 宽，箭头纯粹是装饰（TMP_Dropdown 内部
+        /// 为什么：三个筛选下拉本体只有 150 / 68 / 58px 宽，箭头纯粹是装饰（TMP_Dropdown 内部
         /// 不引用它），却占掉右侧横向空间；禁掉后文字区可以放宽。点开下拉、选择选项都不受影响。
         /// 只作用于**克隆出来的实例**，prefab 资产本身不动。
         ///
