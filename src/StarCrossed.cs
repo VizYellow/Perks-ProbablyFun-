@@ -90,6 +90,29 @@ namespace TraitsProbablyFun
                         try { ModData.SetInt(LastDayKey, thisDay); } catch { }
                         try { ModData.SetInt(WeekKey, thisWeek + 1); } catch { }
 
+                        // 2026-12-07 修复（玩家：选了电商，当天退出重进特质没了、也不能补选）：
+                        // 反编译核实游戏只有两个落盘点 —— 新档 `InitialSave()`（EmporiumEntry.cs:396）
+                        // 和打烊 `OnEndDayButtonClick`（EndOfDayUIManager.cs:267 `BeginDay()` → :279 `SaveGame()`）。
+                        // 三选一是 `BeginDay` 的 Postfix 里打开的，而这次 BeginDay 的存档发生在**玩家确认之前**，
+                        // 所以确认时的 `startingPerks.Add` 与周次记录都只是内存改动；当天中途关游戏（不睡觉、
+                        // 不触发下一次打烊存档）就直接丢。读档时 `BeginDay` 也不会重跑，于是三选一不再补弹。
+                        // 这里确认后主动走游戏自己的 `SaveGame()`，把「特质 + 周次/上次发放日 + 已发钱 +
+                        // 特质一次性效果」一起写进当前槽。
+                        //
+                        // 取舍：`SaveGame()` 会编码全部背包并写槽文件（与打烊存档同一条 path），主线程可能有一次
+                        // 轻微卡顿；每周最多一次、且只在玩家真的选到特质时调用（跳过 / 无候选的同步路径后面本来
+                        // 就有打烊存档兜底），相对「特质白丢」可以接受。存盘失败也只记日志：特质仍在本局内存里，
+                        // 下一次正常存档会带上。
+                        if (picked != null && store != null)
+                        {
+                            try { store.SaveGame(); }
+                            catch (Exception e)
+                            {
+                                Debug.LogWarning(Plugin.LogTag + " 雄星壮志：确认后即时存档失败（不影响本局，"
+                                                 + "下次正常存档会补上）：" + e.Message);
+                            }
+                        }
+
                         Debug.Log(Plugin.LogTag + " 雄星壮志：第 " + (thisWeek + 1) + "/" + ShownPoints.Length
                                   + " 周（" + reason + "，第 " + thisDay + " 天）→ +" + CashPerWeek + " 信用点，点数 "
                                   + shown + " → " + (picked != null ? picked.id : "（跳过）")
