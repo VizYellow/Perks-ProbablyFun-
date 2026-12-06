@@ -71,6 +71,27 @@ namespace TraitsProbablyFun
                 }
                 catch { }
 
+                // 2026-12-07 owner：**咖啡豆拖到梦帽菇上**（不要右键菜单）。
+                // 照原版「玻璃碎片 + 绷带 → 玻璃刀」的写法（MiscItemDirectory.cs:243-252）：
+                //   · mayItemTargetThisFunc / canItemTargetThisFunc —— 决定拖过来时能不能放（写提示用）
+                //   · onItemTargetThisFunc                        —— **真正执行**的那一个
+                // ⚠ Jackie 当年只挂了前两个、没挂 onItemTargetThisFunc，于是「能显示但松手无效」
+                //   （Jackie.cs:15-18 的教训）。这里三个都挂。
+                // 挂在「梦帽菇」这一侧（别人拖到我身上），咖啡豆那侧不碰，避免干扰它原有的用途。
+                if (item.identifier == DreamCapId)
+                {
+                    try
+                    {
+                        item.mayItemTargetThisFunc = (GameItem src, GameItem self) => CanBrewWith(src, self);
+                        item.canItemTargetThisFunc = (GameItem src, GameItem self) => CanBrewWith(src, self);
+                        item.onItemTargetThisFunc = (GameItem src, GameItem self) => { TryBrewOnTarget(src, self); };
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 魅惑菇：挂拖拽委托失败 " + e.Message);
+                    }
+                }
+
                 Debug.Log(Plugin.LogTag + " 魅惑菇：" + item.identifier + " 已补 FOOD + NARCOTIC 属性");
             }
             catch (Exception e)
@@ -91,49 +112,48 @@ namespace TraitsProbablyFun
             catch { }
         }
 
-        // ---------------------------------------------------------------- 咖啡豆 → 梦魇帽菇
+        // ---------------------------------------------------------------- 咖啡豆 → 梦魇帽菇（拖拽）
         //
         // 2026-11-30 owner 新稿：「对梦帽菇使用咖啡豆会使其变为梦魇帽菇。」
-        // 原版**没有**任何「用一件物品作用于另一件」的现成机制（`coffee_bean` 只是个作物，
-        // 除种植定义 PlantList.cs:60 外无任何交互），所以照本 mod 现有做法加一行右键菜单
-        // （同「尝一口」「散烟」「吃核废料」那一套）。
-
-        internal static RichTextElement CoffeeButton;
-        internal const string CoffeeButtonName = "nodeButtonMushroomCoffee";
-        internal const string CoffeeButtonTextKey = "dsp_charm_mushroom_menu";
+        // 2026-12-07 owner 更正：**用拖拽**（把咖啡豆拖到梦帽菇上），不要右键菜单。
+        // 原版 `coffee_bean` / `dream_cap` 之间没有任何交互，所以照原版「玻璃碎片 + 绷带」
+        // 那条现成写法（MiscItemDirectory.cs:243-252）给**梦帽菇**挂三个委托：
+        //   mayItemTargetThisFunc / canItemTargetThisFunc（能不能放）+ onItemTargetThisFunc（真执行）。
+        // ⚠ 只挂 may/can 不挂 onItemTarget 就是 Jackie 当年「能显示但松手无效」那个坑（Jackie.cs:15-18）。
 
         private const string DreamCapId = "dream_cap";
         private const string NightmareCapId = "nightmare_cap";
         private const string CoffeeBeanId = "coffee_bean";
 
-        /// <summary>这件物品能不能用咖啡豆催熟（只有梦帽菇）。</summary>
-        internal static bool CanBrew(GameItem item)
+        /// <summary>拖拽判定：咖啡豆 → 梦帽菇，且特质生效。</summary>
+        private static bool CanBrewWith(GameItem source, GameItem target)
         {
-            if (!Active || item == null) return false;
-            try { return string.Equals(item.identifier, DreamCapId, StringComparison.Ordinal); }
+            if (!Active) return false;
+            if (source == null || target == null) return false;
+            try
+            {
+                if (!string.Equals(source.identifier, CoffeeBeanId, StringComparison.Ordinal)) return false;
+                return string.Equals(target.identifier, DreamCapId, StringComparison.Ordinal);
+            }
             catch { return false; }
         }
 
-        /// <summary>背包里有没有咖啡豆（没有就变不出来，菜单行不显示）。</summary>
-        private static bool HasCoffeeBean()
+        /// <summary>拖拽松手时真正执行（原版调这个委托来干活）。</summary>
+        private static void TryBrewOnTarget(GameItem source, GameItem target)
         {
             try
             {
-                var all = EmporiumEntry.Instance?.GetAllItems();
-                if (all == null) return false;
-                for (int i = 0; i < all.Count; i++)
-                {
-                    var it = all[i];
-                    if (it == null) continue;
-                    if (string.Equals(it.identifier, CoffeeBeanId, StringComparison.Ordinal)) return true;
-                }
+                if (!CanBrewWith(source, target)) return;
+                BrewOn(target, source);
             }
-            catch { }
-            return false;
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 魅惑菇：拖拽催熟失败 " + e.Message);
+            }
         }
 
-        /// <summary>菜单行该不该出现：有特质 + 是梦帽菇 + 身上有咖啡豆。</summary>
-        internal static bool ShowRow(GameItem item) => CanBrew(item) && HasCoffeeBean();
+
+
 
         /// <summary>
         /// 执行：消耗 1 个咖啡豆，把梦帽菇变成梦魇帽菇。
@@ -142,19 +162,23 @@ namespace TraitsProbablyFun
         /// 不用「改 identifier」那种写法——`GameItem` 的类型/成分/热量/词条都是工厂里按
         /// identifier 定死的，改 id 只会得到一个「名字叫梦魇帽菇、实际还是梦帽菇」的怪东西。
         /// </summary>
-        internal static bool BrewFromMenu(GameItem dreamCap)
+        /// <summary>
+        /// 执行：消耗拖过来的那份咖啡豆，把梦帽菇变成梦魇帽菇。
+        ///
+        /// ⚠ 和旧版（右键那套）的区别：旧版自己去背包里扫一件咖啡豆消耗掉；
+        ///   现在是**拖拽**，玩家拖的就是那一件，直接消耗 `source` 本身
+        ///   （数量 >1 就减一，否则整件销毁），不重新扫描 —— 拖哪份消耗哪份。
+        ///
+        /// 造物方式不变：**造一件新的 `nightmare_cap` 放回原位置**，成功后再销毁原梦帽菇。
+        /// 不改 identifier —— `GameItem` 的类型/成分/热量/词条都是工厂按 identifier 定死的。
+        /// </summary>
+        private static bool BrewOn(GameItem dreamCap, GameItem coffeeBean)
         {
-            if (!CanBrew(dreamCap)) return false;
+            if (!Active || dreamCap == null || coffeeBean == null) return false;
             try
             {
                 var origin = dreamCap.parentInventory;
                 if (origin == null) return false;
-
-                if (!ConsumeOneCoffeeBean())
-                {
-                    try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_charm_mushroom_no_coffee")); } catch { }
-                    return false;
-                }
 
                 var made = DirectoryMaster.Item(NightmareCapId);
                 if (made == null)
@@ -171,8 +195,24 @@ namespace TraitsProbablyFun
                     return false;
                 }
 
+                // 新蘑菇放下了才消耗咖啡豆（先成功再有代价）
+                try
+                {
+                    if (coffeeBean.unitCount > 1)
+                    {
+                        coffeeBean.unitCount--;
+                        try { coffeeBean.Validate(); } catch { }
+                    }
+                    else
+                    {
+                        coffeeBean.parentInventory?.Expel(coffeeBean);
+                        coffeeBean.Destroy();
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魅惑菇：消耗咖啡豆失败 " + e.Message); }
+
                 try { dreamCap.Destroy(); } catch { }
-                Debug.Log(Plugin.LogTag + " 魅惑菇：用咖啡豆把梦帽菇变成了梦魇帽菇");
+                Debug.Log(Plugin.LogTag + " 魅惑菇：用咖啡豆把梦帽菇变成了梦魇帽菇（拖拽）");
                 return true;
             }
             catch (Exception e)
@@ -180,36 +220,6 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(Plugin.LogTag + " 魅惑菇：咖啡豆催熟失败 " + e.Message);
                 return false;
             }
-        }
-
-        /// <summary>消耗 1 个咖啡豆（数量 &gt; 1 就减一，否则整件销毁）。</summary>
-        private static bool ConsumeOneCoffeeBean()
-        {
-            try
-            {
-                var all = EmporiumEntry.Instance?.GetAllItems();
-                if (all == null) return false;
-                for (int i = 0; i < all.Count; i++)
-                {
-                    var it = all[i];
-                    if (it == null) continue;
-                    if (!string.Equals(it.identifier, CoffeeBeanId, StringComparison.Ordinal)) continue;
-                    if (it.unitCount > 1)
-                    {
-                        it.unitCount--;
-                        try { it.Validate(); } catch { }
-                        return true;
-                    }
-                    it.parentInventory?.Expel(it);
-                    it.Destroy();
-                    return true;
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 魅惑菇：消耗咖啡豆失败 " + e.Message);
-            }
-            return false;
         }
     }
 }
