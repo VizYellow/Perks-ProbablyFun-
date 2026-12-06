@@ -569,9 +569,9 @@ dsp_paid_training_description,Dein Startlimit für Perkplätze steigt um 3. Du s
 dsp_startrak_name,Startrak
 dsp_startrak_description,3 Perk-Slots weniger. Zu Spielbeginn erhältst du ein zufälliges Set starker Perks. Mit allen anderen Perks unvereinbar.
 dsp_startrak_announce,Startrak: erhalten {0}
-dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_name,Nach den Sternen greifen
 dsp_star_crossed_description,"Zu Beginn jeder Woche erhältst du 4 Wochen lang 200 Credits und wählst eines von 3 zufälligen Perks. Die angebotenen Perks folgen einem Fortschritt von 0 bis -3 Punkten, Woche für Woche."
-dsp_star_crossed_week,"Star-crossed: Woche {0}, +{1} Credits, erhalten: {2}"
+dsp_star_crossed_week,Nach den Sternen greifen: Woche {0}, +{1} Credits, erhalten {2}
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Die Zahl der Augs wird verdoppelt, aber die SEC-Ruf- und Credit-Belohnungen für das Töten von Augs werden halbiert.\nAm Tag nach dem Auftauchen der Augs beginnt eine einwöchige Aug-Raserei.\nErinnerung an 1.000.000 verkaufte Exemplare am 7.11.2026."
 dsp_millions_start,"Die Aug-Raserei beginnt: diese Woche Waffen, Munition und Rüstung +25%, Module +50%, und ständig kommen Augs."
@@ -782,7 +782,7 @@ dsp_fa_call_quit_reply,"Ach, gut dass es nichts ist."
 dsp_prohibition_crime_alcohol,Illegaler Schmuggel (Alkohol)
 dsp_jackson_college_name,Jackson (Berufsfachschule)
 dsp_jackson_college_description,"Jacksons Lieferantenzuschlag ist halbiert, Batterien und Stromwandler werden nie aufgeschlagen. Jackson verkauft mehr minderwertige Module und gibt 20% Rabatt darauf."
-dsp_star_crossed_pick_title,Star-crossed: Woche {0} — Wähle einen Perk
-dsp_perk_chooser_title,Star-crossed: Perk waehlen
+dsp_star_crossed_pick_title,Nach den Sternen greifen: Woche {0} — Wähle einen Perk
+dsp_perk_chooser_title,Nach den Sternen greifen: Perk waehlen
 dsp_perk_chooser_confirm,Bestaetigen
 dsp_perk_chooser_skip,Diese Woche ueberspringen

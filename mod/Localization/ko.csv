@@ -569,9 +569,9 @@ dsp_paid_training_description,시작 특성 슬롯 상한이 3개 늘어납니�
 dsp_startrak_name,스타트랙
 dsp_startrak_description,특성 슬롯 3개가 줄어듭니다. 시작 시 무작위 강력 특성 세트를 얻습니다. 다른 모든 특성과 상호 배타.
 dsp_startrak_announce,스타트랙: {0} 획득
-dsp_star_crossed_name,스타크로스
+dsp_star_crossed_name,별을 향하여
 dsp_star_crossed_description,매주 시작 시 4주 동안 200크레딧을 얻고 무작위 특성 3개 중 하나를 선택합니다. 제시되는 특성은 0에서 -3포인트 순으로 매주 한 단계씩 진행됩니다.
-dsp_star_crossed_week,"스타크로스: {0}주차, +{1}크레딧, {2} 획득"
+dsp_star_crossed_week,별을 향하여: {0}주차, +{1} 크레딧, {2} 획득
 dsp_theyre_millions_name,그들은 수백만
 dsp_theyre_millions_description,개조체의 수가 두 배가 되지만, 개조체를 처치해 얻는 치안부 평판과 크레딧 보상은 절반으로 줄어듭니다.\n개조체가 등장한 다음 날부터 1주일간 개조체 광풍 이벤트가 시작됩니다.\n2026/11/7 본 게임 100만 장 판매 기념.
 dsp_millions_start,"개조체 광풍 시작: 이번 주 무기·탄약·방어구 +25%, 모듈 +50%, 개조체가 매일 옵니다."
@@ -782,7 +782,7 @@ dsp_fa_call_quit_reply,"아, 괜찮다니 다행이군요."
 dsp_prohibition_crime_alcohol,불법 밀수 (주류)
 dsp_jackson_college_name,잭슨 (전문대 졸)
 dsp_jackson_college_description,"잭슨의 공급 상회 마진이 절반이 되고, 배터리와 전류 변환기에는 마진이 붙지 않습니다. 잭슨은 저질 모듈을 더 많이 팔고 20% 할인합니다."
-dsp_star_crossed_pick_title,스타크로스: {0}주차 — 특성 선택
-dsp_perk_chooser_title,스타크로스: 특성 하나 선택
+dsp_star_crossed_pick_title,별을 향하여: {0}주차 — 특성 선택
+dsp_perk_chooser_title,별을 향하여: 특성 하나 선택
 dsp_perk_chooser_confirm,선택 확인
 dsp_perk_chooser_skip,이번 주 건너뛰기

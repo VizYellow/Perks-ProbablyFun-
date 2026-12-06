@@ -569,9 +569,9 @@ dsp_paid_training_description,Limit slotów atutów na starcie rośnie o 3. Zacz
 dsp_startrak_name,Startrak
 dsp_startrak_description,3 mniej slotów na perki. Na starcie otrzymujesz losowy zestaw mocnych perków. Wyklucza się ze wszystkimi innymi perkami.
 dsp_startrak_announce,Startrak: otrzymano {0}
-dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_name,Sięgać gwiazd
 dsp_star_crossed_description,"Na poczatku kazdego tygodnia, przez 4 tygodnie, zyskujesz 200 kredytow i wybierasz jeden z 3 losowych atutow. Oferowane atuty podlegaja progresji od 0 do -3 punktow, jedna na tydzien."
-dsp_star_crossed_week,"Star-crossed: tydzień {0}, +{1} kredytów, otrzymano {2}"
+dsp_star_crossed_week,Sięgać gwiazd: tydzien {0}, +{1} kredytow, zdobyto {2}
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Liczba augmentowanych podwaja się, ale nagrody w reputacji SEC i kredytach za zabijanie augmentowanych są zmniejszone o połowę.\nDzień po pojawieniu się augmentowanych zaczyna się tygodniowy event gorączki.\nUpamiętnia 1 000 000 sprzedanych egzemplarzy 7.11.2026."
 dsp_millions_start,"Zaczyna się gorączka augmentowanych: w tym tygodniu broń, amunicja i pancerz +25%, moduły +50%."
@@ -782,7 +782,7 @@ dsp_fa_call_quit_reply,"Ach, to dobrze."
 dsp_prohibition_crime_alcohol,Nielegalny przemyt (alkohol)
 dsp_jackson_college_name,Jackson (Szkoła Policealna)
 dsp_jackson_college_description,"Marza dostawcy Jacksona jest o polowe nizsza, a baterie i konwertery pradu nigdy nie sa obciazone marza. Jackson sprzedaje wiecej modulow niskiej jakosci z 20% rabatem."
-dsp_star_crossed_pick_title,Star-crossed: tydzien {0} — wybierz atut
-dsp_perk_chooser_title,Star-crossed: wybierz atut
+dsp_star_crossed_pick_title,Sięgać gwiazd: tydzien {0} — wybierz atut
+dsp_perk_chooser_title,Sięgać gwiazd: wybierz atut
 dsp_perk_chooser_confirm,Potwierdz
 dsp_perk_chooser_skip,Pomin ten tydzien

@@ -569,9 +569,9 @@ dsp_paid_training_description,"Предел ячеек перков на ста�
 dsp_startrak_name,Startrak
 dsp_startrak_description,На 3 слота перков меньше. В начале игры вы получаете случайный набор сильных перков. Несовместим со всеми остальными перками.
 dsp_startrak_announce,Startrak: получено {0}
-dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_name,Дотянуться до звёзд
 dsp_star_crossed_description,"В начале каждой недели, в течение 4 недель, вы получаете 200 кредитов и выбираете одну из 3 случайных черт. Предлагаемые черты идут по прогрессии от 0 до -3 очков, по одной за неделю."
-dsp_star_crossed_week,"Star-crossed: неделя {0}, +{1} кредитов, получено {2}"
+dsp_star_crossed_week,Дотянуться до звёзд: неделя {0}, +{1} кредитов, получено {2}
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Количество аугментированных удваивается, но награды репутацией SEC и кредитами за убийство аугментированных уменьшаются вдвое.\nНа следующий день после появления аугментированных начинается недельное событие лихорадки.\nВ память о 1 000 000 проданных копий 7 ноября 2026."
 dsp_millions_start,"Лихорадка аугментированных началась: на этой неделе оружие, патроны и броня +25%, модули +50%."
@@ -782,7 +782,7 @@ dsp_fa_call_quit_reply,"Ах, ну и хорошо."
 dsp_prohibition_crime_alcohol,Незаконный сбыт (алкоголь)
 dsp_jackson_college_name,Джексон (техникум)
 dsp_jackson_college_description,"Наценка поставщика Джексона уменьшена вдвое, а на батареи и преобразователи тока наценка не начисляется вовсе. Джексон продаёт больше модулей низкого качества со скидкой 20%."
-dsp_star_crossed_pick_title,Star-crossed: неделя {0} — выберите черту
-dsp_perk_chooser_title,Star-crossed: выберите черту
+dsp_star_crossed_pick_title,Дотянуться до звёзд: неделя {0} — выберите черту
+dsp_perk_chooser_title,Дотянуться до звёзд: выберите черту
 dsp_perk_chooser_confirm,Подтвердить
 dsp_perk_chooser_skip,Пропустить неделю

@@ -568,9 +568,9 @@ dsp_paid_training_description,"Your starting perk slot limit is increased by 3. 
 dsp_startrak_name,Startrak
 dsp_startrak_description,Lose 3 perk slots. At the start of the game you gain a random set of powerful perks. Mutually exclusive with every other perk.
 dsp_startrak_announce,Startrak: you gained {0}
-dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_name,Reach for the Stars
 dsp_star_crossed_description,"At the start of each week for 4 weeks, you gain 200 credits and choose one of 3 random perks. The perks offered follow a 0 to -3 point progression, one step each week."
-dsp_star_crossed_week,"Star-crossed: week {0}, +{1} credits, gained {2}"
+dsp_star_crossed_week,Reach for the Stars: Week {0}, +{1} credits, gained {2}
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"The number of augs is doubled, but the SEC reputation and credit rewards for killing augs are halved.\nThe day after augs show up, a one-week Aug Frenzy event begins.\nCommemorates 1,000,000 copies sold on 2026/11/7."
 dsp_millions_start,"The Aug Frenzy has begun: this week weapons, ammo and armor sell for +25%, modules +50%, and augs keep coming."
@@ -774,7 +774,7 @@ dsp_fa_call_quit_reply,"Ah, all good then."
 dsp_prohibition_crime_alcohol,Illicit Smuggling (Alcohol)
 dsp_jackson_college_name,Jackson (Junior College)
 dsp_jackson_college_description,"Jackson's supplier markup is halved, and batteries and current converters are never marked up. Jackson sells more low-quality modules and discounts them 20%."
-dsp_star_crossed_pick_title,Star-crossed: Week {0} — Choose a perk
-dsp_perk_chooser_title,Star-crossed: choose a perk
+dsp_star_crossed_pick_title,Reach for the Stars: Week {0} — Choose a perk
+dsp_perk_chooser_title,Reach for the Stars: choose a perk
 dsp_perk_chooser_confirm,Confirm
 dsp_perk_chooser_skip,Skip this week

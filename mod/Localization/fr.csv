@@ -569,9 +569,9 @@ dsp_paid_training_description,"Votre limite d'emplacements d'avantages augmente 
 dsp_startrak_name,Startrak
 dsp_startrak_description,"3 emplacements de perk en moins. Au début de la partie, vous recevez un ensemble aléatoire de perks puissants. Incompatible avec tous les autres perks."
 dsp_startrak_announce,Startrak : obtenu {0}
-dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_name,Décrocher les étoiles
 dsp_star_crossed_description,"Au début de chaque semaine, pendant 4 semaines, vous gagnez 200 crédits et choisissez l'un de 3 traits aléatoires. Les traits proposés suivent une progression de 0 à -3 points, une par semaine."
-dsp_star_crossed_week,"Star-crossed : semaine {0}, +{1} crédits, obtenu {2}"
+dsp_star_crossed_week,Décrocher les étoiles : Semaine {0}, +{1} credits, obtient {2}
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Le nombre d'augmentés double, mais les récompenses en réputation SEC et en crédits pour avoir tué des augmentés sont réduites de moitié.\nLe lendemain de l'apparition des augmentés, un événement d'une semaine d'euphorie commence.\nCommémore 1 000 000 d'exemplaires vendus le 07/11/2026."
 dsp_millions_start,"L'euphorie des augmentés commence : cette semaine armes, munitions et armures +25%, modules +50%."
@@ -775,7 +775,7 @@ dsp_fa_call_quit_reply,"Ah, tres bien alors."
 dsp_prohibition_crime_alcohol,Contrebande illicite (alcool)
 dsp_jackson_college_name,Jackson (École Technique)
 dsp_jackson_college_description,"La majoration du fournisseur de Jackson est réduite de moitié, et les batteries et convertisseurs de courant ne sont jamais majorés. Jackson vend plus de modules de mauvaise qualité avec 20% de remise."
-dsp_star_crossed_pick_title,Star-crossed : Semaine {0} — Choisissez un trait
-dsp_perk_chooser_title,Star-crossed : choisir un trait
+dsp_star_crossed_pick_title,Décrocher les étoiles : Semaine {0} — Choisissez un trait
+dsp_perk_chooser_title,Décrocher les étoiles : choisir un trait
 dsp_perk_chooser_confirm,Confirmer
 dsp_perk_chooser_skip,Passer cette semaine

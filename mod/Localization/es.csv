@@ -569,9 +569,9 @@ dsp_paid_training_description,"Tu límite de ranuras de ventajas aumenta en 3. E
 dsp_startrak_name,Startrak
 dsp_startrak_description,3 ranuras de perk menos. Al empezar la partida obtienes un conjunto aleatorio de perks poderosos. Incompatible con todos los demás perks.
 dsp_startrak_announce,Startrak: has obtenido {0}
-dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_name,Alcanzar las estrellas
 dsp_star_crossed_description,"Al inicio de cada semana, durante 4 semanas, ganas 200 créditos y eliges uno de 3 rasgos aleatorios. Los rasgos ofrecidos siguen una progresión de 0 a -3 puntos, una por semana."
-dsp_star_crossed_week,"Star-crossed: semana {0}, +{1} créditos, obtenido {2}"
+dsp_star_crossed_week,Alcanzar las estrellas: Semana {0}, +{1} creditos, obtiene {2}
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"La cantidad de aumentados se duplica, pero las recompensas de reputación de SEC y de créditos por matar aumentados se reducen a la mitad.\nAl día siguiente de que aparezcan los aumentados, comienza un evento de una semana de fiebre.\nConmemora 1.000.000 de copias vendidas el 7/11/2026."
 dsp_millions_start,"Empieza la fiebre de los aumentados: esta semana armas, munición y armadura +25%, módulos +50%."
@@ -782,7 +782,7 @@ dsp_fa_call_quit_reply,"Ah, menos mal."
 dsp_prohibition_crime_alcohol,Contrabando ilícito (alcohol)
 dsp_jackson_college_name,Jackson (Escuela Técnica)
 dsp_jackson_college_description,"El recargo del proveedor de Jackson se reduce a la mitad, y las baterías y convertidores de corriente nunca llevan recargo. Jackson vende más módulos de baja calidad y les aplica un 20% de descuento."
-dsp_star_crossed_pick_title,Star-crossed: Semana {0} — Elige un rasgo
-dsp_perk_chooser_title,Star-crossed: elige un rasgo
+dsp_star_crossed_pick_title,Alcanzar las estrellas: Semana {0} — Elige un rasgo
+dsp_perk_chooser_title,Alcanzar las estrellas: elige un rasgo
 dsp_perk_chooser_confirm,Confirmar
 dsp_perk_chooser_skip,Saltar esta semana

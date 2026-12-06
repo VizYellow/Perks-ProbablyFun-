@@ -569,9 +569,9 @@ dsp_paid_training_description,"Seu limite de espaços de vantagens aumenta em 3.
 dsp_startrak_name,Startrak
 dsp_startrak_description,3 espaços de perk a menos. No início você ganha um conjunto aleatório de perks poderosos. Incompatível com todos os outros perks.
 dsp_startrak_announce,Startrak: você ganhou {0}
-dsp_star_crossed_name,Star-crossed
+dsp_star_crossed_name,Almejar as estrelas
 dsp_star_crossed_description,"No início de cada semana, por 4 semanas, você ganha 200 créditos e escolhe um entre 3 traços aleatórios. Os traços oferecidos seguem uma progressão de 0 a -3 pontos, um por semana."
-dsp_star_crossed_week,"Star-crossed: semana {0}, +{1} créditos, ganhou {2}"
+dsp_star_crossed_week,Almejar as estrelas: Semana {0}, +{1} creditos, obteve {2}
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"O número de aumentados dobra, mas as recompensas de reputação da SEC e de créditos por matar aumentados são reduzidas pela metade.\nNo dia seguinte ao aparecimento dos aumentados, começa um evento de uma semana de frenesi.\nComemora 1.000.000 de cópias vendidas em 07/11/2026."
 dsp_millions_start,"O frenesi dos aumentados começou: esta semana armas, munição e armadura +25%, módulos +50%."
@@ -775,7 +775,7 @@ dsp_fa_call_quit_reply,"Ah, que bom."
 dsp_prohibition_crime_alcohol,Contrabando ilícito (álcool)
 dsp_jackson_college_name,Jackson (Curso Técnico)
 dsp_jackson_college_description,"A margem do fornecedor de Jackson é reduzida pela metade, e baterias e conversores de corrente nunca recebem margem. Jackson vende mais módulos de baixa qualidade com 20% de desconto."
-dsp_star_crossed_pick_title,Star-crossed: Semana {0} — Escolha um traço
-dsp_perk_chooser_title,Star-crossed: Escolha um traco
+dsp_star_crossed_pick_title,Almejar as estrelas: Semana {0} — Escolha um traço
+dsp_perk_chooser_title,Almejar as estrelas: Escolha um traco
 dsp_perk_chooser_confirm,Confirmar
 dsp_perk_chooser_skip,Pular esta semana
