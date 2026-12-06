@@ -136,7 +136,7 @@ dsp_byproduct_return_miner,"É o fim de um lote da mina. Pega o que quiser, hã?
 dsp_byproduct_return_done,É só isso. Vou nessa.
 dsp_pharma_courier_name,Entregador da farmácia
 dsp_wild_lover_name,Informante do Wilde
-dsp_wild_lover_description,"Desbloqueia o telefone de Wilde desde o início. Uma vez por dia, ligar para Wilde permite trocar informações em código e concede 10 de Favor do Wilde."
+dsp_wild_lover_description,"Desbloqueia o telefone de Wilde desde o inicio. Sempre que um evento ocorre, Wilde te passa a informacao em codigo e concede 10 de Favor do Wilde."
 dsp_wild_lover_contact,Wilde
 dsp_wall_expansion_name,Ampliação da Parede
 dsp_wall_expansion_description,O buraco na parede passa a ter 4×4.

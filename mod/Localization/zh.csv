@@ -135,7 +135,7 @@ dsp_byproduct_return_miner,这是矿里的一批货尾，拣点想要的huh？
 dsp_byproduct_return_done,就这些，我走了。
 dsp_pharma_courier_name,药商快递员
 dsp_wild_lover_name,王尔德的线人
-dsp_wild_lover_description,开局解锁王尔德的电话。每天一次，当你致电王尔德时会用暗语交流情报，并获得10点王尔德的恩惠。
+dsp_wild_lover_description,开局解锁王尔德的电话。每当一个事件发生时，你会用暗语收到情报，并获得10点王尔德的恩惠。
 dsp_wild_lover_contact,王尔德
 dsp_wall_expansion_name,墙洞扩建
 dsp_wall_expansion_description,墙洞的大小变为4×4。

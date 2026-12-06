@@ -136,7 +136,7 @@ dsp_byproduct_return_miner,"광산 로트의 끝물이야. 원하는 거 골라,
 dsp_byproduct_return_done,이게 전부다. 간다.
 dsp_pharma_courier_name,약국 배달원
 dsp_wild_lover_name,와일드의 정보원
-dsp_wild_lover_description,"시작부터 와일드의 전화가 해금됩니다. 하루에 한 번 와일드에게 전화해 암호로 정보를 교환하고 와일드의 호의 10을 얻습니다."
+dsp_wild_lover_description,"시작부터 와일드의 전화가 해금됩니다. 이벤트가 발생할 때마다 암호로 정보를 받고 와일드의 호의 10을 얻습니다."
 dsp_wild_lover_contact,와일드
 dsp_wall_expansion_name,벽 확장
 dsp_wall_expansion_description,벽 구멍이 4×4가 됩니다.

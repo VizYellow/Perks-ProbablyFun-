@@ -135,7 +135,7 @@ dsp_byproduct_return_miner,"Tail end of a mine batch. Take whatever you fancy, h
 dsp_byproduct_return_done,That's all. I'm off.
 dsp_pharma_courier_name,Pharma Courier
 dsp_wild_lover_name,Wilde's Informant
-dsp_wild_lover_description,"Unlocks Wilde's phone from the start. Once a day, calling Wilde lets you trade intel in code and grants 10 Wilde's Favor."
+dsp_wild_lover_description,"Unlocks Wilde's phone from the start. Whenever an event occurs, Wilde passes you the intel in code and grants 10 Wilde's Favor."
 dsp_wild_lover_contact,Wilde
 dsp_wall_expansion_name,Wall Expansion
 dsp_wall_expansion_description,The wall hole becomes 4×4.

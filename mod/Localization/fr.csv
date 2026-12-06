@@ -136,7 +136,7 @@ dsp_byproduct_return_miner,"La fin d'un lot de la mine. Prends ce qui te plaît,
 dsp_byproduct_return_done,C'est tout. Je m'en vais.
 dsp_pharma_courier_name,Coursier de la pharmacie
 dsp_wild_lover_name,Informateur de Wilde
-dsp_wild_lover_description,"Débloque le téléphone de Wilde dès le départ. Une fois par jour, appeler Wilde vous permet d'échanger des renseignements en code et vous accorde 10 faveurs de Wilde."
+dsp_wild_lover_description,"Debloque le telephone de Wilde des le depart. A chaque evenement, Wilde te transmet l'info en code et t'accorde 10 faveurs de Wilde."
 dsp_wild_lover_contact,Wilde
 dsp_wall_expansion_name,Agrandissement du mur
 dsp_wall_expansion_description,Le trou dans le mur passe à 4×4.

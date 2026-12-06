@@ -136,7 +136,7 @@ dsp_byproduct_return_miner,鉱山のロットの残りだ。欲しいもんを�
 dsp_byproduct_return_done,これだけだ。帰る。
 dsp_pharma_courier_name,薬局の配達員
 dsp_wild_lover_name,ワイルドの情報屋
-dsp_wild_lover_description,"最初からワイルドの電話が解放される。1日1回、ワイルドに電話すると暗号で情報を交わし、ワイルドの恩寵を10獲得する。"
+dsp_wild_lover_description,"最初からワイルドの電話が解放される。イベントが発生するたびに、暗号で情報を受け取り、ワイルドの恩寵を10獲得する。"
 dsp_wild_lover_contact,ワイルド
 dsp_wall_expansion_name,壁の拡張
 dsp_wall_expansion_description,壁の穴が4×4になる。

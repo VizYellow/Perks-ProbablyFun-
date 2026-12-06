@@ -136,7 +136,7 @@ dsp_byproduct_return_miner,"Końcówka partii z kopalni. Bierz, co chcesz, co?"
 dsp_byproduct_return_done,To wszystko. Zmykam.
 dsp_pharma_courier_name,Kurier apteki
 dsp_wild_lover_name,Informator Wilde'a
-dsp_wild_lover_description,"Od początku odblokowuje telefon Wilde'a. Raz dziennie rozmowa z Wildem pozwala wymienić informacje szyfrem i daje 10 Przychylności Wilda."
+dsp_wild_lover_description,"Od poczatku odblokowuje telefon Wilde'a. Za kazdym razem, gdy wydarzy sie zdarzenie, Wilde przekazuje ci informacje szyfrem i daje 10 Przychylnosci Wilda."
 dsp_wild_lover_contact,Wilde
 dsp_wall_expansion_name,Rozbudowa ściany
 dsp_wall_expansion_description,Dziura w ścianie staje się 4×4.

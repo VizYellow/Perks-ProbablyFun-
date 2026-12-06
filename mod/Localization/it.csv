@@ -136,7 +136,7 @@ dsp_byproduct_return_miner,"È la coda di un lotto della miniera. Prendi quel ch
 dsp_byproduct_return_done,Tutto qui. Me ne vado.
 dsp_pharma_courier_name,Corriere della farmacia
 dsp_wild_lover_name,L'informatore di Wilde
-dsp_wild_lover_description,"Sblocca il telefono di Wilde fin dall'inizio. Una volta al giorno, chiamando Wilde puoi scambiare informazioni in codice e ottieni 10 di favore di Wilde."
+dsp_wild_lover_description,"Sblocca il telefono di Wilde fin dall'inizio. Ogni volta che accade un evento, Wilde ti passa l'informazione in codice e ti da 10 di favore di Wilde."
 dsp_wild_lover_contact,Wilde
 dsp_wall_expansion_name,Ampliamento del muro
 dsp_wall_expansion_description,Il buco nel muro diventa 4×4.

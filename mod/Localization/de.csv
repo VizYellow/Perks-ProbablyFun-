@@ -136,7 +136,7 @@ dsp_byproduct_return_miner,"Der Rest einer Minenlieferung. Nimm, was dir gefäll
 dsp_byproduct_return_done,Das war alles. Ich bin weg.
 dsp_pharma_courier_name,Apotheken-Kurier
 dsp_wild_lover_name,Wildes Informant
-dsp_wild_lover_description,"Schaltet Wildes Telefon von Anfang an frei. Einmal pro Tag kannst du Wilde anrufen, Infos in Code austauschen und erhältst 10 Wildes Gunst."
+dsp_wild_lover_description,"Schaltet Wildes Telefon von Anfang an frei. Immer wenn ein Ereignis eintritt, bekommst du die Info verschluesselt und erhaeltst 10 Wildes Gunst."
 dsp_wild_lover_contact,Wilde
 dsp_wall_expansion_name,Mauererweiterung
 dsp_wall_expansion_description,Das Mauerloch wird 4×4.
