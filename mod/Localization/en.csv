@@ -771,6 +771,6 @@ dsp_fa_call_quit,"Sorry, wrong number."
 dsp_fa_call_quit_reply,"Ah, all good then."
 
 dsp_prohibition_crime_alcohol,Illicit Smuggling (Alcohol)
-dsp_jackson_college_name,Jackson College
+dsp_jackson_college_name,Jackson (Junior College)
 dsp_jackson_college_description,"Jackson's supplier markup is halved, and batteries and current converters are never marked up. Jackson sells more low-quality modules and discounts them 20%, with the extra amount scaling with the Dr. Jackson network upgrades."
 dsp_star_crossed_pick_title,Star-crossed: Week {0} — Choose a perk

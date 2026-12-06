@@ -37,6 +37,7 @@ namespace TraitsProbablyFun
         private static readonly List<Button> _tabButtons = new List<Button>();
         private static readonly List<TextMeshProUGUI> _tabLabels = new List<TextMeshProUGUI>();
         private static RectTransform _tabBar;
+        private static RectTransform _rightSlot;                // 右上角控件组（来源/类型/搜索）的右锚点容器
         private static TextMeshProUGUI _origLabel;
         private static TextMeshProUGUI _groupHeader;            // 组头一行小字（当前分组 · 数量）
 
@@ -45,6 +46,21 @@ namespace TraitsProbablyFun
 
         /// <summary>标签栏的 RectTransform（PerkFilters 把两个筛选下拉 + 搜索框挂到它右侧，同一套坐标系）。</summary>
         internal static RectTransform TabBar { get { return _tabBar; } }
+
+        /// <summary>
+        /// 右上角控件组（来源 / 类型 / 搜索图标）的容器 —— **右锚点坐标系**。
+        ///
+        /// 背景（2026-12-06 玩家反馈：类型下拉不显示、搜索框出框、mod 名被截断）：
+        /// 旧布局把控件挂在标签栏（宽高都复制自「可用特性」标题，宽度未知）里，用固定像素 x
+        /// 从左往右排；搜索框却用右锚点，两套坐标系混用 ⇒ 互相重叠/溢出。
+        ///
+        /// 现在统一挂到这里，规则只有两条：
+        ///   · 右边缘 = 标签栏**父节点**（内容框）的右边缘（anchor=(1,1)、pivot=(1,1)）；
+        ///   · 顶边   = 标签栏的顶边（y 轴完全复制标签栏）。
+        /// 所以面板/内容框在 prefab 里多宽，右侧控件组就自动贴到多宽，不写死 1110。
+        /// 子控件统一用 anchorMin=anchorMax=(1,1)、pivot=(1,1)、anchoredPosition=(负数, RowOffsetY) 从右往左排。
+        /// </summary>
+        internal static RectTransform RightSlot { get { return _rightSlot; } }
 
         /// <summary>标签行右侧的可用起点 x（往右依次排 来源 / 类型 / 搜索）。</summary>
         internal static float TabRowRightX
@@ -121,6 +137,10 @@ namespace TraitsProbablyFun
             barRt.localScale = Vector3.one;
             _tabBar = barRt;
 
+            // 右上角控件组容器：和标签栏同一个父节点、同一条水平线，但贴父节点右边缘。
+            // 必须在 BuildTabBar 里建（PerkFilters/PerkSearch 随后都往它下面挂控件）。
+            _rightSlot = EnsureRightSlot(barRt, parent);
+
             // 原标题隐藏（控件本身不动，随时能恢复）
             label.gameObject.SetActive(false);
 
@@ -167,6 +187,53 @@ namespace TraitsProbablyFun
             ReapplyCurrent();
             DiagSwitch.Log(Plugin.LogTag + " 特质页签：标签栏已挂上（全部 + " + PerkCategories.GroupNames.Length + " 组，共 "
                       + _all.Count + " 个特质），bar rect=" + barRt.rect.ToString());
+        }
+
+        /// <summary>
+        /// 建（或复用）右上角控件容器。**只复制标签栏的 y 轴**：
+        /// 同一 anchorMin/Max.y、pivot.y、anchoredPosition.y、sizeDelta.y ⇒ 容器顶边与标签行顶边严格重合
+        /// （Unity 的 rect 由这四项完全决定，固定锚点和 stretch 锚点都成立）。
+        /// x 轴则钉死父节点右边缘：anchor=(1,1)、pivot=(1,1)、anchoredPosition.x=0。
+        ///
+        /// ⚠ 容器是标签栏的**兄弟节点**而不是子节点：标签栏每次 Open 都会销毁重建，
+        ///   容器若跟着一起没，搜索框/下拉每次都要重建，还容易撞上 Unity 延迟销毁的旧对象。
+        /// </summary>
+        private static RectTransform EnsureRightSlot(RectTransform bar, Transform parent)
+        {
+            if (bar == null || parent == null) return null;
+
+            if (_rightSlot != null && _rightSlot.parent != parent)
+            {
+                // 窗口重开换了父节点：旧容器随旧面板一起销毁（Unity 的 == 已判 null 时不会走到这里）
+                try { UnityEngine.Object.Destroy(_rightSlot.gameObject); } catch { }
+                _rightSlot = null;
+            }
+            if (_rightSlot == null)
+            {
+                var go = new GameObject("dsp_perk_right_slot");
+                _rightSlot = go.AddComponent<RectTransform>();
+                go.transform.SetParent(parent, false);
+                go.SetActive(true);   // ⚠ REV16 模板里自建节点也显式激活，避免「建了但看不见」
+            }
+
+            var rt = _rightSlot;
+            rt.anchorMin = new Vector2(1f, bar.anchorMin.y);
+            rt.anchorMax = new Vector2(1f, bar.anchorMax.y);
+            rt.pivot = new Vector2(1f, bar.pivot.y);
+            rt.anchoredPosition = new Vector2(0f, bar.anchoredPosition.y);
+            rt.sizeDelta = new Vector2(0f, bar.sizeDelta.y);
+            rt.localScale = Vector3.one;
+            try { rt.SetAsLastSibling(); } catch { }   // 画在标签栏之上
+            try
+            {
+                var prt = parent as RectTransform;
+                DiagSwitch.Log(Plugin.LogTag + " 特质页签：右锚点容器就位（父=" + parent.name
+                          + " 父宽=" + (prt != null ? prt.rect.width : 0f)
+                          + "，来源/类型/图标从右边缘向左 " + PerkFilters.SourceX()
+                          + "/" + PerkFilters.TypeX() + "/" + PerkFilters.SearchIconX() + "）");
+            }
+            catch { }
+            return rt;
         }
 
         private static string TabLabel(string key, string fallback)
