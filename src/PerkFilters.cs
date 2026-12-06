@@ -31,6 +31,9 @@ namespace TraitsProbablyFun
         private static GameObject _typeRoot;     // 类型下拉根节点
         private static GameObject _pointRoot;    // 点数下拉根节点
 
+        /// <summary>箭头节点找不到时只 Warn 一次，避免每次 Open 刷日志。</summary>
+        private static bool _arrowWarned;
+
         /// <summary>点数下拉的档位（去重后的 perk.cost，按展示值 -cost 升序 = cost 降序）。</summary>
         private static readonly List<int> _pointCosts = new List<int>();
 
@@ -271,6 +274,9 @@ namespace TraitsProbablyFun
                 }
                 _sourceRoot = go;
 
+                // owner 2026-12-07：去掉 prefab 自带的「下箭头」图标（只改克隆实例，不动 prefab）
+                HideDropdownArrow(existing);
+
                 // bug 4：展开列表宽度来自 template，模板不改的话选项仍按旧宽度裁字。
                 // 本体只有 150，长 mod 名要在**展开列表**里完整显示（列表可以比本体宽，但不能探出内容框）。
                 FitDropdownTemplate(existing, SourceListWidth(existing, labels));
@@ -403,6 +409,115 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：展开项宽度修正失败 " + e.Message); }
         }
 
+        // ---------------------------------------------------------------- 下拉箭头
+
+        /// <summary>
+        /// 去掉 TMP_Dropdown prefab 自带的「下箭头」图标（owner 2026-12-07「取消下拉的单独键」）。
+        ///
+        /// 为什么：三个筛选下拉本体只有 132 / 68 / 58px 宽，箭头纯粹是装饰（TMP_Dropdown 内部
+        /// 不引用它），却占掉右侧横向空间；禁掉后文字区可以放宽。点开下拉、选择选项都不受影响。
+        /// 只作用于**克隆出来的实例**，prefab 资产本身不动。
+        ///
+        /// 定位方式：**按节点名**。标准 TMP_Dropdown prefab 的箭头节点叫 "Arrow"
+        /// （也可能是 "arrow" / "Dropdown Arrow"），在 dd 子树里做大小写不敏感的
+        /// contains("arrow") 查找：先找直接子节点，再扫全部后代；扫后代时跳过 `template`
+        /// 展开列表，避免误伤选项行。
+        /// ⚠ 不走反射：对 `System.Type` 调 GetFields/GetProperties 的接收者是运行时类型，
+        ///   ModScanner 会按 TypeMemberLookups + ClassifyReceiver 判成 reflection-external
+        ///   （「on a computed type」）⇒ 订阅者整包拒载（0.9.807 的同类事故）。0.46D 的
+        ///   TMP_Dropdown 本来也没有 arrow 字段（只有 m_Template/m_CaptionText/…），不需要它。
+        ///
+        /// 兜底策略：两种都找不到 → 只打一条 Warn（整个进程一次）后静默返回，
+        /// 绝不让下拉建不出来。找不到时也**不**改 caption 偏移（箭头还在，文字仍需让位）。
+        /// </summary>
+        private static void HideDropdownArrow(TMP_Dropdown dd)
+        {
+            if (dd == null) return;
+
+            Transform arrow = null;
+
+            // ① 按名字找：直接子节点优先（标准 prefab 结构 Dropdown/Arrow）
+            try
+            {
+                var self = dd.transform;
+                if (self != null)
+                {
+                    for (int i = 0; i < self.childCount; i++)
+                    {
+                        var c = self.GetChild(i);
+                        if (c != null && IsArrowName(c.name)) { arrow = c; break; }
+                    }
+                }
+
+                // ①b 再扫全部后代，跳过 template（展开列表的选项模板）
+                if (arrow == null)
+                {
+                    var tpl = dd.template;
+                    var all = dd.GetComponentsInChildren<Transform>(true);
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        var t = all[i];
+                        if (t == null || t == self) continue;
+                        if (tpl != null && (t == tpl || t.IsChildOf(tpl))) continue;
+                        if (IsArrowName(t.name)) { arrow = t; break; }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 特质筛选：按名字找下拉箭头失败 " + e.Message);
+            }
+
+            // 找不到：只 Warn 一次，其余流程照旧
+            if (arrow == null)
+            {
+                if (!_arrowWarned)
+                {
+                    _arrowWarned = true;
+                    DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉 prefab 里找不到箭头节点，跳过隐藏（不影响下拉本身）");
+                }
+                return;
+            }
+
+            try { arrow.gameObject.SetActive(false); } catch { }
+            AdjustCaptionForHiddenArrow(dd);
+        }
+
+        /// <summary>节点名是否像箭头（大小写不敏感；"Arrow" / "arrow" / "Dropdown Arrow" 都命中）。</summary>
+        private static bool IsArrowName(string n)
+        {
+            return !string.IsNullOrEmpty(n) && n.IndexOf("arrow", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>
+        /// 箭头禁用后把 caption 文字区放宽：该 prefab 的 Label 是横向 stretch 锚点，
+        /// 原本 offsetMax.x = -33 是给箭头让位的；箭头没了就改成 -2（右边距只留 2px），
+        /// 让文字用满整宽，不会在右侧留一条空白。offsetMin（左边距）保持原样。
+        /// 只改横向 stretch 的 caption；固定宽度/手动定位的 prefab 不动，避免把 rect 撑坏。
+        /// 只作用于我们的克隆实例，不影响 prefab 资产。
+        /// </summary>
+        private static void AdjustCaptionForHiddenArrow(TMP_Dropdown dd)
+        {
+            try
+            {
+                var cap = dd != null ? dd.captionText : null;
+                var rt = cap != null ? cap.rectTransform : null;
+                if (rt == null) return;
+
+                // 横向 stretch（anchorMin.x != anchorMax.x）才能用 offsetMax 调右边界
+                if (Mathf.Abs(rt.anchorMin.x - rt.anchorMax.x) < 0.001f) return;
+
+                var max = rt.offsetMax;
+                if (Mathf.Approximately(max.x, -2f)) return;   // 已调过，幂等
+                max.x = -2f;
+                rt.offsetMax = max;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 特质筛选：调整 caption 宽度失败 " + e.Message);
+            }
+        }
+
         // ---------------------------------------------------------------- 类型下拉
 
         /// <summary>
@@ -439,6 +554,9 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉 prefab 里没有 TMP_Dropdown（" + name + "），跳过");
                     return;
                 }
+
+                // owner 2026-12-07：去掉 prefab 自带的「下箭头」图标（只改克隆实例，不动 prefab）
+                HideDropdownArrow(dd);
 
                 FitDropdownTemplate(dd, TypeWidth);
 
@@ -536,6 +654,9 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉 prefab 里没有 TMP_Dropdown（" + name + "），跳过");
                     return;
                 }
+
+                // owner 2026-12-07：去掉 prefab 自带的「下箭头」图标（只改克隆实例，不动 prefab）
+                HideDropdownArrow(dd);
 
                 FitDropdownTemplate(dd, PointWidth);
 
