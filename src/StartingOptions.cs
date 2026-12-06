@@ -640,8 +640,10 @@ namespace TraitsProbablyFun
             //   UI 的互斥判定双向（NewGamePerksUI.cs:217/:221），这里声明一次即可两边都挡。
             AddPerk(PerkPorcelainDoll, -3, StartingPerk.StartingPerkType.NEGATIVE,
                 incompatible: new[] { "maimed", "degenerative_osteoarthritis" });
-            // 碟中谍 -2（黄）：收尾人/销毁罪证价格与效果减半；嫌疑归零不清调查进度。
-            AddPerk(PerkMissionCovers, -2, StartingPerk.StartingPerkType.NEUTRAL);
+            // 碟中谍 +2（红，送 2 点）：收尾人/销毁罪证价格与效果减半；受调查时每天调查进度额外 +1。
+            // ⚠ owner 2026-12-07 纠偏：这是**负面特质送 2 点** ⇒ cost=-2 + NEGATIVE（界面显示 +2、红框）。
+            //   原先是 cost=-2 + NEUTRAL（黄框），类型与「送点=代价」的口径不符。
+            AddPerk(PerkMissionCovers, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 公民义务 -2（红）：杀改造体不给信用点/治安部声望；放走罚 100 信用点。
             AddPerk(PerkCivicDuty, -2, StartingPerk.StartingPerkType.NEGATIVE);
             // 多充多送 3（绿）：王尔德网络每花 1 信用点 +1 恩惠。
