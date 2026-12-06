@@ -40,7 +40,7 @@ namespace TraitsProbablyFun
         // BoxRightMargin 仍被 PerkPresets 的「存读预设」按钮引用（那是下一行的按钮，别改成右侧控件组的 12）
         internal const float BoxRightMargin = 24f;
 
-        // 常驻搜索图标：28×26 的按钮，点一下展开/收起输入框。
+        // 常驻搜索图标：26×26 的按钮，点一下展开/收起输入框。
         // 没有现成的「搜索图标」CSV 键，也不新增 12 语键；TMP 字体不保证有 emoji（🔍）字形，
         // 所以用 ASCII 「?」占位（owner 允许「? 之类可用的字形」）。
         private const string IconGlyph = "?";
@@ -108,7 +108,7 @@ namespace TraitsProbablyFun
             var host = slot != null ? (Transform)slot : parent;
             if (slot == null) DiagSwitch.Warn(Plugin.LogTag + " 特质搜索：右锚点容器缺失，退回面板坐标系");
 
-            // ① 常驻图标：右边缘 -12px（最右侧），宽 28
+            // ① 常驻图标：右边缘 -10px（最右侧），宽 26
             var icon = EnsureIcon(host, frame);
             if (icon != null)
             {
@@ -117,7 +117,7 @@ namespace TraitsProbablyFun
                 icon.SetActive(true);   // ⚠ 新加控件一律显式激活（REV16 模板是隐藏的）
             }
 
-            // ② 输入框：默认隐藏；展开时右边缘 = 图标左边再让 6px，宽 150
+            // ② 输入框：默认隐藏；展开时右边缘 = 图标左边再让 3px，宽 150
             var inGo = EnsureInput(host, mgr);
             if (inGo == null)
             {
@@ -174,7 +174,7 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 建（或复用）常驻搜索图标。按钮 prefab 和标签页/预设按钮同款：
-        /// `frame.continueButton`（兜底 `frame.backButton`），克隆后清字、换 28×26、贴右锚点。
+        /// `frame.continueButton`（兜底 `frame.backButton`），克隆后清字、换 26×26、贴右锚点。
         /// </summary>
         private static GameObject EnsureIcon(Transform host, NewGamePerksFrame frame)
         {
@@ -286,9 +286,10 @@ namespace TraitsProbablyFun
         /// <summary>
         /// 图标点击：展开 ⇄ 收起。
         /// 展开：显示输入框并聚焦；同时把来源/类型**暂时隐藏**（状态保留）。
-        ///   视觉取舍：展开占「图标 28 + 间距 6 + 输入框 150 = 184px」，
-        ///   若把来源/类型整体左移 184px，来源左边界会到 750-184=566 < 标签栏右端（≈692）⇒ 压到分类标签。
-        ///   所以选「展开时让出这两个下拉」：输入框占据图标左边的空位，左边界 1086-196=890，远离标签栏也不出框。
+        ///   视觉取舍：展开占「图标 26 + 间距 3 + 输入框 150 = 179px」（含右边距共 189px），
+        ///   若把来源/类型整体左移，来源左边界会压到标签栏右端（TabRowRightX≈692）。
+        ///   所以选「展开时让出这两个下拉」：输入框占据图标左边的空位，
+        ///   左边界 = 1086 - (10 + 26 + 3 + 150) = 897 > 692，远离标签栏也不出框。
         /// 收起：隐藏输入框、清空搜索文本、恢复下拉，并 ReapplyCurrent() 回到「组 ∩ 来源 ∩ 类型」全量。
         /// </summary>
         private static void ToggleExpanded()

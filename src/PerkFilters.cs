@@ -11,7 +11,7 @@ namespace TraitsProbablyFun
     /// 来源下拉选项（**运行时动态生成**）：
     ///   · "来源：所有" → 全部（owner 2026-12-07：只有「所有」保留「来源：」前缀）
     ///   · "原版" → `StartingPerk.source` 为空的（原版硬编码的 48 个）
-    ///   · 每个已装 mod 一行（`ModLoader.Mods` → `Manifest.Name`），**只显示 mod 名**、不带前缀（150px 放不下）
+    ///   · 每个已装 mod 一行（`ModLoader.Mods` → `Manifest.Name`），**只显示 mod 名**、不带前缀（132px 放不下）
     ///
     /// 关键发现：`StartingPerk.source`（ModHelper.cs:421）由 `AddStartingPerk(modId, …)` 自动写入，
     /// 每个 mod 注册的特质自带来源 modId —— 不需要前缀猜测，直接精确匹配。
@@ -46,24 +46,24 @@ namespace TraitsProbablyFun
             "所有", "正面", "中性", "负面",   // owner 2026-12-07：去掉「类型：」前缀
         };
 
-        // 布局（2026-12-07 owner 加「点数」下拉后重排；全部右锚点，与标签栏共用 PerkTabs.RightSlot）
+        // 布局（2026-12-07 owner 加「点数」下拉后重排；2026-12-07 再收紧一版；全部右锚点，与标签栏共用 PerkTabs.RightSlot）
         //
         //   父容器右边缘 = 0（anchorMin=anchorMax=(1,1)、pivot=(1,1)、anchoredPosition.x 负数向左）
-        //     -12 ┤ [搜索图标 28]        左边缘 -40
-        //     -44 ┤ [点数 72]            左边缘 -116
-        //    -120 ┤ [类型 88]            左边缘 -208
-        //    -212 ┤ [来源 150]           左边缘 -362
+        //     -10 ┤ [搜索图标 26]        左边缘 -36
+        //     -39 ┤ [点数 58]            左边缘 -97
+        //    -100 ┤ [类型 68]            左边缘 -168
+        //    -171 ┤ [来源 132]           左边缘 -303
         //
-        // 控件链总宽 = 12(右边距) + 28 + 4 + 72 + 4 + 88 + 4 + 150 = 362
+        // 控件链总宽 = 10(右边距) + 26 + 3 + 58 + 3 + 68 + 3 + 132 = 303（旧 362，缩短 59px ≈ -16%）
         // 内容框可用宽约 1086；标签栏右端 TabRowRightX = 74×9 + 2×8 + 10 = 692
-        //   ⇒ 留给右侧控件组的宽度 = 1086 - 692 = 394 ≥ 362 ✓（来源左边界 1086-362=724 > 692）
+        //   ⇒ 右侧控件组左边界 = 1086 - 303 = 783 > 692 ✓（与标签栏之间还留 91px）
         // 顺序（左→右）：来源 | 类型 | 点数 | 搜索图标。面板实际宽度由右锚点自动适配，不写死。
-        internal const float RightMargin = 12f;      // 控件组距父容器右边缘
-        internal const float SourceWidth = 150f;     // 本体 150；太长的 mod 名靠展开列表放宽（SourceListWidth）
-        internal const float TypeWidth = 88f;
-        internal const float PointWidth = 72f;
-        internal const float SearchIconWidth = 28f;  // 常驻搜索图标宽
-        internal const float DropGap = 4f;
+        internal const float RightMargin = 10f;      // 控件组距父容器右边缘
+        internal const float SourceWidth = 132f;     // 本体 132；太长的 mod 名靠展开列表放宽（SourceListWidth）
+        internal const float TypeWidth = 68f;
+        internal const float PointWidth = 58f;
+        internal const float SearchIconWidth = 26f;  // 常驻搜索图标宽
+        internal const float DropGap = 3f;
         internal const float DropHeight = 26f;
         internal const float SearchWidth = 150f;     // 搜索框展开后的宽度（PerkSearch 用）
 
@@ -229,7 +229,9 @@ namespace TraitsProbablyFun
 
                 // ③ 选项列表：[0] 所有  [1] 原版  [2+] 各 mod
                 //    owner 2026-12-07：只有「所有」保留「来源：」前缀；原版和 mod 名都只显示名字
-                //    （本体缩到 150px 后带前缀写不下，展开列表会按最长项单独放宽）。
+                //    （本体 132px 放不下 mod 名 + 前缀；展开列表按最长项单独放宽）。
+                //    「来源：所有」本体放得下：caption 字号 14、文本区 = 132-35 = 97px，
+                //    5 个全角字 ≈ 70px，余量约 27px（见下面 SourceListWidth 的实测口径）。
                 var labels = new List<string>();
                 _sourceModIds.Add(null);
                 labels.Add(Label("dsp_perk_filter_source_all", "来源：所有"));
@@ -258,7 +260,7 @@ namespace TraitsProbablyFun
                 }
 
                 var rt = go.GetComponent<RectTransform>();
-                // 右锚点：右边缘 = 内容框右边缘 -212，宽 150；顶边与标签行同一线
+                // 右锚点：右边缘 = 内容框右边缘 -171，宽 132；顶边与标签行同一线
                 ApplyRightAnchor(rt, SourceX(), SourceWidth, DropHeight);
 
                 var existing = go.GetComponentInChildren<TMP_Dropdown>(true);
@@ -312,13 +314,12 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 来源展开列表的目标宽度：本体固定 150，长 mod 名靠**展开列表放宽**来完整显示。
-        /// 上限按「最坏展开方向」算 —— 即便列表从本体左边缘向右铺，也不探出内容框：
-        ///   可用宽 = 内容框右边缘 - 右边距 - 本体左边界
-        ///          = (panelW - RightMargin) - (panelW + SourceX() - SourceWidth)
-        ///          = -RightMargin - SourceX() + SourceWidth
-        ///          = -12 - (-212) + 150 = 350
-        /// 该值与面板总宽无关（右锚点坐标已含面板宽），所以固定 350 即可。
+        /// 来源展开列表的目标宽度：本体固定 132，长 mod 名靠**展开列表放宽**来完整显示。
+        /// 展开列表由 FitDropdownTemplate 统一「右边缘贴本体右边缘、向左加宽」，所以可用宽 =
+        ///   本体右边界到内容框左边缘 = (panelW + SourceX()) - 0 = panelW - 171
+        ///   ⇒ panelW≈1086 时约 915px，350 的上限远在其内，绝不会探出内容框（也不会向右越界）。
+        /// 测量用 **itemText**（展开行实际字体 20px），不是 captionText（本体字体 14px）；
+        /// 用 caption 量会低估，长 mod 名在展开行里只能被自动缩字。40 = 行左右内边距(≈20.5) + 余量。
         /// 文本测量失败时退回本体宽（行为同旧版）。
         /// </summary>
         private static float SourceListWidth(TMP_Dropdown dd, List<string> labels)
@@ -326,12 +327,13 @@ namespace TraitsProbablyFun
             float needed = SourceWidth;
             try
             {
-                var t = dd != null ? dd.captionText : null;
+                // 展开行用 itemText（20px）；老 prefab 没有 itemText 时退回 captionText。
+                var t = dd != null ? (dd.itemText != null ? dd.itemText : dd.captionText) : null;
                 if (t != null && labels != null)
                 {
                     for (int i = 0; i < labels.Count; i++)
                     {
-                        float w = t.GetPreferredValues(labels[i], 0f, 0f).x + 40f;  // 40：左右内边距 + 下拉箭头
+                        float w = t.GetPreferredValues(labels[i], 0f, 0f).x + 40f;  // 40：左右内边距 + 余量
                         if (w > needed) needed = w;
                     }
                 }
@@ -344,8 +346,11 @@ namespace TraitsProbablyFun
         /// 把 TMP_Dropdown 的展开列表宽度设成 `width`（bug 4：mod 名被截断）。
         /// 通常传本体宽；来源下拉会按最长 mod 名放宽（SourceListWidth），列表比本体宽但不探出内容框。
         /// TMP_Dropdown 的展开项宽来自 inactive 的 `template`，只改下拉根节点没用：
-        ///   · template 根 / Item 若是**横向 stretch**，宽度本来就跟随本体，改 sizeDelta.x 反而会撑坏；
-        ///   · 是**固定宽度**时才把 sizeDelta.x 改成目标宽度。
+        ///   · 固定宽度：直接把 sizeDelta.x 设成目标宽 width；
+        ///   · **横向 stretch**（游戏 DropdownPrefab 的 Template/Item 就是这种）：
+        ///     sizeDelta.x 表示「比本体多出来的宽度」，设成 width - 本体宽，同时把 pivot.x 收到 1、
+        ///     anchoredPosition.x 归 0 —— 多出来的宽度全部**向左**铺，右边缘始终贴本体右边缘
+        ///     （不会向右探出内容框，也不会盖到标签栏）。只把 sizeDelta.x 设成绝对值会撑坏。
         /// </summary>
         private static void FitDropdownTemplate(TMP_Dropdown dd, float width)
         {
@@ -354,7 +359,27 @@ namespace TraitsProbablyFun
             if (tpl == null) { DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉没有 template，展开项宽度无法修正"); return; }
 
             bool tplStretchX = Mathf.Abs(tpl.anchorMin.x - tpl.anchorMax.x) > 0.001f;
-            if (!tplStretchX)
+            if (tplStretchX)
+            {
+                // 本体宽 = template 的父节点（下拉根节点）宽。stretch 时 template 的 rect 会随本体变，
+                // 上一次放宽后它已经比本体宽，不能拿它当基准；父节点宽始终是固定本体宽。
+                var parentRt = tpl.parent as RectTransform;
+                float bodyWidth = parentRt != null ? parentRt.rect.width : tpl.rect.width;
+                float extra = width - bodyWidth;
+                if (Mathf.Abs(extra) > 0.5f)
+                {
+                    var s = tpl.sizeDelta;
+                    s.x = extra;
+                    tpl.sizeDelta = s;
+                    var p = tpl.pivot; p.x = 1f; tpl.pivot = p;
+                    var ap = tpl.anchoredPosition; ap.x = 0f; tpl.anchoredPosition = ap;
+                }
+                else if (Mathf.Abs(tpl.sizeDelta.x) > 0.5f)
+                {
+                    var s = tpl.sizeDelta; s.x = 0f; tpl.sizeDelta = s;   // 选项变短：收回本体宽
+                }
+            }
+            else
             {
                 var s = tpl.sizeDelta;
                 s.x = width;
@@ -403,7 +428,7 @@ namespace TraitsProbablyFun
                     go.SetActive(true);
                 }
 
-                // 右锚点：右边缘 = 内容框右边缘 -120（点数下拉左边 4px），宽 88
+                // 右锚点：右边缘 = 内容框右边缘 -100（点数下拉左边 3px），宽 68
                 ApplyRightAnchor(go.GetComponent<RectTransform>(), TypeX(), TypeWidth, DropHeight);
                 _typeRoot = go;
 
@@ -500,7 +525,7 @@ namespace TraitsProbablyFun
                     go.SetActive(true);
                 }
 
-                // 右锚点：右边缘 = 内容框右边缘 -44（图标左边 4px），宽 72
+                // 右锚点：右边缘 = 内容框右边缘 -39（图标左边 3px），宽 58
                 ApplyRightAnchor(go.GetComponent<RectTransform>(), PointX(), PointWidth, DropHeight);
                 _pointRoot = go;
 

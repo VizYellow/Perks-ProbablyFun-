@@ -17,22 +17,16 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class WildLover
     {
-        internal const int DailyFavor = 10;
+        /// <summary>
+        /// 每个事件发生时给的恩惠（owner 2026-12-07 重做）。
+        /// （旧版是 `DailyFavor = 10`「每天首次致电一次」，已整段删除：恩惠不再来自打电话。）
+        /// </summary>
+        internal const int EventFavor = 10;
 
-        private const string KeyDay = "dsp_wild_lover_day";
         private const string KeyContact = "dsp_wild_lover_contact";   // 对话里的说话人：王尔德 / Wilde
         private const string KeyRemark = "dsp_wild_lover_remark";     // 电话簿备注：亲爱的 / Darling
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkWildLover);
-
-        private static int Today
-        {
-            get
-            {
-                try { return StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 0; }
-                catch { return 0; }
-            }
-        }
 
         /// <summary>开局：解锁王尔德电话（和原版「解锁」同一写法）+ 改备注。</summary>
         internal static void UnlockAtStart()
@@ -110,6 +104,14 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 每次致电王尔德 → 走我们写的那套随机短对话（**不再发恩惠**）。
+        ///
+        /// ⚠ 2026-12-07 owner 重做「王尔德的线人」：恩惠来源从「每天首次致电 +10」改成
+        ///   **「每个事件发生时 +10」**（见下面 <see cref="EventFavorPatch"/>）。
+        ///   电话这边只保留「解锁王尔德电话 + 改备注 + 专属对话」这些原有风味，
+        ///   恩惠记账整体搬走 —— 老的 `dsp_wild_lover_day` 每日闸门键不再使用（无害，留着不迁移）。
+        /// </summary>
         [HarmonyPatch(typeof(PhoneDialogList), nameof(PhoneDialogList.PhoneWild))]
         internal static class PhoneWildPatch
         {
@@ -117,35 +119,11 @@ namespace TraitsProbablyFun
             {
                 try
                 {
-                    int day = Today;
-                    int sent = -1;
-                    try { sent = ModData.GetInt(KeyDay, -1); } catch { }
-
-                    // 诊断（玩家 2026-11-12：「现在不知道为什么不给恩惠了」）：
-                    // 「王尔德的线人」是**每天第一次**致电给 10 恩惠；当天第二次起走原版对话、没有恩惠。
-                    // 这一行日志能直接分辨：特质没激活 / 今天已经发过 / 正常该发。
                     if (!Active)
                     {
-                        Debug.Log(Plugin.LogTag + " 王尔德的情人：本存档没有「王尔德的线人」特质，走原版对话（无每日恩惠）"
-                                  + "（若是「王尔德的人情」，那是开局一次性 300，没有每日恩惠）");
+                        Debug.Log(Plugin.LogTag + " 王尔德的情人：本存档没有「王尔德的线人」特质，走原版对话"
+                                  + "（若是「王尔德的人情」，那是开局一次性 300）");
                         return;
-                    }
-
-                    if (sent == day)
-                    {
-                        Debug.Log(Plugin.LogTag + " 王尔德的情人：第 " + day + " 天的每日恩惠已经发过（记录=" + sent
-                                  + "），这次走原版对话、不再给恩惠");
-                        return;
-                    }
-
-                    ModData.SetInt(KeyDay, day);
-
-                    var store = PlayerStore.Instance;
-                    if (store != null)
-                    {
-                        store.wildFavor += DailyFavor;
-                        Debug.Log(Plugin.LogTag + " 王尔德的情人：第 " + day + " 天首次致电，恩惠 +" + DailyFavor
-                                  + "（当前 " + store.wildFavor + "）");
                     }
 
                     __result = BuildDialogue();
@@ -154,6 +132,57 @@ namespace TraitsProbablyFun
                 {
                     Debug.LogWarning(Plugin.LogTag + " 王尔德的情人：电话对话失败 " + e.Message);
                 }
+            }
+        }
+
+        /// <summary>
+        /// 每个事件 **开始生效** 时给 10 点王尔德恩惠。
+        ///
+        /// owner 2026-12-07 重做：旧版是「每天首次致电 +10」，玩家得天天打电话才能拿；
+        /// 现在改成跟事件挂钩 —— 店里每发生一个事件就给一次，事件越多赚得越多，
+        /// 也更贴合「线人」这个设定（情报值钱）。
+        ///
+        /// 挂 `StoreEventManager.ActivateEvent` 的 Postfix：这是所有事件（原版定期事件、
+        /// 事件扩展塞进来的、我们自己的狂潮之类）共同的入口，一次激活一个事件发一次。
+        ///
+        /// ⚠ 去重：`ActivateEvent` 对**已激活事件**会走 `ExtendActiveEvent` 后直接 return
+        ///   （StoreEventManager.cs:176-219），那种重复投递不该再给一份恩惠。用 `_rewarded`
+        ///   按事件实例记一次（同一次激活只发一次），事件移除时不需要清（实例不复用）。
+        [HarmonyPatch(typeof(StoreEventManager), nameof(StoreEventManager.ActivateEvent))]
+        internal static class EventFavorPatch
+        {
+            private static readonly HashSet<StoreEvent> _rewarded = new HashSet<StoreEvent>();
+
+            internal static void ResetSession() { _rewarded.Clear(); }
+
+            private static void Postfix(StoreEvent storeEvent)
+            {
+                if (!Active || storeEvent == null) return;
+                try
+                {
+                    if (!_rewarded.Add(storeEvent)) return;   // 同一事件实例只发一次
+
+                    var store = PlayerStore.Instance;
+                    if (store == null) return;
+                    store.wildFavor += EventFavor;
+                    Debug.Log(Plugin.LogTag + " 王尔德的线人：事件「" + Name(storeEvent)
+                              + "」发生，恩惠 +" + EventFavor + "（当前 " + store.wildFavor + "）");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 王尔德的线人：事件恩惠发放失败 " + e.Message);
+                }
+            }
+
+            private static string Name(StoreEvent ev)
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(ev.displayName)) return ev.displayName;
+                    if (!string.IsNullOrEmpty(ev.newsName)) return ev.newsName;
+                    return ev.identifier ?? "?";
+                }
+                catch { return "?"; }
             }
         }
 
