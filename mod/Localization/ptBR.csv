@@ -1,4 +1,4 @@
-# Especialização inicial: Distribuidor
+﻿# Especialização inicial: Distribuidor
 # Terminologia conforme o inglês oficial: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distribuidor
 dsp_distributor_description,"Enquanto treinava sob o Mentor, você já cuidava dos representantes dos fornecedores. Controlar a cadeia de suprimentos te coloca um passo à frente."
@@ -776,3 +776,6 @@ dsp_prohibition_crime_alcohol,Contrabando ilícito (álcool)
 dsp_jackson_college_name,Jackson (Curso Técnico)
 dsp_jackson_college_description,"A margem do fornecedor de Jackson é reduzida pela metade, e baterias e conversores de corrente nunca recebem margem. Jackson vende mais módulos de baixa qualidade com 20% de desconto."
 dsp_star_crossed_pick_title,Star-crossed: Semana {0} — Escolha um traço
+dsp_perk_chooser_title,Ambicao estelar: escolha uma vantagem
+dsp_perk_chooser_confirm,Confirmar
+dsp_perk_chooser_skip,Pular esta semana

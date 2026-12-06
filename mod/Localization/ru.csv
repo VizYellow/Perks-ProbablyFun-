@@ -1,4 +1,4 @@
-# Стартовая специализация: Дистрибьютор
+﻿# Стартовая специализация: Дистрибьютор
 # Термины по официальной английской локализации: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Дистрибьютор
 dsp_distributor_description,"Пока вы учились у Наставника, вы уже работали с представителями поставщиков. Контроль над цепочкой поставок ставит вас на шаг впереди."
@@ -783,3 +783,6 @@ dsp_prohibition_crime_alcohol,Незаконный сбыт (алкоголь)
 dsp_jackson_college_name,Джексон (техникум)
 dsp_jackson_college_description,"Наценка поставщика Джексона уменьшена вдвое, а на батареи и преобразователи тока наценка не начисляется вовсе. Джексон продаёт больше модулей низкого качества со скидкой 20%."
 dsp_star_crossed_pick_title,Star-crossed: неделя {0} — выберите черту
+dsp_perk_chooser_title,Звёздные амбиции: выбрать перк
+dsp_perk_chooser_confirm,Подтвердить
+dsp_perk_chooser_skip,Пропустить неделю

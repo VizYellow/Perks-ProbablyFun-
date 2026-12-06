@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributor
 dsp_distributor_description,"While training under The Mentor you already worked the supplier reps. Controlling the supply chain puts you a step ahead."
@@ -775,3 +775,6 @@ dsp_prohibition_crime_alcohol,Illicit Smuggling (Alcohol)
 dsp_jackson_college_name,Jackson (Junior College)
 dsp_jackson_college_description,"Jackson's supplier markup is halved, and batteries and current converters are never marked up. Jackson sells more low-quality modules and discounts them 20%."
 dsp_star_crossed_pick_title,Star-crossed: Week {0} — Choose a perk
+dsp_perk_chooser_title,Star-crossed: choose a perk
+dsp_perk_chooser_confirm,Confirm
+dsp_perk_chooser_skip,Skip this week

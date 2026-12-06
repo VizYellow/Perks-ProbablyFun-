@@ -1,4 +1,4 @@
-# Spécialité de départ : Distributeur
+﻿# Spécialité de départ : Distributeur
 # Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
 dsp_distributor_name,Distributeur
 dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
@@ -776,3 +776,6 @@ dsp_prohibition_crime_alcohol,Contrebande illicite (alcool)
 dsp_jackson_college_name,Jackson (École Technique)
 dsp_jackson_college_description,"La majoration du fournisseur de Jackson est réduite de moitié, et les batteries et convertisseurs de courant ne sont jamais majorés. Jackson vend plus de modules de mauvaise qualité avec 20% de remise."
 dsp_star_crossed_pick_title,Star-crossed : Semaine {0} — Choisissez un trait
+dsp_perk_chooser_title,Ambition stellaire : choisir un perk
+dsp_perk_chooser_confirm,Confirmer
+dsp_perk_chooser_skip,Passer cette semaine

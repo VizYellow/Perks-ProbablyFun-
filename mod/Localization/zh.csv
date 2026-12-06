@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,经销商
 dsp_distributor_description,在跟随导师训练期间，你提前打点好了和各个厂家代表之间的关系。把握供货渠道足以让你快人一步。
@@ -774,3 +774,6 @@ dsp_prohibition_crime_alcohol,非法走私（酒水）
 dsp_jackson_college_name,杰克逊大专
 dsp_jackson_college_description,杰克逊的供货商加价减半，电池和电流转换器不会加价。杰克逊出售的劣质模组更多且打折20%。
 dsp_star_crossed_pick_title,雄星壮志：第 {0} 周 —— 选择一个特质
+dsp_perk_chooser_title,雄星壮志：选择一个特质
+dsp_perk_chooser_confirm,确认选择
+dsp_perk_chooser_skip,跳过本周

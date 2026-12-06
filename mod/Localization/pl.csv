@@ -1,4 +1,4 @@
-# Specjalizacja startowa: Dystrybutor
+﻿# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Dystrybutor
 dsp_distributor_description,"Podczas szkolenia u Mentora pracowałeś już z przedstawicielami dostawców. Kontrola łańcucha dostaw daje ci przewagę."
@@ -783,3 +783,6 @@ dsp_prohibition_crime_alcohol,Nielegalny przemyt (alkohol)
 dsp_jackson_college_name,Jackson (Szkoła Policealna)
 dsp_jackson_college_description,"Marza dostawcy Jacksona jest o polowe nizsza, a baterie i konwertery pradu nigdy nie sa obciazone marza. Jackson sprzedaje wiecej modulow niskiej jakosci z 20% rabatem."
 dsp_star_crossed_pick_title,Star-crossed: tydzien {0} — wybierz atut
+dsp_perk_chooser_title,Gwiezdna ambicja: wybierz perk
+dsp_perk_chooser_confirm,Potwierdz
+dsp_perk_chooser_skip,Pomin ten tydzien
