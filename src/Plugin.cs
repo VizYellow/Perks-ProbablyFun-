@@ -279,6 +279,8 @@ namespace TraitsProbablyFun
                     HydroQuestion.EnsureSeeds();
                     HydroQuestion.EnsureSlots();
                     HydroQuestion.MigrateLegacySave("开门");   // 幂等：已迁移过就只做清理
+                    // owner 2026-12-07：种子可以直接拖到「水龙头 / 纸条」上（不只是水培窗口里的槽）
+                    try { HydroQuestion.EnsureDropTargets("开门"); } catch { }
                     HydroQuestion.SuppressRestoredCrops("开门");   // 清掉被存档还原回来的、已经收过的作物
                     CalendarGuard.SanitizeEvents("开门", true);   // 日历守护：把事件管理器里的坏数据清干净（防“日历打不开 + UI 错位”）
                     HydroQuestion.AuditSpilledCrops("开门");   // 只打日志：作物不该出现在物品栏/后仓/柜台

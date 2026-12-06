@@ -761,6 +761,24 @@ namespace TraitsProbablyFun
             try { EnsureSeedTargetHooks(item); } catch { }
             try { DemandHighlightCompat.Evaluate(item); } catch { }
 
+            // 诊断（2026-12-07 owner 报「需求 2 没生效」）：把回调到底有没有进来、
+            // 以及拖拽器的三个关键状态打出来，一眼就能定位断在哪一环。
+            try
+            {
+                var dbgSingle = ItemMouseDragHandler.current;
+                bool dragging = dbgSingle != null && dbgSingle.IsDraggingItem;
+                var dbgSrc = dragging ? dbgSingle.GetCurrentItem() : null;
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：种子落槽 item=" + (item == null ? "null" : item.identifier)
+                                 + " count=" + (item == null ? -1 : item.unitCount)
+                                 + " 拖拽中=" + dragging
+                                 + " source=" + (dbgSrc == null ? "null" : dbgSrc.identifier)
+                                 + " sourceCount=" + (dbgSrc == null ? -1 : dbgSrc.unitCount)
+                                 + " same=" + (ReferenceEquals(dbgSrc, item))
+                                 + " sourceParent=" + (dbgSrc == null || dbgSrc.parentInventory == null ? "null" : "inv")
+                                 + " 可分发=" + (dbgSrc != null && IsDistributableSeed(dbgSrc)));
+            }
+            catch { }
+
             // 放入这一颗时拖拽还没结束（EndDrag 到 :654 / EndGroupDrag 到 :947 才复位），
             // 从原版拖拽器读「剩下的那几颗」，继续往空槽里放。
             try
@@ -925,6 +943,22 @@ namespace TraitsProbablyFun
                 target.mayItemTargetThisFunc = AddUnique(target.mayItemTargetThisFunc, SeedTargetMay);
                 target.canItemTargetThisFunc = AddUnique(target.canItemTargetThisFunc, SeedTargetMay);
                 target.onItemTargetThisFunc = AddUnique(target.onItemTargetThisFunc, SeedTargetOn);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// owner 2026-12-07：「不只是到水培机器，是到水龙头也算」。
+        /// 水龙头和纸条都是**原版/我们自己的独立物品**，不会经过 `OnSeedSlotChanged`，
+        /// 所以必须在「开门 / 窗口打开 / 读到纸条」这些时机主动补挂三种落点委托（幂等）。
+        /// </summary>
+        internal static void EnsureDropTargets(string reason)
+        {
+            try
+            {
+                if (!PerkOn) return;
+                EnsureSeedTargetHooks(EmporiumEntry.Instance?.faucet);
+                EnsureSeedTargetHooks(_manual);
             }
             catch { }
         }
@@ -3125,6 +3159,8 @@ namespace TraitsProbablyFun
                 // 客户需求高亮：对方只在自己的扫描节拍里画它认得的库存；我们的种子网格不在扫描范围，
                 // 窗口重新打开时必须主动帮它刷一遍（否则关窗再开边框就没了）。
                 RefreshAllDemandHighlights("窗口打开");
+                // owner 2026-12-07：水龙头 / 纸条也要能接种子 —— 每次开窗补挂一次落点委托（幂等）
+                EnsureDropTargets("窗口打开");
                 var pos = w.rectTransform.anchoredPosition;
                 var size = w.Size();
                 Debug.Log(Plugin.LogTag + " 水管水培：水培窗口 shown=" + w.IsVisible()
