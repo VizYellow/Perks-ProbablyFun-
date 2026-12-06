@@ -411,7 +411,6 @@ namespace TraitsProbablyFun
                 DeferredPatches.EnsureAll("读档");
                 // 拾荒无人机：读档是官方生命周期点，这时特质一定已生效 —— 判一次夜间多口袋
                 ScavDronePockets.OnGameReady();
-                if (StartingOptions.Has(StartingOptions.PerkWildLover)) WildLover.OnGameLoaded();
                 if (StartingOptions.Has(StartingOptions.PerkOnDump))
                 {
                     // 建在垃圾场上：暂存垃圾的货架不进存档，读档必须重置，否则会留着上一局的死引用

@@ -811,7 +811,6 @@ namespace TraitsProbablyFun
                 // （发酵 -1 天 + 成品直接陈化 3 天）
                 if (NotoriousVillain.Active) NotoriousVillain.GrantAtStart("OnNewGame 补差");
                 if (Has(PerkSnackAddiction)) SnackAddiction.SetupAtStart();
-                if (Has(PerkWildLover)) WildLover.UnlockAtStart();
                 if (Has(PerkColdShop)) ColdShop.Setup();
                 // 新加的五个轻特质
                 if (Has(PerkSnakeOil)) SnakeOil.OnNewGame();          // 蛇油：20 瓶淀粉级梦尘
@@ -902,7 +901,6 @@ namespace TraitsProbablyFun
                     case PerkSelfBuilt: NewPerks.ApplySelfBuilt(); break;
                     case PerkNotoriousVillain: NotoriousVillain.GrantAtStart("单发派发"); break;
                     case PerkSnackAddiction: SnackAddiction.SetupAtStart(); break;
-                    case PerkWildLover: WildLover.UnlockAtStart(); break;
                     case PerkColdShop: ColdShop.Setup(); break;
                     case PerkSnakeOil: SnakeOil.OnNewGame(); break;
                     case PerkHydroQuestion:
