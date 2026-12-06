@@ -66,7 +66,7 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                Build(host, center, title);
+                Build(host, title);
                 DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：三选一窗口已打开（候选 " + _candidates.Count + " 个，宿主 " + host.name + (center ? "，居中挂载" : "，面板坐标") + "）");
             }
             catch (Exception e)
@@ -95,7 +95,8 @@ namespace TraitsProbablyFun
         ///      `GetComponentsInParent&lt;Canvas&gt;(true)`，并退回 `GetLayerRoot("overlay")`
         ///      和 StoreUIManager 的 public Canvas 字段（primary/secondary/additional）；
         ///   ③ 自建 `ScreenSpaceOverlay` Canvas（sortingOrder 32000）：局内保证一定弹得出来的最后一环。
-        /// 返回的宿主若是全屏 Canvas/Overlay 根，`center` 为 true，Build 会把窗口摆到屏幕中央。
+        /// `center` 仅用于诊断日志（区分「原版面板」与「全屏画布」两种宿主），窗口位置已不依赖它：
+        /// Build 把 root 铺满宿主做模态遮罩、另建中心锚定的 panel 当底板，两个宿主视觉一致。
         /// </summary>
         private static Transform FindHost(out bool center)
         {
@@ -203,29 +204,75 @@ namespace TraitsProbablyFun
             }
         }
 
-        private static void Build(Transform host, bool center, string title)
+        // ---------------------------------------------------------------------------
+        // 布局修复（owner 2026-12-07「雄星壮志 UI 有问题」）：
+        //
+        // 根因：NewGameUIElements.NewRect → WildNetworkUI.SetRect 会把控件强制成
+        //   anchor=(0,1) / pivot=(0,1) / anchoredPosition=(x, -y)
+        // 即「左上角锚点：x 从左边缘量、y 从顶边往下量」。而 MakeText / MakeButton 一直
+        // 用的是父级中心语义。两套坐标系混在同一个 root 上：卡片按「从 root 左边缘量」摆，
+        // 代码却又传了 startX = -totalW/2，整排被推到 root 左边框之外 —— 这就是玩家看到的
+        // 「整体偏左上、卡片错位、尺寸偏小」。
+        //
+        // 采用【方案 2 的变体】：root 不再当坐标系原点，而是降级成**铺满宿主的模态遮罩**；
+        // 另建一个中心锚定的 panel（1110×620，pivot 0.5/0.5，anchoredPosition 0）作为窗口
+        // 底板，所有子控件都相对 panel 用「panel 中心为原点、y 向上为正」摆放。
+        // 为什么不用方案 1（保留左上角语义）：MakeText / MakeButton 本来就是中心语义，
+        // 方案 1 反而要改这两个通用函数；而且 C1 要求遮罩铺满全屏，root 尺寸已不等于面板
+        // 尺寸，它不适合再兼任坐标系原点。这样 frame.panel 与全屏 Canvas/Overlay 两个宿主
+        // 走的是同一套坐标与尺寸，视觉自然一致。
+        // ---------------------------------------------------------------------------
+        private const float PanelW = 1110f;
+        private const float PanelH = 620f;
+
+        // 尺寸（B）：卡片由 64×72 放大到 110×124、间距 32。
+        // 三张横排总宽 3*110 + 2*32 = 394，占面板宽 1110 的约 35%（原 240 只占 22%），
+        // 两侧各留 358 边距，既醒目又不会顶到面板边缘。标题字号 24 → 36。
+        private const float CardW = 110f;
+        private const float CardH = 124f;
+        private const float CardGap = 32f;
+        private const float CardRowY = 113f;    // 卡片中心相对面板中心（y 向上）
+
+        // 垂直排布（面板 620 高，中心 ±310）：
+        //   标题中心 +250（44 高 → 228..272，上边距 38）
+        //   卡片中心 +113（51..175）
+        //   名称中心 +30 / 点数中心 +6（都在卡片下方，互不重叠）
+        //   效果文字矩形中心 -84（Top 对齐，占 -16..-152）
+        //   按钮中心 -250（220×52 → -224..-276，距面板底 34；效果文字底 -152 到按钮顶 -224 留 72）
+        private const float NameY = 30f;
+        private const float PtsY = 6f;
+        private const float DescY = -84f;
+        private const float ButtonY = -250f;
+
+        private static void Build(Transform host, string title)
         {
-            // 全屏遮罩（挡住下面的点击）
-            var rootRt = NewGameUIElements.NewRect(host, "dsp_perk_chooser", 0f, 0f, 1110f, 620f);
-            if (center)
-            {
-                // 宿主是全屏 Canvas / Overlay 根：NewRect 默认按「左上角」摆，
-                // 这里改成屏心锚点，窗口才会出现在屏幕中央而不是左上角。
-                rootRt.anchorMin = new Vector2(0.5f, 0.5f);
-                rootRt.anchorMax = new Vector2(0.5f, 0.5f);
-                rootRt.pivot = new Vector2(0.5f, 0.5f);
-                rootRt.anchoredPosition = Vector2.zero;
-                rootRt.sizeDelta = new Vector2(1110f, 620f);
-            }
+            // 遮罩根：铺满宿主（C1）。以前 root 自身就是 1110×620，只遮住中间一块，
+            // 四周仍能点到后面的界面；现在 anchorMin=0 / anchorMax=1 / offset 全 0，全屏挡点击。
+            var rootRt = NewGameUIElements.NewRect(host, "dsp_perk_chooser", 0f, 0f, PanelW, PanelH);
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.offsetMin = Vector2.zero;
+            rootRt.offsetMax = Vector2.zero;
+            rootRt.pivot = new Vector2(0.5f, 0.5f);
             _root = rootRt.gameObject;
             try { rootRt.SetAsLastSibling(); } catch { }   // 挂到游戏已有 Canvas 时，保证压在同级控件上面
 
             var shade = rootRt.gameObject.AddComponent<Image>();
-            shade.color = new Color(0.10f, 0.09f, 0.13f, 0.88f);
-            shade.raycastTarget = true;
+            shade.sprite = WhiteSprite();
+            shade.color = new Color(0f, 0f, 0f, 0.62f);    // 与 PresetWindow.DimColor 同一档压暗
+            shade.raycastTarget = true;                    // 全屏吃点击，挡住下层界面
 
-            // 标题
-            var titleTxt = MakeText(rootRt, "chooser_title", 0f, 250f, 1000f, 34f, 24f, NewGameStyle.TITLE, TextAlignmentOptions.Center);
+            // 窗口底板：中心锚定、保持 1110×620（B：不放大面板，避免与 frame.panel 场景不一致）
+            var panelRt = MakeCenteredRect(rootRt, "panel", 0f, 0f, PanelW, PanelH);
+            var panelBg = panelRt.gameObject.AddComponent<Image>();
+            panelBg.sprite = WhiteSprite();
+            panelBg.color = new Color(0.113f, 0.094f, 0.157f, 0.985f);   // 与 PresetWindow.BodyColor 同款深紫黑
+            panelBg.raycastTarget = true;                  // 面板本体也挡住点击
+            MakePanelBorder(panelRt);
+
+            // 标题：顶部居中
+            var titleTxt = MakeText(panelRt, "chooser_title", 0f, 250f, 1000f, 44f, 36f,
+                                    NewGameStyle.TITLE, TextAlignmentOptions.Center);
             if (titleTxt != null)
             {
                 // 文案键由 Localization CSV 提供；键没落地时用空串（不是裸键名，也不是中文长句）
@@ -233,20 +280,22 @@ namespace TraitsProbablyFun
                 titleTxt.text = string.IsNullOrEmpty(title) ? fallbackTitle : title;
             }
 
-            // 三张卡：横排居中（卡 64×72，间距 24）
+            // 三张卡：横排居中（改用中心坐标，不再用 NewRect 的左上角语义）
             int n = _candidates.Count;
-            float cardW = 64f, cardH = 72f, gap = 24f;
-            float totalW = n * cardW + (n - 1) * gap;
-            float startX = -totalW * 0.5f;
+            float totalW = n * CardW + (n - 1) * CardGap;
+            float startX = -totalW * 0.5f;                 // 中心坐标下它就是整排的左边缘
+            float iconPad = 6f;
+            float iconSize = CardW - iconPad * 2f;         // 98：卡内左右各留 6
+            float iconY = (CardH - iconSize) * 0.5f;       // 13：上下各留 13 ⇒ 图标在卡内居中
 
             for (int i = 0; i < n; i++)
             {
                 StartingPerk perk = _candidates[i];
-                float x = startX + i * (cardW + gap);
+                float cx = startX + CardW * 0.5f + i * (CardW + CardGap);
 
                 // 卡面（与选特质界面同款 BuildSlot：image=框、icon=图标）
-                var cardRt = NewGameUIElements.NewRect(rootRt, "card_" + (perk != null ? perk.id : i.ToString()),
-                                                       x, 60f, cardW, cardH);
+                var cardRt = MakeCenteredRect(panelRt, "card_" + (perk != null ? perk.id : i.ToString()),
+                                              cx, CardRowY, CardW, CardH);
                 var cardFrame = cardRt.gameObject.AddComponent<Image>();
                 var frameSprite = (ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame)?.perkSlotNormal;
                 if (frameSprite != null)
@@ -262,22 +311,26 @@ namespace TraitsProbablyFun
                 }
                 cardFrame.raycastTarget = true;
 
-                var icon = NewGameUIElements.NewImage(cardRt, "icon", 0f, 0f, cardW, cardW,
+                var icon = NewGameUIElements.NewImage(cardRt, "icon", iconPad, iconY, iconSize, iconSize,
                                                       ResolveIcon(perk),
                                                       NewGameStyle.PerkColor(perk != null ? perk.type : StartingPerk.StartingPerkType.NEUTRAL));
-                NewGameUIElements.FitPixelArt(icon, 0f, 0f, cardW, cardW);
+                NewGameUIElements.FitPixelArt(icon, iconPad, iconY, iconSize, iconSize);
+                if (icon != null) icon.raycastTarget = false;   // 让点击落到卡片的 Button 上
 
                 // 卡下方：名称 + 点数
                 string name = SafeName(perk);
                 string pts = perk != null ? (perk.cost > 0 ? "-" + perk.cost : "+" + (-perk.cost)) : "";
                 if (perk != null && perk.cost == 0) pts = "0";
-                var nameTxt = MakeText(rootRt, "name_" + i, x, 0f, cardW + 40f, 22f, 15f, NewGameStyle.TITLE, TextAlignmentOptions.Center);
+                var nameTxt = MakeText(panelRt, "name_" + i, cx, NameY, CardW + 24f, 24f, 17f,
+                                       NewGameStyle.TITLE, TextAlignmentOptions.Center);
                 if (nameTxt != null) nameTxt.text = name;
-                var ptTxt = MakeText(rootRt, "pts_" + i, x, -20f, cardW + 40f, 20f, 13f, NewGameStyle.DESCRIPTION, TextAlignmentOptions.Center);
+                var ptTxt = MakeText(panelRt, "pts_" + i, cx, PtsY, CardW + 24f, 20f, 14f,
+                                     NewGameStyle.DESCRIPTION, TextAlignmentOptions.Center);
                 if (ptTxt != null) ptTxt.text = pts + " 点";
 
-                // 效果文字（卡面下方一块，随卡片宽度拉开）
-                var descTxt = MakeText(rootRt, "desc_" + i, x, -150f, 300f, 130f, 14f, NewGameStyle.DESCRIPTION, TextAlignmentOptions.Top);
+                // 效果文字（卡面下方一块，列宽跟着卡片走，三列不会互相压字）
+                var descTxt = MakeText(panelRt, "desc_" + i, cx, DescY, CardW + 24f, 136f, 15f,
+                                       NewGameStyle.DESCRIPTION, TextAlignmentOptions.Top);
                 if (descTxt != null) descTxt.text = SafeDesc(perk);
 
                 // 点击卡片 → 选中（高亮）
@@ -291,7 +344,7 @@ namespace TraitsProbablyFun
             }
 
             // 确认 / 跳过按钮（文案键由 CSV 提供；键缺失时用中性「?」兜底，绝不显示裸键名）
-            MakeButton(rootRt, Localized("dsp_perk_chooser_confirm", "?"), -130f, -300f, delegate
+            MakeButton(panelRt, Localized("dsp_perk_chooser_confirm", "?"), -130f, ButtonY, delegate
             {
                 var sel = _selected;
                 if (sel == null)
@@ -301,13 +354,66 @@ namespace TraitsProbablyFun
                 }
                 Finish(sel);
             });
-            MakeButton(rootRt, Localized("dsp_perk_chooser_skip", "?"), 130f, -300f, delegate
+            MakeButton(panelRt, Localized("dsp_perk_chooser_skip", "?"), 130f, ButtonY, delegate
             {
                 Finish(null);
             });
 
             // 默认选中第一张，省得玩家必须先点一下
             Select(0);
+        }
+
+        /// <summary>把 NewRect 建出来的控件改成「父级中心为原点」的中心锚点（方案 2）。
+        /// cx/cy 是中心坐标（相对父级中心，y 向上为正），w/h 是尺寸。</summary>
+        private static RectTransform MakeCenteredRect(Transform parent, string name,
+                                                      float cx, float cy, float w, float h)
+        {
+            var rt = NewGameUIElements.NewRect(parent, name, 0f, 0f, w, h);
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(cx, cy);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        /// <summary>面板 2px 浅青描边（与 PresetWindow.BorderColor 同一色系），不吃点击。</summary>
+        private static void MakePanelBorder(RectTransform panel)
+        {
+            var color = new Color(0.55f, 0.85f, 0.85f, 0.9f);
+            AddBorderStrip(panel, "border_top", new Vector2(0f, 1f), new Vector2(1f, 1f),
+                           new Vector2(0f, -2f), Vector2.zero, color);
+            AddBorderStrip(panel, "border_bottom", new Vector2(0f, 0f), new Vector2(1f, 0f),
+                           Vector2.zero, new Vector2(0f, 2f), color);
+            AddBorderStrip(panel, "border_left", new Vector2(0f, 0f), new Vector2(0f, 1f),
+                           Vector2.zero, new Vector2(2f, 0f), color);
+            AddBorderStrip(panel, "border_right", new Vector2(1f, 0f), new Vector2(1f, 1f),
+                           new Vector2(-2f, 0f), Vector2.zero, color);
+        }
+
+        private static void AddBorderStrip(RectTransform panel, string name, Vector2 aMin, Vector2 aMax,
+                                           Vector2 offMin, Vector2 offMax, Color color)
+        {
+            try
+            {
+                var go = new GameObject(name);
+                var rt = go.AddComponent<RectTransform>();
+                rt.SetParent(panel, false);
+                rt.anchorMin = aMin;
+                rt.anchorMax = aMax;
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.offsetMin = offMin;
+                rt.offsetMax = offMax;
+                rt.localScale = Vector3.one;
+                var img = go.AddComponent<Image>();
+                img.sprite = WhiteSprite();
+                img.color = color;
+                img.raycastTarget = false;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 雄星壮志：建描边失败 " + e.Message);
+            }
         }
 
         private static readonly List<Image> _cardFrames = new List<Image>();
@@ -477,7 +583,7 @@ namespace TraitsProbablyFun
                     rt.anchorMax = new Vector2(0.5f, 0.5f);
                     rt.pivot = new Vector2(0.5f, 0.5f);
                     rt.anchoredPosition = new Vector2(x, y);
-                    rt.sizeDelta = new Vector2(200f, 40f);
+                    rt.sizeDelta = new Vector2(220f, 52f);
                 }
                 // 子节点拉满（skill §48：只改根节点视觉无变化）
                 foreach (var child in go.GetComponentsInChildren<RectTransform>(true))
@@ -498,13 +604,16 @@ namespace TraitsProbablyFun
                 if (labelTmp == null)
                 {
                     // 模板里没有文字子控件：自建一个拉满的标签，别让按钮变成空白块
-                    labelTmp = MakeStretchedLabel(go.transform, "label", 18f,
+                    labelTmp = MakeStretchedLabel(go.transform, "label", 20f,
                                                   new Color(0.88f, 0.93f, 0.92f, 1f), TextAlignmentOptions.Center);
                 }
                 if (labelTmp != null)
                 {
                     if (labelTmp.font == null) ApplyFontFallback(labelTmp);
                     labelTmp.text = label;
+                    // 深色遮罩 / 深色按钮底上统一用浅色字（与 PresetWindow.RowTextColor 同系），
+                    // 避免模板文字继承成深墨色后在深底上看不见。
+                    labelTmp.color = new Color(0.88f, 0.93f, 0.92f, 1f);
                     labelTmp.raycastTarget = false;
                 }
                 go.SetActive(true);
@@ -528,7 +637,7 @@ namespace TraitsProbablyFun
                 rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.pivot = new Vector2(0.5f, 0.5f);
                 rt.anchoredPosition = new Vector2(x, y);
-                rt.sizeDelta = new Vector2(200f, 40f);
+                rt.sizeDelta = new Vector2(220f, 52f);
                 rt.localScale = Vector3.one;
 
                 var img = go.AddComponent<Image>();
@@ -541,7 +650,7 @@ namespace TraitsProbablyFun
                 btn.onClick.AddListener(delegate { onClick(); });
 
                 // 浅青底上用深色字（NewGameStyle.TITLE 是白字，放这儿反而看不清）
-                MakeStretchedLabel(go.transform, "label", 18f,
+                MakeStretchedLabel(go.transform, "label", 20f,
                                    new Color(0.10f, 0.10f, 0.12f, 1f), TextAlignmentOptions.Center);
             }
             catch (Exception e)
