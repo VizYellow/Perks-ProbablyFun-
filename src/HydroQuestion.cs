@@ -954,7 +954,13 @@ namespace TraitsProbablyFun
             finally { _distributingSeeds = false; }
 
             if (moved > 0)
+            {
                 DiagSwitch.Log(Plugin.LogTag + " 水管水培：种子分发 → " + moved + " 颗放进空种子槽（" + reason + "）");
+                // owner 2026-12-07：整叠放完后主动让「客户需求高亮」重画一次。
+                // 槽自身的 onSlotAddItemEndFunc 会调 Evaluate(item)，但分发期间 `_distributingSeeds`
+                // 会挡掉重入那一路；这里统一补一次，保证边框状态与槽内容一致。
+                try { RefreshAllDemandHighlights(reason); } catch { }
+            }
             return moved;
         }
 
