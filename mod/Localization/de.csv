@@ -1,4 +1,4 @@
-﻿# Start-Spezialisierung: Distributor
+# Start-Spezialisierung: Distributor
 # Begriffe laut offizieller englischer Fassung: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Vertriebspartner
 dsp_distributor_description,"Während deiner Ausbildung unter dem Mentor hast du bereits mit den Lieferantenvertretern gearbeitet. Wer die Lieferkette kontrolliert, ist einen Schritt voraus."
@@ -570,7 +570,7 @@ dsp_startrak_name,Startrak
 dsp_startrak_description,3 Perk-Slots weniger. Zu Spielbeginn erhältst du ein zufälliges Set starker Perks. Mit allen anderen Perks unvereinbar.
 dsp_startrak_announce,Startrak: erhalten {0}
 dsp_star_crossed_name,Star-crossed
-dsp_star_crossed_description,"Zu Beginn jeder Woche erhältst du 200 Credits und einen zufälligen Perk, 4 Wochen lang. Die Perks gehen von 0 Punkt bis -3 Punkte."
+dsp_star_crossed_description,"Zu Beginn jeder Woche erhältst du 4 Wochen lang 200 Credits und wählst eines von 3 zufälligen Perks. Die angebotenen Perks folgen einem Fortschritt von 0 bis -3 Punkten, Woche für Woche."
 dsp_star_crossed_week,"Star-crossed: Woche {0}, +{1} Credits, erhalten: {2}"
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Die Zahl der Augs wird verdoppelt, aber die SEC-Ruf- und Credit-Belohnungen für das Töten von Augs werden halbiert.\nAm Tag nach dem Auftauchen der Augs beginnt eine einwöchige Aug-Raserei.\nErinnerung an 1.000.000 verkaufte Exemplare am 7.11.2026."
@@ -781,3 +781,4 @@ dsp_fa_call_quit_reply,"Ach, gut dass es nichts ist."
 dsp_prohibition_crime_alcohol,Illegaler Schmuggel (Alkohol)
 dsp_jackson_college_name,Jackson-College
 dsp_jackson_college_description,"Jacksons Lieferantenzuschlag ist halbiert, Batterien und Stromwandler werden nie aufgeschlagen. Jackson verkauft mehr minderwertige Module und gibt 20% Rabatt darauf; die zusätzliche Menge skaliert mit den Dr.-Jackson-Netzwerkupgrades."
+dsp_star_crossed_pick_title,Star-crossed: Woche {0} — Wähle einen Perk

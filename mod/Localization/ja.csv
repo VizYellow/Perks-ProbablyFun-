@@ -1,4 +1,4 @@
-﻿# 開始時の専精：ディストリビューター
+# 開始時の専精：ディストリビューター
 # 用語は公式英語に準拠：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,ディストリビューター
 dsp_distributor_description,"導師のもとで修業していた頃から、すでに取引先の担当者たちと懇意にしていた。供給網を握れば、一歩先を行ける。"
@@ -570,7 +570,7 @@ dsp_startrak_name,スタートラック
 dsp_startrak_description,特性スロットが3つ減る。開始時にランダムな強力な特性セットを獲得。他のすべての特性と排他。
 dsp_startrak_announce,スタートラック：{0} を獲得
 dsp_star_crossed_name,スタクロス
-dsp_star_crossed_description,毎週の開始時に200クレジットとランダムな特性1つを獲得、全4週。特性ポイントは0点から-3点へ順に下がる。
+dsp_star_crossed_description,毎週の開始時、4週間にわたって200クレジットを得て、ランダムな3つの特質から1つを選ぶ。提示される特質は0から-3ポイントの順で毎週1段ずつ進む。
 dsp_star_crossed_week,スタクロス：第{0}週、+{1}クレジット、{2} を獲得
 dsp_theyre_millions_name,彼らは何百万
 dsp_theyre_millions_description,改造体の数が倍になるが、改造体を倒して得られる治安部の評判とクレジットの報酬は半減する。\n改造体が現れた翌日から、1週間の改造体フィーバーが始まる。\n2026/11/7 に本作が100万本販売された記念。
@@ -781,3 +781,4 @@ dsp_fa_call_quit_reply,ああ、それならいいです。
 dsp_prohibition_crime_alcohol,不法密輸（酒類）
 dsp_jackson_college_name,ジャクソン短大
 dsp_jackson_college_description,ジャクソンの卸値上乗せが半分になり、バッテリーと電流変換器には一切上乗せされない。ジャクソンは低品質モジュールをより多く売り、20%引きで提供する。増える数はジャクソン博士関連のネットワーク強化に応じて伸びる。
+dsp_star_crossed_pick_title,スタークロス：第{0}週 —— 特質を1つ選ぶ

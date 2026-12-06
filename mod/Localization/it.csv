@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributore
 dsp_distributor_description,"Durante la formazione sotto Il Mentore lavoravi già con gli agenti dei fornitori. Controllare la filiera ti dà un passo di vantaggio."
@@ -570,7 +570,7 @@ dsp_startrak_name,Startrak
 dsp_startrak_description,3 slot perk in meno. All'inizio ottieni un set casuale di perk potenti. Incompatibile con tutti gli altri perk.
 dsp_startrak_announce,Startrak: hai ottenuto {0}
 dsp_star_crossed_name,Star-crossed
-dsp_star_crossed_description,"All'inizio di ogni settimana ottieni 200 crediti e un perk casuale, per 4 settimane. I perk vanno da 0 punti a -3 punti."
+dsp_star_crossed_description,"All'inizio di ogni settimana, per 4 settimane, ottieni 200 crediti e scegli uno tra 3 tratti casuali. I tratti proposti seguono una progressione da 0 a -3 punti, uno per settimana."
 dsp_star_crossed_week,"Star-crossed: settimana {0}, +{1} crediti, ottenuto {2}"
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Il numero di aumentati raddoppia, ma le ricompense in reputazione SEC e in crediti per aver ucciso degli aumentati sono dimezzate.\nIl giorno dopo la comparsa degli aumentati inizia un evento di una settimana di febbre.\nCommemora 1.000.000 di copie vendute il 7/11/2026."
@@ -774,3 +774,4 @@ dsp_fa_call_quit_reply,"Ah, meno male allora."
 dsp_prohibition_crime_alcohol,Contrabbando illecito (alcolici)
 dsp_jackson_college_name,College Jackson
 dsp_jackson_college_description,"Il ricarico del fornitore di Jackson è dimezzato, e batterie e convertitori di corrente non subiscono mai ricarico. Jackson vende più moduli di bassa qualità con uno sconto del 20%, e la quantità extra cresce con i potenziamenti di rete del Dr. Jackson."
+dsp_star_crossed_pick_title,Star-crossed: Settimana {0} — Scegli un tratto

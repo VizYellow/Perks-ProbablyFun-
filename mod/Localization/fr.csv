@@ -1,4 +1,4 @@
-﻿# Spécialité de départ : Distributeur
+# Spécialité de départ : Distributeur
 # Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
 dsp_distributor_name,Distributeur
 dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
@@ -570,7 +570,7 @@ dsp_startrak_name,Startrak
 dsp_startrak_description,"3 emplacements de perk en moins. Au début de la partie, vous recevez un ensemble aléatoire de perks puissants. Incompatible avec tous les autres perks."
 dsp_startrak_announce,Startrak : obtenu {0}
 dsp_star_crossed_name,Star-crossed
-dsp_star_crossed_description,"Au début de chaque semaine, vous gagnez 200 crédits et un perk aléatoire, pendant 4 semaines. Les perks passent de 0 point à -3 points."
+dsp_star_crossed_description,"Au début de chaque semaine, pendant 4 semaines, vous gagnez 200 crédits et choisissez l'un de 3 traits aléatoires. Les traits proposés suivent une progression de 0 à -3 points, une par semaine."
 dsp_star_crossed_week,"Star-crossed : semaine {0}, +{1} crédits, obtenu {2}"
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Le nombre d'augmentés double, mais les récompenses en réputation SEC et en crédits pour avoir tué des augmentés sont réduites de moitié.\nLe lendemain de l'apparition des augmentés, un événement d'une semaine d'euphorie commence.\nCommémore 1 000 000 d'exemplaires vendus le 07/11/2026."
@@ -774,3 +774,4 @@ dsp_fa_call_quit_reply,"Ah, tres bien alors."
 dsp_prohibition_crime_alcohol,Contrebande illicite (alcool)
 dsp_jackson_college_name,Université Jackson
 dsp_jackson_college_description,"La majoration du fournisseur de Jackson est réduite de moitié, et les batteries et convertisseurs de courant ne sont jamais majorés. Jackson vend plus de modules de mauvaise qualité avec 20% de remise, la quantité supplémentaire augmentant avec les améliorations réseau du Dr Jackson."
+dsp_star_crossed_pick_title,Star-crossed : Semaine {0} — Choisissez un trait

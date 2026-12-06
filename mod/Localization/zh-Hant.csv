@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,經銷商
 dsp_distributor_description,在跟隨導師訓練期間，你提前打點好了和各個廠家代表之間的關係。把握供貨渠道足以讓你快人一步。
@@ -569,7 +569,7 @@ dsp_startrak_name,「星」際迷航
 dsp_startrak_description,減少3個特性槽位。開局時，將獲得一套隨機強力特質。與其他所有特質互斥。
 dsp_startrak_announce,星際迷航：開局獲得 {0}
 dsp_star_crossed_name,雄星壯志
-dsp_star_crossed_description,每週開始時，獲得200信用點和一個隨機特質，持續4週。依次獲得特質點數為0至-3點的特質。
+dsp_star_crossed_description,每週開始時，獲得200信用點並從3個隨機特質中選擇一個，持續4週。每週會依次獲得特質點數為0至-3點的特質。
 dsp_star_crossed_week,雄星壯志：第 {0} 週，+{1} 信用點，獲得 {2}
 dsp_theyre_millions_name,百萬大軍
 dsp_theyre_millions_description,改造體的數量翻倍，但是擊殺改造體獲得的治安部聲望和信用點獎勵減半。\n在改造體出現的次日，進入為期一週的改造體狂潮事件。\n紀念2026/11/7本遊戲銷售量到達100萬。
@@ -773,3 +773,4 @@ dsp_fa_call_quit_reply,好，沒事就行。
 dsp_prohibition_crime_alcohol,非法走私（酒水）
 dsp_jackson_college_name,傑克遜大專
 dsp_jackson_college_description,傑克遜的供貨商加價減半，電池和電流轉換器不會加價。傑克遜出售的劣質模組更多且打折20%，多出來的數量取決於傑克遜博士相關的網絡升級。
+dsp_star_crossed_pick_title,雄星壯志：第 {0} 週 —— 選擇一個特質

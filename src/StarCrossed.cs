@@ -75,30 +75,54 @@ namespace TraitsProbablyFun
                 store.playerCash += CashPerWeek;
 
                 int shown = ShownPoints[week];
-                StartingPerk picked = Pick(shown);
-                string pickedLog = picked == null ? "（没有符合条件的候选，本周只发钱）" : picked.id;
+                var candidates = PickCandidates(shown);
 
-                if (picked != null) GrantRuntime(picked);
-
-                // 记账放在发完之后：发的过程中抛异常就下次再来，别把这一周的额度吞掉
-                try { ModData.SetInt(LastDayKey, day); } catch { }
-                try { ModData.SetInt(WeekKey, week + 1); } catch { }
-
-                Debug.Log(Plugin.LogTag + " 雄星壮志：第 " + (week + 1) + "/" + ShownPoints.Length + " 周（" + reason
-                          + "，第 " + day + " 天）→ +" + CashPerWeek + " 信用点，随机特质点数 " + shown
-                          + " → " + pickedLog + "，现金 " + store.playerCash);
-
-                try
+                // owner 2026-12-05：改成**三选一弹窗** —— 玩家选定后才真正发放，然后才推进周次。
+                // 记账（LastDayKey / WeekKey）必须放在**确认回调里**，否则玩家还没选就把这一周记掉了。
+                int thisDay = day;
+                int thisWeek = week;
+                Action<StartingPerk> onPick = delegate (StartingPerk picked)
                 {
-                    string text = Txt.Get("dsp_star_crossed_week");
-                    if (string.IsNullOrEmpty(text) || text == "dsp_star_crossed_week")
-                        text = "雄星壮志：第 {0} 周，+{1} 信用点，获得 {2}";
-                    text = text.Replace("{0}", (week + 1).ToString())
-                               .Replace("{1}", CashPerWeek.ToString())
-                               .Replace("{2}", picked != null ? PerkName(picked.id) : "（无）");
-                    StoreUIManager.Instance?.Notify(text);
+                    try
+                    {
+                        if (picked != null) GrantRuntime(picked);
+
+                        try { ModData.SetInt(LastDayKey, thisDay); } catch { }
+                        try { ModData.SetInt(WeekKey, thisWeek + 1); } catch { }
+
+                        Debug.Log(Plugin.LogTag + " 雄星壮志：第 " + (thisWeek + 1) + "/" + ShownPoints.Length
+                                  + " 周（" + reason + "，第 " + thisDay + " 天）→ +" + CashPerWeek + " 信用点，点数 "
+                                  + shown + " → " + (picked != null ? picked.id : "（跳过）")
+                                  + "，现金 " + store.playerCash);
+
+                        string text = Txt.Get("dsp_star_crossed_week");
+                        if (string.IsNullOrEmpty(text) || text == "dsp_star_crossed_week")
+                            text = "雄星壮志：第 {0} 周，+{1} 信用点，获得 {2}";
+                        text = text.Replace("{0}", (thisWeek + 1).ToString())
+                                   .Replace("{1}", CashPerWeek.ToString())
+                                   .Replace("{2}", picked != null ? PerkName(picked.id) : "（跳过）");
+                        StoreUIManager.Instance?.Notify(text);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 雄星壮志：发放收尾失败 " + e.Message);
+                    }
+                };
+
+                if (candidates == null || candidates.Count == 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 雄星壮志：点数 " + shown + " 没有符合条件的候选，本周只发钱");
+                    onPick(null);
                 }
-                catch { }
+                else
+                {
+                    string title = Txt.Get("dsp_star_crossed_pick_title");
+                    if (string.IsNullOrEmpty(title) || title == "dsp_star_crossed_pick_title")
+                        title = "雄星壮志：第 {0} 周 —— 选择一个特质";
+                    title = title.Replace("{0}", (week + 1).ToString());
+                    // 三选一：钱已经发了，特质等玩家选
+                    PerkChooser.Open(title, candidates, onPick);
+                }
             }
             catch (Exception e)
             {
@@ -204,8 +228,12 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        /// <summary>按「显示点数」抽一个：cost == -shown，且不在黑名单 / 没因进度失效 / 不重复 / 不互斥。</summary>
-        private static StartingPerk Pick(int shown)
+        /// <summary>
+        /// 按「显示点数」抽出**最多 3 个候选**（owner 2026-12-05：改成三选一）。
+        /// 过滤口径与原版一致：cost == -shown、不在黑名单、不因进度失效、不重复、不互斥。
+        /// 池里不足 3 个就给几个（最少 1 个）。
+        /// </summary>
+        private static List<StartingPerk> PickCandidates(int shown)
         {
             try
             {
@@ -264,7 +292,17 @@ namespace TraitsProbablyFun
                 }
 
                 if (pool.Count == 0) return null;
-                return pool[UnityEngine.Random.Range(0, pool.Count)];
+
+                // 打乱后取前 3 个（三选一）。池 <= 3 时全给。
+                var picks = new List<StartingPerk>();
+                var shuffled = new List<StartingPerk>(pool);
+                for (int i = shuffled.Count - 1; i > 0; i--)
+                {
+                    int j = UnityEngine.Random.Range(0, i + 1);
+                    var t = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = t;
+                }
+                for (int i = 0; i < shuffled.Count && picks.Count < 3; i++) picks.Add(shuffled[i]);
+                return picks;
             }
             catch (Exception e)
             {

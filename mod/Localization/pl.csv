@@ -1,4 +1,4 @@
-﻿# Specjalizacja startowa: Dystrybutor
+# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Dystrybutor
 dsp_distributor_description,"Podczas szkolenia u Mentora pracowałeś już z przedstawicielami dostawców. Kontrola łańcucha dostaw daje ci przewagę."
@@ -570,7 +570,7 @@ dsp_startrak_name,Startrak
 dsp_startrak_description,3 mniej slotów na perki. Na starcie otrzymujesz losowy zestaw mocnych perków. Wyklucza się ze wszystkimi innymi perkami.
 dsp_startrak_announce,Startrak: otrzymano {0}
 dsp_star_crossed_name,Star-crossed
-dsp_star_crossed_description,"Na początku każdego tygodnia otrzymujesz 200 kredytów i losowy perk, przez 4 tygodnie. Perki schodzą od 0 punktów do -3 punktów."
+dsp_star_crossed_description,"Na poczatku kazdego tygodnia, przez 4 tygodnie, zyskujesz 200 kredytow i wybierasz jeden z 3 losowych atutow. Oferowane atuty podlegaja progresji od 0 do -3 punktow, jedna na tydzien."
 dsp_star_crossed_week,"Star-crossed: tydzień {0}, +{1} kredytów, otrzymano {2}"
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Liczba augmentowanych podwaja się, ale nagrody w reputacji SEC i kredytach za zabijanie augmentowanych są zmniejszone o połowę.\nDzień po pojawieniu się augmentowanych zaczyna się tygodniowy event gorączki.\nUpamiętnia 1 000 000 sprzedanych egzemplarzy 7.11.2026."
@@ -781,3 +781,4 @@ dsp_fa_call_quit_reply,"Ach, to dobrze."
 dsp_prohibition_crime_alcohol,Nielegalny przemyt (alkohol)
 dsp_jackson_college_name,Kolegium Jacksona
 dsp_jackson_college_description,"Marza dostawcy Jacksona jest o polowe nizsza, a baterie i konwertery pradu nigdy nie sa obciazone marza. Jackson sprzedaje wiecej modulow niskiej jakosci z 20% rabatem, a dodatkowa ilosc rosnie wraz z ulepszeniami sieci dr. Jacksona."
+dsp_star_crossed_pick_title,Star-crossed: tydzien {0} — wybierz atut

@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,经销商
 dsp_distributor_description,在跟随导师训练期间，你提前打点好了和各个厂家代表之间的关系。把握供货渠道足以让你快人一步。
@@ -569,7 +569,7 @@ dsp_startrak_name,「星」际迷航
 dsp_startrak_description,减少3个特性槽位。开局时，将获得一套随机强力特质。与其他所有特质互斥。
 dsp_startrak_announce,星际迷航：开局获得 {0}
 dsp_star_crossed_name,雄星壮志
-dsp_star_crossed_description,每周开始时，获得200信用点和一个随机特质，持续4周。依次获得特质点数为0至-3点的特质。
+dsp_star_crossed_description,每周开始时，获得200信用点并从3个随机特质中选择一个，持续4周。每周会依次获得特质点数为0至-3点的特质。
 dsp_star_crossed_week,雄星壮志：第 {0} 周，+{1} 信用点，获得 {2}
 dsp_theyre_millions_name,百万大军
 dsp_theyre_millions_description,改造体的数量翻倍，但是击杀改造体获得的治安部声望和信用点奖励减半。\n在改造体出现的次日，进入为期一周的改造体狂潮事件。\n纪念2026/11/7本游戏销售量到达100万。
@@ -772,3 +772,4 @@ dsp_fa_call_quit_reply,好，没事就行。
 dsp_prohibition_crime_alcohol,非法走私（酒水）
 dsp_jackson_college_name,杰克逊大专
 dsp_jackson_college_description,杰克逊的供货商加价减半，电池和电流转换器不会加价。杰克逊出售的劣质模组更多且打折20%，多出来的数量取决于杰克逊博士相关的网络升级。
+dsp_star_crossed_pick_title,雄星壮志：第 {0} 周 —— 选择一个特质
