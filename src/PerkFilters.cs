@@ -82,7 +82,8 @@ namespace TraitsProbablyFun
         internal const float RightMargin = 10f;      // 控件组距父容器右边缘
         internal const float LeftMargin = 10f;       // 本行左端留白（「存读预设」按钮左边缘）
         internal const float PresetButtonWidth = 78f;   // 「存读预设」按钮宽（PerkTabs 的组头小字据此让位）
-        internal const float PresetButtonHeight = 28f;
+        // 与同一行三个下拉的 DropHeight 一致（原来 28 vs 26 差 2px，同排看起来不齐）。
+        internal const float PresetButtonHeight = 26f;
         internal const float SourceWidth = 150f;     // 本体 150；太长的 mod 名靠展开列表放宽（SourceListWidth）
         internal const float TypeWidth = 68f;
         internal const float PointWidth = 58f;
