@@ -13,10 +13,10 @@ namespace TraitsProbablyFun
     ///   · 位置 = 原版 `frame.availableLabel`（"可用特性"标题）那一行：隐藏它，把标签栏挂到同一个父节点
     ///     同一个 RectTransform 位置（不自造坐标）；
     ///   · 标签按钮 = 克隆 `frame.continueButton` + `frame.continueLabel`（PerkPresets.AddButton 同款）；
-    ///   · 切换 = 就地改私有静态 `sorted`（当前 tab ∩ 来源 ∩ 类型的子集）+ `page=0` +
+    ///   · 切换 = 就地改私有静态 `sorted`（当前 tab ∩ 来源 ∩ 类型 ∩ 点数的子集）+ `page=0` +
     ///     `ModReflect.CallStatic("Rebuild")`（PerkSearch 同款）；「全部」恢复全量（再叠筛选）；
     ///   · 组头一行小字 = 标签行右侧的 `_groupHeader`，显示「当前分组 · 数量」；
-    ///   · 与搜索/筛选联动：PerkSearch.SetTabSource 拿到的是「组 ∩ 来源 ∩ 类型」的子集，
+    ///   · 与搜索/筛选联动：PerkSearch.SetTabSource 拿到的是「组 ∩ 来源 ∩ 类型 ∩ 点数」的子集，
     ///     搜索文本在其上再过滤；下拉条变化走 ReapplyCurrent 重算整条管线。
     ///
     /// ⚠ 不碰原版标题控件本身（只 SetActive(false) 隐藏），也不删任何 CSV 键。
@@ -44,8 +44,11 @@ namespace TraitsProbablyFun
         private const float TabWidth = 74f;    // 9 个标签（全部 + 8 组）：9×74 + 8×2 = 682px
         private const float TabGap = 2f;
 
-        /// <summary>标签栏的 RectTransform（PerkFilters 把两个筛选下拉 + 搜索框挂到它右侧，同一套坐标系）。</summary>
+        /// <summary>标签栏的 RectTransform（PerkFilters 把三个筛选下拉 + 搜索框挂到它右侧，同一套坐标系）。</summary>
         internal static RectTransform TabBar { get { return _tabBar; } }
+
+        /// <summary>Open 时抓的全量（原版 cost 排序）；点数下拉据此动态生成实际存在的档位。</summary>
+        internal static List<StartingPerk> AllPerks { get { return _all; } }
 
         /// <summary>
         /// 右上角控件组（来源 / 类型 / 搜索图标）的容器 —— **右锚点坐标系**。
@@ -72,7 +75,7 @@ namespace TraitsProbablyFun
         internal const float TabRowHeight = 30f;
 
         /// <summary>
-        /// 当前 tab（组）∩ 来源 ∩ 类型 的子集（搜索在此基础上再过滤）。
+        /// 当前 tab（组）∩ 来源 ∩ 类型 ∩ 点数 的子集（搜索在此基础上再过滤）。
         /// 顺序保持 _all 的原序（= Open 时的 cost 排序）。
         /// 多组归属的特质在每个所属组都出现（PerkCategories.InGroup）。
         /// </summary>
@@ -345,7 +348,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 重算整条显示管线：组 ∩ 来源 ∩ 类型 → sorted → page=0 → Rebuild，
+        /// 重算整条显示管线：组 ∩ 来源 ∩ 类型 ∩ 点数 → sorted → page=0 → Rebuild，
         /// 然后让搜索框按当前文本在新的子集上再过滤一遍。
         /// PerkFilters 下拉变化也走这里（单一入口，保证三个控件永远看到同一份状态）。
         /// </summary>

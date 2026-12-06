@@ -749,6 +749,7 @@ dsp_money_laundering_name,Lavagem de dinheiro
 dsp_money_laundering_description,Como servico noturno, voce pode gastar 15 creditos (aumentando com o tempo) para receber o dobro em favor de Wilde e remover suspeita criminal igual ao gasto.
 dsp_perk_tab_all,Todos
 dsp_perk_tab_uncategorized,Sem categoria
+dsp_perk_filter_point_all,Todos
 dsp_option_diag_mode,Modo de diagnóstico
 dsp_option_diag_mode_tooltip,"Quando ativado, o log exibe as mensagens de diagnóstico detalhadas deste mod (para solução de problemas). Desativado por padrão; apenas avisos e erros importantes são mantidos."
 dsp_money_laundering_legacy_notice,Lavagem de dinheiro: a antiga "divida" acabou - agora e um servico noturno (creditos por favor de Wilde e a mesma quantidade de suspeita removida).

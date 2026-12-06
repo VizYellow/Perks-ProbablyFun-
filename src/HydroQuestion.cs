@@ -863,15 +863,23 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 目标是不是「我们种子槽里的那颗种子」。目标侧委托只挂在这种专属目标上，
-        /// 不挂纸条物品本身 —— 纸条身上还挂着营养片改造的 source 侧委托，目标侧返回 false
-        /// 会把那条既有交互一并否掉（GameItem.MayTarget 的 flag/flag2 合并语义，GameItem.cs:1010-1040）。
+        /// 目标是不是「可以接收种子」的水培落点：
+    ///   · 我们种子槽里的那颗种子（拖到已有种子上 → 铺到其它空槽）；
+    ///   · **水龙头**（owner 2026-12-07：拖到水龙头也算）；
+    ///   · 水培纸条（机器的「本体」，拖到机器上也算）。
+        ///
+        /// ⚠ 目标侧委托只挂在**这三种专属目标**上，不挂纸条以外的任何全局物品 ——
+        ///   纸条身上还挂着营养片改造的 source 侧委托，目标侧返回 false 会把那条既有交互
+        ///   一并否掉（GameItem.MayTarget 的 flag/flag2 合并语义，GameItem.cs:1010-1040）。
         /// </summary>
         private static bool IsHydroSeedTarget(GameItem target)
         {
             try
             {
-                return target != null && target.IsTag("SEED") && IsOurSeedSlot(target.parentInventory);
+                if (target == null) return false;
+                if (IsFaucet(target)) return true;                 // 水龙头（owner 2026-12-07）
+                if (IsHydroManual(target)) return true;            // 水培纸条（机器本体）
+                return target.IsTag("SEED") && IsOurSeedSlot(target.parentInventory);
             }
             catch { return false; }
         }

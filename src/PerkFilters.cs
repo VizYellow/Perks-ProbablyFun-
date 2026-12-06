@@ -6,17 +6,18 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 选特质界面右上角的**两个筛选下拉条**（owner 2026-12-05：来源下拉按各 mod 名字分列）。
+    /// 选特质界面右上角的**三个筛选下拉条**（owner 2026-12-05 来源按 mod 分列；2026-12-07 加「点数」）。
     ///
     /// 来源下拉选项（**运行时动态生成**）：
-    ///   · "来源：所有" → 全部
-    ///   · "来源：原版" → `StartingPerk.source` 为空的（原版硬编码的 48 个）
-    ///   · 每个已装 mod 一行（`ModLoader.Mods` → `Manifest.Name`），按 `StartingPerk.source == mod.Manifest.ID` 匹配
+    ///   · "来源：所有" → 全部（owner 2026-12-07：只有「所有」保留「来源：」前缀）
+    ///   · "原版" → `StartingPerk.source` 为空的（原版硬编码的 48 个）
+    ///   · 每个已装 mod 一行（`ModLoader.Mods` → `Manifest.Name`），**只显示 mod 名**、不带前缀（150px 放不下）
     ///
     /// 关键发现：`StartingPerk.source`（ModHelper.cs:421）由 `AddStartingPerk(modId, …)` 自动写入，
     /// 每个 mod 注册的特质自带来源 modId —— 不需要前缀猜测，直接精确匹配。
     ///
-    /// 类型下拉不变：所有 / 正面 / 中性 / 负面。
+    /// 类型下拉：所有 / 正面 / 中性 / 负面（owner 2026-12-07：全部去掉「类型：」前缀）。
+    /// 点数下拉：所有 + **本局界面上实际出现的点数档**（-3/-2/-1/0/+1/+2/+3 …，口径见 PerkPointSign.SignedNumber）。
     /// </summary>
     internal static class PerkFilters
     {
@@ -24,9 +25,14 @@ namespace TraitsProbablyFun
         private static string _sourceModId;
 
         private static int _typeIdx;      // 0=所有 1=正面 2=中性 3=负面
+        private static int _pointIdx;     // 0=所有 1..=_pointCosts[_pointIdx-1]
 
         private static GameObject _sourceRoot;   // 来源下拉根节点（搜索展开时隐藏/恢复用）
         private static GameObject _typeRoot;     // 类型下拉根节点
+        private static GameObject _pointRoot;    // 点数下拉根节点
+
+        /// <summary>点数下拉的档位（去重后的 perk.cost，按展示值 -cost 升序 = cost 降序）。</summary>
+        private static readonly List<int> _pointCosts = new List<int>();
 
         /// <summary>来源下拉的选项列表（OnOpen 时动态填充）。</summary>
         private static readonly List<string> _sourceModIds = new List<string>();  // 索引 → modId（null=所有、""=原版）
@@ -37,35 +43,41 @@ namespace TraitsProbablyFun
         };
         private static readonly List<string> _typeFallbacks = new List<string>
         {
-            "类型：所有", "类型：正面", "类型：中性", "类型：负面",
+            "所有", "正面", "中性", "负面",   // owner 2026-12-07：去掉「类型：」前缀
         };
 
-        // 布局（2026-12-06 玩家反馈后重做：全部改成**右锚点**，与标签栏共用 PerkTabs.RightSlot）
+        // 布局（2026-12-07 owner 加「点数」下拉后重排；全部右锚点，与标签栏共用 PerkTabs.RightSlot）
         //
         //   父容器右边缘 = 0（anchorMin=anchorMax=(1,1)、pivot=(1,1)、anchoredPosition.x 负数向左）
         //     -12 ┤ [搜索图标 28]        左边缘 -40
-        //     -46 ┤ [类型 104]           左边缘 -150
-        //    -156 ┤ [来源 180]           左边缘 -336
+        //     -44 ┤ [点数 72]            左边缘 -116
+        //    -120 ┤ [类型 88]            左边缘 -208
+        //    -212 ┤ [来源 150]           左边缘 -362
         //
-        // 内容框可用宽约 1086 ⇒ 来源左边界 = 1086-336 = 750，大于标签栏右端（TabRowRightX≈692）
-        // ⇒ 右侧这组和标签栏不重叠，也不会超出面板。面板实际宽度由右锚点自动适配，不写死。
+        // 控件链总宽 = 12(右边距) + 28 + 4 + 72 + 4 + 88 + 4 + 150 = 362
+        // 内容框可用宽约 1086；标签栏右端 TabRowRightX = 74×9 + 2×8 + 10 = 692
+        //   ⇒ 留给右侧控件组的宽度 = 1086 - 692 = 394 ≥ 362 ✓（来源左边界 1086-362=724 > 692）
+        // 顺序（左→右）：来源 | 类型 | 点数 | 搜索图标。面板实际宽度由右锚点自动适配，不写死。
         internal const float RightMargin = 12f;      // 控件组距父容器右边缘
-        internal const float SourceWidth = 180f;     // 120 放不下「来源：mod 全名」（bug 4）
-        internal const float TypeWidth = 104f;
+        internal const float SourceWidth = 150f;     // 本体 150；太长的 mod 名靠展开列表放宽（SourceListWidth）
+        internal const float TypeWidth = 88f;
+        internal const float PointWidth = 72f;
         internal const float SearchIconWidth = 28f;  // 常驻搜索图标宽
-        internal const float DropGap = 6f;
+        internal const float DropGap = 4f;
         internal const float DropHeight = 26f;
         internal const float SearchWidth = 150f;     // 搜索框展开后的宽度（PerkSearch 用）
 
-        // 三个方法返回的都是**右锚点坐标**（0 = 父容器右边缘，负数 = 向左）。
+        // 四个方法返回的都是**右锚点坐标**（0 = 父容器右边缘，负数 = 向左）。
         /// <summary>来源下拉右边缘。</summary>
         internal static float SourceX() { return TypeX() - TypeWidth - DropGap; }
         /// <summary>类型下拉右边缘。</summary>
-        internal static float TypeX() { return SearchIconX() - SearchIconWidth - DropGap; }
+        internal static float TypeX() { return PointX() - PointWidth - DropGap; }
+        /// <summary>点数下拉右边缘。</summary>
+        internal static float PointX() { return SearchIconX() - SearchIconWidth - DropGap; }
         /// <summary>搜索图标右边缘（常驻，最右侧）。</summary>
         internal static float SearchIconX() { return -RightMargin; }
-        /// <summary>搜索框展开后的右边缘：占「类型」那一格（展开时来源/类型暂时隐藏，见 SetVisible）。</summary>
-        internal static float SearchX() { return TypeX(); }
+        /// <summary>搜索框展开后的右边缘：紧贴图标左边（展开时来源/类型/点数暂时隐藏，见 SetVisible）。</summary>
+        internal static float SearchX() { return SearchIconX() - SearchIconWidth - DropGap; }
         /// <summary>与标签行同顶边（图标/下拉比 30 高的标签按钮再往下 2px，视觉居中）。</summary>
         internal static float RowOffsetY() { return -2f; }
 
@@ -84,17 +96,18 @@ namespace TraitsProbablyFun
             rt.localScale = Vector3.one;
         }
 
-        /// <summary>搜索展开时暂时收起两个下拉（筛选状态保留，重新展开搜索后照常叠加）；收起搜索再恢复。</summary>
+        /// <summary>搜索展开时暂时收起三个下拉（筛选状态保留，重新展开搜索后照常叠加）；收起搜索再恢复。</summary>
         internal static void SetVisible(bool visible)
         {
             try { if (_sourceRoot != null) _sourceRoot.SetActive(visible); } catch { }
             try { if (_typeRoot != null) _typeRoot.SetActive(visible); } catch { }
+            try { if (_pointRoot != null) _pointRoot.SetActive(visible); } catch { }
         }
 
         /// <summary>modId → 显示名（OnOpen 时从 ModLoader.Mods 灌入）。</summary>
         private static readonly Dictionary<string, string> _modNames = new Dictionary<string, string>();
 
-        /// <summary>这条特质过不过当前的两个下拉筛选。</summary>
+        /// <summary>这条特质过不过当前的三个下拉筛选（来源 ∩ 类型 ∩ 点数）。</summary>
         internal static bool Passes(StartingPerk p)
         {
             if (p == null) return false;
@@ -119,6 +132,15 @@ namespace TraitsProbablyFun
                 }
                 catch { return false; }
             }
+
+            // 点数筛选：档位直接存 perk.cost（与界面 SignedNumber 的展示值一一对应，不必比字符串）
+            if (_pointIdx > 0)
+            {
+                int idx = _pointIdx - 1;
+                if (idx >= _pointCosts.Count) return false;            // 选项已刷新、旧索引失效
+                try { if (p.cost != _pointCosts[idx]) return false; }
+                catch { return false; }
+            }
             return true;
         }
 
@@ -140,9 +162,10 @@ namespace TraitsProbablyFun
             var host = slot != null ? (Transform)slot : parent;
             if (slot == null) DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：右锚点容器缺失，退回面板坐标系");
 
-            // 来源下拉：每次 Open 都刷新选项（mod 列表可能变）；类型下拉复用已有节点。
+            // 来源下拉：每次 Open 都刷新选项（mod 列表可能变）；类型/点数下拉复用已有节点。
             BuildSourceDropdown(host, mgr.dropdownPrefab);
             BuildTypeDropdown(host, mgr.dropdownPrefab);
+            BuildPointDropdown(host, mgr.dropdownPrefab);
 
             _typeIdx = 0;
             if (_typeRoot != null)
@@ -150,7 +173,13 @@ namespace TraitsProbablyFun
                 var dd = _typeRoot.GetComponentInChildren<TMP_Dropdown>(true);
                 if (dd != null) { dd.SetValueWithoutNotify(0); dd.RefreshShownValue(); }
             }
-            SetVisible(true);   // 搜索默认收起：两个下拉可见
+            _pointIdx = 0;
+            if (_pointRoot != null)
+            {
+                var dd = _pointRoot.GetComponentInChildren<TMP_Dropdown>(true);
+                if (dd != null) { dd.SetValueWithoutNotify(0); dd.RefreshShownValue(); }
+            }
+            SetVisible(true);   // 搜索默认收起：三个下拉可见
             PerkTabs.ReapplyCurrent();
         }
 
@@ -199,16 +228,18 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：枚举 ModLoader.Mods 失败 " + e.Message); }
 
                 // ③ 选项列表：[0] 所有  [1] 原版  [2+] 各 mod
+                //    owner 2026-12-07：只有「所有」保留「来源：」前缀；原版和 mod 名都只显示名字
+                //    （本体缩到 150px 后带前缀写不下，展开列表会按最长项单独放宽）。
                 var labels = new List<string>();
                 _sourceModIds.Add(null);
                 labels.Add(Label("dsp_perk_filter_source_all", "来源：所有"));
                 _sourceModIds.Add("");
-                labels.Add(Label("dsp_perk_filter_source_vanilla", "来源：原版"));
+                labels.Add(Label("dsp_perk_filter_source_vanilla", "原版"));
                 for (int i = 0; i < orderedModIds.Count; i++)
                 {
                     string mid = orderedModIds[i];
                     _sourceModIds.Add(mid);
-                    labels.Add("来源：" + _modNames[mid]);
+                    labels.Add(_modNames[mid]);
                 }
 
                 // ④ 建 / 刷新下拉（统一挂到右锚点容器 host）
@@ -227,7 +258,7 @@ namespace TraitsProbablyFun
                 }
 
                 var rt = go.GetComponent<RectTransform>();
-                // 右锚点：右边缘 = 内容框右边缘 - 156，宽 180；顶边与标签行同一线
+                // 右锚点：右边缘 = 内容框右边缘 -212，宽 150；顶边与标签行同一线
                 ApplyRightAnchor(rt, SourceX(), SourceWidth, DropHeight);
 
                 var existing = go.GetComponentInChildren<TMP_Dropdown>(true);
@@ -238,8 +269,9 @@ namespace TraitsProbablyFun
                 }
                 _sourceRoot = go;
 
-                // bug 4：展开列表宽度来自 template，模板不改的话选项仍按旧宽度裁字
-                FitDropdownTemplate(existing, SourceWidth);
+                // bug 4：展开列表宽度来自 template，模板不改的话选项仍按旧宽度裁字。
+                // 本体只有 150，长 mod 名要在**展开列表**里完整显示（列表可以比本体宽，但不能探出内容框）。
+                FitDropdownTemplate(existing, SourceListWidth(existing, labels));
 
                 existing.ClearOptions();
                 existing.AddOptions(labels);
@@ -280,10 +312,40 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 把 TMP_Dropdown 的展开列表拉到和下拉本体一样宽（bug 4：mod 名被截断）。
+        /// 来源展开列表的目标宽度：本体固定 150，长 mod 名靠**展开列表放宽**来完整显示。
+        /// 上限按「最坏展开方向」算 —— 即便列表从本体左边缘向右铺，也不探出内容框：
+        ///   可用宽 = 内容框右边缘 - 右边距 - 本体左边界
+        ///          = (panelW - RightMargin) - (panelW + SourceX() - SourceWidth)
+        ///          = -RightMargin - SourceX() + SourceWidth
+        ///          = -12 - (-212) + 150 = 350
+        /// 该值与面板总宽无关（右锚点坐标已含面板宽），所以固定 350 即可。
+        /// 文本测量失败时退回本体宽（行为同旧版）。
+        /// </summary>
+        private static float SourceListWidth(TMP_Dropdown dd, List<string> labels)
+        {
+            float needed = SourceWidth;
+            try
+            {
+                var t = dd != null ? dd.captionText : null;
+                if (t != null && labels != null)
+                {
+                    for (int i = 0; i < labels.Count; i++)
+                    {
+                        float w = t.GetPreferredValues(labels[i], 0f, 0f).x + 40f;  // 40：左右内边距 + 下拉箭头
+                        if (w > needed) needed = w;
+                    }
+                }
+            }
+            catch { }
+            return Mathf.Clamp(needed, SourceWidth, 350f);
+        }
+
+        /// <summary>
+        /// 把 TMP_Dropdown 的展开列表宽度设成 `width`（bug 4：mod 名被截断）。
+        /// 通常传本体宽；来源下拉会按最长 mod 名放宽（SourceListWidth），列表比本体宽但不探出内容框。
         /// TMP_Dropdown 的展开项宽来自 inactive 的 `template`，只改下拉根节点没用：
         ///   · template 根 / Item 若是**横向 stretch**，宽度本来就跟随本体，改 sizeDelta.x 反而会撑坏；
-        ///   · 是**固定宽度**时才把 sizeDelta.x 改成和本体一致。
+        ///   · 是**固定宽度**时才把 sizeDelta.x 改成目标宽度。
         /// </summary>
         private static void FitDropdownTemplate(TMP_Dropdown dd, float width)
         {
@@ -341,7 +403,7 @@ namespace TraitsProbablyFun
                     go.SetActive(true);
                 }
 
-                // 右锚点：右边缘 = 内容框右边缘 - 46（图标左边 6px），宽 104
+                // 右锚点：右边缘 = 内容框右边缘 -120（点数下拉左边 4px），宽 88
                 ApplyRightAnchor(go.GetComponent<RectTransform>(), TypeX(), TypeWidth, DropHeight);
                 _typeRoot = go;
 
@@ -371,6 +433,98 @@ namespace TraitsProbablyFun
                 dd.onValueChanged.AddListener(delegate (int i) { _typeIdx = i; PerkTabs.ReapplyCurrent(); });
 
                 DiagSwitch.Log(Plugin.LogTag + " 特质筛选：已挂 " + name + "（选项 " + dd.options.Count + " 个）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 特质筛选：挂 " + name + " 失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 点数下拉
+
+        /// <summary>
+        /// 点数下拉（owner 2026-12-07「新增分类：点数」）：
+        ///   · 选项 = 所有 + **本局界面上实际出现的 cost 档**（动态生成，不写死全集）；
+        ///   · 展示值走 `PerkPointSign.SignedNumber`（cost>0 → "-N"、cost<0 → "+N"、0 → "0"），
+        ///     即 -3 / -2 / -1 / 0 / +1 / +2 / +3 由大到小（cost 降序）；
+        ///   · 数字与符号跨语言通用 ⇒ 档位不需要 CSV 键，只有「所有」用 dsp_perk_filter_point_all。
+        /// 每次 Open 都重建选项（可用特质集合可能变），并回到「所有」。
+        /// </summary>
+        private static void BuildPointDropdown(Transform host, GameObject prefab)
+        {
+            const string name = "dsp_perk_filter_point";
+            _pointIdx = 0;
+            _pointCosts.Clear();
+            try
+            {
+                // ① 扫当前可用特质，收集实际存在的点数档（去重）
+                var tiers = new HashSet<int>();
+                try
+                {
+                    var all = PerkTabs.AllPerks;
+                    if (all != null)
+                    {
+                        for (int i = 0; i < all.Count; i++)
+                        {
+                            var p = all[i];
+                            if (p == null) continue;
+                            try { tiers.Add(p.cost); } catch { }
+                        }
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：扫点数档失败 " + e.Message); }
+
+                // cost 降序 == 展示值（-cost）升序：-3 -2 -1 0 +1 +2 +3
+                var sorted = new List<int>(tiers);
+                sorted.Sort(delegate (int a, int b) { return b.CompareTo(a); });
+                _pointCosts.AddRange(sorted);
+
+                // ② 选项：[0] 所有，其余 = SignedNumber(cost)
+                var labels = new List<string>();
+                labels.Add(Label("dsp_perk_filter_point_all", "所有"));
+                for (int i = 0; i < _pointCosts.Count; i++)
+                    labels.Add(PerkPointSign.SignedNumber(_pointCosts[i]));
+
+                // ③ 建 / 复用节点
+                var found = FindNamed(host, name);
+                GameObject go = found != null ? found.gameObject : null;
+                if (go == null)
+                {
+                    go = UnityEngine.Object.Instantiate(prefab, host, false);
+                    go.name = name;
+                    go.SetActive(true);
+                }
+                else if (go.transform.parent != host)
+                {
+                    go.transform.SetParent(host, false);
+                    go.SetActive(true);
+                }
+
+                // 右锚点：右边缘 = 内容框右边缘 -44（图标左边 4px），宽 72
+                ApplyRightAnchor(go.GetComponent<RectTransform>(), PointX(), PointWidth, DropHeight);
+                _pointRoot = go;
+
+                var element = CustomUIElement.Bind(go, name);
+                var dd = element != null ? element.dropdown : go.GetComponentInChildren<TMP_Dropdown>(true);
+                if (dd == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉 prefab 里没有 TMP_Dropdown（" + name + "），跳过");
+                    return;
+                }
+
+                FitDropdownTemplate(dd, PointWidth);
+
+                dd.ClearOptions();
+                dd.AddOptions(labels);
+                dd.SetValueWithoutNotify(0);
+                dd.RefreshShownValue();
+                dd.interactable = true;
+
+                dd.onValueChanged.RemoveAllListeners();
+                dd.onValueChanged.AddListener(delegate (int i) { _pointIdx = i; PerkTabs.ReapplyCurrent(); });
+
+                DiagSwitch.Log(Plugin.LogTag + " 特质筛选：已挂 " + name + "（选项 " + labels.Count + " 个："
+                          + string.Join(" / ", labels.ToArray()) + "）");
             }
             catch (Exception e)
             {

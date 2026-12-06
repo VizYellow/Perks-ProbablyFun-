@@ -748,6 +748,7 @@ dsp_money_laundering_name,洗錢
 dsp_money_laundering_description,作為一項夜間服務，你可以花費15信用點（隨時間增加）來獲得兩倍的威爾德恩惠，並消除等同於花費的犯罪嫌疑度。
 dsp_perk_tab_all,全部
 dsp_perk_tab_uncategorized,未分類
+dsp_perk_filter_point_all,所有
 dsp_option_diag_mode,診斷模式
 dsp_option_diag_mode_tooltip,勾上後日誌會輸出本模組的詳細診斷資訊（排查問題用）；預設關閉，只保留關鍵警告與錯誤。
 dsp_money_laundering_legacy_notice,洗錢：舊版的「債務」已廢棄，改為夜間服務（花信用點換威爾德恩惠並消除等額犯罪嫌疑度）。

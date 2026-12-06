@@ -756,6 +756,7 @@ dsp_money_laundering_name,Blanqueo de dinero
 dsp_money_laundering_description,Como servicio nocturno, puedes gastar 15 creditos (que suben con el tiempo) para obtener el doble en favor de Wilde y eliminar una sospecha criminal igual al gasto.
 dsp_perk_tab_all,Todos
 dsp_perk_tab_uncategorized,Sin categoría
+dsp_perk_filter_point_all,Todos
 dsp_option_diag_mode,Modo de diagnóstico
 dsp_option_diag_mode_tooltip,"Si se activa, el registro muestra los mensajes de diagnóstico detallados de este mod (para solucionar problemas). Desactivado de forma predeterminada; solo se conservan los avisos y errores importantes."
 dsp_money_laundering_legacy_notice,Blanqueo: la antigua "deuda" ya no existe - ahora es un servicio nocturno (creditos por favor de Wilde y la misma cantidad de sospecha eliminada).

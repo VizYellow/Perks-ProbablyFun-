@@ -748,6 +748,7 @@ dsp_money_laundering_name,Money Laundering
 dsp_money_laundering_description,As a night service, you can spend 15 credits (rising over time) to gain twice that amount in Wilde's Favor and clear criminal suspicion equal to what you spent.
 dsp_perk_tab_all,All
 dsp_perk_tab_uncategorized,Uncategorized
+dsp_perk_filter_point_all,All
 dsp_option_diag_mode,Diagnostic mode
 dsp_option_diag_mode_tooltip,"When enabled, the log prints this mod's detailed diagnostic messages (useful for troubleshooting). Off by default; only key warnings and errors are kept."
 dsp_money_laundering_legacy_notice,Money Laundering: the old "debt" is gone - it is now a night service (spend credits for Wilde's Favor and clear an equal amount of criminal suspicion).

@@ -28,9 +28,18 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
+        /// <summary>
+        /// 点数符号（不带「特性点数」后缀）：cost>0 → "-N"、cost<0 → "+N"、0 → "0"。
+        /// 选特质页的点数**筛选下拉**也按这个口径分档（PerkFilters），改口径只改这里。
+        /// </summary>
+        internal static string SignedNumber(int cost)
+        {
+            return cost > 0 ? "-" + cost : (cost < 0 ? "+" + (-cost) : "0");
+        }
+
         private static string Signed(int cost)
         {
-            string sign = cost > 0 ? "-" + cost : (cost < 0 ? "+" + (-cost) : "0");
+            string sign = SignedNumber(cost);
             string points = "特性点数";
             try { points = Loc.Table("PerkTable", "perk_points", "PERK POINTS"); }
             catch { }

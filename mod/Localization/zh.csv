@@ -747,6 +747,7 @@ dsp_money_laundering_name,洗钱
 dsp_money_laundering_description,作为一项夜间服务，你可以花费15信用点（随时间增加）来获得两倍的王尔德恩惠，并消除等同于花费的犯罪嫌疑度。
 dsp_perk_tab_all,全部
 dsp_perk_tab_uncategorized,未分类
+dsp_perk_filter_point_all,所有
 dsp_option_diag_mode,诊断模式
 dsp_option_diag_mode_tooltip,勾上后日志会输出本模组的详细诊断信息（排查问题用）；默认关闭，只保留关键警告与错误。
 dsp_money_laundering_legacy_notice,洗钱：旧版的「债务」已废弃，改为夜间服务（花信用点换王尔德恩惠并消除等额犯罪嫌疑度）。

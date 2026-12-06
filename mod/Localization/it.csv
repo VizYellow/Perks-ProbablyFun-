@@ -749,6 +749,7 @@ dsp_money_laundering_name,Riciclaggio
 dsp_money_laundering_description,Come servizio notturno, puoi spendere 15 crediti (che aumentano col tempo) per ottenere il doppio in favore di Wilde ed eliminare un sospetto criminale pari alla spesa.
 dsp_perk_tab_all,Tutti
 dsp_perk_tab_uncategorized,Non categorizzati
+dsp_perk_filter_point_all,Tutti
 dsp_option_diag_mode,Modalità diagnostica
 dsp_option_diag_mode_tooltip,"Se attiva, il registro mostra i messaggi diagnostici dettagliati di questa mod (per la risoluzione dei problemi). Disattivata per impostazione predefinita; restano solo avvisi ed errori importanti."
 dsp_money_laundering_legacy_notice,Riciclaggio: il vecchio "debito" non c'e piu - ora e un servizio notturno (crediti in cambio di favore di Wilde e altrettanto sospetto rimosso).

@@ -756,6 +756,7 @@ dsp_money_laundering_name,자금 세탁
 dsp_money_laundering_description,야간 서비스로 15크레딧(시간이 지나면 증가)을 지불하면 그 두 배의 와일드의 호의를 얻고, 지불한 만큼 범죄 혐의가 줄어듭니다.
 dsp_perk_tab_all,전체
 dsp_perk_tab_uncategorized,미분류
+dsp_perk_filter_point_all,전체
 dsp_option_diag_mode,진단 모드
 dsp_option_diag_mode_tooltip,"켜면 이 모드의 상세 진단 정보가 로그에 출력됩니다(문제 해결용). 기본값은 꺼짐이며, 중요한 경고와 오류만 기록됩니다."
 dsp_money_laundering_legacy_notice,자금 세탁: 예전의 "부채"는 사라지고 야간 서비스가 되었습니다 (크레딧으로 와일드의 호의와 같은 양의 범죄 혐의 제거).

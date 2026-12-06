@@ -756,6 +756,7 @@ dsp_money_laundering_name,資金洗浄
 dsp_money_laundering_description,夜間サービスとして、15クレジット（時間とともに増加）を支払うと、その2倍のワイルドの恩恵を得て、支払額と同額の犯罪容疑が消えます。
 dsp_perk_tab_all,すべて
 dsp_perk_tab_uncategorized,未分類
+dsp_perk_filter_point_all,すべて
 dsp_option_diag_mode,診断モード
 dsp_option_diag_mode_tooltip,オンにすると、このMODの詳細な診断情報がログに出力されます（トラブルシューティング用）。既定ではオフで、重要な警告とエラーのみが記録されます。
 dsp_money_laundering_legacy_notice,資金洗浄：旧版の「借金」は廃止され、夜間サービスになりました（クレジットでワイルドの恩恵と同額の犯罪容疑消去）。

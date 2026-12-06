@@ -756,6 +756,7 @@ dsp_money_laundering_name,Geldwäsche
 dsp_money_laundering_description,Als Nachtservice kannst du 15 Credits ausgeben (mit der Zeit steigend) und das Doppelte an Wildes Gunst erhalten; zugleich wird Kriminalverdacht in Hoehe der Ausgaben beseitigt.
 dsp_perk_tab_all,Alle
 dsp_perk_tab_uncategorized,Unkategorisiert
+dsp_perk_filter_point_all,Alle
 dsp_option_diag_mode,Diagnosemodus
 dsp_option_diag_mode_tooltip,"Wenn aktiviert, schreibt das Log ausführliche Diagnosemeldungen dieser Mod (zur Fehlersuche). Standardmäßig aus; nur wichtige Warnungen und Fehler bleiben erhalten."
 dsp_money_laundering_legacy_notice,Geldwäsche: Die alte "Schuld" ist weg - jetzt ein Nachtservice (Credits gegen Wildes Gunst und entsprechenden Kriminalverdacht-Abbau).
