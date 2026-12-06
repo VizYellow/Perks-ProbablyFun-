@@ -357,6 +357,11 @@ namespace TraitsProbablyFun
             _selected = null;
             _candidates.Clear();
             _cardFrames.Clear();
+            // ⚠ 2026-12-07 审计：Close 以前不清 _onConfirm。若 Open 中途异常 → catch 里
+            //   Close() 且已回调用过旧回调，_onConfirm 仍挂着那个**已执行过**的回调，
+            //   直到下一次 Finish 才清，期间任何走到 Finish 的路径都会重复发放一次特质。
+            //   Finish 自己已先把 cb 取走再调 Close()，所以这里清空不会吃掉它正在用的回调。
+            _onConfirm = null;
         }
 
         // ---------------------------------------------------------------- 小工具
