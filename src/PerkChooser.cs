@@ -692,13 +692,39 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>字体兜底：从场景里任意一个 TextMeshProUGUI 借 font / fontSharedMaterial。
-        /// 拿不到模板时这一步是「自绘控件能看见」的前提（TMP 缺字体只会渲染成空白，不报错）。</summary>
+        /// <summary>字体兜底：**优先用原版 FontLoader 按当前语言取的字体**，取不到再退回「扫场景借一个」。
+
+        /// 2026-12-07 玩家「时光飞逝」报「雄星壮志每周选择特性时相关信息不显示，只有 3 个图标」：
+        ///   以前这里只从场景里 `Resources.FindObjectsOfTypeAll<TextMeshProUGUI>` 借第一个非空字体 ——
+        ///   借到的很可能是**西方字体**（不含汉字），于是中文全渲染成空白，而图标是 Image 不受影响，
+        ///   玩家看到的就是「只有 3 个图标、没有文字」。
+        ///
+        /// 正解：原版有 `FontLoader`（FONTS 表 + `GetFontByRole(FontRole, Locale)`），
+        ///   它按当前语言返回正确的 TMP_FontAsset（zh → simplifiedChineseFont、ja → japaneseFont…）。
+        ///   这才是原版界面自己在用的字体来源，比自己猜一个可靠。
+        /// </summary>
         private static void ApplyFontFallback(TextMeshProUGUI txt)
         {
             if (txt == null) return;
             try
             {
+                // ① 原版 FontLoader 优先（按当前 locale 取本语言字体）——
+                //   **必须排在缓存前面**：缓存里可能存着早先「场景借来的西方字体」，
+                //   先用缓存会让中文继续空白（这正是玩家报的那个现象）。
+                var fromLoader = FontFromLoader();
+                if (fromLoader != null)
+                {
+                    if (_fbFont != fromLoader)
+                    {
+                        _fbFont = fromLoader;
+                        _fbMat = fromLoader.material;
+                    }
+                    txt.font = _fbFont;
+                    if (_fbMat != null) txt.fontSharedMaterial = _fbMat;
+                    return;
+                }
+
+                // ② 缓存（FontLoader 拿不到时才用）
                 if (txt.font == null && _fbFont != null)
                 {
                     txt.font = _fbFont;
@@ -706,6 +732,7 @@ namespace TraitsProbablyFun
                 }
                 if (txt.font != null) return;
 
+                // ③ 兜底：场景里任意一个带字体的 TMP（可能是西方字体，但至少不是空）
                 var all = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>();
                 if (all == null) return;
                 for (int i = 0; i < all.Length; i++)
@@ -720,6 +747,58 @@ namespace TraitsProbablyFun
                 }
             }
             catch { }
+        }
+
+        /// <summary>从原版 FontLoader 取「当前语言 + 正文字体」的 TMP_FontAsset。</summary>
+        private static TMP_FontAsset FontFromLoader()
+        {
+            try
+            {
+                var loader = FontLoader.Instance;
+                if (loader == null) return null;
+
+                // ⚠ 本工程没引用 Unity.Localization 程序集，拿不到 `Locale` 类型 ⇒ 不能直接调
+                //   `GetFontByRole(FontRole, Locale)`。改为**按 locale code 读 FontLoader 的字体字段**
+                //   （字段全是 `public TMP_FontAsset`，按语言分支和 GetFontByRole 同一套映射）。
+                string code = "en";
+                try { code = LocHelper.GetCurrentLocaleCode() ?? "en"; } catch { }
+
+                TMP_FontAsset font = null;
+                switch (code)
+                {
+                    case "zh":
+                    case "zh-Hans":
+                    case "zh-CN":
+                    case "zh_CN":
+                        font = loader.simplifiedChineseFont;
+                        break;
+                    case "zh-Hant":
+                    case "zh-TW":
+                    case "zh_HK":
+                        // 繁中沿用原版同一套简中字（原版 FontLoader 没有独立繁中字体字段）
+                        font = loader.simplifiedChineseFont;
+                        break;
+                    case "ja":
+                        font = loader.japaneseFont;
+                        break;
+                    case "ko":
+                        font = loader.koreanFont;
+                        break;
+                    default:
+                        font = loader.notoSans != null ? loader.notoSans : loader.westernFont;
+                        break;
+                }
+                if (font != null) return font;
+
+                // 语言分支拿不到就退回通用正文字体
+                if (loader.notoSans != null) return loader.notoSans;
+                return loader.westernFont;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 雄星壮志：FontLoader 取字体失败，退回场景借字体 " + e.Message);
+                return null;
+            }
         }
 
         /// <summary>1×1 白图：自绘卡底 / 按钮底用（不依赖任何原版精灵）。</summary>
