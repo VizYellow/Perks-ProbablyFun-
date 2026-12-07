@@ -579,3 +579,7 @@ dsp_star_crossed_pick_title,星を掴め：第{0}週 —— 特質を1つ選ぶ
 dsp_perk_chooser_title,星を掴め：特質を1つ選ぶ
 dsp_perk_chooser_confirm,決定
 dsp_perk_chooser_skip,今週は飛ばす
+dsp_preset_rename_label,名前：
+dsp_option_jackie_ring_len_tooltip,オン：呼び出し音の長さがバニラの1～5秒ランダムに戻ります（旋律は変わりません）。オフ：既定の7秒固定。ジャッキー・チェンの通話にのみ影響します。
+dsp_option_share_cigarette_menu_off_tooltip,オン：メニューに「煙草を分ける」の行が残ります。オフ：右クリックメニューに行を一切追加しません（特性本来の予算/評判効果は有効です）。メニューに余分な「-」が出る問題の回避に使えます。
+dsp_option_vanessa_off_tooltip,オン：AI MODを売る商人が来なくなります。オフ：「彼らは数百万」は従来どおり彼女が来ます。特性自体の効果（改造の倍化など）は変わりません。

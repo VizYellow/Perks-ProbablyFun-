@@ -571,3 +571,7 @@ dsp_star_crossed_pick_title,雄星壯志：第 {0} 週 —— 選擇一個特質
 dsp_perk_chooser_title,雄星壯志：選擇一個特質
 dsp_perk_chooser_confirm,確認選擇
 dsp_perk_chooser_skip,跳過本週
+dsp_preset_rename_label,名字：
+dsp_option_jackie_ring_len_tooltip,開啟=響鈴時長回到原版的 1~5 秒隨機（鈴聲旋律不變）；關閉=預設的 7 秒固定響鈴。只影響有「成龍」特質時的電話鈴聲。
+dsp_option_share_cigarette_menu_off_tooltip,開啟=選單裡保留「散菸」那一行；關閉=完全不往右鍵選單加行（特質本身的預算/聲望效果仍然生效）。選單裡那條「-」多出來的問題可以靠它繞開。
+dsp_option_vanessa_off_tooltip,開啟=這位賣 AI 模組的商人不再上門；關閉=「百萬大軍」照常會來她。特質本身的改造人翻倍等效果不受影響。

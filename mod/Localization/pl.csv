@@ -579,3 +579,7 @@ dsp_star_crossed_pick_title,Sięgać gwiazd: tydzien {0} — wybierz atut
 dsp_perk_chooser_title,Sięgać gwiazd: wybierz atut
 dsp_perk_chooser_confirm,Potwierdz
 dsp_perk_chooser_skip,Pomin ten tydzien
+dsp_preset_rename_label,Nazwa:
+dsp_option_jackie_ring_len_tooltip,Wl.: czas dzwonka wraca do losowych 1-5 s jak w vanilla (melodia bez zmian). Wyl.: domyslne stale 7 s. Dotyczy tylko dzwonka z Jackie Chanem.
+dsp_option_share_cigarette_menu_off_tooltip,"Wl.: wiersz ""podziel sie papierosem"" zostaje w menu. Wyl.: zaden dodatkowy wiersz nie jest dodawany do menu kontekstowego (efekty budzetu/reputacji perk nadal dzialaja). Przydatne, by ominac zbedny wpis ""-"" w menu."
+dsp_option_vanessa_off_tooltip,Wl.: handlarka modow AI przestaje przychodzic. Wyl.: "Sa ich miliony" nadal ja przysyla. Efekty samego perk (np. podwojone augmentacje) pozostaja bez zmian.

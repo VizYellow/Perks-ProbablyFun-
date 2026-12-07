@@ -47,6 +47,15 @@ namespace TraitsProbablyFun
             //   玩家只会白占一个特质格。所以周中不允许抽到。
             //   （以后若能运行时补「第一周保护」+ `RENOVATION1` 解锁，再把它放出来。）
             StartingOptions.PerkRenovation,
+            // 2026-12-07 审计（周中派发覆盖度检查）发现的两个「不该被周中抽到」：
+            //   · 雄星壮志（dsp_star_crossed）本身就是**周中派发机制**（每周期弹三选一、发特质）。
+            //     如果它自己被心灵重编程器 / 雄星壮志再抽到，就会在派发过程中再挂一套派发 ——
+            //     自我嵌套，两个弹窗抢同一帧、周次计数还会互相覆盖。
+            //   · 「星」际迷航（dsp_startrak）的效果是**开局随机生成一整套特质**、且与所有特质互斥
+            //     （StartingOptions.cs:709 `foreach (var id in PerkIds) if (id != PerkStartrak)` 已明确排除自己）。
+            //     周中拿到它既不会重掷那套随机特质，也只会白占一个格。
+            StartingOptions.PerkStarCrossed,
+            StartingOptions.PerkStartrak,
         };
 
         internal static bool Contains(string id)

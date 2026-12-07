@@ -571,3 +571,7 @@ dsp_star_crossed_pick_title,Reach for the Stars: Week {0} — Choose a perk
 dsp_perk_chooser_title,Reach for the Stars: choose a perk
 dsp_perk_chooser_confirm,Confirm
 dsp_perk_chooser_skip,Skip this week
+dsp_preset_rename_label,Name:
+dsp_option_jackie_ring_len_tooltip,On: the ring length goes back to the vanilla 1-5 s random (the melody stays the same). Off: the default fixed 7 s. Only affects the ringtone while you have Jackie Chan.
+dsp_option_share_cigarette_menu_off_tooltip,On: the "share a smoke" row stays in the menu. Off: no extra right-click row at all (the perk's budget/reputation effects still apply). Use it to work around the stray "-" entry in the menu.
+dsp_option_vanessa_off_tooltip,On: the AI-mod merchant stops visiting. Off: They're Millions still brings her as usual. The perk's own effects (such as doubled augments) are unaffected.

@@ -78,25 +78,41 @@ namespace TraitsProbablyFun
                 // ⚠ Jackie 当年只挂了前两个、没挂 onItemTargetThisFunc，于是「能显示但松手无效」
                 //   （Jackie.cs:15-18 的教训）。这里三个都挂。
                 // 挂在「梦帽菇」这一侧（别人拖到我身上），咖啡豆那侧不碰，避免干扰它原有的用途。
-                if (item.identifier == DreamCapId)
-                {
-                    try
-                    {
-                        item.mayItemTargetThisFunc = (GameItem src, GameItem self) => CanBrewWith(src, self);
-                        item.canItemTargetThisFunc = (GameItem src, GameItem self) => CanBrewWith(src, self);
-                        item.onItemTargetThisFunc = (GameItem src, GameItem self) => { TryBrewOnTarget(src, self); };
-                    }
-                    catch (Exception e)
-                    {
-                        Debug.LogWarning(Plugin.LogTag + " 魅惑菇：挂拖拽委托失败 " + e.Message);
-                    }
-                }
+                //
+                // ⚠⚠ 2026-12-07 审计（读档回归）：委托**不进存档**（都是运行时委托字段），
+                //   只在工厂创建时挂 ⇒ 读档回来的梦帽菇图标（存档重建、工厂不跑）会**没有拖拽能力**，
+                //   玩家看到的就是「这局第一次能拖、读档回来拖不动」。
+                //   所以这里抽成 AttachDragHooks()，`OnLoaded` 里也调一次（读档时原版会回调 onLoaded）。
+                AttachDragHooks(item);
 
                 Debug.Log(Plugin.LogTag + " 魅惑菇：" + item.identifier + " 已补 FOOD + NARCOTIC 属性");
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 魅惑菇：补食物属性失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 给梦帽菇挂三个拖拽委托（幂等：重复调用只会覆盖成同一套逻辑）。
+        ///
+        /// 委托全是运行时字段、**不进存档**，所以两处都要挂：
+        ///   · 工厂创建时（`DreamCapPatch` → `MakeFood`）—— 新买/新生成的梦帽菇；
+        ///   · 读档回填时（`OnLoaded`）—— 存档重建出来的梦帽菇（工厂不会重跑）。
+        /// </summary>
+        private static void AttachDragHooks(GameItem item)
+        {
+            if (!Active || item == null) return;
+            if (!string.Equals(item.identifier, DreamCapId, StringComparison.Ordinal)) return;
+            try
+            {
+                item.mayItemTargetThisFunc = (GameItem src, GameItem self) => CanBrewWith(src, self);
+                item.canItemTargetThisFunc = (GameItem src, GameItem self) => CanBrewWith(src, self);
+                item.onItemTargetThisFunc = (GameItem src, GameItem self) => { TryBrewOnTarget(src, self); };
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 魅惑菇：挂拖拽委托失败 " + e.Message);
             }
         }
 
@@ -110,6 +126,8 @@ namespace TraitsProbablyFun
                 if (!item.IsGameItemType("NARCOTIC")) item.SetGameItemType("NARCOTIC");
             }
             catch { }
+            // 读档回来的梦帽菇要重新挂拖拽委托（委托不进存档）
+            AttachDragHooks(item);
         }
 
         // ---------------------------------------------------------------- 咖啡豆 → 梦魇帽菇（拖拽）

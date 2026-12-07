@@ -579,3 +579,7 @@ dsp_star_crossed_pick_title,Nach den Sternen greifen: Woche {0} — Wähle einen
 dsp_perk_chooser_title,Nach den Sternen greifen: Perk waehlen
 dsp_perk_chooser_confirm,Bestaetigen
 dsp_perk_chooser_skip,Diese Woche ueberspringen
+dsp_preset_rename_label,Name:
+dsp_option_jackie_ring_len_tooltip,"An: Die Klingeldauer ist wieder Vanilla (1-5 s zufaellig, Melodie unveraendert). Aus: Standard, feste 7 s. Betrifft nur den Klingelton mit Jackie Chan."
+dsp_option_share_cigarette_menu_off_tooltip,An: Die Zeile "Zigarette teilen" bleibt im Menue. Aus: Es wird gar keine zusaetzliche Zeile eingefuegt (Budget-/Rufeffekte des Perks gelten weiter). Damit laesst sich der ueberzaehlige "-"-Eintrag im Menue umgehen.
+dsp_option_vanessa_off_tooltip,An: Die Haendlerin fuer KI-Mods kommt nicht mehr vorbei. Aus: "Sie sind Millionen" bringt sie wie gewohnt. Die eigenen Effekte des Perks (z. B. doppelte Augments) bleiben unberuehrt.
