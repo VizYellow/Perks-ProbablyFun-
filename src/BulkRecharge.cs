@@ -8,76 +8,46 @@ namespace TraitsProbablyFun
     /// 多充多送（-3 点，绿）：在王尔德的人脉网络中每花费一点信用点就获得一点王尔德的恩惠。
     /// （owner 2026-12-05 设计稿）
     ///
-    /// 实现：王尔德网络里买东西的唯一扣款点 = `WildNetworkUI.OnUseClicked()`
-    /// （WildNetworkUI.cs:560-585，**private** ⇒ 懒挂 + AccessTools.Method 字面量名，
-    /// 扫描器放行；同时避开 WildNetworkUI 静态构造在加载期被触发的风险）：
-    ///   · 恩惠先抵、不足部分扣信用点 `playerCash -= num`；
-    ///   · Prefix 记购买前 playerCash，Postfix 算「实际花的信用点」，1:1 返王尔德恩惠；
-    ///   · 用恩惠付掉的部分不返（恩惠换恩惠 = 无意义，spec 说的是「信用点」）；
-    ///   · 免费解锁（EnsureUnlocks 之类）不花钱 → 返 0，天然幂等；
-    ///   · 王尔德配给站（WildRation）只花恩惠不花信用点 → 不触发。
+    /// 实现：挂 **`RunStats.OnWildUpgradeBought(int cashSpent)`**（RunStats.cs:376，public static）。
+    ///
+    /// 为什么换挂点，而不是原来的 `WildNetworkUI.OnUseClicked`：
+    ///   · `OnUseClicked` 是 **private static**。原来靠 DeferredPatches + AccessTools 在运行时找方法，
+    ///     后来改成属性补丁 —— 玩家实测「选了特质、全花信用点、诊断模式开着」仍然**一行日志都没有**
+    ///     ⇒ 这条链压根没被调到（挂点错了），不是补丁内容错。
+    ///   · `OnWildUpgradeBought` 自带参数 `cashSpent` = 「这次实际花掉的信用点」
+    ///     （由 WildNetworkUI.cs:569-581 算出：全用恩惠付时为 0），且**只在网络升级购买成功时**调用。
+    ///   · 因此不必再「Prefix 记现金 → Postfix 相减」那种跨调用配对（别的消费夹在中间就会算错），
+    ///     拿到的是原版自己算好的金额。
+    ///
+    /// 口径：恩惠抵扣的部分不返（恩惠换恩惠无意义，设计稿说的是「信用点」）；
+    ///   免费解锁 cashSpent=0 → 不返，天然幂等。
     /// </summary>
     internal static class BulkRecharge
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkBulkRecharge);
 
-        private static int _cashBefore;
-        private static bool _loggedFirstCall;
-
-        /// <summary>由 DeferredPatches 在读档 / 开门 / 新局时调用（幂等）。</summary>
+        /// <summary>由 DeferredPatches 在读档 / 开门 / 新局时调用（幂等；现已是属性补丁，这里只留接点）。</summary>
         internal static bool EnsureInstalled(string reason)
         {
-            // ⚠ 2026-12-07：改成**属性式静态挂载**（见文件末尾 OnUseClickedPatch）。
-            //   原来这里在运行时用 AccessTools 找方法再 Patch，玩家实测「选了特质、花了信用点、
-            //   诊断模式开着，一行日志都没有」⇒ 运行时那条路根本没生效（找不到方法或懒挂链没跑到）。
-            //   属性补丁跟全库 431 个补丁走同一条 PatchAll 路，构建期有 harmony-gate 校验，
-            //   不再依赖 DeferredPatches 的调用时机。
             return true;
         }
-        private static HarmonyMethod Har(string name)
-        {
-            return new HarmonyMethod(typeof(BulkRecharge).GetMethod(name,
-                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic));
-        }
 
-        internal static void BuyPrefix()
-        {
-            var store = PlayerStore.Instance;
-            _cashBefore = store != null ? store.playerCash : 0;
-            // 2026-12-07 诊断（一次性）：玩家确认「全花信用点、诊断模式开着、却一行日志都没有」，
-            // 这只能说明补丁没跑或 Active=false。这里在**每个会话第一次**被调到时打一行，把
-            // 「补丁动了没」与「特质激活没」一次钉死（之后不再打，不刷屏）。
-            if (!_loggedFirstCall)
-            {
-                _loggedFirstCall = true;
-                Debug.Log(Plugin.LogTag + " 多充多送：买升级前 Cash=" + _cashBefore
-                          + " Active=" + Active + "（本行每会话只打一次，用来判断补丁有没有跑）");
-            }
-        }
-
-        internal static void BuyPostfix()
+        /// <summary>网络升级买成之后：按实际花掉的信用点 1:1 返还王尔德恩惠。</summary>
+        internal static void GrantRefund(int cashSpent)
         {
             try
             {
                 if (!Active) return;
+                if (cashSpent <= 0) return;              // 全用恩惠付 / 免费解锁
+
                 var store = PlayerStore.Instance;
                 if (store == null) return;
 
-                int spent = _cashBefore - store.playerCash;
-                if (spent <= 0)
-                {
-                    // 2026-12-07 诊断：旧版这里**静默 return**，于是「全用恩惠付」和「补丁根本没跑」
-                    // 在日志里长得一模一样，谁都没法判断。事件级（只在买网络升级那一下），无条件打一行。
-                    Debug.Log(Plugin.LogTag + " 多充多送：本次没花信用点（全恩惠付/免费，现恩惠 "
-                              + store.wildFavor + "），按设计不返还");
-                    return;
-                }
-
-                store.wildFavor += spent;
-                // 2026-12-07 玩家两次反馈「多充多送没效果」：这条**故意不走 DiagSwitch**，
-                // 它是事件级（只有真买了网络升级才打一行），留着可以一次定死「补丁有没有触发」。
-                Debug.Log(Plugin.LogTag + " 多充多送：王尔德网络消费 " + spent
-                          + " 信用点 → 恩惠 +" + spent + "（现 " + store.wildFavor + "）");
+                store.wildFavor += cashSpent;
+                // 事件级（只有真买了网络升级才一行），故意不走 DiagSwitch —— 这句是玩家两次反馈
+                // 「多充多送没效果」时唯一能定死「补丁到底有没有跑」的证据。
+                Debug.Log(Plugin.LogTag + " 多充多送：王尔德网络消费 " + cashSpent
+                          + " 信用点 → 恩惠 +" + cashSpent + "（现 " + store.wildFavor + "）");
             }
             catch (Exception e)
             {
@@ -87,13 +57,16 @@ namespace TraitsProbablyFun
     }
 
     /// <summary>
-    /// 多充多送：`WildNetworkUI.OnUseClicked`（购买网络升级的唯一入口）上的属性补丁。
-    /// Prefix 记购买前现金，Postfix 按「实际花掉的信用点」1:1 返还王尔德恩惠。
+    /// 多充多送：`RunStats.OnWildUpgradeBought(int cashSpent)` 上的属性补丁。
+    /// 原版顺序（WildNetworkUI.cs:581-588）：扣款/扣恩惠 → OnWildUpgradeBought → Unlock → RefreshAll，
+    /// 所以 Postfix 在这里拿到的是「钱已经花掉」的准确时点。
     /// </summary>
-    [HarmonyPatch(typeof(WildNetworkUI), "OnUseClicked")]
-    internal static class BulkRechargeOnUsePatch
+    [HarmonyPatch(typeof(RunStats), nameof(RunStats.OnWildUpgradeBought))]
+    internal static class BulkRechargeOnWildUpgradeBoughtPatch
     {
-        private static void Prefix() { BulkRecharge.BuyPrefix(); }
-        private static void Postfix() { BulkRecharge.BuyPostfix(); }
+        private static void Postfix(int cashSpent)
+        {
+            BulkRecharge.GrantRefund(cashSpent);
+        }
     }
 }
