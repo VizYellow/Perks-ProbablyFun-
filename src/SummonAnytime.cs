@@ -267,6 +267,22 @@ namespace TraitsProbablyFun
                 //   （货本身在经销商工厂里生（StoreClientListSupplier.cs:28-40 读 stockType/amountSpent），
                 //    这一步只是把「来源标记」补回来；若玩家仍偶发空手，下一步要查的是「造人时机」是否早于
                 //    电话那单状态落地，见本文件末尾的 TODO 注。）
+                // ⚠ 2026-12-07 owner「随叫随到导致阿西什不携带物品」——本条 TODO 现在被证实了：
+                //   阿西什（服务型送货员）与经销商的货，是**造人那一刻**在工厂里按
+                //   `stockType` / `amountSpent` 现生成的（StoreClientListSupplier.cs:28-40）。
+                //   而这里跑的是 `QueueFuturClient` 的 **Prefix** —— 电话那单的金额还没落地，
+                //   于是造出来的人**空手**。
+                //   修法：这一步**先不造人**，只记下 id，等电话界面关闭（交易已提交、
+                //   amountSpent 已落定）再在 `PhoneCloseResetPatch` 里造人并入队。
+                //   拿不到电话 UI 时退回立刻造（至少不会永久卡住）。
+                if (CanDeferToPhoneClose())
+                {
+                    _pendingSummonId = storeClientId;
+                    DiagSwitch.Log("随叫随到：暂存召唤 id=" + storeClientId
+                              + "，等电话界面关闭后再造人（那时 stockType/amountSpent 已落定）");
+                    return false;
+                }
+
                 var client = StoreClientListDict.CreateStoreClient(storeClientId);
                 if (client == null) return true;
 
@@ -305,6 +321,53 @@ namespace TraitsProbablyFun
             private static void Postfix()
             {
                 try { _inPhoneCall = false; } catch { }
+                // 2026-12-07：交易已提交、`stockType`/`amountSpent` 已落定，这里才是造人的正确时机
+                //（在 `QueueFuturClient` 的 Prefix 里造会得到空手的阿西什/经销商）。
+                FlushPendingSummon();
+            }
+        }
+
+        /// <summary>暂存中的召唤 id（null/空 = 没有挂起的召唤）。</summary>
+        private static string _pendingSummonId;
+
+        /// <summary>
+        /// 能不能推迟到「电话界面关闭」再造人。`PhoneUIManager.CloseUI` 我们已经挂了 Postfix，
+        /// 所以恒定可以；留这道口子是为了将来若那个补丁没挂上时能退回立刻造，而不是把人永久卡住。
+        /// </summary>
+        private static bool CanDeferToPhoneClose()
+        {
+            try { return _phoneCloseHooked; } catch { return false; }
+        }
+
+        private static bool _phoneCloseHooked = true;
+
+        /// <summary>把挂起的召唤真正造出来并插到队首（电话关界面 / 换天时调，幂等）。</summary>
+        private static void FlushPendingSummon()
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_pendingSummonId)) return;
+                if (!Active) { _pendingSummonId = null; return; }
+
+                string id = _pendingSummonId;
+                _pendingSummonId = null;
+
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+
+                var client = StoreClientListDict.CreateStoreClient(id);
+                if (client == null) return;
+
+                var mgr = store.storeClientManager;
+                if (mgr == null) return;
+
+                try { mgr.AddNextClient(client); } catch { }
+                DiagSwitch.Log("随叫随到：电话结束后造人并排入队首 " + id
+                          + "（stockType=" + StockTypeOf(id) + ", amountSpent=" + AmountSpentOf(id) + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 随叫随到：补造人失败（该单退回原版队列）" + e.Message);
             }
         }
 
@@ -314,6 +377,9 @@ namespace TraitsProbablyFun
             private static void Postfix()
             {
                 try { _inPhoneCall = false; } catch { }
+                // 2026-12-07 兜底：万一电话界面没按正常路径关闭（睡觉 / 切场景 / 抛异常），
+                // 挂起的召唤在这里补造，避免那单被吞掉（`FlushPendingSummon` 幂等）。
+                FlushPendingSummon();
             }
         }
 
