@@ -69,7 +69,14 @@ namespace TraitsProbablyFun
                 if (store == null) return;
 
                 int spent = _cashBefore - store.playerCash;
-                if (spent <= 0) return;                     // 没花信用点（全恩惠付 / 免费解锁）
+                if (spent <= 0)
+                {
+                    // 2026-12-07 诊断：旧版这里**静默 return**，于是「全用恩惠付」和「补丁根本没跑」
+                    // 在日志里长得一模一样，谁都没法判断。事件级（只在买网络升级那一下），无条件打一行。
+                    Debug.Log(Plugin.LogTag + " 多充多送：本次没花信用点（全恩惠付/免费，现恩惠 "
+                              + store.wildFavor + "），按设计不返还");
+                    return;
+                }
 
                 store.wildFavor += spent;
                 // 2026-12-07 玩家两次反馈「多充多送没效果」：这条**故意不走 DiagSwitch**，
