@@ -240,7 +240,8 @@ namespace TraitsProbablyFun
                 // #26 定性日志：点的是不是垃圾、所在容器有没有、同层数到几件
                 int siblings = 0;
                 try { siblings = homeInv != null && homeInv.childItems != null ? homeInv.childItems.Count : -1; } catch { }
-                DiagSwitch.Log(Plugin.LogTag + " 成龙：拼合点击 item=" + clicked.identifier
+                // 2026-12-07 玩家「垃圾拼合不好用了」：同样改成无条件（事件级，只在点右键拼合时打一行）。
+                Debug.Log(Plugin.LogTag + " 成龙：拼合点击 item=" + clicked.identifier
                           + " IsJunk=" + IsJunk(clicked)
                           + " CanBeMergeMaterial=" + CanBeMergeMaterial(clicked)
                           + " parentInventory=" + (homeInv != null ? homeInv.GetType().Name : "null")

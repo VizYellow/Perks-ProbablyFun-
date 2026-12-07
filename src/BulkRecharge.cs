@@ -72,7 +72,9 @@ namespace TraitsProbablyFun
                 if (spent <= 0) return;                     // 没花信用点（全恩惠付 / 免费解锁）
 
                 store.wildFavor += spent;
-                DiagSwitch.Log(Plugin.LogTag + " 多充多送：王尔德网络消费 " + spent
+                // 2026-12-07 玩家两次反馈「多充多送没效果」：这条**故意不走 DiagSwitch**，
+                // 它是事件级（只有真买了网络升级才打一行），留着可以一次定死「补丁有没有触发」。
+                Debug.Log(Plugin.LogTag + " 多充多送：王尔德网络消费 " + spent
                           + " 信用点 → 恩惠 +" + spent + "（现 " + store.wildFavor + "）");
             }
             catch (Exception e)
