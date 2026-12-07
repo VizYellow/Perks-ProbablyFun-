@@ -27,12 +27,8 @@ namespace TraitsProbablyFun
         private static int _typeIdx;      // 0=所有 1=正面 2=中性 3=负面
         private static int _pointIdx;     // 0=所有 1..=_pointCosts[_pointIdx-1]
 
-        private static GameObject _sourceRoot;   // 来源下拉根节点（搜索展开时隐藏/恢复用）
-        private static GameObject _typeRoot;     // 类型下拉根节点
+        private static GameObject _typeRoot;     // 类型下拉根节点（Open 时重置选择用）
         private static GameObject _pointRoot;    // 点数下拉根节点
-
-        /// <summary>箭头节点找不到时只 Warn 一次，避免每次 Open 刷日志。</summary>
-        private static bool _arrowWarned;
 
         /// <summary>点数下拉的档位（去重后的 perk.cost，按展示值 -cost 升序 = cost 降序）。</summary>
         private static readonly List<int> _pointCosts = new List<int>();
@@ -49,8 +45,8 @@ namespace TraitsProbablyFun
             "所有", "正面", "中性", "负面",   // owner 2026-12-07：去掉「类型：」前缀
         };
 
-        // 布局（2026-12-07 owner：筛选框最左侧会挡到下面的分类标签 ⇒ 三下拉 + 搜索图标
-        //       从「与标签栏同一行」挪到**标签栏下方独立一行**；仍用 PerkTabs.RightSlot 的右锚点坐标系）
+        // 布局（2026-12-07 owner 二次回退：搜索框常驻可见、三个下拉的下箭头恢复）
+        //   本行 = 标签栏下方独立一行，仍用 PerkTabs.RightSlot 的右锚点坐标系。
         //
         //   父容器 = PerkTabs.RightSlot：右边缘 = 内容框右边缘、顶边 = 原「可用特性」标题行顶边
         //   （anchorMin=anchorMax=(1,1)、pivot=(1,1)、anchoredPosition.x 负数向左）
@@ -59,38 +55,34 @@ namespace TraitsProbablyFun
         //   本行：                  y -34 — -60（RowOffsetY = -(TabRowHeight 30 + 4)）
         //     ⇒ 顶边在标签按钮底边之下 4px；底边距下方特质格顶边 6px（Grid 顶边在右槽 y=-66）
         //
-        //   从右往左（x 为相对父容器右边缘的负数）：
-        //     -10 ┤ [搜索图标 26]        左边缘 -36
-        //     -39 ┤ [点数 58]            左边缘 -97
-        //    -100 ┤ [类型 68]            左边缘 -168
-        //    -171 ┤ [来源 150]           左边缘 -321
+        //   从右往左（x 为相对父容器右边缘的负数）：搜索输入框 | 点数 | 类型 | 来源
+        //     -10 ┤ [搜索 180]            左边缘 -190
+        //    -193 ┤ [点数 58]             左边缘 -251
+        //    -254 ┤ [类型 68]             左边缘 -322
+        //    -325 ┤ [来源 150]            左边缘 -475
         //
-        // 整行含右边距 = 10 + 26 + 3 + 58 + 3 + 68 + 3 + 150 = 321
-        // 面板父宽实测 1110（Player.log「父=Panel 父宽=1110」；prefab Panel sizeDelta=1110×958）
-        //   ⇒ 本行左边界 = 1110 - 321 = 789。
-        // 标签栏右端 TabRowRightX = TabWidth×(组数+1) + TabGap×组数 + 10
-        //   = 74×9 + 2×8 + 10 = 692（当前 PerkCategories.GroupNames 8 组 = 9 个标签）；
-        //   若日后加到 9 组（10 个标签）则是 74×10 + 2×9 + 10 = 768。
-        //   ⚠ 本行已下移到标签栏下方：只需纵向分离（-34 < 标签按钮底边 -30），
-        //     横向无论怎么排都不会再压到分类标签 —— 上面这个 692/768 只用于说明标签栏自身宽度。
+        // 整行含右边距 = 10 + 180 + 3 + 58 + 3 + 68 + 3 + 150 = 475
+        // 面板父宽实测 1110（prefab Panel 1110×958）⇒ 本行左边界 = 1110 - 475 = 635。
+        //   · 搜索框可用文本区：最保守按 35px 内边距算 = 180 - 35 = 145px ≥ 120px（打字看得见）。
+        //   · 三个下拉不必压缩：来源 150 时 caption 文本区 = 150 - 35 = 115px，
+        //     「来源：所有」5 个全角字 ≈70px，仍有余量。
         // 2026-12-07（owner「存读预设也挪到下一行的位置，放最左边」）：
-        //   本行最左端是「存读预设」按钮（PerkPresets）：左锚点、左边缘 = LeftMargin(10)，宽 78 ⇒ 右边缘 88。
-        //   本行右半是筛选链（左边界 789）⇒ 中间空 ~700px，不碰撞。
-        //   同一纵带的组头小字（PerkTabs 的 hrt）改为从 RowLeftReservedX()（= 10 + 78 + 8 = 96）起，给按钮让位。
-        // 顺序（左→右）：存读预设 | 组头小字 | ……空…… | 来源 | 类型 | 点数 | 搜索图标。
+        //   本行最左端是「存读预设」按钮（PerkPresets）：左锚点、左边缘 = LeftMargin(24)，宽 78 ⇒ 右边缘 102。
+        //   与本行左边界 635 中间空 533px，不碰撞；LeftMargin 从 10 调到 24 见 PerkPresets 的「超框」说明。
+        //   同一纵带的组头小字（PerkTabs 的 hrt）从 RowLeftReservedX()（= 24 + 78 + 8 = 110）起，给按钮让位。
+        // 顺序（左→右）：存读预设 | 组头小字 | ……空…… | 来源 | 类型 | 点数 | 搜索输入框。
         //   面板实际宽度由右/左锚点自动适配，不写死。
         internal const float RightMargin = 10f;      // 控件组距父容器右边缘
-        internal const float LeftMargin = 10f;       // 本行左端留白（「存读预设」按钮左边缘）
+        internal const float LeftMargin = 24f;       // 本行左端留白（「存读预设」按钮左边缘）
         internal const float PresetButtonWidth = 78f;   // 「存读预设」按钮宽（PerkTabs 的组头小字据此让位）
         // 与同一行三个下拉的 DropHeight 一致（原来 28 vs 26 差 2px，同排看起来不齐）。
         internal const float PresetButtonHeight = 26f;
         internal const float SourceWidth = 150f;     // 本体 150；太长的 mod 名靠展开列表放宽（SourceListWidth）
         internal const float TypeWidth = 68f;
         internal const float PointWidth = 58f;
-        internal const float SearchIconWidth = 26f;  // 常驻搜索图标宽
         internal const float DropGap = 3f;
         internal const float DropHeight = 26f;
-        internal const float SearchWidth = 150f;     // 搜索框展开后的宽度（PerkSearch 用）
+        internal const float SearchWidth = 180f;     // 常驻搜索输入框宽（PerkSearch 用；保证可用文本区 ≥120px）
 
         // 四个方法返回的都是**右锚点坐标**（0 = 父容器右边缘，负数 = 向左）。
         /// <summary>来源下拉右边缘。</summary>
@@ -98,11 +90,9 @@ namespace TraitsProbablyFun
         /// <summary>类型下拉右边缘。</summary>
         internal static float TypeX() { return PointX() - PointWidth - DropGap; }
         /// <summary>点数下拉右边缘。</summary>
-        internal static float PointX() { return SearchIconX() - SearchIconWidth - DropGap; }
-        /// <summary>搜索图标右边缘（常驻，最右侧）。</summary>
-        internal static float SearchIconX() { return -RightMargin; }
-        /// <summary>搜索框展开后的右边缘：紧贴图标左边（展开时来源/类型/点数暂时隐藏，见 SetVisible）。</summary>
-        internal static float SearchX() { return SearchIconX() - SearchIconWidth - DropGap; }
+        internal static float PointX() { return SearchX() - SearchWidth - DropGap; }
+        /// <summary>搜索输入框右边缘（常驻，最右侧）。</summary>
+        internal static float SearchX() { return -RightMargin; }
         /// <summary>
         /// 标签栏**下方独立一行**：顶边 = 标签按钮底边（-TabRowHeight）再下 4px。
         /// 标签按钮高 30 ⇒ 本行顶边 -34、底边 -60（高 26），恰好在下方特质格顶边（-66）之上 6px，
@@ -121,7 +111,7 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 把控件钉到右锚点坐标系：右边缘 = 父容器右边缘 + x（x 为负），顶边 = 父容器顶边 + RowOffsetY。
-        /// PerkFilters / PerkSearch 共用，保证图标、下拉、搜索框永远在同一条水平线上。
+        /// PerkFilters / PerkSearch 共用，保证三个下拉和搜索框永远在同一条水平线上。
         /// </summary>
         internal static void ApplyRightAnchor(RectTransform rt, float x, float width, float height)
         {
@@ -132,14 +122,6 @@ namespace TraitsProbablyFun
             rt.anchoredPosition = new Vector2(x, RowOffsetY());
             rt.sizeDelta = new Vector2(width, height);
             rt.localScale = Vector3.one;
-        }
-
-        /// <summary>搜索展开时暂时收起三个下拉（筛选状态保留，重新展开搜索后照常叠加）；收起搜索再恢复。</summary>
-        internal static void SetVisible(bool visible)
-        {
-            try { if (_sourceRoot != null) _sourceRoot.SetActive(visible); } catch { }
-            try { if (_typeRoot != null) _typeRoot.SetActive(visible); } catch { }
-            try { if (_pointRoot != null) _pointRoot.SetActive(visible); } catch { }
         }
 
         /// <summary>modId → 显示名（OnOpen 时从 ModLoader.Mods 灌入）。</summary>
@@ -217,7 +199,6 @@ namespace TraitsProbablyFun
                 var dd = _pointRoot.GetComponentInChildren<TMP_Dropdown>(true);
                 if (dd != null) { dd.SetValueWithoutNotify(0); dd.RefreshShownValue(); }
             }
-            SetVisible(true);   // 搜索默认收起：三个下拉可见
             PerkTabs.ReapplyCurrent();
         }
 
@@ -298,7 +279,7 @@ namespace TraitsProbablyFun
                 }
 
                 var rt = go.GetComponent<RectTransform>();
-                // 右锚点：右边缘 = 内容框右边缘 -171，宽 150；顶边 = 标签栏下方独立一行（RowOffsetY）
+                // 右锚点：右边缘 = 内容框右边缘 -295，宽 150；顶边 = 标签栏下方独立一行（RowOffsetY）
                 ApplyRightAnchor(rt, SourceX(), SourceWidth, DropHeight);
 
                 var existing = go.GetComponentInChildren<TMP_Dropdown>(true);
@@ -307,10 +288,7 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：来源下拉创建失败");
                     return;
                 }
-                _sourceRoot = go;
-
-                // owner 2026-12-07：去掉 prefab 自带的「下箭头」图标（只改克隆实例，不动 prefab）
-                HideDropdownArrow(existing);
+                try { go.SetActive(true); } catch { }   // 下拉常驻可见（按名字复用的旧节点也重新点亮）
 
                 // bug 4：展开列表宽度来自 template，模板不改的话选项仍按旧宽度裁字。
                 // 本体只有 150，长 mod 名要在**展开列表**里完整显示（列表可以比本体宽，但不能探出内容框）。
@@ -357,8 +335,8 @@ namespace TraitsProbablyFun
         /// <summary>
         /// 来源展开列表的目标宽度：本体固定 150，长 mod 名靠**展开列表放宽**来完整显示。
         /// 展开列表由 FitDropdownTemplate 统一「右边缘贴本体右边缘、向左加宽」，所以可用宽 =
-        ///   本体右边界到内容框左边缘 = (panelW + SourceX()) - 0 = panelW - 171
-        ///   ⇒ panelW=1110 时约 939px，350 的上限远在其内，绝不会探出内容框（也不会向右越界）。
+        ///   本体右边界到内容框左边缘 = (panelW + SourceX()) - 0 = panelW - 295
+        ///   ⇒ panelW=1110 时约 815px，350 的上限远在其内，绝不会探出内容框（也不会向右越界）。
         /// 测量用 **itemText**（展开行实际字体 20px），不是 captionText（本体字体 14px）；
         /// 用 caption 量会低估，长 mod 名在展开行里只能被自动缩字。40 = 行左右内边距(≈20.5) + 余量。
         /// 文本测量失败时退回本体宽（行为同旧版）。
@@ -444,115 +422,6 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：展开项宽度修正失败 " + e.Message); }
         }
 
-        // ---------------------------------------------------------------- 下拉箭头
-
-        /// <summary>
-        /// 去掉 TMP_Dropdown prefab 自带的「下箭头」图标（owner 2026-12-07「取消下拉的单独键」）。
-        ///
-        /// 为什么：三个筛选下拉本体只有 150 / 68 / 58px 宽，箭头纯粹是装饰（TMP_Dropdown 内部
-        /// 不引用它），却占掉右侧横向空间；禁掉后文字区可以放宽。点开下拉、选择选项都不受影响。
-        /// 只作用于**克隆出来的实例**，prefab 资产本身不动。
-        ///
-        /// 定位方式：**按节点名**。标准 TMP_Dropdown prefab 的箭头节点叫 "Arrow"
-        /// （也可能是 "arrow" / "Dropdown Arrow"），在 dd 子树里做大小写不敏感的
-        /// contains("arrow") 查找：先找直接子节点，再扫全部后代；扫后代时跳过 `template`
-        /// 展开列表，避免误伤选项行。
-        /// ⚠ 不走反射：对 `System.Type` 调 GetFields/GetProperties 的接收者是运行时类型，
-        ///   ModScanner 会按 TypeMemberLookups + ClassifyReceiver 判成 reflection-external
-        ///   （「on a computed type」）⇒ 订阅者整包拒载（0.9.807 的同类事故）。0.46D 的
-        ///   TMP_Dropdown 本来也没有 arrow 字段（只有 m_Template/m_CaptionText/…），不需要它。
-        ///
-        /// 兜底策略：两种都找不到 → 只打一条 Warn（整个进程一次）后静默返回，
-        /// 绝不让下拉建不出来。找不到时也**不**改 caption 偏移（箭头还在，文字仍需让位）。
-        /// </summary>
-        private static void HideDropdownArrow(TMP_Dropdown dd)
-        {
-            if (dd == null) return;
-
-            Transform arrow = null;
-
-            // ① 按名字找：直接子节点优先（标准 prefab 结构 Dropdown/Arrow）
-            try
-            {
-                var self = dd.transform;
-                if (self != null)
-                {
-                    for (int i = 0; i < self.childCount; i++)
-                    {
-                        var c = self.GetChild(i);
-                        if (c != null && IsArrowName(c.name)) { arrow = c; break; }
-                    }
-                }
-
-                // ①b 再扫全部后代，跳过 template（展开列表的选项模板）
-                if (arrow == null)
-                {
-                    var tpl = dd.template;
-                    var all = dd.GetComponentsInChildren<Transform>(true);
-                    for (int i = 0; i < all.Length; i++)
-                    {
-                        var t = all[i];
-                        if (t == null || t == self) continue;
-                        if (tpl != null && (t == tpl || t.IsChildOf(tpl))) continue;
-                        if (IsArrowName(t.name)) { arrow = t; break; }
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 特质筛选：按名字找下拉箭头失败 " + e.Message);
-            }
-
-            // 找不到：只 Warn 一次，其余流程照旧
-            if (arrow == null)
-            {
-                if (!_arrowWarned)
-                {
-                    _arrowWarned = true;
-                    DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉 prefab 里找不到箭头节点，跳过隐藏（不影响下拉本身）");
-                }
-                return;
-            }
-
-            try { arrow.gameObject.SetActive(false); } catch { }
-            AdjustCaptionForHiddenArrow(dd);
-        }
-
-        /// <summary>节点名是否像箭头（大小写不敏感；"Arrow" / "arrow" / "Dropdown Arrow" 都命中）。</summary>
-        private static bool IsArrowName(string n)
-        {
-            return !string.IsNullOrEmpty(n) && n.IndexOf("arrow", StringComparison.OrdinalIgnoreCase) >= 0;
-        }
-
-        /// <summary>
-        /// 箭头禁用后把 caption 文字区放宽：该 prefab 的 Label 是横向 stretch 锚点，
-        /// 原本 offsetMax.x = -33 是给箭头让位的；箭头没了就改成 -2（右边距只留 2px），
-        /// 让文字用满整宽，不会在右侧留一条空白。offsetMin（左边距）保持原样。
-        /// 只改横向 stretch 的 caption；固定宽度/手动定位的 prefab 不动，避免把 rect 撑坏。
-        /// 只作用于我们的克隆实例，不影响 prefab 资产。
-        /// </summary>
-        private static void AdjustCaptionForHiddenArrow(TMP_Dropdown dd)
-        {
-            try
-            {
-                var cap = dd != null ? dd.captionText : null;
-                var rt = cap != null ? cap.rectTransform : null;
-                if (rt == null) return;
-
-                // 横向 stretch（anchorMin.x != anchorMax.x）才能用 offsetMax 调右边界
-                if (Mathf.Abs(rt.anchorMin.x - rt.anchorMax.x) < 0.001f) return;
-
-                var max = rt.offsetMax;
-                if (Mathf.Approximately(max.x, -2f)) return;   // 已调过，幂等
-                max.x = -2f;
-                rt.offsetMax = max;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 特质筛选：调整 caption 宽度失败 " + e.Message);
-            }
-        }
-
         // ---------------------------------------------------------------- 类型下拉
 
         /// <summary>
@@ -578,9 +447,10 @@ namespace TraitsProbablyFun
                     go.SetActive(true);
                 }
 
-                // 右锚点：右边缘 = 内容框右边缘 -100（点数下拉左边 3px），宽 68
+                // 右锚点：右边缘 = 内容框右边缘 -224（点数下拉左边 3px），宽 68
                 ApplyRightAnchor(go.GetComponent<RectTransform>(), TypeX(), TypeWidth, DropHeight);
                 _typeRoot = go;
+                try { go.SetActive(true); } catch { }   // 下拉常驻可见（按名字复用的旧节点也重新点亮）
 
                 var element = CustomUIElement.Bind(go, name);
                 var dd = element != null ? element.dropdown : go.GetComponentInChildren<TMP_Dropdown>(true);
@@ -589,9 +459,6 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉 prefab 里没有 TMP_Dropdown（" + name + "），跳过");
                     return;
                 }
-
-                // owner 2026-12-07：去掉 prefab 自带的「下箭头」图标（只改克隆实例，不动 prefab）
-                HideDropdownArrow(dd);
 
                 FitDropdownTemplate(dd, TypeWidth);
 
@@ -678,9 +545,10 @@ namespace TraitsProbablyFun
                     go.SetActive(true);
                 }
 
-                // 右锚点：右边缘 = 内容框右边缘 -39（图标左边 3px），宽 58
+                // 右锚点：右边缘 = 内容框右边缘 -163（搜索框左边 3px），宽 58
                 ApplyRightAnchor(go.GetComponent<RectTransform>(), PointX(), PointWidth, DropHeight);
                 _pointRoot = go;
+                try { go.SetActive(true); } catch { }   // 下拉常驻可见（按名字复用的旧节点也重新点亮）
 
                 var element = CustomUIElement.Bind(go, name);
                 var dd = element != null ? element.dropdown : go.GetComponentInChildren<TMP_Dropdown>(true);
@@ -689,9 +557,6 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：下拉 prefab 里没有 TMP_Dropdown（" + name + "），跳过");
                     return;
                 }
-
-                // owner 2026-12-07：去掉 prefab 自带的「下箭头」图标（只改克隆实例，不动 prefab）
-                HideDropdownArrow(dd);
 
                 FitDropdownTemplate(dd, PointWidth);
 

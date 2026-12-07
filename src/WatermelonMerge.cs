@@ -323,7 +323,36 @@ namespace TraitsProbablyFun
         /// 触发方式（owner 定稿）：把一件作物**拖到另一件一样大的同类**上。
         /// 走原版物品互相作用的总入口 `GameItem.MayTarget` / `Target`（和「暴力破拆」同一套），
         /// 两个方向都认，其它组合原样放行。
+        ///
+        /// ⚠ 2026-12-07（owner 报「合成大西瓜允许玩家将两个设备模组合并」）：
+        ///   这几个 Prefix 以前在 `CanMergePair` 为真时直接 `__result = true; return false;`，
+        ///   把原版 `MayTarget` / `CanTarget` 开头的**硬性前置校验整段跳过了**（GameItem.cs:994-1009）：
+        ///     · `forceDisableUse == true` → 原版直接 false
+        ///     · `!InCombat() &amp;&amp; !canUseOutsideCombat` → 原版直接 false
+        ///     · `!IsItemEffectivelyOwned(this)` / 目标是未拥有且没 `CAN_USE_ON_NON_OWNED_TAG` → 原版直接 false
+        ///   虽然 `CanMergePair` 自己补了「已拥有」那一条，但**前两条没补** ⇒ 给所有物品开了口子。
+        ///   现在先在 Prefix 里把这几条原版门禁复核一遍，过不了就**放行原版**（让原版自己返回 false），
+        ///   只有门禁全过才接管。这样作物合成照旧，模组/其它物品不会因为我们而被当成可合成对象。
         /// </summary>
+        private static bool VanillaGatePasses(GameItem source, GameItem target)
+        {
+            try
+            {
+                if (source == null) return false;
+                if (source.forceDisableUse) return false;
+                if (!GameMaster.current.InCombat() && !source.canUseOutsideCombat) return false;
+                if (!GeneralHelper.IsItemEffectivelyOwned(source)) return false;
+                if (target != null
+                    && !GeneralHelper.IsItemEffectivelyOwned(target)
+                    && !source.IsTag("CAN_USE_ON_NON_OWNED_TAG"))
+                {
+                    return false;
+                }
+                return true;
+            }
+            catch { return false; }
+        }
+
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayTarget))]
         internal static class MayTargetPatch
         {
@@ -331,6 +360,8 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    // 原版门禁不过 → 原样放行，让原版返回它自己的结果（不接管）
+                    if (!VanillaGatePasses(__instance, targetItem)) return true;
                     if (CanMergePair(__instance, targetItem) || CanMergePair(targetItem, __instance))
                     {
                         __result = true;
@@ -355,6 +386,7 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    if (!VanillaGatePasses(__instance, targetItem)) return true;
                     if (CanMergePair(__instance, targetItem) || CanMergePair(targetItem, __instance))
                     {
                         __result = true;
@@ -373,6 +405,8 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    // 同 MayTarget：门禁不过就不接管（让原版自己走）
+                    if (!VanillaGatePasses(__instance, targetItem)) return true;
                     if (CanMergePair(__instance, targetItem)) { MergeDrop(__instance, targetItem); return false; }
                     if (CanMergePair(targetItem, __instance)) { MergeDrop(targetItem, __instance); return false; }
                 }
@@ -485,6 +519,24 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // 2026-12-07（owner 报「合成大西瓜允许玩家将两个模组合并」）：
+                //   进入这里之前 `CanMergePair` 已经过了白名单（IsCrop / IsBrewingPair / IsBerry 三者之一），
+                //   所以理论上模组**进不来**。这条防御性检查是为了让「万一进来了」当场现形：
+                //   记一行明确的警告（含两个 identifier + 是否 IsCrop/酿酒链），玩家再报时能直接定位
+                //   是哪条判定漏了，而不是猜。
+                if (!IsCrop(item) && !IsBrewingPair(item, partner) && !IsBrewingPair(partner, item)
+                    && !IsBerry(item))
+                {
+                    int la = -1, lb = -1;
+                    BrewChainOf(item != null ? item.identifier : null, out la);
+                    BrewChainOf(partner != null ? partner.identifier : null, out lb);
+                    Debug.LogWarning(Plugin.LogTag + " 合成大西瓜：!! 非作物走到了 MergeInto（"
+                        + (item != null ? item.identifier : "null") + " 链=" + la + " + "
+                        + (partner != null ? partner.identifier : "null") + " 链=" + lb
+                        + "），已拒绝合成");
+                    return;
+                }
+
                 int level = LevelOf(item);
                 int baseValue = TagInt(item, BaseValueTag, (int)item.unitValue);
                 int baseKcal = TagInt(item, BaseKcalTag, CurrentKcal(item));

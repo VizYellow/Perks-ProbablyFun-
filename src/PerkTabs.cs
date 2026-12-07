@@ -51,7 +51,7 @@ namespace TraitsProbablyFun
         internal static List<StartingPerk> AllPerks { get { return _all; } }
 
         /// <summary>
-        /// 右上角控件组（来源 / 类型 / 搜索图标）的容器 —— **右锚点坐标系**。
+        /// 右上角控件组（来源 / 类型 / 点数 / 搜索框）的容器 —— **右锚点坐标系**。
         ///
         /// 背景（2026-12-06 玩家反馈：类型下拉不显示、搜索框出框、mod 名被截断）：
         /// 旧布局把控件挂在标签栏（宽高都复制自「可用特性」标题，宽度未知）里，用固定像素 x
@@ -161,7 +161,7 @@ namespace TraitsProbablyFun
 
             // 组头一行小字：挪到标签行**下方**（owner 2026-12-05 把下拉/搜索挪进标签行右侧，
             // 这里再占右端会和它们重叠），显示「当前分组 · 数量」。
-            // 2026-12-07：同一纵带最左边挂上了「存读预设」按钮（PerkPresets，左锚点、面板左边 +10 起、宽 78），
+            // 2026-12-07：同一纵带最左边挂上了「存读预设」按钮（PerkPresets，左锚点、面板左边 +24 起、宽 78），
             // 组头小字改为从该按钮右侧 8px 起（PerkFilters.RowLeftReservedX()），否则会被按钮底板压住。
             if (_groupHeader != null)
             {
@@ -249,8 +249,8 @@ namespace TraitsProbablyFun
                 var prt = parent as RectTransform;
                 DiagSwitch.Log(Plugin.LogTag + " 特质页签：右锚点容器就位（父=" + parent.name
                           + " 父宽=" + (prt != null ? prt.rect.width : 0f)
-                          + "，来源/类型/图标从右边缘向左 " + PerkFilters.SourceX()
-                          + "/" + PerkFilters.TypeX() + "/" + PerkFilters.SearchIconX() + "）");
+                          + "，来源/类型/搜索框从右边缘向左 " + PerkFilters.SourceX()
+                          + "/" + PerkFilters.TypeX() + "/" + PerkFilters.SearchX() + "）");
             }
             catch { }
             return rt;
