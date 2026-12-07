@@ -658,8 +658,12 @@ namespace TraitsProbablyFun
                 btn.onClick.AddListener(delegate { onClick(); });
 
                 // 浅青底上用深色字（NewGameStyle.TITLE 是白字，放这儿反而看不清）
-                MakeStretchedLabel(go.transform, "label", 20f,
-                                   new Color(0.10f, 0.10f, 0.12f, 1f), TextAlignmentOptions.Center);
+                // ⚠ 2026-12-07 玩家报「下放两个按钮不显示文字」：这里建了标签却**从来没赋 .text**，
+                //   于是自绘按钮只有浅青底色、字是空的（模板路径 :616-621 是有赋 text 的，
+                //   只有这条自绘兜底漏了）。字体本身由 MakeStretchedLabel 内部的 ApplyFontFallback 兜过。
+                var lb = MakeStretchedLabel(go.transform, "label", 20f,
+                                            new Color(0.10f, 0.10f, 0.12f, 1f), TextAlignmentOptions.Center);
+                if (lb != null) lb.text = label;
             }
             catch (Exception e)
             {
