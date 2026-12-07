@@ -466,7 +466,6 @@ namespace TraitsProbablyFun
                 dd.onValueChanged.RemoveAllListeners();
                 dd.onValueChanged.AddListener(delegate (int i) { _typeIdx = i; PerkTabs.ReapplyCurrent(); });
 
-                DiagSwitch.Log(Plugin.LogTag + " 特质筛选：已挂 " + name + "（选项 " + dd.options.Count + " 个）");
             }
             catch (Exception e)
             {
@@ -558,8 +557,6 @@ namespace TraitsProbablyFun
                 dd.onValueChanged.RemoveAllListeners();
                 dd.onValueChanged.AddListener(delegate (int i) { _pointIdx = i; PerkTabs.ReapplyCurrent(); });
 
-                DiagSwitch.Log(Plugin.LogTag + " 特质筛选：已挂 " + name + "（选项 " + labels.Count + " 个："
-                          + string.Join(" / ", labels.ToArray()) + "）");
             }
             catch (Exception e)
             {

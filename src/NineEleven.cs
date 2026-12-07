@@ -56,7 +56,6 @@ namespace TraitsProbablyFun
                 // 两台机器都依赖场景物件，缺一个就下次开门再补
                 if (StoreVendingMachine.Instance == null || StoreVendingFountain.Instance == null)
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：机器场景还没就绪，下次开门再补（" + reason + "）");
                     return;
                 }
 

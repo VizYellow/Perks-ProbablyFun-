@@ -552,9 +552,6 @@ namespace TraitsProbablyFun
                             try { markup.SetPreExposedValueMod(pct); } catch { }
                             try { markup.SetValueModifier(pct); } catch { }
                             item.AddItemFeature(markup);
-                            DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：" + moduleIds[i] + " 已挂供货商加价 " + pct
-                                      + "%（TemporaryBuying，难度×" + mult + "）；当前议价 "
-                                      + item.GetNegociatedValue());
                         }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：挂供货商加价失败 " + e.Message); }
                     }
@@ -842,7 +839,6 @@ namespace TraitsProbablyFun
                         .GetMethod(nameof(OnWantedClientShotPrefix), BindingFlags.Static | BindingFlags.NonPublic)));
                 }
                 _installed = true;
-                DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：放走 / 枪击两处钩子已挂上（" + reason + "）");
             }
             catch (Exception e)
             {

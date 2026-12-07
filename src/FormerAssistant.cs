@@ -109,7 +109,6 @@ namespace TraitsProbablyFun
                     dialedBefore = true,
                     alias = new List<string>(JacksonClientIds),
                 };
-                DiagSwitch.Log(Plugin.LogTag + " 前助理：电话簿已注册 " + JacksonNumber);
             }
             catch (Exception e)
             {
@@ -294,7 +293,6 @@ namespace TraitsProbablyFun
                     typeof(JacksonNegociatedValuePatch).GetMethod("Postfix",
                         System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                 _installed = true;
-                DiagSwitch.Log(Plugin.LogTag + " 前助理：交易奖励补丁已挂（GameItem.GetNegociatedValue）");
             }
             catch (Exception e)
             {
@@ -345,7 +343,6 @@ namespace TraitsProbablyFun
                     typeof(JacksonDisplayPatch).GetMethod("Postfix",
                         System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                 _installed = true;
-                DiagSwitch.Log(Plugin.LogTag + " 前助理：折扣显示补丁已挂（NegociationUIManager.AddFeatureSection）");
             }
             catch (Exception e)
             {

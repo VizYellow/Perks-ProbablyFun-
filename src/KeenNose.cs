@@ -222,7 +222,6 @@ namespace TraitsProbablyFun
                     ModData.SetInt(OwedKey, left);
                     if (left <= 0)
                     {
-                        DiagSwitch.Log(Plugin.LogTag + " 敏锐嗅觉：换天补发成功（半瓶香水已放下）");
                     }
                 }
                 catch (Exception e)

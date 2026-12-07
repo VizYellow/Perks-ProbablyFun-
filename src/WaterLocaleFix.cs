@@ -544,7 +544,6 @@ namespace TraitsProbablyFun
                         typeof(GetCurrentWaterDisplayPatch).GetMethod(nameof(Postfix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    DiagSwitch.Log(Plugin.LogTag + " 水质文案：入口补丁已挂上（" + reason + "）");
                 }
                 catch (Exception e)
                 {

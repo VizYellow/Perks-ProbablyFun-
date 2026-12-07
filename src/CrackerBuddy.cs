@@ -258,7 +258,6 @@ namespace TraitsProbablyFun{
             var arrived = PlayerStore.Instance != null ? PlayerStore.Instance.currentClientInstance : null;
             if (arrived == null || !ReferenceEquals(arrived.GetClientBlueprint(), client))
             {
-                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：看门狗没等到他就位，收工");
                 yield break;
             }
             // ② 就位以后盯着「对话有没有死掉」

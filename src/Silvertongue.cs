@@ -71,7 +71,6 @@ namespace TraitsProbablyFun
                 // 诊断用：玩家报「讲价成功率感觉没变」时，从日志能直接看到原值→新值
                 if (__result != before)
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 油嘴滑舌：讲价成功率 " + before + "% → " + __result + "%");
                 }
             }
         }

@@ -37,7 +37,6 @@ namespace TraitsProbablyFun
                     "开局预设",
                     () => Txt.Get("dsp_preset_numeral_label"),
                     () => Txt.Get("dsp_preset_numeral_tooltip"));
-                DiagSwitch.Log(Plugin.LogTag + " 开局预设：设置项已注册（槽号数字 = " + Mode + "）");
             }
             catch (Exception e)
             {

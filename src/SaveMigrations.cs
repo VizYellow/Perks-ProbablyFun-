@@ -45,7 +45,6 @@ namespace TraitsProbablyFun
                         DiagSwitch.Warn(Plugin.LogTag + " 老档迁移：" + m.Name + " 异常（已跳过，不影响读档）" + e.Message);
                     }
                 }
-                DiagSwitch.Log(Plugin.LogTag + " 老档迁移：全部完成（" + reason + "）");
             }
             catch (Exception e)
             {
@@ -98,7 +97,6 @@ namespace TraitsProbablyFun
                     var store = PlayerStore.Instance;
                     if (store == null || store.startingPerks == null)
                     {
-                        DiagSwitch.Log("老档迁移[油嘴滑舌]：PlayerStore 未就绪，跳过");
                         ModData.SetBool(DoneKey, true);
                         return;
                     }

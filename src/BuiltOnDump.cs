@@ -171,8 +171,6 @@ namespace TraitsProbablyFun
                             Delegate.Combine(trash.onSlotAddItemEndFunc, _onAdded);
                         _hooked = true;
                         _hookedInv = trash;
-                        DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：已挂上垃圾桶→垃圾场地面的搬运回调"
-                                  + (ReferenceEquals(_hookedInv, trash) ? "" : "（新实例）"));
                     }
                     catch (Exception e)
                     {

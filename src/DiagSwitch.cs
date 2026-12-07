@@ -82,7 +82,6 @@ namespace TraitsProbablyFun
                     () => Txt.Get("dsp_option_diag_mode_tooltip"));
                 _enabled = _entry.Value;
                 _entry.OnChanged += OnChanged;
-                DiagSwitch.Log(Plugin.LogTag + " 诊断模式：设置项已注册（当前=" + (_enabled ? "开" : "关") + "）");
             }
             catch (Exception e)
             {

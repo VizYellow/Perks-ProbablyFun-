@@ -39,7 +39,6 @@ namespace TraitsProbablyFun
                 var h = new Harmony(Plugin.ModId + ".bulkrecharge");
                 h.Patch(m, prefix: Har(nameof(BuyPrefix)), postfix: Har(nameof(BuyPostfix)));
                 _installed = true;
-                DiagSwitch.Log(Plugin.LogTag + " 多充多送：补丁已挂上（" + reason + "）");
                 return true;
             }
             catch (Exception e)

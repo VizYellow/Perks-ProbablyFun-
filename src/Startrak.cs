@@ -412,8 +412,6 @@ namespace TraitsProbablyFun
                 }
                 if (dup > 0 || conflict > 0)
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 星际迷航：特质表清理完成（去重 " + dup + " 个、互斥 " + conflict
-                              + " 个，剩 " + list.Count + " 个，" + reason + "）");
                 }
             }
             catch (Exception e)

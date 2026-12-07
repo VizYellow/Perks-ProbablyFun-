@@ -373,7 +373,6 @@ namespace TraitsProbablyFun
                     }
 
                     _installed = true;
-                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：「放走不计 presence」+「击杀奖励减半」补丁已挂上（" + reason + "）");
                 }
                 catch (Exception e)
                 {
@@ -567,8 +566,6 @@ namespace TraitsProbablyFun
 
                 var ev = BuildFrenzyEvent(daysLeft);
                 mgr.ActivateEvent(ev, debugLog: true, force: true);
-                DiagSwitch.Log(Plugin.LogTag + " 百万大军：改造体狂潮事件已挂到日历上（" + reason
-                          + "，剩 " + daysLeft + " 天，武器/弹药/护甲 +25%、模组 +50%）");
             }
             catch (Exception e)
             {

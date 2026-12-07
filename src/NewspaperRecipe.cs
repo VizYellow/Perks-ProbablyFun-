@@ -239,7 +239,6 @@ namespace TraitsProbablyFun
                         typeof(FurnaceFluxPatch).GetMethod(nameof(Prefix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：熔炼助熔剂补丁已挂上（" + reason + "）");
                 }
                 catch (Exception e)
                 {

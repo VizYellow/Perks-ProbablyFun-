@@ -2065,7 +2065,6 @@ namespace TraitsProbablyFun
                 if (dir == null) return;
                 dir.Add(ManualId, CreateManual);
                 _registered = true;
-                DiagSwitch.Log(Plugin.LogTag + " 水管水培：说明书物品 id 已注册 " + ManualId);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：注册说明书失败 " + e.Message); }
         }
@@ -2077,7 +2076,6 @@ namespace TraitsProbablyFun
                 if (dir == null) return;
                 if (DirectoryMaster.GetFactory<GameItem>(ManualId) == null) dir.Add(ManualId, CreateManual);
                 _registered = true;
-                DiagSwitch.Log(Plugin.LogTag + " 水管水培：说明书物品 id 已注册（目录回调）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：目录回调注册失败 " + e.Message); }
         }
@@ -2371,8 +2369,6 @@ namespace TraitsProbablyFun
                 }
                 if (moved > 0)
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：盘查开始，把水培里（种子槽之外）" + moved + " 件违禁/赃物挪进后仓交给原版盘查"
-                              + (kept > 0 ? "（另有 " + kept + " 件没挪成功）" : ""));
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：盘查联动异常 " + e.Message); }
@@ -2756,7 +2752,6 @@ namespace TraitsProbablyFun
                         var entryNow = EmporiumEntry.Instance;
                         if (entryNow == null || entryNow.invElement == null)
                         {
-                            DiagSwitch.Log(Plugin.LogTag + " 水管水培：主物品栏还没就绪，这次先不造纸条（避免读档重复生成）");
                             return;
                         }
                     }
@@ -2784,8 +2779,6 @@ namespace TraitsProbablyFun
                     Adopt(carried);
                     EnsureParentedWindow();
                     EnsureInStorage(item);
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：说明书就位（" + (existed ? "沿用存档里那张" : "新建一张")
-                        + "，窗口由物品自带，槽位已接管）");
                 }
                 else
                 {
@@ -3550,8 +3543,6 @@ namespace TraitsProbablyFun
                     }
                     else
                     {
-                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：开店就绪（窗口挂在隐形设备上，水龙头不再被改）"
-                                  + " —— 开盘 " + SlotsDump());
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：开店同步失败 " + e.Message); }
@@ -3651,7 +3642,6 @@ namespace TraitsProbablyFun
                 {
                     Tick();
                     // 结算后打一行摘要：和「开店就绪」那行对照，就能看出东西是哪一步离开槽位的
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：夜间结算完成 —— " + SlotsDump());
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：结算失败 " + e.Message); }
             }
@@ -3921,12 +3911,6 @@ namespace TraitsProbablyFun
 
                 bool first = ModData.Get(MigratedKey, "") != "1";
                 ModData.Set(MigratedKey, "1");
-                DiagSwitch.Log(Plugin.LogTag + " 水管水培：老存档迁移完成（" + reason + "，"
-                          + (first ? "首次" : "复查") + "）—— 从旧水管窗口搬回种子 " + seeds
-                          + " 颗 / 产出 " + outs + " 件；槽现在=["
-                          + (_slots[0]?.childItem != null ? _slots[0].childItem.identifier : "空") + ","
-                          + (_slots[1]?.childItem != null ? _slots[1].childItem.identifier : "空")
-                          + "] 产出斗 " + CountOutput() + " 件");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：老存档迁移失败 " + e.Message); }
         }
@@ -4186,8 +4170,6 @@ namespace TraitsProbablyFun
                 _manual = item;
                 Adopt(w);
                 EnsureParentedWindow();
-                DiagSwitch.Warn(Plugin.LogTag + " 水管水培：缓存窗口不可用（" + reason
-                                 + "）→ 已改为接管纸条自带的窗口（槽位跟着走）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：接管纸条窗口失败 " + e.Message); }
         }
@@ -4337,8 +4319,6 @@ namespace TraitsProbablyFun
                 {
                     Adopt(itemWin);
                     EnsureParentedWindow();
-                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培[读档对账] 缓存窗口不是纸条自带那张 → 已改成接管物品窗口（"
-                                     + reason + "）");
                 }
                 else if (!mineAlive)
                 {

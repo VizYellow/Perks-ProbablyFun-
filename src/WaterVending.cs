@@ -130,8 +130,6 @@ namespace TraitsProbablyFun
                     filled++;
                 }
 
-                DiagSwitch.Log(Plugin.LogTag + " 自动售水机：售水机装水 " + filled + " 瓶（base 2L、hq/pure 空）、电池 "
-                          + (powerOk ? "已就位" : "未放入") + "（" + reason + "，水源槽 " + slots + " 个）");
                 if (filled > 0 && powerOk) { try { ModData.SetInt(DoneKey, 1); } catch { } }
             }
             catch (Exception e)

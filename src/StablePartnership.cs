@@ -171,7 +171,6 @@ namespace TraitsProbablyFun
                 // 逐家判定：这一家关了就只有这一家不自动来（owner 2026-11-16）
                 if (!StablePartnershipToggle.Enabled(sup.Number))
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + sup.Label + " 已改成电话下单，今天不自动上门");
                     continue;
                 }
 

@@ -74,7 +74,6 @@ namespace TraitsProbablyFun
                     typeof(ItemLoadGuard).GetMethod(nameof(Finalizer),
                         BindingFlags.Static | BindingFlags.NonPublic)));
                 _installed = true;
-                DiagSwitch.Log(Plugin.LogTag + " 物品加载兜底：已挂（Directory<GameItem>.Create(string)）");
             }
             catch (Exception e)
             {

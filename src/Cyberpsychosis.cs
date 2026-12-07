@@ -129,8 +129,6 @@ namespace TraitsProbablyFun
                 ApplyOnPerkAdded(pick.id);
 
                 _pending = pick;
-                DiagSwitch.Log(Plugin.LogTag + " 赛博精神病：已用重编程器同款方式换成 " + pick.id
-                          + "（槽位 +3 保留）");
             }
             catch (Exception e)
             {

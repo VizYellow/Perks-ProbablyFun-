@@ -371,15 +371,9 @@ namespace TraitsProbablyFun
                         bool wrote = WriteNightStatus();
                         if (_daysSinceSnack >= DebuffDay)
                         {
-                            DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：戒断中（第 " + _daysSinceSnack + " 天，"
-                                      + BroadcastSegment() + "）｜夜间报告=" + (wrote ? "已写" : "未写")
-                                      + "，状态播报兼容=" + (CompatBroadcast.Installed ? "已挂" : "未挂"));
                         }
                         else
                         {
-                            DiagSwitch.Log(Plugin.LogTag + " 零食成瘾：还欠着 " + (DebuffDay - _daysSinceSnack)
-                                      + " 天（" + BroadcastSegment() + "）｜夜间报告=" + (wrote ? "已写" : "未写")
-                                      + "，状态播报兼容=" + (CompatBroadcast.Installed ? "已挂" : "未挂"));
                         }
                     }
                 }

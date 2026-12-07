@@ -119,7 +119,6 @@ namespace TraitsProbablyFun
             //     · 本类先跑：RightSlot 未就绪 → 跳过 → PerkTabs 后跑时回调补挂。
             if (PerkTabs.RightSlot == null)
             {
-                DiagSwitch.Log(Plugin.LogTag + " 开局预设：RightSlot 未就绪，按钮挂载交给 PerkTabs 回调补挂");
                 return;
             }
             Transform host = (Transform)PerkTabs.RightSlot;
@@ -128,9 +127,6 @@ namespace TraitsProbablyFun
             EnsureDefaults();   // 第一次用：槽 1~3 塞三套示例组合（只塞空槽）
 
             AddButton(host, btnTemplate, labelTemplate, PresetLabel("dsp_preset_open", "存读预设"), pos, btnW, btnH, PresetWindow.Open);
-            DiagSwitch.Log(Plugin.LogTag + " 开局预设：已挂「存读预设」按钮（尺寸 " + btnW + "x" + btnH
-                      + "，右锚点 x=" + pos.x + "，分类标签行最右、y=-2 居中；宿主=PerkTabs.RightSlot），窗口里 "
-                      + SlotCount + " 个槽（" + SlotsPerPage + " 个/页 × " + PageCount + " 页）");
             try
             {
                 DiagSwitch.Log(Plugin.LogTag + " 界面几何：panel=" + RectInfo(frame.panel)

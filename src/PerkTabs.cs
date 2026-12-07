@@ -197,8 +197,6 @@ namespace TraitsProbablyFun
             var c = _groupHeader.color; _groupHeader.color = new Color(c.r, c.g, c.b, 0.75f);
 
             ReapplyCurrent();
-            DiagSwitch.Log(Plugin.LogTag + " 特质页签：标签栏已挂上（全部 + " + PerkCategories.GroupNames.Length + " 组，共 "
-                      + _all.Count + " 个特质），bar rect=" + barRt.rect.ToString());
         }
 
         /// <summary>
@@ -239,10 +237,6 @@ namespace TraitsProbablyFun
             try
             {
                 var prt = parent as RectTransform;
-                DiagSwitch.Log(Plugin.LogTag + " 特质页签：右锚点容器就位（父=" + parent.name
-                          + " 父宽=" + (prt != null ? prt.rect.width : 0f)
-                          + "，来源/类型/搜索框从右边缘向左 " + PerkFilters.SourceX()
-                          + "/" + PerkFilters.TypeX() + "/" + PerkFilters.SearchX() + "）");
             }
             catch { }
             return rt;

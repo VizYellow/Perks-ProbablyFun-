@@ -207,7 +207,6 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null)
                 {
-                    DiagSwitch.Warn(Plugin.LogTag + " 瘾君子：跳过（PlayerStore 还没就绪，reason=" + reason + "）");
                     return;
                 }
                 var perks = store.startingPerks;

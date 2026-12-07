@@ -85,7 +85,6 @@ namespace TraitsProbablyFun
                 //   所以这里抽成 AttachDragHooks()，`OnLoaded` 里也调一次（读档时原版会回调 onLoaded）。
                 AttachDragHooks(item);
 
-                DiagSwitch.Log(Plugin.LogTag + " 魅惑菇：" + item.identifier + " 已补 FOOD + NARCOTIC 属性");
             }
             catch (Exception e)
             {

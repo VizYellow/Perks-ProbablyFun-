@@ -406,7 +406,6 @@ namespace TraitsProbablyFun
 
                     if (ModData.GetBool(WildDeedDoneKey, false)) return;
                     ModData.SetBool(WildDeedDoneKey, true);
-                    DiagSwitch.Log(Plugin.LogTag + " 自建房：王尔德上门完成、名片已到手 → 此后不再重复排他");
                 }
                 catch { }
             }
@@ -516,7 +515,6 @@ namespace TraitsProbablyFun
                         try { it.SetSpriteAndShape("Items/itematlas", "deed"); } catch { }
                         return it;
                     });
-                DiagSwitch.Log(Plugin.LogTag + " 自建房：纠纷选项图标已注册 " + DisputeIconId);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：注册纠纷图标失败 " + e.Message); }
         }

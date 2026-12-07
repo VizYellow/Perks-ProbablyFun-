@@ -939,7 +939,6 @@ namespace TraitsProbablyFun
                 {
                     // #28 定性用：每次修复（已被 2 秒 + 20 次节流兜住）记一行，玩家日志里能看出
                     // 「哪一行、什么时候、被重新挂上了」；出问题时可与 `右键菜单界面重建过` 对照。
-                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：右键行「" + name + "」已挂到菜单（" + grid.gridWidth + "×" + grid.gridHeight + "）");
                 }
                 else
                 {

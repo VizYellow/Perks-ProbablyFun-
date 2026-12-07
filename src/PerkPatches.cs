@@ -105,8 +105,6 @@ namespace TraitsProbablyFun
                     if (__result.displayName != normal) return;   // 懒惰督查等别的形态，别动
 
                     __result.displayName = shady;
-                    DiagSwitch.Warn(Plugin.LogTag + " 心照不宣：前缀没改成功，Postfix 兜底把盘查员改成「"
-                                     + shady + "」（原为「" + normal + "」）");
                 }
                 catch (Exception e)
                 {
@@ -182,7 +180,6 @@ namespace TraitsProbablyFun
                             typeof(InspectionBribeProbe).GetMethod(nameof(Postfix),
                                 System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    DiagSwitch.Log(Plugin.LogTag + " 盘查贿赂诊断补丁已挂上（" + reason + "）");
                 }
                 catch (System.Exception e)
                 {

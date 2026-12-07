@@ -135,8 +135,6 @@ namespace TraitsProbablyFun
 
                 if (changed > 0)
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 墙洞特质：破洞容量已设为 " + HoleCells + " 格（"
-                              + reason + "，改了 " + changed + " 个）");
                 }
                 else if (found == 0 && _warnedMissingCache < 2)
                 {

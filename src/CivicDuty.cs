@@ -59,7 +59,6 @@ namespace TraitsProbablyFun
                 h.Patch(ms, prefix: Har(nameof(SecPrefix)));
                 h.Patch(ml, prefix: Har(nameof(SlipPrefix)));
                 _installed = true;
-                DiagSwitch.Log(Plugin.LogTag + " 公民义务：补丁已挂上（" + reason + "）");
                 return true;
             }
             catch (Exception e)

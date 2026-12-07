@@ -144,11 +144,6 @@ namespace TraitsProbablyFun
             {
                 float pw = frame.panel != null ? frame.panel.rect.width : 0f;
                 float ph = frame.panel != null ? frame.panel.rect.height : 0f;
-                DiagSwitch.Log(Plugin.LogTag + " 特质搜索：常驻输入框已挂上（共 " + _all.Count + " 个特质）"
-                          + " 面板=" + pw + "x" + ph
-                          + " 输入框x=" + PerkFilters.SearchX()
-                          + " 宽=" + PerkFilters.SearchWidth
-                          + " 框rect=" + (inGo.GetComponent<RectTransform>() != null ? inGo.GetComponent<RectTransform>().rect.ToString() : "?"));
             }
             catch { }
         }

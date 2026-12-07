@@ -466,7 +466,6 @@ namespace TraitsProbablyFun
                         tooltip = ServiceTooltipKey,
                     };
                     services.Add(svc);
-                    DiagSwitch.Log(Plugin.LogTag + " 付费深造：夜间服务已挂上「深造还款」（周一 100，最后 48）");
                 }
 
                 int paid, pay = CurrentInstallment(out paid);

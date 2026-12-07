@@ -210,8 +210,6 @@ namespace TraitsProbablyFun
 
                 ModData.SetInt(DayKey, today);
                 Notify(Txt.Get("dsp_blood_donor_done"));
-                DiagSwitch.Log(Plugin.LogTag + " 献血站：献血完成，+" + 1 + " " + how
-                          + "；第 " + (today + 1) + " 天少一个顾客");
             }
             catch (Exception e)
             {
@@ -247,8 +245,6 @@ namespace TraitsProbablyFun
                 ModData.SetInt(DayKey, today);
                 Notify(Txt.Get("dsp_blood_donor_done"));
                 try { CommissaryUIManager.Instance?.RefreshUI(); } catch { }
-                DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站献血完成，+" + 1 + " " + how
-                          + "；第 " + (today + 1) + " 天少一个顾客");
             }
             catch (Exception e)
             {

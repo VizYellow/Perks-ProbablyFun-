@@ -109,14 +109,12 @@ namespace TraitsProbablyFun
                         + "。本档不接管：「发酵 −1 天」改由标签兜底，成品陈化这一条失效");
                 }
 
-                bool any = false;
                 if (barrelStart != null)
                 {
                     try
                     {
                         harmony.Patch(barrelStart, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
                             .GetMethod(nameof(FasterFermentPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
-                        any = true;
                         DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(barrelStart, null));
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 天然酒窖：挂 StartFermenting 失败 " + e.Message); }
@@ -127,7 +125,6 @@ namespace TraitsProbablyFun
                     {
                         harmony.Patch(barrelTick, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
                             .GetMethod(nameof(AgedOnFinishPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
-                        any = true;
                         DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(barrelTick, null));
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 天然酒窖：挂 Tick 失败 " + e.Message); }
@@ -145,7 +142,6 @@ namespace TraitsProbablyFun
                             .GetMethod(nameof(WashFasterPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
                         harmony.Patch(washTick, postfix: new HarmonyMethod(typeof(CompatHydroHooch)
                             .GetMethod(nameof(WashTickPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
-                        any = true;
                         DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：已接管 " + Describe(washStart, null)
                                   + " / " + Describe(washTick, null));
                     }
@@ -161,7 +157,6 @@ namespace TraitsProbablyFun
 
                 // 解析过一次就不再重试：类型/方法名在本次游戏进程内不会变，重试只会刷日志 / 重复挂补丁。
                 _installed = true;
-                DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：Hydro Hooch 兼容安装完成（接管 " + (any ? "成功" : "0 条") + "）");
             }
             catch (Exception e)
             {

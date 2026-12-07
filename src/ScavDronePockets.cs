@@ -111,7 +111,6 @@ namespace TraitsProbablyFun
                     //   所以在那一刻 `Has(dsp_scav_drone)` 必然是 false。
                     //   存档标记说「这个档确实有口袋」→ 这是瞬态，保留。
                     _want = true;
-                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：这次判定是瞬态的（天赋商店重放），保留已挂上的口袋");
                 }
                 else
                 {

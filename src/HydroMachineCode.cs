@@ -85,7 +85,6 @@ namespace TraitsProbablyFun
                 try { MachineHelper.UnlockModuleInv(note); } catch { }
                 // 机器要「归玩家所有」才会被 `PlayerStore.FindAllItem(isOwn: true)` 扫到
                 try { GeneralHelper.SetItemOwned(note, true); } catch { }
-                DiagSwitch.Log(Plugin.LogTag + " 水管水培：纸条已注册为水培机本体（功率 0、不灌水，每晚由游戏全局扫描驱动）（" + reason + "）");
             }
             catch (Exception e)
             {
@@ -173,8 +172,6 @@ namespace TraitsProbablyFun
             }
             if (done > 0)
             {
-                DiagSwitch.Log(Plugin.LogTag + " 水管水培：纸条机器结算完成（" + reason + "）—— 推进 " + done
-                          + " 槽，收成 " + harvested + " 槽，产出斗 " + CountOf(output) + " 件");
             }
         }
 
@@ -398,9 +395,6 @@ namespace TraitsProbablyFun
                     {
                         var seedBack = MakeItem(seed.identifier);
                         bool ok = PlaceProduce(seedBack, output);
-                        DiagSwitch.Warn(Plugin.LogTag + " 水管水培：" + seed.identifier
-                                         + " 是回种作物（returnsSeeds），原版收获管线没跑通、也没拿到回种 → 已补一颗（"
-                                         + (ok ? "已放入" : "放不下，已销毁") + "）");
                     }
                 }
             }

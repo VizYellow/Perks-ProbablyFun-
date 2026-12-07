@@ -302,7 +302,6 @@ namespace TraitsProbablyFun
                     back.onSlotAddItemEndFunc,
                     (Action<GameItem, GameInventory, SlotMarker>)((it, inv, mk) => ApplyOne(it, "摆上内柜台")));
                 _hookedBackInv = back;
-                DiagSwitch.Log("千千静听：已挂内柜台 add 钩子（放上去立刻挂 5% 标签）");
             }
             catch (Exception e)
             {

@@ -971,7 +971,6 @@ namespace TraitsProbablyFun
                 // 这里挂一个「等店就绪再补跑一次」的延迟重试，只对**幂等**的那几条生效。
                 if (StoreReadyRetry.Contains(perkId) && !IsStoreReady())
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：" + perkId + " 需要店内界面，当前还没就绪 → 挂延迟重试");
                     DspRunner.Run(RetryWhenStoreReady(perkId));
                 }
             }
@@ -1337,7 +1336,6 @@ namespace TraitsProbablyFun
                     }
                     ModuleHelper.ComputeModuleEffect(modInv, anyRuined, furnace);
                     ModuleHelper.ApplyBasicModuleEffect(modInv, anyRuined, furnace);
-                    DiagSwitch.Log(Plugin.LogTag + " 冶炼：整机模组质量重算完成（三个损坏模组 -17 / -21 / -22 合计 -60）");
                 }
             }
             catch (Exception e)

@@ -356,7 +356,6 @@ namespace TraitsProbablyFun
                     prefix: new HarmonyMethod(prefix),
                     postfix: new HarmonyMethod(postfix));
                 _addWaterHooked = true;
-                DiagSwitch.Log(Plugin.LogTag + " 酒精畅通：临时换表补丁已挂上（WaterHelper.AddWater，懒挂，" + reason + "）");
             }
             catch (Exception e)
             {

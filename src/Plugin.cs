@@ -91,7 +91,6 @@ namespace TraitsProbablyFun
                 var ticker = new GameObject("DSP_LocaleTicker");
                 UnityEngine.Object.DontDestroyOnLoad(ticker);
                 ticker.AddComponent<WaterLocaleTicker>();
-                DiagSwitch.Log(LogTag + " 水质文本兜底：已挂重试心跳");
             }
             catch (Exception e)
             {

@@ -80,7 +80,6 @@ namespace TraitsProbablyFun
                         typeof(CreateNotePatch).GetMethod(nameof(Postfix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
                     _installed = true;
-                    DiagSwitch.Log(Plugin.LogTag + " 诗人仰慕者：纸条补丁已挂上（" + reason + "）");
                 }
                 catch (Exception e)
                 {
@@ -102,7 +101,6 @@ namespace TraitsProbablyFun
                     try { __result.unitValue = NoteValue; } catch { }
                     try { __result.SetGameItemType(LuxuryType); } catch { }
 
-                    DiagSwitch.Log(Plugin.LogTag + " 诗人仰慕者：纸条已改写（价值 " + NoteValue + " 信用点，奢侈品）");
                 }
                 catch (Exception e)
                 {
