@@ -88,6 +88,19 @@ if (Test-Path $wlAudit) {
     if ($LASTEXITCODE -ne 0) { throw "[ambition-whitelist] 有特质既不在白名单也不在排除表，构建中断（否则玩家永远抽不到它）" }
 }
 
+# 2026-12-07 反射门禁：禁止对「值类型」字段用 FieldRefAccess/MethodRefAccess/PropertyRefAccess。
+# 背景：0.9.807 被工坊扫描器拒载（reflection-external），根因就是
+#   AccessTools.FieldRefAccess<GameItemElement, bool>("destroyed") —— bool 是值类型私有字段，
+#   RefAccess 会生成 ref IL，扫描器判「通过反射访问系统和引擎的内部实现」。
+# ⚠「游戏自己的类型」**不是**安全理由（那一次栽的就是游戏类型）。
+# 值类型字段要改走 FieldInfo.GetValue/SetValue（装箱访问）。脚本：_tools\audit-reflection-gate.py
+$refAudit = Join-Path $root '..\_tools\audit-reflection-gate.py'
+if (Test-Path $refAudit) {
+    $refOut = & python $refAudit 2>&1
+    $refOut | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { throw "[reflection-gate] 有对值类型字段的 RefAccess，构建中断（上线会被工坊扫描器拒载）" }
+}
+
 & $dotnet build $project -c Release -nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
