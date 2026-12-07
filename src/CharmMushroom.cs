@@ -97,21 +97,90 @@ namespace TraitsProbablyFun
         ///
         /// 委托全是运行时字段、**不进存档**，所以两处都要挂：
         ///   · 工厂创建时（`DreamCapPatch` → `MakeFood`）—— 新买/新生成的梦帽菇；
-        ///   · 读档回填时（`OnLoaded`）—— 存档重建出来的梦帽菇（工厂不会重跑）。
+        ///   · 读档回填时（`OnLoaded`）—— 存档重建出来的梦帽菇（工厂不会重跑）；
+        ///   · **拖拽判定时**（`LazyAttachPatch`）—— 兜住所有漏网实例，见下。
+        ///
+        /// ⚠⚠ 2026-12-07 玩家「对梦帽菇使用咖啡豆没能变梦魇」的**真根因**：
+        ///   梦帽菇有贴图变种（`dream_cap_l` 大 / `dream_cap_s` 小，见
+        ///   PreBuiltItemHelper.cs:1696/1720/1744 —— 都是 `DirectoryMaster.Item("dream_cap")`
+        ///   再 `SetSpriteAndShape(..., "dream_cap_l")`，所以 **identifier 一律还是 `dream_cap`**，
+        ///   变种本身不影响这里的判断）。问题在于**挂载点覆盖不全**：
+        ///   上面两个时机只覆盖「工厂建出来的」和「读档重建的」，
+        ///   而 `PreBuiltItemHelper` 那几处变种、以及任何在我们补丁装好之前就已经存在的实例，
+        ///   都不会经过这两个时机 ⇒ 那些梦帽菇身上根本没有委托 ⇒ 拖过去没有任何反应。
+        ///   所以再补一层：在 `MayTarget / CanTarget / Target` 的 Prefix 里**惰性补挂**（幂等）。
+        ///
+        /// 幂等做法（项目铁律 §54）：委托本体用**静态单例**，不每次 new 闭包；
+        /// 用 `ReferenceEquals` 判是否已挂，已挂就直接返回（拖拽期间每帧都会调判定，不能有分配）。
         /// </summary>
         private static void AttachDragHooks(GameItem item)
         {
-            if (!Active || item == null) return;
+            if (item == null) return;
+            // ⚠ 顺序很重要：下面三个 Prefix 会被**所有**物品的拖拽判定调到（原版 MayTarget/CanTarget
+            //   是热点，悬停期间每帧都会调），所以先做便宜的 identifier 比较，确认是梦帽菇之后
+            //   才去查特质表 —— `Active` 走的是 `StartingOptions.Has`，要扫一遍已选特质列表。
             if (!string.Equals(item.identifier, DreamCapId, StringComparison.Ordinal)) return;
+            if (!Active) return;
             try
             {
-                item.mayItemTargetThisFunc = (GameItem src, GameItem self) => CanBrewWith(src, self);
-                item.canItemTargetThisFunc = (GameItem src, GameItem self) => CanBrewWith(src, self);
-                item.onItemTargetThisFunc = (GameItem src, GameItem self) => { TryBrewOnTarget(src, self); };
+                if (ReferenceEquals(item.mayItemTargetThisFunc, MayBrewHook)
+                    && ReferenceEquals(item.canItemTargetThisFunc, MayBrewHook)
+                    && ReferenceEquals(item.onItemTargetThisFunc, OnBrewHook))
+                {
+                    return;   // 已挂过，直接走人（避免每帧重新赋值）
+                }
+                item.mayItemTargetThisFunc = MayBrewHook;
+                item.canItemTargetThisFunc = MayBrewHook;
+                item.onItemTargetThisFunc = OnBrewHook;
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 魅惑菇：挂拖拽委托失败 " + e.Message);
+            }
+        }
+
+        // 静态单例委托（§54：不许每次 new 闭包 —— 拖拽判定每帧都会走到 AttachDragHooks）
+        private static readonly Func<GameItem, GameItem, bool> MayBrewHook = CanBrewWith;
+        private static readonly Action<GameItem, GameItem> OnBrewHook = TryBrewOnTarget;
+
+        /// <summary>
+        /// 惰性补挂：拖拽判定（`MayTarget` / `CanTarget` / `Target`）真的被调用时，顺手把
+        /// 双方的「梦帽菇拖拽委托」补齐。幂等、只读判据 + 一次委托赋值，不改变任何玩法状态。
+        ///
+        /// 原版这三个方法各自读哪一份委托（反编译核实 GameItem.cs）：
+        ///   · `MayTarget(targetItem)` :1017 → `targetItem.mayItemTargetThisFunc`
+        ///   · `CanTarget(targetItem)` :1060 → `targetItem.canItemTargetThisFunc`
+        ///   · `Target(targetItem)`    :1091 → `targetItem.onItemTargetThisFunc`
+        /// 正是我们挂的那三个字段，所以只要这两个实例身上挂上了，原版就会照常放行并执行。
+        /// 两个方向都挂（`__instance` 与 `targetItem`），不依赖「谁是被拖的那一方」。
+        /// </summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayTarget))]
+        internal static class LazyAttachMayTargetPatch
+        {
+            private static void Prefix(GameItem __instance, GameItem targetItem)
+            {
+                AttachDragHooks(__instance);
+                AttachDragHooks(targetItem);
+            }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.CanTarget))]
+        internal static class LazyAttachCanTargetPatch
+        {
+            private static void Prefix(GameItem __instance, GameItem targetItem)
+            {
+                AttachDragHooks(__instance);
+                AttachDragHooks(targetItem);
+            }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.Target))]
+        internal static class LazyAttachTargetPatch
+        {
+            private static void Prefix(GameItem __instance, GameItem targetItem)
+            {
+                AttachDragHooks(__instance);
+                AttachDragHooks(targetItem);
             }
         }
 
