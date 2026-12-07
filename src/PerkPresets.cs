@@ -58,7 +58,15 @@ namespace TraitsProbablyFun
             }
         }
 
-        private static void AddButtons()
+        /// <summary>
+        /// 挂「存读预设」按钮（幂等：先清后建，重复调用也只有一个按钮）。
+        ///
+        /// ⚠ 2026-12-07 审计：本类与 PerkTabs 都挂 NewGamePerksUI.Open 的 Postfix、先后不受控，
+        /// 所以改成**双入口收敛**——本类的 Postfix 调它；PerkTabs 在 BuildTabBar（RightSlot 必然就绪）
+        /// 之后也调它。RightSlot 未就绪时这里直接跳过（不回退 panel，坐标语义不同会错位），
+        /// 两个方向最终都恰好挂一个按钮、且必然挂在 RightSlot 上。
+        /// </summary>
+        internal static void AddButtons()
         {
             var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
             if (frame == null) return;
@@ -67,13 +75,20 @@ namespace TraitsProbablyFun
             var labelTemplate = frame.continueLabel;
             var parent = frame.panel != null ? (Transform)frame.panel : frame.transform;
 
-            // 幂等：先清掉上次挂的按钮（Open 会 Postfix 多次，否则窗口重开一次叠一个）
+            // 幂等：先清掉上次挂的按钮（Open 会 Postfix 多次，否则窗口重开一次叠一个）。
+            // ⚠ 2026-12-07：按钮现在挂在 PerkTabs.RightSlot（panel 的**孙子**）上，
+            //   `parent.GetChild(i)` 只查直接子节点会漏掉 ⇒ 两个容器都查一遍。
             try
             {
-                for (int i = parent.childCount - 1; i >= 0; i--)
+                for (int pass = 0; pass < 2; pass++)
                 {
-                    var c = parent.GetChild(i);
-                    if (c != null && c.name.StartsWith("dsp_preset_btn_")) UnityEngine.Object.Destroy(c.gameObject);
+                    var holder = pass == 0 ? parent : (PerkTabs.RightSlot != null ? (Transform)PerkTabs.RightSlot : null);
+                    if (holder == null) continue;
+                    for (int i = holder.childCount - 1; i >= 0; i--)
+                    {
+                        var c = holder.GetChild(i);
+                        if (c != null && c.name.StartsWith("dsp_preset_btn_")) UnityEngine.Object.Destroy(c.gameObject);
+                    }
                 }
             }
             catch { }
@@ -83,42 +98,39 @@ namespace TraitsProbablyFun
 
             const float btnW = PerkFilters.PresetButtonWidth, btnH = PerkFilters.PresetButtonHeight;
 
-            // 新位置（owner 2026-12-07「存读预设也挪到下一行的位置，放最左边」）：
-            //   · 纵向：与筛选控件同一纵带（PerkFilters.RowOffsetY() = -34 起，按钮高 26 ⇒ 底边 -60，
-            //     与筛选行底边完全对齐；再往下 6px 才是特质格顶边）；
-            //   · 横向：左锚点，左边缘 = 父容器左边 + LeftMargin(24)，右边缘 = 102。
-            //     owner 2026-12-07 二次反馈「往右边放一点，现在超框了」：按钮直接挂在 frame.panel
-            //     （1110 宽的原始面板矩形）上，而面板左侧有装饰边框、标签栏/特质格都从更靠里的
-            //     内容区开始；LeftMargin=10 时按钮几乎贴着面板左缘、视觉上压在框线上 ⇒ 改为 24，
-            //     左侧留出 24px 余量（右侧余量 = 1110 - 102 = 1008px）。
-            //     筛选行（来源/类型/点数/搜索输入框）左边界 = 面板宽 1110 - 475 = 635
-            //     ⇒ 按钮与筛选链之间空 635 - 102 = 533px，不碰撞。
+            // 最终位置（owner 2026-12-07「存读预设按键位置调整：放到特质分类的那一行的最右边」）：
+            //   · 父容器 = PerkTabs.RightSlot（右锚点容器：右边缘 = 内容框右边缘、顶边 = 原标题行顶边，
+            //     与分类标签/来源/类型/搜索同一套坐标系）。RightSlot **跨 Open 持久存在**
+            //     （EnsureRightSlot 只在父变化时销毁重建）。
+            //   · 纵向：与分类标签**同行** —— 标签行高 30（PerkTabs.TabRowHeight），按钮高 26
+            //     ⇒ 顶边 y = -2 居中（标签行 y 0..-30，按钮 y -2..-28）。
+            //   · 横向：右锚点（pivot=(1,1)），右边缘 = 容器右边缘 - RightMargin(10)，与搜索框同边距
+            //     ⇒ anchoredPosition.x = -(10 + 78) = -88。
+            //     分类标签只占左侧 ~682px，右端整段空闲；下一行的筛选链（来源/类型/点数/搜索）
+            //     在 y -34 以下，与本按钮不同行，不碰撞。
             //
-            // ⚠ RowOffsetY 是相对**原版「可用特性」标题行顶边**（标签栏 rect 复刻它），不是相对面板顶边：
-            //   标题行本身距面板顶还有一段。所以先把标题行顶边换算成父容器局部 y（prt 坐标），再叠加
-            //   RowOffsetY，否则按钮会整体上浮、压到分类标签那一行。
-            float rowY = PerkFilters.RowOffsetY();
-            try
+            // ⚠ 2026-12-07 审计修复（挂载时序）：本类与 PerkTabs 都挂 NewGamePerksUI.Open 的 Postfix，
+            //   先后由 PatchAll 的类型枚举顺序决定、不受我们控制。若本类先跑，此刻 RightSlot 可能
+            //   还是 Unity-null（上个窗口关闭时随面板销毁）——**旧代码这时回退挂到 panel 上**，
+            //   坐标语义变成「panel 顶边」而非「标题行顶边」⇒ 按钮纵向错位且每次打开都错。
+            //   现在改成：RightSlot 未就绪就**不挂**（不再回退），由 PerkTabs 的 Open Postfix 在
+            //   BuildTabBar（RightSlot 必然就绪）之后回调 AddButtons() 补挂。两个方向都收敛：
+            //     · PerkTabs 先跑：建好 RightSlot → 回调补挂 → 本类 Postfix 再跑一次 = 清理重建（幂等）；
+            //     · 本类先跑：RightSlot 未就绪 → 跳过 → PerkTabs 后跑时回调补挂。
+            if (PerkTabs.RightSlot == null)
             {
-                var prt = parent as RectTransform;
-                var labelRt = frame.availableLabel != null ? frame.availableLabel.rectTransform : null;
-                if (prt != null && labelRt != null)
-                {
-                    var corners = new Vector3[4];
-                    labelRt.GetWorldCorners(corners);                          // [1] = 左上角
-                    rowY += prt.InverseTransformPoint(corners[1]).y - prt.rect.yMax;
-                }
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：RightSlot 未就绪，按钮挂载交给 PerkTabs 回调补挂");
+                return;
             }
-            catch { }
-            Vector2 pos = new Vector2(PerkFilters.LeftMargin, rowY);
+            Transform host = (Transform)PerkTabs.RightSlot;
+            Vector2 pos = new Vector2(-(PerkFilters.RightMargin + btnW), -2f);
 
             EnsureDefaults();   // 第一次用：槽 1~3 塞三套示例组合（只塞空槽）
 
-            AddButton(parent, btnTemplate, labelTemplate, PresetLabel("dsp_preset_open", "存读预设"), pos, btnW, btnH, PresetWindow.Open, true);
+            AddButton(host, btnTemplate, labelTemplate, PresetLabel("dsp_preset_open", "存读预设"), pos, btnW, btnH, PresetWindow.Open);
             DiagSwitch.Log(Plugin.LogTag + " 开局预设：已挂「存读预设」按钮（尺寸 " + btnW + "x" + btnH
-                      + "，左锚点 x=" + PerkFilters.LeftMargin + "，与筛选行同一纵带 y=" + rowY
-                      + "，面板宽=" + panelW + "），窗口里 " + SlotCount + " 个槽（" + SlotsPerPage
-                      + " 个/页 × " + PageCount + " 页）");
+                      + "，右锚点 x=" + pos.x + "，分类标签行最右、y=-2 居中；宿主=PerkTabs.RightSlot），窗口里 "
+                      + SlotCount + " 个槽（" + SlotsPerPage + " 个/页 × " + PageCount + " 页）");
             try
             {
                 DiagSwitch.Log(Plugin.LogTag + " 界面几何：panel=" + RectInfo(frame.panel)

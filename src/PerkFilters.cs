@@ -66,15 +66,13 @@ namespace TraitsProbablyFun
         //   · 搜索框可用文本区：最保守按 35px 内边距算 = 180 - 35 = 145px ≥ 120px（打字看得见）。
         //   · 三个下拉不必压缩：来源 150 时 caption 文本区 = 150 - 35 = 115px，
         //     「来源：所有」5 个全角字 ≈70px，仍有余量。
-        // 2026-12-07（owner「存读预设也挪到下一行的位置，放最左边」）：
-        //   本行最左端是「存读预设」按钮（PerkPresets）：左锚点、左边缘 = LeftMargin(24)，宽 78 ⇒ 右边缘 102。
-        //   与本行左边界 635 中间空 533px，不碰撞；LeftMargin 从 10 调到 24 见 PerkPresets 的「超框」说明。
-        //   同一纵带的组头小字（PerkTabs 的 hrt）从 RowLeftReservedX()（= 24 + 78 + 8 = 110）起，给按钮让位。
-        // 顺序（左→右）：存读预设 | 组头小字 | ……空…… | 来源 | 类型 | 点数 | 搜索输入框。
-        //   面板实际宽度由右/左锚点自动适配，不写死。
+        // 2026-12-07 三改（owner「存读预设按键位置调整：放到特质分类的那一行的最右边」）：
+        //   「存读预设」按钮从本行（筛选行）**挪回分类标签行的最右端**（PerkPresets 实现：
+        //   挂 PerkTabs.RightSlot、右锚点 x=-(RightMargin+78)、y=-2 在标签行内居中）。
+        //   本行（筛选行）从左到右只剩：组头小字 | ……空…… | 来源 | 类型 | 点数 | 搜索输入框；
+        //   组头小字回到左端 x=2 起（撤回 110px 让位，见 PerkTabs 的组头注释）。
         internal const float RightMargin = 10f;      // 控件组距父容器右边缘
-        internal const float LeftMargin = 24f;       // 本行左端留白（「存读预设」按钮左边缘）
-        internal const float PresetButtonWidth = 78f;   // 「存读预设」按钮宽（PerkTabs 的组头小字据此让位）
+        internal const float PresetButtonWidth = 78f;   // 「存读预设」按钮宽（PerkPresets 用，挂在标签行最右）
         // 与同一行三个下拉的 DropHeight 一致（原来 28 vs 26 差 2px，同排看起来不齐）。
         internal const float PresetButtonHeight = 26f;
         internal const float SourceWidth = 150f;     // 本体 150；太长的 mod 名靠展开列表放宽（SourceListWidth）
@@ -99,15 +97,6 @@ namespace TraitsProbablyFun
         /// 不再与分类标签抢同一行。
         /// </summary>
         internal static float RowOffsetY() { return -(PerkTabs.TabRowHeight + 4f); }
-
-        /// <summary>「存读预设」按钮右边缘（本行左锚点坐标：从左往右，0 = 父容器左边缘）。</summary>
-        internal static float PresetButtonRightX() { return LeftMargin + PresetButtonWidth; }
-
-        /// <summary>
-        /// 本行左端为「存读预设」按钮预留到的 x（按钮右边缘再留 8px 间隙）。
-        /// PerkTabs 的组头小字（hrt）与本行同一纵带、也左对齐，从这之后起，避免被按钮压住。
-        /// </summary>
-        internal static float RowLeftReservedX() { return PresetButtonRightX() + 8f; }
 
         /// <summary>
         /// 把控件钉到右锚点坐标系：右边缘 = 父容器右边缘 + x（x 为负），顶边 = 父容器顶边 + RowOffsetY。

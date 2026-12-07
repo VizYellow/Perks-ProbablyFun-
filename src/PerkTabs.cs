@@ -103,6 +103,12 @@ namespace TraitsProbablyFun
                 try { PerkFilters.OnOpen(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：挂下拉条失败 " + e.Message); }
                 // 搜索框也挂在这一行（必须最后做：标签栏每次 Open 重建，先建栏再挂控件）
                 try { PerkSearch.OnTabBarBuilt(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质搜索：挂搜索框失败 " + e.Message); }
+                // 2026-12-07 审计：「存读预设」按钮的宿主是本类的 RightSlot，而 PerkPresets 与本类
+                //   都挂 NewGamePerksUI.Open 的 Postfix、先后不受控。若 PerkPresets 先跑，RightSlot
+                //   可能尚未创建 ⇒ 它会跳过（不再回退 panel，坐标语义不同会错位）。这里在 BuildTabBar
+                //   之后补一次挂载调用：RightSlot 此刻必然就绪。AddButtons 幂等（先清后建），
+                //   两个入口谁先谁后最终都恰好一个按钮。
+                try { PerkPresets.AddButtons(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开局预设：补挂按钮失败 " + e.Message); }
             }
         }
 
@@ -159,30 +165,16 @@ namespace TraitsProbablyFun
                 x += TabWidth + TabGap;
             }
 
-            // 组头一行小字：挪到标签行**下方**（owner 2026-12-05 把下拉/搜索挪进标签行右侧，
+            // 组头一行小字：标签行**下方**（owner 2026-12-05 把下拉/搜索挪进标签行右侧，
             // 这里再占右端会和它们重叠），显示「当前分组 · 数量」。
-            // 2026-12-07：同一纵带最左边挂上了「存读预设」按钮（PerkPresets，左锚点、面板左边 +24 起、宽 78），
-            // 组头小字改为从该按钮右侧 8px 起（PerkFilters.RowLeftReservedX()），否则会被按钮底板压住。
+            // 2026-12-07 三改：owner 把「存读预设」按钮挪到了**分类标签行最右**（PerkPresets），
+            // 本行左端不再有按钮占位 ⇒ 组头小字从左端 x=2 起、占满整行宽（撤回 110px 的让位）。
             if (_groupHeader != null)
             {
                 try { UnityEngine.Object.Destroy(_groupHeader.gameObject); } catch { }
                 _groupHeader = null;
             }
             float hx = 2f, hw = TabRowRightX - 4f;
-            try
-            {
-                var prt = parent as RectTransform;
-                if (prt != null)
-                {
-                    var hc = new Vector3[4];
-                    barRt.GetWorldCorners(hc);                                     // [0] = 左下角
-                    float barLeft = prt.InverseTransformPoint(hc[0]).x - prt.rect.xMin;  // 标签栏左边缘相对父容器左边
-                    hx = PerkFilters.RowLeftReservedX() - barLeft;
-                    hw = TabRowRightX - 4f - hx;
-                    if (hw < 40f) { hx = 2f; hw = TabRowRightX - 4f; }              // 算不出来时退回原样
-                }
-            }
-            catch { }
             var hgo = new GameObject("dsp_perk_group_header");
             var hrt = hgo.AddComponent<RectTransform>();
             hgo.transform.SetParent(barRt, false);
