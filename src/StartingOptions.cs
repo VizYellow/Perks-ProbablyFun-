@@ -896,6 +896,21 @@ namespace TraitsProbablyFun
                     case PerkShawshank:
                     case PerkWallExpansion: Shawshank.Setup(); break;
                     case PerkNoQuestions: NewPerks.ApplyCleanSlate(); break;
+                    // 2026-12-07（工坊玩家「无无」：「雄星壮志选了索耶的伙计后，清洁服务变免费，
+                    //   但地下交易清单没有送来」）：
+                    //   原版「索耶的伙计」的效果分两处、而且**只有一处能周中生效**：
+                    //     ① 清洁服务免费 —— `StoreService.cs:246/253` 纯看 `IsSawyerCrew()`，
+                    //        特性在列表里就生效 ⇒ 周中拿到**自动**就免费（玩家看到的就是这个）。
+                    //     ② 地下交易所解锁 —— 原版有两条路：`StoreClientManager.cs:795`
+                    //        `HandleSawyerCrewClient` 要求 `dayCounter == 1 && !skipIntro`（**只有开局**），
+                    //        以及 `:816` `HandleAlwayClient` 的 `dayCounter == 25`（**任何人都行**，
+                    //        但只在第 25 天那一刻判定一次）。
+                    //   ⇒ 周中拿到索耶时，①已过第 1 天、②若已过第 25 天也补不上，
+                    //     玩家就只拿到免费清洁、没有地下交易。
+                    //   这里补一次：特性生效且交易所还没解锁 → 直接 unlocked（不依赖天数）。
+                    case SawyerCrewPerkId:
+                        GrantUndergroundExchange(reason);
+                        break;
                     case PerkMortgage: NewPerks.ApplyMortgage(); break;
                     case PerkWildFavor: NewPerks.GrantWildFavor(); break;
                     case PerkSelfBuilt: NewPerks.ApplySelfBuilt(); break;
@@ -1234,6 +1249,37 @@ namespace TraitsProbablyFun
                 try { if (Has(id)) list.Add(id); } catch { }
             }
             return list;
+        }
+
+        // ---------------- 特质：索耶的伙计 ----------------
+
+        /// <summary>
+        /// 周中拿到「索耶的伙计」时补上「地下交易所解锁」。
+        ///
+        /// 原版这个效果只有两条入口、且都是**开局那一刻**判定的：
+        ///   · `StoreClientManager.cs:795` HandleSawyerCrewClient —— `dayCounter == 1 &amp;&amp; !skipIntro`；
+        ///   · `StoreClientManager.cs:816` HandleAlwayClient —— `dayCounter == 25`（任何人都会走，但只在当天判一次）。
+        /// 所以周中（雄星壮志 / 心灵重编程器）拿到它时：清洁免费（`StoreService.cs:246/253` 纯看特性，会自动生效），
+        /// 但「地下交易清单」补不上 —— 玩家「无无」2026-12-07 报的就是这个。
+        ///
+        /// 这里直接置解锁位（原版自己的写法，见 `NewGameData.cs:187` / `StartType.cs:187`）：
+        /// `PlayerStore.Instance.exchangeManager.isExchangeUnlocked = true;`
+        /// 不去伪造那个介绍客户（那样会额外弹一段剧情、还要处理 isSawyerDead 分支），只把「能不能用」补齐。
+        /// </summary>
+        internal static void GrantUndergroundExchange(string reason)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null || store.exchangeManager == null) return;
+                if (store.exchangeManager.isExchangeUnlocked) return;   // 已经解锁，无事可做
+                store.exchangeManager.isExchangeUnlocked = true;
+                Debug.Log(Plugin.LogTag + " 索耶的伙计：" + reason + " → 地下交易所已解锁（周中补发）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 索耶的伙计：补解锁地下交易所失败 " + e.Message);
+            }
         }
 
         // ---------------- 特质：冶炼 ----------------
