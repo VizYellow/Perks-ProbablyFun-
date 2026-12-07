@@ -36,10 +36,15 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>门控入口：诊断模式开着才真正打日志。散落的诊断 Debug.Log 一律改调这个。</summary>
+        /// <summary>门控入口：诊断模式开着才真正打日志。散落的诊断 Debug.Log 一律改调这个。
+        /// ⚠ 2026-12-07 全库降噪（调用点 293 → 1176）后改为**直接读 `_enabled` 字段**，不再走
+        ///   `Enabled` 属性。原因：属性每次都会 `Init()`，而 `Init()` 一旦被**早于 Plugin.OnEnable**
+        ///   的某个调用触发（补丁体 / 静态构造链里），就会把 `_init` 置真、真正的注册被跳过 ⇒
+        ///   设置项永久缺失。改成裸字段读没有这个时序依赖：OnEnable 之前一律 false（=静默），
+        ///   与「默认关」的语义一致。</summary>
         internal static void Log(string message)
         {
-            if (!Enabled) return;
+            if (!_enabled) return;
             try { Debug.Log(Plugin.LogTag + " " + message); } catch { }
         }
 
@@ -52,7 +57,7 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static void Warn(string message)
         {
-            if (!Enabled) return;
+            if (!_enabled) return;   // 同 Log：裸字段读，避免早期调用把 Init 提前消费掉
             try { Debug.Log(Plugin.LogTag + " (诊断)" + message); } catch { }
         }
 
