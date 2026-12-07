@@ -23,6 +23,7 @@ namespace TraitsProbablyFun
 
         private static bool _installed;
         private static int _cashBefore;
+        private static bool _loggedFirstCall;
 
         /// <summary>由 DeferredPatches 在读档 / 开门 / 新局时调用（幂等）。</summary>
         internal static bool EnsureInstalled(string reason)
@@ -58,6 +59,15 @@ namespace TraitsProbablyFun
         {
             var store = PlayerStore.Instance;
             _cashBefore = store != null ? store.playerCash : 0;
+            // 2026-12-07 诊断（一次性）：玩家确认「全花信用点、诊断模式开着、却一行日志都没有」，
+            // 这只能说明补丁没跑或 Active=false。这里在**每个会话第一次**被调到时打一行，把
+            // 「补丁动了没」与「特质激活没」一次钉死（之后不再打，不刷屏）。
+            if (!_loggedFirstCall)
+            {
+                _loggedFirstCall = true;
+                Debug.Log(Plugin.LogTag + " 多充多送：买升级前 Cash=" + _cashBefore
+                          + " Active=" + Active + "（本行每会话只打一次，用来判断补丁有没有跑）");
+            }
         }
 
         private static void BuyPostfix()
