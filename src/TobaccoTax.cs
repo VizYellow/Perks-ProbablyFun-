@@ -41,10 +41,11 @@ namespace TraitsProbablyFun
         /// <summary>
         /// 只在「玩家把香烟卖给顾客」时加价。`GetNegociatedValue()` 本身没有方向，
         /// `PlayerStore.BuyItem` 也用它算**玩家买入价** —— 无条件 ×1.5 会让玩家收烟时反而多付 50%。
-        /// 由 `SellItem` 的 Prefix/Postfix 置位（同一个线程内同步调用）。
+        ///
+        /// ⚠ 2026-12-07：这里原先是 `[HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.SellItem))]`
+        ///   跟在这个方法**上面**的悬空特性（SellItem 的补丁早就删了，剩下这个空特性挂在一个普通方法上，
+        ///   既无意义又容易在以后被人误读成「SellItem 有补丁」）。已删除。
         /// </summary>
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.SellItem))]
-
         private static bool IsCigarette(GameItem item)
         {
             if (item == null) return false;
@@ -94,6 +95,73 @@ namespace TraitsProbablyFun
             return _priceDepth == 1;
         }
 
+        // ---------------------------------------------------------------- 回喂守卫（幂等）
+        //
+        // ⚠⚠ 2026-12-07 玩家二次反馈「烟草税还在不停上涨」：
+        //   实测售价 = 45 × 1.5ⁿ，n 每秒约 +8（两帧截图 45×1.5^44 与 45×1.5^60），
+        //   去掉特质就恢复正常 ⇒ 是我们的 ×1.5 被反复应用在**同一件物品**上。
+        //   深度守卫只能挡住「同一帧内的嵌套调用」；挡不住下面这种：
+        //     调用方把我们加价后的结果**又当成基数**再问一次价格
+        //     （估价单/价格 UI 反复刷新并缓存上次结果、或条装 mod 把整条价回填给每包）。
+        //   ⇒ 加一层「按物品记住上一次输出」的幂等守卫：某次调用的**输入**正好等于
+        //     我们上一次给这件物品的**输出**时，说明它已经是加价后的值，直接放行不再乘。
+        //     正常重复查询（输入仍是原价 45）不受影响，每次都会正确地乘一次。
+        private sealed class MarkedBox
+        {
+            internal long Out;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox>
+            _lastNeg = new System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox>();
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox>
+            _lastCur = new System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox>();
+
+        /// <summary>这个输入是不是我们自己上一次的输出（= 已经被加过价了）。</summary>
+        private static bool _feedBackLogged;
+
+        private static bool AlreadyMarked(
+            System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox> table,
+            GameItem item, long incoming)
+        {
+            if (item == null || incoming <= 0) return false;
+            MarkedBox box;
+            if (!table.TryGetValue(item, out box) || box == null || box.Out != incoming) return false;
+            if (!_feedBackLogged)
+            {
+                _feedBackLogged = true;
+                DiagSwitch.Log(Plugin.LogTag + " 烟草税：检测到价格回喂（输入 " + incoming
+                    + " 等于上次加价结果，物品 " + (item.identifier ?? "?") + "）——已跳过二次加价");
+            }
+            return true;
+        }
+
+        private static void RememberMarked(
+            System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox> table,
+            GameItem item, long marked)
+        {
+            if (item == null || marked <= 0) return;
+            try
+            {
+                MarkedBox box;
+                if (table.TryGetValue(item, out box) && box != null)
+                {
+                    box.Out = marked;
+                }
+                else
+                {
+                    box = new MarkedBox { Out = marked };
+                    table.Add(item, box);
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 失控保护：加价后的值超过这个数就不再乘（正常香烟单价是几十~几百，
+        /// 一旦跑到千万级必然是有回喂环路，宁可停在当前值也不要继续放大）。
+        /// </summary>
+        private const long RunawayCap = 10_000_000L;
+
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
         internal static class NegotiatedValuePatch
         {
@@ -110,7 +178,11 @@ namespace TraitsProbablyFun
  // guaranteed by IsCigarette (owned by the player), so drop the gate.
                     if (!IsCigarette(__instance)) return;    // 先做便宜的判定，再问特质开关
                     if (!Active) return;
-                    __result = MarkedUp(__result);
+                    if (__result >= RunawayCap) return;                          // 失控保护
+                    if (AlreadyMarked(_lastNeg, __instance, __result)) return;    // 回喂：已加过价
+                    long marked = MarkedUp(__result);
+                    RememberMarked(_lastNeg, __instance, marked);
+                    __result = marked;
                 }
                 catch { }
             }
@@ -138,7 +210,11 @@ namespace TraitsProbablyFun
                     if (!IsTopLevelPrice()) return;   // 嵌套层：不加价（见 _priceDepth 注释）
                     if (!IsCigarette(__instance)) return;
                     if (!Active) return;
-                    __result = MarkedUp(__result);
+                    if (__result >= RunawayCap) return;                          // 失控保护
+                    if (AlreadyMarked(_lastCur, __instance, __result)) return;    // 回喂：已加过价
+                    long marked = MarkedUp(__result);
+                    RememberMarked(_lastCur, __instance, marked);
+                    __result = marked;
                 }
                 catch { }
             }
