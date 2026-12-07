@@ -21,41 +21,26 @@ namespace TraitsProbablyFun
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkBulkRecharge);
 
-        private static bool _installed;
         private static int _cashBefore;
         private static bool _loggedFirstCall;
 
         /// <summary>由 DeferredPatches 在读档 / 开门 / 新局时调用（幂等）。</summary>
         internal static bool EnsureInstalled(string reason)
         {
-            if (_installed) return true;
-            try
-            {
-                var m = AccessTools.Method(typeof(WildNetworkUI), "OnUseClicked");
-                if (m == null)
-                {
-                    DiagSwitch.Warn(Plugin.LogTag + " 多充多送：找不到 WildNetworkUI.OnUseClicked，下次再试");
-                    return false;
-                }
-                var h = new Harmony(Plugin.ModId + ".bulkrecharge");
-                h.Patch(m, prefix: Har(nameof(BuyPrefix)), postfix: Har(nameof(BuyPostfix)));
-                _installed = true;
-                return true;
-            }
-            catch (Exception e)
-            {
-                DiagSwitch.Warn(Plugin.LogTag + " 多充多送：挂补丁失败（下次再试）" + e.Message);
-                return false;
-            }
+            // ⚠ 2026-12-07：改成**属性式静态挂载**（见文件末尾 OnUseClickedPatch）。
+            //   原来这里在运行时用 AccessTools 找方法再 Patch，玩家实测「选了特质、花了信用点、
+            //   诊断模式开着，一行日志都没有」⇒ 运行时那条路根本没生效（找不到方法或懒挂链没跑到）。
+            //   属性补丁跟全库 431 个补丁走同一条 PatchAll 路，构建期有 harmony-gate 校验，
+            //   不再依赖 DeferredPatches 的调用时机。
+            return true;
         }
-
         private static HarmonyMethod Har(string name)
         {
             return new HarmonyMethod(typeof(BulkRecharge).GetMethod(name,
                 System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic));
         }
 
-        private static void BuyPrefix()
+        internal static void BuyPrefix()
         {
             var store = PlayerStore.Instance;
             _cashBefore = store != null ? store.playerCash : 0;
@@ -70,7 +55,7 @@ namespace TraitsProbablyFun
             }
         }
 
-        private static void BuyPostfix()
+        internal static void BuyPostfix()
         {
             try
             {
@@ -99,5 +84,16 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(Plugin.LogTag + " 多充多送：返恩惠失败 " + e.Message);
             }
         }
+    }
+
+    /// <summary>
+    /// 多充多送：`WildNetworkUI.OnUseClicked`（购买网络升级的唯一入口）上的属性补丁。
+    /// Prefix 记购买前现金，Postfix 按「实际花掉的信用点」1:1 返还王尔德恩惠。
+    /// </summary>
+    [HarmonyPatch(typeof(WildNetworkUI), "OnUseClicked")]
+    internal static class BulkRechargeOnUsePatch
+    {
+        private static void Prefix() { BulkRecharge.BuyPrefix(); }
+        private static void Postfix() { BulkRecharge.BuyPostfix(); }
     }
 }
