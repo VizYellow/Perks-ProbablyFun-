@@ -56,13 +56,13 @@ namespace TraitsProbablyFun
         //     ⇒ 顶边在标签按钮底边之下 4px；底边距下方特质格顶边 6px（Grid 顶边在右槽 y=-66）
         //
         //   从右往左（x 为相对父容器右边缘的负数）：搜索输入框 | 点数 | 类型 | 来源
-        //     -10 ┤ [搜索 180]            左边缘 -190
-        //    -193 ┤ [点数 58]             左边缘 -251
-        //    -254 ┤ [类型 68]             左边缘 -322
-        //    -325 ┤ [来源 150]            左边缘 -475
+        //    -250 ┤ [搜索 180]            左边缘 -430
+        //    -433 ┤ [点数 58]             左边缘 -491
+        //    -494 ┤ [类型 68]             左边缘 -562
+        //    -565 ┤ [来源 150]            左边缘 -715
         //
-        // 整行含右边距 = 10 + 180 + 3 + 58 + 3 + 68 + 3 + 150 = 475
-        // 面板父宽实测 1110（prefab Panel 1110×958）⇒ 本行左边界 = 1110 - 475 = 635。
+        // 整行占宽 = 180 + 3 + 58 + 3 + 68 + 3 + 150 = 465；右侧再留 RowRightOffset(250)
+        // 面板父宽实测 1110（prefab Panel 1110×958）⇒ 右边缘 = 1110 - 250 = 860，左边界 = 860 - 465 = 395。
         //   · 搜索框可用文本区：最保守按 35px 内边距算 = 180 - 35 = 145px ≥ 120px（打字看得见）。
         //   · 三个下拉不必压缩：来源 150 时 caption 文本区 = 150 - 35 = 115px，
         //     「来源：所有」5 个全角字 ≈70px，仍有余量。
@@ -71,7 +71,14 @@ namespace TraitsProbablyFun
         //   挂 PerkTabs.RightSlot、右锚点 x=-(RightMargin+78)、y=-2 在标签行内居中）。
         //   本行（筛选行）从左到右只剩：组头小字 | ……空…… | 来源 | 类型 | 点数 | 搜索输入框；
         //   组头小字回到左端 x=2 起（撤回 110px 让位，见 PerkTabs 的组头注释）。
-        internal const float RightMargin = 10f;      // 控件组距父容器右边缘
+        internal const float RightMargin = 10f;      // 「存读预设」按钮距父容器右边缘（挂在标签行）
+        // ⚠ 2026-12-07 owner「特质下拉框和搜索大大往左放」：筛选行整体左移 240px。
+        //   原来 SearchX() 直接用 RightMargin(=10)，整组贴死在面板右边缘（右边缘 1100、左边缘 635）。
+        //   现在用本常量：右边缘 = 1110 − 250 = 860，左边界 = 860 − 475 = 385。
+        //   · 不与左端组头小字（x=2 起、短文案，远在 385 左侧）重叠；
+        //   · 右侧仍留 250px 空，不与「存读预设」按钮（标签行最右，y 在标签行内）冲突；
+        //   · 三个下拉与搜索框的内部相对位置不变，整组平移，算式见下方注释块。
+        internal const float RowRightOffset = 250f;
         internal const float PresetButtonWidth = 78f;   // 「存读预设」按钮宽（PerkPresets 用，挂在标签行最右）
         // 与同一行三个下拉的 DropHeight 一致（原来 28 vs 26 差 2px，同排看起来不齐）。
         internal const float PresetButtonHeight = 26f;
@@ -90,7 +97,12 @@ namespace TraitsProbablyFun
         /// <summary>点数下拉右边缘。</summary>
         internal static float PointX() { return SearchX() - SearchWidth - DropGap; }
         /// <summary>搜索输入框右边缘（常驻，最右侧）。</summary>
-        internal static float SearchX() { return -RightMargin; }
+        /// <remarks>
+        /// ⚠ 用**筛选行专用**的 `RowRightOffset`，不是 `RightMargin`。
+        /// `RightMargin` 还被「存读预设」按钮（PerkPresets.cs:125）共用，那个挂在**标签行**上；
+        /// owner 只要求「特质下拉框和搜索」大大往左放，不能连带把预设按钮也拖走。
+        /// </remarks>
+        internal static float SearchX() { return -RowRightOffset; }
         /// <summary>
         /// 标签栏**下方独立一行**：顶边 = 标签按钮底边（-TabRowHeight）再下 4px。
         /// 标签按钮高 30 ⇒ 本行顶边 -34、底边 -60（高 26），恰好在下方特质格顶边（-66）之上 6px，
