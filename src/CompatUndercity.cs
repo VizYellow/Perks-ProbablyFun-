@@ -45,7 +45,7 @@ namespace TraitsProbablyFun
             try
             {
                 _present = AccessTools.TypeByName("UndercityRedemption.CacheContainer") != null;
-                if (_present) Debug.Log(Plugin.LogTag + " 墙洞特质：检测到《下城区的救赎》，改用它的破洞容量系统");
+                if (_present) DiagSwitch.Log(Plugin.LogTag + " 墙洞特质：检测到《下城区的救赎》，改用它的破洞容量系统");
             }
             catch { _present = false; }
             return _present;
@@ -135,13 +135,13 @@ namespace TraitsProbablyFun
 
                 if (changed > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 墙洞特质：破洞容量已设为 " + HoleCells + " 格（"
+                    DiagSwitch.Log(Plugin.LogTag + " 墙洞特质：破洞容量已设为 " + HoleCells + " 格（"
                               + reason + "，改了 " + changed + " 个）");
                 }
                 else if (found == 0 && _warnedMissingCache < 2)
                 {
                     _warnedMissingCache++;
-                    Debug.Log(Plugin.LogTag + " 墙洞特质：还没找到壁纸后的破洞容器（" + reason + "），下次再试");
+                    DiagSwitch.Log(Plugin.LogTag + " 墙洞特质：还没找到壁纸后的破洞容器（" + reason + "），下次再试");
                 }
             }
             catch (Exception e)

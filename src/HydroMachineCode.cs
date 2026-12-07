@@ -106,7 +106,7 @@ namespace TraitsProbablyFun
                     try { RunNight(cur, fixedSlots, fixedOut, "全局扫描"); }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：全局扫描结算异常 " + e.Message); }
                 };
-                Debug.Log(Plugin.LogTag + " 水管水培：纸条的每晚回调已绑定（槽 " + slots.Count + " 个）");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：纸条的每晚回调已绑定（槽 " + slots.Count + " 个）");
             }
             catch (Exception e)
             {
@@ -173,7 +173,7 @@ namespace TraitsProbablyFun
             }
             if (done > 0)
             {
-                Debug.Log(Plugin.LogTag + " 水管水培：纸条机器结算完成（" + reason + "）—— 推进 " + done
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：纸条机器结算完成（" + reason + "）—— 推进 " + done
                           + " 槽，收成 " + harvested + " 槽，产出斗 " + CountOf(output) + " 件");
             }
         }
@@ -193,7 +193,7 @@ namespace TraitsProbablyFun
             {
                 StartGrowingPort(machine, seed);
                 HydroQuestion.ApplyGrowingPrefixForMachine(seed);
-                Debug.Log(Plugin.LogTag + " 水管水培：开始生长（原版 StartGrowing）" + seed.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：开始生长（原版 StartGrowing）" + seed.identifier
                           + "，总量 " + HydroponicHelper.GetRequiredProgress(seed));
             }
             else
@@ -205,7 +205,7 @@ namespace TraitsProbablyFun
                 if (assoc != mid && mid != 0)
                 {
                     seed.ModifyTag("ASSOCIATED_HYDROPONIC_ID", st => st.Enable().SetInt(mid));
-                    Debug.Log(Plugin.LogTag + " 水管水培：老档迁移 —— " + seed.identifier + " 的关联机器 "
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：老档迁移 —— " + seed.identifier + " 的关联机器 "
                               + assoc + " → " + mid + "（进度保持 " + ProgressOf(seed) + "）");
                 }
             }
@@ -272,7 +272,7 @@ namespace TraitsProbablyFun
             try { seed.ModifyTag("GROWING_PROGRESS", st => st.Enable().SetInt(next)); } catch { }
             if (next < max)
             {
-                Debug.Log(Plugin.LogTag + " 水管水培：" + seed.identifier + " " + next + "/" + max);
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：" + seed.identifier + " " + next + "/" + max);
                 return true;
             }
 
@@ -295,7 +295,7 @@ namespace TraitsProbablyFun
             int afterCount = CountOf(output);
             int deliveredDelta = s_deliverPlaced - placedBefore;
             bool delivered = deliveredDelta > 0 || afterCount > beforeCount;
-            Debug.Log(Plugin.LogTag + " 水管水培：收成 → 产出斗 " + beforeCount + "→" + afterCount
+            DiagSwitch.Log(Plugin.LogTag + " 水管水培：收成 → 产出斗 " + beforeCount + "→" + afterCount
                       + "，Deliver 落地 " + deliveredDelta + " 件 / 没落地 "
                       + (s_deliverOrphaned - orphanedBefore) + " 件（"
                       + (delivered ? "有产出" : "没产出") + "）");
@@ -314,7 +314,7 @@ namespace TraitsProbablyFun
                 {
                     // 植物表缺项、种子上也没有 HARVEST_ITEM_ID → 收不出任何东西。
                     // 保留植物（下面统一回退进度），绝不造 dummy 假物品塞给玩家。
-                    Debug.LogWarning(Plugin.LogTag + " 水管水培：" + seed.identifier
+                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培：" + seed.identifier
                                      + " 没有收获物 id（植物表缺项 / 不是水培作物）→ 保留植物，不收获，也不造 dummy 物品");
                 }
                 else
@@ -340,12 +340,12 @@ namespace TraitsProbablyFun
                         if (PlaceProduce(produce, output))
                         {
                             delivered = true;
-                            Debug.Log(Plugin.LogTag + " 水管水培：" + seed.identifier
+                            DiagSwitch.Log(Plugin.LogTag + " 水管水培：" + seed.identifier
                                       + " 原版收获一件都没交付 → 兜底直接发 1 件 " + harvestId);
                         }
                         else
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 水管水培：兜底那件 " + harvestId
+                            DiagSwitch.Warn(Plugin.LogTag + " 水管水培：兜底那件 " + harvestId
                                              + " 产出斗和物品栏都放不下（已销毁），按「没产出」处理");
                         }
                     }
@@ -362,7 +362,7 @@ namespace TraitsProbablyFun
                 // 不要重新问 `GetRequiredProgress` —— 多年生第二轮之后两者可能不同。
                 int backProgress = Math.Max(0, max - 1);
                 try { seed.ModifyTag("GROWING_PROGRESS", st => st.Enable().SetInt(backProgress)); } catch { }
-                Debug.LogWarning(Plugin.LogTag + " 水管水培：槽里那颗 " + seed.identifier
+                DiagSwitch.Warn(Plugin.LogTag + " 水管水培：槽里那颗 " + seed.identifier
                                  + " 一点产出都没有（产出斗 " + beforeCount + "→" + afterCount
                                  + "，收获物 id=" + (harvestId ?? "?") + "）→ 进度回退到 "
                                  + backProgress + "/" + max + "，**保留种子不消耗**，下回合再判");
@@ -391,14 +391,14 @@ namespace TraitsProbablyFun
                     try { seedYield = PlantGeneticsHelper.GetStatMultiplier(seed, "SEED_YIELD"); yieldKnown = true; } catch { }
                     if (yieldKnown && seedYield < 1f)
                     {
-                        Debug.Log(Plugin.LogTag + " 水管水培：" + seed.identifier + " 产种倍率 "
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：" + seed.identifier + " 产种倍率 "
                                   + seedYield.ToString("0.###") + "（不育/贫瘠）→ 按原版口径不回种，不凭空补种子");
                     }
                     else if (!HasChild(output, seed.identifier))
                     {
                         var seedBack = MakeItem(seed.identifier);
                         bool ok = PlaceProduce(seedBack, output);
-                        Debug.LogWarning(Plugin.LogTag + " 水管水培：" + seed.identifier
+                        DiagSwitch.Warn(Plugin.LogTag + " 水管水培：" + seed.identifier
                                          + " 是回种作物（returnsSeeds），原版收获管线没跑通、也没拿到回种 → 已补一颗（"
                                          + (ok ? "已放入" : "放不下，已销毁") + "）");
                     }
@@ -426,7 +426,7 @@ namespace TraitsProbablyFun
                     seed.ModifyTag("GROWING_PROGRESS", st => st.Enable().SetInt(0));
                     seed.ModifyTag("REQUIRED_PROGRESS", st => st.Enable().SetInt(nextRequired));
                     seed.ModifyTag("PROGRESS_ITEM_TARGET_TAG", st => st.Enable().SetInt(nextRequired));
-                    Debug.Log(Plugin.LogTag + " 水管水培：多年生 " + seed.identifier + " 进入下一轮，总量 " + nextRequired);
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：多年生 " + seed.identifier + " 进入下一轮，总量 " + nextRequired);
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：多年生重置失败 " + e.Message); }
                 return true;
@@ -677,7 +677,7 @@ namespace TraitsProbablyFun
                     try { GeneralHelper.SetItemOwned(it, true); fixedOwn++; } catch { }
                 }
                 if (fixedOwn > 0)
-                    Debug.Log(Plugin.LogTag + " 水管水培：产出有 " + fixedOwn
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：产出有 " + fixedOwn
                               + " 件没被标成玩家拥有（拖出去会被当野物品销毁、也不能合成）→ 已修正");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：补产出归属失败 " + e.Message); }

@@ -94,7 +94,7 @@ namespace TraitsProbablyFun
         {
             if (_loggedShape) return;
             _loggedShape = true;
-            Debug.Log(Plugin.LogTag + " 肖申克：墙洞格子 " + w + "×" + h
+            DiagSwitch.Log(Plugin.LogTag + " 肖申克：墙洞格子 " + w + "×" + h
                       + "（来源=" + (fromWindow ? "hiddenWindow.child" : "hiddenElement 字段") + "）");
         }
 
@@ -102,7 +102,7 @@ namespace TraitsProbablyFun
         {
             if (_warnedNotHole) return;
             _warnedNotHole = true;
-            Debug.LogWarning(Plugin.LogTag + " 肖申克：hiddenElement 不像墙洞（" + why
+            DiagSwitch.Warn(Plugin.LogTag + " 肖申克：hiddenElement 不像墙洞（" + why
                              + "），多半是别的 mod 换掉了，跳过不碰它的形状");
         }
 
@@ -200,7 +200,7 @@ namespace TraitsProbablyFun
 
                 hole.SetShape(HoleSize, HoleSize);
                 try { EmporiumEntry.Instance?.hiddenWindow?.Validate(); } catch { }
-                Debug.Log(Plugin.LogTag + " 肖申克：墙洞设为 " + HoleSize + "×" + HoleSize + "（网格）");
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：墙洞设为 " + HoleSize + "×" + HoleSize + "（网格）");
             }
             catch (Exception e)
             {
@@ -246,7 +246,7 @@ namespace TraitsProbablyFun
                 var sr = FindHoleRenderer();
                 if (sr == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 肖申克：没找到洞口渲染器（HiddenSpace / sprite hidden_space）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 肖申克：没找到洞口渲染器（HiddenSpace / sprite hidden_space）");
                     return;
                 }
 
@@ -268,7 +268,7 @@ namespace TraitsProbablyFun
                         DiagSwitch.Warn(Plugin.LogTag + " 肖申克：洞口贴图读不出来，跳过放大");
                         return;
                     }
-                    Debug.Log(Plugin.LogTag + " 肖申克：已缓存原始洞口底图 " + _baseTex.width + "×" + _baseTex.height
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：已缓存原始洞口底图 " + _baseTex.width + "×" + _baseTex.height
                               + "（sprite " + sp0.name + "）");
                 }
 
@@ -321,7 +321,7 @@ namespace TraitsProbablyFun
                 }
                 if (total <= 0) { DiagSwitch.Warn(Plugin.LogTag + " 肖申克：洞口 sprite 矩形为空"); return; }
 
-                Debug.Log(Plugin.LogTag + " 肖申克：口径统计 贴图 " + tw + "×" + th
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：口径统计 贴图 " + tw + "×" + th
                           + " | A不透明 " + aCount + "px bbox=" + BoxText(aMinX, aMinY, aMaxX, aMaxY)
                           + " | B暗块 " + bCount + "px bbox=" + BoxText(bMinX, bMinY, bMaxX, bMaxY)
                           + " | C非全透明 " + cCount + "px bbox=" + BoxText(cMinX, cMinY, cMaxX, cMaxY));
@@ -338,7 +338,7 @@ namespace TraitsProbablyFun
                 int cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
                 Color32 holeColor = px[cy * tw + cx];
 
-                Debug.Log(Plugin.LogTag + " 肖申克：洞口像素 rect=(" + minX + "," + minY + ") " + cw + "×" + ch
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：洞口像素 rect=(" + minX + "," + minY + ") " + cw + "×" + ch
                           + " 取" + (holeIsOpaque ? "不透明块" : "暗块") + " color=" + holeColor);
 
                 // ② 用碰撞体（BoxCollider2D.bounds）定位，替代「暗块包围盒」的像素猜测。
@@ -351,12 +351,12 @@ namespace TraitsProbablyFun
                     minX = colX0; minY = colY0;
                     cx = colX0 + colW / 2; cy = colY0 + colH / 2;
                     holeColor = px[Mathf.Clamp(cy, ry, ry + rh - 1) * tw + Mathf.Clamp(cx, rx, rx + rw - 1)];
-                    Debug.Log(Plugin.LogTag + " 肖申克：改用碰撞体定位 2×2 区 " + cw + "×" + ch
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：改用碰撞体定位 2×2 区 " + cw + "×" + ch
                               + " @(" + minX + "," + minY + ")（来源 " + colWho + "）");
                 }
                 else
                 {
-                    Debug.Log(Plugin.LogTag + " 肖申克：没找到可用碰撞体，仍用暗块包围盒");
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：没找到可用碰撞体，仍用暗块包围盒");
                 }
 
                 // 复制纹理，以洞中心为心铺一块真正 2 倍边长（2cw × 2ch）的洞色。
@@ -384,13 +384,13 @@ namespace TraitsProbablyFun
                 // 上面的暗块包围盒只是估算（洞口贴图会被墙的渐变吃掉几像素，容易算大）。
                 if (TryGetWindowPixelRect(sr, sp, tex, out int wx0, out int wy0, out int ww, out int wh))
                 {
-                    Debug.Log(Plugin.LogTag + " 肖申克：按隐藏格窗口算出 4×4 像素区 "
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：按隐藏格窗口算出 4×4 像素区 "
                               + ww + "×" + wh + " @(" + wx0 + "," + wy0 + ")，估算值是 " + width + "×" + blockH);
                     left = wx0; bottom = wy0; width = ww; blockH = wh; top = bottom + blockH;
                 }
                 else
                 {
-                    Debug.Log(Plugin.LogTag + " 肖申克：窗口矩形不可用，退回暗块估算 " + width + "×" + blockH);
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：窗口矩形不可用，退回暗块估算 " + width + "×" + blockH);
                 }
 
                 // 展示柜贴图：4×4 方块里铺展示柜的内部背景，边框则**往外扩 framePx 像素**画一圈
@@ -432,8 +432,8 @@ namespace TraitsProbablyFun
                         filled++;
                     }
                 }
-                if (filled <= 0) { Debug.LogWarning(Plugin.LogTag + " 肖申克：放大区域落在 sprite 外，放弃"); UnityEngine.Object.Destroy(dst); return; }
-                Debug.Log(Plugin.LogTag + " 肖申克：方块里贴展示柜贴图的像素 " + skinned + " / " + filled
+                if (filled <= 0) { DiagSwitch.Warn(Plugin.LogTag + " 肖申克：放大区域落在 sprite 外，放弃"); UnityEngine.Object.Destroy(dst); return; }
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：方块里贴展示柜贴图的像素 " + skinned + " / " + filled
                           + (skin == null ? "（没拿到展示柜贴图，用洞口底色）"
                                           : "（贴图 " + skin.name + " 内部 " + skin.iw + "×" + skin.ih
                                             + "，边框外扩 " + framePx + "px 色 " + skin.frameColor + "）"));
@@ -469,13 +469,13 @@ namespace TraitsProbablyFun
                 _rebuilds++;
                 if (_rebuilds > 12)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 肖申克：本次会话第 " + _rebuilds
+                    DiagSwitch.Warn(Plugin.LogTag + " 肖申克：本次会话第 " + _rebuilds
                                      + " 次重建洞口贴图（每次 960×540 = 2 MB，旧图已销毁）。次数异常多，"
                                      + "说明有东西在反复把洞口 sprite 重置回原图，值得查一下。");
                 }
 
     
-                Debug.Log(Plugin.LogTag + " 肖申克：洞口已放大（" + cw + "×" + ch + " → "
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：洞口已放大（" + cw + "×" + ch + " → "
                           + (cw * 2) + "×" + (ch * 2) + " 像素 → 铺 " + width + "×" + blockSize + " 方块（右边已切 " + HoleTrimRightPixels + "px），右移 " + shiftX + " / 下移 " + shiftY + " px（= " + HoleShiftCells + " 格），填 " + filled + " px）");            }
             catch (Exception e)
             {
@@ -537,7 +537,7 @@ namespace TraitsProbablyFun
                     px0 = Mathf.Min(x0, x1); py0 = Mathf.Min(y0, y1); pw = w; ph = h;
                     who = c.GetType().Name + "@" + c.gameObject.name
                           + " size=" + cb.size.x.ToString("0.000") + "×" + cb.size.y.ToString("0.000");
-                    Debug.Log(Plugin.LogTag + " 肖申克：碰撞体 " + who + " → 像素 " + pw + "×" + ph
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：碰撞体 " + who + " → 像素 " + pw + "×" + ph
                               + " @(" + px0 + "," + py0 + ")  世界 " + cb.size.x.ToString("0.00") + "×" + cb.size.y.ToString("0.00")
                               + " / 渲染器 " + b.size.x.ToString("0.00") + "×" + b.size.y.ToString("0.00"));
                     return true;
@@ -593,7 +593,7 @@ namespace TraitsProbablyFun
                 float u1 = (bmax.x - bx) / b.size.x;
                 float v0 = (bmin.y - by) / b.size.y;
                 float v1 = (bmax.y - by) / b.size.y;
-                Debug.Log(Plugin.LogTag + " 肖申克：窗口世界 " + fw.ToString("0.00") + "×" + fh.ToString("0.00")
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：窗口世界 " + fw.ToString("0.00") + "×" + fh.ToString("0.00")
                           + " / 渲染器世界 " + b.size.x.ToString("0.00") + "×" + b.size.y.ToString("0.00")
                           + " → u " + u0.ToString("0.000") + "~" + u1.ToString("0.000")
                           + " v " + v0.ToString("0.000") + "~" + v1.ToString("0.000"));
@@ -651,7 +651,7 @@ namespace TraitsProbablyFun
         private static Color32[] ReadPixelsAnyWay(Texture2D tex)
         {
             try { return tex.GetPixels32(); }
-            catch (Exception e) { Debug.Log(Plugin.LogTag + " 肖申克：贴图直读失败，改走 RenderTexture（" + e.Message + "）"); }
+            catch (Exception e) { DiagSwitch.Log(Plugin.LogTag + " 肖申克：贴图直读失败，改走 RenderTexture（" + e.Message + "）"); }
 
             RenderTexture rt = null;
             RenderTexture prev = null;
@@ -817,7 +817,7 @@ namespace TraitsProbablyFun
                     frameColor = frameColor,
                     name = sp.name
                 };
-                Debug.Log(Plugin.LogTag + " 肖申克：展示柜贴图 " + sp.name + "[" + from + "] 贴图 " + tw + "×" + th
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜贴图 " + sp.name + "[" + from + "] 贴图 " + tw + "×" + th
                           + "，非透明包围盒 " + bw + "×" + bh + " @(" + minX + "," + minY + ")，内部 " + iw + "×" + ih + "，边框色 " + frameColor + "，不透明像素 " + count);
             }
             catch (Exception e)
@@ -837,7 +837,7 @@ namespace TraitsProbablyFun
             GrowHoleVisual();
         }
 
-        private static void Warn(string msg) => Debug.LogWarning(Plugin.LogTag + " 肖申克：" + msg);
+        private static void Warn(string msg) => DiagSwitch.Warn(Plugin.LogTag + " 肖申克：" + msg);
 
         /// <summary>场景里扫一张名字像展示柜的 sprite（showcaseRenderer 拿不到时的兜底）。</summary>
         private static Sprite FindShowcaseSprite()
@@ -850,7 +850,7 @@ namespace TraitsProbablyFun
                     var n = r.sprite.name.ToLowerInvariant();
                     if (n.Contains("display_case") || n.Contains("displaycase") || n.Contains("showcase"))
                     {
-                        Debug.Log(Plugin.LogTag + " 肖申克：扫描到展示柜 sprite = " + r.sprite.name
+                        DiagSwitch.Log(Plugin.LogTag + " 肖申克：扫描到展示柜 sprite = " + r.sprite.name
                                   + "（对象 " + r.gameObject.name + "）");
                         return r.sprite;
                     }
@@ -904,7 +904,7 @@ namespace TraitsProbablyFun
 
                     if (added > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 肖申克：墙洞额外带来 " + added + " 种陈列类型（洞里 "
+                        DiagSwitch.Log(Plugin.LogTag + " 肖申克：墙洞额外带来 " + added + " 种陈列类型（洞里 "
                                   + extras.Count + " 件，总计 " + __result.Count + "/" + limit + "）");
                     }
                 }
@@ -934,7 +934,7 @@ namespace TraitsProbablyFun
                     __result += 1;
                     if (PlayerStore.Instance != null && PlayerStore.Instance.isVandalized) __result--;
                     if (__result < 1) __result = 1;
-                    Debug.Log(Plugin.LogTag + " 肖申克：展示柜访客数 " + before + " → " + __result
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜访客数 " + before + " → " + __result
                               + (PlayerStore.Instance != null && PlayerStore.Instance.isVandalized ? "（被破坏，加成失效）" : ""));
                 }
                 catch (Exception e)
@@ -980,7 +980,7 @@ namespace TraitsProbablyFun
 
                 poster.PullUp(mute: true);
                 _wePulled = true;
-                Debug.Log(Plugin.LogTag + " 肖申克：墙洞没有暗格效果，盘查直接搜");
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：墙洞没有暗格效果，盘查直接搜");
             }
 
             private static void Postfix()

@@ -56,7 +56,7 @@ namespace TraitsProbablyFun
                 inv.Validate();
                 try { entry.invWindow?.Validate(); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 碰头房：主物品栏 " + width + "×" + height
+                DiagSwitch.Log(Plugin.LogTag + " 碰头房：主物品栏 " + width + "×" + height
                           + " → " + width + "×" + TargetHeight + "（少两行，列数不变）");
             }
             catch (Exception e)

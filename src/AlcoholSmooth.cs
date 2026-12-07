@@ -155,7 +155,7 @@ namespace TraitsProbablyFun
                 if (touched == 0) return;
                 _applied = true;
                 _appliedEnabled = want;
-                Debug.Log(Plugin.LogTag + " 酒精畅通：水管产水分布已"
+                DiagSwitch.Log(Plugin.LogTag + " 酒精畅通：水管产水分布已"
                           + (want ? "改写为淀粉/酒精" : "还原为原版（未勾该特质）")
                           + "（" + touched + " 张表；" + reason + "）" + RatioSummary());
             }
@@ -443,13 +443,13 @@ namespace TraitsProbablyFun
             for (int i = 0; i < TableNames.Length; i++)
             {
                 var table = GetTable(TableNames[i]);
-                if (table == null) { Debug.Log(Plugin.LogTag + " 酒精畅通·表 " + TableNames[i] + "：取不到"); continue; }
+                if (table == null) { DiagSwitch.Log(Plugin.LogTag + " 酒精畅通·表 " + TableNames[i] + "：取不到"); continue; }
                 var sb = new System.Text.StringBuilder();
                 sb.Append(Plugin.LogTag).Append(" 酒精畅通·表 ").Append(TableNames[i]).Append("：");
                 float sum = 0f;
                 foreach (var kv in table) { sb.Append(kv.Key).Append('=').Append(kv.Value.ToString("F4")).Append(' '); sum += kv.Value; }
                 sb.Append("（合计 ").Append(sum.ToString("F4")).Append('）');
-                Debug.Log(sb.ToString());
+                DiagSwitch.Log(sb.ToString());
             }
         }
 

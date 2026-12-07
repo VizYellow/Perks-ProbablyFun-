@@ -60,7 +60,7 @@ namespace TraitsProbablyFun
                     {
                         manager.TryAddClient(intro, noDuplicate: true);
                         SetFlag(EventKey, day);
-                        Debug.Log(Plugin.LogTag + " 幸运补给：液体好运事件提前到第 " + day
+                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：液体好运事件提前到第 " + day
                                   + " 天（初次见面第 " + start + " 天的第二天，原版第 " + (start + 21) + " 天）");
                     }
                 }
@@ -73,7 +73,7 @@ namespace TraitsProbablyFun
                     {
                         manager.TryAddClient(trader, noDuplicate: true);
                         SetFlag(VisitKey, day);
-                        Debug.Log(Plugin.LogTag + " 幸运补给：乔治奥定期上门（第 " + day + " 天）—— 1 瓶液体好运 + "
+                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：乔治奥定期上门（第 " + day + " 天）—— 1 瓶液体好运 + "
                                   + ExtraCount + " 件随机物品（" + reason + "）");
                     }
                 }
@@ -114,13 +114,13 @@ namespace TraitsProbablyFun
                         {
                             string table = LootTables[UnityEngine.Random.Range(0, LootTables.Length)];
                             var item = ModHelper.SpawnFromLootTable(table);
-                            if (item == null) { Debug.LogWarning(Plugin.LogTag + " 幸运补给：掉落表 " + table + " 没滚出物品"); continue; }
+                            if (item == null) { DiagSwitch.Warn(Plugin.LogTag + " 幸运补给：掉落表 " + table + " 没滚出物品"); continue; }
                             if (PlayerStore.Instance.TryAddDirectSellingItemToTable(item)) ok++;
-                            else { Debug.LogWarning(Plugin.LogTag + " 幸运补给：" + item.identifier + " 摆不上柜台（已由原版处理）"); }
+                            else { DiagSwitch.Warn(Plugin.LogTag + " 幸运补给：" + item.identifier + " 摆不上柜台（已由原版处理）"); }
                         }
                         int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
-                        Debug.Log(Plugin.LogTag + " 幸运补给：乔治奥摆货 " + ok + " / " + want + " 件（第 " + day + " 天）");
-                        if (ok == 0) Debug.LogWarning(Plugin.LogTag + " 幸运补给：柜台一件都没摆上 —— "
+                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：乔治奥摆货 " + ok + " / " + want + " 件（第 " + day + " 天）");
+                        if (ok == 0) DiagSwitch.Warn(Plugin.LogTag + " 幸运补给：柜台一件都没摆上 —— "
                                                      + "要么柜台满了，要么 mainDialogue 的结束回调没跑到");
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 幸运补给：摆货失败 " + e.Message); }

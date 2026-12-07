@@ -82,7 +82,7 @@ namespace TraitsProbablyFun
                         if (!p.incompatiblePerks.Contains(StartingOptions.PerkAddict))
                         {
                             p.incompatiblePerks.Add(StartingOptions.PerkAddict);
-                            Debug.Log(Plugin.LogTag + " 瘾君子：已在原版「" + want + "」上补互斥 " + StartingOptions.PerkAddict);
+                            DiagSwitch.Log(Plugin.LogTag + " 瘾君子：已在原版「" + want + "」上补互斥 " + StartingOptions.PerkAddict);
                         }
                         break;
                     }
@@ -137,7 +137,7 @@ namespace TraitsProbablyFun
             {
                 int cur = ModData.GetInt(CompKey, 0);
                 ModData.SetInt(CompKey, cur + delta);
-                Debug.Log(Plugin.LogTag + " 瘾君子：记录替换送点补偿 " + (delta > 0 ? "+" : "") + delta
+                DiagSwitch.Log(Plugin.LogTag + " 瘾君子：记录替换送点补偿 " + (delta > 0 ? "+" : "") + delta
                           + "（" + reason + "，累计 " + (cur + delta) + "）——结算时按替换前的点数发成瘾");
             }
             catch (Exception e)
@@ -199,7 +199,7 @@ namespace TraitsProbablyFun
                 {
                     // 不是瘾君子的档：把可能残留的「替换补偿」也清掉，别让它跨局串味
                     try { if (ModData.GetInt(CompKey, 0) != 0) ModData.SetInt(CompKey, 0); } catch { }
-                    Debug.Log(Plugin.LogTag + " 瘾君子：跳过（本档没选这个特质，reason=" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 瘾君子：跳过（本档没选这个特质，reason=" + reason + "）");
                     return;
                 }
                 LogPointState(reason);
@@ -234,11 +234,11 @@ namespace TraitsProbablyFun
                     total += comp;
                     missing = Math.Min(3, Math.Max(0, total - 3));
                     try { ModData.SetInt(CompKey, 0); } catch { }    // 单次消费
-                    Debug.Log(Plugin.LogTag + " 瘾君子：按替换前点数结算 —— 列表合计 " + rawTotal
+                    DiagSwitch.Log(Plugin.LogTag + " 瘾君子：按替换前点数结算 —— 列表合计 " + rawTotal
                               + " + 替换送点补偿 " + comp + " = " + total + "，欠 " + missing + "（" + reason + "）");
                 }
 
-                Debug.Log(Plugin.LogTag + " 瘾君子：结算前 total=" + total + " 欠=" + missing
+                DiagSwitch.Log(Plugin.LogTag + " 瘾君子：结算前 total=" + total + " 欠=" + missing
                           + "（" + reason + "，" + counted + " 个特质）");
 
                 // ② 幂等 = 「本档发过哪些成瘾」（名单），不是「身上现在有几个」
@@ -267,7 +267,7 @@ namespace TraitsProbablyFun
                 {
                     if (snapshot != missing)
                     {
-                        Debug.Log(Plugin.LogTag + " 瘾君子：欠点按开局快照 " + snapshot + "（当前列表算出来是 "
+                        DiagSwitch.Log(Plugin.LogTag + " 瘾君子：欠点按开局快照 " + snapshot + "（当前列表算出来是 "
                                   + missing + "，忽略漂移）");
                     }
                     missing = snapshot;
@@ -283,7 +283,7 @@ namespace TraitsProbablyFun
                 if (need <= 0)
                 {
                     WriteGrantedIds(grantedIds);
-                    Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
+                    DiagSwitch.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
                               + " → 发 0 个成瘾（已发过 " + have + " 个 [" + Join(grantedIds)
                               + "]，无需补；戒断掉的不会重发）");
                     return;
@@ -301,7 +301,7 @@ namespace TraitsProbablyFun
                 if (pool.Count == 0)
                 {
                     WriteGrantedIds(grantedIds);
-                    Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
+                    DiagSwitch.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
                               + " → 发 0 个成瘾（池子已空，剩下没发过的都被身上已有的占了）");
                     return;
                 }
@@ -339,7 +339,7 @@ namespace TraitsProbablyFun
                 // ④ 原版的开局戒断初始化（幂等：把 daysSince* 设 3，HealthData.cs:233-248）
                 try { store.healthData?.InitStartingAddictionWithdrawal(); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
+                DiagSwitch.Log(Plugin.LogTag + " 瘾君子：最终 total=" + total + " 欠=" + missing
                           + " → 发 " + granted.Count + " 个成瘾（" + (granted.Count > 0 ? string.Join(",", granted.ToArray()) : "无")
                           + "；已发过 " + have + " 个 [" + Join(grantedIds) + "]" + (firstSettlement ? "，本次为首次结算" : "")
                           + "）");
@@ -368,24 +368,24 @@ namespace TraitsProbablyFun
                     case "nicotine_addiction":
                         try { GraphUtils.EmporiumTryAdd(inv, PreBuiltItemHelper.CounterfeitCigarette()); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发烟失败 " + e.Message); }
-                        Debug.Log(Plugin.LogTag + " 瘾君子：补发开局物资 CounterfeitCigarette（原版按特质判定早于我们的发放）");
+                        DiagSwitch.Log(Plugin.LogTag + " 瘾君子：补发开局物资 CounterfeitCigarette（原版按特质判定早于我们的发放）");
                         break;
                     case "narcotic_addiction":
                         try { GraphUtils.EmporiumTryAdd(inv, DirectoryMaster.Item("pink_injector")); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发红针失败 " + e.Message); }
-                        Debug.Log(Plugin.LogTag + " 瘾君子：补发开局物资 pink_injector（原版按特质判定早于我们的发放）");
+                        DiagSwitch.Log(Plugin.LogTag + " 瘾君子：补发开局物资 pink_injector（原版按特质判定早于我们的发放）");
                         break;
                     case "alcohol_addiction":
                         try { GraphUtils.EmporiumTryAdd(inv, DirectoryMaster.Item("nudka")); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发努特加失败 " + e.Message); }
-                        Debug.Log(Plugin.LogTag + " 瘾君子：补发开局物资 nudka（原版按特质判定早于我们的发放）");
+                        DiagSwitch.Log(Plugin.LogTag + " 瘾君子：补发开局物资 nudka（原版按特质判定早于我们的发放）");
                         break;
                     case "gambling_addiction":
                         try { GraphUtils.EmporiumTryAdd(inv, DirectoryMaster.Item("scratcher")); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发刮刮卡失败 " + e.Message); }
                         try { LotteryHelper.GiveStartingGamblersCoin(); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 瘾君子：补发彩票币失败 " + e.Message); }
-                        Debug.Log(Plugin.LogTag + " 瘾君子：补发开局物资 scratcher + gamblers_coin（原版按特质判定早于我们的发放）");
+                        DiagSwitch.Log(Plugin.LogTag + " 瘾君子：补发开局物资 scratcher + gamblers_coin（原版按特质判定早于我们的发放）");
                         break;
                 }
             }
@@ -503,7 +503,7 @@ namespace TraitsProbablyFun
                               + " 剩余 " + (3 - used) + " → " + (raised ? "放开" : "不放开");
                 if (line == _lastCanStartNote) return;
                 _lastCanStartNote = line;
-                Debug.Log(Plugin.LogTag + " 瘾君子：CanStart " + line);
+                DiagSwitch.Log(Plugin.LogTag + " 瘾君子：CanStart " + line);
             }
             catch { }
         }

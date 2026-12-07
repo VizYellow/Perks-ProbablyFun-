@@ -230,7 +230,7 @@ namespace TraitsProbablyFun
                     //   于是「值已经 /2 了、但原值和 flag 都没落盘」⇒ 永远还原不回来。
                     //   现在 KeyOf 保证只要事件有 identifier/newsName/displayName 就给得出键，
                     //   真的连名字都没有就干脆不减半（宁可不生效，也不留下还不了的半价）。
-                    Debug.LogWarning(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev)
+                    DiagSwitch.Warn(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev)
                                      + "」没有可用标识，跳过首日减半（避免留下无法还原的减半）");
                     return;
                 }

@@ -94,7 +94,7 @@ namespace TraitsProbablyFun
                 }
                 if (list == null || list.Count == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 两份 startingPerks 都拿不到，跳过");
+                    DiagSwitch.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 两份 startingPerks 都拿不到，跳过");
                     return;
                 }
 
@@ -108,14 +108,14 @@ namespace TraitsProbablyFun
                 }
                 if (!hasSelf)
                 {
-                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 本局没选这个特质（" + ids0.Trim() + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 本局没选这个特质（" + ids0.Trim() + "）");
                     return;
                 }
                 int done = 0;
                 try { done = ModData.GetInt(InjectedKey, 0); } catch { }
                 if (done == 1)
                 {
-                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 已经注入过了，跳过");
+                    DiagSwitch.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 已经注入过了，跳过");
                     return;
                 }
 
@@ -125,7 +125,7 @@ namespace TraitsProbablyFun
                 var picked = Pick(list, chosen);
                 if (picked == null || picked.Count == 0)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 没抽到合法组合（候选不够 / 全互斥）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 没抽到合法组合（候选不够 / 全互斥）");
                     return;
                 }
                 foreach (var p in picked) if (!list.Contains(p)) list.Add(p);
@@ -133,7 +133,7 @@ namespace TraitsProbablyFun
 
                 string ids = "";
                 foreach (var p in picked) ids += p.id + " ";
-                Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 开局额外获得 " + picked.Count
+                DiagSwitch.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 开局额外获得 " + picked.Count
                           + " 个特质 → " + ids.Trim() + "（原列表：" + ids0.Trim() + " → 现在 " + list.Count + " 个）");
 
                 // 记进存档：开门时用游戏内通知把这三条告诉玩家（不然只有日志里有，玩家一脸懵）
@@ -171,7 +171,7 @@ namespace TraitsProbablyFun
                 try { done = ModData.GetInt(InjectedKey, 0); } catch { }
                 if (done == 1) return;
 
-                Debug.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 存档选了特质但没有注入记录，现在补注入");
+                DiagSwitch.Log(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 存档选了特质但没有注入记录，现在补注入");
                 InjectIfNeeded(reason + "-兜底");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：[" + reason + "] 兜底注入失败 " + e.Message); }
@@ -220,7 +220,7 @@ namespace TraitsProbablyFun
                         text = "夏威夷之旅：获得 {0}";
                     text = text.Replace("{0}", names);
                     StoreUIManager.Instance?.Notify(text);
-                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：已通知玩家获得 " + names + "（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 夏威夷之旅：已通知玩家获得 " + names + "（" + reason + "）");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：通知失败 " + e.Message); }
 
@@ -292,7 +292,7 @@ namespace TraitsProbablyFun
                     StartingPerk p = PerkDefs.Find(id);
                     if (p == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：特质 " + id
+                        DiagSwitch.Warn(Plugin.LogTag + " 夏威夷之旅：特质 " + id
                                          + " 在定义表里查不到（原版 + mod 都查了）→ 从候选池跳过");
                         continue;
                     }
@@ -307,18 +307,18 @@ namespace TraitsProbablyFun
                 }
                 if (cand.Count < PickCount)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 夏威夷之旅：候选只有 " + cand.Count + " 个（需要 " + PickCount
+                    DiagSwitch.Warn(Plugin.LogTag + " 夏威夷之旅：候选只有 " + cand.Count + " 个（需要 " + PickCount
                                      + " 个），放弃抽取");
                     return null;
                 }
                 if (skippedPrereq.Count > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：候选池因「选点前置」不满足跳过 "
+                    DiagSwitch.Log(Plugin.LogTag + " 夏威夷之旅：候选池因「选点前置」不满足跳过 "
                               + skippedPrereq.Count + " 个：" + string.Join("、", skippedPrereq.ToArray()));
                 }
                 if (skippedStartOnly.Count > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 夏威夷之旅：候选池跳过 " + skippedStartOnly.Count
+                    DiagSwitch.Log(Plugin.LogTag + " 夏威夷之旅：候选池跳过 " + skippedStartOnly.Count
                               + " 个「开局一次性生效」特质（抽到也无法生效）："
                               + string.Join("、", skippedStartOnly.ConvertAll(StartOnlyPerks.Describe).ToArray()));
                 }
@@ -342,7 +342,7 @@ namespace TraitsProbablyFun
                     if (Conflicts(a, ids) || Conflicts(b, ids) || Conflicts(c, ids)) continue;
                     return triple;
                 }
-                Debug.LogWarning(Plugin.LogTag + " 夏威夷培训：800 次都没抽到点数之和 = " + TargetShownSum + " 的组合");
+                DiagSwitch.Warn(Plugin.LogTag + " 夏威夷培训：800 次都没抽到点数之和 = " + TargetShownSum + " 的组合");
                 return null;
             }
             catch (Exception e)
@@ -536,7 +536,7 @@ namespace TraitsProbablyFun
                     if (btn != null)
                     {
                         btn.SetInteractable(true);      // owner 2026-12-01：一律放行，绝不再卡住结账
-                        Debug.Log(Plugin.LogTag + " 付费深造：现金 " + cash + "，服务总额 " + total
+                        DiagSwitch.Log(Plugin.LogTag + " 付费深造：现金 " + cash + "，服务总额 " + total
                                   + "（我们这条 " + ours + " → 封顶后 " + clamped + "）→ 放行「结束营业」");
                     }
                 }
@@ -587,7 +587,7 @@ namespace TraitsProbablyFun
                 if (capped != original)
                 {
                     s.cost = capped;
-                    Debug.Log(Plugin.LogTag + " 付费深造：现金 " + safeCash + " 扣掉其它服务 " + others
+                    DiagSwitch.Log(Plugin.LogTag + " 付费深造：现金 " + safeCash + " 扣掉其它服务 " + others
                               + " 后可用 " + available + " → 本期只扣 " + capped
                               + "（原 " + original + "），放行结束营业");
                 }
@@ -661,12 +661,12 @@ namespace TraitsProbablyFun
 
                     ModData.SetInt(LastPayKey, today);
                     ModData.SetInt(PaidKey, paid + pay);
-                    Debug.Log(Plugin.LogTag + " 付费深造：周一还款 -" + pay + "（累计 " + (paid + pay) + "/" + DebtTotal
+                    DiagSwitch.Log(Plugin.LogTag + " 付费深造：周一还款 -" + pay + "（累计 " + (paid + pay) + "/" + DebtTotal
                               + "，剩 " + Math.Max(0, DebtTotal - paid - pay) + "）"
                               + (store != null ? "，现金 " + store.playerCash : ""));
                     if (paid + pay >= DebtTotal)
                     {
-                        Debug.Log(Plugin.LogTag + " 付费深造：648 已还清，夜间服务行之后不再出现");
+                        DiagSwitch.Log(Plugin.LogTag + " 付费深造：648 已还清，夜间服务行之后不再出现");
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 付费深造：记账失败 " + e.Message); }

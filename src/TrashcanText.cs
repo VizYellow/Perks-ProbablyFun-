@@ -75,7 +75,7 @@ namespace TraitsProbablyFun
                 {
                     can.shortDescription = Txt.Get("dsp_trashcan_desc_ondump");
                 }
-                Debug.Log(Plugin.LogTag + " 垃圾桶文案：已覆写实例（" + can.name + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 垃圾桶文案：已覆写实例（" + can.name + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 垃圾桶文案覆写失败 " + e.Message); }
         }

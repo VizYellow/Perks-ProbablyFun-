@@ -201,7 +201,7 @@ namespace TraitsProbablyFun
             {
                 LastBloodDay = Today;
                 Cover = blue ? BlueCover : BagCover;     // 等级：蓝血 7 / 血袋 2（见 BagCover/BlueCover 注释）
-                Debug.Log(Plugin.LogTag + " 吸血鬼：吸食" + (blue ? "蓝血" : "血袋")
+                DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：吸食" + (blue ? "蓝血" : "血袋")
                           + "（等级 " + Cover + "），可顶 " + (ThirstDays + Cover) + " 天（当前日 " + Today + "）");
 
                 if (blue)
@@ -271,7 +271,7 @@ namespace TraitsProbablyFun
                 store.startingPerks.Add(def);
                 OpeningBonus.MarkStart("蓝血授予");
                 OpeningBonus.RefreshToFull("蓝血授予");
-                Debug.Log(Plugin.LogTag + " 吸血鬼：吸蓝血获得开门红（7% 交易奖励，逐日递减至消失）");
+                DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：吸蓝血获得开门红（7% 交易奖励，逐日递减至消失）");
             }
             catch (Exception e)
             {
@@ -393,7 +393,7 @@ namespace TraitsProbablyFun
                 feature.SetValueModifier(buying ? PenaltyPercent : -PenaltyPercent);
 
                 item.AddItemFeature(feature);
-                Debug.Log(Plugin.LogTag + " 吸血鬼：[" + reason + "] 饥渴，给 " + item.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：[" + reason + "] 饥渴，给 " + item.identifier
                           + " 挂 " + PenaltyPercent + "% 交易惩罚（" + (buying ? "买入" : "卖出") + "）");
             }
             catch (Exception e)
@@ -437,7 +437,7 @@ namespace TraitsProbablyFun
                 var bag = ItemSpawner.Spawn("blood_bag");
                 if (bag == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：造不出血袋");
+                    DiagSwitch.Warn(Plugin.LogTag + " 吸血鬼：造不出血袋");
                     return;
                 }
                 // ⚠ 同 §60：`MoveItemToInventory` 是 void，只有 `parentInventory != null` 才算真放下。
@@ -447,14 +447,14 @@ namespace TraitsProbablyFun
                 // （HealthData.InitStartingAddictionWithdrawal 把 daysSince 直接设 3，HealthData.cs:233-248）。
                 // 等价于「开局就是第 3 天没吸血」：Today - LastBloodDay >= ThirstDays 立即成立。
                 LastBloodDay = Today - ThirstDays;
-                Debug.Log(Plugin.LogTag + " 吸血鬼：开局即饥渴（与开局即戒断对齐，吸掉开局送的血袋即解除）");
+                DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：开局即饥渴（与开局即戒断对齐，吸掉开局送的血袋即解除）");
                 if (bag.parentInventory != null)
                 {
-                    Debug.Log(Plugin.LogTag + " 吸血鬼：开局发了一个血袋");
+                    DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：开局发了一个血袋");
                 }
                 else
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：开局血袋没放进任何容器（仓库满？），已销毁");
+                    DiagSwitch.Warn(Plugin.LogTag + " 吸血鬼：开局血袋没放进任何容器（仓库满？），已销毁");
                     try { bag.Destroy(); } catch { }
                 }
                 ModData.SetBool(GrantedStartKey, true);

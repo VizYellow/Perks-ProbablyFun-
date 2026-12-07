@@ -77,7 +77,7 @@ namespace TraitsProbablyFun
 
                 // ③ 接下来一周「重放前 80 天的剧情事件」：由 AroundTheWorld80Story 的
                 //    CheckStoryLineX 压缩 patch 负责（第 80 + k 天跑第 k 个节点，每天一个）。
-                Debug.Log(Plugin.LogTag + " 80天环游地球：开局第 " + StartDay + " 天、" + StartCash
+                DiagSwitch.Log(Plugin.LogTag + " 80天环游地球：开局第 " + StartDay + " 天、" + StartCash
                           + " 信用点、全派系 +" + FactionRepBonus + "（剧情线由压缩 patch 每天推进一步）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 80天环游地球：开局结算失败 " + e.Message); }

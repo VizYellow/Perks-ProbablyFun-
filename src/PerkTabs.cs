@@ -261,7 +261,7 @@ namespace TraitsProbablyFun
             // 克隆原版按钮+标签（PerkPresets.AddButton 同款：克隆带 label 才有材质）
             var btnTemplate = frame.continueButton != null ? frame.continueButton : frame.backButton;
             var labelTemplate = frame.continueLabel;
-            if (btnTemplate == null || labelTemplate == null) { Debug.LogWarning(Plugin.LogTag + " 特质页签：没有按钮模板"); return; }
+            if (btnTemplate == null || labelTemplate == null) { DiagSwitch.Warn(Plugin.LogTag + " 特质页签：没有按钮模板"); return; }
 
             var go = UnityEngine.Object.Instantiate(btnTemplate.gameObject, parent, false);
             go.name = "dsp_perk_tab_" + tabId;

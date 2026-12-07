@@ -90,7 +90,7 @@ namespace TraitsProbablyFun
                 if (illegal) target.EnableTag("WINE_YEAST_ILLEGAL_TAG");
                 if (reusable) target.EnableTag("WINE_YEAST_REUSABLE_TAG");
 
-                Debug.Log(Plugin.LogTag + " 报纸指南：复用原版合成酵母身份（id=" + SyntheticYeastId
+                DiagSwitch.Log(Plugin.LogTag + " 报纸指南：复用原版合成酵母身份（id=" + SyntheticYeastId
                           + "，功率=" + power + "，非法=" + illegal + "，可重复=" + reusable + "）");
 
                 try { template.Destroy(); } catch { }
@@ -99,7 +99,7 @@ namespace TraitsProbablyFun
 
             // 兜底：拿不到原版实例时，用原版同一个初始化函数
             WineHelper.InitIllegalYeast(target, YeastPower);
-            Debug.LogWarning(Plugin.LogTag + " 报纸指南：没拿到合成酵母模板，退回 InitIllegalYeast(" + YeastPower + ")");
+            DiagSwitch.Warn(Plugin.LogTag + " 报纸指南：没拿到合成酵母模板，退回 InitIllegalYeast(" + YeastPower + ")");
         }
 
         /// <summary>「难以下咽 X」——等级用原版罗马数字，别硬编码。</summary>
@@ -127,7 +127,7 @@ namespace TraitsProbablyFun
 
                     ApplyTasteTrait(__result);
 
-                    Debug.Log(Plugin.LogTag + " 报纸指南：报纸已获得 酵母(功率" + YeastPower + ") + FOOD("
+                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：报纸已获得 酵母(功率" + YeastPower + ") + FOOD("
                               + Calories + "KJ) + " + TasteLabel() + "(" + TastePercent() + "%) 身份");
                 }
                 catch (Exception e)
@@ -197,7 +197,7 @@ namespace TraitsProbablyFun
                         wrapped++;
                     }
                     probe?.Destroy();
-                    Debug.Log(Plugin.LogTag + " 报纸指南：熔炉投料口已接受报纸（包装 " + wrapped + " 个格子）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：熔炉投料口已接受报纸（包装 " + wrapped + " 个格子）");
                 }
                 catch (Exception e)
                 {
@@ -287,7 +287,7 @@ namespace TraitsProbablyFun
                     paper.Destroy();        // 用过即消耗：一炉只烧一份报纸
                     _fluxedBatches.Add(consumedInputs, paper);
 
-                    Debug.Log(Plugin.LogTag + " 报纸指南：报纸作为助熔剂，本次熔炼全部锭纯度保底 1（已消耗一份报纸）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：报纸作为助熔剂，本次熔炼全部锭纯度保底 1（已消耗一份报纸）");
                 }
                 catch (Exception e)
                 {

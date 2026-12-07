@@ -141,7 +141,7 @@ namespace TraitsProbablyFun{
                 {
                     // 诊断（玩家 2026-11-11「拭目以待之后就走人、后续没触发」）：
                     // 这一行出现 = 玩家已经选过选项、d3 也播完了，接下来该放原版第二段。
-                    Debug.Log(Plugin.LogTag + " 开箱者剧情：开场戏对白走完（「好吧，让我们拭目以待」），开始当场播原版开箱动画");
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：开场戏对白走完（「好吧，让我们拭目以待」），开始当场播原版开箱动画");
                     // ⚠ 这里**不能**再 CurrentClientLeave()：动画要求「他本人还站在柜台前」
                     //   （`CaseOpeningRoutine` 每帧检查 currentClientInstance，1 秒后他被送走动画就会中断）。
                     //   送人交给原版场景最后一句自己的 endAction。
@@ -171,7 +171,7 @@ namespace TraitsProbablyFun{
                 // 否则箱子会被第一个客人挤掉」——开场戏也一样，别让他排在队尾等半天。
                 mgr.AddNextClient(client);
                 ModData.SetInt(IntroDayKey, StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1);
-                Debug.Log(Plugin.LogTag + " 开箱者剧情：第 " + (StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1) + " 天开场戏已安排（开箱狂人带箱子来了）");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：第 " + (StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1) + " 天开场戏已安排（开箱狂人带箱子来了）");
                 ArmIntroWatch(client, d3);
             }
             catch (Exception e)
@@ -245,12 +245,12 @@ namespace TraitsProbablyFun{
                 var cur0 = s0 != null ? s0.currentClientInstance : null;
                 if (cur0 != null && ReferenceEquals(cur0.GetClientBlueprint(), client))
                 {
-                    Debug.Log(Plugin.LogTag + " 开箱者剧情：看门狗确认他已站到柜台，开始盯对白");
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：看门狗确认他已站到柜台，开始盯对白");
                     break;
                 }
                 if (!IsStillInStore(client))
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：看门狗发现他已经不在店里了，收工");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：看门狗发现他已经不在店里了，收工");
                     yield break;
                 }
                 yield return null;
@@ -258,7 +258,7 @@ namespace TraitsProbablyFun{
             var arrived = PlayerStore.Instance != null ? PlayerStore.Instance.currentClientInstance : null;
             if (arrived == null || !ReferenceEquals(arrived.GetClientBlueprint(), client))
             {
-                Debug.Log(Plugin.LogTag + " 开箱者剧情：看门狗没等到他就位，收工");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：看门狗没等到他就位，收工");
                 yield break;
             }
             // ② 就位以后盯着「对话有没有死掉」
@@ -274,7 +274,7 @@ namespace TraitsProbablyFun{
                 //   这条开场戏的兜底就完成了使命，看门狗立即收工，绝不重复触发。
                 if (d3 != null && d3.isEndActionExecuted)
                 {
-                    Debug.Log(Plugin.LogTag + " 开箱者剧情：看门狗收工（选项链路已走完，后续交给剧情协程）");
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：看门狗收工（选项链路已走完，后续交给剧情协程）");
                     yield break;
                 }
                 var store = PlayerStore.Instance;
@@ -304,17 +304,17 @@ namespace TraitsProbablyFun{
                         recovered++;
                         if (recovered == 1 && !talked)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：他站在柜台前但没有对白，重开开场戏");
+                            DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：他站在柜台前但没有对白，重开开场戏");
                             dui.StartDialogue(client.mainDialogue, forcedStart: true);
                         }
                         else if (recovered <= 2 && d3 != null && !d3.isEndActionExecuted)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：选项之后对话卡死，强制接「好吧，让我们拭目以待」");
+                            DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：选项之后对话卡死，强制接「好吧，让我们拭目以待」");
                             dui.StartDialogue(d3, forcedStart: true);
                         }
                         else
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：开场戏推不动，直接当场播原版开箱动画");
+                            DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：开场戏推不动，直接当场播原版开箱动画");
                             _sceneDriving = false;
                             BeginVanillaScene();
                             yield break;
@@ -347,7 +347,7 @@ namespace TraitsProbablyFun{
                 if (here == null)
                 {
                     _sceneDriving = false;
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：柜台前没人，开箱动画没法播，直接走结尾");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：柜台前没人，开箱动画没法播，直接走结尾");
                     SpawnEnding();
                     return;
                 }
@@ -357,13 +357,13 @@ namespace TraitsProbablyFun{
                 if (scene == null)
                 {
                     _sceneDriving = false;
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：原版开箱场景借不出来，直接走结尾");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：原版开箱场景借不出来，直接走结尾");
                     SpawnEnding();
                     return;
                 }
                 try { scene.priority = Dialogue.IMPORTANT_PRIORITY; } catch { }   // 原版这段按「重要事件」播
                 _endingPending = true;   // 这段动画结束时原版会送人走，我们要拦下来接结尾白
-                Debug.Log(Plugin.LogTag + " 开箱者剧情：当场播原版开箱动画（不往队列里放人）");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：当场播原版开箱动画（不往队列里放人）");
                 // ⚠ owner 2026-11-11：「删掉『Alter，咱们现在就开一个』这句话」。
                 //   那句就是原版场景节点自己的正文（`dialog_case_enjoyer_open_1`）。
                 //   所以这里**不把这一句显示出来**，只跑它的 startAction ——
@@ -406,7 +406,7 @@ namespace TraitsProbablyFun{
                 bool gone = cur == null || !ReferenceEquals(cur, owner);
                 if (gone)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：动画途中他人已经不在了，直接收尾");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：动画途中他人已经不在了，直接收尾");
                     break;
                 }
 
@@ -416,13 +416,13 @@ namespace TraitsProbablyFun{
                 if (!sawLast && !string.IsNullOrEmpty(txt) && !string.IsNullOrEmpty(lastLine) && txt.Trim() == lastLine)
                 {
                     sawLast = true;
-                    Debug.Log(Plugin.LogTag + " 开箱者剧情：动画播到最后一句了，等它说完再接结尾白");
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：动画播到最后一句了，等它说完再接结尾白");
                 }
                 if (sawLast && cd == null) break;
                 yield return null;
             }
             _sceneDriving = false;
-            Debug.Log(Plugin.LogTag + " 开箱者剧情：开箱动画结束，接结尾白");
+            DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：开箱动画结束，接结尾白");
             SpawnEnding();
         }
 
@@ -435,7 +435,7 @@ namespace TraitsProbablyFun{
                 if (here == null)
                 {
                     // 柜台没人：不再另造一个客人，直接把收尾做掉，绝不出现第二个狂人。
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：柜台前没人了，不再另造狂人，直接收尾");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：柜台前没人了，不再另造狂人，直接收尾");
                     FinishStory();
                     return;
                 }
@@ -491,7 +491,7 @@ namespace TraitsProbablyFun{
 
                 // 直接挂到当前这位狂人身上播，不新建客户、不排队。
                 DialogUIManager.Instance.StartDialogue(d, forcedStart: true);
-                Debug.Log(Plugin.LogTag + " 开箱者剧情：结尾白在同一个狂人身上播（没有第二个狂人）");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：结尾白在同一个狂人身上播（没有第二个狂人）");
             }
             catch (Exception e)
             {
@@ -511,7 +511,7 @@ namespace TraitsProbablyFun{
                     //   玩家一打发他走，`DismissCurrentClient → RemoveNotOwnedItemFromTable()`
                     //   会把柜台上的无主物品**直接销毁** —— 这份「留下的箱子」以前从没到过玩家手里。
                     PlayerStore.Instance.AddDirectSellingItemToTable(crate, isOwend: true, isStolen: true);
-                    Debug.Log(Plugin.LogTag + " 开箱者剧情：开箱狂人留下一个箱子 " + crate.identifier + "（已归玩家）");
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：开箱狂人留下一个箱子 " + crate.identifier + "（已归玩家）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：留箱子失败 " + e.Message); }
@@ -521,7 +521,7 @@ namespace TraitsProbablyFun{
                 ModData.SetInt(IntroDoneKey, 1);
                 int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 0;
                 ModData.SetInt(NextDayKey, today + VisitEveryDays);
-                Debug.Log(Plugin.LogTag + " 开箱者剧情：开场戏结束，下次上门第 " + (today + VisitEveryDays) + " 天");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：开场戏结束，下次上门第 " + (today + VisitEveryDays) + " 天");
             }
             catch { }
         }
@@ -543,7 +543,7 @@ namespace TraitsProbablyFun{
                     try { id = cur != null && cur.GetClientBlueprint() != null ? cur.GetClientBlueprint().identifier : null; } catch { }
                     if (id != IntroClientId && id != SellerClientId) return true;
                     _endingPending = false;
-                    Debug.Log(Plugin.LogTag + " 开箱者剧情：拦下原版这次的送走，让他留下来接结尾白");
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：拦下原版这次的送走，让他留下来接结尾白");
                     return false;
                 }
                 catch { return true; }
@@ -566,7 +566,7 @@ namespace TraitsProbablyFun{
                 _sceneDriving = false;
                 _endingPending = false;
                 _goodsPlacedForSeller = false;
-                Debug.Log(Plugin.LogTag + " 开箱者剧情：调试重置 —— 开场戏标记已清，下一天开门会重新安排第 3 天那段");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：调试重置 —— 开场戏标记已清，下一天开门会重新安排第 3 天那段");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：调试重置失败 " + e.Message); }
         }
@@ -603,7 +603,7 @@ namespace TraitsProbablyFun{
                     int tries = ModData.GetInt(IntroTriesKey, 0);
                     if (tries >= IntroMaxTries)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：开场戏排了 " + tries
+                        DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：开场戏排了 " + tries
                                          + " 次都没走完，放弃开场戏，直接进入每 3 天卖箱子");
                         ModData.SetInt(IntroDoneKey, 1);
                         ModData.SetInt(NextDayKey, today + VisitEveryDays);
@@ -611,7 +611,7 @@ namespace TraitsProbablyFun{
                     }
                     if (arrangedToday)
                     {
-                        Debug.Log(Plugin.LogTag + " 开箱者剧情：今天排过开场戏但他不在店里（中途读档？），重新安排");
+                        DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：今天排过开场戏但他不在店里（中途读档？），重新安排");
                     }
                     ModData.SetInt(IntroTriesKey, tries + 1);
                     SpawnIntro();
@@ -636,7 +636,7 @@ namespace TraitsProbablyFun{
                 //   等他被叫走/换下一位时柜台被清 → 箱子凭空消失。
                 //   现在改成协程等他成为 currentClientInstance 之后再摆。
                 ServeGoodsWhenArrived(client);
-                Debug.Log(Plugin.LogTag + " 开箱者剧情：开箱狂人第 " + today + " 天上门卖箱子（下一次 "
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：开箱狂人第 " + today + " 天上门卖箱子（下一次 "
                           + (today + VisitEveryDays) + "）");
             }
             catch (Exception e)
@@ -675,19 +675,19 @@ namespace TraitsProbablyFun{
                     }
                     if (!_goodsPlacedForSeller)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：他到柜台了但一个箱子都没摆上（重试 3 次仍失败，"
+                        DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：他到柜台了但一个箱子都没摆上（重试 3 次仍失败，"
                                          + "identifier=" + client.identifier + "）—— 看上面 TryAdd/随机箱子 的告警定位原因");
                     }
                     yield break;
                 }
                 if (!IsStillInStore(client))
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：开箱狂人已经不在店里了（被叫走？），这一趟不摆箱子");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：开箱狂人已经不在店里了（被叫走？），这一趟不摆箱子");
                     yield break;
                 }
                 yield return null;
             }
-            Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：等开箱狂人到柜台超时（~1 小时），这一趟不摆箱子");
+            DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：等开箱狂人到柜台超时（~1 小时），这一趟不摆箱子");
             yield break;
         }
         /// <summary>他还在店里吗（排在队列里，或正站在柜台前）。</summary>
@@ -744,7 +744,7 @@ namespace TraitsProbablyFun{
                     }
                     _placedCrates.Clear();
                     if (removed > 0)
-                        Debug.Log(Plugin.LogTag + " 开箱者剧情：他走了，柜台剩下 " + removed + " 个没卖掉的箱子已清掉");
+                        DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：他走了，柜台剩下 " + removed + " 个没卖掉的箱子已清掉");
                 }
                 catch (Exception e)
                 {
@@ -777,7 +777,7 @@ namespace TraitsProbablyFun{
                     if (crate == null)
                     {
                         // 以前这里静默 break → 玩家看到「人来了、柜台空的」却查不出原因。
-                        Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：随机箱子造不出来（第 " + i
+                        DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：随机箱子造不出来（第 " + i
                                          + " 个，PreBuiltItemHelper 返回 null）");
                         break;
                     }
@@ -796,12 +796,12 @@ namespace TraitsProbablyFun{
                 ModData.SetInt(CrateOwedKey, left);
                 if (left > 0)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：柜台放不下，欠 " + left + " 个箱子留到下一趟"
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：柜台放不下，欠 " + left + " 个箱子留到下一趟"
                                      + "（这次摆出 " + placed + "/" + want + "）");
                 }
                 else if (owed > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 开箱者剧情：把上次欠的 " + owed + " 个箱子一起补上了");
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：把上次欠的 " + owed + " 个箱子一起补上了");
                 }
                 _goodsPlacedForSeller = placed > 0;
 
@@ -821,12 +821,12 @@ namespace TraitsProbablyFun{
                     left = Math.Max(0, want - given);
                     ModData.SetInt(CrateOwedKey, left);
                     if (given > 0)
-                        Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：柜台放不下，改把 " + given
+                        DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：柜台放不下，改把 " + given
                                          + " 个箱子直接放进物品栏（还欠 " + left + " 个）");
                     _goodsPlacedForSeller = given > 0;
                 }
 
-                Debug.Log(Plugin.LogTag + " 开箱者剧情：柜台摆出 " + placed + " 个箱子（他要卖给你的）");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：柜台摆出 " + placed + " 个箱子（他要卖给你的）");
             }
             catch (Exception e)
             {
@@ -899,7 +899,7 @@ namespace TraitsProbablyFun{
                     }
                     return item;
                 }
-                Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：SpawnItem 返回 null（" + id + "）");
+                DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：SpawnItem 返回 null（" + id + "）");
             }
             catch (Exception e)
             {

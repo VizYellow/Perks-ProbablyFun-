@@ -35,7 +35,7 @@ namespace TraitsProbablyFun
                     removed++;
                 }
                 if (removed > 0)
-                    Debug.Log(Plugin.LogTag + " 没有垃圾：清掉旧版留下的「地下交易」服务行 " + removed
+                    DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：清掉旧版留下的「地下交易」服务行 " + removed
                               + " 条（清洁服务已回归原版，夜间地下交易走原版那条，" + reason + "）");
             }
             catch (Exception e)
@@ -58,7 +58,7 @@ namespace TraitsProbablyFun
                     bool active = StartingOptions.Has(StartingOptions.PerkTacit);
                     int secRep = StoreReputation.GetSecReputation();
                     // 诊断（owner 反馈：开了心照不宣还是来了「可靠的」盘查员，需要定位是哪一环断的）
-                    Debug.Log(Plugin.LogTag + " 盘查生成：personality=" + personality
+                    DiagSwitch.Log(Plugin.LogTag + " 盘查生成：personality=" + personality
                               + " fromShowcase=" + fromShowcase
                               + " 心照不宣=" + (active ? "开" : "关")
                               + " 治安部声望=" + secRep);
@@ -71,7 +71,7 @@ namespace TraitsProbablyFun
                     if (personality == 1) return;
 
                     personality = 1;
-                    Debug.Log(Plugin.LogTag + " 心照不宣：本次盘查改为可疑的盘查员（可贿赂）");
+                    DiagSwitch.Log(Plugin.LogTag + " 心照不宣：本次盘查改为可疑的盘查员（可贿赂）");
                 }
                 catch (Exception e)
                 {
@@ -105,7 +105,7 @@ namespace TraitsProbablyFun
                     if (__result.displayName != normal) return;   // 懒惰督查等别的形态，别动
 
                     __result.displayName = shady;
-                    Debug.LogWarning(Plugin.LogTag + " 心照不宣：前缀没改成功，Postfix 兜底把盘查员改成「"
+                    DiagSwitch.Warn(Plugin.LogTag + " 心照不宣：前缀没改成功，Postfix 兜底把盘查员改成「"
                                      + shady + "」（原为「" + normal + "」）");
                 }
                 catch (Exception e)
@@ -135,7 +135,7 @@ namespace TraitsProbablyFun
                     // 所以整个判定只在这里做一次（拿不到就返回 false 跳过原版，避免重复掷骰）。
                     bool contraband = ShowcaseHelper.IsShowCaseContainSeriousContraband();
                     bool stolen = !contraband && ShowcaseHelper.IsShowCaseContainSeriousStolen();
-                    Debug.Log(Plugin.LogTag + " 展示柜盘查判定：违禁品=" + (contraband ? "有" : "无")
+                    DiagSwitch.Log(Plugin.LogTag + " 展示柜盘查判定：违禁品=" + (contraband ? "有" : "无")
                               + " 赃物=" + (stolen ? "有" : "无")
                               + " 心照不宣=" + (active ? "开" : "关")
                               + " 治安部声望=" + secRep);
@@ -143,7 +143,7 @@ namespace TraitsProbablyFun
                     if (!contraband && !stolen) return false;                  // 等价原版：什么都不做
                     if (!active || secRep <= 0) return true;                    // 交给原版（personality 0）
                     __instance.AddClient(StoreClientList.CreateInspectionClient(1, fromShowcase: true));
-                    Debug.Log(Plugin.LogTag + " 心照不宣：展示柜里有严重赃物/违禁品，盘查也改成可贿赂的可疑盘查员");
+                    DiagSwitch.Log(Plugin.LogTag + " 心照不宣：展示柜里有严重赃物/违禁品，盘查也改成可贿赂的可疑盘查员");
                     return false;
                 }
                 catch (Exception e)
@@ -200,7 +200,7 @@ namespace TraitsProbablyFun
                     // 这里是「可疑盘查员才会加贿赂选项」的唯一开关；即使客户是被
                     // personality=0 造出来的，这里也把它掰回 1 —— 双保险。
                     personality = 1;
-                    Debug.Log(Plugin.LogTag + " 心照不宣：盘查对话强制走可疑盘查员（可贿赂）");
+                    DiagSwitch.Log(Plugin.LogTag + " 心照不宣：盘查对话强制走可疑盘查员（可贿赂）");
                 }
                 catch (Exception e)
                 {
@@ -216,7 +216,7 @@ namespace TraitsProbablyFun
                     int bribe = ContrabandHelper.GetBribeAmount();
                     int cash = PlayerStore.Instance != null ? PlayerStore.Instance.playerCash : -1;
                     int secRep = StoreReputation.GetSecReputation();
-                    Debug.Log(Plugin.LogTag + " 心照不宣：盘查 dialogue personality=" + personality
+                    DiagSwitch.Log(Plugin.LogTag + " 心照不宣：盘查 dialogue personality=" + personality
                               + " fromShowcase=" + fromShowcase
                               + " 贿赂额=" + bribe + " 现金=" + cash + " 治安部声望=" + secRep
                               + " → 贿赂选项" + (cash >= bribe ? "会出现" : "不会出现（现金不足）"));
@@ -280,7 +280,7 @@ namespace TraitsProbablyFun
                     if (__result == null) return;
                     _droppedRandom = true;
                     __result = null;
-                    Debug.Log(Plugin.LogTag + " 电商：今天少来一位随机顾客（橱窗吸引来的不受影响）");
+                    DiagSwitch.Log(Plugin.LogTag + " 电商：今天少来一位随机顾客（橱窗吸引来的不受影响）");
                 }
             }
         }
@@ -348,7 +348,7 @@ namespace TraitsProbablyFun
                     var client = StoreClientListDict.CreateStoreClient(id);
                     if (client == null) return;
 
-                    Debug.Log(Plugin.LogTag + " 心照不宣：这位客人被生成为 " + id
+                    DiagSwitch.Log(Plugin.LogTag + " 心照不宣：这位客人被生成为 " + id
                               + "（" + ThiefChancePercent + "% 判定命中，原为 "
                               + (__result != null ? __result.identifier : "null") + "）");
                     __result = client;
@@ -383,7 +383,7 @@ namespace TraitsProbablyFun
                     if (service == null) return;
                     service.unlocked = false;
                     service.isUsing = false;
-                    Debug.Log(Plugin.LogTag + " 清洁服务：已从夜间服务列表隐藏（建在垃圾场上）");
+                    DiagSwitch.Log(Plugin.LogTag + " 清洁服务：已从夜间服务列表隐藏（建在垃圾场上）");
                 }
                 catch (Exception e)
                 {
@@ -419,7 +419,7 @@ namespace TraitsProbablyFun
                 {
                     PlayerStore.Instance.isVandalized = false;
                     PlayerStore.Instance.daySinceLastVandalism = 0;
-                    Debug.Log(Plugin.LogTag + " 清洁服务失效：顺手清掉被砸状态（自己打扫）");
+                    DiagSwitch.Log(Plugin.LogTag + " 清洁服务失效：顺手清掉被砸状态（自己打扫）");
                 }
 
                 // ⚠ 必须自己补一次「清桶」。原版全工程只有这里的 `HandleJanitorial()`（PlayerStore.cs:1979）
@@ -428,7 +428,7 @@ namespace TraitsProbablyFun
                 // 桶里的剩货再没有出口，几天塞满 10×10 桶格，之后连「拿出来再放回去」也送不走。
                 BuiltOnDump.ClearNightTrash("建在垃圾场上：自己打扫");
 
-                Debug.Log(Plugin.LogTag + " 清洁服务失效（建在垃圾场上）：肮脏度固定为 0");
+                DiagSwitch.Log(Plugin.LogTag + " 清洁服务失效（建在垃圾场上）：肮脏度固定为 0");
                 return false;   // 跳过原方法：不清理、也不累积垃圾
             }
         }
@@ -453,7 +453,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (__instance != null) __instance.garbageLevel = 0;
-                    Debug.Log(Plugin.LogTag + " 没有垃圾：清洁服务不清理垃圾桶（走私暗格），桶里的东西原样保留");
+                    DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：清洁服务不清理垃圾桶（走私暗格），桶里的东西原样保留");
                 }
                 catch { }
                 return false;
@@ -481,7 +481,7 @@ namespace TraitsProbablyFun
             private static bool Prefix()
             {
                 if (UndergroundTradeService.EnabledNow()) return true;
-                Debug.Log(Plugin.LogTag + " 地下交易：开关没开（或清洁服务没开），跳过硬垃圾桶换货");
+                DiagSwitch.Log(Plugin.LogTag + " 地下交易：开关没开（或清洁服务没开），跳过硬垃圾桶换货");
                 return false;
             }
         }
@@ -513,7 +513,7 @@ namespace TraitsProbablyFun
 
                 if (!StartingOptions.Has(StartingOptions.PerkOnDump)) return true;
 
-                Debug.Log(Plugin.LogTag + " 建在垃圾场上：跳过索耶的清洁服务介绍（第 10 天那段）");
+                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：跳过索耶的清洁服务介绍（第 10 天那段）");
                 return false;
             }
         }

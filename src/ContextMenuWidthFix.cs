@@ -165,7 +165,7 @@ namespace TraitsProbablyFun
 
                 if (clamped > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 右键菜单等宽：我们的可见行 " + tightened + " 条统一为 " + max
+                    DiagSwitch.Log(Plugin.LogTag + " 右键菜单等宽：我们的可见行 " + tightened + " 条统一为 " + max
                               + "px；收敛 " + clamped + " 条超宽的隐藏行");
                 }
             }

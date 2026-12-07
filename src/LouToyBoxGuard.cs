@@ -56,7 +56,7 @@ namespace TraitsProbablyFun
                 if (removed > 0)
                 {
                     _scrubbed += removed;
-                    Debug.LogWarning(Plugin.LogTag + " 报亭：卢的购买记录里混进了 " + removed
+                    DiagSwitch.Warn(Plugin.LogTag + " 报亭：卢的购买记录里混进了 " + removed
                                      + " 份报纸，已清掉（玩具箱会回落到默认玩具，结局不再被顶掉）");
                 }
                 return removed;
@@ -100,7 +100,7 @@ namespace TraitsProbablyFun
                     var data = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientData : null;
                     var list = data != null ? data.louBoughtItemIds : null;
                     string ids = (list == null || list.Count == 0) ? "（空，用默认玩具）" : string.Join("、", list.ToArray());
-                    Debug.Log(Plugin.LogTag + " 卢玩具箱诊断[造箱前]：louBoughtItemIds 共 "
+                    DiagSwitch.Log(Plugin.LogTag + " 卢玩具箱诊断[造箱前]：louBoughtItemIds 共 "
                               + (list != null ? list.Count : 0) + " 件 → " + ids);
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 卢玩具箱诊断：造箱前日志失败 " + e.Message); }
@@ -112,7 +112,7 @@ namespace TraitsProbablyFun
                 {
                     if (__result == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 卢玩具箱诊断[造箱后]：CreateToyBox 返回 null");
+                        DiagSwitch.Warn(Plugin.LogTag + " 卢玩具箱诊断[造箱后]：CreateToyBox 返回 null");
                         return;
                     }
                     int placed = -1;
@@ -129,11 +129,11 @@ namespace TraitsProbablyFun
                         }
                     }
                     catch { }
-                    Debug.Log(Plugin.LogTag + " 卢玩具箱诊断[造箱后]：记录件数=" + placed + "，实际 LOU_TOY_TAG 子物件="
+                    DiagSwitch.Log(Plugin.LogTag + " 卢玩具箱诊断[造箱后]：记录件数=" + placed + "，实际 LOU_TOY_TAG 子物件="
                               + actual + "（" + string.Join("、", ids.ToArray()) + "）");
                     if (placed != actual)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 卢玩具箱诊断：⚠ 记录件数(" + placed + ") ≠ 实际子物件(" + actual
+                        DiagSwitch.Warn(Plugin.LogTag + " 卢玩具箱诊断：⚠ 记录件数(" + placed + ") ≠ 实际子物件(" + actual
                                          + ")，卢来收箱子时按记录件数判定，会出现「什么都没拿出来」");
                     }
                 }
@@ -171,7 +171,7 @@ namespace TraitsProbablyFun
                         catch { }
                         try { opened = box.IsTag("OPENED_TAG"); } catch { }
                     }
-                    Debug.Log(Plugin.LogTag + " 卢玩具箱诊断[收箱]：结果=" + __result
+                    DiagSwitch.Log(Plugin.LogTag + " 卢玩具箱诊断[收箱]：结果=" + __result
                               + "，箱子" + (box != null ? "在" : "不在（已收走）")
                               + "，记录件数=" + recorded + "，实际=" + actual + "，开过=" + opened
                               + "，isLouBoxNotPlaced=" + (data != null && data.isLouBoxNotPlaced));
@@ -185,7 +185,7 @@ namespace TraitsProbablyFun
         internal static void Sweep(string reason)
         {
             int n = ScrubPapers();
-            if (n > 0) Debug.Log(Plugin.LogTag + " 报亭：读档巡检清掉卢购买记录里的 " + n + " 份报告（" + reason + "）");
+            if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 报亭：读档巡检清掉卢购买记录里的 " + n + " 份报告（" + reason + "）");
         }
 
         internal static int ScrubbedTotal => _scrubbed;

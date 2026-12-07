@@ -111,7 +111,7 @@ namespace TraitsProbablyFun
                 string key = where + "|" + n + "|" + (playerBuys ? "买" : "卖") + "|" + result;
                 if (ModData.GetBool(LogKey + "|" + key, false)) return;
                 ModData.SetBool(LogKey + "|" + key, true);
-                Debug.Log(Plugin.LogTag + " 敏锐嗅觉：" + where + " " + n + " 个生效事件 → "
+                DiagSwitch.Log(Plugin.LogTag + " 敏锐嗅觉：" + where + " " + n + " 个生效事件 → "
                           + (pct > 0 ? "+" : "") + pct.ToString("0.#") + "%（我方" + (playerBuys ? "买" : "卖")
                           + "），结果 " + result);
             }
@@ -155,7 +155,7 @@ namespace TraitsProbablyFun
                 ModData.SetBool(GrantedKey, true);
                 if (left <= 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 敏锐嗅觉：开局发了半瓶「同步」神经活性香水（剩 3 次，"
+                    DiagSwitch.Log(Plugin.LogTag + " 敏锐嗅觉：开局发了半瓶「同步」神经活性香水（剩 3 次，"
                               + reason + "）");
                 }
             }
@@ -181,7 +181,7 @@ namespace TraitsProbablyFun
             }
             if (item == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：造不出 " + PerfumeId);
+                DiagSwitch.Warn(Plugin.LogTag + " 敏锐嗅觉：造不出 " + PerfumeId);
                 return 1;
             }
 
@@ -197,12 +197,12 @@ namespace TraitsProbablyFun
             {
                 int left = 0;
                 try { left = item.GetTagReadonly(UseCountHelper.CURRENT_USE_COUNT_INT).GetInt(); } catch { }
-                Debug.Log(Plugin.LogTag + " 敏锐嗅觉：半瓶香水已放下（剩余次数 " + left
+                DiagSwitch.Log(Plugin.LogTag + " 敏锐嗅觉：半瓶香水已放下（剩余次数 " + left
                           + "，单价 " + item.unitValue + "）");
                 return 0;
             }
 
-            Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：香水没放进任何容器（仓库满？），已销毁，等换天补发");
+            DiagSwitch.Warn(Plugin.LogTag + " 敏锐嗅觉：香水没放进任何容器（仓库满？），已销毁，等换天补发");
             try { item.Destroy(); } catch { }
             return 1;
         }
@@ -222,7 +222,7 @@ namespace TraitsProbablyFun
                     ModData.SetInt(OwedKey, left);
                     if (left <= 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 敏锐嗅觉：换天补发成功（半瓶香水已放下）");
+                        DiagSwitch.Log(Plugin.LogTag + " 敏锐嗅觉：换天补发成功（半瓶香水已放下）");
                     }
                 }
                 catch (Exception e)

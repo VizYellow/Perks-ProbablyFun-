@@ -56,7 +56,7 @@ namespace TraitsProbablyFun
                 // 两台机器都依赖场景物件，缺一个就下次开门再补
                 if (StoreVendingMachine.Instance == null || StoreVendingFountain.Instance == null)
                 {
-                    Debug.Log(Plugin.LogTag + " 9-ELEVEn：机器场景还没就绪，下次开门再补（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：机器场景还没就绪，下次开门再补（" + reason + "）");
                     return;
                 }
 
@@ -66,7 +66,7 @@ namespace TraitsProbablyFun
                     if (!store.isVendingMachineUnlocked)
                     {
                         VendingMachineHelper.UnlockVendingMachine();
-                        Debug.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁");
+                        DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁");
                     }
                     done++;
                 }
@@ -77,7 +77,7 @@ namespace TraitsProbablyFun
                     if (!store.isVendingFountainUnlocked)
                     {
                         VendingFountainHelper.UnlockVendingFountain();
-                        Debug.Log(Plugin.LogTag + " 9-ELEVEn：售水机已解锁");
+                        DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：售水机已解锁");
                     }
                     done++;
                 }

@@ -102,7 +102,7 @@ namespace TraitsProbablyFun
                 int n = ScanCounter(entry.frontInvinvElement, reason, "外柜台")
                       + ScanCounter(entry.backInvinvElement, reason, "内柜台");
                 if (n > 0)
-                    Debug.Log(Plugin.LogTag + " 摇摆：[" + reason + "] 重算柜台 " + n + " 件（命中=" + BonusMatches() + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 摇摆：[" + reason + "] 重算柜台 " + n + " 件（命中=" + BonusMatches() + "）");
             }
             catch (Exception e)
             {
@@ -172,7 +172,7 @@ namespace TraitsProbablyFun
                 feature.SetValueModifier(buying ? -BonusPercent : BonusPercent);
 
                 item.AddItemFeature(feature);
-                Debug.Log(Plugin.LogTag + " 摇摆：[" + reason + "] " + item.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 摇摆：[" + reason + "] " + item.identifier
                           + " 带 " + BonusPercent + "% 交易奖励（" + (buying ? "买入" : "卖出") + "）");
             }
             catch (Exception e)

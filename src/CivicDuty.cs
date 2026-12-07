@@ -89,7 +89,7 @@ namespace TraitsProbablyFun
             _inGoodKill = false;
             if (Active)
             {
-                Debug.Log(Plugin.LogTag + " 公民义务：击杀改造体 —— 信用点 / 治安部声望奖励已不发");
+                DiagSwitch.Log(Plugin.LogTag + " 公民义务：击杀改造体 —— 信用点 / 治安部声望奖励已不发");
             }
         }
 
@@ -131,7 +131,7 @@ namespace TraitsProbablyFun
 
                 store.ModCash(-100);
                 try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_civic_duty_spare_fine")); } catch { }
-                Debug.Log(Plugin.LogTag + " 公民义务：放过改造体 → 罚款 100 信用点（现 "
+                DiagSwitch.Log(Plugin.LogTag + " 公民义务：放过改造体 → 罚款 100 信用点（现 "
                           + store.playerCash + "）");
             }
             catch (Exception e)

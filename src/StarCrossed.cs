@@ -113,7 +113,7 @@ namespace TraitsProbablyFun
                             }
                         }
 
-                        Debug.Log(Plugin.LogTag + " 雄星壮志：第 " + (thisWeek + 1) + "/" + ShownPoints.Length
+                        DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：第 " + (thisWeek + 1) + "/" + ShownPoints.Length
                                   + " 周（" + reason + "，第 " + thisDay + " 天）→ +" + CashPerWeek + " 信用点，点数 "
                                   + shown + " → " + (picked != null ? picked.id : "（跳过）")
                                   + "，现金 " + store.playerCash);
@@ -134,7 +134,7 @@ namespace TraitsProbablyFun
 
                 if (candidates == null || candidates.Count == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 雄星壮志：点数 " + shown + " 没有符合条件的候选，本周只发钱");
+                    DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：点数 " + shown + " 没有符合条件的候选，本周只发钱");
                     onPick(null);
                 }
                 else
@@ -303,13 +303,13 @@ namespace TraitsProbablyFun
 
                 if (skipped.Count > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 雄星壮志：点数 " + shown + " 的候选里，"
+                    DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：点数 " + shown + " 的候选里，"
                               + string.Join("、", skipped.ToArray()) + " 因当前进度失效被排除");
                 }
 
                 if (startOnly.Count > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 雄星壮志：点数 " + shown + " 的候选里，"
+                    DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：点数 " + shown + " 的候选里，"
                               + string.Join("、", startOnly.ToArray())
                               + " 是「开局一次性生效」特质（中途抽到无法生效）被排除");
                 }
@@ -389,7 +389,7 @@ namespace TraitsProbablyFun
                 if (!guardId.StartsWith("dsp_", StringComparison.Ordinal)
                     && System.Array.IndexOf(StartingOptions.VanillaPerkIds, guardId) < 0)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 雄星壮志：候选 " + guardId
+                    DiagSwitch.Warn(Plugin.LogTag + " 雄星壮志：候选 " + guardId
                                    + " 不在白名单却到达发放口，已拦截（第三方/未知特质不发放）");
                     return;
                 }
@@ -426,7 +426,7 @@ namespace TraitsProbablyFun
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 雄星壮志：初始化低保户失败 " + e.Message); }
                 }
 
-                Debug.Log(Plugin.LogTag + " 雄星壮志：已发放 " + id + " 并执行其一次性效果");
+                DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：已发放 " + id + " 并执行其一次性效果");
             }
             catch (Exception e)
             {

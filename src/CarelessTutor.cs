@@ -78,7 +78,7 @@ namespace TraitsProbablyFun
                     {
                         int old = s.cost;
                         s.cost = ServiceCost;
-                        Debug.Log(Plugin.LogTag + " 粗心的导师：订购报纸价格 " + old + " → " + ServiceCost);
+                        DiagSwitch.Log(Plugin.LogTag + " 粗心的导师：订购报纸价格 " + old + " → " + ServiceCost);
                     }
                     return;
                 }
@@ -93,7 +93,7 @@ namespace TraitsProbablyFun
                     isMandatory = false,
                     tooltip = "",
                 });
-                Debug.Log(Plugin.LogTag + " 粗心的导师：夜间服务挂上「订购报纸」（" + ServiceCost + " 信用点，订了就移除本特质）");
+                DiagSwitch.Log(Plugin.LogTag + " 粗心的导师：夜间服务挂上「订购报纸」（" + ServiceCost + " 信用点，订了就移除本特质）");
             }
             catch (Exception e)
             {
@@ -120,7 +120,7 @@ namespace TraitsProbablyFun
                 try { StartingPerk.RemovePerk(StartingOptions.PerkCarelessTutor); } catch { }
                 svc.isUsing = false;
                 services.Remove(svc);
-                Debug.Log(Plugin.LogTag + " 粗心的导师：已订购报纸（一次买断 " + ServiceCost + " 信用点），特质移除");
+                DiagSwitch.Log(Plugin.LogTag + " 粗心的导师：已订购报纸（一次买断 " + ServiceCost + " 信用点），特质移除");
             }
             catch (Exception e)
             {
@@ -147,7 +147,7 @@ namespace TraitsProbablyFun
                     if (!Active) return true;
                     if (identifier == "newspaper")
                     {
-                        Debug.Log(Plugin.LogTag + " 粗心的导师：今天的报纸没送到（拦下柜台投递）");
+                        DiagSwitch.Log(Plugin.LogTag + " 粗心的导师：今天的报纸没送到（拦下柜台投递）");
                         return false;
                     }
                 }

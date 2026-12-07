@@ -35,7 +35,7 @@ namespace TraitsProbablyFun
         {
             try
             {
-                Debug.Log(Plugin.LogTag + " 老档迁移：开始（" + reason + "，共 " + Migrations.Count + " 项）");
+                DiagSwitch.Log(Plugin.LogTag + " 老档迁移：开始（" + reason + "，共 " + Migrations.Count + " 项）");
                 foreach (var m in Migrations)
                 {
                     if (m == null) continue;
@@ -45,7 +45,7 @@ namespace TraitsProbablyFun
                         DiagSwitch.Warn(Plugin.LogTag + " 老档迁移：" + m.Name + " 异常（已跳过，不影响读档）" + e.Message);
                     }
                 }
-                Debug.Log(Plugin.LogTag + " 老档迁移：全部完成（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 老档迁移：全部完成（" + reason + "）");
             }
             catch (Exception e)
             {
@@ -112,7 +112,7 @@ namespace TraitsProbablyFun
                     if (hasStray)
                     {
                         StartingPerk.RemovePerk(StartingOptions.PerkSilvertongue);
-                        Debug.Log(Plugin.LogTag + " 老档迁移[油嘴滑舌]：已移除旧 bug 误加的 dsp_silvertongue（有旧授予铁证，" + reason + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 老档迁移[油嘴滑舌]：已移除旧 bug 误加的 dsp_silvertongue（有旧授予铁证，" + reason + "）");
                     }
                     else
                     {

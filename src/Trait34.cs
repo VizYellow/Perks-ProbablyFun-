@@ -232,7 +232,7 @@ namespace TraitsProbablyFun
                     string key = side + "|" + id + "|" + keptHit + "|" + wipedHit;
                     if (_cornerLogged.Add(key))
                     {
-                        Debug.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id
+                        DiagSwitch.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id
                                   + " —— 保留（有利）" + keptHit + "%，屏蔽（不利）" + wipedHit
                                   + "%，按 " + keptHit + "% 结算"
                                   + "（" + (playerBuys.Value
@@ -428,7 +428,7 @@ namespace TraitsProbablyFun
                     string key = "trade|" + side + "|" + id + "|" + suppressed;
                     if (_cornerLogged.Add(key))
                     {
-                        Debug.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id
+                        DiagSwitch.Log(Plugin.LogTag + " 囤货居奇：" + side + " 物品 " + id
                                   + " 成交价口径：吃" + (playerBuys.Value ? "压价" : "抬价")
                                   + "、不吃" + (playerBuys.Value ? "抬价" : "压价")
                                   + "（本次屏蔽事件特征 " + suppressed + " 条）");
@@ -475,7 +475,7 @@ namespace TraitsProbablyFun
                 attached += ReattachOnGrid(entry.showcaseElement, ref skipped);
                 if (attached > 0 || skipped > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 囤货居奇：补贴事件特征 " + attached + " 条 / 跳过 " + skipped
+                    DiagSwitch.Log(Plugin.LogTag + " 囤货居奇：补贴事件特征 " + attached + " 条 / 跳过 " + skipped
                               + " 条（已有）（" + reason + "）");
                 }
             }
@@ -580,7 +580,7 @@ namespace TraitsProbablyFun
                     if (!LaborCostActive || __result <= 0) return;
                     int before = __result;
                     __result = (int)Math.Round(__result * LaborCostMultiplier);
-                    Debug.Log(Plugin.LogTag + " 人力成本：人脉网络费用 " + before + " → " + __result);
+                    DiagSwitch.Log(Plugin.LogTag + " 人力成本：人脉网络费用 " + before + " → " + __result);
                 }
                 catch { }
             }
@@ -666,7 +666,7 @@ namespace TraitsProbablyFun
 
                 if (after == before) return;
                 service.cost = after;
-                Debug.Log(Plugin.LogTag + " 人力成本：" + id + " 原价 " + before + " → 新价 " + after);
+                DiagSwitch.Log(Plugin.LogTag + " 人力成本：" + id + " 原价 " + before + " → 新价 " + after);
             }
             catch { }
         }
@@ -779,7 +779,7 @@ namespace TraitsProbablyFun
                     // 两个一起选时以 80 天局为准：不压 -6，否则开局天数会被我们改掉。
                     if (SafeHas(StartingOptions.PerkAroundWorld80))
                     {
-                        Debug.Log(Plugin.LogTag + " 装修：本局同时选了 80 天环游地球 → 不压起始日（以第 80 天为准）");
+                        DiagSwitch.Log(Plugin.LogTag + " 装修：本局同时选了 80 天环游地球 → 不压起始日（以第 80 天为准）");
                         return;
                     }
 
@@ -790,7 +790,7 @@ namespace TraitsProbablyFun
                     // 起始日整体前移 7 天，这里也 +7，否则第一周会显示「还有 -7 天」这种负数。
                     __instance.dayUntilRent = 6 + 7;
                     __instance.dayUntilLoan = 12 + 7;
-                    Debug.Log(Plugin.LogTag + " 装修：起始日压到第 " + RenovationStartDay + " 天（day<1 期间无顾客、无租金）");
+                    DiagSwitch.Log(Plugin.LogTag + " 装修：起始日压到第 " + RenovationStartDay + " 天（day<1 期间无顾客、无租金）");
 
                     // 开局送「店铺翻新I」：Unlock() 会跑 baseStoreAttractiveness += 150 的官方加成
                     try
@@ -799,7 +799,7 @@ namespace TraitsProbablyFun
                         if (upgrades != null && upgrades.TryGetValue(Renovation1Id, out var upgrade) && upgrade != null)
                         {
                             if (!upgrade.IsUnlocked()) upgrade.Unlock();
-                            Debug.Log(Plugin.LogTag + " 装修：开局获得「店铺翻新I」（attractiveness +150，state="
+                            DiagSwitch.Log(Plugin.LogTag + " 装修：开局获得「店铺翻新I」（attractiveness +150，state="
                                       + upgrade.state + "）");
                         }
                         else
@@ -825,7 +825,7 @@ namespace TraitsProbablyFun
                     if (__result == 0) return;
                     int before = __result;
                     __result = 0;
-                    Debug.Log(Plugin.LogTag + " 装修：day<1 不生成顾客（" + before + " → 0）");
+                    DiagSwitch.Log(Plugin.LogTag + " 装修：day<1 不生成顾客（" + before + " → 0）");
                 }
                 catch { }
             }
@@ -855,7 +855,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!BeforeDayOne()) return true;
-                    Debug.Log(Plugin.LogTag + " 装修：day<1，跳过 CheckRentDay（房东/商人/放债人不来）");
+                    DiagSwitch.Log(Plugin.LogTag + " 装修：day<1，跳过 CheckRentDay（房东/商人/放债人不来）");
                     return false;
                 }
                 catch { return true; }
@@ -1047,7 +1047,7 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch { }
-                Debug.Log(Plugin.LogTag + " 装修诊断（" + where + "）：Has=" + has + " day=" + day
+                DiagSwitch.Log(Plugin.LogTag + " 装修诊断（" + where + "）：Has=" + has + " day=" + day
                           + " startingPerks=" + (ids.Length > 0 ? ids.ToString() : "(空或存档未就绪)"));
             }
             catch { }

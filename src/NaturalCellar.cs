@@ -171,11 +171,11 @@ namespace TraitsProbablyFun
                     }
                     if (sped > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 天然酒窖：标签兜底发酵 " + sped + " 件各减 1 天（木桶/草渣酒醪）");
+                        DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：标签兜底发酵 " + sped + " 件各减 1 天（木桶/草渣酒醪）");
                     }
                     if (wineSped > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 天然酒窖：原版酒瓶发酵 -1 天（" + wineSped + " 瓶，酿酒扩展主生产线）");
+                        DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：原版酒瓶发酵 -1 天（" + wineSped + " 瓶，酿酒扩展主生产线）");
                     }
                 }
                 catch (Exception e)
@@ -229,7 +229,7 @@ namespace TraitsProbablyFun
                     // 这一瓶已经减过一天，BeginDay 的原版酒瓶兜底别再来一次（否则会变成减两天）。
                     __0.EnableTag(WineFastTag);
 
-                    Debug.Log(Plugin.LogTag + " 天然酒窖：发酵剩余 " + remaining + " - 酵母推进 " + power + " → " + next);
+                    DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：发酵剩余 " + remaining + " - 酵母推进 " + power + " → " + next);
                 }
                 catch (Exception e)
                 {
@@ -267,7 +267,7 @@ namespace TraitsProbablyFun
                     __0.ModifyTag(WineHelper.FERMENTATION_TIME_REMAINING_INT,
                         delegate (TagState state) { state.Enable().SetInt(target); });
                     __0.DisableTag("DSP_CELLAR_TARGET_INT");
-                    Debug.Log(Plugin.LogTag + " 天然酒窖：别的 mod 把发酵剩余改回 " + now
+                    DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：别的 mod 把发酵剩余改回 " + now
                               + "，已按目标校正为 " + target + "（特殊酵母场景）");
                 }
                 catch { }
@@ -328,13 +328,13 @@ namespace TraitsProbablyFun
                             if (!_loggedForcedAge)
                             {
                                 _loggedForcedAge = true;
-                                Debug.Log(Plugin.LogTag + " 天然酒窖：这瓶酒的原版陈化被别的 mod 拦掉了（"
+                                DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：这瓶酒的原版陈化被别的 mod 拦掉了（"
                                           + __0.identifier + "），改走 AgableHelper.OnAge 强制补陈化");
                             }
                         }
                     }
 
-                    Debug.Log(Plugin.LogTag + " 天然酒窖：成品直接陈化 " + AgedDays + " 天（"
+                    DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：成品直接陈化 " + AgedDays + " 天（"
                               + __0.identifier + "，陈化 "
                               + AgableHelper.GetAge(__0) + " 天）");
                 }

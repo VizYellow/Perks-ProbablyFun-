@@ -68,7 +68,7 @@ namespace TraitsProbablyFun
             {
                 if (_logged.Contains(key)) return;
                 _logged.Add(key);
-                Debug.Log(Plugin.LogTag + " " + msg);
+                DiagSwitch.Log(Plugin.LogTag + " " + msg);
             }
             catch { }
         }

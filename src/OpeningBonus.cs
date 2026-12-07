@@ -90,7 +90,7 @@ namespace TraitsProbablyFun
                 try { cur = ModData.GetInt(StartDayKey, 0); } catch { }
                 if (cur > 0) return;
                 ModData.SetInt(StartDayKey, Math.Max(1, CurrentDay));
-                Debug.Log(Plugin.LogTag + " 开门红：衰减起点 = 第 " + Math.Max(1, CurrentDay) + " 天（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 开门红：衰减起点 = 第 " + Math.Max(1, CurrentDay) + " 天（" + reason + "）");
             }
             catch { }
         }
@@ -107,7 +107,7 @@ namespace TraitsProbablyFun
                 ModData.SetInt(StartDayKey, today);
                 // 柜台/物品栏上还挂着旧百分比的特征要重贴
                 try { RescanAll(reason); } catch { }
-                Debug.Log(Plugin.LogTag + " 开门红：效果刷新回 " + BaseBonusPercent + "%（起点重置到第 " + today + " 天，" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 开门红：效果刷新回 " + BaseBonusPercent + "%（起点重置到第 " + today + " 天，" + reason + "）");
             }
             catch (Exception e)
             {
@@ -141,7 +141,7 @@ namespace TraitsProbablyFun
                 if (BonusPercent > 0) return;    // 还有效果，不动
 
                 StartingPerk.RemovePerk(StartingOptions.PerkOpeningBonus);
-                Debug.Log(Plugin.LogTag + " 开门红：效果已降到 0（第 " + CurrentDay + " 天），特质移除（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 开门红：效果已降到 0（第 " + CurrentDay + " 天），特质移除（" + reason + "）");
 
                 try { PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_opening_bonus_expired"), "5c6f46"); }
                 catch { }
@@ -184,7 +184,7 @@ namespace TraitsProbablyFun
                 n += RescanOne(entry.invElement);
                 if (n > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 开门红：已按 " + BonusPercent + "% 重贴 " + n + " 件货（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 开门红：已按 " + BonusPercent + "% 重贴 " + n + " 件货（" + reason + "）");
                 }
             }
             catch (Exception e)
@@ -266,7 +266,7 @@ namespace TraitsProbablyFun
                 feature.SetValueModifier(buying ? -bonus : bonus);
 
                 item.AddItemFeature(feature);
-                Debug.Log(Plugin.LogTag + " 开门红：" + from + " 第 " + CurrentDay + " 天 " + (buying ? "买入 -" : "卖出 +")
+                DiagSwitch.Log(Plugin.LogTag + " 开门红：" + from + " 第 " + CurrentDay + " 天 " + (buying ? "买入 -" : "卖出 +")
                           + bonus + "% → " + item.identifier);
             }
             catch (Exception e)

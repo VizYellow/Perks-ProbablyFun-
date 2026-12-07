@@ -48,7 +48,7 @@ namespace TraitsProbablyFun
                     if (!_warned)
                     {
                         _warned = true;
-                        Debug.Log(Plugin.LogTag + " 状态播报兼容：没检测到《状态播报》，跳过");
+                        DiagSwitch.Log(Plugin.LogTag + " 状态播报兼容：没检测到《状态播报》，跳过");
                     }
                     return;
                 }
@@ -78,13 +78,13 @@ namespace TraitsProbablyFun
                     harmony.Patch(fallback, postfix: new HarmonyMethod(typeof(CompatBroadcast)
                         .GetMethod(nameof(BuildLinesPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
                     _installed = true;
-                    Debug.LogWarning(Plugin.LogTag + " 状态播报兼容：《状态播报》的 AddAddiction 不见了，改挂 BuildLines 兜底"
+                    DiagSwitch.Warn(Plugin.LogTag + " 状态播报兼容：《状态播报》的 AddAddiction 不见了，改挂 BuildLines 兜底"
                                      + "（成瘾行照旧并入，report / 状态栏两处都走它）");
                     return;
                 }
 
                 _warned = true;
-                Debug.LogWarning(Plugin.LogTag + " 状态播报兼容：《状态播报》的 AddAddiction 和 BuildLines 都没找到"
+                DiagSwitch.Warn(Plugin.LogTag + " 状态播报兼容：《状态播报》的 AddAddiction 和 BuildLines 都没找到"
                                  + "（它可能改过内部实现），本次不接管成瘾行");
                 return;
             }
@@ -174,7 +174,7 @@ namespace TraitsProbablyFun
                     else s = s + " · " + segment;
 
                     lines[i] = bad ? EscalateToBad(s) : s;
-                    Debug.Log(Plugin.LogTag + " 状态播报：已并入 → " + segment);
+                    DiagSwitch.Log(Plugin.LogTag + " 状态播报：已并入 → " + segment);
                     return;
                 }
 
@@ -197,7 +197,7 @@ namespace TraitsProbablyFun
                     ? (bad ? PanelBad : PanelWarn)
                     : (bad ? PaperBad : PaperWarn);
                 lines.Add("<color=#" + hex + ">成瘾：" + segment + "</color>");
-                Debug.Log(Plugin.LogTag + " 状态播报：新增成瘾行 → " + segment + "（配色 " + (panel ? "Panel" : "Paper") + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 状态播报：新增成瘾行 → " + segment + "（配色 " + (panel ? "Panel" : "Paper") + "）");
             }
             catch (Exception e)
             {

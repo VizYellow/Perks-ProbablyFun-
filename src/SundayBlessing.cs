@@ -100,7 +100,7 @@ namespace TraitsProbablyFun
                     {
                         hd.luck += BlessLuck;
                         Blessed = true;
-                        Debug.Log(Plugin.LogTag + " 礼拜日：蒙福生效，幸运 +" + BlessLuck + "（当前 " + hd.luck + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 礼拜日：蒙福生效，幸运 +" + BlessLuck + "（当前 " + hd.luck + "）");
                     }
                     if (WineDay != today)
                     {
@@ -115,7 +115,7 @@ namespace TraitsProbablyFun
                     {
                         hd.luck -= BlessLuck;
                         Blessed = false;
-                        Debug.Log(Plugin.LogTag + " 礼拜日：蒙福结束，幸运 -" + BlessLuck + "（当前 " + hd.luck + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 礼拜日：蒙福结束，幸运 -" + BlessLuck + "（当前 " + hd.luck + "）");
                     }
                 }
             }
@@ -132,7 +132,7 @@ namespace TraitsProbablyFun
                 var hd = PlayerStore.Instance != null ? PlayerStore.Instance.healthData : null;
                 if (hd == null) return;
                 hd.luck += delta;
-                Debug.Log(Plugin.LogTag + " 礼拜日：" + reason + "，幸运 " + (delta >= 0 ? "+" : "") + delta + "（当前 " + hd.luck + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 礼拜日：" + reason + "，幸运 " + (delta >= 0 ? "+" : "") + delta + "（当前 " + hd.luck + "）");
             }
             catch (Exception e)
             {
@@ -179,7 +179,7 @@ namespace TraitsProbablyFun
                 GameItem wine = WineHelper.CreateFinishedWineForDebug(score);
                 if (wine == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 礼拜日：成品酒生成失败（score " + score + "）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 礼拜日：成品酒生成失败（score " + score + "）");
                     return;
                 }
 
@@ -203,11 +203,11 @@ namespace TraitsProbablyFun
                 if (!placed)
                 {
                     try { wine.Destroy(); } catch { }
-                    Debug.LogWarning(Plugin.LogTag + " 礼拜日：后柜和主物品栏都放不下，这瓶酒没发出去");
+                    DiagSwitch.Warn(Plugin.LogTag + " 礼拜日：后柜和主物品栏都放不下，这瓶酒没发出去");
                     return;
                 }
 
-                Debug.Log(Plugin.LogTag + " 礼拜日：收到一瓶葡萄酒（下城区声望 " + rep
+                DiagSwitch.Log(Plugin.LogTag + " 礼拜日：收到一瓶葡萄酒（下城区声望 " + rep
                           + " → 品质分 " + score + " / 档 " + WineHelper.GetWineQualityTier(wine)
                           + "（" + WineTierName(WineHelper.GetWineQualityTier(wine)) + "））");
             }
@@ -260,7 +260,7 @@ namespace TraitsProbablyFun
 
                 if (SelfHasLucky())
                 {
-                    Debug.Log(Plugin.LogTag + " 礼拜日：玩家本来就选了「幸运儿」，不再重复给（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 礼拜日：玩家本来就选了「幸运儿」，不再重复给（" + reason + "）");
                     return;
                 }
 
@@ -275,7 +275,7 @@ namespace TraitsProbablyFun
                 var hd = store.healthData;
                 if (hd != null) hd.luck += LuckyLuckBonus;
                 LuckyGranted = true;
-                Debug.Log(Plugin.LogTag + " 礼拜日：临时拥有「幸运儿」，幸运 +" + LuckyLuckBonus
+                DiagSwitch.Log(Plugin.LogTag + " 礼拜日：临时拥有「幸运儿」，幸运 +" + LuckyLuckBonus
                           + "（" + reason + "，当前 " + (hd != null ? hd.luck : 0) + "）");
             }
             catch (Exception e)
@@ -303,7 +303,7 @@ namespace TraitsProbablyFun
                     }
                     var hd = store.healthData;
                     if (hd != null) hd.luck -= LuckyLuckBonus;
-                    Debug.Log(Plugin.LogTag + " 礼拜日：临时「幸运儿」已撤销，幸运 -" + LuckyLuckBonus
+                    DiagSwitch.Log(Plugin.LogTag + " 礼拜日：临时「幸运儿」已撤销，幸运 -" + LuckyLuckBonus
                               + "（" + reason + "，当前 " + (hd != null ? hd.luck : 0) + "）");
                 }
             }
@@ -332,11 +332,11 @@ namespace TraitsProbablyFun
                     if (!p.incompatiblePerks.Contains(StartingOptions.PerkSunday))
                     {
                         p.incompatiblePerks.Add(StartingOptions.PerkSunday);
-                        Debug.Log(Plugin.LogTag + " 礼拜日：已在原版「幸运儿」上加互斥 " + StartingOptions.PerkSunday);
+                        DiagSwitch.Log(Plugin.LogTag + " 礼拜日：已在原版「幸运儿」上加互斥 " + StartingOptions.PerkSunday);
                     }
                     return;
                 }
-                Debug.LogWarning(Plugin.LogTag + " 礼拜日：特质表里没找到原版「幸运儿」，互斥未补");
+                DiagSwitch.Warn(Plugin.LogTag + " 礼拜日：特质表里没找到原版「幸运儿」，互斥未补");
             }
             catch (Exception e)
             {
@@ -389,12 +389,12 @@ namespace TraitsProbablyFun
                 var client = StoreClientList.CreateFoodBankBuyer();
                 if (client == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 礼拜日：食品救济商生成失败（工厂返回 null，" + reason + "）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 礼拜日：食品救济商生成失败（工厂返回 null，" + reason + "）");
                     return;
                 }
                 mgr.AddClient(client);
                 ModData.SetInt(FoodBankDayKey, today);
-                Debug.Log(Plugin.LogTag + " 礼拜日：食品救济站收购商已上门（半价收食品，" + reason + "，第 " + today + " 天）");
+                DiagSwitch.Log(Plugin.LogTag + " 礼拜日：食品救济站收购商已上门（半价收食品，" + reason + "，第 " + today + " 天）");
             }
             catch (Exception e)
             {

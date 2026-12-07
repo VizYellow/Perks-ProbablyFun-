@@ -30,7 +30,7 @@ namespace TraitsProbablyFun
             {
                 bool mine = StartingOptions.IsDistributorScenario();
                 string scenarioId = PlayerStore.Instance != null ? PlayerStore.Instance.startScenarioId : "(null)";
-                Debug.Log(Plugin.LogTag + " 队列请求 " + storeClientId + " / scenario=" + scenarioId + " / 经销商=" + mine);
+                DiagSwitch.Log(Plugin.LogTag + " 队列请求 " + storeClientId + " / scenario=" + scenarioId + " / 经销商=" + mine);
 
                 if (!mine) return true;
 
@@ -38,7 +38,7 @@ namespace TraitsProbablyFun
                 {
                     if (id == storeClientId)
                     {
-                        Debug.Log(Plugin.LogTag + " 经销商：取消首次通话的免费样品 " + storeClientId);
+                        DiagSwitch.Log(Plugin.LogTag + " 经销商：取消首次通话的免费样品 " + storeClientId);
                         return false;   // 跳过原方法，不排队
                     }
                 }

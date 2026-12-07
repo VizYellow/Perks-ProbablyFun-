@@ -68,7 +68,7 @@ namespace TraitsProbablyFun
                         if (c != null && mgr.clientStack.Remove(c)) n++;
                     }
                 }
-                if (n > 0) Debug.Log(Plugin.LogTag + " 双向选择：换日，清掉昨天补进来还没被叫到的 " + n + " 名顾客");
+                if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 双向选择：换日，清掉昨天补进来还没被叫到的 " + n + " 名顾客");
             }
             catch (Exception e)
             {
@@ -98,7 +98,7 @@ namespace TraitsProbablyFun
                     bool added = _tradedInstances.Add(inst);
                     if (added)
                     {
-                        Debug.Log(Plugin.LogTag + " 双向选择：记一笔成交 " + id + "（按顾客实例，今天已记 "
+                        DiagSwitch.Log(Plugin.LogTag + " 双向选择：记一笔成交 " + id + "（按顾客实例，今天已记 "
                                   + _tradedInstances.Count + " 位）");
                     }
                 }
@@ -137,7 +137,7 @@ namespace TraitsProbablyFun
                     try { traded = _tradedInstances.Contains(instance); } catch { }
                     if (traded)
                     {
-                        Debug.Log(Plugin.LogTag + " 双向选择：这位是成交后离开的，不补顾客（"
+                        DiagSwitch.Log(Plugin.LogTag + " 双向选择：这位是成交后离开的，不补顾客（"
                                   + (client.displayName ?? client.identifier) + "）");
                         return;
                     }
@@ -155,14 +155,14 @@ namespace TraitsProbablyFun
                     int used = ModData.GetInt(DayKey, -1) == today ? ModData.GetInt(CountKey, 0) : 0;
                     if (used >= PerDay)
                     {
-                        Debug.Log(Plugin.LogTag + " 双向选择：今天的 " + PerDay + " 次已经用完（第 " + today + " 天），这次不补");
+                        DiagSwitch.Log(Plugin.LogTag + " 双向选择：今天的 " + PerDay + " 次已经用完（第 " + today + " 天），这次不补");
                         return;
                     }
 
                     var fresh = mgr.PickClient();
                     if (fresh == null)
                     {
-                        Debug.Log(Plugin.LogTag + " 双向选择：这一轮没抽到可用的顾客，今天不补");
+                        DiagSwitch.Log(Plugin.LogTag + " 双向选择：这一轮没抽到可用的顾客，今天不补");
                         return;
                     }
 
@@ -171,7 +171,7 @@ namespace TraitsProbablyFun
                     _added.Add(fresh);
                     ModData.SetInt(DayKey, today);
                     ModData.SetInt(CountKey, used + 1);
-                    Debug.Log(Plugin.LogTag + " 双向选择：" + (client.displayName ?? client.identifier)
+                    DiagSwitch.Log(Plugin.LogTag + " 双向选择：" + (client.displayName ?? client.identifier)
                               + " 没成交就走了 → 队列补一名顾客（今天第 " + (used + 1) + "/" + PerDay
                               + " 次，第 " + today + " 天，营业中）");
                 }

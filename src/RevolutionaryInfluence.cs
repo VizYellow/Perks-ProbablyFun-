@@ -110,7 +110,7 @@ namespace TraitsProbablyFun
                 // 所以 20 本身不触发，21 起才触发。
                 if (rep <= MinReputation)
                 {
-                    Debug.Log(Plugin.LogTag + " 革命军的影响：革命军声望 " + rep + " <= " + MinReputation
+                    DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：革命军声望 " + rep + " <= " + MinReputation
                               + "，奥丁什么都不说（描述写的是「高于 " + MinReputation + "」）");
                     return;
                 }
@@ -137,7 +137,7 @@ namespace TraitsProbablyFun
                     ev = FindScheduledRevolutionEvent(mgr);
                     if (ev == null)
                     {
-                        Debug.Log(Plugin.LogTag + " 革命军的影响：四个行动全在冷却，且没有已排的革命军事件");
+                        DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：四个行动全在冷却，且没有已排的革命军事件");
                         return;
                     }
                     try { ev.IsKnown = true; }
@@ -156,7 +156,7 @@ namespace TraitsProbablyFun
 
                 GiveSlip(eventName);
 
-                Debug.Log(Plugin.LogTag + " 革命军的影响：奥丁" + (created ? "新建并透露" : "透露已排的")
+                DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：奥丁" + (created ? "新建并透露" : "透露已排的")
                           + "事件「" + eventName + "」（代号 " + (ev.identifier ?? "?")
                           + "，革命军声望 " + rep + "，第 " + (today + DaysAhead) + " 天）");
             }
@@ -213,7 +213,7 @@ namespace TraitsProbablyFun
                 // 但排进一条原版根本不该出现的行动本身就是错的，先按原版口径收紧。
                 if (opMgr != null && !opMgr.CanFactionQueueOperation(StoreReputation.FACTION_REVOLUTION))
                 {
-                    Debug.Log(Plugin.LogTag + " 革命军的影响：已经有一条革命军行动在排/在跑，改为只透露那条");
+                    DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：已经有一条革命军行动在排/在跑，改为只透露那条");
                     return null;
                 }
 
@@ -241,7 +241,7 @@ namespace TraitsProbablyFun
                 if (ev != null)
                 {
                     int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
-                    Debug.Log(Plugin.LogTag + " 革命军的影响：新建革命军行动 " + pick
+                    DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：新建革命军行动 " + pick
                               + "（第 " + (today + DaysAhead) + " 天）");
                 }
                 return ev;
@@ -308,25 +308,25 @@ namespace TraitsProbablyFun
                     Txt.Get("dsp_revolutionary_influence_slip_title"));
                 if (slip == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 革命军的影响：纸条没造出来");
+                    DiagSwitch.Warn(Plugin.LogTag + " 革命军的影响：纸条没造出来");
                     return;
                 }
 
                 var inv = EmporiumEntry.Instance?.invElement;
                 if (inv != null && GraphUtils.TryAcceptAll(inv, slip) == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 革命军的影响：情报纸条已放进物品栏");
+                    DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：情报纸条已放进物品栏");
                     return;
                 }
 
                 var store = PlayerStore.Instance;
                 if (store != null && store.TryAddDirectSellingItemToTable(slip, true))
                 {
-                    Debug.Log(Plugin.LogTag + " 革命军的影响：情报纸条已放上柜台");
+                    DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：情报纸条已放上柜台");
                     return;
                 }
 
-                Debug.LogWarning(Plugin.LogTag + " 革命军的影响：纸条没地方放（物品栏和柜台都满）");
+                DiagSwitch.Warn(Plugin.LogTag + " 革命军的影响：纸条没地方放（物品栏和柜台都满）");
             }
             catch (Exception e)
             {

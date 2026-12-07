@@ -673,7 +673,7 @@ namespace TraitsProbablyFun
             SundayBlessing.EnsureVanillaExclusion();
             // 瘾君子 ↔ 原版四种成瘾的双向互斥（owner 2026-11-28 口径 a）：原版注册表运行期补 incompatiblePerks
             Addict.EnsureVanillaExclusion();
-            Debug.Log(Plugin.LogTag + " registered scenarios " + ScenarioId + " / " + CrackerScenario.ScenarioId + " + " + PerkIds.Length + " perks");
+            DiagSwitch.Log(Plugin.LogTag + " registered scenarios " + ScenarioId + " / " + CrackerScenario.ScenarioId + " + " + PerkIds.Length + " perks");
         }
 
         private static void AddPerk(string id, int cost, StartingPerk.StartingPerkType type, string[] incompatible = null,
@@ -729,7 +729,7 @@ namespace TraitsProbablyFun
 
         private static void OnScenarioStart()
         {
-            Debug.Log(Plugin.LogTag + " scenario onStart: " + ScenarioId);
+            DiagSwitch.Log(Plugin.LogTag + " scenario onStart: " + ScenarioId);
             try
             {
                 try { ModData.SetBool(ScenarioFlagKey, true); }
@@ -751,7 +751,7 @@ namespace TraitsProbablyFun
                         // ⚠ 2026-11-28：改成**加减法**（原版开局基准 600，PlayerStore.cs:821）。
                         // 绝对值赋值会把「知名恶棍」在 StartNewGame 后置提前发的钱抹掉。
                         cashStore.playerCash += StartingCash - VanillaStartingCash;
-                        Debug.Log(Plugin.LogTag + " 经销商：初始信用点 = " + cashStore.playerCash);
+                        DiagSwitch.Log(Plugin.LogTag + " 经销商：初始信用点 = " + cashStore.playerCash);
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商：设置初始信用点失败 " + e.Message); }
@@ -865,7 +865,7 @@ namespace TraitsProbablyFun
             if (Has(PerkMeetingRoom)) MeetingRoom.Apply();
                 TrashcanText.Refresh();
 
-                Debug.Log(Plugin.LogTag + " OnNewGame scenario=" + scenarioId
+                DiagSwitch.Log(Plugin.LogTag + " OnNewGame scenario=" + scenarioId
                           + " perks=[" + string.Join(",", ActivePerks()) + "]");
             }
             catch (Exception e)
@@ -961,17 +961,17 @@ namespace TraitsProbablyFun
                     case PerkCornerMarket: Trait34.ReattachStoreEventFeatures(reason); break;
                     default:
                         // 其余都是运行期钩子 / 纯数值特质，挂上列表即生效
-                        Debug.Log(Plugin.LogTag + " " + reason + "：特质 " + perkId + " 无需一次性开局动作（钩子类）");
+                        DiagSwitch.Log(Plugin.LogTag + " " + reason + "：特质 " + perkId + " 无需一次性开局动作（钩子类）");
                         break;
                 }
-                Debug.Log(Plugin.LogTag + " " + reason + "：已单独执行 " + perkId + " 的开局效果");
+                DiagSwitch.Log(Plugin.LogTag + " " + reason + "：已单独执行 " + perkId + " 的开局效果");
 
                 // 店里界面还没就绪时，发物品那几条会静默返回（`ColdShop.Setup` 的 `inv == null` 直接 return）。
                 // 玩家 2026-11-13 复现：周中拿到冷品店，柜台/物品栏一件东西都没发出来。
                 // 这里挂一个「等店就绪再补跑一次」的延迟重试，只对**幂等**的那几条生效。
                 if (StoreReadyRetry.Contains(perkId) && !IsStoreReady())
                 {
-                    Debug.Log(Plugin.LogTag + " 雄星壮志：" + perkId + " 需要店内界面，当前还没就绪 → 挂延迟重试");
+                    DiagSwitch.Log(Plugin.LogTag + " 雄星壮志：" + perkId + " 需要店内界面，当前还没就绪 → 挂延迟重试");
                     DspRunner.Run(RetryWhenStoreReady(perkId));
                 }
             }
@@ -1054,14 +1054,14 @@ namespace TraitsProbablyFun
                     inv.maxSlotAddItemFunc = null;
                     inv.onSlotAddItemEndFunc = null;
                     inv.onSlotRemoveItemFunc = null;
-                    Debug.Log(Plugin.LogTag + " 没有垃圾：垃圾桶保留地下交易所需的存取语义（放行 add/remove）");
+                    DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：垃圾桶保留地下交易所需的存取语义（放行 add/remove）");
                 }
                 catch (Exception e2)
                 {
                     Debug.LogWarning(Plugin.LogTag + " 没有垃圾：还原垃圾桶存取语义失败 " + e2.Message);
                 }
 
-                Debug.Log(Plugin.LogTag + " 没有垃圾：垃圾桶已改造为走私暗格");
+                DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：垃圾桶已改造为走私暗格");
             }
             catch (Exception e)
             {
@@ -1090,14 +1090,14 @@ namespace TraitsProbablyFun
                     {
                         if (up.state == 2) continue;
                         up.Unlock();
-                        Debug.Log(Plugin.LogTag + " 解锁 " + id + " (state=" + up.state + ")");
+                        DiagSwitch.Log(Plugin.LogTag + " 解锁 " + id + " (state=" + up.state + ")");
                         // UnlockAction 会把厂家名片塞进 backInvinvElement（= 储藏区）。
                         // 要求：名片必须在储藏区 —— 检查一遍，没进去就补一张进去（不重复、不丢弃）。
                         EnsureSupplierCardInStorage(id);
                     }
                     else
                     {
-                        Debug.LogWarning(Plugin.LogTag + " network upgrade not found: " + id);
+                        DiagSwitch.Warn(Plugin.LogTag + " network upgrade not found: " + id);
                     }
                 }
             }
@@ -1111,12 +1111,12 @@ namespace TraitsProbablyFun
                 if (mp.state != 2)
                 {
                     mp.Unlock();
-                    Debug.Log(Plugin.LogTag + " 电商：解锁 MARKETPLACE_REQUESTS (state=" + mp.state + ")");
+                    DiagSwitch.Log(Plugin.LogTag + " 电商：解锁 MARKETPLACE_REQUESTS (state=" + mp.state + ")");
                 }
                 if (store.marketplaceUnlockedDay < 0 && StoreStation.Instance != null)
                 {
                     store.marketplaceUnlockedDay = StoreStation.Instance.dayCounter;
-                    Debug.Log(Plugin.LogTag + " 电商：marketplaceUnlockedDay = " + store.marketplaceUnlockedDay);
+                    DiagSwitch.Log(Plugin.LogTag + " 电商：marketplaceUnlockedDay = " + store.marketplaceUnlockedDay);
                 }
             }
         }
@@ -1151,13 +1151,13 @@ namespace TraitsProbablyFun
                 client.currentCooldown = 0;
                 // 诊断：before > 0 = 一个「正在冷却」的电话被这里清成 0（= re-unlock 触发，bug 证据）；
                 // before == 0 才是正常的「跳过首次通话」。玩家再报「CD 被刷新」时，日志能一眼看出。
-                Debug.Log(Plugin.LogTag + " 经销商：" + label + " 跳过首次通话，currentCooldown " + before + " → 0");
+                DiagSwitch.Log(Plugin.LogTag + " 经销商：" + label + " 跳过首次通话，currentCooldown " + before + " → 0");
             }
             else if (client.phoneState == StorePhoneClient.PhoneState.Cooldown)
             {
                 // 诊断：冷却还在不在（只在冷却期间打，不刷屏）。玩家再报「CD 被刷新」时，
                 // 若这里每天还能看到 currentCooldown 递减，说明冷却本身是好的、是他旧版/误判。
-                Debug.Log(Plugin.LogTag + " 经销商冷却诊断：" + label + " 冷却中 currentCooldown=" + client.currentCooldown);
+                DiagSwitch.Log(Plugin.LogTag + " 经销商冷却诊断：" + label + " 冷却中 currentCooldown=" + client.currentCooldown);
             }
             client.dialedBefore = true;
             // ⚠ 不能无条件 `currentCooldown = 0`：`EnsureUnlocks()` 每天开门/读档都会跑到这里，
@@ -1199,11 +1199,11 @@ namespace TraitsProbablyFun
                     backInv.Expel(inBack);
                     if (GraphUtils.TryAcceptAll(dossier, inBack) == 0)   // 返回值是"没放进去的数量"，0 = 成功
                     {
-                        Debug.Log(Plugin.LogTag + " 经销商：厂家名片已从后仓搬进档案箱 " + cardId);
+                        DiagSwitch.Log(Plugin.LogTag + " 经销商：厂家名片已从后仓搬进档案箱 " + cardId);
                         return;
                     }
                     GraphUtils.TryAcceptAll(backInv, inBack);            // 放不进就退回，别丢
-                    Debug.LogWarning(Plugin.LogTag + " 经销商：档案箱放不进，名片留在后仓 " + cardId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：档案箱放不进，名片留在后仓 " + cardId);
                     return;
                 }
 
@@ -1217,12 +1217,12 @@ namespace TraitsProbablyFun
                 GeneralHelper.SetItemOwned(card, true);
                 if (GraphUtils.TryAcceptAll(dossier, card) == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 经销商：厂家名片已放进档案箱 " + cardId);
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商：厂家名片已放进档案箱 " + cardId);
                 }
                 else
                 {
                     GraphUtils.TryAcceptAll(entry.backInvinvElement, card);
-                    Debug.LogWarning(Plugin.LogTag + " 经销商：档案箱放不进，名片改放后仓 " + cardId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：档案箱放不进，名片改放后仓 " + cardId);
                 }
             }
             catch (Exception e)
@@ -1274,7 +1274,7 @@ namespace TraitsProbablyFun
                 if (store == null || store.exchangeManager == null) return;
                 if (store.exchangeManager.isExchangeUnlocked) return;   // 已经解锁，无事可做
                 store.exchangeManager.isExchangeUnlocked = true;
-                Debug.Log(Plugin.LogTag + " 索耶的伙计：" + reason + " → 地下交易所已解锁（周中补发）");
+                DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：" + reason + " → 地下交易所已解锁（周中补发）");
             }
             catch (Exception e)
             {
@@ -1293,7 +1293,7 @@ namespace TraitsProbablyFun
             var furnace = ModHelper.SpawnItem("furnace");
             if (furnace == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " furnace spawn failed");
+                DiagSwitch.Warn(Plugin.LogTag + " furnace spawn failed");
                 return;
             }
             ItemFeatureHelper.SetShabby(furnace);
@@ -1301,7 +1301,7 @@ namespace TraitsProbablyFun
             // 1) 高炉模组：正常质量
             var blast = ModHelper.SpawnItem("furnace_module_blast");
             if (blast != null) GraphUtils.TryAcceptAll(furnace, blast);
-            else Debug.LogWarning(Plugin.LogTag + " furnace_module_blast spawn failed");
+            else DiagSwitch.Warn(Plugin.LogTag + " furnace_module_blast spawn failed");
 
             // 2) 三个卡死的损坏模组，平摊 -60：-17 / -21 / -22（合计 -60，每个都不是整数十）
             //    三个都卡死（各自需要模组提取器才能卸下），TEMP 也压成各自份额，保证真的生效。
@@ -1311,7 +1311,7 @@ namespace TraitsProbablyFun
                 var ruinedMod = ModHelper.SpawnItem("system_module_ruined");
                 if (ruinedMod == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " system_module_ruined spawn failed");
+                    DiagSwitch.Warn(Plugin.LogTag + " system_module_ruined spawn failed");
                     continue;
                 }
                 GraphUtils.TryAcceptAll(furnace, ruinedMod);
@@ -1337,7 +1337,7 @@ namespace TraitsProbablyFun
                     }
                     ModuleHelper.ComputeModuleEffect(modInv, anyRuined, furnace);
                     ModuleHelper.ApplyBasicModuleEffect(modInv, anyRuined, furnace);
-                    Debug.Log(Plugin.LogTag + " 冶炼：整机模组质量重算完成（三个损坏模组 -17 / -21 / -22 合计 -60）");
+                    DiagSwitch.Log(Plugin.LogTag + " 冶炼：整机模组质量重算完成（三个损坏模组 -17 / -21 / -22 合计 -60）");
                 }
             }
             catch (Exception e)
@@ -1352,7 +1352,7 @@ namespace TraitsProbablyFun
                 if (note != null)
                 {
                     var tmp = GraphUtils.TryAcceptAll(furnace, note);
-                    Debug.Log(Plugin.LogTag + " 冶炼：熔炉说明书已放入" + (note.parentInventory != null ? "" : "（未放入，槽位异常）"));
+                    DiagSwitch.Log(Plugin.LogTag + " 冶炼：熔炉说明书已放入" + (note.parentInventory != null ? "" : "（未放入，槽位异常）"));
                 }
             }
             catch (Exception e)
@@ -1365,10 +1365,10 @@ namespace TraitsProbablyFun
             if (battery != null)
             {
                 GraphUtils.TryAcceptAll(furnace, battery);
-                Debug.Log(Plugin.LogTag + " 冶炼：熔炉电池已放入"
+                DiagSwitch.Log(Plugin.LogTag + " 冶炼：熔炉电池已放入"
                           + (battery.parentInventory != null ? "" : "（未放入，电池槽异常）"));
             }
-            else Debug.LogWarning(Plugin.LogTag + " energy_credit spawn failed");
+            else DiagSwitch.Warn(Plugin.LogTag + " energy_credit spawn failed");
 
             Grant(furnace);
 
@@ -1390,10 +1390,10 @@ namespace TraitsProbablyFun
                 }
                 int rest = SmeltingScrapCount - placed;
                 if (rest > 0) Grant("scrap_metal", rest);
-                Debug.Log(Plugin.LogTag + " 冶炼：废金属 " + placed + " 块放进熔炉"
+                DiagSwitch.Log(Plugin.LogTag + " 冶炼：废金属 " + placed + " 块放进熔炉"
                           + (rest > 0 ? "，" + rest + " 块退回物品栏（熔炉放不下）" : ""));
             }
-            else Debug.LogWarning(Plugin.LogTag + " 冶炼：废金属数量未定（SmeltingScrapCount=0），本次不发放");
+            else DiagSwitch.Warn(Plugin.LogTag + " 冶炼：废金属数量未定（SmeltingScrapCount=0），本次不发放");
         }
 
         /// <summary>
@@ -1413,7 +1413,7 @@ namespace TraitsProbablyFun
                     ModuleHelper.ComputeModuleEffect(moduleInv, module, furnace);
                     ModuleHelper.ApplyBasicModuleEffect(moduleInv, module, furnace);
                 }
-                Debug.Log(Plugin.LogTag + " 冶炼：损坏模组质量 " + quality + "%（已卡死）");
+                DiagSwitch.Log(Plugin.LogTag + " 冶炼：损坏模组质量 " + quality + "%（已卡死）");
             }
             catch (Exception e)
             {
@@ -1445,13 +1445,13 @@ namespace TraitsProbablyFun
                 var bay = DirectoryMaster.Item(StorageBayId);
                 if (bay == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 经销商：造不出储藏区（" + StorageBayId + "）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：造不出储藏区（" + StorageBayId + "）");
                     return;
                 }
                 var inv = bay.contentWindow != null ? bay.contentWindow.childElement as GameInventory : null;
                 if (inv == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 经销商：储藏区没有内容格，样品发不出去");
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：储藏区没有内容格，样品发不出去");
                     try { bay.Destroy(); } catch { }
                     return;
                 }
@@ -1468,7 +1468,7 @@ namespace TraitsProbablyFun
                     if (inv is GameGridInventory grid)
                     {
                         bool sorted = InventorySortHelper.Sort(grid, bigFirst: true, fromEnd: false);
-                        Debug.Log(Plugin.LogTag + " 经销商：储藏区已整理（大件在前）= " + sorted
+                        DiagSwitch.Log(Plugin.LogTag + " 经销商：储藏区已整理（大件在前）= " + sorted
                                   + "，样品 " + n + " 件");
                     }
                 }
@@ -1477,13 +1477,13 @@ namespace TraitsProbablyFun
                 Grant(bay);          // 储藏区本身进主物品栏，和其它开局物品同一套
                 if (bay.parentInventory == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 经销商：储藏区放不进主物品栏，样品这次没发成（下次开门再试）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：储藏区放不进主物品栏，样品这次没发成（下次开门再试）");
                     try { bay.Destroy(); } catch { }   // 别留一件没有归属的箱子
                     return;
                 }
 
                 try { ModData.SetInt(SamplesDoneKey, 1); } catch { }
-                Debug.Log(Plugin.LogTag + " 经销商：储藏区（" + StorageBayId + "）已放进主物品栏，"
+                DiagSwitch.Log(Plugin.LogTag + " 经销商：储藏区（" + StorageBayId + "）已放进主物品栏，"
                           + "四家样品 " + n + " 件装在里面（" + reason + "）——双击储藏区就能看到");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商：装样品失败 " + e.Message); }
@@ -1525,13 +1525,13 @@ namespace TraitsProbablyFun
         {
             if (item == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " SpawnItem returned null");
+                DiagSwitch.Warn(Plugin.LogTag + " SpawnItem returned null");
                 return;
             }
             ModHelper.MoveItemToInventory(item);
             if (item.parentInventory == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " starting item could not be placed: " + item.identifier);
+                DiagSwitch.Warn(Plugin.LogTag + " starting item could not be placed: " + item.identifier);
             }
         }
     }

@@ -131,7 +131,7 @@ namespace TraitsProbablyFun
                 _can = can;
                 _on = on;
                 _built = true;
-                Debug.Log(Plugin.LogTag + " 万能液体：已并入用法 " + string.Join("/", found.ToArray()));
+                DiagSwitch.Log(Plugin.LogTag + " 万能液体：已并入用法 " + string.Join("/", found.ToArray()));
             }
             catch (Exception e)
             {
@@ -169,7 +169,7 @@ namespace TraitsProbablyFun
                 item.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.mayThisTargetItemFunc, _may);
                 item.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.canThisTargetItemFunc, _can);
                 item.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(item.onThisTargetItemFunc, _on);
-                Debug.Log(Plugin.LogTag + " 万能液体：这瓶努特加现在能当螺丝刀/等离子切割机/剪线钳/模组提取器用");
+                DiagSwitch.Log(Plugin.LogTag + " 万能液体：这瓶努特加现在能当螺丝刀/等离子切割机/剪线钳/模组提取器用");
             }
             catch (Exception e)
             {
@@ -238,7 +238,7 @@ namespace TraitsProbablyFun
                 }
                 if (patched > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 万能液体：已给 " + patched + " 瓶存量努特加补上工具用法（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 万能液体：已给 " + patched + " 瓶存量努特加补上工具用法（" + reason + "）");
                 }
             }
             catch (Exception e)
@@ -279,7 +279,7 @@ namespace TraitsProbablyFun
                     if (owed <= 0) return;
                     int left = Fill(owed);
                     ModData.SetInt(OwedKey, left);
-                    Debug.Log(Plugin.LogTag + " 万能液体：换天补发，" + (owed - left) + " 瓶已放下"
+                    DiagSwitch.Log(Plugin.LogTag + " 万能液体：换天补发，" + (owed - left) + " 瓶已放下"
                               + (left > 0 ? "，" + left + " 瓶仍没放下" : ""));
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 万能液体：补发失败 " + e.Message); }
@@ -298,7 +298,7 @@ namespace TraitsProbablyFun
                     var item = ItemSpawner.Spawn(NudkaId);
                     if (item == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 万能液体：造不出 " + NudkaId);
+                        DiagSwitch.Warn(Plugin.LogTag + " 万能液体：造不出 " + NudkaId);
                         break;
                     }
                     Apply(item);
@@ -312,7 +312,7 @@ namespace TraitsProbablyFun
                     else
                     {
                         failed++;
-                        Debug.LogWarning(Plugin.LogTag + " 万能液体：第 " + (i + 1) + " 瓶没放进任何容器（仓库满？），已销毁，等换天补发");
+                        DiagSwitch.Warn(Plugin.LogTag + " 万能液体：第 " + (i + 1) + " 瓶没放进任何容器（仓库满？），已销毁，等换天补发");
                         try { item.Destroy(); } catch { }
                     }
                 }
@@ -322,7 +322,7 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 万能液体：发第 " + (i + 1) + " 瓶失败 " + e.Message);
                 }
             }
-            Debug.Log(Plugin.LogTag + " 万能液体：发了 " + made + " 瓶努特加" + (failed > 0 ? "，" + failed + " 瓶没放下" : ""));
+            DiagSwitch.Log(Plugin.LogTag + " 万能液体：发了 " + made + " 瓶努特加" + (failed > 0 ? "，" + failed + " 瓶没放下" : ""));
             return failed;
         }
 

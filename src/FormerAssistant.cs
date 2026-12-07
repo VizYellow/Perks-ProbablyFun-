@@ -58,7 +58,7 @@ namespace TraitsProbablyFun
                 && PlayerStore.Instance.networkUpgrade.TryGetValue("JACKSON1", out var up) && up != null)
             {
                 up.Unlock();
-                Debug.Log(Plugin.LogTag + " 前助理：解锁 JACKSON1（杰克逊投资 I）");
+                DiagSwitch.Log(Plugin.LogTag + " 前助理：解锁 JACKSON1（杰克逊投资 I）");
             }
             else
             {
@@ -149,7 +149,7 @@ namespace TraitsProbablyFun
                 {
                     PhoneUIManager.Instance.OnPhoneDialogEnd();
                 });
-                Debug.Log(Plugin.LogTag + " 前助理：已排入次日杰克逊上门收购，冷却 " + CallCooldownDays + " 天");
+                DiagSwitch.Log(Plugin.LogTag + " 前助理：已排入次日杰克逊上门收购，冷却 " + CallCooldownDays + " 天");
             });
 
             // ── 选项 ②：打错了 ──
@@ -237,7 +237,7 @@ namespace TraitsProbablyFun
                     // 直接换 Log("…" + …) 仍会每次拼 3~4 个字符串 + 装箱。诊断开时输出文本与原来逐字一致。
                     if (DiagSwitch.Enabled)
                     {
-                        Debug.Log(Plugin.LogTag + " 前助理：谈价 " + item.identifier + " " + value + " → " + result
+                        DiagSwitch.Log(Plugin.LogTag + " 前助理：谈价 " + item.identifier + " " + value + " → " + result
                                   + "（" + (ours ? "+" : "-") + BonusPercent + "%）");
                     }
                 }
@@ -258,7 +258,7 @@ namespace TraitsProbablyFun
                 string id = bp.identifier ?? "(null)";
                 if (_loggedClients.Contains(id)) return;
                 _loggedClients.Add(id);
-                Debug.Log(Plugin.LogTag + " 前助理：谈价对手不是博士（" + id + "），本单不给交易奖励");
+                DiagSwitch.Log(Plugin.LogTag + " 前助理：谈价对手不是博士（" + id + "），本单不给交易奖励");
             }
             catch { }
         }

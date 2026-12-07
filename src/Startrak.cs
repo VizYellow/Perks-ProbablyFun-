@@ -51,7 +51,7 @@ namespace TraitsProbablyFun
             {
                 if (ForceGroupForTest)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 星际迷航：⚠⚠ 测试模式已开启（固定发第 "
+                    DiagSwitch.Warn(Plugin.LogTag + " 星际迷航：⚠⚠ 测试模式已开启（固定发第 "
                                      + (ForcedGroupIndex + 1) + " 组），**发布前必须把 ForceGroupForTest 改回 false** ⚠⚠");
                 }
             }
@@ -97,7 +97,7 @@ namespace TraitsProbablyFun
                 }
                 if (list == null || list.Count == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 两份 startingPerks 都拿不到，跳过");
+                    DiagSwitch.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 两份 startingPerks 都拿不到，跳过");
                     return;
                 }
 
@@ -111,7 +111,7 @@ namespace TraitsProbablyFun
                 }
                 if (!hasSelf)
                 {
-                    Debug.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 本局没选这个特质（" + ids0.Trim() + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 本局没选这个特质（" + ids0.Trim() + "）");
                     return;
                 }
 
@@ -119,14 +119,14 @@ namespace TraitsProbablyFun
                 try { done = ModData.GetInt(InjectedKey, 0); } catch { }
                 if (done == 1)
                 {
-                    Debug.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 已经注入过了，跳过");
+                    DiagSwitch.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 已经注入过了，跳过");
                     return;
                 }
 
                 var picked = Pick(list);
                 if (picked == null || picked.Count == 0)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 星际迷航：[" + reason + "] 一个特质都没抽到，放弃");
+                    DiagSwitch.Warn(Plugin.LogTag + " 星际迷航：[" + reason + "] 一个特质都没抽到，放弃");
                     return;
                 }
                 // 按 **id** 判重：`StartingPerk` 没重写 Equals，`list.Contains(p)` 是引用比较，
@@ -144,7 +144,7 @@ namespace TraitsProbablyFun
 
                 string ids = "";
                 foreach (var p in picked) ids += p.id + " ";
-                Debug.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 开局获得 " + picked.Count + " 个特质 → "
+                DiagSwitch.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 开局获得 " + picked.Count + " 个特质 → "
                           + ids.Trim() + "（原列表：" + ids0.Trim() + " → 现在 " + list.Count + " 个）");
 
                 SanitizePerkList(list, reason);
@@ -284,11 +284,11 @@ namespace TraitsProbablyFun
             if (ForceGroupForTest)
             {
                 pickIndex = ForcedGroupIndex;
-                Debug.Log(Plugin.LogTag + " 星际迷航：⚠ 测试模式，固定发第 " + (pickIndex + 1) + " 组（"
+                DiagSwitch.Log(Plugin.LogTag + " 星际迷航：⚠ 测试模式，固定发第 " + (pickIndex + 1) + " 组（"
                           + string.Join("、", Groups[pickIndex]) + "）");
             }
 
-            Debug.Log(Plugin.LogTag + " 星际迷航：抽到第 " + (pickIndex + 1) + "/" + Groups.Length
+            DiagSwitch.Log(Plugin.LogTag + " 星际迷航：抽到第 " + (pickIndex + 1) + "/" + Groups.Length
                       + " 组（专精权重 " + groupWeights[pickIndex] + "，组内候选 "
                       + Groups[pickIndex].Length + " 个）→ 整套发放");
 
@@ -313,7 +313,7 @@ namespace TraitsProbablyFun
 
                 if (Conflicts(p, accepted))
                 {
-                    Debug.Log(Plugin.LogTag + " 星际迷航：组内 " + id + "（" + p.id
+                    DiagSwitch.Log(Plugin.LogTag + " 星际迷航：组内 " + id + "（" + p.id
                               + "）与已选/本组已收的特质互斥，跳过");
                     continue;
                 }
@@ -359,7 +359,7 @@ namespace TraitsProbablyFun
             StartingPerk p = PerkDefs.Find(id);
             if (p == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 星际迷航：特质 " + id
+                DiagSwitch.Warn(Plugin.LogTag + " 星际迷航：特质 " + id
                                  + " 在定义表里查不到（原版 + mod 都查了）→ 跳过这一个（不再硬造 0 点定义）");
             }
             return p;
@@ -401,7 +401,7 @@ namespace TraitsProbablyFun
                     }
                     if (p.id != PerkId && Conflicts(p, keptIds))
                     {
-                        Debug.Log(Plugin.LogTag + " 星际迷航：清理互相排斥的重复发放 → 移除 " + p.id
+                        DiagSwitch.Log(Plugin.LogTag + " 星际迷航：清理互相排斥的重复发放 → 移除 " + p.id
                                   + "（" + reason + "）");
                         list.RemoveAt(i);
                         i--;
@@ -412,7 +412,7 @@ namespace TraitsProbablyFun
                 }
                 if (dup > 0 || conflict > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 星际迷航：特质表清理完成（去重 " + dup + " 个、互斥 " + conflict
+                    DiagSwitch.Log(Plugin.LogTag + " 星际迷航：特质表清理完成（去重 " + dup + " 个、互斥 " + conflict
                               + " 个，剩 " + list.Count + " 个，" + reason + "）");
                 }
             }
@@ -468,7 +468,7 @@ namespace TraitsProbablyFun
                 int done = 0;
                 try { done = ModData.GetInt(InjectedKey, 0); } catch { }
                 if (done == 1) return;
-                Debug.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 选了特质但没有注入记录，现在补注入");
+                DiagSwitch.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 选了特质但没有注入记录，现在补注入");
                 InjectIfNeeded(reason + "-兜底");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 星际迷航：[" + reason + "] 兜底失败 " + e.Message); }
@@ -508,13 +508,13 @@ namespace TraitsProbablyFun
                         if (cur.cost == real.cost && cur.type == real.type && cur.maxSlot == real.maxSlot) continue;
                         list[i] = real;
                         repaired++;
-                        Debug.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 修复特质定义 " + id
+                        DiagSwitch.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 修复特质定义 " + id
                                   + "（旧 cost=" + cur.cost + " type=" + cur.type
                                   + " → 真 cost=" + real.cost + " type=" + real.type + "）");
                     }
                 }
                 if (repaired > 0)
-                    Debug.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 共修复 " + repaired + " 个特质定义");
+                    DiagSwitch.Log(Plugin.LogTag + " 星际迷航：[" + reason + "] 共修复 " + repaired + " 个特质定义");
             }
             catch (Exception e)
             {
@@ -569,7 +569,7 @@ namespace TraitsProbablyFun
                         text = "星际迷航：开局获得 {0}";
                     text = text.Replace("{0}", names);
                     StoreUIManager.Instance?.Notify(text);
-                    Debug.Log(Plugin.LogTag + " 星际迷航：已通知玩家获得 " + names + "（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 星际迷航：已通知玩家获得 " + names + "（" + reason + "）");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 星际迷航：通知失败 " + e.Message); }
 

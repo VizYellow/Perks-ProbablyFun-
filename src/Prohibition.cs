@@ -91,7 +91,7 @@ namespace TraitsProbablyFun
                 {
                     if (!string.IsNullOrEmpty(id) && _loggedIds.Add("fail:" + id))
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 禁酒令：标记后仍不是违禁品（" + id
+                        DiagSwitch.Warn(Plugin.LogTag + " 禁酒令：标记后仍不是违禁品（" + id
                                          + "）—— 该 id 已拉黑，不再重试（可能是第三方物品每帧重置类型）");
                     }
                     if (!string.IsNullOrEmpty(id)) _blacklist.Add(id);
@@ -101,7 +101,7 @@ namespace TraitsProbablyFun
                 Remember(item);
                 if (!string.IsNullOrEmpty(id) && _loggedIds.Add(id))
                 {
-                    Debug.Log(Plugin.LogTag + " 禁酒令：酒水判为初级违禁品（" + id + "，同类只记一次）");
+                    DiagSwitch.Log(Plugin.LogTag + " 禁酒令：酒水判为初级违禁品（" + id + "，同类只记一次）");
                 }
             }
             catch (Exception e)
@@ -144,7 +144,7 @@ namespace TraitsProbablyFun
                 // 也是 SUBSTANCE + ALCOHOL 两个都打。
                 try { item.SetGameItemType("SUBSTANCE"); } catch { }
                 try { item.SetGameItemType("ALCOHOL"); } catch { }
-                Debug.Log(Plugin.LogTag + " 禁酒令：发酵中的酒售价 " + FermentingValue + "、视为烟酒类（" + item.identifier + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 禁酒令：发酵中的酒售价 " + FermentingValue + "、视为烟酒类（" + item.identifier + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 禁酒令：发酵酒处理失败 " + e.Message); }
         }
@@ -170,7 +170,7 @@ namespace TraitsProbablyFun
                 }
                 if (tagged > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 禁酒令：已把 " + tagged + " 件酒水补成初级违禁品（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 禁酒令：已把 " + tagged + " 件酒水补成初级违禁品（" + reason + "）");
                 }
             }
             catch (Exception e)

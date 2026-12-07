@@ -264,7 +264,7 @@ namespace TraitsProbablyFun
 
                     var oldGrid = FindMenuGrid(window);
                     LogIfWrapped(window, oldGrid);
-                    if (oldGrid == null) { Debug.LogWarning(Plugin.LogTag + " 有烟同享：右键菜单不是网格，放弃接入"); return; }
+                    if (oldGrid == null) { DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：右键菜单不是网格，放弃接入"); return; }
 
                     // 先把静态引用对齐到网格里真实存在的那几行（按名字）。
                     // 存读档 / 别的 mod 重建菜单之后我们的引用会失效，而旧行还在网格里；
@@ -321,7 +321,7 @@ namespace TraitsProbablyFun
                     }
                     if (buttons.Count < 8)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 有烟同享：只找到 " + buttons.Count + " 个原版按钮（应为 8），放弃接入");
+                        DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：只找到 " + buttons.Count + " 个原版按钮（应为 8），放弃接入");
                         return;
                     }
 
@@ -395,7 +395,7 @@ namespace TraitsProbablyFun
                         }
                         if (!movedAll)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 有烟同享：网格重建失败，回退到原版菜单");
+                            DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：网格重建失败，回退到原版菜单");
                             try
                             {
                                 foreach (var b in buttons) { newGrid.Detach(b); oldGrid.Attach(b); }
@@ -590,7 +590,7 @@ namespace TraitsProbablyFun
                     _repairRetries++;
                     _repairFailed = false;
                     _repairCount = 0;
-                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单修复解封后重试第 " + _repairRetries + " 次（最多 3 次）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：菜单修复解封后重试第 " + _repairRetries + " 次（最多 3 次）");
                 }
                 if (Time.realtimeSinceStartup - _lastRepairAt < 2f) return false;
                 _lastRepairAt = Time.realtimeSinceStartup;
@@ -598,7 +598,7 @@ namespace TraitsProbablyFun
                 if (_repairCount > 20)
                 {
                     _repairFailed = true;
-                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单修复太频繁，停止重试（防止死循环）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：菜单修复太频繁，停止重试（防止死循环）");
                     return false;
                 }
                 DiagSwitch.Log(Plugin.LogTag + " 有烟同享：" + why);
@@ -903,7 +903,7 @@ namespace TraitsProbablyFun
                               + " 行数=" + AllRows(grid).Count);
                 if (_lastNotMenuLog == tag) return;
                 _lastNotMenuLog = tag;
-                Debug.LogWarning(Plugin.LogTag + " 有烟同享：窗口里那张网格不像右键菜单（" + tag
+                DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：窗口里那张网格不像右键菜单（" + tag
                                  + "），先不动它（别的 mod 可能刚把菜单换成它自己的壳）");
             }
             catch { }
@@ -943,7 +943,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单没有空位，「" + name + "」这行挂不上（等下次菜单重建）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：菜单没有空位，「" + name + "」这行挂不上（等下次菜单重建）");
                 }
             }
             btn.handler.gameObject.SetActive(false);
@@ -1024,7 +1024,7 @@ namespace TraitsProbablyFun
                 if (!IsRealMenu(grid)) { WarnNotMenu(grid); return grid; }   // 空壳/别人的壳：不扩
                 if (grid.gridHeight >= MaxMenuRows)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单已到 " + grid.gridHeight
+                    DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：菜单已到 " + grid.gridHeight
                                      + " 行（上限 " + MaxMenuRows + "），不再扩容、只补挂");
                     return grid;
                 }
@@ -1037,7 +1037,7 @@ namespace TraitsProbablyFun
                     // ⚠ 2026-11-27（程序审计 · 中危 latent bug）：这个守卫**必须在搬行之前**——
                     //   以前它放在下面（搬完才判），return 回去的 grid 已经被搬空（行全在 bigger 上、bigger 又没挂上）
                     //   → 菜单清空 + 行孤儿。
-                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单被别的 mod 套着外壳，不做扩容（只在原有格子里补挂）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：菜单被别的 mod 套着外壳，不做扩容（只在原有格子里补挂）");
                     return grid;
                 }
 
@@ -1491,7 +1491,7 @@ namespace TraitsProbablyFun
                 string text = Txt.Get(key);
                 if (string.IsNullOrEmpty(text) || text == key)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 有烟同享：缺对话文案 " + key);
+                    DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：缺对话文案 " + key);
                     return;
                 }
 

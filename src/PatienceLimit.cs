@@ -64,7 +64,7 @@ namespace TraitsProbablyFun
                 {
                     _watched = current;
                     _arrivedAt = Time.time;
-                    Debug.Log(Plugin.LogTag + " 耐心有限：顾客到柜台，开始 60 秒计时");
+                    DiagSwitch.Log(Plugin.LogTag + " 耐心有限：顾客到柜台，开始 60 秒计时");
                     return;
                 }
 
@@ -87,7 +87,7 @@ namespace TraitsProbablyFun
                 var name = SafeName(current);
                 ResetSession();
                 StoreUIManager.Instance?.Notify(Txt.Get("dsp_patience_limit_timeout"));
-                Debug.Log(Plugin.LogTag + " 耐心有限：顾客停留满 " + StaySeconds + " 秒，请走（"
+                DiagSwitch.Log(Plugin.LogTag + " 耐心有限：顾客停留满 " + StaySeconds + " 秒，请走（"
                           + name + "）");
                 // owner 2026-11-24 bug：「耐心有限触发顾客离开会自动叫下一个顾客」。
                 // `TryPlayerDismissCurrentClient()` 默认 `callNextWhenPossible = true`：
@@ -267,7 +267,7 @@ namespace TraitsProbablyFun
                 }
                 catch { }
 
-                Debug.LogWarning(Plugin.LogTag + " 耐心有限：检测到枪击/逮捕状态机泄漏（isShot=" + shotFlag
+                DiagSwitch.Warn(Plugin.LogTag + " 耐心有限：检测到枪击/逮捕状态机泄漏（isShot=" + shotFlag
                                  + " 枪击对象=" + shotId
                                  + " isHandlingShootout=" + store.isHandlingShootout
                                  + " isClientBeingArrested=" + store.isClientBeingArrested

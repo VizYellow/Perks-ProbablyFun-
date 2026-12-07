@@ -134,7 +134,7 @@ namespace TraitsProbablyFun
                 {
                     if (Active && (IsCrowbar(__instance) || IsCutter(__instance)))
                     {
-                        Debug.Log(Plugin.LogTag + " 暴力破拆：工具拖到了 "
+                        DiagSwitch.Log(Plugin.LogTag + " 暴力破拆：工具拖到了 "
                             + (targetItem != null ? targetItem.identifier : "null")
                             + " 上，但不是「上锁的物资箱」（需要 LOCKED_CONTAINER_TAG + IsCurrentlyLocked）");
                     }
@@ -179,7 +179,7 @@ namespace TraitsProbablyFun
                     try
                     {
                         source.Destroy();
-                        Debug.Log(Plugin.LogTag + " 暴力破拆：用撬棍撬开 " + target.identifier
+                        DiagSwitch.Log(Plugin.LogTag + " 暴力破拆：用撬棍撬开 " + target.identifier
                                   + "，毁掉 " + destroyed + " 件内容物，撬棍已损毁");
                     }
                     catch (Exception e)
@@ -189,7 +189,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    Debug.Log(Plugin.LogTag + " 暴力破拆：用 " + source.identifier + " 切开 " + target.identifier
+                    DiagSwitch.Log(Plugin.LogTag + " 暴力破拆：用 " + source.identifier + " 切开 " + target.identifier
                               + "，毁掉 " + destroyed + " 件内容物");
                 }
             }

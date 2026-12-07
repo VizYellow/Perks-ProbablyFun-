@@ -78,7 +78,7 @@ namespace TraitsProbablyFun
                 {
                     var ps = PlayerStore.Instance != null ? PlayerStore.Instance.startingPerks : null;
                     string ids = ps == null ? "（null）" : (ps.Count == 0 ? "（空）" : string.Join("、", ps.ConvertAll(p => p != null ? p.id : "null").ToArray()));
-                    Debug.Log(Plugin.LogTag + " 拾荒无人机诊断：Active=" + active + "，startingPerks=" + ids);
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机诊断：Active=" + active + "，startingPerks=" + ids);
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机诊断：读列表失败 " + e.Message); }
 
@@ -98,7 +98,7 @@ namespace TraitsProbablyFun
                     bool healed = stored == 0;
                     _want = true;
                     if (stored != 1) { try { ModData.SetInt(WantKey, 1); } catch { } }
-                    Debug.Log(Plugin.LogTag + " 拾荒无人机：夜间多口袋=True"
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：夜间多口袋=True"
                               + (healed ? "（自愈：存档标记是 0，按特质改回 1）"
                                         : (stored < 0 ? "（新存档判定，已记入存档）" : "")));
                 }
@@ -117,7 +117,7 @@ namespace TraitsProbablyFun
                 {
                     _want = false;
                     if (stored < 0) { try { ModData.SetInt(WantKey, 0); } catch { } }
-                    Debug.Log(Plugin.LogTag + " 拾荒无人机：夜间多口袋=False（本档没有这个特质）");
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：夜间多口袋=False（本档没有这个特质）");
                 }
 
                 if (_row != null) ApplyState();
@@ -150,12 +150,12 @@ namespace TraitsProbablyFun
             catch { groundItems = -1; }
             if (groundItems > 0)
             {
-                Debug.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（地面还有 " + groundItems
+                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（地面还有 " + groundItems
                           + " 件），这次不重建（免得丢东西），下次重建时接管");
                 return;
             }
 
-            Debug.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（特质在身）→ 重新触发一次 SetupAfterhourInv 接管（"
+            DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（特质在身）→ 重新触发一次 SetupAfterhourInv 接管（"
                       + reason + "）");
             try { entry.SetupAfterhourInv(); }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：重触发夜间面板失败 " + e.Message); }
@@ -196,7 +196,7 @@ namespace TraitsProbablyFun
                 if (!ReferenceEquals(entry.afterhourPocketSlotInvRight, _pocket2)) entry.afterhourPocketSlotInvRight = _pocket2;
                 if (!ReferenceEquals(entry.afterhourPocketSlotInvBackpack, _bag)) entry.afterhourPocketSlotInvBackpack = _bag;
                 if (_decided) ApplyState();
-                Debug.Log(Plugin.LogTag + " 拾荒无人机：复用已有夜间窗口（第 " + _builds + " 次接管之后，没有再新建）");
+                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：复用已有夜间窗口（第 " + _builds + " 次接管之后，没有再新建）");
                 return true;
             }
             catch (Exception e)
@@ -266,7 +266,7 @@ namespace TraitsProbablyFun
             MachineryPanel panel1, panel2;
             if (!okP1 || !okP2)
             {
-                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：口袋格子没挂上，退回原版四列布局");
+                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：口袋格子没挂上，退回原版四列布局");
                 panel1 = MachineHelper.Panel(labelPocket1, p1, "pocket1");
                 panel2 = MachineHelper.Panel(labelPocket2, p2, "pocket2");
                 window.Attach(new MachineryPanelRow(
@@ -327,7 +327,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     stale.rectTransform.gameObject.SetActive(false);
-                    Debug.Log(Plugin.LogTag + " 拾荒无人机：旧的夜间窗口已隐藏（防止黑面板叠在界面上）");
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：旧的夜间窗口已隐藏（防止黑面板叠在界面上）");
                 }
                 catch (Exception se) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：隐藏旧窗口失败 " + se.Message); }
             }
@@ -336,11 +336,11 @@ namespace TraitsProbablyFun
             _state = 1;
             SetAttached(false);
 
-            Debug.Log(Plugin.LogTag + " 拾荒无人机：夜间面板一次建好 地面 | 口袋1+#3 | 背包 | 口袋2+#4"
+            DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：夜间面板一次建好 地面 | 口袋1+#3 | 背包 | 口袋2+#4"
                       + "（本次会话第 " + _builds + " 次接管）");
             if (_builds > 4)
             {
-                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：夜间窗口已被重建 " + _builds
+                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：夜间窗口已被重建 " + _builds
                                  + " 次。原版 SetupAfterhourInv 反复被调用（多半是别的 mod 在重载店铺/天赋），"
                                  + "多出来的旧窗口有可能就是玩家看到的「多一块黑面板」。");
             }
@@ -380,7 +380,7 @@ namespace TraitsProbablyFun
                     _loggedFirst = true;
                     int perkCount = -1;
                     try { perkCount = PlayerStore.Instance?.startingPerks?.Count ?? -1; } catch { }
-                    Debug.Log(Plugin.LogTag + " 拾荒无人机：SetupAfterhourInv 判据 Active=" + Active
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：SetupAfterhourInv 判据 Active=" + Active
                               + " _want=" + _want + " _decided=" + _decided
                               + " startingPerks=" + perkCount + " → " + (takeOver ? "接管构建" : "让原版建"));
                 }
@@ -435,7 +435,7 @@ namespace TraitsProbablyFun
                     // ⚠ 排查用：a≠b 说明有一侧没挂上（格子被占 / parent 没清），按未生效处理。
                     if (a != b)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：口袋只挂上一侧（#3=" + a + " #4=" + b
+                        DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：口袋只挂上一侧（#3=" + a + " #4=" + b
                                          + "），按未生效处理");
                     }
                 }
@@ -508,7 +508,7 @@ namespace TraitsProbablyFun
                 }
                 if (item != null && item.parentInventory != slot)
                 {
-                    Debug.Log(Plugin.LogTag + " 拾荒无人机：口袋里带回 " + item.identifier);
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：口袋里带回 " + item.identifier);
                 }
             }
         }

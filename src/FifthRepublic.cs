@@ -109,14 +109,14 @@ namespace TraitsProbablyFun
                     if (Active && Today != _loggedDay && !string.IsNullOrEmpty(why))
                     {
                         _loggedDay = Today;
-                        Debug.Log(Plugin.LogTag + " 第五共和国：" + why);
+                        DiagSwitch.Log(Plugin.LogTag + " 第五共和国：" + why);
                     }
                     return;
                 }
                 if (_loggedDay != Today)
                 {
                     _loggedDay = Today;
-                    Debug.Log(Plugin.LogTag + " 第五共和国：" + why);
+                    DiagSwitch.Log(Plugin.LogTag + " 第五共和国：" + why);
                 }
                 ActivateBudgetEvent();
                 if (mode == DayMode.EventAndInspect) QueueInspection();
@@ -131,7 +131,7 @@ namespace TraitsProbablyFun
                 if (mgr == null) return;
                 if (mgr.IsEventActive("sec_budget_increase")) return;
                 mgr.ActivateEvent(OperationListSec.BudgetIncrease(), force: true);
-                Debug.Log(Plugin.LogTag + " 第五共和国：本周激活「治安部预算增加」事件");
+                DiagSwitch.Log(Plugin.LogTag + " 第五共和国：本周激活「治安部预算增加」事件");
             }
             catch (Exception e)
             {
@@ -153,7 +153,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!StoreReputation.IsPerkUnlocked("SEC_IMMEDIATE_ARREST")) return;
-                    Debug.Log(Plugin.LogTag + " 第五共和国：治安部已在 -100 档（SEC_IMMEDIATE_ARREST），"
+                    DiagSwitch.Log(Plugin.LogTag + " 第五共和国：治安部已在 -100 档（SEC_IMMEDIATE_ARREST），"
                               + "这次开门的枪决队是原版机制，不是本模组的突击检查");
                 }
                 catch { }
@@ -188,7 +188,7 @@ namespace TraitsProbablyFun
 
                 mgr.AddClient(StoreClientList.CreateInspectionClient(personality));
                 ModData.SetInt(InspectionDayKey, today);
-                Debug.Log(Plugin.LogTag + " 第五共和国：治安部预算增加日，排入突击检查（检查员 personality=" + personality + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 第五共和国：治安部预算增加日，排入突击检查（检查员 personality=" + personality + "）");
             }
             catch (Exception e)
             {

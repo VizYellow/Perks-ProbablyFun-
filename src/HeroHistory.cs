@@ -67,7 +67,7 @@ namespace TraitsProbablyFun
                 _trading = Active && IsStoryClient(storeClient);
                 if (_trading)
                 {
-                    Debug.Log(Plugin.LogTag + " 英雄史观：与剧情人物成交（" + storeClient.identifier + "），声望翻倍");
+                    DiagSwitch.Log(Plugin.LogTag + " 英雄史观：与剧情人物成交（" + storeClient.identifier + "），声望翻倍");
                 }
             }
 

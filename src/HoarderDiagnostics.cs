@@ -67,7 +67,7 @@ namespace TraitsProbablyFun
                 }
                 if (found > 0 || tag != null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 囤积癖诊断[" + tag + "]：全店共找到 " + found
+                    DiagSwitch.Warn(Plugin.LogTag + " 囤积癖诊断[" + tag + "]：全店共找到 " + found
                                      + " 个杂物堆（" + string.Join("；", where.ToArray()) + "）");
                 }
                 return found;

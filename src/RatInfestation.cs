@@ -68,7 +68,7 @@ namespace TraitsProbablyFun
                 int small = Spawn(inv, SmallFecesId, RNG.GetRandomInt(SmallMin, SmallMax));
                 int large = Spawn(inv, LargeFecesId, RNG.GetRandomInt(LargeMin, LargeMax));
 
-                Debug.Log(Plugin.LogTag + " 鼠患：主物品栏里多了 " + small + " 小（1 格）+ " + large + " 大（2 格） 老鼠屎");
+                DiagSwitch.Log(Plugin.LogTag + " 鼠患：主物品栏里多了 " + small + " 小（1 格）+ " + large + " 大（2 格） 老鼠屎");
             }
             catch (Exception e)
             {
@@ -89,7 +89,7 @@ namespace TraitsProbablyFun
                     int leftover = GraphUtils.TryAcceptAll(inv, item);
                     if (leftover > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 鼠患：主物品栏满了，停止塞 " + id + "（剩 " + leftover + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 鼠患：主物品栏满了，停止塞 " + id + "（剩 " + leftover + "）");
                         break;
                     }
                     added++;
@@ -125,7 +125,7 @@ namespace TraitsProbablyFun
                     {
                         int old = s.cost;
                         s.cost = want;
-                        Debug.Log(Plugin.LogTag + " 鼠患：捕鼠人价格 " + old + " → " + want);
+                        DiagSwitch.Log(Plugin.LogTag + " 鼠患：捕鼠人价格 " + old + " → " + want);
                     }
                     // owner：捕鼠人这行不要悬停说明 —— 老存档里如果被填过，这里清掉（幂等）
                     if (!string.IsNullOrEmpty(s.tooltip)) s.tooltip = "";
@@ -144,7 +144,7 @@ namespace TraitsProbablyFun
                         // owner：这行不要悬停说明（留空 = 不显示小图标）
                         tooltip = "",
                     });
-                    Debug.Log(Plugin.LogTag + " 鼠患：夜间服务里挂上「捕鼠人」（" + ExterminatorCost + " 信用点）");
+                    DiagSwitch.Log(Plugin.LogTag + " 鼠患：夜间服务里挂上「捕鼠人」（" + ExterminatorCost + " 信用点）");
                 }
 
             }
@@ -189,7 +189,7 @@ namespace TraitsProbablyFun
 
                 try { store.AddNightLog(Txt.Get("dsp_rat_infestation_removed"), "5c6f46"); } catch { }
                 StoreUIManager.Instance?.Notify(Txt.Get("dsp_rat_infestation_removed"));
-                Debug.Log(Plugin.LogTag + " 鼠患：捕鼠人上门，特质已移除，清理掉 " + cleared + " 个老鼠屎"
+                DiagSwitch.Log(Plugin.LogTag + " 鼠患：捕鼠人上门，特质已移除，清理掉 " + cleared + " 个老鼠屎"
                           + (corpses > 0 ? "，并留下老鼠尸体 1 只" : "，但老鼠尸体没地方放")
                           + (shards > 0 ? " + 碎玻璃 1 块（可做玻璃刀）" : "，碎玻璃没地方放"));
             }
@@ -223,7 +223,7 @@ namespace TraitsProbablyFun
                 rat.ModifyTag("ANIMAL_WEIGHT_TAG", delegate (TagState state) { state.Enable().SetFloat(weight); });
 
                 HusbandryHelper.OnAnimalDead(rat, playSound: false);
-                Debug.Log(Plugin.LogTag + " 鼠患：留下的老鼠 " + age + " 天大、约 " + (int)weight + " 克（够出大肉）");
+                DiagSwitch.Log(Plugin.LogTag + " 鼠患：留下的老鼠 " + age + " 天大、约 " + (int)weight + " 克（够出大肉）");
 
                 var inv = EmporiumEntry.Instance?.invElement;
                 if (inv != null && GraphUtils.TryAcceptAll(inv, rat) == 0)

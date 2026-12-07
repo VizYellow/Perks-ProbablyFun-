@@ -963,7 +963,7 @@ namespace TraitsProbablyFun
                 // ② 柜台真的放不下（理论上不该发生，柜台 18×4）
                 if (!owned)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 厂商副业：柜台放不下，这件没上柜（不塞后仓，免得污染批发价）："
+                    DiagSwitch.Warn(Plugin.LogTag + " 厂商副业：柜台放不下，这件没上柜（不塞后仓，免得污染批发价）："
                                      + (item != null ? item.identifier : "?"));
                     try { if (item != null) item.Destroy(); } catch { }
                     return;
@@ -1207,7 +1207,7 @@ namespace TraitsProbablyFun
             else
             {
                 // 排队失败 → 当场把货算成玩家的（柜台前这时已经没人了，摆「待售」只会变成幽灵货）
-                Debug.LogWarning(Plugin.LogTag + " 厂商副业：" + supplier + " 的第二次上门排不进去，改为当场把货给你");
+                DiagSwitch.Warn(Plugin.LogTag + " 厂商副业：" + supplier + " 的第二次上门排不进去，改为当场把货给你");
                 Grant(supplier, owned: true, reason: "排队失败退回当场给货", bulk: false);
             }
         }
@@ -1249,7 +1249,7 @@ namespace TraitsProbablyFun
                 c.isOfferWholesale = true;
                 c.wholesaleDiscount = (src != null && src.wholesaleDiscount < 0) ? src.wholesaleDiscount : -20;
                 c.isRegularSellDisable = true;
-                Debug.LogWarning(Plugin.LogTag + " 厂商副业：没拿到 " + courierId + " 的模板，改为手搓第二次上门");
+                DiagSwitch.Warn(Plugin.LogTag + " 厂商副业：没拿到 " + courierId + " 的模板，改为手搓第二次上门");
             }
 
             c.identifier = SecondVisitPrefix + supplier;

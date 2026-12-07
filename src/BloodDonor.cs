@@ -134,7 +134,7 @@ namespace TraitsProbablyFun
                 var bag = DirectoryMaster.Item(BloodBagId);   // blood_bag，默认 isOwned = true
                 if (bag == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 献血站：造不出血袋（DirectoryMaster 没有 blood_bag）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 献血站：造不出血袋（DirectoryMaster 没有 blood_bag）");
                     return false;
                 }
                 return GiveToPlayer(bag);
@@ -174,13 +174,13 @@ namespace TraitsProbablyFun
             {
                 store.wildFavor += StampAmount;
                 how = "王尔德恩惠";
-                Debug.Log(Plugin.LogTag + " 献血站：兑换 +" + StampAmount + " 王尔德恩惠（当前 "
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换 +" + StampAmount + " 王尔德恩惠（当前 "
                           + store.wildFavor + "）");
                 return true;
             }
 
             store.commissaryData.redeemedCredit += StampAmount;
-            Debug.Log(Plugin.LogTag + " 献血站：兑换 +" + StampAmount + " 供给券余额（当前 "
+            DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换 +" + StampAmount + " 供给券余额（当前 "
                       + store.commissaryData.redeemedCredit + "）");
             return true;
         }
@@ -203,14 +203,14 @@ namespace TraitsProbablyFun
 
                 if (!given)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 献血站：血袋没地方放，本次献血取消");
+                    DiagSwitch.Warn(Plugin.LogTag + " 献血站：血袋没地方放，本次献血取消");
                     Notify(Txt.Get("dsp_blood_donor_no_space"));
                     return;
                 }
 
                 ModData.SetInt(DayKey, today);
                 Notify(Txt.Get("dsp_blood_donor_done"));
-                Debug.Log(Plugin.LogTag + " 献血站：献血完成，+" + 1 + " " + how
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：献血完成，+" + 1 + " " + how
                           + "；第 " + (today + 1) + " 天少一个顾客");
             }
             catch (Exception e)
@@ -239,7 +239,7 @@ namespace TraitsProbablyFun
                 bool given = GiveBloodBag(out string how);
                 if (!given)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 献血站：血袋没地方放，本次献血取消");
+                    DiagSwitch.Warn(Plugin.LogTag + " 献血站：血袋没地方放，本次献血取消");
                     Notify(Txt.Get("dsp_blood_donor_no_space"));
                     return;
                 }
@@ -247,7 +247,7 @@ namespace TraitsProbablyFun
                 ModData.SetInt(DayKey, today);
                 Notify(Txt.Get("dsp_blood_donor_done"));
                 try { CommissaryUIManager.Instance?.RefreshUI(); } catch { }
-                Debug.Log(Plugin.LogTag + " 献血站：配给站献血完成，+" + 1 + " " + how
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站献血完成，+" + 1 + " " + how
                           + "；第 " + (today + 1) + " 天少一个顾客");
             }
             catch (Exception e)
@@ -293,11 +293,11 @@ namespace TraitsProbablyFun
                         //   在店里直接 Show 就停在默认 (0,0) → 面板跑到屏幕左上角。所以这里只放东西、不弹窗。
                         //   玩家怎么拿到：**下次出门/打烊后**（`ShowAfterhourInv()` 由 MapUIManager.cs:273 在
                         //   外出时调）在那块「地面」里看到它、右键「兑换」；回店时原版会把它清掉（定案 A 已接受）。
-                        Debug.Log(Plugin.LogTag + " 献血站：血袋放到「地面」（afterhourInventory）"
+                        DiagSwitch.Log(Plugin.LogTag + " 献血站：血袋放到「地面」（afterhourInventory）"
                                   + (item.parentInventory == null ? "（未落地）" : ""));
                         return true;
                     }
-                    Debug.LogWarning(Plugin.LogTag + " 献血站：地面放不下血袋（网格满？），改放店内主格");
+                    DiagSwitch.Warn(Plugin.LogTag + " 献血站：地面放不下血袋（网格满？），改放店内主格");
                 }
             }
             catch (Exception e)
@@ -320,18 +320,18 @@ namespace TraitsProbablyFun
         internal static void RedeemFromMenu(GameItem item)
         {
             // 点击即打一行，方便玩家复测时定性（失败也把原因写清楚）。
-            Debug.Log(Plugin.LogTag + " 献血站：兑换点击 item=" + (item != null ? item.identifier : "null")
+            DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换点击 item=" + (item != null ? item.identifier : "null")
                       + "（Active=" + Active + "）");
-            if (!Active) { Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— 特质未生效"); return; }
-            if (item == null) { Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— item 为 null"); return; }
+            if (!Active) { DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换失败 —— 特质未生效"); return; }
+            if (item == null) { DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换失败 —— item 为 null"); return; }
             if (!IsBloodBag(item))
             {
-                Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— 不是血袋（" + item.identifier + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换失败 —— 不是血袋（" + item.identifier + "）");
                 return;
             }
             if (!CanRedeem(item))
             {
-                Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— 血袋不在任何容器里（可能已销毁）");
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换失败 —— 血袋不在任何容器里（可能已销毁）");
                 return;
             }
             try
@@ -339,12 +339,12 @@ namespace TraitsProbablyFun
                 if (!GrantForty(out string how))
                 {
                     Notify(Txt.Get("dsp_blood_donor_no_space"));
-                    Debug.Log(Plugin.LogTag + " 献血站：兑换失败 —— 加余额没成功（配给数据为空？）");
+                    DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换失败 —— 加余额没成功（配给数据为空？）");
                     return;
                 }
                 try { item.Destroy(); } catch { }
                 Notify(Txt.Get("dsp_blood_donor_redeem_done"));
-                Debug.Log(Plugin.LogTag + " 献血站：兑换血袋 → " + StampAmount + " " + how);
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：兑换血袋 → " + StampAmount + " " + how);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 献血站：兑换失败 " + e.Message); }
         }
@@ -412,28 +412,28 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static void RedeemFromCommissary()
         {
-            Debug.Log(Plugin.LogTag + " 献血站：配给站兑换点击（Active=" + Active + "）");
-            if (!Active) { Debug.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 特质未生效"); return; }
+            DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站兑换点击（Active=" + Active + "）");
+            if (!Active) { DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 特质未生效"); return; }
             try
             {
                 var bag = FindRedeemableBloodBag();
                 if (bag == null)
                 {
                     // 正常情况下这一行 StockCount=0、根本点不动，走到这里只是保险 —— 不弹窗（避免为此新增文案键）
-                    Debug.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 身上/店里没有血袋");
+                    DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 身上/店里没有血袋");
                     return;
                 }
 
                 if (!GrantForty(out string how))
                 {
                     Notify(Txt.Get("dsp_blood_donor_no_space"));
-                    Debug.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 加余额没成功（配给数据为空？）");
+                    DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站兑换失败 —— 加余额没成功（配给数据为空？）");
                     return;
                 }
                 try { bag.Destroy(); } catch { }
                 Notify(Txt.Get("dsp_blood_donor_redeem_done"));
                 try { CommissaryUIManager.Instance?.RefreshUI(); } catch { }
-                Debug.Log(Plugin.LogTag + " 献血站：配给站兑换血袋 → " + StampAmount + " " + how);
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站兑换血袋 → " + StampAmount + " " + how);
             }
             catch (Exception e)
             {
@@ -468,7 +468,7 @@ namespace TraitsProbablyFun
                     if (_loggedDay != today)
                     {
                         _loggedDay = today;
-                        Debug.Log(Plugin.LogTag + " 献血者：昨天献过血，今天的普通顾客 -1 → " + __result);
+                        DiagSwitch.Log(Plugin.LogTag + " 献血者：昨天献过血，今天的普通顾客 -1 → " + __result);
                     }
                 }
                 catch { }

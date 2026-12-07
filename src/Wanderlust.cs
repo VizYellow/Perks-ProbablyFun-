@@ -52,7 +52,7 @@ namespace TraitsProbablyFun
                 if (mgr?.clientStack != null && mgr.clientStack.Count > 0)
                 {
                     Set(KeySkippedDay, Today);
-                    Debug.Log(Plugin.LogTag + " 漫游癖：关店时跳过了 " + mgr.clientStack.Count + " 名顾客");
+                    DiagSwitch.Log(Plugin.LogTag + " 漫游癖：关店时跳过了 " + mgr.clientStack.Count + " 名顾客");
                 }
             }
 
@@ -65,7 +65,7 @@ namespace TraitsProbablyFun
                 // owner 口径：漫游癖给的是一次「额外」行动（基础 1 次 + 1 = 2 次），
                 // 所以要**累加**而不是赋值 —— 原来写 `= 2` 会把哥斯拉（+3）等其它夜间加成直接覆盖掉。
                 PlayerStore.Instance.visitLeftTonight += 1;
-                Debug.Log(Plugin.LogTag + " 漫游癖：今晚可外出 " + PlayerStore.Instance.visitLeftTonight + " 次");
+                DiagSwitch.Log(Plugin.LogTag + " 漫游癖：今晚可外出 " + PlayerStore.Instance.visitLeftTonight + " 次");
             }
         }
 
@@ -90,7 +90,7 @@ namespace TraitsProbablyFun
                 int left = 0;
                 try { left = PlayerStore.Instance != null ? PlayerStore.Instance.visitLeftTonight : 0; } catch { }
                 Set(KeyPending, left > 0 ? 1 : 0);
-                Debug.Log(Plugin.LogTag + " 漫游癖：今晚已外出 " + Get(KeyOutingsCount)
+                DiagSwitch.Log(Plugin.LogTag + " 漫游癖：今晚已外出 " + Get(KeyOutingsCount)
                           + " 次，回来还剩 " + left + " 次夜间行动（day=" + Today + "，次日="
                           + (Today + 1) + (left > 0 ? " 补顾客）" : " 照常扣顾客）"));
             }
@@ -108,7 +108,7 @@ namespace TraitsProbablyFun
                 if (!FirstOutingCompensated) return true;
                 // 换成一条说实话的夜间报告（原版那条会说"错过了一名顾客"，但它不知道我们补回来了）
                 PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_wanderlust_nightlog"));
-                Debug.Log(Plugin.LogTag + " 漫游癖：夜间报告改为不流失顾客");
+                DiagSwitch.Log(Plugin.LogTag + " 漫游癖：夜间报告改为不流失顾客");
                 return false;
             }
         }
@@ -142,7 +142,7 @@ namespace TraitsProbablyFun
                 var hd = PlayerStore.Instance?.healthData;
                 if (hd != null) hd.wentToAfterhoursLastNight = true;   // 恢复真实状态
 
-                Debug.Log(Plugin.LogTag + " 漫游癖：昨晚只外出 1 次，本次顾客数不再扣 1（结果 " + __result + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 漫游癖：昨晚只外出 1 次，本次顾客数不再扣 1（结果 " + __result + "）");
             }
         }
     }

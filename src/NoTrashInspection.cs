@@ -62,7 +62,7 @@ namespace TraitsProbablyFun
                 {
                     if (!InTrashScope(gameItem)) return;
                     __result = true;
-                    Debug.Log(Plugin.LogTag + " 没有垃圾：盘查把垃圾桶当成暗格（不搜、不没收）");
+                    DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：盘查把垃圾桶当成暗格（不搜、不没收）");
                 }
                 catch (Exception e)
                 {
@@ -81,7 +81,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!InTrashScope(gameItem)) return true;
-                    Debug.Log(Plugin.LogTag + " 没有垃圾：跳过搜查 " + gameItem.identifier + "（在垃圾桶暗格里）");
+                    DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：跳过搜查 " + gameItem.identifier + "（在垃圾桶暗格里）");
                     return false;      // 不搜、不记 concealed、不没收
                 }
                 catch (Exception e)

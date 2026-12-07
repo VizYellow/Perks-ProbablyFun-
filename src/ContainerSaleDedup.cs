@@ -76,7 +76,7 @@ namespace TraitsProbablyFun
                     if (item == null) return;
                     if (!ShouldSkipBody(item)) return;
                     _skipContraband.Add(item);
-                    Debug.Log(Plugin.LogTag + " 卖出结算去重：" + item.identifier
+                    DiagSwitch.Log(Plugin.LogTag + " 卖出结算去重：" + item.identifier
                               + " 含子物品且本体价已摊入，跳过本体那一次违禁品结算（只记叶子，避免嫌疑度翻倍）");
                 }
                 catch { }

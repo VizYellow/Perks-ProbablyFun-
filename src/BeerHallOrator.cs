@@ -72,7 +72,7 @@ namespace TraitsProbablyFun
                 var item = ItemSpawner.Spawn(BeerCaseId);
                 if (item == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 啤酒馆演说家：造不出一箱红魔鬼啤酒（" + BeerCaseId + "）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 啤酒馆演说家：造不出一箱红魔鬼啤酒（" + BeerCaseId + "）");
                     return;
                 }
 
@@ -105,13 +105,13 @@ namespace TraitsProbablyFun
                 {
                     // 别留孤儿：造出来没宿主等于空气，还会被 GetAllItems 扫到
                     try { item.Destroy(); } catch { }
-                    Debug.LogWarning(Plugin.LogTag + " 啤酒馆演说家：开局那箱红魔鬼啤酒三级兜底都没放下"
+                    DiagSwitch.Warn(Plugin.LogTag + " 啤酒馆演说家：开局那箱红魔鬼啤酒三级兜底都没放下"
                                      + "（物品栏/商店容器/柜台），已销毁，下一次换天重试");
                     return;
                 }
 
                 ModData.SetInt(CaseGivenKey, 1);
-                Debug.Log(Plugin.LogTag + " 啤酒馆演说家：开局发了一箱红魔鬼啤酒（" + BeerCaseId + "，已放入 " + where + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 啤酒馆演说家：开局发了一箱红魔鬼啤酒（" + BeerCaseId + "，已放入 " + where + "）");
             }
             catch (Exception e)
             {
@@ -168,7 +168,7 @@ namespace TraitsProbablyFun
                         if (rep != null && string.Equals(rep.factionId, faction, StringComparison.Ordinal))
                         {
                             rep.ModReputationRaw(gain);
-                            Debug.Log(Plugin.LogTag + " 啤酒馆演说家：卖出 " + bottles + " 瓶红魔鬼啤酒，"
+                            DiagSwitch.Log(Plugin.LogTag + " 啤酒馆演说家：卖出 " + bottles + " 瓶红魔鬼啤酒，"
                                       + faction + " +" + gain);
                             return;
                         }
@@ -232,7 +232,7 @@ namespace TraitsProbablyFun
  // happens for a full case. Vanilla FullBeer always holds 8 bottles - fall back.
  if (n == 0)
  {
- Debug.Log(Plugin.LogTag + " 啤酒馆演说家：箱子里数不到散瓶，按 8 瓶兜底 ");
+ DiagSwitch.Log(Plugin.LogTag + " 啤酒馆演说家：箱子里数不到散瓶，按 8 瓶兜底 ");
  return 8;
  }
                 return n;

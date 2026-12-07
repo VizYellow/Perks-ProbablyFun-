@@ -100,7 +100,7 @@ namespace TraitsProbablyFun
                     {
                         _logged = true;
                         var tables = string.Join(",", new List<string>(mod.Localization.Keys).ToArray());
-                        Debug.Log(Plugin.LogTag + " 本地化诊断：游戏 locale code='" + code
+                        DiagSwitch.Log(Plugin.LogTag + " 本地化诊断：游戏 locale code='" + code
                                   + "'，本模组表=" + tables
                                   + "，精确命中=" + (mod.Localization.ContainsKey(code) ? "是" : "否"));
                     }
@@ -151,7 +151,7 @@ namespace TraitsProbablyFun
                                     catch { }
                                 }
                                 __result = text;
-                                Debug.Log(Plugin.LogTag + " 本地化回退：locale='" + code
+                                DiagSwitch.Log(Plugin.LogTag + " 本地化回退：locale='" + code
                                           + "' 按归一化匹配到表 '" + pair.Key + "'（键 " + key + "）");
                                 return false;
                             }
@@ -180,7 +180,7 @@ namespace TraitsProbablyFun
                                     catch { }
                                 }
                                 __result = text2;
-                                Debug.Log(Plugin.LogTag + " 本地化回退：locale='" + code
+                                DiagSwitch.Log(Plugin.LogTag + " 本地化回退：locale='" + code
                                           + "' 按语言前缀匹配到表 '" + best + "'（键 " + key + "）");
                                 return false;
                             }

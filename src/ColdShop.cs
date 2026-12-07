@@ -72,7 +72,7 @@ namespace TraitsProbablyFun
                     });
                     MachineFridge.ApplyStorageSize(fridge);
                     MachineFridge.UpdateFridgePowerUsage(fridge);
-                    Debug.Log(Plugin.LogTag + " 冷品店：冰箱已扩容 " + StorageUpgrades + " 次（冷藏区 5×"
+                    DiagSwitch.Log(Plugin.LogTag + " 冷品店：冰箱已扩容 " + StorageUpgrades + " 次（冷藏区 5×"
                               + (2 + StorageUpgrades) + "，冷冻区 3×" + (2 + StorageUpgrades) + "）");
                 }
                 catch (Exception e)
@@ -136,7 +136,7 @@ namespace TraitsProbablyFun
                         // 冷藏区没位置 → 啤酒箱单独放进主物品栏，别弄丢
                         if (GraphUtils.TryAcceptAll(inv, beerCase) == 0)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 冷品店：冷藏区放不下啤酒箱，已放到主物品栏");
+                            DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冷藏区放不下啤酒箱，已放到主物品栏");
                         }
                     }
 
@@ -159,7 +159,7 @@ namespace TraitsProbablyFun
                         }
                         else if (GraphUtils.TryAcceptAll(inv, iceCream) == 0)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 冷品店：冰箱放不下第 " + (ice + 1)
+                            DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冰箱放不下第 " + (ice + 1)
                                              + " 盒冰淇淋，已放到主物品栏");
                         }
                     }
@@ -175,11 +175,11 @@ namespace TraitsProbablyFun
                 // 现在按「主物品栏 → 后仓 → 垃圾场地面」三级兜底，绝不静默丢货。
                 if (!GiveToStore(inv, fridge, entry))
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 冷品店：主物品栏 / 后仓 / 地面都放不下冰箱，这件没发出来");
+                    DiagSwitch.Warn(Plugin.LogTag + " 冷品店：主物品栏 / 后仓 / 地面都放不下冰箱，这件没发出来");
                     return;
                 }
 
-                Debug.Log(Plugin.LogTag + " 冷品店：破旧冰箱 +" + (charge > 0 ? " 1 节能量电池" : " 电池失败")
+                DiagSwitch.Log(Plugin.LogTag + " 冷品店：破旧冰箱 +" + (charge > 0 ? " 1 节能量电池" : " 电池失败")
                           + "，啤酒 " + beers + "/" + BeerPerCase + " 支装箱，冰镇 " + chilled + " 件"
                           + "，冷冻 " + frozen + " 件");
             }
@@ -209,7 +209,7 @@ namespace TraitsProbablyFun
                 var back = entry != null ? entry.backInvinvElement : null;
                 if (back != null && GraphUtils.TryAcceptAll(back, item) == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 冷品店：主物品栏放不下，已放到后仓 " + item.identifier);
+                    DiagSwitch.Log(Plugin.LogTag + " 冷品店：主物品栏放不下，已放到后仓 " + item.identifier);
                     return true;
                 }
             }
@@ -219,7 +219,7 @@ namespace TraitsProbablyFun
                 var ground = entry != null ? entry.afterhourInventory : null;
                 if (ground != null && GraphUtils.TryAcceptAll(ground, item) == 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 冷品店：后仓也放不下，已放到垃圾场地面 " + item.identifier);
+                    DiagSwitch.Log(Plugin.LogTag + " 冷品店：后仓也放不下，已放到垃圾场地面 " + item.identifier);
                     return true;
                 }
             }

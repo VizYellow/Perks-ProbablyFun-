@@ -67,7 +67,7 @@ namespace TraitsProbablyFun
                 }
                 scanner.Open(null, item);
 
-                Debug.Log(Plugin.LogTag + " 前地质学家：尝了一口 " + item.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 前地质学家：尝了一口 " + item.identifier
                           + "（" + before + "ml → " + GetMl(item) + "ml），显示成分分析");
             }
             catch (Exception e)

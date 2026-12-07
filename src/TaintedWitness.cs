@@ -64,7 +64,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 污点证人：没找到 AugHelper.OnGoodKill，击杀改造体那一半不生效");
+                    DiagSwitch.Warn(Plugin.LogTag + " 污点证人：没找到 AugHelper.OnGoodKill，击杀改造体那一半不生效");
                 }
 
                 // ② 有效举报
@@ -80,7 +80,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 污点证人：没找到 PlayerStore.OnCustomerReported，有效举报那一半不生效");
+                    DiagSwitch.Warn(Plugin.LogTag + " 污点证人：没找到 PlayerStore.OnCustomerReported，有效举报那一半不生效");
                 }
 
                 _installed = any;
@@ -152,7 +152,7 @@ namespace TraitsProbablyFun
                 if (after < 0) after = 0;
                 store.secData.evidenceLevel = after;
 
-                Debug.Log(Plugin.LogTag + " 污点证人：" + why + " → 调查进度 " + before + " → " + after);
+                DiagSwitch.Log(Plugin.LogTag + " 污点证人：" + why + " → 调查进度 " + before + " → " + after);
             }
             catch (Exception e)
             {

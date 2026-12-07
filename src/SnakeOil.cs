@@ -58,7 +58,7 @@ namespace TraitsProbablyFun
             ChemicalHelper.SetChemContentUL(item, PhysicalContaminantId, physical);
             ChemicalHelper.SetChemContentUL(item, ChemicalContaminantId, chemical);
 
-            Debug.Log(Plugin.LogTag + " 蛇油：成分 = 淀粉 " + starch + "µL（"
+            DiagSwitch.Log(Plugin.LogTag + " 蛇油：成分 = 淀粉 " + starch + "µL（"
                       + (starch * 100 / TotalVolume) + "%）/ 梦菇萃取液 " + active
                       + "µL / 污染物 " + (physical + chemical) + "µL");
         }
@@ -138,7 +138,7 @@ namespace TraitsProbablyFun
                     var item = ItemSpawner.Spawn(DreamDustId);
                     if (item == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 蛇油：造不出 " + DreamDustId);
+                        DiagSwitch.Warn(Plugin.LogTag + " 蛇油：造不出 " + DreamDustId);
                         break;
                     }
 
@@ -198,7 +198,7 @@ namespace TraitsProbablyFun
                     else
                     {
                         failed++;
-                        Debug.LogWarning(Plugin.LogTag + " 蛇油：第 " + (i + 1) + " 瓶没放进任何容器（仓库满？），已销毁");
+                        DiagSwitch.Warn(Plugin.LogTag + " 蛇油：第 " + (i + 1) + " 瓶没放进任何容器（仓库满？），已销毁");
                         try { item.Destroy(); } catch { }
                     }
                 }
@@ -211,7 +211,7 @@ namespace TraitsProbablyFun
 
             string grade = "?";
             try { grade = ChemicalProductHelper.GetCurrentChemicalConditionId(null); } catch { }
-            Debug.Log(Plugin.LogTag + " 蛇油：发了 " + made + " 瓶淀粉级梦尘（显示名「" + ItemDisplayName() + "」）"
+            DiagSwitch.Log(Plugin.LogTag + " 蛇油：发了 " + made + " 瓶淀粉级梦尘（显示名「" + ItemDisplayName() + "」）"
                       + (failed > 0 ? "，" + failed + " 瓶没放下（已销毁）" : ""));
         }
     }

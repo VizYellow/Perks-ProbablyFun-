@@ -111,7 +111,7 @@ namespace TraitsProbablyFun
         // ---------------------------------------------------------------- 开局发货
         internal static void OnStart()
         {
-            Debug.Log(Plugin.LogTag + " 开箱者：开局发货");
+            DiagSwitch.Log(Plugin.LogTag + " 开箱者：开局发货");
             try
             {
                 // 0) 基础店铺吸引力 -50（owner 2026-11-27 规格，2026-11-28 恢复：acf3dd6 误删）。
@@ -129,7 +129,7 @@ namespace TraitsProbablyFun
                         {
                             attractStore.baseStoreAttractiveness += AttractPenalty;
                             ModData.SetBool(AttractKey, true);
-                            Debug.Log(Plugin.LogTag + " 开箱者：基础店铺吸引力 " + AttractPenalty
+                            DiagSwitch.Log(Plugin.LogTag + " 开箱者：基础店铺吸引力 " + AttractPenalty
                                       + "（当前 " + attractStore.baseStoreAttractiveness + "）");
                         }
                     }
@@ -151,10 +151,10 @@ namespace TraitsProbablyFun
                         crateIds[1] = alt;
                         break;
                     }
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者：两个箱子抽到同一个，已强制改成 " + crateIds[0]
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者：两个箱子抽到同一个，已强制改成 " + crateIds[0]
                                      + " + " + crateIds[1]);
                 }
-                Debug.Log(Plugin.LogTag + " 开箱者：本次开局箱子 = " + string.Join(" / ", crateIds.ToArray()));
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者：本次开局箱子 = " + string.Join(" / ", crateIds.ToArray()));
                 ModData.Set(CrateIdKey, string.Join(",", crateIds.ToArray()));
                 foreach (var id in crateIds) AddOwed(id);
 
@@ -177,7 +177,7 @@ namespace TraitsProbablyFun
                     {
                         // ⚠ 2026-11-28：加减法（原版基准 600）。绝对值会把知名恶棍提前发的钱抹掉。
                         cashStore.playerCash += total - StartingOptions.VanillaStartingCash;
-                        Debug.Log(Plugin.LogTag + " 开箱者：开局资金 " + BaseCash + " + 补偿 " + bonus
+                        DiagSwitch.Log(Plugin.LogTag + " 开箱者：开局资金 " + BaseCash + " + 补偿 " + bonus
                                   + "（箱子 " + string.Join("/", crateIds.ToArray()) + "，逐箱 "
                                   + string.Join(" + ", parts.ToArray()) + "）= " + total);
                     }
@@ -194,7 +194,7 @@ namespace TraitsProbablyFun
                 var bayInv = (bay != null && bay.parentInventory != null) ? BayInventory(bay) : null;
                 if (bayInv == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者：走私者暗格没发出去（或没有内部背包），箱子/卡片退回主物品栏");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者：走私者暗格没发出去（或没有内部背包），箱子/卡片退回主物品栏");
                 }
 
                 foreach (var id in crateIds) GrantCrate(id, bayInv);
@@ -212,7 +212,7 @@ namespace TraitsProbablyFun
                 // 5) 每个箱子配一块「对应类型」的密码解序器芯片（evidence 箱的锁是 LOCK_ID_SEC）
                 foreach (var id in crateIds) GrantItem(ChipFor(id));
 
-                Debug.Log(Plugin.LogTag + " 开箱者：发货完成（箱子 " + string.Join(" / ", crateIds.ToArray())
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者：发货完成（箱子 " + string.Join(" / ", crateIds.ToArray())
                           + "，芯片 " + ChipFor(crateIds[0]) + " + " + ChipFor(crateIds[crateIds.Count - 1])
                           + "，暗格 " + SmugglerBayId + "，空白卡 " + BlankCardCount + " 张 + 指挥卡 1 张）");
 
@@ -226,7 +226,7 @@ namespace TraitsProbablyFun
                         {
                             if (it != null && !string.IsNullOrEmpty(it.identifier)) names.Add(it.identifier);
                         }
-                        Debug.Log(Plugin.LogTag + " 开箱者：暗格内共 " + names.Count + " 件 —— "
+                        DiagSwitch.Log(Plugin.LogTag + " 开箱者：暗格内共 " + names.Count + " 件 —— "
                                   + string.Join(" / ", names.ToArray()));
                     }
                 }
@@ -340,14 +340,14 @@ namespace TraitsProbablyFun
                     if (crate == null) break;
                     kept = SanitizeCrate(crate);
                     if (kept > 0) break;
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者：" + id + " 第 " + (attempt + 1)
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者：" + id + " 第 " + (attempt + 1)
                                      + " 次生成的箱子内容全空，重造一箱");
                     try { crate.Destroy(); } catch { }
                     crate = null;
                 }
                 if (crate == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者：箱子 " + id + " 造不出来，挂起等下次补发");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者：箱子 " + id + " 造不出来，挂起等下次补发");
                     AddOwed(id);
                     ModData.SetInt(CratePendingKey, 1);
                     return;
@@ -355,12 +355,12 @@ namespace TraitsProbablyFun
                 if (kept <= 0)
                 {
                     // 极罕见（掉落表被别的 mod 改坏了）：用白名单兜底，总比给玩家一个空箱子强
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者：" + id + " 连续三箱都是空的，改用白名单兜底");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者：" + id + " 连续三箱都是空的，改用白名单兜底");
                     FillCrateByWhitelist(crate, id);
                 }
                 if (PlaceInto(into, crate) || Place(crate))
                 {
-                    Debug.Log(Plugin.LogTag + " 开箱者：随机物资箱 " + id + " 已发放（箱内 " + kept + " 件"
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者：随机物资箱 " + id + " 已发放（箱内 " + kept + " 件"
                               + (into != null && crate.parentInventory == into ? "，已放进暗格" : "") + "）");
                     RemoveOwed(id);
                     if (ReadOwed().Count == 0) ModData.SetInt(CratePendingKey, 0);
@@ -405,7 +405,7 @@ namespace TraitsProbablyFun
                 }
                 if (dropped > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 开箱者：" + crate.identifier + " 清掉 " + dropped
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者：" + crate.identifier + " 清掉 " + dropped
                               + " 件空 identifier 的假物品，留下 " + kept + " 件");
                 }
             }
@@ -433,7 +433,7 @@ namespace TraitsProbablyFun
                     owed.Add(legacy);
                 }
 
-                Debug.Log(Plugin.LogTag + " 开箱者：补发开局欠着的物资箱（" + string.Join(" / ", owed.ToArray()) + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者：补发开局欠着的物资箱（" + string.Join(" / ", owed.ToArray()) + "）");
                 foreach (var id in owed) GrantCrate(id);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：补发箱子失败 " + e.Message); }
@@ -479,7 +479,7 @@ namespace TraitsProbablyFun
                 if (item.parentInventory != null) return true;
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：放柜台失败 " + e.Message); }
-            Debug.LogWarning(Plugin.LogTag + " 开箱者：物品放不下，等下次补发 " + item.identifier);
+            DiagSwitch.Warn(Plugin.LogTag + " 开箱者：物品放不下，等下次补发 " + item.identifier);
             return false;
         }
 
@@ -567,14 +567,14 @@ namespace TraitsProbablyFun
                         if (item == null || string.IsNullOrEmpty(ident))
                         {
                             if (item != null) { try { item.Destroy(); } catch { } }
-                            Debug.LogWarning(Plugin.LogTag + " 开箱者：白名单物品造不出来 " + id);
+                            DiagSwitch.Warn(Plugin.LogTag + " 开箱者：白名单物品造不出来 " + id);
                             continue;
                         }
                         // TryAcceptAll 返回「没放进去的数量」：0 = 成功（以前写成 <= 0，装成功反而被销毁）
                         if (GraphUtils.TryAcceptAll(crate, item) > 0 || item.parentInventory == null)
                         {
                             try { item.Destroy(); } catch { }
-                            Debug.LogWarning(Plugin.LogTag + " 开箱者：白名单物品塞不进箱子 " + id);
+                            DiagSwitch.Warn(Plugin.LogTag + " 开箱者：白名单物品塞不进箱子 " + id);
                             continue;
                         }
                         added++;
@@ -587,7 +587,7 @@ namespace TraitsProbablyFun
                     try { LockHelper.LockUpContainer(crate); } catch { }
                 }
 
-                Debug.Log(Plugin.LogTag + " 开箱者：" + crateId + " 白名单重填 —— 清掉原掉落 " + removed
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者：" + crateId + " 白名单重填 —— 清掉原掉落 " + removed
                           + " 件，装入 " + added + " 件");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：白名单重填失败 " + e.Message); }
@@ -636,7 +636,7 @@ namespace TraitsProbablyFun
                     fixedCount++;
                 }
                 if (fixedCount > 0)
-                    Debug.Log(Plugin.LogTag + " 开箱者：补装满箱 " + fixedCount + " 个（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者：补装满箱 " + fixedCount + " 个（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：补装箱子失败 " + e.Message); }
         }
@@ -660,7 +660,7 @@ namespace TraitsProbablyFun
                 var machine = DirectoryMaster.Item(MachineId);
                 if (machine == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者：造不出 " + MachineId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者：造不出 " + MachineId);
                     return null;
                 }
 
@@ -670,11 +670,11 @@ namespace TraitsProbablyFun
                 var cell = ModHelper.SpawnItem(EnergyCellId);
                 if (cell != null && GraphUtils.TryAcceptAll(machine, cell) != 0)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 开箱者：电池塞不进刻印机，改放物品栏");
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者：电池塞不进刻印机，改放物品栏");
                     if (cell.parentInventory == null) Grant(cell);
                 }
 
-                Debug.Log(Plugin.LogTag + " 开箱者：破旧刻印机已配好（芯片不入机，随开局单独发）");
+                DiagSwitch.Log(Plugin.LogTag + " 开箱者：破旧刻印机已配好（芯片不入机，随开局单独发）");
                 return machine;
             }
             catch (Exception e)
@@ -753,7 +753,7 @@ namespace TraitsProbablyFun
         {
             if (item == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 开箱者：SpawnItem 返回 null");
+                DiagSwitch.Warn(Plugin.LogTag + " 开箱者：SpawnItem 返回 null");
                 return;
             }
             Place(item);
@@ -846,7 +846,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     store.AddDirectSellingItemToTable(crate, false, true);   // 和原版偷货箱子同口径
-                    Debug.Log(Plugin.LogTag + " 开箱者：卖家 " + (client.identifier ?? "?")
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者：卖家 " + (client.identifier ?? "?")
                               + " 额外出手一个物资箱 " + crate.identifier
                               + "（" + CrateChanceFor(client.identifier) + "% 判定命中）");
                 }

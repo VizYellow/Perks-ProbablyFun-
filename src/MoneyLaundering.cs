@@ -124,7 +124,7 @@ namespace TraitsProbablyFun
 
                 try { ModData.SetInt(LegacyDebtKey, 0); } catch { }
                 try { ModData.SetBool(LegacyGrantedKey, false); } catch { }
-                Debug.Log(Plugin.LogTag + " 洗钱：已清理旧版虚构债务 " + legacyDebt
+                DiagSwitch.Log(Plugin.LogTag + " 洗钱：已清理旧版虚构债务 " + legacyDebt
                           + "（重做为纯夜间服务，不再有债务账本，" + reason + "）");
 
                 if (legacyDebt > 0 && ModData.GetBool(LegacyNoticeKey, false) == false)
@@ -194,7 +194,7 @@ namespace TraitsProbablyFun
                     {
                         int before = svc.cost;
                         svc.cost = cost;
-                        Debug.Log(Plugin.LogTag + " 洗钱：服务价格 " + before + " → " + cost
+                        DiagSwitch.Log(Plugin.LogTag + " 洗钱：服务价格 " + before + " → " + cost
                                   + "（第 " + Today + " 天，每 " + StepDays + " 天 +1，" + reason + "）");
                     }
                 }
@@ -234,7 +234,7 @@ namespace TraitsProbablyFun
 
                     int reduced = DebtSuspicion.ReduceSuspicion(paid, "洗钱 " + paid);
 
-                    Debug.Log(Plugin.LogTag + " 洗钱：夜间服务花 " + paid
+                    DiagSwitch.Log(Plugin.LogTag + " 洗钱：夜间服务花 " + paid
                               + " —— 王尔德恩惠 +" + favor + "（现 " + store.wildFavor + "）"
                               + "，降低犯罪嫌疑度 " + reduced);
                 }

@@ -60,14 +60,14 @@ namespace TraitsProbablyFun
                     int before = store.rentValue;
                     store.rentValue = (int)Math.Round(store.rentValue * RentMultiplier);
                     ModData.SetBool(RentScaledKey, true);
-                    Debug.Log(Plugin.LogTag + " 第三新东京市：" + reason + "，房租 " + before + " → " + store.rentValue);
+                    DiagSwitch.Log(Plugin.LogTag + " 第三新东京市：" + reason + "，房租 " + before + " → " + store.rentValue);
                 }
                 else if (!Active && scaled)
                 {
                     int before = store.rentValue;
                     store.rentValue = (int)Math.Round(store.rentValue / RentMultiplier);
                     ModData.SetBool(RentScaledKey, false);
-                    Debug.Log(Plugin.LogTag + " 第三新东京市：" + reason + "（特质已失效），房租 " + before + " → " + store.rentValue);
+                    DiagSwitch.Log(Plugin.LogTag + " 第三新东京市：" + reason + "（特质已失效），房租 " + before + " → " + store.rentValue);
                 }
             }
             catch (Exception e)
@@ -115,7 +115,7 @@ namespace TraitsProbablyFun
                 var sign = DirectoryMaster.Item(SignId);
                 if (sign == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 第三新东京市：取不到枪械霓虹灯牌（" + SignId + "）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 第三新东京市：取不到枪械霓虹灯牌（" + SignId + "）");
                     return;
                 }
 
@@ -153,12 +153,12 @@ namespace TraitsProbablyFun
                 {
                     // 别留孤儿：造出来没宿主等于空气，还会被 GetAllItems 扫到
                     try { sign.Destroy(); } catch { }
-                    Debug.LogWarning(Plugin.LogTag + " 第三新东京市：枪械霓虹灯牌三级兜底都没放下（物品栏/展示柜/柜台），已销毁，下一次换天重试");
+                    DiagSwitch.Warn(Plugin.LogTag + " 第三新东京市：枪械霓虹灯牌三级兜底都没放下（物品栏/展示柜/柜台），已销毁，下一次换天重试");
                     return;
                 }
 
                 ModData.SetInt(SignGivenKey, 1);
-                Debug.Log(Plugin.LogTag + " 第三新东京市：发了一块枪械霓虹灯牌（" + SignId + "，已放入 " + where + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 第三新东京市：发了一块枪械霓虹灯牌（" + SignId + "，已放入 " + where + "）");
             }
             catch (Exception e)
             {

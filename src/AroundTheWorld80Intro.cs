@@ -39,7 +39,7 @@ namespace TraitsProbablyFun
  __instance.AddClient(StoreClientListWanted.CreateWanted4());
  __instance.AddClient(StoreClientListTier.CreateMaintenanceWorker());
  __instance.AddClient(StoreClientList.CreateScavGeneral());
- Debug.Log(Plugin.LogTag + "80day day81: replay day-10 fixed visits");
+ DiagSwitch.Log(Plugin.LogTag + "80day day81: replay day-10 fixed visits");
  }
  catch (Exception e) { Debug.LogWarning(Plugin.LogTag + "80day day81 replay failed " + e.Message); }
  }

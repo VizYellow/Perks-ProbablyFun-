@@ -79,7 +79,7 @@ namespace TraitsProbablyFun
             }
             list.Sort((a, b) => a.Value.CompareTo(b.Value));
             _candidates = list;
-            Debug.Log(Plugin.LogTag + " 成龙：近战武器候选 " + list.Count + " 件"
+            DiagSwitch.Log(Plugin.LogTag + " 成龙：近战武器候选 " + list.Count + " 件"
                       + (list.Count > 0 ? "（" + list[0].Value + " ~ " + list[list.Count - 1].Value + "）" : ""));
             return list;
         }
@@ -240,7 +240,7 @@ namespace TraitsProbablyFun
                 // #26 定性日志：点的是不是垃圾、所在容器有没有、同层数到几件
                 int siblings = 0;
                 try { siblings = homeInv != null && homeInv.childItems != null ? homeInv.childItems.Count : -1; } catch { }
-                Debug.Log(Plugin.LogTag + " 成龙：拼合点击 item=" + clicked.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 成龙：拼合点击 item=" + clicked.identifier
                           + " IsJunk=" + IsJunk(clicked)
                           + " CanBeMergeMaterial=" + CanBeMergeMaterial(clicked)
                           + " parentInventory=" + (homeInv != null ? homeInv.GetType().Name : "null")
@@ -255,7 +255,7 @@ namespace TraitsProbablyFun
                     Notify(Txt.Get("dsp_jackie_no_space"));
                     return;
                 }
-                Debug.Log(Plugin.LogTag + " 成龙（右键·本层）" + log);
+                DiagSwitch.Log(Plugin.LogTag + " 成龙（右键·本层）" + log);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 成龙：右键拼合失败 " + e.Message); }
         }
@@ -272,7 +272,7 @@ namespace TraitsProbablyFun
                 try { if (!weapon.IsGameItemType(JunkType)) weapon.SetGameItemType(JunkType); }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 成龙：加垃圾词条失败 " + e.Message); }
             }
-            Debug.Log(Plugin.LogTag + " 成龙：合成品 " + weapon.identifier + " 价值 " + total
+            DiagSwitch.Log(Plugin.LogTag + " 成龙：合成品 " + weapon.identifier + " 价值 " + total
                       + "，词条 = " + (stillJunk ? "垃圾+自制（可继续拼）" : "仅自制（到 100 了，不再当垃圾）"));
         }
 
@@ -370,7 +370,7 @@ namespace TraitsProbablyFun
                         if (!_ringtoneLogged)
                         {
                             _ringtoneLogged = true;
-                            Debug.Log(Plugin.LogTag + " 成龙：没有找到铃声 Sounds/" + RingtoneKey + ".wav/ogg/mp3，继续用原版铃声");
+                            DiagSwitch.Log(Plugin.LogTag + " 成龙：没有找到铃声 Sounds/" + RingtoneKey + ".wav/ogg/mp3，继续用原版铃声");
                         }
                         return;
                     }
@@ -380,7 +380,7 @@ namespace TraitsProbablyFun
                     if (!_ringtoneLogged)
                     {
                         _ringtoneLogged = true;
-                        Debug.Log(Plugin.LogTag + " 成龙：电话铃声已换成 " + Plugin.ModId + ":" + RingtoneKey
+                        DiagSwitch.Log(Plugin.LogTag + " 成龙：电话铃声已换成 " + Plugin.ModId + ":" + RingtoneKey
                                   + "（" + clip.length.ToString("F1") + " 秒）");
                     }
                 }
@@ -407,7 +407,7 @@ namespace TraitsProbablyFun
                     if (_callTimerRollField == null) return;
                     float before = (float)_callTimerRollField.GetValue(__instance);
                     _callTimerRollField.SetValue(__instance, RingSeconds);
-                    Debug.Log(Plugin.LogTag + " 成龙：响铃时长 " + before.ToString("F0")
+                    DiagSwitch.Log(Plugin.LogTag + " 成龙：响铃时长 " + before.ToString("F0")
                               + " 秒 → " + RingSeconds.ToString("F0") + " 秒（固定）");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 成龙：设置响铃时长失败 " + e.Message); }

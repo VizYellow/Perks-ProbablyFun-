@@ -72,7 +72,7 @@ namespace TraitsProbablyFun
                 // 成瘾之类一次性初始化也能正常吃到。
                 src[idx] = pick;
                 _pending = pick;
-                Debug.Log(Plugin.LogTag + " 赛博精神病：替换为随机 1 点负面特质 " + pick.id
+                DiagSwitch.Log(Plugin.LogTag + " 赛博精神病：替换为随机 1 点负面特质 " + pick.id
                           + "（槽位 +3 在选特质时已结算）");
             }
             catch (Exception e)
@@ -122,14 +122,14 @@ namespace TraitsProbablyFun
                 if (PlayerStore.Instance.startingPerks.FindIndex(IsCyber) >= 0)
                 {
                     // RemovePerk 没删掉（理论上不会），别再往列表里加一个，避免双份
-                    Debug.LogWarning(Plugin.LogTag + " 赛博精神病：移除旧特质失败，放弃替换");
+                    DiagSwitch.Warn(Plugin.LogTag + " 赛博精神病：移除旧特质失败，放弃替换");
                     return;
                 }
                 PlayerStore.Instance.startingPerks.Add(pick);
                 ApplyOnPerkAdded(pick.id);
 
                 _pending = pick;
-                Debug.Log(Plugin.LogTag + " 赛博精神病：已用重编程器同款方式换成 " + pick.id
+                DiagSwitch.Log(Plugin.LogTag + " 赛博精神病：已用重编程器同款方式换成 " + pick.id
                           + "（槽位 +3 保留）");
             }
             catch (Exception e)
@@ -206,7 +206,7 @@ namespace TraitsProbablyFun
 
             if (pool.Count == 0)
             {
-                Debug.LogWarning(Plugin.LogTag + " 赛博精神病：1 点负面特质已经全被选完了（或都和已选特质互斥），保持原样（不再替换）");
+                DiagSwitch.Warn(Plugin.LogTag + " 赛博精神病：1 点负面特质已经全被选完了（或都和已选特质互斥），保持原样（不再替换）");
                 return null;
             }
 
@@ -234,7 +234,7 @@ namespace TraitsProbablyFun
             var real = PerkDefs.Find(pick);
             if (real != null) return real;
 
-            Debug.LogWarning(Plugin.LogTag + " 赛博精神病：特质 " + pick
+            DiagSwitch.Warn(Plugin.LogTag + " 赛博精神病：特质 " + pick
                              + " 在定义表里查不到（原版 + mod 都查了）→ 本次不替换");
             return null;
         }
@@ -283,7 +283,7 @@ namespace TraitsProbablyFun
                     }
                     if (bad)
                     {
-                        Debug.Log(Plugin.LogTag + " 赛博精神病：候选 " + id + " 和已选特质互斥，跳过");
+                        DiagSwitch.Log(Plugin.LogTag + " 赛博精神病：候选 " + id + " 和已选特质互斥，跳过");
                         continue;
                     }
                     result.Add(id);

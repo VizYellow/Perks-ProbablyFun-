@@ -65,7 +65,7 @@ namespace TraitsProbablyFun
                 // 这通电话没有任何用处，就不该收通话费。
                 if (StablePartnership.BlocksPhoneOrder(currentNumber))
                 {
-                    Debug.Log(Plugin.LogTag + " 高昂话费：这笔是稳定合作屏蔽的经销商来电，不收通话费");
+                    DiagSwitch.Log(Plugin.LogTag + " 高昂话费：这笔是稳定合作屏蔽的经销商来电，不收通话费");
                     return true;
                 }
 
@@ -73,7 +73,7 @@ namespace TraitsProbablyFun
                 if (store == null) return true;
                 if (store.playerCash < CallCost)
                 {
-                    Debug.Log(Plugin.LogTag + " 高昂话费：现金不足 " + CallCost + "，打不出去");
+                    DiagSwitch.Log(Plugin.LogTag + " 高昂话费：现金不足 " + CallCost + "，打不出去");
                     // ⚠ 2026-11-24 玩家「日」报「成龙档：铃声结束后一直通话中、没有文本选项可点」。
                     //   根因就是这里：`return false` 把 `StartPhoneDialog` 整段跳过了，但
                     //   `HandleCall → StartPhoneDialogSequence` 已经把状态文案改成「通话中」，
@@ -84,7 +84,7 @@ namespace TraitsProbablyFun
                 }
 
                 store.playerCash -= CallCost;
-                Debug.Log(Plugin.LogTag + " 高昂话费：通话费 -" + CallCost + "，余 " + store.playerCash);
+                DiagSwitch.Log(Plugin.LogTag + " 高昂话费：通话费 -" + CallCost + "，余 " + store.playerCash);
                 return true;
             }
         }
@@ -121,7 +121,7 @@ namespace TraitsProbablyFun
 
                     object original = arguments[0];
                     arguments[0] = boosted;
-                    Debug.Log(Plugin.LogTag + " 高昂话费：对话件数 " + key + " " + original + " → " + boosted);
+                    DiagSwitch.Log(Plugin.LogTag + " 高昂话费：对话件数 " + key + " " + original + " → " + boosted);
                 }
                 catch { }
             }
@@ -139,7 +139,7 @@ namespace TraitsProbablyFun
                 if (!IsPhoneSummoned(__instance.identifier)) return;
 
                 int boosted = Mathf.CeilToInt(budget * BudgetFactor);   // 「向上取整」，预算 +25%
-                Debug.Log(Plugin.LogTag + " 高昂话费：上门客户 " + __instance.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 高昂话费：上门客户 " + __instance.identifier
                           + " 预算 " + budget + " → " + boosted);
                 budget = boosted;
             }
@@ -270,7 +270,7 @@ namespace TraitsProbablyFun
                         if (!TryDuplicate(store, _followUpId, isOwend, isStolen, ignorePerk, forcedHeat)) break;
                         placed++;
                     }
-                    Debug.Log(Plugin.LogTag + " 高昂话费：第二趟只补欠的 " + want + " 件，实际放下 " + placed + " 件"
+                    DiagSwitch.Log(Plugin.LogTag + " 高昂话费：第二趟只补欠的 " + want + " 件，实际放下 " + placed + " 件"
                               + (placed < want ? "（柜台又满了，" + (want - placed) + " 件没放下，记账等下次）" : ""));
                     // 没放完就继续记账：换天后由 RecoverPending 直接塞进主物品栏，绝不少给。
                     int left = Math.Max(0, want - placed);
@@ -296,7 +296,7 @@ namespace TraitsProbablyFun
             }
             else
             {
-                Debug.Log(Plugin.LogTag + " 高昂话费：" + courier + " 这一趟只放一半，这件原版货拦掉留给第二趟");
+                DiagSwitch.Log(Plugin.LogTag + " 高昂话费：" + courier + " 这一趟只放一半，这件原版货拦掉留给第二趟");
             }
 
             // ---------- ③ 这一单送完 → 结算 ----------
@@ -323,7 +323,7 @@ namespace TraitsProbablyFun
                 }
 
                 int missing = _totalThisVisit - _placedThisVisit;
-                Debug.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 本单共 " + _totalThisVisit + " 件，这一趟放下 "
+                DiagSwitch.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 本单共 " + _totalThisVisit + " 件，这一趟放下 "
                           + _placedThisVisit + " 件（其中补货 " + put + " 件）"
                           + (missing > 0 ? "，剩 " + missing + " 件留给第二趟" : ""));
                 if (missing > 0) ScheduleFollowUp(courierId, _deliveredIdentifier, missing);
@@ -369,7 +369,7 @@ namespace TraitsProbablyFun
                 // 柜台真放不下时，结算发现的差额会走第二趟补送。
                 _vanillaAllow = plan.actual;
                 _boostAllow = plan.extra;
-                Debug.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 一次送完 —— 原版 " + plan.actual
+                DiagSwitch.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 一次送完 —— 原版 " + plan.actual
                           + " 件 + 补货 " + plan.extra + " 件 = " + _totalThisVisit + " 件");
                 return;
             }
@@ -378,7 +378,7 @@ namespace TraitsProbablyFun
             int first = (_totalThisVisit + 1) / 2;
             _vanillaAllow = Math.Min(plan.actual, first);
             _boostAllow = Math.Max(0, first - plan.actual);
-            Debug.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 二档拆两趟 —— 总共 " + _totalThisVisit
+            DiagSwitch.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 二档拆两趟 —— 总共 " + _totalThisVisit
                       + " 件，第一趟放 " + first + " 件（原版允许 " + _vanillaAllow + " 件 + 补货 " + _boostAllow + " 件）");
         }
 
@@ -414,13 +414,13 @@ namespace TraitsProbablyFun
                 var mgr = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientManager : null;
                 if (mgr == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 高昂话费：队列管理器不在，第二趟这次排不上（开门/读档会补）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 高昂话费：队列管理器不在，第二趟这次排不上（开门/读档会补）");
                     return;
                 }
                 var client = StoreClientListDict.CreateStoreClient(courierId);
                 if (client == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 高昂话费：第二次上门造不出来（" + courierId + "）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 高昂话费：第二次上门造不出来（" + courierId + "）");
                     return;
                 }
 
@@ -446,7 +446,7 @@ namespace TraitsProbablyFun
                 try { actual = GetPlan(courierId, StockTypeOf(courierId)).actual; } catch { }
                 _followUpBlockLeft = Math.Max(1, actual);
 
-                Debug.Log(Plugin.LogTag + " 高昂话费：安排 " + courierId + " 当天再进一次，只补 " + missing
+                DiagSwitch.Log(Plugin.LogTag + " 高昂话费：安排 " + courierId + " 当天再进一次，只补 " + missing
                           + " 件（原版整单 " + _followUpBlockLeft + " 件会被拦掉）");
             }
             catch (Exception e)
@@ -512,7 +512,7 @@ namespace TraitsProbablyFun
                 if (inv == null) return false;
                 // `TryAcceptAll` 返回「没放进去的数量」，0 = 成功
                 if (GraphUtils.TryAcceptAll(inv, item) != 0) return false;
-                Debug.Log(Plugin.LogTag + " 高昂话费：柜台放不下 " + identifier + " → 已放进主物品栏（数量不丢）");
+                DiagSwitch.Log(Plugin.LogTag + " 高昂话费：柜台放不下 " + identifier + " → 已放进主物品栏（数量不丢）");
                 return true;
             }
             catch (Exception e)
@@ -592,7 +592,7 @@ namespace TraitsProbablyFun
                     // 同一天：把第二趟重新排上（读档把内存状态清了，欠货还在存档里）
                     if (day == today && !FollowUpPending(courier))
                     {
-                        Debug.Log(Plugin.LogTag + " 高昂话费：发现欠货 " + missing + " 件（" + courier
+                        DiagSwitch.Log(Plugin.LogTag + " 高昂话费：发现欠货 " + missing + " 件（" + courier
                                   + "，第 " + day + " 天）→ 重新排第二趟（" + reason + "）");
                         _followUpScheduled = false;      // 允许重新排
                         ScheduleFollowUp(courier, identifier, missing);
@@ -603,7 +603,7 @@ namespace TraitsProbablyFun
                     if (day != today)
                     {
                         int placed = DeliverPendingToInventory(identifier, missing);
-                        Debug.Log(Plugin.LogTag + " 高昂话费：第 " + day + " 天的欠货 " + missing + " 件（" + identifier
+                        DiagSwitch.Log(Plugin.LogTag + " 高昂话费：第 " + day + " 天的欠货 " + missing + " 件（" + identifier
                                   + "）已换天，直接补进主物品栏 " + placed + " 件（" + reason + "）");
                         if (placed >= missing) ClearPending(courier);
                         else PersistPending(courier, today, identifier, missing - placed);

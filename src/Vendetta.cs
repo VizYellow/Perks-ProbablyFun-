@@ -99,13 +99,13 @@ namespace TraitsProbablyFun
                     if (backpack != null)
                     {
                         if (BackpackHasWeapon(backpack)) return true;
-                        Debug.Log(Plugin.LogTag + " 仇家：这个背包里没有武器词条，今晚不许出门");
+                        DiagSwitch.Log(Plugin.LogTag + " 仇家：这个背包里没有武器词条，今晚不许出门");
                     }
                     else
                     {
                         // 不带背包出门（原版塑料袋选项）= 没带武器 —— 方案 A 严格口径（owner 2026-11-28）：
                         // 直接落到下面的拦截，不再退回看店里有没有武器。
-                        Debug.Log(Plugin.LogTag + " 仇家：没背包 = 没带武器，今晚不许出门（方案 A 严格口径）");
+                        DiagSwitch.Log(Plugin.LogTag + " 仇家：没背包 = 没带武器，今晚不许出门（方案 A 严格口径）");
                     }
 
                     try { if (entry != null) entry.selectedBackpack = null; } catch { }
@@ -139,7 +139,7 @@ namespace TraitsProbablyFun
                     {
                         int old = s.cost;
                         s.cost = FixerCost;
-                        Debug.Log(Plugin.LogTag + " 仇家：专业人士价格 " + old + " → " + FixerCost);
+                        DiagSwitch.Log(Plugin.LogTag + " 仇家：专业人士价格 " + old + " → " + FixerCost);
                     }
                     return;
                 }
@@ -157,7 +157,7 @@ namespace TraitsProbablyFun
                     // key 直接解析成我们 CSV 里的文案（见 src/LocBridge.cs）。
                     tooltip = "dsp_service_professional_tooltip",
                 });
-                Debug.Log(Plugin.LogTag + " 仇家：夜间服务里挂上「专业人士」（" + FixerCost + " 信用点）");
+                DiagSwitch.Log(Plugin.LogTag + " 仇家：夜间服务里挂上「专业人士」（" + FixerCost + " 信用点）");
             }
             catch (Exception e)
             {
@@ -189,7 +189,7 @@ namespace TraitsProbablyFun
 
                 try { store.AddNightLog(Txt.Get("dsp_vendetta_removed"), "5c6f46"); } catch { }
                 try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_vendetta_removed")); } catch { }
-                Debug.Log(Plugin.LogTag + " 仇家：专业人士上门，特质已移除");
+                DiagSwitch.Log(Plugin.LogTag + " 仇家：专业人士上门，特质已移除");
             }
             catch (Exception e)
             {

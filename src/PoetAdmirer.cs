@@ -102,7 +102,7 @@ namespace TraitsProbablyFun
                     try { __result.unitValue = NoteValue; } catch { }
                     try { __result.SetGameItemType(LuxuryType); } catch { }
 
-                    Debug.Log(Plugin.LogTag + " 诗人仰慕者：纸条已改写（价值 " + NoteValue + " 信用点，奢侈品）");
+                    DiagSwitch.Log(Plugin.LogTag + " 诗人仰慕者：纸条已改写（价值 " + NoteValue + " 信用点，奢侈品）");
                 }
                 catch (Exception e)
                 {
@@ -190,7 +190,7 @@ namespace TraitsProbablyFun
                     if (!poetSelected) return;
 
                     list.RemoveAll(p => p != null && p.id == StartingOptions.PerkPoetAdmirer);
-                    Debug.Log(Plugin.LogTag + " 诗人仰慕者：前置被取消，连带取消诗人仰慕者");
+                    DiagSwitch.Log(Plugin.LogTag + " 诗人仰慕者：前置被取消，连带取消诗人仰慕者");
                 }
                 catch (Exception e)
                 {

@@ -209,14 +209,14 @@ namespace TraitsProbablyFun
                     if (!store.isAugIntroduced || store.isAugEnded) return;
                     if (!TheyreMillions.FrenzyToday())
                     {
-                        Debug.Log(Plugin.LogTag + " 梵妮莎：改造体已出现但今天不在狂潮期内，等她下次再到场（" + reason + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：改造体已出现但今天不在狂潮期内，等她下次再到场（" + reason + "）");
                         return;
                     }
                     // 先塞人、再落标记：塞失败就下次再来（否则一次异常她永远不出现）
                     store.storeClientManager.AddClient(CreateFirstVisit());
                     try { ModData.SetInt(FirstDoneKey, today); } catch { }
                     _firstQueuedDay = today;
-                    Debug.Log(Plugin.LogTag + " 梵妮莎：第一次上门（买模组，预算很高）（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：第一次上门（买模组，预算很高）（" + reason + "）");
                     return;
                 }
 
@@ -228,7 +228,7 @@ namespace TraitsProbablyFun
                 {
                     merchant = 1;
                     try { ModData.SetInt(MerchantKey, 1); } catch { }
-                    Debug.Log(Plugin.LogTag + " 梵妮莎：第一次上门已过去（第 " + firstDone + " 天，成交与否不限）"
+                    DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：第一次上门已过去（第 " + firstDone + " 天，成交与否不限）"
                               + "→ 按方案 B 转为固定商人，之后每周四来");
                 }
 
@@ -243,7 +243,7 @@ namespace TraitsProbablyFun
                     store.storeClientManager.AddClient(CreateMerchantVisit());
                     try { ModData.SetInt(LastShopKey, today); } catch { }
                     _merchantQueuedDay = today;
-                    Debug.Log(Plugin.LogTag + " 梵妮莎：固定商人上门（周四，第 " + today + " 天）");
+                    DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：固定商人上门（周四，第 " + today + " 天）");
                 }
             }
             catch (Exception e)
@@ -353,7 +353,7 @@ namespace TraitsProbablyFun
                     // owner 2026-11-26：原本 1800+40d / 2500+30d 是普通顾客（250~300+2d）的**约 10 倍**，
                     // 砍到「大商人」档（参照：普通顾客 RNG.GetRandomInt(250,300)+day*2、富客 750+rand(250)+day、
                     // 大商人档 500~750、卡特尔 200+day*4）。
-                    try { Debug.Log(Plugin.LogTag + " 梵妮莎：首次登门收购预算 "
+                    try { DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：首次登门收购预算 "
                               + (600 + StoreStation.Instance.dayCounter * 10)
                               + "（第 " + StoreStation.Instance.dayCounter + " 天）"); } catch { }
                 ConfigureBuying(c);
@@ -395,7 +395,7 @@ namespace TraitsProbablyFun
                 c.cooldown = 3;
                 c.SetBudget(800 + StoreStation.Instance.dayCounter * 12);
                     // owner 2026-11-26：同上，砍到大商人档（800+12d）。
-                    try { Debug.Log(Plugin.LogTag + " 梵妮莎：周四上门收购预算 "
+                    try { DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：周四上门收购预算 "
                               + (800 + StoreStation.Instance.dayCounter * 12)
                               + "（第 " + StoreStation.Instance.dayCounter + " 天）"); } catch { }
                 ConfigureBuying(c);
@@ -443,7 +443,7 @@ namespace TraitsProbablyFun
                     try { if (!c.clientBuyingTagList.Contains(t)) c.clientBuyingTagList.Add(t); } catch { }
                 foreach (var id in new[] { "system_capped_neural_core", "system_uncapped_neural_core" })
                     try { if (!c.clientBlackIdList.Contains(id)) c.clientBlackIdList.Add(id); } catch { }
-                Debug.Log(Plugin.LogTag + " 梵妮莎：收购口径=白名单 MODULE(非ai)/ENERGY_CELL/MATERIAL/MEDICAL，黑名单=两个 neural_core");
+                DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：收购口径=白名单 MODULE(非ai)/ENERGY_CELL/MATERIAL/MEDICAL，黑名单=两个 neural_core");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：设置收购口径失败 " + e.Message); }
         }
@@ -582,7 +582,7 @@ namespace TraitsProbablyFun
                             try { moved = GraphUtils.TryAcceptAll(back, item); } catch { }
                             placedOk = moved > 0 && item.parentInventory == back;
                             if (!placedOk)
-                                Debug.LogWarning(Plugin.LogTag + " 梵妮莎：后仓放不下这件货（TryAcceptAll 返回 "
+                                DiagSwitch.Warn(Plugin.LogTag + " 梵妮莎：后仓放不下这件货（TryAcceptAll 返回 "
                                                  + moved + "）→ 改摆前面柜台");
                         }
                     }
@@ -592,7 +592,7 @@ namespace TraitsProbablyFun
                     {
                         // 后仓放不下才退回前面柜台（至少玩家能看见并手动搬）
                         store.AddDirectSellingItemToTable(item, isOwend: false);
-                        Debug.LogWarning(Plugin.LogTag + " 梵妮莎：后仓放不下，改摆前面柜台（可能在交易面板里买不到）");
+                        DiagSwitch.Warn(Plugin.LogTag + " 梵妮莎：后仓放不下，改摆前面柜台（可能在交易面板里买不到）");
                     }
                     placed++;
                     try
@@ -600,7 +600,7 @@ namespace TraitsProbablyFun
                         long v = 0; try { v = item.GetNegociatedValue(); } catch { }
                         string nm = ""; try { nm = item.GetDisplayName(); } catch { }
                         string where = "无"; try { where = item.parentInventory == null ? "无" : item.parentInventory.identifier; } catch { }
-                        Debug.Log(Plugin.LogTag + " 梵妮莎：摆上 AI 模组 " + item.identifier + "「" + nm + "」"
+                        DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：摆上 AI 模组 " + item.identifier + "「" + nm + "」"
                                   + " 议价=" + v + " 已拥有=" + GeneralHelper.IsItemOwned(item)
                                   + " 特征数=" + (item.itemFeatures != null ? item.itemFeatures.Count : -1)
                                   + " 所在=" + where);
@@ -610,7 +610,7 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：摆 AI 模组失败 " + e.Message); }
             }
             try { PlayerStore.Instance.OnWeightedAreaChanged(); } catch { }   // 让「买卖」面板立刻看到这些货
-            Debug.Log(Plugin.LogTag + " 梵妮莎：摆上 " + placed + " 个 AI 模组（友情价 "
+            DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：摆上 " + placed + " 个 AI 模组（友情价 "
                           + (PricePercent > 0 ? "+" : "") + PricePercent + "%）");
         }
 
@@ -635,12 +635,12 @@ namespace TraitsProbablyFun
                         // 规格是两句：「谢谢，共存派赞赏你。」+「这个我们不需要，给你。」
                         Notify("dsp_vanessa_1_3");
                         Notify("dsp_vanessa_1_4");
-                        Debug.Log(Plugin.LogTag + " 梵妮莎：第一次有成交 → 尝试留 " + FirstStamp
+                        DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：第一次有成交 → 尝试留 " + FirstStamp
                                   + " 食品券（配给站被禁时会跳过，改留罐头）");
                     }
                     else
                     {
-                        Debug.Log(Plugin.LogTag + " 梵妮莎：第一次没成交或被枪击（成交=" + traded
+                        DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：第一次没成交或被枪击（成交=" + traded
                                   + "，枪击=" + _shotVanessa + "），不留食品券");
                     }
 
@@ -649,18 +649,18 @@ namespace TraitsProbablyFun
                     if (!_shotVanessa && !ShotEver())
                     {
                         try { ModData.SetInt(MerchantKey, 1); } catch { }
-                        Debug.Log(Plugin.LogTag + " 梵妮莎：第一次见面结束（不管有没有成交）→ 转为固定商人，之后每周四来");
+                        DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：第一次见面结束（不管有没有成交）→ 转为固定商人，之后每周四来");
                     }
                     else
                     {
-                        Debug.Log(Plugin.LogTag + " 梵妮莎：她被枪击过 → 不会成为固定商人");
+                        DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：她被枪击过 → 不会成为固定商人");
                     }
                 }
                 else if (traded)
                 {
                     GiveStamp(ShopStamp);
                     Notify("dsp_vanessa_2_3");
-                    Debug.Log(Plugin.LogTag + " 梵妮莎：固定商人成交后离开 → 尝试留 " + ShopStamp
+                    DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：固定商人成交后离开 → 尝试留 " + ShopStamp
                               + " 食品券（配给站被禁时会跳过，改留罐头）");
                 }
 
@@ -689,7 +689,7 @@ namespace TraitsProbablyFun
                 try { banned = StartingOptions.Has(StartingOptions.VanillaBannedCommissaryId); } catch { }
                 if (banned)
                 {
-                    Debug.Log(Plugin.LogTag + " 梵妮莎：玩家配给站被拒之门外 → 不发 " + amount
+                    DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：玩家配给站被拒之门外 → 不发 " + amount
                               + " 食品券（改由合成肉罐头补偿；券花不出去）");
                     return;
                 }
@@ -722,7 +722,7 @@ namespace TraitsProbablyFun
                 try { banned = StartingOptions.Has(StartingOptions.VanillaBannedCommissaryId); } catch { }
                 bool wildRation = false;
                 try { wildRation = WildRation.Active; } catch { }
-                Debug.Log(Plugin.LogTag + " 梵妮莎：罐头判定 banned_commissary=" + banned
+                DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：罐头判定 banned_commissary=" + banned
                           + "，配给站特质=" + wildRation + "（" + when + "）");
                 if (!banned) return;
                 var can = DirectoryMaster.Item(CannedMeatId);
@@ -732,7 +732,7 @@ namespace TraitsProbablyFun
                     return;
                 }
                 PlayerStore.Instance?.AddDirectSellingItemToTable(can, isOwend: true);
-                Debug.Log(Plugin.LogTag + " 梵妮莎：玩家配给站被拒之门外（banned_commissary=true）→ 留下 1 个合成肉罐头（"
+                DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：玩家配给站被拒之门外（banned_commissary=true）→ 留下 1 个合成肉罐头（"
                           + when + "，isOwend=true 放前柜）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 梵妮莎：发合成肉罐头失败 " + e.Message); }
@@ -763,7 +763,7 @@ namespace TraitsProbablyFun
                 if (!IsVanessa(bp)) return;
                 if (_tradedThisVisit) return;
                 _tradedThisVisit = true;
-                Debug.Log(Plugin.LogTag + " 梵妮莎：本次上门有成交（" + how + "）→ 离开时按成交结算");
+                DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：本次上门有成交（" + how + "）→ 离开时按成交结算");
             }
             catch { }
         }
@@ -873,7 +873,7 @@ namespace TraitsProbablyFun
                 _shotVanessa = true;
                 try { ModData.SetInt(ShotKey, 1); } catch { }
                 Notify("dsp_vanessa_captured");
-                Debug.Log(Plugin.LogTag + " 梵妮莎：被枪击 → 改判为「捕获」（改造体被抓），不按误杀结算");
+                DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：被枪击 → 改判为「捕获」（改造体被抓），不按误杀结算");
                 return false;
             }
             catch { return true; }
@@ -935,7 +935,7 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 梵妮莎：被抓出「误报」纸条失败 " + e.Message);
             }
-            Debug.Log(Plugin.LogTag + " 梵妮莎：被抓 → 按「抓错人」结算（SEC 声望 -8、误报 "
+            DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：被抓 → 按「抓错人」结算（SEC 声望 -8、误报 "
                       + store.wrongfulReportCount + "/" + store.wrongfulReportMax + (fined ? "、罚 50" : "") + "）");
         }
 
@@ -948,7 +948,7 @@ namespace TraitsProbablyFun
                 var bp = cur != null ? cur.GetClientBlueprint() : null;
                 if (IsVanessa(bp))
                 {
-                    Debug.Log(Plugin.LogTag + " 梵妮莎：放她走不计入「放走改造体」结局计数");
+                    DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：放她走不计入「放走改造体」结局计数");
                     return false;
                 }
             }
@@ -985,12 +985,12 @@ namespace TraitsProbablyFun
                 if (_presenceBeforeShot >= 0)
                 {
                     try { PlayerStore.Instance.augPresence = _presenceBeforeShot; } catch { }
-                    Debug.Log(Plugin.LogTag + " 梵妮莎：捕获按「被抓」算，augPresence 还原为 "
+                    DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：捕获按「被抓」算，augPresence 还原为 "
                               + _presenceBeforeShot + "（不按击杀扣）");
                 }
                 _presenceBeforeShot = -1;
                 Notify("dsp_vanessa_captured");
-                Debug.Log(Plugin.LogTag + " 梵妮莎：被枪击 → 进入「改造体被抓」剧情（不算击杀）");
+                DiagSwitch.Log(Plugin.LogTag + " 梵妮莎：被枪击 → 进入「改造体被抓」剧情（不算击杀）");
             }
             catch { }
         }

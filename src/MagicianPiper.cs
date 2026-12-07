@@ -91,7 +91,7 @@ namespace TraitsProbablyFun
 
                 if (n > 0 && _loggedRats != n)
                 {
-                    Debug.Log(Plugin.LogTag + " 魔笛手：带进垃圾场的老鼠 " + n + " 只（" + string.Join(",", ids.ToArray()) + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 魔笛手：带进垃圾场的老鼠 " + n + " 只（" + string.Join(",", ids.ToArray()) + "）");
                 }
             }
             catch (Exception e)
@@ -119,7 +119,7 @@ namespace TraitsProbablyFun
                     if (_loggedRats != rats)
                     {
                         _loggedRats = rats;
-                        Debug.Log(Plugin.LogTag + " 魔笛手：带着 " + rats + " 只老鼠 → 本次拾荒额外 +" + extra + " 次");
+                        DiagSwitch.Log(Plugin.LogTag + " 魔笛手：带着 " + rats + " 只老鼠 → 本次拾荒额外 +" + extra + " 次");
                     }
                 }
                 catch (Exception e)

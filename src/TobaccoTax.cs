@@ -167,7 +167,7 @@ namespace TraitsProbablyFun
                     if (tax <= 0) return;
 
                     PlayerStore.Instance.ModCash(-tax, false);
-                    Debug.Log(Plugin.LogTag + " 烟草税：香烟成交 " + cost + "，上缴烟草税 " + tax
+                    DiagSwitch.Log(Plugin.LogTag + " 烟草税：香烟成交 " + cost + "，上缴烟草税 " + tax
                               + "，实收 " + (cost - tax));
                 }
                 catch (Exception e)

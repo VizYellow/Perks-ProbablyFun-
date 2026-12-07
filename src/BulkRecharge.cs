@@ -73,7 +73,7 @@ namespace TraitsProbablyFun
                 if (spent <= 0) return;                     // 没花信用点（全恩惠付 / 免费解锁）
 
                 store.wildFavor += spent;
-                Debug.Log(Plugin.LogTag + " 多充多送：王尔德网络消费 " + spent
+                DiagSwitch.Log(Plugin.LogTag + " 多充多送：王尔德网络消费 " + spent
                           + " 信用点 → 恩惠 +" + spent + "（现 " + store.wildFavor + "）");
             }
             catch (Exception e)

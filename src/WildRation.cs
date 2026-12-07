@@ -82,7 +82,7 @@ namespace TraitsProbablyFun
                 _lastFavor = store.wildFavor;
                 if (DiagSwitch.Enabled)
                 {
-                    Debug.Log(Plugin.LogTag + " 王尔德的配给站：镜像对账 余额" + (dCredit > 0 ? "+" : "") + dCredit
+                    DiagSwitch.Log(Plugin.LogTag + " 王尔德的配给站：镜像对账 余额" + (dCredit > 0 ? "+" : "") + dCredit
                               + "，恩惠" + (dFavor > 0 ? "+" : "") + dFavor
                               + " → 现 redeemedCredit=" + store.commissaryData.redeemedCredit
                               + ", wildFavor=" + store.wildFavor + "（" + reason + "）");
@@ -159,7 +159,7 @@ namespace TraitsProbablyFun
                             // 券激活了但原版没加配给额（假券被曝光 / 委托不是原版那份）—— 证据用日志保留
                             if (DiagSwitch.Enabled)
                             {
-                                Debug.Log(Plugin.LogTag + " 王尔德的配给站：券激活但配给额没变（券="
+                                DiagSwitch.Log(Plugin.LogTag + " 王尔德的配给站：券激活但配给额没变（券="
                                           + (__instance != null ? __instance.name + " / " + __instance.identifier : "?")
                                           + "），本次不进恩惠");
                             }
@@ -197,7 +197,7 @@ namespace TraitsProbablyFun
                     data.StockCount--;
                     EmporiumEntry.Instance.TryAddToAfterhourInv(DirectoryMaster.Item(id));
                     NegociationUIManager.Instance.audioSourceCashRegister.Play();
-                    Debug.Log(Plugin.LogTag + " 王尔德的配给站：买 " + id + " 花 " + data.price
+                    DiagSwitch.Log(Plugin.LogTag + " 王尔德的配给站：买 " + id + " 花 " + data.price
                               + " 王尔德恩惠（剩 " + store.wildFavor + "）");
                 }
                 catch (Exception e)

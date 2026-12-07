@@ -69,7 +69,7 @@ namespace TraitsProbablyFun
                 var info = mi != null ? Harmony.GetPatchInfo(mi) : null;
                 if (info == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 交易诊断：读不到 " + methodName + " 的补丁信息");
+                    DiagSwitch.Warn(Plugin.LogTag + " 交易诊断：读不到 " + methodName + " 的补丁信息");
                     return;
                 }
                 var sb = new System.Text.StringBuilder();
@@ -149,7 +149,7 @@ namespace TraitsProbablyFun
                 catch { return; }                 // 物品已被外层流程销毁 → 正常
                 bool bad = selling ? owned : !owned;   // 卖完应「未拥有」；买完应「已拥有」
                 if (!bad) return;
-                Debug.LogWarning(Plugin.LogTag + " 交易诊断：成交正常返回了，但物品的「所有方」没变 —— 物品="
+                DiagSwitch.Warn(Plugin.LogTag + " 交易诊断：成交正常返回了，但物品的「所有方」没变 —— 物品="
                                  + IdOf(item) + " 动作=" + (selling ? "卖出（应变成未拥有）" : "买入（应变成已拥有）")
                                  + " 当前 IS_OWNED_TAG=" + owned);
             }

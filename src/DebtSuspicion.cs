@@ -65,7 +65,7 @@ namespace TraitsProbablyFun
                         sb.Append(sec.crimeTypes[i]).Append('=').Append(list[i]).Append(' ');
                 }
                 int reduced = totalBefore - totalAfter;
-                Debug.Log(Plugin.LogTag + " 还款降犯罪嫌疑度：" + reason + " 还款 " + amount
+                DiagSwitch.Log(Plugin.LogTag + " 还款降犯罪嫌疑度：" + reason + " 还款 " + amount
                           + "，嫌疑度合计 " + totalBefore + " → " + totalAfter + "（降 " + reduced + "）"
                           + (sb.Length > 0 ? "；分项 " + sb.ToString().Trim() : ""));
                 return reduced;

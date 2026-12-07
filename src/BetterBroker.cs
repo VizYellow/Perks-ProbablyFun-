@@ -387,7 +387,7 @@ namespace TraitsProbablyFun
                 var item = PickWeighted(need, out ratio, out why);
                 if (item == null)
                 {
-                    Debug.Log(Plugin.LogTag + " 更好的掮客：委托 " + tag + " 不改（" + why + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 更好的掮客：委托 " + tag + " 不改（" + why + "）");
                     return;
                 }
 
@@ -401,7 +401,7 @@ namespace TraitsProbablyFun
                 request.SetCreditReward((int)item.unitValue, 1.75f);
                 RememberPick(item.identifier);
 
-                Debug.Log(Plugin.LogTag + " 更好的掮客：委托 " + tag + " 从 " + originalItem + " 改成 "
+                DiagSwitch.Log(Plugin.LogTag + " 更好的掮客：委托 " + tag + " 从 " + originalItem + " 改成 "
                           + item.identifier + "（单价 " + item.unitValue + "，" + why
                           + (IsRentDay() ? "，交租日" : "") + "）");
             }
@@ -641,7 +641,7 @@ namespace TraitsProbablyFun
                     var concrete = AttractedItemFor(type);
                     if (!string.IsNullOrEmpty(concrete)) client.attractedItemId = concrete;
 
-                    Debug.Log(Plugin.LogTag + " 更好的掮客：随机顾客 " + __result.identifier + " 换成冲 "
+                    DiagSwitch.Log(Plugin.LogTag + " 更好的掮客：随机顾客 " + __result.identifier + " 换成冲 "
                               + (string.IsNullOrEmpty(concrete) ? type : (concrete + "（" + type + "）"))
                               + " 来的 " + clientId + "（" + (IsRentDay() ? "交租日" : "普通日") + "）");
                     __result = client;

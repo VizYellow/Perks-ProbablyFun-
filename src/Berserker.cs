@@ -70,7 +70,7 @@ namespace TraitsProbablyFun
                     int bonus = PurityBonus(item);
                     ModData.SetBool(SleepwalkKey, true);
                     ModData.SetInt(SleepwalkBonusKey, bonus);
-                    Debug.Log(Plugin.LogTag + " 狂战士：服用梦尘（纯度加值 " + bonus + "），今晚会梦游");
+                    DiagSwitch.Log(Plugin.LogTag + " 狂战士：服用梦尘（纯度加值 " + bonus + "），今晚会梦游");
                 }
                 catch (Exception e)
                 {
@@ -119,7 +119,7 @@ namespace TraitsProbablyFun
                     ModData.SetBool(SleepwalkKey, false);
                     int bonus = ModData.GetInt(SleepwalkBonusKey, 0);
                     int roll = RNG.GetRandomInt(1, 10) + RNG.GetRandomInt(1, 10) + bonus;
-                    Debug.Log(Plugin.LogTag + " 狂战士：夜间梦游，掷 2d10 + " + bonus + " = " + roll);
+                    DiagSwitch.Log(Plugin.LogTag + " 狂战士：夜间梦游，掷 2d10 + " + bonus + " = " + roll);
                     ApplySleepwalkEvent(roll);
                 }
                 catch (Exception e)
@@ -137,7 +137,7 @@ namespace TraitsProbablyFun
         private static void ApplySleepwalkEvent(int roll)
         {
             int r = Mathf.Clamp(roll, 2, 20);
-            Debug.Log(Plugin.LogTag + " 狂战士：梦游 点数 " + r + " —— 事件待 owner 提供");
+            DiagSwitch.Log(Plugin.LogTag + " 狂战士：梦游 点数 " + r + " —— 事件待 owner 提供");
             try
             {
                 switch (r)

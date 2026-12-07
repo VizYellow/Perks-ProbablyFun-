@@ -109,7 +109,7 @@ namespace TraitsProbablyFun
             string after = NewWorld.RenameFactionForText(t);
             if (string.IsNullOrEmpty(after) || after == t) return;
             tmp.text = after;
-            Debug.Log(Plugin.LogTag + " 美丽新世界：显示时改名（" + where + "）「" + t + "」→「" + after + "」");
+            DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：显示时改名（" + where + "）「" + t + "」→「" + after + "」");
         }
 
         /// <summary>统一的「改名 + 只在真的变了才记日志」，避免每条对话都刷一行。</summary>
@@ -120,7 +120,7 @@ namespace TraitsProbablyFun
             string after = NewWorld.RenameFactionForText(text);
             if (after == null || after == before) return;
             text = after;
-            Debug.Log(Plugin.LogTag + " 美丽新世界：显示时改名（" + where + "）「" + before + "」→「" + after + "」");
+            DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：显示时改名（" + where + "）「" + before + "」→「" + after + "」");
         }
     }
 }

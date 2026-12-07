@@ -71,7 +71,7 @@ namespace TraitsProbablyFun
                     ZeroOutEnergyValue(item);
                     if (hadEnergy)
                     {
-                        Debug.Log(Plugin.LogTag + " 水果电池：清掉历史电量标签（营养 " + GetCalories(item) + " 千卡）");
+                        DiagSwitch.Log(Plugin.LogTag + " 水果电池：清掉历史电量标签（营养 " + GetCalories(item) + " 千卡）");
                     }
                 }
                 catch (Exception e)
@@ -111,7 +111,7 @@ namespace TraitsProbablyFun
                     if (__result.IsGameItemType("ENERGY_CELL"))
                     {
                         __result.RemoveGameItemType("ENERGY_CELL");
-                        Debug.Log(Plugin.LogTag + " 水果电池：营养果被误标成 ENERGY_CELL，已移除（不进水电池分类/不受电池价格事件影响）");
+                        DiagSwitch.Log(Plugin.LogTag + " 水果电池：营养果被误标成 ENERGY_CELL，已移除（不进水电池分类/不受电池价格事件影响）");
                     }
                 }
                 catch (Exception e)
@@ -133,7 +133,7 @@ namespace TraitsProbablyFun
                 __result = GetCalories(gameItem) >= need;
                 if (!__result && _canDrawFailLogCount++ < 3)
                 {
-                    Debug.Log(Plugin.LogTag + " 水果电池：营养不够（需要 " + need + " 千卡营养，剩 "
+                    DiagSwitch.Log(Plugin.LogTag + " 水果电池：营养不够（需要 " + need + " 千卡营养，剩 "
                               + GetCalories(gameItem) + "）");
                 }
                 return false;
@@ -174,7 +174,7 @@ namespace TraitsProbablyFun
                 Track(fruit);
                 // ⚠ 不再无条件摘 ENERGY_CELL：它现在由「进入/离开电池槽」两个钩子管理，
                 //   槽里的果子需要保留这个类型才不会被换电池 mod 挤走。
-                Debug.Log(Plugin.LogTag + " 水果电池：补回电源标签（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 水果电池：补回电源标签（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水果电池：补电源标签失败 " + e.Message); }
         }
@@ -299,8 +299,8 @@ namespace TraitsProbablyFun
             try
             {
                 if (!_dropLogged.Add(message)) return;
-                if (warn) Debug.Log(Plugin.LogTag + " " + message);
-                else Debug.LogWarning(Plugin.LogTag + " " + message);
+                if (warn) DiagSwitch.Log(Plugin.LogTag + " " + message);
+                else DiagSwitch.Warn(Plugin.LogTag + " " + message);
             }
             catch { }
         }
@@ -324,7 +324,7 @@ namespace TraitsProbablyFun
                 string shape = "?";
                 try { shape = item.shape != null ? item.shape.globalWidth + "x" + item.shape.globalHeight : "null"; }
                 catch { }
-                Debug.LogWarning(Plugin.LogTag + " 水果电池：槽位拒收这颗营养果（形状 " + shape
+                DiagSwitch.Warn(Plugin.LogTag + " 水果电池：槽位拒收这颗营养果（形状 " + shape
                                  + "，拥有=" + GeneralHelper.IsItemOwned(item)
                                  + "，电源标签=" + item.IsTag("power_source_item") + "）");
             }
@@ -400,7 +400,7 @@ namespace TraitsProbablyFun
                     }
                     catch { }
                 }
-                if (n > 0) Debug.Log(Plugin.LogTag + " 水果电池：全店扫描补标签 " + n + " 颗营养果（" + reason + "）");
+                if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 水果电池：全店扫描补标签 " + n + " 颗营养果（" + reason + "）");
             }
             catch (Exception e)
             {
@@ -429,7 +429,7 @@ namespace TraitsProbablyFun
                 }
                 if (fixedCount > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 水果电池：补回 " + fixedCount + " 个营养果的电源标签（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水果电池：补回 " + fixedCount + " 个营养果的电源标签（" + reason + "）");
                 }
             }
             catch (Exception e)
@@ -471,7 +471,7 @@ namespace TraitsProbablyFun
                         //   （价格事件那边还有 `NegociationData` 的 Postfix 兜着）。
                         try { item.SetGameItemType("ENERGY_CELL"); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水果电池：临时标记 ENERGY_CELL 失败 " + e.Message); }
-                        Debug.Log(Plugin.LogTag + " 水果电池：营养果进入电池槽（" + DescribeSlot(item) + "，已临时标为 ENERGY_CELL 防换电池 mod 挤走）");
+                        DiagSwitch.Log(Plugin.LogTag + " 水果电池：营养果进入电池槽（" + DescribeSlot(item) + "，已临时标为 ENERGY_CELL 防换电池 mod 挤走）");
                     };
                     itemInventoryBattery.onSlotRemoveItemEndFunc = (item, inv, slot) =>
                     {
@@ -481,7 +481,7 @@ namespace TraitsProbablyFun
                         // 同时摘掉电池槽里临时加的 ENERGY_CELL 类型：槽外它不是电池，
                         // 不能被当电池卖、也不吃电池价格事件。
                         try { item.RemoveGameItemType("ENERGY_CELL"); } catch { }
-                        Debug.Log(Plugin.LogTag + " 水果电池：营养果离开电池槽（" + DescribeSlot(item) + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 水果电池：营养果离开电池槽（" + DescribeSlot(item) + "）");
                         // 只在 session 里前 3 次打调用栈，用来定位"是谁把它挤出去的"
                         if (_removeTraceCount < 3)
                         {
@@ -498,7 +498,7 @@ namespace TraitsProbablyFun
                                     sb.Append(" | ").Append(ln.Trim());
                                     if (++taken >= 8) break;
                                 }
-                                Debug.Log(Plugin.LogTag + " 水果电池：挤出去调用栈" + sb);
+                                DiagSwitch.Log(Plugin.LogTag + " 水果电池：挤出去调用栈" + sb);
                             }
                             catch { }
                         }
@@ -566,7 +566,7 @@ namespace TraitsProbablyFun
                 if (!owned)
                 {
                     if (_bypassLog++ < 3)
-                        Debug.LogWarning(Plugin.LogTag + " 水果电池：这颗营养果不是玩家拥有的，电池槽拒收");
+                        DiagSwitch.Warn(Plugin.LogTag + " 水果电池：这颗营养果不是玩家拥有的，电池槽拒收");
                 }
                 return false;
             }
@@ -602,7 +602,7 @@ namespace TraitsProbablyFun
                         __result = true;
                         if (_drawLogCount++ % 20 == 0)
                         {
-                            Debug.Log(Plugin.LogTag + " 水果电池：供电 " + (machine != null ? machine.identifier : "?")
+                            DiagSwitch.Log(Plugin.LogTag + " 水果电池：供电 " + (machine != null ? machine.identifier : "?")
                                       + " " + usage + " 电量，剩 " + GetEnergy(item) + "（营养 "
                                       + GetCalories(item) + " 千卡）");
                         }
@@ -611,7 +611,7 @@ namespace TraitsProbablyFun
                     {
                         __result = false;
                         if (_drawFailLogCount++ >= 3) return false;
-                        Debug.Log(Plugin.LogTag + " 水果电池：电量不够 " + (machine != null ? machine.identifier : "?")
+                        DiagSwitch.Log(Plugin.LogTag + " 水果电池：电量不够 " + (machine != null ? machine.identifier : "?")
                                   + "（需要 " + Mathf.Max(1, usage) + "，剩 " + energy + "）");
                     }
                     return false;
@@ -646,7 +646,7 @@ namespace TraitsProbablyFun
                 SetCalories(item, NutritionPerKj);
                 if (_emptyLogCount++ < 3)
                 {
-                    Debug.Log(Plugin.LogTag + " 水果电池：营养见底，只够再供 1 点电（" + item.identifier + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水果电池：营养见底，只够再供 1 点电（" + item.identifier + "）");
                 }
                 return;
             }
@@ -707,7 +707,7 @@ namespace TraitsProbablyFun
                     var parent = beingRemoved.parentInventory as GameSlotInventory;
                     if (parent == null) return true;   // 不在电池槽里，正常交换
 
-                    Debug.Log(Plugin.LogTag + " 水果电池：拦下一次把营养果换出电池槽的交换（对方 "
+                    DiagSwitch.Log(Plugin.LogTag + " 水果电池：拦下一次把营养果换出电池槽的交换（对方 "
                               + (source != null ? source.identifier : "?") + "）");
                     return false;
                 }
@@ -847,7 +847,7 @@ namespace TraitsProbablyFun
                 }
                 SetCalories(gameItem, have - need);
                 __result = true;
-                Debug.Log(Plugin.LogTag + " 水果电池：供 " + amount + " 电量，营养 " + have + " → "
+                DiagSwitch.Log(Plugin.LogTag + " 水果电池：供 " + amount + " 电量，营养 " + have + " → "
                           + GetCalories(gameItem) + " 千卡");
                 return false;
             }

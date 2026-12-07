@@ -32,7 +32,7 @@ namespace TraitsProbablyFun
                     wild.phoneState = StorePhoneClient.PhoneState.Regular;
                     wild.dialedBefore = true;
                 }
-                Debug.Log(Plugin.LogTag + " 王尔德的人情：解锁王尔德电话，恩惠 +" + WildFavorAmount
+                DiagSwitch.Log(Plugin.LogTag + " 王尔德的人情：解锁王尔德电话，恩惠 +" + WildFavorAmount
                           + "（当前 " + store.wildFavor + "）");
             }
             catch (Exception e)
@@ -63,7 +63,7 @@ namespace TraitsProbablyFun
                 store.mortgageDownPaid = 0;
                 store.IsMortgageOfferDeclined = true;
 
-                Debug.Log(Plugin.LogTag + " 房贷：开局背负 " + MortgageTotal + "，每周支付 "
+                DiagSwitch.Log(Plugin.LogTag + " 房贷：开局背负 " + MortgageTotal + "，每周支付 "
                           + store.mortgageWeeklyPayment + "，共 " + MortgageWeeks + " 周");
             }
             catch (Exception e)
@@ -105,7 +105,7 @@ namespace TraitsProbablyFun
                     catch { }
                     if (touched) cleaned++;
                 }
-                Debug.Log(Plugin.LogTag + " 莫问来路：已清除 " + cleaned + " 件物品的赃物/违禁标记");
+                DiagSwitch.Log(Plugin.LogTag + " 莫问来路：已清除 " + cleaned + " 件物品的赃物/违禁标记");
             }
             catch (Exception e)
             {
@@ -180,7 +180,7 @@ namespace TraitsProbablyFun
                 //   那个补丁 owner 已否掉）。房租是 0，玩家在房租日照常点「付房租」付 0 信用点即可，不吃亏。
                 store.rentValue = 0;
                 store.startingRent = 0;
-                Debug.Log(Plugin.LogTag + " 自建房：房租归零（保留原版房租/买断流程，开局未标记 IsPropertyPaid）");
+                DiagSwitch.Log(Plugin.LogTag + " 自建房：房租归零（保留原版房租/买断流程，开局未标记 IsPropertyPaid）");
 
                 // 王尔德开超科技**跟 IsPropertyPaid 无关**：`QueueStoreOwnedVisits()` 就是
                 // `AddNextClient(CreateWildDeedVisit())`（PlayerStore.cs:3985-3988），乔·王尔德照常上门、照常送
@@ -259,7 +259,7 @@ namespace TraitsProbablyFun
                     int dropped = PurgeQueuedWildDeedVisits(stack, keepFirst: false);
                     if (dropped > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 自建房：王尔德本局已确认来过，清掉队列里多排的 "
+                        DiagSwitch.Log(Plugin.LogTag + " 自建房：王尔德本局已确认来过，清掉队列里多排的 "
                                   + dropped + " 张（" + reason + "）");
                     }
                     return;
@@ -271,7 +271,7 @@ namespace TraitsProbablyFun
                 {
                     ModData.SetBool(WildDeedDoneKey, true);
                     int dropped = PurgeQueuedWildDeedVisits(stack, keepFirst: false);
-                    Debug.Log(Plugin.LogTag + " 自建房：店里已有王尔德名片 → 认定来过，置位标记（"
+                    DiagSwitch.Log(Plugin.LogTag + " 自建房：店里已有王尔德名片 → 认定来过，置位标记（"
                               + reason + "）；清掉队列里多排的 " + dropped + " 张");
                     return;
                 }
@@ -292,7 +292,7 @@ namespace TraitsProbablyFun
                 {
                     ModData.SetBool(WildDeedDoneKey, true);
                     int dropped = PurgeQueuedWildDeedVisits(stack, keepFirst: false);
-                    Debug.Log(Plugin.LogTag + " 自建房：王尔德已到场过 " + visits + " 次（补排过 "
+                    DiagSwitch.Log(Plugin.LogTag + " 自建房：王尔德已到场过 " + visits + " 次（补排过 "
                               + retries + " 次）→ 不再排（" + reason + "）；清掉队列里多排的 "
                               + dropped + " 张");
                     return;
@@ -304,7 +304,7 @@ namespace TraitsProbablyFun
                     int dropped = PurgeQueuedWildDeedVisits(stack, keepFirst: true);
                     if (dropped > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 自建房：队列里已有王尔德，清掉多排的 "
+                        DiagSwitch.Log(Plugin.LogTag + " 自建房：队列里已有王尔德，清掉多排的 "
                                   + dropped + " 张，只留一张（" + reason + "，到场次数 " + visits + "）");
                     }
                     return;
@@ -325,7 +325,7 @@ namespace TraitsProbablyFun
                 // ⓕ 排一张（如果他已经来过 1 次但名片没到手，这一排就是唯一一次补排）
                 if (visits >= 1) ModData.SetInt(WildDeedRetryKey, retries + 1);
                 store.QueueStoreOwnedVisits();
-                Debug.Log(Plugin.LogTag + " 自建房：已排乔·王尔德上门（把玩家当成买过房子，开启超科技线）（"
+                DiagSwitch.Log(Plugin.LogTag + " 自建房：已排乔·王尔德上门（把玩家当成买过房子，开启超科技线）（"
                           + reason + "；此前到场 " + visits + " 次，补排 " + retries + " 次）");
             }
             catch (Exception e)
@@ -406,7 +406,7 @@ namespace TraitsProbablyFun
 
                     if (ModData.GetBool(WildDeedDoneKey, false)) return;
                     ModData.SetBool(WildDeedDoneKey, true);
-                    Debug.Log(Plugin.LogTag + " 自建房：王尔德上门完成、名片已到手 → 此后不再重复排他");
+                    DiagSwitch.Log(Plugin.LogTag + " 自建房：王尔德上门完成、名片已到手 → 此后不再重复排他");
                 }
                 catch { }
             }
@@ -560,7 +560,7 @@ namespace TraitsProbablyFun
                             if (s2.playerCash < SelfBuiltDisputeCost)
                             {
                                 try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_selfbuilt_dispute_poor")); } catch { }
-                                Debug.Log(Plugin.LogTag + " 自建房：现金不足（" + s2.playerCash + " < "
+                                DiagSwitch.Log(Plugin.LogTag + " 自建房：现金不足（" + s2.playerCash + " < "
                                           + SelfBuiltDisputeCost + "），未付款");
                                 return;
                             }
@@ -571,7 +571,7 @@ namespace TraitsProbablyFun
                             s2.temporaryRent = 0;
                             try { s2.AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("deed"), isOwend: true); }
                             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：发放房产证失败 " + e.Message); }
-                            Debug.Log(Plugin.LogTag + " 自建房：支付 " + SelfBuiltDisputeCost
+                            DiagSwitch.Log(Plugin.LogTag + " 自建房：支付 " + SelfBuiltDisputeCost
                                       + " 处理房产纠纷 → 已持有房产（IsPropertyPaid=true）+ 房产证已放到中间柜台，本局继续");
                             try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
                         }
@@ -759,7 +759,7 @@ namespace TraitsProbablyFun
                     if (ApplyCost(service, selfBuilt)) changed++;
                 }
                 if (changed > 0)
-                    Debug.Log(Plugin.LogTag + " 夜间服务价格校正（自建房=" + (selfBuilt ? "开" : "关")
+                    DiagSwitch.Log(Plugin.LogTag + " 夜间服务价格校正（自建房=" + (selfBuilt ? "开" : "关")
                               + " 鼠患=" + (StartingOptions.Has(StartingOptions.PerkRatInfestation) ? "开" : "关")
                               + "，改动 " + changed + " 项）");
             }
@@ -850,7 +850,7 @@ namespace TraitsProbablyFun
                         string formula = worth < 0
                             ? "估值读不到"
                             : (worth / 400 + 3).ToString() + "（估值 " + worth + "/400 + 3）";
-                        Debug.Log(Plugin.LogTag + " 保险诊断：保险 " + __instance.cost
+                        DiagSwitch.Log(Plugin.LogTag + " 保险诊断：保险 " + __instance.cost
                                   + " = 原版 " + formula
                                   + " × 难度系数 " + Difficulty.Rules.insuranceCostMultiplier
                                   + "（自建房=" + (selfBuilt ? "开" : "关") + " 鼠患=" + (rat ? "开" : "关")
@@ -859,7 +859,7 @@ namespace TraitsProbablyFun
 
                     if (ApplyCost(__instance))
                     {
-                        Debug.Log(Plugin.LogTag + " 夜间服务价格校正（结算前）：" + __instance.id
+                        DiagSwitch.Log(Plugin.LogTag + " 夜间服务价格校正（结算前）：" + __instance.id
                                   + " → " + __instance.cost);
                     }
                 }
@@ -883,7 +883,7 @@ namespace TraitsProbablyFun
             private static bool Prefix()
             {
                 if (!StartingOptions.Has(StartingOptions.PerkSelfBuilt)) return true;
-                Debug.Log(Plugin.LogTag + " 自建房：房租恒为 0，「不付房租」不记欠租、也不动地主宽限");
+                DiagSwitch.Log(Plugin.LogTag + " 自建房：房租恒为 0，「不付房租」不记欠租、也不动地主宽限");
                 return false;
             }
         }
@@ -896,7 +896,7 @@ namespace TraitsProbablyFun
             {
                 if (!StartingOptions.Has(StartingOptions.PerkSelfBuilt)) return true;
                 if (ending != "rent") return true;
-                Debug.LogWarning(Plugin.LogTag + " 自建房：拦下一次「房租」结局（房租恒为 0，不该因为没交租被结束）");
+                DiagSwitch.Warn(Plugin.LogTag + " 自建房：拦下一次「房租」结局（房租恒为 0，不该因为没交租被结束）");
                 return false;
             }
         }
@@ -963,7 +963,7 @@ namespace TraitsProbablyFun
                     if (!StartingOptions.Has(StartingOptions.PerkMortgage)) return;
                     int rentDay = -1;
                     try { rentDay = __instance.GetRentDayCounter(); } catch { }
-                    Debug.Log(Plugin.LogTag + " 房贷：每日自检 在还贷=" + __instance.isPayingMortgage
+                    DiagSwitch.Log(Plugin.LogTag + " 房贷：每日自检 在还贷=" + __instance.isPayingMortgage
                               + " 周供=" + __instance.mortgageWeeklyPayment
                               + " 剩余周=" + __instance.mortgageWeekLeft
                               + " 现金=" + __instance.playerCash
@@ -988,7 +988,7 @@ namespace TraitsProbablyFun
                         __instance.rentValue = 0;
                         __instance.startingRent = 0;
                         __instance.temporaryRent = 0;
-                        Debug.Log(Plugin.LogTag + " 自建房：每日房租归零（rentValue/startingRent/temporaryRent）");
+                        DiagSwitch.Log(Plugin.LogTag + " 自建房：每日房租归零（rentValue/startingRent/temporaryRent）");
                     }
                 }
                 catch (Exception e)
@@ -1010,7 +1010,7 @@ namespace TraitsProbablyFun
             private static bool Prefix()
             {
                 if (!NoQuestionsActive) return true;
-                Debug.Log(Plugin.LogTag + " 莫问来路：本存档不颁发「干净的手」成就");
+                DiagSwitch.Log(Plugin.LogTag + " 莫问来路：本存档不颁发「干净的手」成就");
                 return false;
             }
         }

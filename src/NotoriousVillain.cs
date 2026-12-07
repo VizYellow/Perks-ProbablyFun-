@@ -86,7 +86,7 @@ namespace TraitsProbablyFun
 
                 if (counted.Count > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 知名恶棍：中性/负面特质 " + counted.Count + " 个 ["
+                    DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：中性/负面特质 " + counted.Count + " 个 ["
                               + string.Join(",", counted.ToArray()) + "]");
                 }
                 return counted.Count;
@@ -141,7 +141,7 @@ namespace TraitsProbablyFun
                 int n = CountNeutralOrNegative();
                 if (n <= 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 知名恶棍：没数到中性/负面特质，跳过（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：没数到中性/负面特质，跳过（" + reason + "）");
                     return;
                 }
 
@@ -151,7 +151,7 @@ namespace TraitsProbablyFun
                 if (diff <= 0)
                 {
                     _grantedN = n;
-                    Debug.Log(Plugin.LogTag + " 知名恶棍：8 项已结清（应发 " + due + " / 已发 " + paid
+                    DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：8 项已结清（应发 " + due + " / 已发 " + paid
                               + "，特质 " + n + " 个，" + reason + "，现金 " + store.playerCash + "），不补发");
                     return;
                 }
@@ -160,7 +160,7 @@ namespace TraitsProbablyFun
                 _grantedN = n;
                 try { ModData.SetInt(PaidCashKey, due); } catch { }
                 try { ModData.SetInt(GrantedKey, n); } catch { }   // 旧键继续维护，便于回退/排查
-                Debug.Log(Plugin.LogTag + " 知名恶棍：中性/负面特质 " + n + " 个（应发 " + due + " / 已发 " + paid
+                DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：中性/负面特质 " + n + " 个（应发 " + due + " / 已发 " + paid
                           + "）→ 补发 " + diff + " 信用点，现在 " + store.playerCash + "（" + reason + "）");
             }
             catch (Exception e)
@@ -188,7 +188,7 @@ namespace TraitsProbablyFun
             {
                 // 只有旧计数确实记录过发放，才把它迁移成账本；否则留 -1，让 GrantAtStart 正常补差
                 try { ModData.SetInt(PaidCashKey, migrated); } catch { }
-                Debug.Log(Plugin.LogTag + " 知名恶棍：老档迁移已发金额 " + migrated
+                DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：老档迁移已发金额 " + migrated
                           + "（旧计数 " + legacyCount + " × " + CreditPerPerk + "）");
             }
             else
@@ -219,7 +219,7 @@ namespace TraitsProbablyFun
                 ModData.SetInt(PaidCashKey, -1);
                 ModData.SetInt(GrantedKey, 0);
                 _grantedN = -1;
-                Debug.Log(Plugin.LogTag + " 知名恶棍：金额账本已清空（" + reason + "），本局重新对账");
+                DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：金额账本已清空（" + reason + "），本局重新对账");
             }
             catch (Exception e)
             {
@@ -253,7 +253,7 @@ namespace TraitsProbablyFun
                     //   InitialSave（EmporiumEntry.cs:392）之前，仍然满足「早于存档」）。
                     if (NewGameData.Instance != null && NewGameData.Instance.startType == NewGameData.StartType.ROCK_BOTTOM)
                     {
-                        Debug.Log(Plugin.LogTag + " 知名恶棍：一贫如洗开局，延迟到 HandleNewGamePerk 后发钱");
+                        DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：一贫如洗开局，延迟到 HandleNewGamePerk 后发钱");
                         return;   // 不清账本不发钱，让 HandleNewGamePerkPostfix 全权处理
                     }
                     // ⚠ 顺序不能反：先清账本，再发钱（#95）。清完 ReadPaidCash 返回 -1，

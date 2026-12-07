@@ -85,7 +85,7 @@ namespace TraitsProbablyFun
                 //   所以这里抽成 AttachDragHooks()，`OnLoaded` 里也调一次（读档时原版会回调 onLoaded）。
                 AttachDragHooks(item);
 
-                Debug.Log(Plugin.LogTag + " 魅惑菇：" + item.identifier + " 已补 FOOD + NARCOTIC 属性");
+                DiagSwitch.Log(Plugin.LogTag + " 魅惑菇：" + item.identifier + " 已补 FOOD + NARCOTIC 属性");
             }
             catch (Exception e)
             {
@@ -201,14 +201,14 @@ namespace TraitsProbablyFun
                 var made = DirectoryMaster.Item(NightmareCapId);
                 if (made == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 魅惑菇：造不出 " + NightmareCapId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 魅惑菇：造不出 " + NightmareCapId);
                     return false;
                 }
 
                 // `GraphUtils.TryAcceptAll` 返回「没放进去的数量」，0 = 全部放下
                 if (GraphUtils.TryAcceptAll(origin, made) != 0)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 魅惑菇：原位置放不下梦魇帽菇，操作取消");
+                    DiagSwitch.Warn(Plugin.LogTag + " 魅惑菇：原位置放不下梦魇帽菇，操作取消");
                     try { made.Destroy(); } catch { }
                     return false;
                 }
@@ -230,7 +230,7 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魅惑菇：消耗咖啡豆失败 " + e.Message); }
 
                 try { dreamCap.Destroy(); } catch { }
-                Debug.Log(Plugin.LogTag + " 魅惑菇：用咖啡豆把梦帽菇变成了梦魇帽菇（拖拽）");
+                DiagSwitch.Log(Plugin.LogTag + " 魅惑菇：用咖啡豆把梦帽菇变成了梦魇帽菇（拖拽）");
                 return true;
             }
             catch (Exception e)

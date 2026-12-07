@@ -42,7 +42,7 @@ namespace TraitsProbablyFun
                 if (sec != null)
                 {
                     sec.CommitCrime(CrimeId, CrimeSuspicion);
-                    Debug.Log(Plugin.LogTag + " 零元购：记入 " + CrimeId + " " + CrimeSuspicion
+                    DiagSwitch.Log(Plugin.LogTag + " 零元购：记入 " + CrimeId + " " + CrimeSuspicion
                               + "（当前走私/销赃合计 " + sec.GetTotalTraffickingCrimes() + "）");
                 }
                 else
@@ -69,17 +69,17 @@ namespace TraitsProbablyFun
                 var item = ModHelper.SpawnItem(itemId);
                 if (item == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 零元购：生成失败 " + itemId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 零元购：生成失败 " + itemId);
                     continue;
                 }
                 StolenHelper.InitStolenItem(item, StolenHeat);
                 ModHelper.MoveItemToInventory(item);
                 if (item.parentInventory == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 零元购：赃物没放进去 " + itemId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 零元购：赃物没放进去 " + itemId);
                 }
             }
-            Debug.Log(Plugin.LogTag + " 零元购：发放赃物 " + itemId + " ×" + count);
+            DiagSwitch.Log(Plugin.LogTag + " 零元购：发放赃物 " + itemId + " ×" + count);
         }
     }
 }

@@ -91,7 +91,7 @@ namespace TraitsProbablyFun
                 //   打这一行是为了让玩家回报时能直接看出「哪天涨上去的、涨了多少」。
                 try
                 {
-                    Debug.Log(Plugin.LogTag + " 百万大军：日状态（" + reason + "）第 " + station.dayCounter
+                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：日状态（" + reason + "）第 " + station.dayCounter
                               + " 天，店状态=" + store.storeState
                               + "，augPresence=" + store.augPresence
                               + "，改造体已引入=" + store.isAugIntroduced
@@ -108,7 +108,7 @@ namespace TraitsProbablyFun
                 //   打烊/夜间不该有排队，这里直接跳过；MORNING（新一天）/ OPEN（开门）才正常补塞。
                 if (store.storeState == PlayerStore.StoreState.CLOSED)
                 {
-                    Debug.Log(Plugin.LogTag + " 百万大军：打烊中（CLOSED），跳过补塞（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：打烊中（CLOSED），跳过补塞（" + reason + "）");
                     return;
                 }
 
@@ -136,7 +136,7 @@ namespace TraitsProbablyFun
                     start = today + 1;
                     try { ModData.SetInt(StartKey, start); } catch { }
                     try { ModData.SetInt(DoneKey, 1); } catch { }
-                    Debug.Log(Plugin.LogTag + " 百万大军：改造体出现了（" + reason + "，第 " + today
+                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：改造体出现了（" + reason + "，第 " + today
                               + " 天）→ 次日（第 " + start + " 天）开始为期 " + FrenzyDays + " 天的改造体狂潮");
                     NightLog("dsp_millions_start");
                     QueueFrenzyEvent();
@@ -150,7 +150,7 @@ namespace TraitsProbablyFun
                 {
                     if (start >= 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 百万大军：狂潮结束（第 " + today + " 天，起于第 " + start + " 天）");
+                        DiagSwitch.Log(Plugin.LogTag + " 百万大军：狂潮结束（第 " + today + " 天，起于第 " + start + " 天）");
                         try { ModData.SetInt(StartKey, -1); } catch { }
                         NightLog("dsp_millions_end");
                         RemoveFrenzyEvent("狂潮结束");
@@ -185,7 +185,7 @@ namespace TraitsProbablyFun
                     //   → 补塞逻辑直接 return，一整天一个改造体都不来。
                     //   这里改成：只有「队列里确实还有改造体」才真的算塞过；队列空就补塞。
                     if (QueueHasAugs(store.storeClientManager)) return;
-                    Debug.Log(Plugin.LogTag + " 百万大军：今天标记已塞但队列里没有改造体（重开进程读档丢了队列）→ 重新补塞");
+                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：今天标记已塞但队列里没有改造体（重开进程读档丢了队列）→ 重新补塞");
                 }
 
                 int n = UnityEngine.Random.Range(1, 3);   // 1~2
@@ -215,7 +215,7 @@ namespace TraitsProbablyFun
                 // ⚠ 先塞人、最后才落「今天已塞」标记：中途 mgr==null / AddClient 异常时，
                 // 标记没落 → 当天还会再重试，而不是把这一天的 1~2 个名额吞掉（技能 §46.6）
                 MarkSpawnedToday(today);
-                Debug.Log(Plugin.LogTag + " 百万大军：狂潮第 " + (today - start + 1) + "/" + FrenzyDays
+                DiagSwitch.Log(Plugin.LogTag + " 百万大军：狂潮第 " + (today - start + 1) + "/" + FrenzyDays
                           + " 天，往队列插入 " + ok + " 个改造体（" + reason + "，已持久化当天标记）");
             }
             catch (Exception e)
@@ -369,7 +369,7 @@ namespace TraitsProbablyFun
                     else if (!_warned)
                     {
                         _warned = true;
-                        Debug.LogWarning(Plugin.LogTag + " 百万大军：没找到 AugHelper.OnGoodKill，击杀奖励不减半");
+                        DiagSwitch.Warn(Plugin.LogTag + " 百万大军：没找到 AugHelper.OnGoodKill，击杀奖励不减半");
                     }
 
                     _installed = true;
@@ -410,7 +410,7 @@ namespace TraitsProbablyFun
                         try { src = bp.sourceModId; } catch { }
                         try { isAug = bp.isAug; } catch { }
                         try { tier = bp.augTier; } catch { }
-                        Debug.Log(Plugin.LogTag + " 改造体放走：augPresence=" + (store != null ? store.augPresence : -1)
+                        DiagSwitch.Log(Plugin.LogTag + " 改造体放走：augPresence=" + (store != null ? store.augPresence : -1)
                                   + "，客户=" + (id ?? "?") + " isAug=" + isAug + " tier=" + tier
                                   + " 来源=" + (string.IsNullOrEmpty(src) ? "-" : src)
                                   + "，登记表 " + Spawned.Count + " 条"
@@ -499,7 +499,7 @@ namespace TraitsProbablyFun
                 try { start = ModData.GetInt(StartKey, -1); } catch { }
                 if (start >= 0 && today >= start && today - start < FrenzyDays)
                 {
-                    Debug.Log(Plugin.LogTag + " 百万大军：狂潮已在进行（第 " + today + " 天，起于第 " + start
+                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：狂潮已在进行（第 " + today + " 天，起于第 " + start
                               + " 天），只补挂事件（" + reason + "）");
                     EnsureFrenzyEvent(FrenzyDays - (today - start), reason);
                     try { Vanessa.Schedule(reason + "：狂潮进行中"); } catch { }
@@ -509,7 +509,7 @@ namespace TraitsProbablyFun
                 try { ModData.SetInt(StartKey, today); } catch { }
                 try { ModData.SetInt(DoneKey, 1); } catch { }
                 EnsureFrenzyEvent(FrenzyDays, reason + "：立刻开潮");
-                Debug.Log(Plugin.LogTag + " 百万大军：" + reason + " 拿到这条特质 → **立刻**开始为期 "
+                DiagSwitch.Log(Plugin.LogTag + " 百万大军：" + reason + " 拿到这条特质 → **立刻**开始为期 "
                           + FrenzyDays + " 天的改造体狂潮（起始第 " + today + " 天，不等「改造体出现的次日」）");
                 NightLog("dsp_millions_start");
                 // 梵妮莎剧情：狂潮已开 → 立刻排一次班（她当天就能到；Schedule 自己会去重/判 OPEN）
@@ -586,7 +586,7 @@ namespace TraitsProbablyFun
                 if (mgr == null) return;
                 if (!mgr.IsEventActive(FrenzyEventId)) return;
                 mgr.RemoveAllEvent(FrenzyEventId);
-                Debug.Log(Plugin.LogTag + " 百万大军：改造体狂潮事件已从日历移除（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 百万大军：改造体狂潮事件已从日历移除（" + reason + "）");
             }
             catch (Exception e)
             {
@@ -609,7 +609,7 @@ namespace TraitsProbablyFun
                 if (mgr == null) return;
                 if (FrenzyEventScheduled(mgr)) return;
                 mgr.QueueFuturEvent(BuildFrenzyEvent(FrenzyDays), 1, IsKnown: true);
-                Debug.Log(Plugin.LogTag + " 百万大军：改造体狂潮事件已排到明天的日历上（次日开始，共 "
+                DiagSwitch.Log(Plugin.LogTag + " 百万大军：改造体狂潮事件已排到明天的日历上（次日开始，共 "
                           + FrenzyDays + " 天，武器/弹药/护甲 +25%、模组 +50%）");
             }
             catch (Exception e)
@@ -655,7 +655,7 @@ namespace TraitsProbablyFun
                 if (_crisisDay == today) return;
                 _crisisDay = today;
                 store.augPresence = CrisisLevel;
-                Debug.Log(Plugin.LogTag + " 百万大军：狂潮期危机度设为 " + CrisisLevel
+                DiagSwitch.Log(Plugin.LogTag + " 百万大军：狂潮期危机度设为 " + CrisisLevel
                           + "（第 " + today + " 天，augPresence=" + store.augPresence + "）");
             }
             catch (Exception e)
@@ -709,7 +709,7 @@ namespace TraitsProbablyFun
                     int half = Math.Max(1, gap / 2);
                     store.nextAugSpawnDay = today + half;
                     try { ModData.SetInt(HalvedNextKey, store.nextAugSpawnDay); } catch { }
-                    Debug.Log(Plugin.LogTag + " 百万大军：改造体间隔折半 " + gap + " → " + half
+                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：改造体间隔折半 " + gap + " → " + half
                               + " 天（下次第 " + store.nextAugSpawnDay + " 天）");
                 }
                 catch { }

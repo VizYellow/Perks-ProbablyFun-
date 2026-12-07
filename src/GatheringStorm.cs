@@ -48,7 +48,7 @@ namespace TraitsProbablyFun
                 if (IsDone()) return;
                 ModData.SetInt(DoneKey, 1);
                 PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_gathering_done"), "8a7a6a");
-                Debug.Log(Plugin.LogTag + " 风云际会：结束（" + reason + "），通缉犯概率恢复正常");
+                DiagSwitch.Log(Plugin.LogTag + " 风云际会：结束（" + reason + "），通缉犯概率恢复正常");
             }
             catch (Exception e)
             {
@@ -101,7 +101,7 @@ namespace TraitsProbablyFun
             {
                 if (!met.Contains(id)) { complete = false; break; }
             }
-            Debug.Log(Plugin.LogTag + " 风云际会：见过通缉犯 " + posterId + "（" + met.Count + "/" + all.Count + "）");
+            DiagSwitch.Log(Plugin.LogTag + " 风云际会：见过通缉犯 " + posterId + "（" + met.Count + "/" + all.Count + "）");
             if (complete) SetDone("见过全部通缉犯");
         }
 
@@ -247,11 +247,11 @@ namespace TraitsProbablyFun
                     if (aug)
                     {
                         // owner 定稿（按设计稿）：改造体不算结束，只写一行日志方便核查
-                        Debug.Log(Plugin.LogTag + " 风云际会：射杀的是改造体（" + (blueprint.identifier ?? "?")
+                        DiagSwitch.Log(Plugin.LogTag + " 风云际会：射杀的是改造体（" + (blueprint.identifier ?? "?")
                                   + "），按设计稿不算结束 —— 只有通缉犯才会结束");
                     }
                     else if (wanted) SetDone("射击了通缉犯");
-                    else Debug.Log(Plugin.LogTag + " 风云际会：射杀的不是通缉犯（" + (blueprint.identifier ?? "?") + "），不算结束");
+                    else DiagSwitch.Log(Plugin.LogTag + " 风云际会：射杀的不是通缉犯（" + (blueprint.identifier ?? "?") + "），不算结束");
                 }
                 catch { }
             }

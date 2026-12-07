@@ -111,7 +111,7 @@ namespace TraitsProbablyFun
                 {
                     if (_root != null && _hostRoot == null && !_builtWithoutHost)
                     {
-                        Debug.Log(Plugin.LogTag + " 开局预设：宿主窗口已经关掉，先拆掉残留浮层（避免挡住开始菜单）");
+                        DiagSwitch.Log(Plugin.LogTag + " 开局预设：宿主窗口已经关掉，先拆掉残留浮层（避免挡住开始菜单）");
                         DestroyRoot();
                     }
                     else if (_root != null && _builtWithoutHost)
@@ -123,7 +123,7 @@ namespace TraitsProbablyFun
                         try { hostAlive = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") != null; } catch { }
                         if (!hostAlive)
                         {
-                            Debug.Log(Plugin.LogTag + " 开局预设：初始特性界面已关（frame 为空）→ 拆掉自绘浮层");
+                            DiagSwitch.Log(Plugin.LogTag + " 开局预设：初始特性界面已关（frame 为空）→ 拆掉自绘浮层");
                             DestroyRoot();
                         }
                     }
@@ -140,14 +140,14 @@ namespace TraitsProbablyFun
                         Refresh();
                         _root.SetAsLastSibling();
                     }
-                    Debug.Log(Plugin.LogTag + " 开局预设：窗口 " + (vis ? "已收起" : "已打开")
+                    DiagSwitch.Log(Plugin.LogTag + " 开局预设：窗口 " + (vis ? "已收起" : "已打开")
                               + "（第 " + _page + "/" + PageCount + " 页）");
                     return;
                 }
                 Build(frame);
                 _selected = PerkPresets.FirstNonEmptySlot();
                 Refresh();
-                Debug.Log(Plugin.LogTag + " 开局预设：窗口已建好并显示（" + PageSize + " 行/页 × " + PageCount
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：窗口已建好并显示（" + PageSize + " 行/页 × " + PageCount
                           + " 页 = " + PerkPresets.SlotCount + " 个槽，" + BoxW + "x" + BoxH + "，第 "
                           + _page + "/" + PageCount + " 页）");
             }
@@ -170,7 +170,7 @@ namespace TraitsProbablyFun
             try
             {
                 if (_root == null) return;
-                Debug.Log(Plugin.LogTag + " 开局预设：初始特性窗口关闭 → 拆掉预设浮层");
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：初始特性窗口关闭 → 拆掉预设浮层");
                 DestroyRoot();
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开局预设：拆浮层失败 " + e.Message); }
@@ -729,7 +729,7 @@ namespace TraitsProbablyFun
                     _renameInput.text = PerkPresets.NameOf(slot);
                     try { _renameInput.Select(); _renameInput.ActivateInputField(); } catch { }
                 }
-                Debug.Log(Plugin.LogTag + " 开局预设：改名条已打开（槽 " + slot + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 开局预设：改名条已打开（槽 " + slot + "）");
             }
             catch (Exception e)
             {
@@ -861,7 +861,7 @@ namespace TraitsProbablyFun
             _renameInput = null;
             try
             {
-                if (mgr == null || mgr.inputFieldPrefab == null) { Debug.LogWarning(Plugin.LogTag + " 开局预设：没有 inputFieldPrefab"); }
+                if (mgr == null || mgr.inputFieldPrefab == null) { DiagSwitch.Warn(Plugin.LogTag + " 开局预设：没有 inputFieldPrefab"); }
                 else
                 {
                     var inGo = UnityEngine.Object.Instantiate(mgr.inputFieldPrefab, (fieldParent != null ? (Transform)fieldParent : (Transform)_renameRow), false);
@@ -1238,7 +1238,7 @@ namespace TraitsProbablyFun
         {
             _selected = slot;
             UpdateHighlight();      // ⚠ 以前只调 RefreshPreview，高亮条就永远停在旧行（owner 报「点哪行都高亮第五行」）
-            Debug.Log(Plugin.LogTag + " 开局预设：预览 " + PerkPresets.NumberOf(slot)
+            DiagSwitch.Log(Plugin.LogTag + " 开局预设：预览 " + PerkPresets.NumberOf(slot)
                       + "「" + PerkPresets.NameOf(slot) + "」（" + PerkPresets.CountOf(slot) + " 个特质）");
             RefreshPreview();
         }
@@ -1418,7 +1418,7 @@ namespace TraitsProbablyFun
                 if (!_loggedTipOnce)
                 {
                     _loggedTipOnce = true;
-                    Debug.Log(Plugin.LogTag + " 开局预设：说明框 pos=(" + x.ToString("0") + "," + y.ToString("0")
+                    DiagSwitch.Log(Plugin.LogTag + " 开局预设：说明框 pos=(" + x.ToString("0") + "," + y.ToString("0")
                               + ") 图标格=(" + cellPos.x.ToString("0") + "," + cellPos.y.ToString("0") + ") h=" + h.ToString("0")
                               + "（这条只打一次）");
                 }
@@ -1455,7 +1455,7 @@ namespace TraitsProbablyFun
             if (_page < 1) _page = PageCount;
             if (_page > PageCount) _page = 1;
             Refresh();
-            Debug.Log(Plugin.LogTag + " 开局预设：翻到第 " + _page + "/" + PageCount + " 页");
+            DiagSwitch.Log(Plugin.LogTag + " 开局预设：翻到第 " + _page + "/" + PageCount + " 页");
         }
 
         internal static void Refresh()

@@ -67,7 +67,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 随叫随到：没找到 StorePhoneClient.UseService，冷却那一半不生效");
+                    DiagSwitch.Warn(Plugin.LogTag + " 随叫随到：没找到 StorePhoneClient.UseService，冷却那一半不生效");
                 }
 
                 // ② 立刻上门
@@ -80,7 +80,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 随叫随到：没找到 PlayerStore.QueueFuturClient，立刻上门那一半不生效");
+                    DiagSwitch.Warn(Plugin.LogTag + " 随叫随到：没找到 PlayerStore.QueueFuturClient，立刻上门那一半不生效");
                 }
 
                 _installed = any;

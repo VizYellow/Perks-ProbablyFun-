@@ -90,7 +90,7 @@ namespace TraitsProbablyFun
                     if (!_warned)
                     {
                         _warned = true;
-                        Debug.Log(Plugin.LogTag + " 天然酒窖：没检测到 Hydro Hooch（候选 "
+                        DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：没检测到 Hydro Hooch（候选 "
                                   + BarrelCandidates + " 都不存在），跳过兼容");
                     }
                     return;
@@ -102,7 +102,7 @@ namespace TraitsProbablyFun
 
                 if (barrelStart == null || barrelTick == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 天然酒窖：Hydro Hooch 方法签名不匹配（待玩家日志确认）——"
+                    DiagSwitch.Warn(Plugin.LogTag + " 天然酒窖：Hydro Hooch 方法签名不匹配（待玩家日志确认）——"
                         + "程序集 " + DescribeAssembly(barrel)
                         + "；StartFermenting=" + Describe(barrelStart, StartCandidates)
                         + "；Tick=" + Describe(barrelTick, TickCandidates)
@@ -153,7 +153,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 天然酒窖：Hydro Hooch 的 Wash 没找到（候选类型 "
+                    DiagSwitch.Warn(Plugin.LogTag + " 天然酒窖：Hydro Hooch 的 Wash 没找到（候选类型 "
                         + WashCandidates + "；StartFermenting="
                         + Describe(washStart, StartCandidates) + "；Tick=" + Describe(washTick, TickCandidates)
                         + "），草渣酒醪这一档不接管（标签兜底仍生效）");
@@ -161,7 +161,7 @@ namespace TraitsProbablyFun
 
                 // 解析过一次就不再重试：类型/方法名在本次游戏进程内不会变，重试只会刷日志 / 重复挂补丁。
                 _installed = true;
-                Debug.Log(Plugin.LogTag + " 天然酒窖：Hydro Hooch 兼容安装完成（接管 " + (any ? "成功" : "0 条") + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：Hydro Hooch 兼容安装完成（接管 " + (any ? "成功" : "0 条") + "）");
             }
             catch (Exception e)
             {
@@ -296,12 +296,12 @@ namespace TraitsProbablyFun
             {
                 if (barrel.identifier != BarrelId) return;
                 int days = Get(barrel, DaysTag);
-                Debug.Log(Plugin.LogTag + " 天然酒窖：木桶开始发酵 " + days + " 天（active=" + NaturalCellar.Active + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：木桶开始发酵 " + days + " 天（active=" + NaturalCellar.Active + "）");
                 if (days <= 1) return;
 
                 Set(barrel, DaysTag, days - 1);
                 Set(barrel, ShortenedTag, 1);
-                Debug.Log(Plugin.LogTag + " 天然酒窖：水培劣酒发酵 " + days + " 天 → " + (days - 1)
+                DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：水培劣酒发酵 " + days + " 天 → " + (days - 1)
                           + " 天（kind=" + Get(barrel, KindTag) + " 酵母=" + Get(barrel, "HYDROHOOCH_BARREL_YEAST_INT") + "）");
             }
             catch (Exception e)
@@ -327,7 +327,7 @@ namespace TraitsProbablyFun
                     if (left > 1)
                     {
                         Set(barrel, DaysTag, left - 1);
-                        Debug.Log(Plugin.LogTag + " 天然酒窖：补治水培劣酒发酵 " + left + " 天 → " + (left - 1) + " 天");
+                        DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：补治水培劣酒发酵 " + left + " 天 → " + (left - 1) + " 天");
                     }
                     Set(barrel, ShortenedTag, 1);
                 }
@@ -338,7 +338,7 @@ namespace TraitsProbablyFun
                 if (Get(barrel, AgeTag) > 0) return;            // 已经补过 / 已经在陈化
 
                 Set(barrel, AgeTag, NaturalCellar.AgedDays);
-                Debug.Log(Plugin.LogTag + " 天然酒窖：水培劣酒成品直接陈化 " + NaturalCellar.AgedDays + " 晚");
+                DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：水培劣酒成品直接陈化 " + NaturalCellar.AgedDays + " 晚");
             }
             catch (Exception e)
             {
@@ -353,7 +353,7 @@ namespace TraitsProbablyFun
             try
             {
                 int days = Get(jug, WashDaysTag);
-                Debug.Log(Plugin.LogTag + " 天然酒窖：草渣酒醪开始发酵 " + days + " 天（active="
+                DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：草渣酒醪开始发酵 " + days + " 天（active="
                           + NaturalCellar.Active + "，wild=" + Get(jug, "HYDROHOOCH_WASH_WILD_INT") + "）");
                 if (days <= 1)
                 {
@@ -362,7 +362,7 @@ namespace TraitsProbablyFun
                 }
                 Set(jug, WashDaysTag, days - 1);
                 Set(jug, WashMarkTag, 1);
-                Debug.Log(Plugin.LogTag + " 天然酒窖：草渣酒醪发酵 " + days + " 天 → " + (days - 1) + " 天");
+                DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：草渣酒醪发酵 " + days + " 天 → " + (days - 1) + " 天");
             }
             catch (Exception e)
             {
@@ -382,7 +382,7 @@ namespace TraitsProbablyFun
                 if (days > 1)
                 {
                     Set(jug, WashDaysTag, days - 1);
-                    Debug.Log(Plugin.LogTag + " 天然酒窖：补治草渣酒醪发酵 " + days + " 天 → " + (days - 1) + " 天");
+                    DiagSwitch.Log(Plugin.LogTag + " 天然酒窖：补治草渣酒醪发酵 " + days + " 天 → " + (days - 1) + " 天");
                 }
                 Set(jug, WashMarkTag, 1);
             }

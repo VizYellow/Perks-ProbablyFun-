@@ -161,7 +161,7 @@ namespace TraitsProbablyFun
                     mainType = BloodDonor.CommissaryType,
                 };
                 cd.commissaryItemDatas.Add(found);
-                Debug.Log(Plugin.LogTag + " 献血站：配给站列表已加入「" + id + "」条目");
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站列表已加入「" + id + "」条目");
             }
 
             // 每天对账（原版补货/事件补货会动 StockCount，这里按当前条件重新钉死）
@@ -256,7 +256,7 @@ namespace TraitsProbablyFun
                 // 「叫基础绷带、按钮是购买，点击后才变成献血」）。
                 try { DspRunner.Run(Reassert()); } catch { }
                 LogStructure(clone, parent);
-                Debug.Log(Plugin.LogTag + " 献血站：配给站格已插进列表（" + row.Id + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站格已插进列表（" + row.Id + "）");
             }
             catch (Exception e)
             {
@@ -291,7 +291,7 @@ namespace TraitsProbablyFun
             var lg = parent.GetComponent<AdvancedHorizontalFlowLayoutGroup>();
             if (lg == null)
             {
-                Debug.Log(Plugin.LogTag + " 献血站：配给站容器上没有 AdvancedHorizontalFlowLayoutGroup，布局按原样");
+                DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站容器上没有 AdvancedHorizontalFlowLayoutGroup，布局按原样");
                 return;
             }
 
@@ -328,7 +328,7 @@ namespace TraitsProbablyFun
 
             if (changed) LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
 
-            Debug.Log(Plugin.LogTag + " 献血站：配给站一行布局 容器宽=" + width + " 内边距=" + padL + "/" + padR
+            DiagSwitch.Log(Plugin.LogTag + " 献血站：配给站一行布局 容器宽=" + width + " 内边距=" + padL + "/" + padR
                       + " 格子数=" + n + " 宽度和=" + sum + " spacingX=" + lg.spacingX
                       + " 一行装得下=" + (padL + padR + sum + n * lg.spacingX <= width + 0.5f));
         }
@@ -423,7 +423,7 @@ namespace TraitsProbablyFun
             }
             if (sprite == null)
             {
-                Debug.LogWarning(Plugin.LogTag + " 献血站：加载血袋图标失败（Items/items_medical / blood_bag）");
+                DiagSwitch.Warn(Plugin.LogTag + " 献血站：加载血袋图标失败（Items/items_medical / blood_bag）");
                 return;
             }
 
@@ -478,7 +478,7 @@ namespace TraitsProbablyFun
                     comps.Append(c.GetType().Name + " ");
                 }
                 sb.Append("\n  组件: " + comps);
-                Debug.Log(Plugin.LogTag + sb.ToString());
+                DiagSwitch.Log(Plugin.LogTag + sb.ToString());
             }
             catch { }
         }

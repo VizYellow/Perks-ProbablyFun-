@@ -120,7 +120,7 @@ namespace TraitsProbablyFun
                         {
                             __instance.TryAddClient(mentor, noDuplicate: true);
                             SetFlag(MentorKey);
-                            Debug.Log(Plugin.LogTag + " 无证经营：导师提前警告（第 " + day + " 天，原版第 24 天）");
+                            DiagSwitch.Log(Plugin.LogTag + " 无证经营：导师提前警告（第 " + day + " 天，原版第 24 天）");
                         }
                     }
 
@@ -159,7 +159,7 @@ namespace TraitsProbablyFun
                                                 {
                                                     data.businessPermitBribeAmount = 10;
                                                 }
-                                                Debug.Log(Plugin.LogTag + " 无证经营：贿赂要求累加 → "
+                                                DiagSwitch.Log(Plugin.LogTag + " 无证经营：贿赂要求累加 → "
                                                           + data.businessPermitBribeAmount + "（第 " + day + " 天，原版第 "
                                                           + (day + ShiftDays) + " 天那次）");
                                             }
@@ -170,7 +170,7 @@ namespace TraitsProbablyFun
                                         }
                                     }
 
-                                    Debug.Log(Plugin.LogTag + " 无证经营：贸易委员会官员定期上门（第 " + day + " 天；之后每 "
+                                    DiagSwitch.Log(Plugin.LogTag + " 无证经营：贸易委员会官员定期上门（第 " + day + " 天；之后每 "
                                               + PeriodicDays + " 天一次，原版第 38 天起）");
                                 }
                             }
@@ -223,7 +223,7 @@ namespace TraitsProbablyFun
                     __result = 25 + (equivalent / 7) * 10;     // 整型除 = ⌊…⌋
                     if (day % 7 == OfficialDay % 7)            // 相位跟首访日联动，别再硬编码 3
                     {
-                        Debug.Log(Plugin.LogTag + " 无证经营：贿赂额按等价原版日计（第 " + day + " 天 ≈ 原版第 "
+                        DiagSwitch.Log(Plugin.LogTag + " 无证经营：贿赂额按等价原版日计（第 " + day + " 天 ≈ 原版第 "
                                   + equivalent + " 天 → " + __result + "）");
                     }
                 }

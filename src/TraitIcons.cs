@@ -72,7 +72,7 @@ namespace TraitsProbablyFun
                 }
             }
 
-            Debug.Log(Plugin.LogTag + " trait icons registered: " + Registered.Count);
+            DiagSwitch.Log(Plugin.LogTag + " trait icons registered: " + Registered.Count);
         }
 
         internal static void Remove()

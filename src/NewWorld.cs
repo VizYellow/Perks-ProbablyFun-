@@ -81,7 +81,7 @@ namespace TraitsProbablyFun
                 if (v != _activeCached)
                 {
                     _activeCached = v;
-                    Debug.Log(Plugin.LogTag + " 美丽新世界：文案改写开关 = " + v + "（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：文案改写开关 = " + v + "（" + reason + "）");
                 }
             }
             catch { }
@@ -213,7 +213,7 @@ namespace TraitsProbablyFun
                 SpawnEducation(reason);
                 if (removed > 0 || added > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 美丽新世界（" + reason + "）：仁爱部档位重排，剔掉原版 " + removed
+                    DiagSwitch.Log(Plugin.LogTag + " 美丽新世界（" + reason + "）：仁爱部档位重排，剔掉原版 " + removed
                               + " 档、补上 " + added + " 档");
                 }
             }
@@ -328,7 +328,7 @@ namespace TraitsProbablyFun
                     }
                 }
                 if (n > 0 || log)
-                    Debug.Log(Plugin.LogTag + " 美丽新世界：集会场所生效，其他派系 0/20 档常开（" + n + " 条）");
+                    DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：集会场所生效，其他派系 0/20 档常开（" + n + " 条）");
             }
             catch (Exception e)
             {
@@ -375,7 +375,7 @@ namespace TraitsProbablyFun
 
                 if (today >= 0) ModData.SetInt(VetoDayKey, today);
                 StoreReputation.UpdateReputation();
-                Debug.Log(Plugin.LogTag + " 美丽新世界：否决生效，其他派系各 -5 声望（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：否决生效，其他派系各 -5 声望（" + reason + "）");
             }
             catch (Exception e)
             {
@@ -569,7 +569,7 @@ namespace TraitsProbablyFun
                 int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
                 if (today == _schedLoggedDay) return;
                 _schedLoggedDay = today;
-                Debug.Log(Plugin.LogTag + " 美丽新世界：检查排期（计划内=" + (scheduled ? "已取得" : "未取得")
+                DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：检查排期（计划内=" + (scheduled ? "已取得" : "未取得")
                           + "，周一=" + (monday ? "是" : "否") + "，第 " + today + " 天）");
             }
             catch { }
@@ -638,7 +638,7 @@ namespace TraitsProbablyFun
                     if (_suppressedDay != today)
                     {
                         _suppressedDay = today;
-                        Debug.Log(Plugin.LogTag + " 美丽新世界：今天不排检查员（计划内=已取得，周一=否，第 "
+                        DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：今天不排检查员（计划内=已取得，周一=否，第 "
                                   + today + " 天）—— 倒计时照常递减，只是不生成检查员");
                     }
                     return false;                                       // 吞掉这一次 AddClient
@@ -681,7 +681,7 @@ namespace TraitsProbablyFun
                     if (_warnSuppressedDay != today)
                     {
                         _warnSuppressedDay = today;
-                        Debug.Log(Plugin.LogTag + " 美丽新世界：拦掉盘查预告（计划内=已取得，周一=否，第 " + today
+                        DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：拦掉盘查预告（计划内=已取得，周一=否，第 " + today
                                   + " 天）—— 检查员已按同一条件拦下，避免「明天有盘查」误报");
                     }
                 }
@@ -753,7 +753,7 @@ namespace TraitsProbablyFun
 
             DialogUIManager.Instance.StartDialogue(StoreClientDialogList.SecurityDialogInspectionCleared());
 
-            Debug.Log(Plugin.LogTag + " 美丽新世界：友好谈话完毕（fromShowcase=" + fromShowcase
+            DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：友好谈话完毕（fromShowcase=" + fromShowcase
                       + "，personality=" + personality + (personality == 2 ? "（懒检查员，未翻垃圾桶）" : "")
                       + "），查到违禁品 " + found + " 件、价值合计 " + valueTotal
                       + "，计入犯罪度 " + crimeTotal + "（罪名：在谈话中表现不佳）");
@@ -980,7 +980,7 @@ namespace TraitsProbablyFun
                     }
                     store.startingPerks.Add(def);
                     if (id == "model_citizen") gainedModelCitizen = true;
-                    Debug.Log(Plugin.LogTag + " 美丽新世界：思想改造送出特质 " + id + "（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：思想改造送出特质 " + id + "（" + reason + "）");
                 }
                 ModData.SetInt(EducatedKey, 1);
 
@@ -1017,7 +1017,7 @@ namespace TraitsProbablyFun
                 {
                     store.startingPerks = saved;
                 }
-                Debug.Log(Plugin.LogTag + " 美丽新世界：模范公民的开局效果已结算（仁爱部声望 +30）（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：模范公民的开局效果已结算（仁爱部声望 +30）（" + reason + "）");
             }
             catch (Exception e)
             {
@@ -1048,7 +1048,7 @@ namespace TraitsProbablyFun
                 int value = rep.GetReputation();
                 if (value > -100) return;
                 ModData.SetInt(ExecutedKey, 1);
-                Debug.Log(Plugin.LogTag + " 美丽新世界：仁爱部声望 " + value + " ≤ -100（2+2=？）→ 触发处决（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：仁爱部声望 " + value + " ≤ -100（2+2=？）→ 触发处决（" + reason + "）");
                 var store = PlayerStore.Instance;
                 if (store != null) store.ExecuteGameOver("execution");
             }
@@ -1103,7 +1103,7 @@ namespace TraitsProbablyFun
                     if (ours != null && vanilla != null && rep.factionDisplay == ours)
                     {
                         rep.factionDisplay = vanilla;
-                        Debug.Log(Plugin.LogTag + " 美丽新世界：没选这个特质 → 派系名改回原版「"
+                        DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：没选这个特质 → 派系名改回原版「"
                                   + vanilla + "」（" + reason + "）");
                     }
 
@@ -1113,7 +1113,7 @@ namespace TraitsProbablyFun
                     {
                         rep.perks = StoreReputation.CreatePerks(FactionId);
                         StoreReputation.UpdateReputation();
-                        Debug.Log(Plugin.LogTag + " 美丽新世界：没选这个特质 → 档位表换回原版（" + reason + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 美丽新世界：没选这个特质 → 档位表换回原版（" + reason + "）");
                     }
                 }
             }

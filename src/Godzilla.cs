@@ -162,14 +162,14 @@ namespace TraitsProbablyFun
                 if (store.storeState == PlayerStore.StoreState.CLOSED)
                 {
                     store.visitLeftTonight += ExtraVisits;
-                    Debug.Log(Plugin.LogTag + " 哥斯拉：吃掉核废料，今晚行动次数 +" + ExtraVisits
+                    DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：吃掉核废料，今晚行动次数 +" + ExtraVisits
                               + " → " + store.visitLeftTonight);
                 }
                 else
                 {
                     _pendingBonus = true;
                     SetInt(PendingBonusKey, 1);
-                    Debug.Log(Plugin.LogTag + " 哥斯拉：吃掉核废料，等闭店/入睡时补 +" + ExtraVisits + " 次行动");
+                    DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：吃掉核废料，等闭店/入睡时补 +" + ExtraVisits + " 次行动");
                 }
 
                 StoreUIManager.Instance?.Notify(Txt.Get("dsp_godzilla_eaten"));
@@ -190,7 +190,7 @@ namespace TraitsProbablyFun
                 if (store == null) return;
                 ClearPendingBonus();
                 store.visitLeftTonight += ExtraVisits;
-                Debug.Log(Plugin.LogTag + " 哥斯拉：补上夜间行动 +" + ExtraVisits + "（" + reason + "）→ "
+                DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：补上夜间行动 +" + ExtraVisits + "（" + reason + "）→ "
                           + store.visitLeftTonight);
             }
             catch (Exception e)
@@ -237,7 +237,7 @@ namespace TraitsProbablyFun
 
                     SetInt(EnergizedDayKey, 0);
                     _energizedDay = -1;
-                    Debug.Log(Plugin.LogTag + " 哥斯拉：昨夜吃过核废料，今日顾客数 +" + bonus
+                    DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：昨夜吃过核废料，今日顾客数 +" + bonus
                               + "（精神抖擞 +1，不流失 +" + (bonus - 1) + "）");
                 }
                 catch (Exception e)
@@ -265,7 +265,7 @@ namespace TraitsProbablyFun
 
                     bool vanillaWouldLog = !StartingPerk.IsShortSleeper()
                         && PlayerStore.Instance.healthData.wentToAfterhoursLastNight;
-                    Debug.Log(Plugin.LogTag + " 哥斯拉：晨报写入「精神抖擞，额外接待一名顾客」（顶掉原版 debuff="
+                    DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：晨报写入「精神抖擞，额外接待一名顾客」（顶掉原版 debuff="
                               + vanillaWouldLog + "）");
                     return !vanillaWouldLog;
                 }
@@ -327,7 +327,7 @@ namespace TraitsProbablyFun
                 store.storeClientManager.AddNextClient(client);
                 _deliveredDay = station.dayCounter;
                 SetInt(DeliveredDayKey, _deliveredDay);
-                Debug.Log(Plugin.LogTag + " 哥斯拉：周一，企业废弃物管理员排到队首（队列 "
+                DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：周一，企业废弃物管理员排到队首（队列 "
                           + store.storeClientManager.GetClientStack().Count + " 人）");
                 return true;
             }
@@ -342,7 +342,7 @@ namespace TraitsProbablyFun
                         try { SetInt(BoughtDayKey, station.dayCounter); } catch { }
                         _deliveredDay = station.dayCounter;
                         SetInt(DeliveredDayKey, _deliveredDay);
-                        Debug.Log(Plugin.LogTag + " 哥斯拉：柜台 +1 罐核废料，信用点 +" + WasteBounty);
+                        DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：柜台 +1 罐核废料，信用点 +" + WasteBounty);
                         return true;
                     }
                 }
@@ -412,7 +412,7 @@ namespace TraitsProbablyFun
                 SetInt(DeliveredDayKey, 0);
                 if (TryDeliver())
                 {
-                    Debug.Log(Plugin.LogTag + " 哥斯拉：企业废弃物管理员重新上门（" + reason
+                    DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：企业废弃物管理员重新上门（" + reason
                               + (wasMarked ? "，之前标记过但人丢了" : "") + "）");
                 }
             }
@@ -438,7 +438,7 @@ namespace TraitsProbablyFun
                     {
                         PlayerStore.Instance.ModCash(WasteBounty);
                         try { SetInt(BoughtDayKey, Today()); } catch { }
-                        Debug.Log(Plugin.LogTag + " 哥斯拉：买下 1 罐核废料，倒贴 " + WasteBounty + " 信用点");
+                        DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：买下 1 罐核废料，倒贴 " + WasteBounty + " 信用点");
                     }
                 }
                 catch (Exception e)
@@ -465,7 +465,7 @@ namespace TraitsProbablyFun
                 {
                     if (storeClient == null || __result == null) return;
                     if (!storeClient.identifier.StartsWith("dsp_godzilla", StringComparison.Ordinal)) return;
-                    Debug.Log(Plugin.LogTag + " 哥斯拉：企业废弃物管理员已经到柜台了（" + storeClient.identifier + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：企业废弃物管理员已经到柜台了（" + storeClient.identifier + "）");
                 }
                 catch { }
             }
@@ -492,7 +492,7 @@ namespace TraitsProbablyFun
                 _deliveredDay = GetInt(DeliveredDayKey, -1);
                 _pendingBonus = GetInt(PendingBonusKey, 0) == 1;
 
-                Debug.Log(Plugin.LogTag + " 哥斯拉：读档 day=" + Today()
+                DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：读档 day=" + Today()
                           + " 吃过=" + _eatenDay + "（今天吃过=" + EatenToday + "）"
                           + " 待补次数=" + _pendingBonus
                           + " 精神抖擞日=" + _energizedDay

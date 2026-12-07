@@ -80,7 +80,7 @@ namespace TraitsProbablyFun
 
                 if (removed > 0 || fixedLists > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 日历守护：清理事件管理器坏数据（" + reason + "）—— 剔除 "
+                    DiagSwitch.Log(Plugin.LogTag + " 日历守护：清理事件管理器坏数据（" + reason + "）—— 剔除 "
                               + removed + " 条坏事件 / 补上空 list " + fixedLists + " 处");
                 }
             }
@@ -168,7 +168,7 @@ namespace TraitsProbablyFun
                     }
                     else
                     {
-                        Debug.Log(Plugin.LogTag + " 日历守护：日程面板又抛了一次（"
+                        DiagSwitch.Log(Plugin.LogTag + " 日历守护：日程面板又抛了一次（"
                                   + __exception.GetType().Name + "），已拦下");
                     }
 

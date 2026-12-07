@@ -47,7 +47,7 @@ namespace TraitsProbablyFun
                     bool status = false;
                     try { status = box != null && box.GetTagReadonly("LOCK_STATUS").GetBool(); } catch { }
 
-                    Debug.Log(Plugin.LogTag + " 锁诊断：卡=" + keyLockId + " 箱=" + boxId
+                    DiagSwitch.Log(Plugin.LogTag + " 锁诊断：卡=" + keyLockId + " 箱=" + boxId
                               + " 箱锁=" + boxLock + " LOCK_STATUS=" + status
                               + " 判定=" + (__result ? "放行" : "拒绝"));
                 }
@@ -73,13 +73,13 @@ namespace TraitsProbablyFun
 
                     if (force || _inTryOpenLock)
                     {
-                        Debug.Log(Plugin.LogTag + " 锁诊断：箱子被解锁 箱=" + item.identifier
+                        DiagSwitch.Log(Plugin.LogTag + " 锁诊断：箱子被解锁 箱=" + item.identifier
                                   + " 箱锁=" + boxLock
                                   + " 来源=" + (_inTryOpenLock ? "钥匙判定" : "强制(读档/手下/撬棍)"));
                     }
                     else
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 锁诊断：非钥匙路径开箱 箱=" + item.identifier
+                        DiagSwitch.Warn(Plugin.LogTag + " 锁诊断：非钥匙路径开箱 箱=" + item.identifier
                                          + " 箱锁=" + boxLock + "（没经过 CanOpenLock，可能来自别的 mod）");
                     }
                 }

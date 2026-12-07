@@ -74,7 +74,7 @@ namespace TraitsProbablyFun
                     if (existing != null)
                     {
                         services.Remove(existing);
-                        Debug.Log(Plugin.LogTag + " 地下交易：特质已不在，收掉这条夜间服务（" + reason + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 地下交易：特质已不在，收掉这条夜间服务（" + reason + "）");
                     }
                     return;
                 }
@@ -91,7 +91,7 @@ namespace TraitsProbablyFun
                         isMandatory = false,
                         tooltip = "dsp_service_underground_trade_tooltip",
                     });
-                    Debug.Log(Plugin.LogTag + " 地下交易：夜间服务里挂上「地下交易」开关（默认关，需开启清洁服务）"
+                    DiagSwitch.Log(Plugin.LogTag + " 地下交易：夜间服务里挂上「地下交易」开关（默认关，需开启清洁服务）"
                               + "（" + reason + "）");
                     existing = Find();
                 }
@@ -100,7 +100,7 @@ namespace TraitsProbablyFun
                 if (existing != null && existing.isUsing && !JanitorialOn())
                 {
                     existing.isUsing = false;
-                    Debug.Log(Plugin.LogTag + " 地下交易：清洁服务没开，开关自动关掉（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 地下交易：清洁服务没开，开关自动关掉（" + reason + "）");
                 }
             }
             catch (Exception e)
@@ -159,7 +159,7 @@ namespace TraitsProbablyFun
             if (mine == null || !mine.isUsing) return;   // 已经是关的，没非法状态
             if (JanitorialOn()) return;                  // 清洁服务开着 = 合法，别动
             mine.isUsing = false;
-            Debug.Log(Plugin.LogTag + " 地下交易：" + reason + " → 开关同步关闭");
+            DiagSwitch.Log(Plugin.LogTag + " 地下交易：" + reason + " → 开关同步关闭");
             try { EndOfDayUIManager.Instance?.InitUI(); } catch { }
             if (notify) StoreUIManager.Instance?.Notify(Txt.Get("dsp_service_underground_trade_hint"));
         }

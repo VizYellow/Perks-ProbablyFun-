@@ -60,7 +60,7 @@ namespace TraitsProbablyFun
                     var store = PlayerStore.Instance;
                     if (store == null) return;
                     store.wildFavor += EventFavor;
-                    Debug.Log(Plugin.LogTag + " 王尔德的线人：事件「" + Name(storeEvent)
+                    DiagSwitch.Log(Plugin.LogTag + " 王尔德的线人：事件「" + Name(storeEvent)
                               + "」发生，恩惠 +" + EventFavor + "（当前 " + store.wildFavor + "）");
                 }
                 catch (Exception e)

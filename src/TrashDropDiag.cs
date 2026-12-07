@@ -70,7 +70,7 @@ namespace TraitsProbablyFun
                 bool locked = false;
                 try { locked = LockHelper.IsCurrentlyLocked(item); } catch { }
 
-                Debug.LogWarning(Plugin.LogTag + " 垃圾桶诊断：拒收「" + key + "」（IsItemOwned=" + owned
+                DiagSwitch.Warn(Plugin.LogTag + " 垃圾桶诊断：拒收「" + key + "」（IsItemOwned=" + owned
                                  + " IS_OWNED_TAG=" + hasTag + " 类型=" + types
                                  + " 赃物=" + stolen + " 上锁=" + locked + "）");
             }

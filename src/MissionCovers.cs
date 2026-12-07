@@ -53,7 +53,7 @@ namespace TraitsProbablyFun
                         int v = (int)Math.Round(s.cost * 0.5f);
                         if (v != s.cost)
                         {
-                            Debug.Log(Plugin.LogTag + " 碟中谍：收尾人费用 " + s.cost + " → " + v);
+                            DiagSwitch.Log(Plugin.LogTag + " 碟中谍：收尾人费用 " + s.cost + " → " + v);
                             s.cost = v;
                         }
                     }
@@ -95,7 +95,7 @@ namespace TraitsProbablyFun
                         if (keep < 0) keep = 0;
                         __instance.crimeAmount[i] = keep;
                     }
-                    Debug.Log(Plugin.LogTag + " 碟中谍：收尾人销毁效果减半");
+                    DiagSwitch.Log(Plugin.LogTag + " 碟中谍：收尾人销毁效果减半");
                 }
                 catch (Exception e)
                 {

@@ -61,7 +61,7 @@ namespace TraitsProbablyFun
 
                 if (desired > maxScale)
                 {
-                    Debug.Log(Plugin.LogTag + " 界面放大：夹取到 " + Mathf.FloorToInt(maxScale * 100f) + "%"
+                    DiagSwitch.Log(Plugin.LogTag + " 界面放大：夹取到 " + Mathf.FloorToInt(maxScale * 100f) + "%"
                               + "（可用高 " + Mathf.RoundToInt(availH) + " / 需要 "
                               + Mathf.RoundToInt(baseH) + "×" + desired.ToString("0.00") + "="
                               + Mathf.RoundToInt(baseH * desired) + "，" + label + "）");
@@ -86,14 +86,14 @@ namespace TraitsProbablyFun
                 if (desired <= 1.001f)
                 {
                     if (_logged.Add(label + "@off"))
-                        Debug.Log(Plugin.LogTag + " 界面放大：" + label + " 已关闭（保持原版大小）");
+                        DiagSwitch.Log(Plugin.LogTag + " 界面放大：" + label + " 已关闭（保持原版大小）");
                     return;
                 }
 
                 float s = ClampToPanelHeight(panel, desired, label);
                 if (_logged.Add(label + "@" + s.ToString("F2")))
                 {
-                    Debug.Log(Plugin.LogTag + " 界面放大：" + label + " 原始 sizeDelta=" + rt.sizeDelta
+                    DiagSwitch.Log(Plugin.LogTag + " 界面放大：" + label + " 原始 sizeDelta=" + rt.sizeDelta
                               + "，放大=" + (s > 1.001f) + "（" + s + " 倍，设置 " + desired + "）");
                 }
                 rt.localScale = new Vector3(s, s, 1f);
@@ -103,7 +103,7 @@ namespace TraitsProbablyFun
                 {
                     var corners = new Vector3[4];
                     rt.GetWorldCorners(corners);
-                    Debug.Log(Plugin.LogTag + " 界面几何：" + label + " pivot=" + rt.pivot
+                    DiagSwitch.Log(Plugin.LogTag + " 界面几何：" + label + " pivot=" + rt.pivot
                               + " scale=" + s.ToString("F2")
                               + " 面板=" + (panel != null ? Mathf.RoundToInt(panel.rect.width) + "x" + Mathf.RoundToInt(panel.rect.height) : "?")
                               + " 世界左下=(" + Mathf.RoundToInt(corners[0].x) + "," + Mathf.RoundToInt(corners[0].y)
@@ -138,7 +138,7 @@ namespace TraitsProbablyFun
                     win.Rect.localScale = new Vector3(clamped, clamped, 1f);
                     try { win.Rect.anchoredPosition = Vector2.zero; } catch { }
                 }
-                Debug.Log(Plugin.LogTag + " 界面放大：已重新应用（" + s + " 倍）");
+                DiagSwitch.Log(Plugin.LogTag + " 界面放大：已重新应用（" + s + " 倍）");
             }
             catch (Exception e)
             {

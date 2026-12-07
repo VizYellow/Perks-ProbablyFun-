@@ -51,7 +51,7 @@ namespace TraitsProbablyFun
 
                     // 换字体后强制重排一次，避免个别情况下还按旧字形渲染
                     ModReflect.Call(body, "ForceMeshUpdate");
-                    Debug.Log(Plugin.LogTag + " 革命军的影响：情报纸条改用手写体（" + LocaleCode() + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：情报纸条改用手写体（" + LocaleCode() + "）");
                 }
                 catch (Exception e)
                 {

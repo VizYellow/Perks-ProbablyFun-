@@ -44,11 +44,11 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(LogTag + " folder lookup failed: " + e.Message);
             }
 
-            Debug.Log(LogTag + " Init: " + manifest.ID + " v" + manifest.ModVersion + " folder=" + (Folder ?? "?"));
+            DiagSwitch.Log(LogTag + " Init: " + manifest.ID + " v" + manifest.ModVersion + " folder=" + (Folder ?? "?"));
         }
         public void OnEnable()
         {
-            Debug.Log(LogTag + " OnEnable");
+            DiagSwitch.Log(LogTag + " OnEnable");
 
             // ⚠ 下面每一步都单独 try/catch：OnEnable 里任何一处抛异常，
             // ModLoader 会直接把整个 mod 判成「Init failed」，后面所有钩子都订阅不上。
@@ -152,7 +152,7 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(LogTag + " cleanup failed: " + e.Message);
             }
 
-            Debug.Log(LogTag + " OnDisable");
+            DiagSwitch.Log(LogTag + " OnDisable");
         }
 
         /// <summary>贴图/本地化/音效装完之后才有 sprite，图标注册要在这里（以及 StartingPerkIconLoader.Start 的 Postfix）。</summary>
@@ -160,7 +160,7 @@ namespace TraitsProbablyFun
         {
             if (mod == null || mod.Manifest == null || mod.Manifest.ID != ModId) return;
 
-            Debug.Log(LogTag + " assets: sprites=" + mod.Sprites.Count
+            DiagSwitch.Log(LogTag + " assets: sprites=" + mod.Sprites.Count
                       + " textures=" + mod.Textures.Count
                       + " locales=" + mod.Localization.Count
                       + " sounds=" + mod.Sounds.Count);
@@ -169,7 +169,7 @@ namespace TraitsProbablyFun
             if (string.IsNullOrEmpty(Folder))
             {
                 Folder = mod.FolderPath;
-                Debug.Log(LogTag + " folder resolved: " + Folder);
+                DiagSwitch.Log(LogTag + " folder resolved: " + Folder);
             }
 
             TraitIcons.Register();

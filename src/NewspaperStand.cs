@@ -174,7 +174,7 @@ namespace TraitsProbablyFun
                 if (today >= 0 && lastDay == today)
                 {
                     int n0 = StampUnmarked(Epoch());
-                    if (n0 > 0) Debug.Log(Plugin.LogTag + " 报亭：同日补盖章 " + n0 + " 份（批次 " + Epoch() + "）");
+                    if (n0 > 0) DiagSwitch.Log(Plugin.LogTag + " 报亭：同日补盖章 " + n0 + " 份（批次 " + Epoch() + "）");
                     return;
                 }
 
@@ -182,7 +182,7 @@ namespace TraitsProbablyFun
                 ModData.SetInt(EpochKey, e);
                 if (today >= 0) ModData.SetInt(EpochDayKey, today);
                 int stamped = StampUnmarked(e);
-                Debug.Log(Plugin.LogTag + " 报亭：换天（" + reason + "）→ 报纸批次 " + e
+                DiagSwitch.Log(Plugin.LogTag + " 报亭：换天（" + reason + "）→ 报纸批次 " + e
                           + "，盖章 " + stamped + " 份；上一批自动作废");
             }
             catch (Exception ex) { Debug.LogWarning(Plugin.LogTag + " 报亭：换天失败 " + ex.Message); }
@@ -248,7 +248,7 @@ namespace TraitsProbablyFun
                     isMandatory = false,
                     tooltip = ServiceTooltipKey,
                 });
-                Debug.Log(Plugin.LogTag + " 报亭：夜间服务挂上「报纸配送」（" + ServiceCost + " 信用点 → "
+                DiagSwitch.Log(Plugin.LogTag + " 报亭：夜间服务挂上「报纸配送」（" + ServiceCost + " 信用点 → "
                           + PapersPerNight + " 份）");
             }
             catch (Exception e)
@@ -301,11 +301,11 @@ namespace TraitsProbablyFun
                             Txt.Fmt("dsp_newspaper_stand_delivered", made), "8ab6c2");
                     }
                     catch { }
-                    Debug.Log(Plugin.LogTag + " 报亭：报纸配送，+" + made + " 份（待明早开门盖章为当日报纸）"
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：报纸配送，+" + made + " 份（待明早开门盖章为当日报纸）"
                               + "；店里实际待盖章 " + pending + " 份");
                     if (made < PapersPerNight)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 报亭：应送 " + PapersPerNight + " 份，实际只落地 "
+                        DiagSwitch.Warn(Plugin.LogTag + " 报亭：应送 " + PapersPerNight + " 份，实际只落地 "
                                          + made + " 份 —— 主物品栏塞不下或创建失败（待玩家日志确认）");
                     }
                 }
@@ -346,7 +346,7 @@ namespace TraitsProbablyFun
                                  && paper.parentInventory != null;
                         if (placed)
                         {
-                            Debug.Log(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸已放店内主格（随档保存）");
+                            DiagSwitch.Log(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸已放店内主格（随档保存）");
                         }
                     }
                     catch { }
@@ -355,13 +355,13 @@ namespace TraitsProbablyFun
                         placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
                         if (placed)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1)
+                            DiagSwitch.Warn(Plugin.LogTag + " 报亭：第 " + (i + 1)
                                            + " 份报纸主格满，退回前柜（注意：前柜不进存档，读档会丢）");
                         }
                     }
                     if (!placed)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸主格和前柜都放不下（"
+                        DiagSwitch.Warn(Plugin.LogTag + " 报亭：第 " + (i + 1) + " 份报纸主格和前柜都放不下（"
                                          + PaperId + "），已销毁、未计入发放数");
                         try { paper.Destroy(); } catch { }
                         break;
@@ -513,13 +513,13 @@ namespace TraitsProbablyFun
                 {
                     // owner 2026-11-14：报纸过夜就自毁，不存在「隔夜的报纸」——
                     // **取消所有非当天报纸的文案**（不再弹「这报纸过期了。」），只静默返回。
-                    Debug.Log(Plugin.LogTag + " 报亭：这份报纸不是当天的，顾客不收（按 owner 要求不弹文案）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：这份报纸不是当天的，顾客不收（按 owner 要求不弹文案）");
                     return;
                 }
                 if (client == null)
                 {
                     StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_no_customer_hint"));
-                    Debug.Log(Plugin.LogTag + " 报亭：现在没有顾客，卖不了报纸");
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：现在没有顾客，卖不了报纸");
                     return;
                 }
                 // 卢不买报纸（右键这条路不经过 IsClientBuyingThisItem，得单独拦）
@@ -532,7 +532,7 @@ namespace TraitsProbablyFun
                 if (SoldToday(client))
                 {
                     StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_already"));
-                    Debug.Log(Plugin.LogTag + " 报亭：这位顾客今天已经买过了");
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：这位顾客今天已经买过了");
                     return;
                 }
 
@@ -548,7 +548,7 @@ namespace TraitsProbablyFun
                 GrantSaleReputation();
 
                 StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_sold"));
-                Debug.Log(Plugin.LogTag + " 报亭：卖给 " + client.identifier + " 一份当日报纸，+"
+                DiagSwitch.Log(Plugin.LogTag + " 报亭：卖给 " + client.identifier + " 一份当日报纸，+"
                           + SellPrice + " 信用点（今天已卖 " + SoldIdsToday() + "）");
             }
             catch (Exception e)
@@ -575,7 +575,7 @@ namespace TraitsProbablyFun
                     int n = StampUnmarked(Epoch());
                     if (n > 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 报亭：开门盖章 " + n + " 份（批次 " + Epoch() + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 报亭：开门盖章 " + n + " 份（批次 " + Epoch() + "）");
                     }
                 }
                 catch (Exception e)
@@ -616,7 +616,7 @@ namespace TraitsProbablyFun
                     // 原版那个提示条只显示「声望提升：<势力>」，不带数字，不会骗人
                     try { ReputationUIManager.Instance?.NotifyReputation(faction, 1); } catch { }
 
-                    Debug.Log(Plugin.LogTag + " 报亭：声望 " + before.ToString("0.00") + " → "
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：声望 " + before.ToString("0.00") + " → "
                               + after.ToString("0.00") + "（" + faction + "，一份报纸 +"
                               + RepPerSale.ToString("0.00") + "）");
                     return;
@@ -694,7 +694,7 @@ namespace TraitsProbablyFun
                     if (!string.Equals(_loggedClientId, cid))
                     {
                         _loggedClientId = cid;
-                        Debug.Log(Plugin.LogTag + " 报亭：顾客 " + cid + " 收当日报纸（" + SellPrice + " 信用点）");
+                        DiagSwitch.Log(Plugin.LogTag + " 报亭：顾客 " + cid + " 收当日报纸（" + SellPrice + " 信用点）");
                     }
                 }
                 catch { }
@@ -807,7 +807,7 @@ namespace TraitsProbablyFun
                         if (client != null) LouRefuse(client);
                     }
                     catch { }
-                    Debug.Log(Plugin.LogTag + " 报亭：卢的以物易物交付区里有报纸 → 报价判为不可接受（不让她进空白交易界面）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：卢的以物易物交付区里有报纸 → 报价判为不可接受（不让她进空白交易界面）");
                     return false;
                 }
                 catch { return true; }
@@ -832,7 +832,7 @@ namespace TraitsProbablyFun
                         if (client != null) LouRefuse(client);
                     }
                     catch { }
-                    Debug.Log(Plugin.LogTag + " 报亭：拦住卢的以物易物成交（柜台上有报纸）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：拦住卢的以物易物成交（柜台上有报纸）");
                     return false;
                 }
                 catch { return true; }
@@ -857,7 +857,7 @@ namespace TraitsProbablyFun
                 d.SetText("CLIENT", line);
                 try { DialogUIManager.Instance.StartDialogue(d); }
                 catch (Exception de) { Debug.LogWarning(Plugin.LogTag + " 报亭：卢的台词播放失败 " + de.Message); }
-                Debug.Log(Plugin.LogTag + " 报亭：卢不买报纸，并说了一句「" + line + "」");
+                DiagSwitch.Log(Plugin.LogTag + " 报亭：卢不买报纸，并说了一句「" + line + "」");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报亭：卢的拒绝流程失败 " + e.Message); }
         }
@@ -886,7 +886,7 @@ namespace TraitsProbablyFun
                     if (client == null || SoldToday(client)) return;
                     MarkSold(client);
                     GrantSaleReputation();       // 两条卖法给的声望必须一样
-                    Debug.Log(Plugin.LogTag + " 报亭：顾客 " + (client.identifier ?? "?")
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：顾客 " + (client.identifier ?? "?")
                               + " 买走一份当日报纸（今天已卖 " + SoldIdsToday() + "）");
                 }
                 catch (Exception e)

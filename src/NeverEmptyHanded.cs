@@ -41,7 +41,7 @@ namespace TraitsProbablyFun
             try
             {
                 _traveled = true;
-                Debug.Log(Plugin.LogTag + " 贼不走空：已到达 " + locationId + "（回店时按空口袋判定）");
+                DiagSwitch.Log(Plugin.LogTag + " 贼不走空：已到达 " + locationId + "（回店时按空口袋判定）");
             }
             catch (Exception e)
             {
@@ -57,7 +57,7 @@ namespace TraitsProbablyFun
             {
                 if (!_traveled)
                 {
-                    Debug.Log(Plugin.LogTag + " 贼不走空：这一趟没有出发到任何夜间地点（只是出门就回来），不发奖励");
+                    DiagSwitch.Log(Plugin.LogTag + " 贼不走空：这一趟没有出发到任何夜间地点（只是出门就回来），不发奖励");
                     return;
                 }
                 _traveled = false;
@@ -66,12 +66,12 @@ namespace TraitsProbablyFun
                 int used = UsedPocketCount();
                 if (pockets <= 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 贼不走空：没有可用的夜间口袋，不触发");
+                    DiagSwitch.Log(Plugin.LogTag + " 贼不走空：没有可用的夜间口袋，不触发");
                     return;
                 }
                 if (used >= pockets)
                 {
-                    Debug.Log(Plugin.LogTag + " 贼不走空：口袋全满（" + used + "/" + pockets + "），不触发");
+                    DiagSwitch.Log(Plugin.LogTag + " 贼不走空：口袋全满（" + used + "/" + pockets + "），不触发");
                     return;
                 }
 
@@ -80,7 +80,7 @@ namespace TraitsProbablyFun
                 store.ModCash(Reward);
                 try { store.AddNightLog(Txt.Get("dsp_never_empty_log"), "8f8a6a"); } catch { }
                 StoreUIManager.Instance?.Notify(Txt.Get("dsp_never_empty_notify"));
-                Debug.Log(Plugin.LogTag + " 贼不走空：回店时有空口袋（空 " + (pockets - used) + "/" + pockets
+                DiagSwitch.Log(Plugin.LogTag + " 贼不走空：回店时有空口袋（空 " + (pockets - used) + "/" + pockets
                           + "，背包格不计），+" + Reward + " 信用点");
             }
             catch (Exception e)

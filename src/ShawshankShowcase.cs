@@ -79,7 +79,7 @@ namespace TraitsProbablyFun
                     int holeCount = hole != null ? hole.childItems.Count : -1;
                     bool pulled = false;
                     try { pulled = StorePoster.Instance != null && StorePoster.Instance.isPulled; } catch { }
-                    Debug.Log(Plugin.LogTag + " 肖申克：搜查开始 肖申克=" + Shawshank.Active
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：搜查开始 肖申克=" + Shawshank.Active
                               + " 仅扩建=" + Shawshank.SizeOnly + " 海报已掀=" + pulled
                               + " 洞里顶层=" + holeCount + " 件");
                 }
@@ -94,7 +94,7 @@ namespace TraitsProbablyFun
                     {
                         poster.isPulled = true;
                         _applied = true;
-                        Debug.Log(Plugin.LogTag + " 肖申克的救赎：搜查时把墙洞按展示柜处理");
+                        DiagSwitch.Log(Plugin.LogTag + " 肖申克的救赎：搜查时把墙洞按展示柜处理");
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 肖申克的救赎：搜查前处理失败 " + e.Message); }
@@ -298,7 +298,7 @@ namespace TraitsProbablyFun
                         try { isCert = AppraisalRankHelper.IsCertificate(it); } catch { }
                         if (!isCert) continue;
                         __result = it;
-                        Debug.Log(Plugin.LogTag + " 肖申克：鉴定书放在墙洞里，也按「已陈列」算（"
+                        DiagSwitch.Log(Plugin.LogTag + " 肖申克：鉴定书放在墙洞里，也按「已陈列」算（"
                                   + (it.identifier ?? "?") + "）");
                         return;
                     }

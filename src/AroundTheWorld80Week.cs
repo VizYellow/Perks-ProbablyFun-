@@ -139,7 +139,7 @@ namespace TraitsProbablyFun
                             return;   // 5 拍补完（Eleanor5 依赖 eleanorHelpedTimes>0，不硬做）
                     }
                     MarkBeat(EleanorKey, beat);
-                    Debug.Log(Plugin.LogTag + " 80天补演：第 " + Day() + " 天 → 埃莉诺第 " + beat + " 拍（"
+                    DiagSwitch.Log(Plugin.LogTag + " 80天补演：第 " + Day() + " 天 → 埃莉诺第 " + beat + " 拍（"
                               + EleanorBeatName(beat) + "）");
                 }
                 catch (Exception e)
@@ -201,7 +201,7 @@ namespace TraitsProbablyFun
                     // 用「原始天」重放单节点：门槛全部由原版 HandleDay 自己判（IsReported / 信 / IsFed）。
                     SerpicoStoryline.HandleDay(__instance, day);
                     MarkBeat(SerpicoKey, beat);
-                    Debug.Log(Plugin.LogTag + " 80天补演：第 " + Day() + " 天 → 塞尔皮科第 " + beat + " 拍（原始天 "
+                    DiagSwitch.Log(Plugin.LogTag + " 80天补演：第 " + Day() + " 天 → 塞尔皮科第 " + beat + " 拍（原始天 "
                               + day + "）");
                 }
                 catch (Exception e)
@@ -254,7 +254,7 @@ namespace TraitsProbablyFun
                     }
                     __instance.AddClient(StoreClientListStory.CreateJanitorUndergroundExchangeIntroduction());
                     MarkBeat(SawyerKey, 0);
-                    Debug.Log(Plugin.LogTag + " 80天补演：第 " + Day() + " 天 → 索耶/奥丁·地下交易所解锁");
+                    DiagSwitch.Log(Plugin.LogTag + " 80天补演：第 " + Day() + " 天 → 索耶/奥丁·地下交易所解锁");
                 }
                 catch (Exception e)
                 {
@@ -296,7 +296,7 @@ namespace TraitsProbablyFun
                     if (store.appraiserLevel < 1) store.appraiserLevel = 1;   // 至少「鉴定师」档，客户池才有货
                     store.storeClientManager.AddClient(StoreClientListAppraisal.CreateAppraisal1());
                     _appraisalDone = true;
-                    Debug.Log(Plugin.LogTag + " 80天补演：第 " + day + " 天 → 鉴定委员会（鉴定行会）首次上门");
+                    DiagSwitch.Log(Plugin.LogTag + " 80天补演：第 " + day + " 天 → 鉴定委员会（鉴定行会）首次上门");
                 }
                 catch (Exception e)
                 {
@@ -313,7 +313,7 @@ namespace TraitsProbablyFun
 
         private static void Skip(string what, string why)
         {
-            Debug.Log(Plugin.LogTag + " 80天补演：跳过「" + what + "」——前置条件不满足（" + why + "）");
+            DiagSwitch.Log(Plugin.LogTag + " 80天补演：跳过「" + what + "」——前置条件不满足（" + why + "）");
         }
     }
 }

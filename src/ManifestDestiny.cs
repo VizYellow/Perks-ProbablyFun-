@@ -55,7 +55,7 @@ namespace TraitsProbablyFun
 
                 hd.luck += target - applied;
                 ModData.SetInt(AppliedKey, target);
-                Debug.Log(Plugin.LogTag + " 昭昭天命：" + reason + "，幸运按天数 " + applied + " → " + target
+                DiagSwitch.Log(Plugin.LogTag + " 昭昭天命：" + reason + "，幸运按天数 " + applied + " → " + target
                           + "（当前 " + hd.luck + "）");
             }
             catch (Exception e)
@@ -78,7 +78,7 @@ namespace TraitsProbablyFun
                         var item = ItemSpawner.Spawn(id);
                         if (item == null)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 昭昭天命：造不出甜食 " + id);
+                            DiagSwitch.Warn(Plugin.LogTag + " 昭昭天命：造不出甜食 " + id);
                             continue;
                         }
                         // ⚠ 同 §60：`MoveItemToInventory` 是 void，只有 `parentInventory != null` 才算真放下。
@@ -90,7 +90,7 @@ namespace TraitsProbablyFun
                         }
                         else
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 昭昭天命：甜食 " + id + " 没放进任何容器（仓库满？），已销毁");
+                            DiagSwitch.Warn(Plugin.LogTag + " 昭昭天命：甜食 " + id + " 没放进任何容器（仓库满？），已销毁");
                             try { item.Destroy(); } catch { }
                         }
                     }
@@ -99,7 +99,7 @@ namespace TraitsProbablyFun
                         Debug.LogWarning(Plugin.LogTag + " 昭昭天命：发甜食 " + id + " 失败 " + e.Message);
                     }
                 }
-                Debug.Log(Plugin.LogTag + " 昭昭天命：开局发了 " + made + " 种甜食");
+                DiagSwitch.Log(Plugin.LogTag + " 昭昭天命：开局发了 " + made + " 种甜食");
             }
             catch (Exception e)
             {

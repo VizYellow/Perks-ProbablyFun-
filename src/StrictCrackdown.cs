@@ -42,7 +42,7 @@ namespace TraitsProbablyFun
                 if (!Active) return;
                 if (personality != 1) return;      // 1 = 可疑的盘查员（可贿赂 = 腐败）
                 personality = 0;                   // 改成常规督查
-                Debug.Log(Plugin.LogTag + " 严厉追查：本次盘查改为常规督查（不出现腐败督查）");
+                DiagSwitch.Log(Plugin.LogTag + " 严厉追查：本次盘查改为常规督查（不出现腐败督查）");
             }
         }
 
@@ -98,7 +98,7 @@ namespace TraitsProbablyFun
                         state.Enable().SetInt(target);
                     });
 
-                    Debug.Log(Plugin.LogTag + " 严厉追查：" + __0.identifier + " 热度 " + _beforeHeat
+                    DiagSwitch.Log(Plugin.LogTag + " 严厉追查：" + __0.identifier + " 热度 " + _beforeHeat
                               + " → 原版 " + after + "，减半后 " + target
                               + "（本晚只退 " + half + "）");
                 }

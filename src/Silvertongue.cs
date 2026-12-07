@@ -71,7 +71,7 @@ namespace TraitsProbablyFun
                 // 诊断用：玩家报「讲价成功率感觉没变」时，从日志能直接看到原值→新值
                 if (__result != before)
                 {
-                    Debug.Log(Plugin.LogTag + " 油嘴滑舌：讲价成功率 " + before + "% → " + __result + "%");
+                    DiagSwitch.Log(Plugin.LogTag + " 油嘴滑舌：讲价成功率 " + before + "% → " + __result + "%");
                 }
             }
         }
@@ -140,7 +140,7 @@ namespace TraitsProbablyFun
                 float before = __result;
                 __result *= RepLossFactor;
                 // 诊断用：报「加价后声望掉得还是很凶」时对得上账
-                Debug.Log(Plugin.LogTag + " 油嘴滑舌：交易声望倍率惩罚 " + before.ToString("0.##")
+                DiagSwitch.Log(Plugin.LogTag + " 油嘴滑舌：交易声望倍率惩罚 " + before.ToString("0.##")
                           + " → " + __result.ToString("0.##"));
             }
         }
@@ -177,7 +177,7 @@ namespace TraitsProbablyFun
                 double before = __result;
                 __result = 1.0 + (before - 1.0) * NiceBoostFactor;
                 // 诊断用：报「折扣的声望没见涨」时能对上账
-                Debug.Log(Plugin.LogTag + " 油嘴滑舌：让利倍率 " + before.ToString("0.00")
+                DiagSwitch.Log(Plugin.LogTag + " 油嘴滑舌：让利倍率 " + before.ToString("0.00")
                           + " → " + __result.ToString("0.00") + "（让利档 " + nicePercent + "%）");
             }
         }
@@ -232,7 +232,7 @@ namespace TraitsProbablyFun
                 if (!Active || !_inBargain || value >= 0) return;
                 int softened = Mathf.CeilToInt(value * RepLossFactor);
                 if (softened == 0) softened = -1;     // 至少还是掉 1，别变成白嫖
-                Debug.Log(Plugin.LogTag + " 油嘴滑舌：讲价声望损失 " + value + " → " + softened);
+                DiagSwitch.Log(Plugin.LogTag + " 油嘴滑舌：讲价声望损失 " + value + " → " + softened);
                 value = softened;
             }
         }

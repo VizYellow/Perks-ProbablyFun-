@@ -62,7 +62,7 @@ namespace TraitsProbablyFun
                 if (!store.isVendingFountainUnlocked)
                 {
                     VendingFountainHelper.UnlockVendingFountain();
-                    Debug.Log(Plugin.LogTag + " 自动售水机：售水机已解锁（VENDING_FOUNTAIN）");
+                    DiagSwitch.Log(Plugin.LogTag + " 自动售水机：售水机已解锁（VENDING_FOUNTAIN）");
                 }
 
                 GameItem fountain = null;
@@ -73,7 +73,7 @@ namespace TraitsProbablyFun
                 catch { }
                 if (fountain == null)
                 {
-                    Debug.Log(Plugin.LogTag + " 自动售水机：还拿不到售水机本体，下次开门再装水");
+                    DiagSwitch.Log(Plugin.LogTag + " 自动售水机：还拿不到售水机本体，下次开门再装水");
                     return;
                 }
 
@@ -89,7 +89,7 @@ namespace TraitsProbablyFun
                         try { ModHelper.SetItemOwnerShip(cell, true); } catch { }
                         powerOk = Place(powerSlot, cell, "电池");
                     }
-                    else Debug.LogWarning(Plugin.LogTag + " 自动售水机：造不出电池");
+                    else DiagSwitch.Warn(Plugin.LogTag + " 自动售水机：造不出电池");
                 }
                 else
                 {
@@ -109,7 +109,7 @@ namespace TraitsProbablyFun
                     var bottle = ModHelper.SpawnItem(BottleId);
                     if (bottle == null)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 自动售水机：造不出 " + BottleId);
+                        DiagSwitch.Warn(Plugin.LogTag + " 自动售水机：造不出 " + BottleId);
                         break;
                     }
                     try { ModHelper.SetItemOwnerShip(bottle, true); } catch { }
@@ -130,7 +130,7 @@ namespace TraitsProbablyFun
                     filled++;
                 }
 
-                Debug.Log(Plugin.LogTag + " 自动售水机：售水机装水 " + filled + " 瓶（base 2L、hq/pure 空）、电池 "
+                DiagSwitch.Log(Plugin.LogTag + " 自动售水机：售水机装水 " + filled + " 瓶（base 2L、hq/pure 空）、电池 "
                           + (powerOk ? "已就位" : "未放入") + "（" + reason + "，水源槽 " + slots + " 个）");
                 if (filled > 0 && powerOk) { try { ModData.SetInt(DoneKey, 1); } catch { } }
             }
@@ -195,14 +195,14 @@ namespace TraitsProbablyFun
                     if (!store.isVendingFountainUnlocked)
                     {
                         VendingFountainHelper.UnlockVendingFountain();
-                        Debug.Log(Plugin.LogTag + " 自动售水机：没解锁 → 已调用 UnlockVendingFountain");
+                        DiagSwitch.Log(Plugin.LogTag + " 自动售水机：没解锁 → 已调用 UnlockVendingFountain");
                         return;
                     }
 
                     GameItem machine = null, core = null;
                     try { machine = ItemSpawner.Spawn("vending_fountain"); } catch { }
                     try { core = ItemSpawner.Spawn("vending_fountain_core"); } catch { }
-                    if (machine == null) { Debug.LogWarning(Plugin.LogTag + " 自动售水机：造不出售水机本体"); return; }
+                    if (machine == null) { DiagSwitch.Warn(Plugin.LogTag + " 自动售水机：造不出售水机本体"); return; }
                     if (core != null) { try { GeneralHelper.SetParentItem(core, machine); } catch { } }
 
                     bool prev = false;
@@ -216,7 +216,7 @@ namespace TraitsProbablyFun
                     finally { try { machine.mayInventoryRemoveItemFunc = (GameItem _1, GameInventory _2) => false; } catch { } }
                     try { EmporiumEntry.Instance.Validate(); } catch { }
                     Ensure("点不开时修复");
-                    Debug.Log(Plugin.LogTag + " 自动售水机：已重摆售水机（原来" + (prev ? "有" : "无") + "移除回调）");
+                    DiagSwitch.Log(Plugin.LogTag + " 自动售水机：已重摆售水机（原来" + (prev ? "有" : "无") + "移除回调）");
                 }
                 catch (Exception e)
                 {
@@ -255,10 +255,10 @@ namespace TraitsProbablyFun
                 }
                 if (left == 0 && item.parentInventory != null)
                 {
-                    Debug.Log(Plugin.LogTag + " 自动售水机：" + label + " 已放入");
+                    DiagSwitch.Log(Plugin.LogTag + " 自动售水机：" + label + " 已放入");
                     return true;
                 }
-                Debug.LogWarning(Plugin.LogTag + " 自动售水机：" + label + " 放不进去（剩余 " + left + "）");
+                DiagSwitch.Warn(Plugin.LogTag + " 自动售水机：" + label + " 放不进去（剩余 " + left + "）");
                 try { item.Destroy(); } catch { }
                 return false;
             }

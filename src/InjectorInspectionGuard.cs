@@ -56,7 +56,7 @@ namespace TraitsProbablyFun
                         _logged = true;
                         string id = null;
                         try { id = gameItem.identifier; } catch { }
-                        Debug.LogWarning(Plugin.LogTag + " 鉴定保护：注射器 " + (id ?? "?")
+                        DiagSwitch.Warn(Plugin.LogTag + " 鉴定保护：注射器 " + (id ?? "?")
                                          + " 带 INS_INJECTOR_TAG 但没有 CATEGORY_GENUINE_INJECTOR 特征 —— "
                                          + "原版这里会 NRE，已跳过对抗面板（不影响其它物品）");
                     }

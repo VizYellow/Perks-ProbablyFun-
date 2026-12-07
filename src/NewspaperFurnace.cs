@@ -48,7 +48,7 @@ namespace TraitsProbablyFun
                     if (input == null) return;
                     if (found > 1)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 报纸指南：熔炉窗口里有 " + found
+                        DiagSwitch.Warn(Plugin.LogTag + " 报纸指南：熔炉窗口里有 " + found
                                          + " 个 GameGridInventory，取第一个当投料口");
                     }
 
@@ -70,7 +70,7 @@ namespace TraitsProbablyFun
                         catch { }
                         return original != null && original(item, inv);
                     };
-                    Debug.Log(Plugin.LogTag + " 报纸指南：熔炉投料口已允许放入报纸（" + __result.identifier + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：熔炉投料口已允许放入报纸（" + __result.identifier + "）");
                 }
                 catch (Exception e)
                 {

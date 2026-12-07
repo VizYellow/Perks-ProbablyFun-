@@ -45,7 +45,7 @@ namespace TraitsProbablyFun
                 item.EnableTag(CountedTag);
                 data.serpicoFoodKcal += kcal;
 
-                Debug.Log(Plugin.LogTag + " 建在垃圾场上：塞尔皮科食物 +" + kcal + " kJ（"
+                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：塞尔皮科食物 +" + kcal + " kJ（"
                           + data.serpicoFoodKcal + "/" + NeededKcal + "，物品 " + item.identifier + "）");
 
                 if (data.serpicoFoodKcal >= NeededKcal) SayGeorgioLine();
@@ -76,7 +76,7 @@ namespace TraitsProbablyFun
                 var ui = DialogUIManager.Instance;
                 if (ui != null) ui.StartDialogue(dialogue, true);
 
-                Debug.Log(Plugin.LogTag + " 建在垃圾场上：塞尔皮科食物已凑满，塞尔皮科台词 " + LineKey);
+                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：塞尔皮科食物已凑满，塞尔皮科台词 " + LineKey);
             }
             catch (Exception e)
             {
@@ -109,7 +109,7 @@ namespace TraitsProbablyFun
                     if (counted > 0)
                     {
                         __result = Mathf.Max(0, __result - counted);
-                        Debug.Log(Plugin.LogTag + " 建在垃圾场上：本体结算跳过已记账食物 " + counted + " kJ");
+                        DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：本体结算跳过已记账食物 " + counted + " kJ");
                     }
                 }
                 catch (Exception e)

@@ -46,7 +46,7 @@ namespace TraitsProbablyFun
                     // 这周的 50 点就永久丢了（技能 §46.6）。
                     store.ModCash(WeeklyPay, false);
                     ModData.SetInt(LastPaidDayKey, today);
-                    Debug.Log(Plugin.LogTag + " 信托：周四入账 +" + WeeklyPay + " 信用点（第 " + today + " 天）");
+                    DiagSwitch.Log(Plugin.LogTag + " 信托：周四入账 +" + WeeklyPay + " 信用点（第 " + today + " 天）");
                     try { store.AddNightLog(Txt.Fmt("dsp_trust_fund_paid", WeeklyPay), "5c6f46"); } catch { }
                 }
                 catch (Exception e)

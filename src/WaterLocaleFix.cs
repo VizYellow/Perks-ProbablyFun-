@@ -134,7 +134,7 @@ namespace TraitsProbablyFun
                     if (code == _syncedLocale) return;
                     // 语言被换掉了（游戏内设置 / 别的 mod 换表）：登记待办，下面走正常同步。
                     Pending = true;
-                    Debug.Log(Plugin.LogTag + " 水质文本：检测到语言变化（" + (_syncedLocale ?? "未定")
+                    DiagSwitch.Log(Plugin.LogTag + " 水质文本：检测到语言变化（" + (_syncedLocale ?? "未定")
                               + " → " + code + "），重新同步");
                 }
                 EnsureSynced();
@@ -221,7 +221,7 @@ namespace TraitsProbablyFun
                     if (_warnedLocale != code)
                     {
                         _warnedLocale = code;
-                        Debug.Log(Plugin.LogTag + " 水质文本同步：本地化表暂时不可用（多半是别的 mod 在换表），"
+                        DiagSwitch.Log(Plugin.LogTag + " 水质文本同步：本地化表暂时不可用（多半是别的 mod 在换表），"
                                   + "稍后自动重试；locale=" + code);
                     }
                 }
@@ -233,7 +233,7 @@ namespace TraitsProbablyFun
                 if (_warnedLocale != "?" + e.Message)
                 {
                     _warnedLocale = "?" + e.Message;
-                    Debug.Log(Plugin.LogTag + " 水质文本同步失败（会自动重试）: " + e.Message);
+                    DiagSwitch.Log(Plugin.LogTag + " 水质文本同步失败（会自动重试）: " + e.Message);
                 }
             }
             finally
@@ -267,7 +267,7 @@ namespace TraitsProbablyFun
                 string now = LocHelper.GetCurrentLocaleCode();
                 if (!string.IsNullOrEmpty(now) && !string.Equals(now, code, StringComparison.OrdinalIgnoreCase))
                 {
-                    Debug.Log(Plugin.LogTag + " 水质文本同步：语言已变（" + code + " → " + now + "），本轮放弃、稍后重试");
+                    DiagSwitch.Log(Plugin.LogTag + " 水质文本同步：语言已变（" + code + " → " + now + "），本轮放弃、稍后重试");
                     return false;
                 }
             }
@@ -280,7 +280,7 @@ namespace TraitsProbablyFun
                 // 这个语言以前成功取到过就直接用缓存顶上 —— 玩家反馈的
                 // 「第一次同步失败就再也修不好」就是死在这里。
                 if (!Cache.TryGetValue(code, out texts)) return false;
-                Debug.Log(Plugin.LogTag + " 水质文本同步：本地化表暂不可用，改用上次成功缓存；locale=" + code);
+                DiagSwitch.Log(Plugin.LogTag + " 水质文本同步：本地化表暂不可用，改用上次成功缓存；locale=" + code);
             }
 
             WaterFeatureHelper.PURE_WATER_DISPLAY = texts[0];
@@ -360,7 +360,7 @@ namespace TraitsProbablyFun
                         string v = live[i];
                         if (Loc.Missing(v, live.KeyAt(i)))
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 水质文本同步：第 " + i + " 条取到的是 key 本身（'"
+                            DiagSwitch.Warn(Plugin.LogTag + " 水质文本同步：第 " + i + " 条取到的是 key 本身（'"
                                              + v + "'），这一轮放弃、稍后重试");
                             return null;
                         }
@@ -386,13 +386,13 @@ namespace TraitsProbablyFun
             if (!_loggedOnce)
             {
                 _loggedOnce = true;
-                Debug.Log(Plugin.LogTag + " 水质文本同步: locale=" + code
+                DiagSwitch.Log(Plugin.LogTag + " 水质文本同步: locale=" + code
                           + " os=" + Application.systemLanguage
                           + " pure='" + texts[0] + "'");
             }
             else
             {
-                Debug.Log(Plugin.LogTag + " 水质文本跟着语言切换重新同步: locale=" + code);
+                DiagSwitch.Log(Plugin.LogTag + " 水质文本跟着语言切换重新同步: locale=" + code);
             }
         }
 
@@ -440,7 +440,7 @@ namespace TraitsProbablyFun
                     catch { }
                 }
                 if (fixedCount > 0)
-                    Debug.Log(Plugin.LogTag + " 水质文本：修复被写成 key 的物品 " + fixedCount + " 件（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水质文本：修复被写成 key 的物品 " + fixedCount + " 件（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水质文本修复失败 " + e.Message); }
         }

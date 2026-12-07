@@ -166,7 +166,7 @@ namespace TraitsProbablyFun
                     if (!_loggedBrewCap)
                     {
                         _loggedBrewCap = true;
-                        Debug.Log(Plugin.LogTag + " 万众一心：检测到「酿酒拓展」的外环区声望 → 单次摊派"
+                        DiagSwitch.Log(Plugin.LogTag + " 万众一心：检测到「酿酒拓展」的外环区声望 → 单次摊派"
                                   + "按它自己的规则钳到 +" + BrewOuterRingGainCap + " 以内（它的 200 门槛奖励照旧）");
                     }
                 }
@@ -191,7 +191,7 @@ namespace TraitsProbablyFun
             {
                 if (DiagSwitch.Enabled)
                 {
-                    Debug.Log(Plugin.LogTag + " 万众一心：一次声望变化 " + st.FactionId + " " + st.Value
+                    DiagSwitch.Log(Plugin.LogTag + " 万众一心：一次声望变化 " + st.FactionId + " " + st.Value
                               + "（原版实际改 " + delta + "）→ 派系数 " + n + "，每家补到 " + each
                               + "（总和不变，" + names + "）");
                 }

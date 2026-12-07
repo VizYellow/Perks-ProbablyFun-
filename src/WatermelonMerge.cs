@@ -148,7 +148,7 @@ namespace TraitsProbablyFun
                 var made = DirectoryMaster.Item(nextId);
                 if (made == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 合成大西瓜：酿酒果实 " + nextId + " 造不出来，合成放弃");
+                    DiagSwitch.Warn(Plugin.LogTag + " 合成大西瓜：酿酒果实 " + nextId + " 造不出来，合成放弃");
                     return;
                 }
                 try { if (value > 0) made.SetValue(value); } catch { }
@@ -176,7 +176,7 @@ namespace TraitsProbablyFun
                 {
                     try { GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, made); placed = true; } catch { }
                 }
-                Debug.Log(Plugin.LogTag + " 合成大西瓜（酿酒拓展）：两件 " + fromId + " → " + nextId
+                DiagSwitch.Log(Plugin.LogTag + " 合成大西瓜（酿酒拓展）：两件 " + fromId + " → " + nextId
                           + "，价值 " + value + "、热量 " + kcal + "（按两件之和折价）"
                           + (placed ? "" : "，但没找到能放的位置（物品已在内存里，可能悬空）"));
             }
@@ -488,7 +488,7 @@ namespace TraitsProbablyFun
                 if (kcal > 0) { try { FoodItemHelper.SetCalories(item, kcal); } catch { } }
                 try { partner.Destroy(); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 合成大西瓜：荧光莓合成为小果，价值 " + value + "，热量 " + kcal);
+                DiagSwitch.Log(Plugin.LogTag + " 合成大西瓜：荧光莓合成为小果，价值 " + value + "，热量 " + kcal);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 合成大西瓜：荧光莓合成失败 " + e.Message); }
         }
@@ -530,7 +530,7 @@ namespace TraitsProbablyFun
                     int la = -1, lb = -1;
                     BrewChainOf(item != null ? item.identifier : null, out la);
                     BrewChainOf(partner != null ? partner.identifier : null, out lb);
-                    Debug.LogWarning(Plugin.LogTag + " 合成大西瓜：!! 非作物走到了 MergeInto（"
+                    DiagSwitch.Warn(Plugin.LogTag + " 合成大西瓜：!! 非作物走到了 MergeInto（"
                         + (item != null ? item.identifier : "null") + " 链=" + la + " + "
                         + (partner != null ? partner.identifier : "null") + " 链=" + lb
                         + "），已拒绝合成");
@@ -573,7 +573,7 @@ namespace TraitsProbablyFun
                     int kcalB = CurrentKcal(partner);
                     int sum = kcalA + kcalB;
                     if (sum > 0) FoodItemHelper.SetCalories(item, sum);
-                    Debug.Log(Plugin.LogTag + " 合成大西瓜：热量 " + kcalA + " + " + kcalB + " = " + sum);
+                    DiagSwitch.Log(Plugin.LogTag + " 合成大西瓜：热量 " + kcalA + " + " + kcalB + " = " + sum);
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 合成大西瓜：改热量失败 " + e.Message); }
 
@@ -586,7 +586,7 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 合成大西瓜：吃掉搭档失败 " + e.Message); }
 
                 StoreUIManager.Instance?.Notify(Txt.Fmt("dsp_watermelon_merge_done", item.GetDisplayName(), value));
-                Debug.Log(Plugin.LogTag + " 合成大西瓜：" + item.identifier + " 合成到 L" + next
+                DiagSwitch.Log(Plugin.LogTag + " 合成大西瓜：" + item.identifier + " 合成到 L" + next
                           + "，价值 " + value + "，热量 " + (baseKcal > 0 ? (baseKcal * (1 << (next - 1))).ToString() : "?"));
             }
             catch (Exception e)

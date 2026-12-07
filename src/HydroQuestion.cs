@@ -207,7 +207,7 @@ namespace TraitsProbablyFun
                     ModData.SetInt(NutrientCounterKey, 0);
                     StartingPerkContent.ConsumeUpgradeMaterial(tablet);
                     PlayUpgradeSound();
-                    Debug.Log(Plugin.LogTag + " 水管水培：" + NutrientPerLevel + " 张营养片改造 → 生长速度 "
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：" + NutrientPerLevel + " 张营养片改造 → 生长速度 "
                               + GrowthSpeed() + "（" + (level * NutrientPerLevel) + "/" + NutrientTotal + "）");
                 }
                 else
@@ -215,7 +215,7 @@ namespace TraitsProbablyFun
                     ModData.SetInt(NutrientCounterKey, n);
                     StartingPerkContent.ConsumeUpgradeMaterial(tablet);
                     PlayUpgradeSound();
-                    Debug.Log(Plugin.LogTag + " 水管水培：营养片 " + n + "/" + NutrientPerLevel
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：营养片 " + n + "/" + NutrientPerLevel
                               + "（再 " + (NutrientPerLevel - n) + " 张加一级速度，总计 " + NutrientTotal + " 张）");
                 }
             }
@@ -331,7 +331,7 @@ namespace TraitsProbablyFun
                 int inBottle = CountTabletsInBottle(bottle);
                 if (inBottle <= 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：瓶子里没有营养片（" + bottle.identifier + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：瓶子里没有营养片（" + bottle.identifier + "）");
                     try
                     {
                         if (StoreUIManager.Instance != null)
@@ -349,7 +349,7 @@ namespace TraitsProbablyFun
                 int room = Math.Max(0, NutrientTotal - used);
                 if (room <= 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：生长速度已满（" + NutrientTotal + " 张），不再消耗");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：生长速度已满（" + NutrientTotal + " 张），不再消耗");
                     return;
                 }
 
@@ -357,7 +357,7 @@ namespace TraitsProbablyFun
                 int taken = TakeTabletsFromBottle(bottle, want);
                 if (taken <= 0)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 水管水培：瓶子里的营养片取不出来（" + bottle.identifier + "）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培：瓶子里的营养片取不出来（" + bottle.identifier + "）");
                     return;
                 }
 
@@ -372,7 +372,7 @@ namespace TraitsProbablyFun
                 catch { }
 
                 PlayUpgradeSound();
-                Debug.Log(Plugin.LogTag + " 水管水培：从瓶子消耗 " + taken + " 张营养片（瓶内原有 " + inBottle
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：从瓶子消耗 " + taken + " 张营养片（瓶内原有 " + inBottle
                           + "，剩余留瓶 " + (inBottle - taken) + "）→ 生长速度 " + GrowthSpeed()
                           + "（" + nowUsed + "/" + NutrientTotal + "）");
             }
@@ -515,7 +515,7 @@ namespace TraitsProbablyFun
                 }
                 if (n > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：给 " + n + " 张存量营养片补挂了改造委托（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：给 " + n + " 张存量营养片补挂了改造委托（" + reason + "）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：扫描营养片失败 " + e.Message); }
@@ -546,7 +546,7 @@ namespace TraitsProbablyFun
                 if (fresh) ModData.SetInt(IngotExtraKey, Math.Min(IngotSlotsMax, legacy));
                 ModData.SetInt(LegacySeedExtraKey, 0);
                 ModData.SetInt(SeedIngotKey, 0);
-                Debug.Log(Plugin.LogTag + " 水管水培：迁移老改造数据（总加槽 " + legacy + " → 金属锭轨道 "
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：迁移老改造数据（总加槽 " + legacy + " → 金属锭轨道 "
                           + ModData.GetInt(IngotExtraKey, 0) + " 槽），现在共 " + SeedSlotCount() + " 个种子槽");
             }
             catch { }
@@ -590,7 +590,7 @@ namespace TraitsProbablyFun
                 StartingPerkContent.ConsumeUpgradeMaterial(scrap);
                 ApplyOutputShape();
                 PlayUpgradeSound();
-                Debug.Log(Plugin.LogTag + " 水管水培：废金属改造 → 输出区 " + OutputCols() + " 列");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：废金属改造 → 输出区 " + OutputCols() + " 列");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：废金属改造失败 " + e.Message); }
         }
@@ -610,14 +610,14 @@ namespace TraitsProbablyFun
                     StartingPerkContent.ConsumeUpgradeMaterial(ingot);
                     ApplySeedSlots();
                     PlayUpgradeSound();
-                    Debug.Log(Plugin.LogTag + " 水管水培：2 金属锭改造 → 种子槽 " + SeedSlotCount() + " 个");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：2 金属锭改造 → 种子槽 " + SeedSlotCount() + " 个");
                 }
                 else
                 {
                     ModData.SetInt(SeedIngotKey, n);
                     StartingPerkContent.ConsumeUpgradeMaterial(ingot);
                     PlayUpgradeSound();
-                    Debug.Log(Plugin.LogTag + " 水管水培：金属锭 " + n + "/2（再 1 个加一槽）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：金属锭 " + n + "/2（再 1 个加一槽）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：金属锭改造失败 " + e.Message); }
@@ -638,14 +638,14 @@ namespace TraitsProbablyFun
                     StartingPerkContent.ConsumeUpgradeMaterial(part);
                     ApplySeedSlots();
                     PlayUpgradeSound();
-                    Debug.Log(Plugin.LogTag + " 水管水培：3 电子元件改造 → 种子槽 " + SeedSlotCount() + " 个");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：3 电子元件改造 → 种子槽 " + SeedSlotCount() + " 个");
                 }
                 else
                 {
                     ModData.SetInt(ElecCounterKey, n);
                     StartingPerkContent.ConsumeUpgradeMaterial(part);
                     PlayUpgradeSound();
-                    Debug.Log(Plugin.LogTag + " 水管水培：电子元件 " + n + "/3（再 " + (3 - n) + " 个加一槽）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：电子元件 " + n + "/3（再 " + (3 - n) + " 个加一槽）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：电子元件改造失败 " + e.Message); }
@@ -1135,7 +1135,7 @@ namespace TraitsProbablyFun
                 if (!_loggedBorderOff)
                 {
                     _loggedBorderOff = true;
-                    Debug.Log(Plugin.LogTag + " 水管水培：种子槽红框已强制关闭（ClearHighlight 关不掉的那种）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：种子槽红框已强制关闭（ClearHighlight 关不掉的那种）");
                 }
             }
             catch { }
@@ -1436,7 +1436,7 @@ namespace TraitsProbablyFun
             {
                 if (_loggedOnce.Contains(key)) return;
                 _loggedOnce.Add(key);
-                Debug.Log(Plugin.LogTag + " " + message);
+                DiagSwitch.Log(Plugin.LogTag + " " + message);
             }
             catch { }
         }
@@ -1617,7 +1617,7 @@ namespace TraitsProbablyFun
                                     if (!_loggedKeepHopper)
                                     {
                                         _loggedKeepHopper = true;
-                                        Debug.Log(Plugin.LogTag + " 水管水培：产出区的进料斗/出料斗保留（" + id
+                                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：产出区的进料斗/出料斗保留（" + id
                                                   + "）—— 斗放在产物区是正常用法，不再搬走");
                                     }
                                     continue;
@@ -1638,7 +1638,7 @@ namespace TraitsProbablyFun
                                 if (n > 0)
                                 {
                                     moved++;
-                                    Debug.Log(Plugin.LogTag + " 水管水培：产出斗里混进的非作物物品 " + id
+                                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：产出斗里混进的非作物物品 " + id
                                               + " 已还回物品栏（多半是别的 mod 的水龙头部件）");
                                 }
                             }
@@ -1648,7 +1648,7 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 清理水培窗口里的外来物品失败 " + e.Message); }
 
                 if (killed > 0)
-                    Debug.Log(Plugin.LogTag + " 已清掉 identifier 为空的占位物品 " + killed + " 件");
+                    DiagSwitch.Log(Plugin.LogTag + " 已清掉 identifier 为空的占位物品 " + killed + " 件");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 清理占位物品失败 " + e.Message); }
         }
@@ -1698,8 +1698,8 @@ namespace TraitsProbablyFun
                     try { it.Destroy(); killed++; }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：清遗留水培槽失败 " + e.Message); }
                 }
-                if (killed > 0) Debug.Log(Plugin.LogTag + " 水管水培：已清掉旧方案遗留的物品 " + killed + " 件");
-                if (kept > 0) Debug.LogWarning(Plugin.LogTag + " 水管水培：还有 " + kept + " 件旧物品里有东西没搬走，本轮先不删（窗口没建起来）");
+                if (killed > 0) DiagSwitch.Log(Plugin.LogTag + " 水管水培：已清掉旧方案遗留的物品 " + killed + " 件");
+                if (kept > 0) DiagSwitch.Warn(Plugin.LogTag + " 水管水培：还有 " + kept + " 件旧物品里有东西没搬走，本轮先不删（窗口没建起来）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：清遗留物品失败 " + e.Message); }
         }
@@ -1786,11 +1786,11 @@ namespace TraitsProbablyFun
                     if (!Place(seed))
                     {
                         try { seed.Destroy(); } catch { }
-                        Debug.LogWarning(Plugin.LogTag + " 水管水培：种子 " + id + " 放不进任何容器，下次补发");
+                        DiagSwitch.Warn(Plugin.LogTag + " 水管水培：种子 " + id + " 放不进任何容器，下次补发");
                         break;
                     }
                     added++;
-                    Debug.Log(Plugin.LogTag + " 水管水培：发放开局种子 " + id + "（"
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：发放开局种子 " + id + "（"
                               + (made + added) + "/" + seeds.Length + "）");
                 }
 
@@ -1798,7 +1798,7 @@ namespace TraitsProbablyFun
                 if (made + added >= seeds.Length) ModData.SetInt(GrantedKey, 1);
                 else
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：开局种子只发出 " + (made + added) + "/"
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：开局种子只发出 " + (made + added) + "/"
                               + seeds.Length + "，下次开门继续补");
                 }
             }
@@ -1853,14 +1853,14 @@ namespace TraitsProbablyFun
         {
             _spawnCount = 0;
             _lastPassiveTry = -999f;
-            Debug.Log(Plugin.LogTag + " 水管水培：纸条闸门复位（" + reason + "）");
+            DiagSwitch.Log(Plugin.LogTag + " 水管水培：纸条闸门复位（" + reason + "）");
         }
 
         /// <summary>水管不送，只打诊断。解锁靠原版「沟渠水直供 / 铁锈水直供」。</summary>
         internal static void EnsureTap()
         {
             if (!Active) return;
-            try { Debug.Log(Plugin.LogTag + " 水管水培：开局水管解锁=" + TapUnlocked()); }
+            try { DiagSwitch.Log(Plugin.LogTag + " 水管水培：开局水管解锁=" + TapUnlocked()); }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：检查水管失败 " + e.Message); }
         }
 
@@ -1898,7 +1898,7 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static void EnsureSlotsAtStart(string reason)
         {
-            Debug.Log(Plugin.LogTag + " 水管水培：开局发放时机（" + reason + "）→ 本存档第一次发说明书");
+            DiagSwitch.Log(Plugin.LogTag + " 水管水培：开局发放时机（" + reason + "）→ 本存档第一次发说明书");
             EnsureSlots();
         }
 
@@ -1913,7 +1913,7 @@ namespace TraitsProbablyFun
             {
                 if (IssuedEver()) return;
                 ModData.SetBool(ManualIssuedKey, true);
-                Debug.Log(Plugin.LogTag + " 水管水培：本存档记为「说明书已发」（" + reason + "），之后不再补发");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：本存档记为「说明书已发」（" + reason + "），之后不再补发");
             }
             catch { }
         }
@@ -1987,12 +1987,12 @@ namespace TraitsProbablyFun
                 if (bottle == null)
                 {
                     bottle = DirectoryMaster.Item("large_bottled_water");
-                    if (bottle == null) { Debug.LogWarning(Plugin.LogTag + " 水管水培：造不出水瓶（" + reason + "）"); return; }
+                    if (bottle == null) { DiagSwitch.Warn(Plugin.LogTag + " 水管水培：造不出水瓶（" + reason + "）"); return; }
                     try { bottle.EnableTag("CONTAINER_TAG"); } catch { }
                     try { bottle.mayInventoryRemoveItemFunc = (GameItem _i, GameInventory _g) => true; } catch { }
                     if (GraphUtils.TryAcceptAll(_waterSlot, bottle) > 0)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 水管水培：水瓶放不进隐藏水槽（" + reason + "）");
+                        DiagSwitch.Warn(Plugin.LogTag + " 水管水培：水瓶放不进隐藏水槽（" + reason + "）");
                         try { bottle.Destroy(); } catch { }
                         return;
                     }
@@ -2367,11 +2367,11 @@ namespace TraitsProbablyFun
                         continue;
                     }
                     kept++;
-                    Debug.LogWarning(Plugin.LogTag + " 水管水培：盘查联动没能把 " + it.identifier + " 挪进后仓（后仓满了？）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培：盘查联动没能把 " + it.identifier + " 挪进后仓（后仓满了？）");
                 }
                 if (moved > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：盘查开始，把水培里（种子槽之外）" + moved + " 件违禁/赃物挪进后仓交给原版盘查"
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：盘查开始，把水培里（种子槽之外）" + moved + " 件违禁/赃物挪进后仓交给原版盘查"
                               + (kept > 0 ? "（另有 " + kept + " 件没挪成功）" : ""));
                 }
             }
@@ -2407,7 +2407,7 @@ namespace TraitsProbablyFun
                     try { GeneralHelper.SetItemOwned(it, true); fixedN++; } catch { }
                 }
                 if (fixedN > 0)
-                    Debug.LogWarning(Plugin.LogTag + " 水管水培：修复 " + fixedN
+                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培：修复 " + fixedN
                                      + " 件产出的归属（旧档产物没带拥有标记 → 拖出去会被销毁、也不能合成）（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：修复产出归属失败 " + e.Message); }
@@ -2532,7 +2532,7 @@ namespace TraitsProbablyFun
                     if (RescueFromBack(it, back))
                     {
                         fell++;
-                        Debug.Log(Plugin.LogTag + " 水管水培：盘查第 " + idx + " 件没放回原位，已兜底退回物品栏（"
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：盘查第 " + idx + " 件没放回原位，已兜底退回物品栏（"
                                   + (it != null ? it.identifier : "?") + "）");
                     }
                     else
@@ -2545,7 +2545,7 @@ namespace TraitsProbablyFun
                 }
 
                 _movedForInspection.Clear();
-                Debug.Log(Plugin.LogTag + " 水管水培：盘查结束 → 放回原位 " + restored
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：盘查结束 → 放回原位 " + restored
                           + " 件，兜底退回物品栏 " + fell + " 件，没动（被没收/被拿） " + seized + " 件"
                           + (stuck > 0 ? "，⚠ 仍卡在后仓 " + stuck + " 件" : ""));
             }
@@ -2592,7 +2592,7 @@ namespace TraitsProbablyFun
                     if (it.parentInventory != null) { moved++; continue; }
                     try { it.Destroy(); destroyed++; } catch { }
                 }
-                Debug.Log(Plugin.LogTag + " 水管水培：清空水培槽 —— 还回物品栏 " + moved + " 件，销毁 " + destroyed + " 件");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：清空水培槽 —— 还回物品栏 " + moved + " 件，销毁 " + destroyed + " 件");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：清空水培槽失败 " + e.Message); }
         }
@@ -2695,7 +2695,7 @@ namespace TraitsProbablyFun
                     ModData.SetBool(NoteSessionKey, true);
                     _spawnCount = 0;
                     _lastPassiveTry = -999f;
-                    Debug.Log(Plugin.LogTag + " 水管水培：新存档 → 纸条闸门强制复位（不依赖开档钩子的时机）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：新存档 → 纸条闸门强制复位（不依赖开档钩子的时机）");
                 }
             }
             catch { }
@@ -2739,7 +2739,7 @@ namespace TraitsProbablyFun
                     // ⚠ 认领必须保留：窗口挂在纸条身上，不认领的话读档后水培界面就没了。
                     if (IssuedEver())
                     {
-                        Debug.Log(Plugin.LogTag + " 水管水培：本存档已经发过说明书，不再新建（只认领已存在的）");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：本存档已经发过说明书，不再新建（只认领已存在的）");
                         return;
                     }
                     // 兜底闸：本次会话已经造过 SpawnCap 张就再也不造了。
@@ -2747,7 +2747,7 @@ namespace TraitsProbablyFun
                     // 一次开门造一张，攒到几十张之后界面越来越卡、最后闪退。
                     if (_spawnCount >= SpawnCap)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 水管水培：本次会话已尝试建过 " + _spawnCount
+                        DiagSwitch.Warn(Plugin.LogTag + " 水管水培：本次会话已尝试建过 " + _spawnCount
                             + " 张说明书，仍找不到存档里那张 —— 这局不再新建（下次读档/新开档再试一次）");
                         return;
                     }
@@ -2756,7 +2756,7 @@ namespace TraitsProbablyFun
                         var entryNow = EmporiumEntry.Instance;
                         if (entryNow == null || entryNow.invElement == null)
                         {
-                            Debug.Log(Plugin.LogTag + " 水管水培：主物品栏还没就绪，这次先不造纸条（避免读档重复生成）");
+                            DiagSwitch.Log(Plugin.LogTag + " 水管水培：主物品栏还没就绪，这次先不造纸条（避免读档重复生成）");
                             return;
                         }
                     }
@@ -2765,7 +2765,7 @@ namespace TraitsProbablyFun
                     TryRegisterManual();
                     _spawnCount++;
                     MarkIssued("新建");
-                    Debug.Log(Plugin.LogTag + " 水管水培：本次会话新建说明书（第 " + _spawnCount + " / " + SpawnCap + " 张）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：本次会话新建说明书（第 " + _spawnCount + " / " + SpawnCap + " 张）");
                     try { item = DirectoryMaster.Item(ManualId); } catch { }
                 }
                 else
@@ -2784,7 +2784,7 @@ namespace TraitsProbablyFun
                     Adopt(carried);
                     EnsureParentedWindow();
                     EnsureInStorage(item);
-                    Debug.Log(Plugin.LogTag + " 水管水培：说明书就位（" + (existed ? "沿用存档里那张" : "新建一张")
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：说明书就位（" + (existed ? "沿用存档里那张" : "新建一张")
                         + "，窗口由物品自带，槽位已接管）");
                 }
                 else
@@ -2805,7 +2805,7 @@ namespace TraitsProbablyFun
                         //   玩家收获到产出斗的东西读档后全没了（=「收获后种子/收成都消失了」）。
                         //   现造窗口必须按「非原生存档」处理，让回填把 mod data 里的槽和产出补回来。
                         _nativeSave = false;
-                        Debug.Log(Plugin.LogTag + " 水管水培：现造的窗口是空的 → 按非原生存档处理，稍后用 mod data 回填槽与产出");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：现造的窗口是空的 → 按非原生存档处理，稍后用 mod data 回填槽与产出");
                         // ⚠ 2026-11-18（owner：「开局时没给水管水培指南」）：
                         //   这条分支以前只重建窗口、**没把纸条塞进储藏区**（另一条分支调了
                         //   `EnsureInStorage`）。于是这张纸条一直悬空（parentInventory 为空），
@@ -2918,7 +2918,7 @@ namespace TraitsProbablyFun
                         try { it.Destroy(); removed++; } catch { }
                     }
                     if (removed > 0)
-                        Debug.Log(Plugin.LogTag + " 水管水培：清掉重复的纸条 " + removed + " 张（内容已搬回主纸条）");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：清掉重复的纸条 " + removed + " 张（内容已搬回主纸条）");
                 }
                 return keep;
             }
@@ -2955,7 +2955,7 @@ namespace TraitsProbablyFun
                 var inv = entry.invElement;
                 if (inv == null)
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：主物品栏还没生成，下次再塞");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：主物品栏还没生成，下次再塞");
                     return;
                 }
                 // 老档把纸条放在后仓（= 谈判柜台，会被当待售货卖掉/销毁）→ 搬到主物品栏。
@@ -2964,9 +2964,9 @@ namespace TraitsProbablyFun
                 {
                     try { ModHelper.MoveItemToInventory(item); } catch { }
                     if (ReferenceEquals(item.parentInventory, null))
-                        Debug.LogWarning(Plugin.LogTag + " 水管水培：说明书从后仓搬出失败（暂时悬空）");
+                        DiagSwitch.Warn(Plugin.LogTag + " 水管水培：说明书从后仓搬出失败（暂时悬空）");
                     else
-                        Debug.Log(Plugin.LogTag + " 水管水培：说明书已从后仓（谈判柜台）搬到主物品栏");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：说明书已从后仓（谈判柜台）搬到主物品栏");
                     return;
                 }
                 if (ReferenceEquals(item.parentInventory, null))
@@ -2974,16 +2974,16 @@ namespace TraitsProbablyFun
                     // ⚠ `TryAcceptAll` 返回「没放进去的数量」，0 = 成功、>0 = 放不下。
                     if (GraphUtils.TryAcceptAll(inv, item) == 0)
                     {
-                        Debug.Log(Plugin.LogTag + " 水管水培：说明书已放进主物品栏");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：说明书已放进主物品栏");
                     }
                     else
                     {
                         // 主物品栏放不下（极少见）→ 退回后仓，至少能拿到、能被扫到。
                         try { ModHelper.MoveItemToBackCounter(item); } catch { }
                         if (ReferenceEquals(item.parentInventory, null))
-                            Debug.LogWarning(Plugin.LogTag + " 水管水培：说明书放不进主物品栏，后仓也放不下（这件纸条暂时悬空）");
+                            DiagSwitch.Warn(Plugin.LogTag + " 水管水培：说明书放不进主物品栏，后仓也放不下（这件纸条暂时悬空）");
                         else
-                            Debug.LogWarning(Plugin.LogTag + " 水管水培：说明书放不进主物品栏 → 已改放进后仓");
+                            DiagSwitch.Warn(Plugin.LogTag + " 水管水培：说明书放不进主物品栏 → 已改放进后仓");
                     }
                 }
             }
@@ -3057,7 +3057,7 @@ namespace TraitsProbablyFun
                     try
                     {
                         tap.SetContentWindow(null);
-                        Debug.Log(Plugin.LogTag + " 水管水培：水龙头上挂着一个已经失效的别人的窗口，已摘掉并接管水龙头");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：水龙头上挂着一个已经失效的别人的窗口，已摘掉并接管水龙头");
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：摘掉失效窗口失败 " + e.Message); }
                     return false;
@@ -3120,7 +3120,7 @@ namespace TraitsProbablyFun
                 try { mwAlive = mw != null && mw.rectTransform != null; } catch { }
                 if (mwAlive && !ReferenceEquals(mw, _window))
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：点水龙头时缓存的窗口不是纸条那张 → 改为接管纸条窗口");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：点水龙头时缓存的窗口不是纸条那张 → 改为接管纸条窗口");
                     Adopt(mw);
                     EnsureParentedWindow();
                 }
@@ -3163,7 +3163,7 @@ namespace TraitsProbablyFun
                 EnsureDropTargets("窗口打开");
                 var pos = w.rectTransform.anchoredPosition;
                 var size = w.Size();
-                Debug.Log(Plugin.LogTag + " 水管水培：水培窗口 shown=" + w.IsVisible()
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：水培窗口 shown=" + w.IsVisible()
                     + " pos=(" + pos.x.ToString("0.00") + "," + pos.y.ToString("0.00") + ")"
                     + " size=" + size.Item1 + "x" + size.Item2 + " 水管=" + TapUnlocked());
             }
@@ -3208,14 +3208,14 @@ namespace TraitsProbablyFun
                     if (!IsTapItem(item)) return true;
                     if (TapTakenByOther(item))
                     {
-                        Debug.Log(Plugin.LogTag + " 水管水培：水龙头上已有别的 mod 的窗口，右键「打开」让路");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：水龙头上已有别的 mod 的窗口，右键「打开」让路");
                         return true;
                     }
 
                     EnsureWindow();
                     ShowWindow();
                     try { SharedCigarette.ItemContextHandlerReset(__instance); } catch { }
-                    Debug.Log(Plugin.LogTag + " 水管水培：右键「打开」接管，已弹出水培窗口（隐形设备）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：右键「打开」接管，已弹出水培窗口（隐形设备）");
                     return false;
                 }
                 catch (Exception e)
@@ -3260,12 +3260,12 @@ namespace TraitsProbablyFun
                     if (!IsTapItem(newItem)) return true;
                     if (TapTakenByOther(newItem))
                     {
-                        Debug.Log(Plugin.LogTag + " 水管水培：水龙头上已有别的 mod 的窗口，双击让路（用档案箱的纸条开）");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：水龙头上已有别的 mod 的窗口，双击让路（用档案箱的纸条开）");
                         return true;
                     }
                     EnsureWindow();
                     ShowWindow();
-                    Debug.Log(Plugin.LogTag + " 水管水培：双击水龙头 → 打开水培窗口");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：双击水龙头 → 打开水培窗口");
                     return false;
                 }
                 catch (Exception e)
@@ -3366,12 +3366,12 @@ namespace TraitsProbablyFun
                     if (!IsTapItem(newItem)) return true;
                     if (TapTakenByOther(newItem))
                     {
-                        Debug.Log(Plugin.LogTag + " 水管水培：水龙头上已有别的 mod 的窗口，双击让路（用档案箱的纸条开）");
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：水龙头上已有别的 mod 的窗口，双击让路（用档案箱的纸条开）");
                         return true;
                     }
                     EnsureWindow();
                     ShowWindow();
-                    Debug.Log(Plugin.LogTag + " 水管水培：双击水龙头 → 打开水培窗口");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：双击水龙头 → 打开水培窗口");
                     return false;
                 }
                 catch (Exception e)
@@ -3408,7 +3408,7 @@ namespace TraitsProbablyFun
                     if (!w.IsVisible()) return;
                     EnsureParented();
                     w.Center();
-                    Debug.Log(Plugin.LogTag + " 水管水培：水培窗口已居中（不压在水龙头上，免得接不了水）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：水培窗口已居中（不压在水龙头上，免得接不了水）");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：窗口归位失败 " + e.Message); }
             }
@@ -3526,7 +3526,7 @@ namespace TraitsProbablyFun
                             if (ours)
                             {
                                 tap.SetContentWindow(null);
-                                Debug.Log(Plugin.LogTag + " 水管水培：没有该特质，已把水管上的旧水培窗口摘掉");
+                                DiagSwitch.Log(Plugin.LogTag + " 水管水培：没有该特质，已把水管上的旧水培窗口摘掉");
                             }
                         }
                         catch { }
@@ -3542,7 +3542,7 @@ namespace TraitsProbablyFun
                     {
                         bool hadCallback = _manual.onCycleEndSlotItemFunc != null;
                         if (!hadCallback) RebindNightCallback("开门自检发现回调丢了");
-                        Debug.Log(Plugin.LogTag + " 水管水培：每日自检 纸条在=" + (_manual.parentInventory != null)
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：每日自检 纸条在=" + (_manual.parentInventory != null)
                                   + " 回调=" + (_manual.onCycleEndSlotItemFunc != null)
                                   + (hadCallback ? "" : "（已重绑）")
                                   + " 解锁水管=" + SafeTapUnlocked()
@@ -3550,7 +3550,7 @@ namespace TraitsProbablyFun
                     }
                     else
                     {
-                        Debug.Log(Plugin.LogTag + " 水管水培：开店就绪（窗口挂在隐形设备上，水龙头不再被改）"
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：开店就绪（窗口挂在隐形设备上，水龙头不再被改）"
                                   + " —— 开盘 " + SlotsDump());
                     }
                 }
@@ -3651,7 +3651,7 @@ namespace TraitsProbablyFun
                 {
                     Tick();
                     // 结算后打一行摘要：和「开店就绪」那行对照，就能看出东西是哪一步离开槽位的
-                    Debug.Log(Plugin.LogTag + " 水管水培：夜间结算完成 —— " + SlotsDump());
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：夜间结算完成 —— " + SlotsDump());
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：结算失败 " + e.Message); }
             }
@@ -3697,7 +3697,7 @@ namespace TraitsProbablyFun
                         try { seed.Destroy(); } catch { }
                         ModData.Set(RipKey(i), "");
                         killed++;
-                        Debug.Log(Plugin.LogTag + " 水管水培：槽 " + i + " 的那颗 " + ripId
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：槽 " + i + " 的那颗 " + ripId
                                   + "（进度 " + cur + "）是已经收过的旧存档数据，已销毁（" + reason + "）");
                     }
                     else if (seed.identifier == ripId && cur < ripProg)
@@ -3764,7 +3764,7 @@ namespace TraitsProbablyFun
             _restored = true;
             if (_nativeSave)
             {
-                Debug.Log(Plugin.LogTag + " 水管水培：原生存档已还原（槽 "
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：原生存档已还原（槽 "
                           + (_slots[0] != null && _slots[0].childItem != null ? _slots[0].childItem.identifier : "空")
                           + "，产出 " + CountOutput() + " 件），不做任何回填");
                 return;
@@ -3813,7 +3813,7 @@ namespace TraitsProbablyFun
                             if (inWin != null && inWin.Count > 0)
                             {
                                 total = inWin.Count;
-                                Debug.Log(Plugin.LogTag + " 水管水培：槽没认全（_slots 计 0），"
+                                DiagSwitch.Log(Plugin.LogTag + " 水管水培：槽没认全（_slots 计 0），"
                                           + "但窗口里实际有 " + total + " 件物品 → 判定原生存档已还原，不重建");
                             }
                         }
@@ -3823,7 +3823,7 @@ namespace TraitsProbablyFun
 
                 if (total > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：窗口里已有 " + total + " 件东西 → 不用保险丝（原生存档已还原）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：窗口里已有 " + total + " 件东西 → 不用保险丝（原生存档已还原）");
                     return;
                 }
                 int filled = 0;
@@ -3851,7 +3851,7 @@ namespace TraitsProbablyFun
                     catch { }
                     filled++;
                 }
-                Debug.LogWarning(Plugin.LogTag + " 水管水培：窗口是空的（原生存档没还原）→ 保险丝从 mod data 补回 "
+                DiagSwitch.Warn(Plugin.LogTag + " 水管水培：窗口是空的（原生存档没还原）→ 保险丝从 mod data 补回 "
                                  + filled + " 颗种子");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：保险丝失败 " + e.Message); }
@@ -3866,7 +3866,7 @@ namespace TraitsProbablyFun
                 EnsureWindow();
                 _restored = false;
                 RestoreState();
-                Debug.Log(Plugin.LogTag + " 水管水培：读档后回填（" + reason + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：读档后回填（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：读档回填失败 " + e.Message); }
         }
@@ -3891,7 +3891,7 @@ namespace TraitsProbablyFun
             try
             {
                 EnsureWindow();                       // 纸条就位（老档=新建一张，_nativeSave=false）
-                if (_window == null) { Debug.LogWarning(Plugin.LogTag + " 水管水培：迁移中止，窗口没建起来"); return; }
+                if (_window == null) { DiagSwitch.Warn(Plugin.LogTag + " 水管水培：迁移中止，窗口没建起来"); return; }
 
                 if (_nativeSave)
                 {
@@ -3921,7 +3921,7 @@ namespace TraitsProbablyFun
 
                 bool first = ModData.Get(MigratedKey, "") != "1";
                 ModData.Set(MigratedKey, "1");
-                Debug.Log(Plugin.LogTag + " 水管水培：老存档迁移完成（" + reason + "，"
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：老存档迁移完成（" + reason + "，"
                           + (first ? "首次" : "复查") + "）—— 从旧水管窗口搬回种子 " + seeds
                           + " 颗 / 产出 " + outs + " 件；槽现在=["
                           + (_slots[0]?.childItem != null ? _slots[0].childItem.identifier : "空") + ","
@@ -3949,12 +3949,12 @@ namespace TraitsProbablyFun
                 //   现在只有确认是**我们自己的窗**（WindowMarker / 当前 _window）才搬、才摘。
                 if (!IsOurWindow(cw))
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：水龙头上挂的是别的 mod 的窗口（更好的水龙头？），不搬也不摘");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：水龙头上挂的是别的 mod 的窗口（更好的水龙头？），不搬也不摘");
                     return 0;
                 }
                 int moved = SalvageFrom(cw, "旧水管窗口");
                 try { tap.SetContentWindow(null); } catch { }
-                Debug.Log(Plugin.LogTag + " 水管水培：已把水龙头上挂着的旧水培窗口摘掉（搬走 " + moved + " 件）");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：已把水龙头上挂着的旧水培窗口摘掉（搬走 " + moved + " 件）");
                 return moved;
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：搬旧水管窗口失败 " + e.Message); return 0; }
@@ -4009,7 +4009,7 @@ namespace TraitsProbablyFun
                     if (placed) moved++;
                 }
                 if (moved > 0)
-                    Debug.Log(Plugin.LogTag + " 水管水培：从" + where + "搬回 " + moved + " 件到秘诀纸条");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：从" + where + "搬回 " + moved + " 件到秘诀纸条");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：从" + where + "搬东西失败 " + e.Message); }
             return moved;
@@ -4070,7 +4070,7 @@ namespace TraitsProbablyFun
                 }
                 if (inv + back + front > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：作物外溢检查（" + reason + "）—— 物品栏 " + inv
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：作物外溢检查（" + reason + "）—— 物品栏 " + inv
                               + " / 后仓 " + back + " / 柜台 " + front + " 件（应该都是 0；产出斗 "
                               + CountOutput() + " 件）");
                 }
@@ -4095,7 +4095,7 @@ namespace TraitsProbablyFun
                 if (!Active || string.IsNullOrEmpty(upgradeId)) return;
                 if (!upgradeId.Equals("GUTTERFLOW_TAP") && !upgradeId.Equals("RUSTWATER_TAP")) return;
 
-                Debug.Log(Plugin.LogTag + " 水管水培：水管刚解锁（" + upgradeId + "）—— 按 owner 2026-11-20 的"
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：水管刚解锁（" + upgradeId + "）—— 按 owner 2026-11-20 的"
                           + "「纸条只在开局发」口径，这里**不再补发说明书**，只记一条日志（本局特质=["
                           + PerkList() + "]）");
                 // ⚠ 以前这里会再调 `EnsureSeeds()` + `EnsureSlots()`（2026-11-14 为了「等水管解锁再补发纸条」）。
@@ -4127,7 +4127,7 @@ namespace TraitsProbablyFun
                     // 这也是「开局」的一次机会：`OnNewGame` 与 `HandleNewGamePerk` 谁先跑取决于游戏内部顺序，
                     // 两边都允许新建 → 谁先到谁把纸条建出来，后到的那次看到 existed=true 只会认领，不会造第二张。
                     EnsureSlotsAtStart("开局特质结算后");
-                    Debug.Log(Plugin.LogTag + " 水管水培：开局特质结算后补一次纸条（本局特质=[" + PerkList() + "]）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：开局特质结算后补一次纸条（本局特质=[" + PerkList() + "]）");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：开局补纸条失败 " + e.Message); }
             }
@@ -4186,7 +4186,7 @@ namespace TraitsProbablyFun
                 _manual = item;
                 Adopt(w);
                 EnsureParentedWindow();
-                Debug.LogWarning(Plugin.LogTag + " 水管水培：缓存窗口不可用（" + reason
+                DiagSwitch.Warn(Plugin.LogTag + " 水管水培：缓存窗口不可用（" + reason
                                  + "）→ 已改为接管纸条自带的窗口（槽位跟着走）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：接管纸条窗口失败 " + e.Message); }
@@ -4230,7 +4230,7 @@ namespace TraitsProbablyFun
                 {
                     try { if (!ReferenceEquals(_manual.contentWindow, _window)) _manual.SetContentWindow(_window); } catch { }
                 }
-                Debug.Log(Plugin.LogTag + " 水管水培：水龙头上挂着一张我们自己的窗口（不是当前这张）→ 已摘掉，"
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：水龙头上挂着一张我们自己的窗口（不是当前这张）→ 已摘掉，"
                           + "统一用纸条那张（种子/产出都在那张上）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：统一窗口失败 " + e.Message); }
@@ -4293,7 +4293,7 @@ namespace TraitsProbablyFun
                 }
                 if (changed)
                 {
-                    Debug.Log(Plugin.LogTag + " 水管水培：窗口里的格子被重建过，已重新接管槽位/产出斗"
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：窗口里的格子被重建过，已重新接管槽位/产出斗"
                               + "（槽 " + (_slots[0] != null ? "1" : "0") + (_slots[1] != null ? "1" : "0")
                               + "，产出 " + CountOutput() + " 件）");
                 }
@@ -4328,7 +4328,7 @@ namespace TraitsProbablyFun
                 try { mineAlive = _window != null && _window.rectTransform != null; } catch { }
                 try { same = itemAlive && mineAlive && ReferenceEquals(itemWin, _window); } catch { }
 
-                Debug.Log(Plugin.LogTag + " 水管水培[读档对账] 纸条=" + (manual == null ? "无" : manual.identifier)
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培[读档对账] 纸条=" + (manual == null ? "无" : manual.identifier)
                           + " 物品窗口=" + (itemWin == null ? "null" : (itemAlive ? "活" : "死"))
                           + " 缓存窗口=" + (_window == null ? "null" : (mineAlive ? "活" : "死"))
                           + (itemAlive && mineAlive ? (same ? " 同一张" : " ⚠ 不是同一张") : ""));
@@ -4337,7 +4337,7 @@ namespace TraitsProbablyFun
                 {
                     Adopt(itemWin);
                     EnsureParentedWindow();
-                    Debug.LogWarning(Plugin.LogTag + " 水管水培[读档对账] 缓存窗口不是纸条自带那张 → 已改成接管物品窗口（"
+                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培[读档对账] 缓存窗口不是纸条自带那张 → 已改成接管物品窗口（"
                                      + reason + "）");
                 }
                 else if (!mineAlive)
@@ -4364,10 +4364,10 @@ namespace TraitsProbablyFun
                         try { detail += " 在容器=" + (kid.parentInventory != null); } catch { }
                         try { detail += " 拥有=" + GeneralHelper.IsItemOwned(kid); } catch { }
                     }
-                    Debug.Log(Plugin.LogTag + " 水管水培[读档对账] 槽 " + i + "="
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培[读档对账] 槽 " + i + "="
                               + (_slots[i] == null ? "null" : (kid == null ? "空" : kid.identifier)) + detail);
                 }
-                Debug.Log(Plugin.LogTag + " 水管水培[读档对账] 槽位数=" + SeedSlotCount()
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培[读档对账] 槽位数=" + SeedSlotCount()
                           + " 产出斗=" + (_output == null ? "null" : CountOutput() + " 件")
                           + " 水管解锁=" + TapUnlocked());
             }
@@ -4397,7 +4397,7 @@ namespace TraitsProbablyFun
                 }
                 if (!missing) return;
                 _warnedNoSlots = true;
-                Debug.LogWarning(Plugin.LogTag + " 水管水培：结算时种子槽对不上（窗口可能没接管）——"
+                DiagSwitch.Warn(Plugin.LogTag + " 水管水培：结算时种子槽对不上（窗口可能没接管）——"
                                  + "该有 " + active + " 个槽 [" + sb + "]"
                                  + " 窗口=" + (_window == null ? "null" : "活")
                                  + " 纸条=" + (_manual == null ? "无" : _manual.identifier)
@@ -4500,7 +4500,7 @@ namespace TraitsProbablyFun
                 }
                 _slotCropCache[index] = seedId;
                 ModData.Set(SlotCropKeyPrefix + index, seedId);
-                Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 迁移初始化 本轮作物=" + seedId
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 迁移初始化 本轮作物=" + seedId
                           + "（老档没有该键，已按当前作物补记，之后照常只认同种回种）");
             }
             catch (Exception e)
@@ -4544,7 +4544,7 @@ namespace TraitsProbablyFun
                 {
                     // 玩家「其他猫做得到嘛」2026-11-24：『时不时看一看水管，有的时候就会有一部分种子不会自动补上』
                     // —— 先把这个「为什么没补」写进日志，别再让它无声无息。
-                    Debug.Log(Plugin.LogTag + " 水管水培：槽 " + index + " 收完要自动补种，但产出区是空的（没有自留种）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：槽 " + index + " 收完要自动补种，但产出区是空的（没有自留种）");
                     return;
                 }
 
@@ -4588,12 +4588,12 @@ namespace TraitsProbablyFun
                 {
                     if (!string.IsNullOrEmpty(want) && !ReplantFallbackToAnySeed)
                     {
-                        Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + want
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + want
                                   + "，产出区 " + candidates.Count + " 颗种子但" + how
                                   + " → 本次不补种（退化策略=不种）");
                         return;
                     }
-                    Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
                               + "，" + how + " → 本次不补种");
                     return;
                 }
@@ -4612,12 +4612,12 @@ namespace TraitsProbablyFun
                 if (GraphUtils.TryAcceptOnce(slot, pick, 1) == 0)
                 {
                     RememberSlotCrop(index, pick.identifier);
-                    Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
                               + "，本次选中 " + pick.identifier + "（" + how + "）");
                     return;
                 }
                 if (firstReject == null) firstReject = pick.identifier;
-                Debug.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培回种：槽 " + index + " 上轮 " + (want ?? "无")
                           + "，选中 " + (firstReject ?? "?") + "（" + how + "）但塞不进槽"
                           + "（产出区种子 " + candidates.Count + " 颗）");
             }
@@ -4673,7 +4673,7 @@ namespace TraitsProbablyFun
                 if (!_loggedNonSeed)
                 {
                     _loggedNonSeed = true;
-                    Debug.Log(Plugin.LogTag + " 水管水培：槽 " + index + " 里是 " + seed.identifier
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：槽 " + index + " 里是 " + seed.identifier
                               + "（不是种子），原样保留、不生长不销毁");
                 }
                 return;

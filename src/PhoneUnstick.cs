@@ -49,7 +49,7 @@ namespace TraitsProbablyFun
                     try { hasNumber = PlayerStore.Instance != null && PlayerStore.Instance.PhoneClientDict != null
                                        && PlayerStore.Instance.PhoneClientDict.ContainsKey(currentNumber); } catch { }
 
-                    Debug.LogWarning(Plugin.LogTag + " 电话兜底：拨 " + currentNumber
+                    DiagSwitch.Warn(Plugin.LogTag + " 电话兜底：拨 " + currentNumber
                                      + (hasNumber ? " 对话框没起来（GetCallDialog 返回 null？）" : " 号码不在电话簿里")
                                      + " → 释放通话界面，避免卡在「通话中」且没有选项");
                     try { __instance.OnPhoneDialogEnd(false); } catch { }

@@ -56,7 +56,7 @@ namespace TraitsProbablyFun
                 string text = Signed(perk.cost);
                 if (ui.startingPerkTooltipCost.text == text) return;
                 ui.startingPerkTooltipCost.text = text;
-                Debug.Log(Plugin.LogTag + " 点数显示统一：" + perk.id + " → " + text);
+                DiagSwitch.Log(Plugin.LogTag + " 点数显示统一：" + perk.id + " → " + text);
             }
             catch (Exception e)
             {

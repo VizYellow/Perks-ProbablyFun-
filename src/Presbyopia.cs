@@ -61,7 +61,7 @@ namespace TraitsProbablyFun
                     if (largeGo == null || !largeGo.activeSelf) return;
 
                     largeGo.SetActive(false);
-                    Debug.Log(Plugin.LogTag + " 散光：" + label + " 的商品画面已关掉（放大镜下看不见东西）");
+                    DiagSwitch.Log(Plugin.LogTag + " 散光：" + label + " 的商品画面已关掉（放大镜下看不见东西）");
                 }
                 catch (Exception e)
                 {
@@ -144,7 +144,7 @@ namespace TraitsProbablyFun
                     // ✅ 走原版那套（同时更新 baseOrtho / lastApplied），不再直接写 cam.orthographicSize
                     LetterboxManager.SetIntendedOrthographicSize(shoot, mainIntended);
                     PinMagnifyView(main, shoot);
-                    Debug.Log(Plugin.LogTag + " 散光：放大镜视野与正常视野相同（intended ortho "
+                    DiagSwitch.Log(Plugin.LogTag + " 散光：放大镜视野与正常视野相同（intended ortho "
                               + mainIntended.ToString("F2") + "；进入前 " + _shootBaseBefore.ToString("F2") + "）");
                 }
                 catch (Exception e)
@@ -179,7 +179,7 @@ namespace TraitsProbablyFun
                     if (!Mathf.Approximately(now, _shootBaseBefore))
                     {
                         LetterboxManager.SetIntendedOrthographicSize(_shootRef, _shootBaseBefore);
-                        Debug.Log(Plugin.LogTag + " 散光：退出放大模式，视野期望值还原 "
+                        DiagSwitch.Log(Plugin.LogTag + " 散光：退出放大模式，视野期望值还原 "
                                   + now.ToString("F2") + " → " + _shootBaseBefore.ToString("F2"));
                     }
                     _shootSaved = false;
@@ -218,7 +218,7 @@ namespace TraitsProbablyFun
                     _shootRef = null;
                     _shootBaseBefore = 0f;
                     _shootWrittenTo = 0f;
-                    Debug.Log(Plugin.LogTag + " 散光：特质已移除，缩放时把视野期望值拉回原值");
+                    DiagSwitch.Log(Plugin.LogTag + " 散光：特质已移除，缩放时把视野期望值拉回原值");
                 }
                 catch (Exception e)
                 {
@@ -289,7 +289,7 @@ namespace TraitsProbablyFun
                 if (!stillOurs) return;   // 不是我们留下的值：可能是别的 mod 有意调的，别动
 
                 LetterboxManager.SetIntendedOrthographicSize(shoot, _shootBaseBefore);
-                Debug.Log(Plugin.LogTag + " 散光：视野校对 —— 仍是我留下的 " + now.ToString("F2")
+                DiagSwitch.Log(Plugin.LogTag + " 散光：视野校对 —— 仍是我留下的 " + now.ToString("F2")
                           + "，还原为进入前 " + _shootBaseBefore.ToString("F2") + "（" + reason + "）");
                 _shootSaved = false;
                 _shootRef = null;
@@ -331,7 +331,7 @@ namespace TraitsProbablyFun
                 if (!Mathf.Approximately(now, baseSize))
                 {
                     LetterboxManager.SetIntendedOrthographicSize(shoot, baseSize);
-                    Debug.Log(Plugin.LogTag + " 散光：按存档基线自愈放大镜视野 "
+                    DiagSwitch.Log(Plugin.LogTag + " 散光：按存档基线自愈放大镜视野 "
                               + now.ToString("F2") + " → " + baseSize.ToString("F2") + "（" + reason + "）");
                 }
                 ClearBase();
@@ -399,7 +399,7 @@ namespace TraitsProbablyFun
             private static bool Prefix()
             {
                 if (!StartingOptions.Has(StartingOptions.PerkPresbyopia)) return true;
-                Debug.Log(Plugin.LogTag + " 散光：镜片放不大");
+                DiagSwitch.Log(Plugin.LogTag + " 散光：镜片放不大");
                 return false;
             }
         }

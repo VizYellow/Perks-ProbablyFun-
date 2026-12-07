@@ -113,7 +113,7 @@ namespace TraitsProbablyFun
                     if (_ensureDiag < 6 || !DspRunner.Alive)
                     {
                         _ensureDiag++;
-                        Debug.Log(Plugin.LogTag + " 建在垃圾场上：EnsureHook Active=" + Active
+                        DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：EnsureHook Active=" + Active
                                   + " 宿主活=" + DspRunner.Alive + " 轮询中=" + _sweeping
                                   + " 垃圾桶=" + (e0 != null && e0.trashcanInvElement != null)
                                   + " 地面=" + (e0 != null && e0.afterhourInventory != null));
@@ -133,7 +133,7 @@ namespace TraitsProbablyFun
                     if (ModHook.Instance != null)
                     {
                         DspRunner.Run(SweepTrash());
-                        Debug.Log(Plugin.LogTag + " 建在垃圾场上：已启动垃圾桶轮询兜底"
+                        DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：已启动垃圾桶轮询兜底"
                                   + (DspRunner.Alive ? "" : "（宿主重建）"));
                     }
                     else
@@ -153,14 +153,14 @@ namespace TraitsProbablyFun
                     if (!string.Equals(d, _lastDiag, StringComparison.Ordinal))
                     {
                         _lastDiag = d;
-                        Debug.Log(Plugin.LogTag + " 建在垃圾场上：桶取证" + d);
+                        DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：桶取证" + d);
                     }
                 }
                 catch { }
                 if (trash == null)
                 {
                     if (++_misses <= 3)
-                        Debug.Log(Plugin.LogTag + " 建在垃圾场上：垃圾桶还没生成，靠轮询先顶着（第 " + _misses + " 次）");
+                        DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：垃圾桶还没生成，靠轮询先顶着（第 " + _misses + " 次）");
                     return;
                 }
                 if (!_hooked || !ReferenceEquals(_hookedInv, trash) || !HasOurCallback(trash))
@@ -220,7 +220,7 @@ namespace TraitsProbablyFun
                             if (!string.Equals(sig, _lastSeen, StringComparison.Ordinal))
                             {
                                 _lastSeen = sig;
-                                Debug.Log(Plugin.LogTag + " 建在垃圾场上：轮询看到桶里 " + trash.childItems.Count + " 件 → " + sb
+                                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：轮询看到桶里 " + trash.childItems.Count + " 件 → " + sb
                                           + " trash=" + trash.GetHashCode());
                             }
                         }
@@ -241,7 +241,7 @@ namespace TraitsProbablyFun
                             // 货架建不出来（极少见）：退回老办法，别把东西困在桶里
                             trash.Expel(item);
                             if (PlaceOnGround(entry, item))
-                                Debug.Log(Plugin.LogTag + " 建在垃圾场上：把 " + item.identifier + " 放到垃圾场地面（无货架兜底）");
+                                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：把 " + item.identifier + " 放到垃圾场地面（无货架兜底）");
                             else
                                 GraphUtils.TryAcceptAll(entry.backInvinvElement, item);
                         }
@@ -261,7 +261,7 @@ namespace TraitsProbablyFun
             {
                 // 宿主被销毁（读档 / 回主菜单）时协程会走到这里 → 允许下一次 EnsureHook 重新启动
                 _sweeping = false;
-                Debug.Log(Plugin.LogTag + " 建在垃圾场上：轮询协程结束，下次挂载会重启");
+                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：轮询协程结束，下次挂载会重启");
             }
         }
 
@@ -289,7 +289,7 @@ namespace TraitsProbablyFun
             try
             {
                 var cur = EmporiumEntry.Instance?.trashcanInvElement;
-                Debug.Log(Plugin.LogTag + " 建在垃圾场上：回调收到 " + item.identifier
+                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：回调收到 " + item.identifier
                           + " inv=" + (inv == null ? "null" : inv.GetHashCode().ToString())
                           + " curTrash=" + (cur == null ? "null" : cur.GetHashCode().ToString())
                           + " match=" + ReferenceEquals(inv, cur));
@@ -336,7 +336,7 @@ namespace TraitsProbablyFun
                         if (PlaceOnGround(entry, item))
                         {
                             _oursOnGround.Add(item);
-                            Debug.Log(Plugin.LogTag + " 建在垃圾场上：把 " + item.identifier + " 直接放到垃圾场地面（" + reason + "）");
+                            DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：把 " + item.identifier + " 直接放到垃圾场地面（" + reason + "）");
                             return true;
                         }
                         // 地面放不下 → 继续走下面的货架
@@ -370,13 +370,13 @@ namespace TraitsProbablyFun
                 {
                     // 塞尔皮科线路：食物「送到垃圾场」就记账（物品会被打标记，本体结算时去重）
                     SerpicoDumpFood.OnFoodMovedToGround(item);
-                    Debug.Log(Plugin.LogTag + " 建在垃圾场上：把 " + item.identifier + " 送进货架（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：把 " + item.identifier + " 送进货架（" + reason + "）");
                 }
                 else
                 {
                     // 货架放不进：退回原容器，绝不销毁
                     try { if (from != null) GraphUtils.TryAcceptAll(from, item); } catch { }
-                    Debug.LogWarning(Plugin.LogTag + " 建在垃圾场上：货架放不进，" + item.identifier + " 先留在桶里");
+                    DiagSwitch.Warn(Plugin.LogTag + " 建在垃圾场上：货架放不进，" + item.identifier + " 先留在桶里");
                 }
                 return ok;
             }
@@ -401,7 +401,7 @@ namespace TraitsProbablyFun
             try
             {
                 _stash = new GameGridInventory(12, 9);
-                Debug.Log(Plugin.LogTag + " 建在垃圾场上：暂存货架已建好 12×9（" + _stash.GetHashCode() + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：暂存货架已建好 12×9（" + _stash.GetHashCode() + "）");
             }
             catch (Exception e)
             {
@@ -432,7 +432,7 @@ namespace TraitsProbablyFun
             _lastSeen = "";
             _lastDiag = "";
             _misses = 0;
-            Debug.Log(Plugin.LogTag + " 建在垃圾场上：暂存货架与地面记账已重置（" + reason + "）");
+            DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：暂存货架与地面记账已重置（" + reason + "）");
         }
 
         /// <summary>
@@ -515,11 +515,11 @@ namespace TraitsProbablyFun
                         // 地面放不下：退回货架，别丢
                         try { if (stash.UncheckedAccept(item)) continue; } catch { }
                         try { GraphUtils.TryAcceptAll(entry.backInvinvElement, item); } catch { }
-                        Debug.LogWarning(Plugin.LogTag + " 建在垃圾场上：地面放不下，退到后仓 " + item.identifier);
+                        DiagSwitch.Warn(Plugin.LogTag + " 建在垃圾场上：地面放不下，退到后仓 " + item.identifier);
                     }
                 }
                 if (moved > 0)
-                    Debug.Log(Plugin.LogTag + " 建在垃圾场上：把货架上 " + moved + " 件铺到垃圾场地面（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：把货架上 " + moved + " 件铺到垃圾场地面（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 建在垃圾场上：铺到地面失败 " + e.Message); }
         }
@@ -545,7 +545,7 @@ namespace TraitsProbablyFun
                     }
                 }
                 _oursOnGround.Clear();
-                Debug.Log(Plugin.LogTag + " 建在垃圾场上：离开垃圾场，收回货架 " + moved + " 件（玩家拿走 " + kept
+                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：离开垃圾场，收回货架 " + moved + " 件（玩家拿走 " + kept
                           + " 件，货架放不下转后仓 " + failed + " 件）（" + reason + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 建在垃圾场上：收回失败 " + e.Message); }
@@ -609,7 +609,7 @@ namespace TraitsProbablyFun
                 int after = GraphUtils.FindAllChildrenType<GameItem>(entry.trashcan).Count;
                 if (before > 0 || stashed > 0)
                 {
-                    Debug.Log(Plugin.LogTag + " 建在垃圾场上：夜间清桶 货架 " + stashed + " 件（倒回桶 " + returned
+                    DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：夜间清桶 货架 " + stashed + " 件（倒回桶 " + returned
                               + " 件）→ 桶 " + before + " 件 → 剩 " + after
                               + " 件（危险废料 / 走私暗格里的按原版保留）（" + reason + "）");
                 }

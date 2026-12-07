@@ -67,7 +67,7 @@ namespace TraitsProbablyFun
                 }
                 if (svc == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 稳定合作：这一家的服务行没建出来，电话切换失败（"
+                    DiagSwitch.Warn(Plugin.LogTag + " 稳定合作：这一家的服务行没建出来，电话切换失败（"
                                      + number + "，" + reason + "）");
                     return false;
                 }
@@ -75,7 +75,7 @@ namespace TraitsProbablyFun
                 bool changed = svc.isUsing != on;
                 svc.isUsing = on;
                 SyncMaster("电话切换后同步");
-                Debug.Log(Plugin.LogTag + " 稳定合作：" + number + " 号改成"
+                DiagSwitch.Log(Plugin.LogTag + " 稳定合作：" + number + " 号改成"
                           + (on ? "周二/周五自动上门" : "电话下单（不再自动上门）")
                           + (changed ? "" : "（本来就是这个状态）") + "（" + reason + "）");
                 return true;
@@ -100,7 +100,7 @@ namespace TraitsProbablyFun
                 }
                 var master = Find(MasterServiceId);
                 if (master != null) master.isUsing = on;
-                Debug.Log(Plugin.LogTag + " 稳定合作：面板总开关 → " + (on ? "四家都开" : "四家都关"));
+                DiagSwitch.Log(Plugin.LogTag + " 稳定合作：面板总开关 → " + (on ? "四家都开" : "四家都关"));
             }
             catch (Exception e)
             {
@@ -124,7 +124,7 @@ namespace TraitsProbablyFun
                 if (master.isUsing != any)
                 {
                     master.isUsing = any;
-                    Debug.Log(Plugin.LogTag + " 稳定合作：总开关显示为 " + (any ? "开" : "关") + "（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 稳定合作：总开关显示为 " + (any ? "开" : "关") + "（" + reason + "）");
                 }
             }
             catch (Exception e)
@@ -164,7 +164,7 @@ namespace TraitsProbablyFun
                     var m = Find(MasterServiceId);
                     if (m != null) { try { services.Remove(m); removed++; } catch { } }
                     if (removed > 0)
-                        Debug.Log(Plugin.LogTag + " 稳定合作：特质已不在，收掉 " + removed + " 条开关行（" + reason + "）");
+                        DiagSwitch.Log(Plugin.LogTag + " 稳定合作：特质已不在，收掉 " + removed + " 条开关行（" + reason + "）");
                     return;
                 }
 
@@ -219,7 +219,7 @@ namespace TraitsProbablyFun
                 }
 
                 SyncMaster(reason);
-                if (added) Debug.Log(Plugin.LogTag + " 稳定合作：夜间面板一行「稳定合作」+ 四家隐藏状态（" + reason + "）");
+                if (added) DiagSwitch.Log(Plugin.LogTag + " 稳定合作：夜间面板一行「稳定合作」+ 四家隐藏状态（" + reason + "）");
             }
             catch (Exception e)
             {

@@ -201,7 +201,7 @@ namespace TraitsProbablyFun
                 var client = StoreClientListDict.CreateStoreClient(sup.CourierId);
                 if (client == null)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 稳定合作：造不出送货员 " + sup.CourierId);
+                    DiagSwitch.Warn(Plugin.LogTag + " 稳定合作：造不出送货员 " + sup.CourierId);
                     continue;
                 }
 
@@ -328,7 +328,7 @@ namespace TraitsProbablyFun
                         var node = FindChoiceNode(__result);
                         if (node == null)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 稳定合作：" + sup.Label
+                            DiagSwitch.Warn(Plugin.LogTag + " 稳定合作：" + sup.Label
                                              + " 的原版对话里找不到选项节点，只做日志、不改对话");
                             return;
                         }
@@ -342,7 +342,7 @@ namespace TraitsProbablyFun
                         int budget = MaxBubbles - node.choices.Count;
                         if (budget <= 0)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 稳定合作：" + sup.Label
+                            DiagSwitch.Warn(Plugin.LogTag + " 稳定合作：" + sup.Label
                                              + " 的对话选项已有 " + node.choices.Count + " 条（含第三方），达上限 "
                                              + MaxBubbles + "，本次不追加我们的选项以免电话 UI 越界");
                             return;
@@ -413,7 +413,7 @@ namespace TraitsProbablyFun
                         }
                         else
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 稳定合作：" + sup.Label
+                            DiagSwitch.Warn(Plugin.LogTag + " 稳定合作：" + sup.Label
                                              + " 找不到原版下单菜单，「我要订货」这一条没加");
                         }
 
@@ -504,7 +504,7 @@ namespace TraitsProbablyFun
                     var prefixes = VanillaOrderPrefixes(out var tails);
                     if (prefixes.Count == 0 && tails.Count == 0)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 稳定合作：取不到原版订货台词，无法区分第三方选项，本次不改对话");
+                        DiagSwitch.Warn(Plugin.LogTag + " 稳定合作：取不到原版订货台词，无法区分第三方选项，本次不改对话");
                         return 0;
                     }
 
