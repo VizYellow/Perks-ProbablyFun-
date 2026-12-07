@@ -537,9 +537,15 @@ namespace TraitsProbablyFun
                     txt.font = frame.instruction.font;
                     txt.fontSharedMaterial = frame.instruction.fontSharedMaterial;
                 }
-                // 局内 frame 为 null（开局界面已关）：没有模板字体。TMP 缺字体不报错，
-                // 只会安静地渲染成空白 ⇒ 必须从场景里借一个（同 PresetWindow.EnsureFontFallback）。
-                if (txt.font == null) ApplyFontFallback(txt);
+                // ⚠ 2026-12-07 玩家报「三选一重下还是不显示文字」：以前这里是 `if (txt.font == null)`
+                //   才兜底。但 `AddComponent<TextMeshProUGUI>()` 一建出来就自带 TMP 的默认字体
+                //   （通常是西方字体 / 只有一个缺字形的 atlas）——**`font != null` 但没有任何中文字形**，
+                //   于是兜底被这条件跳过，中文渲染成空白且不报错。模板字体同理：`frame.instruction.font`
+                //   在 REV16 下也可能是那种不带中文的字体。
+                //   现在**无条件走 ApplyFontFallback**：它内部 ① 优先取原版 `FontLoader` 按当前
+                //   locale 给的本语言字体（中/日/韩/notoSans），② 才是缓存，③ 最后才扫场景借一个。
+                //   这样无论模板带的是什么字体，最终都会落到有中文字形的那一个上。
+                ApplyFontFallback(txt);
 
                 txt.fontSize = size;
                 txt.color = color;
@@ -609,7 +615,9 @@ namespace TraitsProbablyFun
                 }
                 if (labelTmp != null)
                 {
-                    if (labelTmp.font == null) ApplyFontFallback(labelTmp);
+                    // 同 MakeText：模板自带的字体可能没有中文字形（font != null 但渲染空白），
+                    // 所以无条件走兜底，优先落到 FontLoader 的本语言字体。
+                    ApplyFontFallback(labelTmp);
                     labelTmp.text = label;
                     // 深色遮罩 / 深色按钮底上统一用浅色字（与 PresetWindow.RowTextColor 同系），
                     // 避免模板文字继承成深墨色后在深底上看不见。
