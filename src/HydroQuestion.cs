@@ -860,9 +860,14 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // ⚠ 2026-12-07 owner「水管水培和自动补种的兼容失效了」：
+                //   以前这里还要求 `slot.handler.gameObject.activeSelf` —— 那是**视觉可见性**，
+                //   会被 `ApplySeedSlots` 在 `show == false`（槽数不足 / 存档多带了槽）时置 false。
+                //   槽一旦被藏过，分发循环就永远 `continue` ⇒ 种子补不进空槽，补种随之失效。
+                //   空不空是**数据层**的事，不该由「格子现在看不看得见」决定（窗口没开时也要能补）。
+                //   保留的判据：槽存在、没有内容物、handler 还活着（死了不能碰）。
                 return slot != null && slot.childItem == null
-                       && slot.handler != null && slot.handler.gameObject != null
-                       && slot.handler.gameObject.activeSelf;
+                       && slot.handler != null && slot.handler.gameObject != null;
             }
             catch { return false; }
         }
