@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
@@ -320,6 +320,78 @@ namespace TraitsProbablyFun
                     return false;
                 }
                 catch { return true; }
+            }
+        }
+
+        // ---------------------------------------------------------------- 暗灯（black_lamp）：墙洞里的暗灯也算
+        // 工坊玩家「Alive」2026-12-07：「海报后面只能放商品有买家吸引效果，灯牌、信物、鉴定证书、暗灯这些都没有用」。
+        // 排查结论（ShowcaseHelper.GetDisplayCasePrediction 全链路核对）：
+        //   · 灯牌（sign_water/food/material/medical/household/firearm…）→ IsShowcaseContainItemById ⇒ 已被 ContainItemByIdPatch 覆盖；
+        //   · 信物（scav_token，引来拾荒客 scavGeneral，每件 +20%）→ GetShowCaseContainItemCount ⇒ 已被 ContainItemCountPatch 覆盖；
+        //   · 鉴定证书 → AppraisalRankHelper.GetDisplayedCertificate ⇒ 已被 DisplayedCertificatePatch 覆盖；
+        //   · **暗灯（black_lamp，引来小偷）→ BlackLampHelper 的三个方法全部只扫 `showcaseElement.childItems`
+        //     （BlackLampHelper.cs:93/:127/:161），墙洞里的暗灯一件都看不见 ⇒ 这是真正的漏网**，下面三个补丁补上。
+        // 暗灯机制（BlackLampHelper.cs:90-139）：按 LAMP_TARGET_TAG（foodThief/pettyThief/thief）计数，
+        //   来访概率 = 盏数 × 基础概率(30/20/10) + 黑市声望/2，封顶 95。补丁只把墙洞的盏数并进去，口径不动。
+
+        /// <summary>墙洞里的暗灯也计入「对某目标的有效盏数」（概率公式的乘数）。</summary>
+        [HarmonyPatch(typeof(BlackLampHelper), nameof(BlackLampHelper.GetLampCountForTarget))]
+        internal static class LampCountPatch
+        {
+            private static void Postfix(string targetId, ref int __result)
+            {
+                if (!Shawshank.Active || string.IsNullOrEmpty(targetId)) return;
+                try
+                {
+                    foreach (var it in HoleItems())
+                    {
+                        if (it == null || it.identifier != BlackLampHelper.BLACK_LAMP_ID) continue;
+                        if (BlackLampHelper.GetTarget(it).Equals(targetId)) __result++;
+                    }
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>墙洞里的暗灯也生成「邀请」条目（原版只遍历展示柜，墙洞暗灯连条目都不会有）。</summary>
+        [HarmonyPatch(typeof(BlackLampHelper), nameof(BlackLampHelper.GetActiveInvitations))]
+        internal static class LampInvitationsPatch
+        {
+            private static void Postfix(List<(string, int)> __result)
+            {
+                if (!Shawshank.Active || __result == null) return;
+                try
+                {
+                    var seen = new HashSet<string>();
+                    foreach (var e in __result) seen.Add(e.Item1);
+                    foreach (var it in HoleItems())
+                    {
+                        if (it == null || it.identifier != BlackLampHelper.BLACK_LAMP_ID) continue;
+                        string target = BlackLampHelper.GetTarget(it);
+                        if (!seen.Add(target)) continue;   // 同一目标只发一条（原版口径）
+                        __result.Add((target, BlackLampHelper.GetChanceForTarget(target)));
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 肖申克：墙洞暗灯邀请判定失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>tooltip 里「(xx%)」的显示判定：墙洞里的暗灯也算「在陈列位」。</summary>
+        // ⚠ IsInDisplayCase 是 private，nameof 引不到，只能写字符串名。
+        [HarmonyPatch(typeof(BlackLampHelper), "IsInDisplayCase")]
+        internal static class LampDisplayCasePatch
+        {
+            private static void Postfix(GameItem item, ref bool __result)
+            {
+                if (__result || !Shawshank.Active || item == null) return;
+                try
+                {
+                    foreach (var it in HoleItems())
+                    {
+                        if (it == item) { __result = true; return; }
+                    }
+                }
+                catch { }
             }
         }
     }
