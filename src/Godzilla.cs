@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -101,7 +101,19 @@ namespace TraitsProbablyFun
 
         internal static bool CanEat(GameItem item)
         {
-            return Active && item != null && item.identifier == WasteId;
+            if (!Active || item == null) return false;
+            try
+            {
+                if (item.identifier != WasteId) return false;
+                // ⚠ 2026-12-07 玩家「晴天雨后」：哥斯拉可以直接吃**商人还没卖给玩家**的核废料桶
+                //   （那个卖废料的商人来自别的 mod）。
+                //   原因：这里以前只判 identifier，没判归属；而吃掉会 `Destroy()` 物品
+                //   ⇒ 等于从商人货架上白蹭一次「今晚 +行动次数」。
+                //   修法：要求「物品本身 + 它所在的容器链」都属于玩家（和本 mod 其它交互一致，
+                //   如魅惑菇拖拽、烟草税加价都用同一口径）。商人柜台/货架上的桶因此吃不到了。
+                return GeneralHelper.IsItemEffectivelyOwned(item);
+            }
+            catch { return false; }
         }
 
         /// <summary>
