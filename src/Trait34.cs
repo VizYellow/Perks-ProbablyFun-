@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -701,68 +701,84 @@ namespace TraitsProbablyFun
         }
 
         // =====================================================================================
-        // ③ 装修 dsp_renovation（cost=2）—— owner 2026-11-28 改规格后的版本：
-        //    「第一周不会有顾客，房东也不会收租。开局获得店铺翻新I。」
-        //    （旧版的「基础吸引力 +100」作废；「普通顾客」也改成「顾客」一个都不来。）
+        // ③ 装修 dsp_renovation（cost=2）
+        //    「开场解锁店铺翻新 I。第一周不会有普通顾客，房东也不会收租。」
+        //    （旧版的「基础吸引力 +100」已作废；旧实现请见下面「为什么重做」。）
         //
-        //    a) 开局从第 **-6** 天起：
-        //       官方入口 = `PlayerStore.startingDay`（PlayerStore.cs:188，`[ES3NonSerializable]`，
-        //       不是存档字段）→ `StartNewGame()` 里 `StoreStation.Instance.dayCounter = startingDay`
-        //       （PlayerStore.cs:806）。我们在 `StartNewGame` 的 Postfix 里把两者都改成 -6；
-        //       `StoreStation.dayCounter` 是 `[ES3Serializable]`（StoreStation.cs），所以负数跟着存档走，
-        //       读档后仍是同一套（不需要额外的 ModData 标记，跨读档天然稳）。
-        //    b) 天数 < 1 时不来顾客：判据就是 `StoreStation.dayCounter < 1`。
-        //       拦在 `StoreClientManager.GetNormalCustomerCount()`（StoreClientManager.cs:1390）的 Postfix 里归零
-        //       —— 它只喂「随机顾客」那条（StoreClientManager.cs:1346 `HandleNormalClient`）。
-        //       非跳过教程的档本来就有一段引导期保护（`!skipIntro && dayCounter <= 13` 直接 return，
-        //       StoreClientManager.cs:1371），**会漏的只有 skipIntro 档**（那里只挡 `dayCounter == 1`），
-        //       所以这一条正好补上那个洞。
-        //    c) 开局获得「店铺翻新I」：原版 `RENOVATION1`
-        //       （NetworkUpgradeList.cs:1123 `CreateRenovation1()`，成本常数 RENOVATION1_COST=500，
-        //       吸引力常数 RENOVATION_ATTRACTIVENESS=150）。
-        //       走 `NetworkUpgrade.Unlock()`（NetworkUpgrade.cs:880-897）：`state = 2` + 跑
-        //       `NetworkUpgradeList.UnlockActions["RENOVATION1"]`（NetworkUpgradeList.cs:460-464
-        //       `baseStoreAttractiveness += 150`）+ `ModHook.FireOnNetworkUpgradeUnlocked`。
-        //       ⚠ 不用 `MarkUnlockedSilently`（NetworkUpgrade.cs:1094-1099）—— 它只写 state、**不跑加成**。
-        //    d) 房东不收租：租金日**不是**靠 `dayUntilRent` 触发的 —— `PayRentCheck()` 在全工程没有代码
-        //       调用方（只有定义 PlayerStore.cs:1460），真正的开关是
-        //       `AdvCalendarUIManager.HandleInnateEvent()` 里的 `PlayerStore.Instance.IsPayingRent()`
-        //       （AdvCalendarUIManager.cs:158）再 `dayCounter % 7 == 0` 激活/排队租金日（:161-175）。
-        //       从 -6 起算，第一个 `%7==0` 恰好是 **day 0**（第一周最后一天），所以「-6 之后租金日自然还没到」
-        //       并**不**成立 ⇒ 必须补这一刀：`IsPayingRent()` 的 Postfix 在 day < 1 时返回 false，
-        //       租金日事件既不激活也不入队（真正的扣款入口 `OnRentPaid` 也就不会被走到）。
+        // ⚠ 2026-12-09 重做（玩家报「点了装修，进游戏是**负 7 天**开局，开门营业**客人为 0**，
+        //    我找了好久才发现是这个玩意搞的」）。旧实现是「把 dayCounter 压到 -6」，用
+        //    「天数 < 1」来表示第一周。两个症状是同一条因果，不是两个 bug：
         //
-        // ⚠ 负天数影响面（owner 要求写清；已按 _dump\game_now 全量扫过 `dayCounter % 7` / `/ 7`）：
-        //   · 会「坏」但不崩：`StoreCalendar.GetDayOfWeek()`（StoreCalendar.cs:49-61）的 switch 只覆盖 0..6，
-        //     负数落 `_ => "Error"` ⇒ 第一周 HUD 会显示 "Error"。本文件用 Postfix 做归一化修文本。
-        //   · 周常见（`%7==N` 的商贩/事件、银行分红 Dividend.cs:82、股东分红 ShareholderHelper.cs:82、
-        //     彩票 `%7==6`、AfterhourEventDefinition.cs:66 的星期枚举强转）在第一周全部为 false ⇒ 静默不触发。
-        //   · `StoreService` 费用用 `dayCounter / 10`、`/ 5`（StoreService.cs:247-267），负数向零截断 ⇒ 略便宜
-        //     （owner 2026-11-28 明确：**知道就行，不用修**）。
-        //   · `StoreStation.StartDay()` 的 `dayCounter % 5 == 0`（StoreStation.cs:65）在 day=-5 命中
-        //     （负模为 0），会走 `wrongfulReportCount--`，无该计数时为无感。
-        //   · 未发现负下标 / 数组越界路径（switch 都带 `_`，取模只做等值比较）。
-        //   · 日历条的「周首日」推算（AdvCalendarUIManager.cs:117-120）会错位一周 —— 纯视觉，
-        //     owner 2026-11-28 决定只修星期文本、这条接受。
+        // ① 客人为什么是 0（dayCounter 被压进负数 ⇒ 原版所有「按天精确匹配」的调度全部落空）：
+        //    · `StoreClientManager.HandleClientFromIntro()`（StoreClientManager.cs:1050-1152）
+        //      整段是 `dayCounter == 1..14` 才发引导客人（导师/食物小贩/记者/发明家…）；
+        //    · `HandleSkipClient()`（:573-603）是 `dayCounter == 1 / 2 / 4 / 5`；
+        //    · `HandleSupplierClient()`（:1449 `dayCounter == 7`）、`HandleStoryLine` 那一串
+        //      （:1161-1193 全是 `== 3/5/10/12/…`）、`StorylineSchedule`（:152 按天数解算）；
+        //    · `StoreShutterButton.OnShutterDoorOpenMorning()`（:132-176）也是逐日比较发教程道具。
+        //    起步 -6 ⇒ 这一大批「等于某一天」的判断一条都不命中（既不是 1 也不是 7），
+        //    开门后 `clientStack` 里**一个人都没有**；再叠上我们自己的
+        //    `GetNormalCustomerCount()` 归零 ⇒ 玩家看到的就是「开门营业客人为 0」。
+        //
+        // ② 为什么是「负 7 天」：
+        //    dayCounter 从 -6 起算，要连睡 7 次「结束这一天」才到第 1 天 —— 整个开局 7 天全在 0 以下。
+        //    而 `StoreStation.dayCounter` 是 `[ES3Serializable]`（StoreStation.cs:23）⇒ 负数直接写进存档；
+        //    原版所有按 `dayCounter % 7` / `dayCounter / 10` / `%7==N` 算的东西也全落进负数区间：
+        //      · `StoreCalendar.GetDayOfWeek()`（StoreCalendar.cs:49-61）switch 只覆盖 0..6，
+        //        负数落 `_ => "Error"` ⇒ HUD 第一周星期显示 "Error"；
+        //      · `AdvCalendarUIManager.OpenUI()` 的周首日推算（:117-123）在 C# 负模下恒 = 1
+        //        ⇒ 日历条渲染成 -6..7（连「第 0 天」都画出来了）；
+        //      · `StoreService` 夜间服务价（`dayCounter/10 + 3` 等，StoreService.cs:247-267）向零截断 ⇒ 略便宜。
+        //    为了把这些掰回来，旧版又补了 5 个补丁（星期文本归一化 + 4 处「显示层临时 +7」），
+        //    CalendarGuard 里还额外「临时 -7」—— 玩家在任何一处看到 -6 / -7 / 第 0 天，
+        //    都只是这套「偏移值 + 再打补丁」的必然产物。
+        //
+        // 修法（改「表示法」，而不是继续在外围打补丁）：**dayCounter 一个都不动**，原版该 1 就是 1。
+        // 「第一周」用 `dayCounter <= 7` 这个自然窗口表达（第 1..7 天），需要拦的只剩三件事：
+        //   a) 普通顾客：`GetNormalCustomerCount()`（:1390）的 Postfix 归零 —— 它只喂随机顾客那条
+        //      （:1346 `HandleNormalClient`）。非跳过教程的档原版本来就 `dayCounter <= 13` 不派普通顾客
+        //      （:1371），所以这条真正的作用是补上 skipIntro 档（那边只挡 `dayCounter == 1`）。
+        //   b) 租金：房东上门有两条路，两条都用「天数」判，都在第一周内堵住 ——
+        //      ① `IsPayingRent()` Postfix 返回 false：`AdvCalendarUIManager.HandleInnateEvent()`
+        //         （:158-175）既不激活也不排队 rent_day（真正扣款的 `OnRentPaid` 也就走不到）；
+        //      ② `GetRentDayCounter()` Postfix +7：它 = `(7 - dayCounter % 7) % 7`（PlayerStore.cs:1509-1513），
+        //         第 7 天正好 `%7 == 0` ⇒ 0（交租日）。第一周内 +7 ⇒ 读到 7，
+        //         `StoreClientManager.CheckRentDay()`（:510 / :549 的 `== 0`）自然不成立。
+        //         （旧版为此专门挂过一个 CheckRentDay 前缀，现在不需要了 —— 从判据本身修掉。）
+        //         顺带 HUD 与日历面板的「还有几天交租」（`mech_calendar_due_in_days` /
+        //         `GetFormattedDayDisplay`）也变成真话：第 1 天 13 天、第 7 天 7 天、第 8 天 6 天。
+        //         ⚠ 房贷（`isPayingMortgage` 的 `mortgage_payment`，:179-192）不在这条线上，
+        //           那是「还贷」不是「收租」，第一周照旧 —— owner 的规格只写房东。
+        //   c) 开局送「店铺翻新 I」：原版 `RENOVATION1`
+        //      （NetworkUpgradeList.cs:1123 `CreateRenovation1()`，RENOVATION1_COST=500、
+        //      RENOVATION_ATTRACTIVENESS=150）。走 `NetworkUpgrade.Unlock()`（NetworkUpgrade.cs:882-898）：
+        //      `state = 2` + 跑 `NetworkUpgradeList.UnlockActions["RENOVATION1"]`
+        //      （:460-464 `baseStoreAttractiveness += 150`）+ `ModHook.FireOnNetworkUpgradeUnlocked`。
+        //      ⚠ 不用 `MarkUnlockedSilently`（:1091-1097）—— 它只写 state、**不跑加成**。
+        //
+        // 显示层：dayCounter 不再有负数 ⇒ 旧的「星期文本归一化」「4 处显示层临时 +7」
+        // 以及 CalendarGuard 里那段「临时 -7」**全部删除**（它们只服务于负数，
+        // 留着就是下一次偏移 bug 的温床）。
         // =====================================================================================
         internal static bool RenovationActive => SafeHas(StartingOptions.PerkRenovation);
 
-        /// <summary>第一周 = 天数还没到 1（起始日被压到 -6，所以 -6..0 共 7 天）。</summary>
-        internal static bool BeforeDayOne()
+        /// <summary>第一周 = 开局第 1..7 天（dayCounter 走原版口径，不偏移）。</summary>
+        internal static bool InFirstWeek()
         {
             try
             {
                 if (!RenovationActive) return false;
                 var station = StoreStation.Instance;
-                return station != null && station.dayCounter < 1;
+                return station != null && station.dayCounter >= 1 && station.dayCounter <= FirstWeekLastDay;
             }
             catch { return false; }
         }
 
-        private const int RenovationStartDay = -6;
+        /// <summary>第一周的最后一天：dayCounter 1..7（第 7 天正是 `%7 == 0` 的交租日）。</summary>
+        private const int FirstWeekLastDay = 7;
         private const string Renovation1Id = "RENOVATION1";
 
-        /// <summary>开局：起始日压到 -6 + 直接拥有「店铺翻新I」。</summary>
+        /// <summary>开局：起始日保持原版第 1 天 + 直接拥有「店铺翻新 I」。</summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.StartNewGame))]
         internal static class RenovationStartPatch
         {
@@ -771,26 +787,13 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (__instance == null || !RenovationActive) return;
-                    var station = StoreStation.Instance;
-                    if (station == null) return;
 
-                    // 80 天环游地球（dsp_around_world_80）自己会把 dayCounter 拨到 80
-                    // （AroundTheWorld80.cs:53，调用点在 StartingOptions.cs:741，晚于 StartNewGame）。
-                    // 两个一起选时以 80 天局为准：不压 -6，否则开局天数会被我们改掉。
-                    if (SafeHas(StartingOptions.PerkAroundWorld80))
-                    {
-                        DiagSwitch.Log(Plugin.LogTag + " 装修：本局同时选了 80 天环游地球 → 不压起始日（以第 80 天为准）");
-                        return;
-                    }
-
-                    __instance.startingDay = RenovationStartDay;
-                    station.dayCounter = RenovationStartDay;
-                    // 面板上的「还有几天交租 / 还有几天还贷」读的是这两个计数（AdvCalendarUIManager.cs:263-273
-                    // → GetFormattedDayDisplay），StartNewGame 原本是 6 / 12（PlayerStore.cs:819-820）。
-                    // 起始日整体前移 7 天，这里也 +7，否则第一周会显示「还有 -7 天」这种负数。
-                    __instance.dayUntilRent = 6 + 7;
-                    __instance.dayUntilLoan = 12 + 7;
-                    DiagSwitch.Log(Plugin.LogTag + " 装修：起始日压到第 " + RenovationStartDay + " 天（day<1 期间无顾客、无租金）");
+                    // ⚠ 这里**故意不碰** `startingDay` / `StoreStation.dayCounter` / `dayUntilRent`。
+                    //   旧版把 startingDay 与 dayCounter 都写成 -6（并给两个倒计时 +7），
+                    //   结果就是玩家报的「负 7 天开局 + 开门 0 客人」：原版每一条
+                    //   `dayCounter == 1/2/7/…` 的引导客人调度全部落空。详见上面 ③ 的整段说明。
+                    DiagSwitch.Log(Plugin.LogTag + " 装修：起始日保持原版第 " + __instance.startingDay
+                              + " 天（第一周 = 第 1.." + FirstWeekLastDay + " 天，期间无普通顾客、房东不收租）");
 
                     // 开局送「店铺翻新I」：Unlock() 会跑 baseStoreAttractiveness += 150 的官方加成
                     try
@@ -809,11 +812,11 @@ namespace TraitsProbablyFun
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 装修：送「店铺翻新I」失败 " + e.Message); }
                 }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 装修：起始日调整失败 " + e.Message); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 装修：开局发放失败 " + e.Message); }
             }
         }
 
-        /// <summary>day < 1 时普通/随机顾客一个都不生成。</summary>
+        /// <summary>第一周内普通/随机顾客一个都不生成。</summary>
         [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.GetNormalCustomerCount))]
         internal static class RenovationNoCustomerPatch
         {
@@ -821,48 +824,47 @@ namespace TraitsProbablyFun
             {
                 try
                 {
-                    if (!BeforeDayOne()) return;
+                    if (!InFirstWeek()) return;
                     if (__result == 0) return;
                     int before = __result;
                     __result = 0;
-                    DiagSwitch.Log(Plugin.LogTag + " 装修：day<1 不生成顾客（" + before + " → 0）");
+                    DiagSwitch.Log(Plugin.LogTag + " 装修：第一周不生成普通顾客（" + before + " → 0）");
                 }
                 catch { }
             }
         }
 
         /// <summary>
-        /// 【审计 2026-11-26 定位的第二条路径】day < 1 时连 `CheckRentDay()` 一起跳过。
+        /// 第一周内「还有几天交租」读到的是交租日 ⇒ 让 `GetRentDayCounter()` 读到 7。
         ///
-        /// 房东上门有两条路：
-        ///   ① `AdvCalendarUIManager.HandleInnateEvent()` 激活/排队 `rent_day` 事件
-        ///      （AdvCalendarUIManager.cs:158-175）—— 上一条 IsPayingRent 的 Postfix 已经挡住；
-        ///   ② **`StoreClientManager.CheckRentDay()`**（StoreClientManager.cs:508-560）——
-        ///      每天生成客户时被调用（StoreClientManager.cs:187），判据是 `GetRentDayCounter() == 0`
-        ///      （:510），而 `GetRentDayCounter()`（PlayerStore.cs:1509-1513）= `(7 - dayCounter % 7) % 7`
-        ///      ⇒ **`dayCounter % 7 == 0` 时就是 0**。装修把起始日压到 -6，day 0（第一周最后一天）
-        ///      正好 `0 % 7 == 0` → 房东照样上门。这条之前漏了。
-        /// 同一天这里还会塞 merchant（:540）和可能的 loan_shark（:546-…），「第一周无顾客」应当全挡，
-        /// 所以直接跳过整个方法最干净。
-        /// 另：`RenovationStartPatch` 里把 `dayUntilRent` 改成 13 **对判定无效** —— GetRentDayCounter()
-        /// 不读 dayUntilRent，它只用于日历面板显示「还有几天交租」。
+        /// 房东上门有两条路，这是第二条（详见上面 ③ 的 b 段）：
+        ///   · `AdvCalendarUIManager.HandleInnateEvent()` 那条由 `IsPayingRent()` 的 Postfix 挡住
+        ///     （:158-175 既不激活也不排队 rent_day）；
+        ///   · `StoreClientManager.CheckRentDay()`（StoreClientManager.cs:508-553）每天生成客户时被调
+        ///     （:187），判据是 `GetRentDayCounter() == 0`（:510 / :549），而
+        ///     `GetRentDayCounter()`（PlayerStore.cs:1509-1513）= `(7 - dayCounter % 7) % 7`
+        ///     ⇒ 第 7 天 `7 % 7 == 0` 就是 0 = 交租日，房东/商人照样上门。
+        /// 所以在第一周把返回值改成 7：任何 `== 0` 的判据都不成立，也不会有别的 `== N` 判据误命中；
+        /// 顺带 `StartOfDayUIManager`（:101-111）与日历面板（AdvCalendarUIManager.cs:263-273）的
+        /// 「还有几天交租」也终于显示真实天数（第 1 天 13 天、第 7 天 7 天，第 8 天起回到原版口径）。
+        /// ⚠ 房贷（`isPayingMortgage` 的 `mortgage_payment`，AdvCalendarUIManager.cs:176-193）不走这条，
+        ///   那是「还贷」不是「收租」，第一周照旧 —— owner 的规格只写了房东。
         /// </summary>
-        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.CheckRentDay))]
-        internal static class RenovationNoRentDayClientPatch
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetRentDayCounter))]
+        internal static class RenovationRentDayCounterPatch
         {
-            private static bool Prefix()
+            private static void Postfix(ref int __result)
             {
                 try
                 {
-                    if (!BeforeDayOne()) return true;
-                    DiagSwitch.Log(Plugin.LogTag + " 装修：day<1，跳过 CheckRentDay（房东/商人/放债人不来）");
-                    return false;
+                    if (!InFirstWeek()) return;
+                    __result = FirstWeekLastDay;
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
-        /// <summary>day < 1 时不当「该交租的人」，租金日事件不激活也不入队。</summary>
+        /// <summary>第一周内不当「该交租的人」，租金日事件不激活也不入队。</summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.IsPayingRent))]
         internal static class RenovationNoRentPatch
         {
@@ -871,145 +873,30 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!__result) return;
-                    if (!BeforeDayOne()) return;
+                    if (!InFirstWeek()) return;
                     __result = false;
                 }
                 catch { }
             }
         }
 
-        /// <summary>负天数的星期文本归一化：原版 switch 只认 0..6，负数会显示 "Error"。</summary>
-        [HarmonyPatch(typeof(StoreCalendar), nameof(StoreCalendar.GetDayOfWeek))]
-        internal static class RenovationWeekdayPatch
-        {
-            private static readonly string[] WeekdayKeys =
-            {
-                "mech_calendar_sunday",     // 0
-                "mech_calendar_monday",     // 1
-                "mech_calendar_tuesday",    // 2
-                "mech_calendar_wednesday",  // 3
-                "mech_calendar_thursday",   // 4
-                "mech_calendar_friday",     // 5
-                "mech_calendar_saturday",   // 6
-            };
-
-            private static void Postfix(ref string __result)
-            {
-                try
-                {
-                    if (!RenovationActive) return;
-                    var station = StoreStation.Instance;
-                    if (station == null || station.dayCounter >= 0) return;
-                    int idx = ((station.dayCounter % 7) + 7) % 7;
-                    __result = LocHelper.GetLocalizedMechanic(WeekdayKeys[idx]);
-                }
-                catch { }
-            }
-        }
-
         // =====================================================================================
-        // ④ 显示层「第几天」归一化（owner 2026-11-28 追加要求）
+        // ④ 显示层「第几天」：**2026-12-09 整段删除**（详见上面 ③ 的 ② 段）
         //
-        // 内部 `dayCounter` 从 -6 起算，但玩家看到的**不能是「第 -6 天」**。
-        // 做法：只在这几个**纯展示**方法执行期间把 `dayCounter` 临时 +7，方法一结束就还原
-        //   （用 Finalizer 而不是 Postfix：方法抛异常也会还原，避免把移位后的值留在存档字段里）。
-        //   归一化后开局显示「第 1 天」，星期也顺势对上（`dayCounter % 7` 用移位后的值）。
+        // 旧版这里挂 4 个补丁（EndOfDayUIManager.InitUI / StoreCalendar.Update /
+        // RunSummaryUI.BuildOverview 三个「执行期间把 dayCounter 临时 +7、Finalizer 还原」，
+        // 加 SavePreviewData.GenerateData 的「dayCount +7」），外加
+        // `RenovationWeekdayPatch`（负数时把星期文本从 "Error" 归一化回 mech_calendar_*）。
         //
-        // 已归一化的显示点（逐个核实过，都是在方法体内直接读 `StoreStation.Instance.dayCounter`）：
-        //   · `EndOfDayUIManager.InitUI()`（EndOfDayUIManager.cs:164-172，`ui_end_of_day` + 天数）
-        //   · `StoreCalendar.Update()`（StoreCalendar.cs:27-44，`mech_calendar_day` + 星期）
-        //   · `RunSummaryUI.BuildOverview(...)`（RunSummaryUI.cs:387，`ui_run_summary_days_survived`）
-        //   · `SavePreviewData.GenerateData()`（SavePreviewData.cs:61-73，`dayCount`，**存档预览里的天数**；
-        //     这条不需要移位，直接 Postfix 把字段 +7）
-        //
-        // 没动的显示点（已知，写清楚免得以后当成新 bug）：
-        //   · `AdvCalendarUIManager.OpenUI()` 的日历条周首日推算（AdvCalendarUIManager.cs:117-123）——
-        //     负天数下「本周第一天」会算成 1，日历条整体错位一周。**owner 2026-11-28 知情并同意先不动。**
-        //   · `CalendarDayElement.SetElement(...)` 每天格子里的数字同样按内部天数排（属于上面那条日历条）。
-        //   · `StartOfDayUIManager` / 交租提示读的是 `GetRentDayCounter()`（= dayUntilRent 口径），
-        //     本来就不显示 dayCounter，无需处理；`dayUntilRent/dayUntilLoan` 已在开局补了 +7
-        //     （见 RenovationStartPatch），所以不会出现「还有 -7 天」。
-        //   · `LouOperativeHelper` 里带 dayCounter 的那串是**开发者日志**，玩家看不到，不动。
+        // 它们全部只服务于「dayCounter 被压成负数」这一个前提。现在 dayCounter 走原版口径
+        // （开局就是第 1 天，第 7 天 `%7 == 0` 是礼拜日），原版那几处显示天然正确，
+        // 补丁留着反而有两个害处：
+        //   · `StoreCalendar.Update()` 每帧都在跑，Prefix/Finalizer 里改的是**存档字段**
+        //     `StoreStation.dayCounter`（[ES3Serializable]）—— 同期任何读 dayCounter 的代码
+        //     都会看到临时偏移值（例如同一帧里的顾客调度、夜间服务算价）；
+        //   · 一旦有人再引入负数（例如第二个改天数的特质），这套「偏移 + 补丁」还会再复制一遍。
+        // ⇒ 与「负天数」一起连根删掉，显示层交还原版。
         // =====================================================================================
-        private static int _displayShiftDepth;
-        private static bool _displayShiftApplied;
-        private static int _displayShiftSavedDay;
-
-        private static void PushDisplayDay()
-        {
-            _displayShiftDepth++;
-            if (_displayShiftDepth != 1 || _displayShiftApplied) return;
-            try
-            {
-                if (!RenovationActive) return;
-                var station = StoreStation.Instance;
-                if (station == null) return;
-                int raw = station.dayCounter;
-                if (raw >= 0) return;                 // 已经是正常天数（比如 80 天局）→ 不动
-                _displayShiftSavedDay = raw;
-                station.dayCounter = raw + 7;         // -6 → 1，开局就显示第 1 天
-                _displayShiftApplied = true;
-            }
-            catch { }
-        }
-
-        private static void PopDisplayDay()
-        {
-            if (_displayShiftDepth > 0) _displayShiftDepth--;
-            if (_displayShiftDepth > 0 || !_displayShiftApplied) return;
-            _displayShiftApplied = false;
-            try
-            {
-                var station = StoreStation.Instance;
-                if (station != null) station.dayCounter = _displayShiftSavedDay;
-            }
-            catch { }
-        }
-
-        /// <summary>每日结算面板标题上的天数（EndOfDayUIManager.cs:171）。</summary>
-        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.InitUI))]
-        internal static class RenovationDayDisplayEndOfDay
-        {
-            private static void Prefix() { PushDisplayDay(); }
-            private static void Finalizer() { PopDisplayDay(); }
-        }
-
-        /// <summary>HUD 日历上的「第 N 天 星期X」（StoreCalendar.cs:42）。</summary>
-        // 目标方法是 `private void Update()`（StoreCalendar.cs:27），nameof 跨程序集取不到私有成员
-        // ⇒ 用字符串名（项目里已有先例，如 Byproduct.cs:1019 的 "TryAddDirectSellingItemToTable"）。
-        [HarmonyPatch(typeof(StoreCalendar), "Update")]
-        internal static class RenovationDayDisplayCalendar
-        {
-            private static void Prefix() { PushDisplayDay(); }
-            private static void Finalizer() { PopDisplayDay(); }
-        }
-
-        /// <summary>局末结算里的「存活天数」（RunSummaryUI.cs:387）。</summary>
-        // `private static void BuildOverview(...)`（RunSummaryUI.cs:355）同样是私有 ⇒ 用字符串名。
-        [HarmonyPatch(typeof(RunSummaryUI), "BuildOverview")]
-        internal static class RenovationDayDisplayRunSummary
-        {
-            private static void Prefix() { PushDisplayDay(); }
-            private static void Finalizer() { PopDisplayDay(); }
-        }
-
-        /// <summary>存档预览里的天数（SavePreviewData.cs:67）。</summary>
-        [HarmonyPatch(typeof(SavePreviewData), nameof(SavePreviewData.GenerateData))]
-        internal static class RenovationDayDisplaySavePreview
-        {
-            private static void Postfix(SavePreviewData __result)
-            {
-                try
-                {
-                    if (__result == null) return;
-                    if (!RenovationActive) return;
-                    var station = StoreStation.Instance;
-                    if (station == null || station.dayCounter >= 0) return;
-                    __result.dayCount = station.dayCounter + 7;
-                }
-                catch { }
-            }
-        }
 
         // =====================================================================================
         // 装修诊断（owner 2026-11-27 报「第一周房东还是来收租」且日志里**一行装修日志都没有**）
