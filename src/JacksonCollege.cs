@@ -6,10 +6,12 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 杰克逊大专（-1，花 1 点，绿）：owner 2026-12-05 设计稿
-    ///   「杰克逊的供货商加价减半，电池和电流转换器不会加价。
-    ///     杰克逊出售的劣质模组更多且打折20%。
-    ///     劣质模组多的量受王尔德人脉网络里杰克逊博士相关升级的影响。」
+    /// 杰克逊大专（-1，花 1 点，绿）：owner 2026-12-08 削弱后的定稿
+    ///   「杰克逊的供货商加价减半，出售的劣质模组更多且为其打折20%。」
+    ///
+    /// 削弱内容（owner 2026-12-08）：**删掉「电池 / 电流转换器完全不加价」那一条**，
+    ///   现在它们和别的货一样只享受「加价减半」。对应的 `IsBattery` / `IsCurrentConverter`
+    ///   判定与免加价分支已整段移除，别再按 id/类型特判。
     ///
     /// 反编译核实的原版机制：
     ///   ① 供货商加价 = `Difficulty.Rules.inventorMarkup`（Difficulty.cs:223/267/311/355 = 0 / 15 / 50 / 100），
@@ -18,20 +20,14 @@ namespace TraitsProbablyFun
     ///      贴它的是杰克逊库存的生成回调 `StoreClientList.cs:458-...` 里的
     ///      `storeClient.onItemAddedToWeighted`（对象进客户区那一刻）。
     ///      ⇒ 本特质的「加价减半」= 把这个特征的值从 `inventorMarkup` 改成 `inventorMarkup / 2`。
-    ///   ② 电池 / 电流转换器**不加价**：同一处回调里，按物品 id / 类型跳过、不贴特征。
-    ///      电池 id：`battery_ext100` / `battery_dis100` / `sbattery100` / `battery_hyp`
-    ///      （MiscItemDirectory.cs:158/197/...，都过 `PowerHelper.InitPowerSourceItem` ⇒ 带 `POWER_SOURCE` 标签或类型）；
-    ///      电流转换器 id = `current_converter`（MiscItemDirectory.cs:212），
-    ///      由 `CurrentConverterHelper.InitCurrentConverter` 打上自己的标签。
-    ///      ⇒ 判定用**类型/标签**而不是 id 白名单（mod 加的同类电池也能吃到）。
-    ///   ③ 劣质模组（`system_module_corrupt` / `system_module_ruined`）更多：
+    ///   ② 劣质模组（`system_module_corrupt` / `system_module_ruined`）更多：
     ///      原版在 `PlaceInventorInventory` 里是 `RNG.Roll(15)` ×2（corrupt）+ `RNG.Roll(15)`（ruined）
     ///      （StoreClientList.cs:1795/1811/1815，且要求 `dayCounter >= 10`）。
     ///      ⇒ 多出来的量按「杰克逊博士相关升级」加成：`StoreClientData.GetDrJacksonInvestmentBonus()`
     ///      （JACKSON1 → +10、JACKSON2 → +20，NetworkUpgradeList.cs:442/449）
     ///      与 `CurrentConverterHelper.GetJacksonStockCount()`（1 → 2 → 3，随 JACKSON1/JACKSON2）
     ///      两者各加一次概率/常量，见下方 `ExtraRollBonus()` 与 `ExtraCount()`。
-    ///   ④ 劣质模组打折 20%：贴 `ItemFeatureList.Discount(-20)`（FeatureType.TemporaryBuying、Market 阶段）。
+    ///   ③ 劣质模组打折 20%：贴 `ItemFeatureList.Discount(-20)`（FeatureType.TemporaryBuying、Market 阶段）。
     /// </summary>
     internal static class JacksonCollege
     {
@@ -51,33 +47,6 @@ namespace TraitsProbablyFun
         private const string JunkModuleTag = "MODULE";   // 兜底：模组类物品的类型
 
         // ---------------------------------------------------------------- 判定
-
-        /// <summary>电池：原版所有电池都走 `PowerHelper.InitPowerSourceItem`（带 power_source 标签）。</summary>
-        private static bool IsBattery(GameItem item)
-        {
-            try
-            {
-                if (item == null) return false;
-                if (item.IsGameItemType("POWER_SOURCE")) return true;
-                if (item.IsTag("power_source_item_energy")) return true;
-                // 兜底按 id（mod 加的电池可能换标签）
-                string id = item.identifier;
-                return !string.IsNullOrEmpty(id) && id.IndexOf("battery", StringComparison.OrdinalIgnoreCase) >= 0;
-            }
-            catch { return false; }
-        }
-
-        /// <summary>电流转换器：原版唯一 id `current_converter`，类型/标签都由 InitCurrentConverter 打。</summary>
-        private static bool IsCurrentConverter(GameItem item)
-        {
-            try
-            {
-                if (item == null) return false;
-                if (string.Equals(item.identifier, "current_converter", StringComparison.Ordinal)) return true;
-                return item.IsGameItemType("CURRENT_CONVERTER");
-            }
-            catch { return false; }
-        }
 
         /// <summary>劣质模组：原版那两个 id，或带模组类型但质量档是 corrupt/ruined。</summary>
         private static bool IsJunkModule(GameItem item)
@@ -138,7 +107,7 @@ namespace TraitsProbablyFun
             return levels;
         }
 
-        // ---------------------------------------------------------------- ① 加价减半 + ② 免加价 + ④ 打折
+        // ---------------------------------------------------------------- ① 加价减半 + ③ 打折
 
         /// <summary>
         /// 杰克逊库存里「物品进客户区」的那一刻：把原版贴上去的 inventorMarkup 改造。
@@ -156,15 +125,6 @@ namespace TraitsProbablyFun
 
                     // 只处理「供货商加价」这个特征（identifier = inventorMarkup）
                     if (!string.Equals(itemFeature.identifier, "inventorMarkup", StringComparison.Ordinal)) return;
-
-                    // ② 电池 / 电流转换器：直接不贴（加价为 0）
-                    if (IsBattery(__instance) || IsCurrentConverter(__instance))
-                    {
-                        itemFeature.SetPreExposedValueMod(0);
-                        itemFeature.SetValueModifier(0);
-                        DiagSwitch.Log(Plugin.LogTag + " 杰克逊大专：免加价 —— " + __instance.identifier);
-                        return;
-                    }
 
                     // ① 其它物品加价减半（原值 ×0.5，向零取整）
                     int orig = itemFeature.GetFakeValueModifier();

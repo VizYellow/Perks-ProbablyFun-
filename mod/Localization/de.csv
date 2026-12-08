@@ -574,7 +574,7 @@ dsp_fa_call_quit_reply,"Ach, gut dass es nichts ist."
 
 dsp_prohibition_crime_alcohol,Illegaler Schmuggel (Alkohol)
 dsp_jackson_college_name,Jackson (Berufsfachschule)
-dsp_jackson_college_description,"Jacksons Lieferantenzuschlag ist halbiert, Batterien und Stromwandler werden nie aufgeschlagen. Jackson verkauft mehr minderwertige Module und gibt 20% Rabatt darauf."
+dsp_jackson_college_description,"Jacksons Lieferantenzuschlag ist halbiert. Jackson verkauft mehr minderwertige Module und gibt 20% Rabatt darauf."
 dsp_star_crossed_pick_title,Nach den Sternen greifen: Woche {0} — Wähle einen Perk
 dsp_perk_chooser_title,Nach den Sternen greifen: Perk waehlen
 dsp_perk_chooser_confirm,Bestaetigen
