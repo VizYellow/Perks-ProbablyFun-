@@ -1,4 +1,4 @@
-# Spécialité de départ : Distributeur
+﻿# Spécialité de départ : Distributeur
 # Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
 dsp_distributor_name,Distributeur
 dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
@@ -453,7 +453,7 @@ dsp_vampire_bc_bags,poches de sang {0}
 dsp_tainted_witness_name,Témoin compromis
 dsp_tainted_witness_description,Après avoir tué un augmenté ou fait un signalement valide : progression de l'enquête -10
 dsp_summon_anytime_name,Toujours disponible
-dsp_summon_anytime_description,"**[OBSOLETE]** Le jeu ajoute un perk au meme effet dans une version beta ; celui-ci sera retire des que l'autre sortira. Ne le prenez pas.\nTous les contacts viennent immediatement et leurs temps de recharge sont reduits d'un jour."
+dsp_summon_anytime_description,"Tous les contacts viennent immediatement dans votre magasin. Les temps de recharge des contacts sont reduits d'un jour."
 dsp_summon_anytime_line,Pousse-toi.
 dsp_fifth_republic_name,La 5e République
 dsp_fifth_republic_description,"Chaque semaine, un événement « Augmentation du budget de la sécurité » apparaît. Le jour où il apparaît, il y a toujours une inspection surprise."

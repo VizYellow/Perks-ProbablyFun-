@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributore
 dsp_distributor_description,"Durante la formazione sotto Il Mentore lavoravi già con gli agenti dei fornitori. Controllare la filiera ti dà un passo di vantaggio."
@@ -453,7 +453,7 @@ dsp_vampire_bc_bags,sacche di sangue {0}
 dsp_tainted_witness_name,Testimone compromesso
 dsp_tainted_witness_description,Dopo aver ucciso un aumentato o aver presentato una denuncia valida: progresso delle indagini -10
 dsp_summon_anytime_name,Sempre reperibile
-dsp_summon_anytime_description,"**[OBSOLETO]** Il gioco sta aggiungendo in una beta un perk con lo stesso effetto; questo verra rimosso quando arrivera quello. Non sceglierlo.\nTutti i contatti arrivano subito e i tempi di ricarica calano di un giorno."
+dsp_summon_anytime_description,"Tutti i contatti arrivano subito nel tuo negozio. I tempi di ricarica dei contatti sono ridotti di un giorno."
 dsp_summon_anytime_line,Levati.
 dsp_fifth_republic_name,La 5ª Repubblica
 dsp_fifth_republic_description,"Ogni settimana appare un evento ""Aumento del budget della sicurezza"". Il giorno in cui appare, c'è sempre un'ispezione a sorpresa."

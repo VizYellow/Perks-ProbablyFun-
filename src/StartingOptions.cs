@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -611,7 +611,11 @@ namespace TraitsProbablyFun
             AddPerk(PerkTaintedWitness, 0, StartingPerk.StartingPerkType.POSITIVE);
             // 随叫随到：-1 绿框（owner 2026-11-25；2026-11-26 owner 明确改为正面/绿）。效果由 SummonAnytime 懒挂的两个补丁实现
             // （联系人冷却 -1 天 / 叫了立刻上门，有顾客时先赶走并播「别挡道。」）
-            AddPerk(PerkSummonAnytime, 1, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-26：应为**正面（绿）**，不是负面红
+            // owner 2026-12-08：与原版新特质「供货商人脉」（supplier_connection）互斥
+            //   （两者都在「供货商/联系人来访」这条线上，同时选等于双份）。原版那条定义里没有
+            //   incompatiblePerks，反方向由 SpecPerkExclusion.EnsureSummonAnytimeExclusion 运行期补上。
+            AddPerk(PerkSummonAnytime, 1, StartingPerk.StartingPerkType.POSITIVE,
+                new[] { SpecPerkExclusion.SupplierConnectionId });   // owner 2026-11-26：应为**正面（绿）**，不是负面红
 
             // ---- #34（owner 2026-11-28）----
             // 囤货居奇：cost=3（花 3 点）→ 界面显示 -3，绿（本质是「不吃对我们不利的事件修正」= 好处）
@@ -677,6 +681,8 @@ namespace TraitsProbablyFun
             SundayBlessing.EnsureVanillaExclusion();
             // 瘾君子 ↔ 原版四种成瘾的双向互斥（owner 2026-11-28 口径 a）：原版注册表运行期补 incompatiblePerks
             Addict.EnsureVanillaExclusion();
+            // 随叫随到 ↔ 原版「供货商人脉(supplier_connection)」双向互斥（owner 2026-12-08）
+            SpecPerkExclusion.EnsureSummonAnytimeExclusion("注册时");
             DiagSwitch.Log(Plugin.LogTag + " registered scenarios " + ScenarioId + " / " + CrackerScenario.ScenarioId + " + " + PerkIds.Length + " perks");
         }
 

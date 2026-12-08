@@ -110,5 +110,61 @@ namespace TraitsProbablyFun
             catch { }
             return false;
         }
+
+        // ---------------------------------------------------------------- 随叫随到 ↔ 供货商人脉
+
+        /// <summary>
+        /// owner 2026-12-08：**随叫随到**也要和原版 `supplier_connection` 互斥。
+        ///
+        /// 这一对是**特质 ↔ 特质**，可以直接用原版自己的 `incompatiblePerks`（不用像经销商那样靠界面剔除）：
+        ///   · 我们这边：`AddPerk(PerkSummonAnytime, …, new[] { SupplierConnectionId })` 已经在注册时写了；
+        ///   · 原版那边：`SupplierConnection()`（`StartingPerkList.cs`）定义里**没有** incompatiblePerks
+        ///     （2026-12-08 反编译核实：只有 id/cost/type 三个字段），所以要在这里运行期补一条，
+        ///     否则「先选供货商人脉 → 随叫随到」方向不会置灰。
+        ///
+        /// 判据与做法同 `SundayBlessing.EnsureVanillaExclusion`（项目里已有的同类助手）：
+        /// 遍历 `StartingPerkList.Perks`，找到原版那条定义，往它的 incompatiblePerks 里加我们的 id。
+        /// 幂等（已存在就跳过），找不到就打一行诊断（说明原版表结构变了）。
+        /// </summary>
+        internal static void EnsureSummonAnytimeExclusion(string reason)
+        {
+            try
+            {
+                if (StartingPerkList.Perks == null) StartingPerkList.InitStartingPerk();
+                var perks = StartingPerkList.Perks;
+                if (perks == null) return;
+                for (int i = 0; i < perks.Count; i++)
+                {
+                    var p = perks[i];
+                    if (p == null || !string.Equals(p.id, SupplierConnectionId, StringComparison.Ordinal)) continue;
+                    if (p.incompatiblePerks == null) p.incompatiblePerks = new List<string>();
+                    if (!p.incompatiblePerks.Contains(StartingOptions.PerkSummonAnytime))
+                    {
+                        p.incompatiblePerks.Add(StartingOptions.PerkSummonAnytime);
+                        DiagSwitch.Log(Plugin.LogTag + " 随叫随到：已在原版「供货商人脉」上加互斥 "
+                                   + StartingOptions.PerkSummonAnytime + "（" + reason + "）");
+                    }
+                    return;
+                }
+                DiagSwitch.Warn(Plugin.LogTag + " 随叫随到：特质表里没找到原版「供货商人脉」，互斥未补");
+            }
+            catch (Exception e)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 随叫随到：补互斥失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 打开特质界面时补一次（`StartingPerkList.Perks` 可能在这之前才初始化完）。
+        /// 顺带做「经销商专精 ↔ 供货商人脉」那两条的时机对齐。
+        /// </summary>
+        [HarmonyPatch(typeof(NewGamePerksUI), "Rebuild")]
+        internal static class EnsureExclusionsOnRebuildPatch
+        {
+            private static void Prefix()
+            {
+                EnsureSummonAnytimeExclusion("特质界面重建");
+            }
+        }
     }
 }

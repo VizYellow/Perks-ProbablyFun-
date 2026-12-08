@@ -1,4 +1,4 @@
-# 開始時の専精：ディストリビューター
+﻿# 開始時の専精：ディストリビューター
 # 用語は公式英語に準拠：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,ディストリビューター
 dsp_distributor_description,"導師のもとで修業していた頃から、すでに取引先の担当者たちと懇意にしていた。供給網を握れば、一歩先を行ける。"
@@ -453,7 +453,7 @@ dsp_vampire_bc_bags,血液パック {0}
 dsp_tainted_witness_name,訳あり証人
 dsp_tainted_witness_description,改造体を殺害するか有効な通報をした後、調査進捗-10
 dsp_summon_anytime_name,呼べば即来
-dsp_summon_anytime_description,"**【廃止予定】** ゲーム本体が beta 版で同効果の特性を追加します。そちらが正式版に入った時点でこの特性は削除されます。選択しないでください。\nすべての連絡先がすぐに来店し、連絡先のクールダウンが1日短くなります。"
+dsp_summon_anytime_description,"すべての連絡先がすぐに店に来ます。連絡先のクールダウンが1日短くなります。"
 dsp_summon_anytime_line,どけ。
 dsp_fifth_republic_name,第五共和国
 dsp_fifth_republic_description,毎週「治安部の予算増加」イベントが発生する。そのイベントが発生した日は必ず抜き打ち検査がある。
