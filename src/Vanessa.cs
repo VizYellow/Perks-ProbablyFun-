@@ -138,7 +138,7 @@ namespace TraitsProbablyFun
             //   这里额外把「读不到 = 不抑制」写明确，并补一行诊断，方便玩家再报时定位。
             try
             {
-                string v = SaveFiles.IndexLoad<string>(OffKey, null);
+                string v = Persist.LoadString(OffKey, null);
                 if (!string.IsNullOrEmpty(v)) return v == "1";
             }
             catch (Exception e)

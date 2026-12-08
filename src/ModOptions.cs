@@ -53,13 +53,13 @@ namespace TraitsProbablyFun
             _loaded = true;
             try
             {
-                string v = SaveFiles.IndexLoad<string>(StoreKey, "0");
+                string v = Persist.LoadString(StoreKey, "0");
                 _uiScale = v != "0";
             }
             catch { _uiScale = false; }
             try
             {
-                string p = SaveFiles.IndexLoad<string>(StorePercentKey, "115");
+                string p = Persist.LoadString(StorePercentKey, "115");
                 int n;
                 if (int.TryParse(p, out n)) _uiScalePercent = Mathf.Clamp(n, 100, 150);
             }
@@ -70,7 +70,7 @@ namespace TraitsProbablyFun
         {
             EnsureLoaded();
             _uiScale = on;
-            try { SaveFiles.IndexSave<string>(StoreKey, on ? "1" : "0"); } catch { }
+            try { Persist.SaveString(StoreKey, on ? "1" : "0"); } catch { }
             DiagSwitch.Log(Plugin.LogTag + " 设置：界面放大 = " + (on ? "开" : "关"));
             try { PerkUIScale.Reapply(); } catch { }
         }
@@ -80,7 +80,7 @@ namespace TraitsProbablyFun
             EnsureLoaded();
             int n = Mathf.Clamp(Mathf.RoundToInt(pct), 100, 150);
             _uiScalePercent = n;
-            try { SaveFiles.IndexSave<string>(StorePercentKey, n.ToString()); } catch { }
+            try { Persist.SaveString(StorePercentKey, n.ToString()); } catch { }
             DiagSwitch.Log(Plugin.LogTag + " 设置：放大百分比 = " + n + "%");
             try { PerkUIScale.Reapply(); } catch { }
         }
@@ -120,7 +120,7 @@ namespace TraitsProbablyFun
                     delegate { return !SharedCigarette.MenuHookDisabled(); },
                     delegate (bool on)
                     {
-                        try { SaveFiles.IndexSave<string>(SharedCigarette.MenuOffKey, on ? "0" : "1"); } catch { }
+                        try { Persist.SaveString(SharedCigarette.MenuOffKey, on ? "0" : "1"); } catch { }
                         DiagSwitch.Log(Plugin.LogTag + " 设置：有烟同享右键菜单 hook = " + (on ? "开" : "关"));
                     },
                     delegate { return Text("dsp_option_share_cigarette_menu_off_tooltip", "开启=菜单里保留「散烟」那一行；关闭=彻底不往右键菜单加行（特质本身的预算/声望效果仍然生效）。菜单里那条「-」多出来的问题可以靠它绕开。"); });
@@ -146,7 +146,7 @@ namespace TraitsProbablyFun
                     delegate { return Vanessa.Suppressed(); },
                     delegate (bool on)
                     {
-                        try { SaveFiles.IndexSave<string>(Vanessa.OffKey, on ? "1" : "0"); } catch { }
+                        try { Persist.SaveString(Vanessa.OffKey, on ? "1" : "0"); } catch { }
                         DiagSwitch.Log(Plugin.LogTag + " 设置：不要梵妮莎 = " + (on ? "开（她不再上门）" : "关（正常上门）"));
                     },
                     delegate { return Text("dsp_option_vanessa_off_tooltip", "开启=这位卖 AI 模组的商人不再上门；关闭=「百万大军」照常会来她。特质本身的改造人翻倍等效果不受影响。"); });
@@ -161,7 +161,7 @@ namespace TraitsProbablyFun
                     delegate { return Jackie.UseVanillaRingLength(); },
                     delegate (bool on)
                     {
-                        try { SaveFiles.IndexSave<string>(Jackie.RingLenKey, on ? "1" : "0"); } catch { }
+                        try { Persist.SaveString(Jackie.RingLenKey, on ? "1" : "0"); } catch { }
                         Jackie.ResetRingLenCache();   // 立即生效（StartCalling 每次重读开关）
                         DiagSwitch.Log(Plugin.LogTag + " 设置：成龙响铃长度 = " + (on ? "原版（1~5 秒随机）" : "默认（7 秒固定）"));
                     },

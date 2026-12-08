@@ -972,7 +972,7 @@ namespace TraitsProbablyFun
             //   同时兼容老的 ModData 键（谁先置 1 都算关）。
             try
             {
-                string v = SaveFiles.IndexLoad<string>(MenuOffKey, null);
+                string v = Persist.LoadString(MenuOffKey, null);
                 if (!string.IsNullOrEmpty(v)) return v == "1";
             }
             catch { }

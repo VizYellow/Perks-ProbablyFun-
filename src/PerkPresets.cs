@@ -279,7 +279,7 @@ namespace TraitsProbablyFun
         internal static string NameOf(int slot)
         {
             string n = null;
-            try { n = SaveFiles.IndexLoad<string>(NameKey(slot), null); } catch { }
+            try { n = Persist.LoadString(NameKey(slot), null); } catch { }
             if (!string.IsNullOrEmpty(n)) return n;
             return PresetLabel("dsp_preset_unnamed", "未命名");
         }
@@ -289,12 +289,12 @@ namespace TraitsProbablyFun
 
         private static void SetName(int slot, string name)
         {
-            try { SaveFiles.IndexSave<string>(NameKey(slot), string.IsNullOrEmpty(name) ? "" : name.Trim()); } catch { }
+            try { Persist.SaveString(NameKey(slot), string.IsNullOrEmpty(name) ? "" : name.Trim()); } catch { }
         }
 
         internal static string IdsOf(int slot)
         {
-            try { return SaveFiles.IndexLoad<string>(PresetKey(slot), null); } catch { return null; }
+            try { return Persist.LoadString(PresetKey(slot), null); } catch { return null; }
         }
 
         internal static int CountOf(int slot)
@@ -327,14 +327,14 @@ namespace TraitsProbablyFun
         internal static int LastSlot()
         {
             int v = 1;
-            try { v = SaveFiles.IndexLoad<int>(LastSlotKey, 1); } catch { }
+            try { v = Persist.LoadInt(LastSlotKey, 1); } catch { }
             if (v < 1 || v > SlotCount) v = 1;
             return v;
         }
 
         private static void TouchSlot(int slot)
         {
-            try { SaveFiles.IndexSave<int>(LastSlotKey, slot); } catch { }
+            try { Persist.SaveInt(LastSlotKey, slot); } catch { }
         }
 
         // ---------------------------------------------------------------- 内置示例
@@ -367,18 +367,18 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (SaveFiles.IndexLoad<int>(SeededKey, 0) == 1) return;
+                if (Persist.LoadInt(SeededKey, 0) == 1) return;
                 int added = 0;
                 for (int i = 0; i < DefaultPresetIds.Length && i < SlotCount; i++)
                 {
                     int slot = i + 1;
                     string existing = IdsOf(slot);
                     if (!string.IsNullOrEmpty(existing)) continue;   // 玩家自己有东西 → 不动
-                    SaveFiles.IndexSave<string>(PresetKey(slot), string.Join(",", DefaultPresetIds[i]));
+                    Persist.SaveString(PresetKey(slot), string.Join(",", DefaultPresetIds[i]));
                     SetName(slot, DefaultPresetNames[i]);
                     added++;
                 }
-                SaveFiles.IndexSave<int>(SeededKey, 1);
+                Persist.SaveInt(SeededKey, 1);
                 if (added > 0)
                     DiagSwitch.Log(Plugin.LogTag + " 开局预设：已内置 " + added + " 套示例组合（"
                               + string.Join(" / ", DefaultPresetNames) + "），可覆盖或改名");
@@ -409,7 +409,7 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                SaveFiles.IndexSave<string>(PresetKey(slot), string.Join(",", ids));
+                Persist.SaveString(PresetKey(slot), string.Join(",", ids));
                 TouchSlot(slot);
                 Say("已存到 " + NumberOf(slot) + "「" + NameOf(slot) + "」：" + ids.Count + " 个特质");
                 DiagSwitch.Log(Plugin.LogTag + " 开局预设：" + NumberOf(slot) + " 已保存 [" + string.Join(",", ids) + "]");
@@ -509,8 +509,8 @@ namespace TraitsProbablyFun
                 // ⚠ 写空串而不是 null（审查 F9）：null 在这个 ES3 版本里会落成 null 值，
                 //   万一读回时类型对不上，SaveFiles 会把**整份存档索引**当损坏隔离重建
                 //   （SaveFiles.cs:394-395 → TryHealIndex → QuarantineFile:466），玩家的存档列表会整屏消失。
-                SaveFiles.IndexSave<string>(PresetKey(slot), "");
-                SaveFiles.IndexSave<string>(NameKey(slot), "");
+                Persist.SaveString(PresetKey(slot), "");
+                Persist.SaveString(NameKey(slot), "");
                 Say(PresetLabel("dsp_preset_deleted", "已删除") + "：" + old);
                 DiagSwitch.Log(Plugin.LogTag + " 开局预设：已删除 " + NumberOf(slot) + "「" + old + "」（原有 " + n + " 个特质）");
             }

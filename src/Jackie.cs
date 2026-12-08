@@ -322,7 +322,7 @@ namespace TraitsProbablyFun
             if (_useVanillaRingLen.HasValue) return _useVanillaRingLen.Value;
             bool v = false;
             // 读索引键照 Vanessa.Suppressed 的口径：`SaveFiles.IndexLoad<T>`（IndexSave 只写不读）。
-            try { v = SaveFiles.IndexLoad<string>(RingLenKey, "0") == "1"; } catch { }
+            try { v = Persist.LoadString(RingLenKey, "0") == "1"; } catch { }
             _useVanillaRingLen = v;
             return v;
         }

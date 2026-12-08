@@ -34,9 +34,7 @@
        `files` 不在 Retiring 列表（那是 reflection-external / native / dynamic-code / threads），
        所以仍然可以声明；代价是订阅者会看到一次权限提示，需要手动允许。
        注意：我们仍然**没有**任何 System.IO 调用，改的是「存档读写要走游戏给的 SaveFiles 门面」。 -->
-  <Capabilities>
-    <Capability>files</Capability>
-  </Capabilities>
+    <Capabilities />
 </Mod>
 
 
