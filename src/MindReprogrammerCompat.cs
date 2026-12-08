@@ -103,6 +103,86 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// 心灵重编程器里**豁免「星」际迷航（`dsp_startrak`）的互斥关系**。
+        ///
+        /// 玩家报告（2026-12-08）：「这个星际迷航导致心智重编里面的特性全无法添加……也只有下面
+        /// 这三个可以添加，也无法移除星际迷航」。
+        ///
+        /// 根因链（反编译核实）：
+        ///   · 星际迷航注册时把**几乎所有特质**都塞进了自己的 `incompatiblePerks`
+        ///     （`StartingOptions.StartrakIncompatibles()`，设计上就是「与其他所有特质互斥」）；
+        ///   · 原版 `MindReprogrammerHelper.CanApply()` 会调 `FindIncompatibleActivePerk(definition)`，
+        ///     而后者**双向**检查：`definition.incompatiblePerks.Contains(active.id)` 以及
+        ///     `active.incompatiblePerks.Contains(definition.id)`；
+        ///     玩家身上有星际迷航时，第二个判断对几乎所有候选都成立 ⇒ `CanApply` 恒 false ⇒ 全灰。
+        ///   · 同时 `Apply()` 移除已激活特质那条路也被 `CanApply` 挡着 ⇒ 连它自己也卸不掉。
+        ///
+        /// owner 2026-12-08 拍板（方案 A）：**在重编程器这一侧豁免**——互斥是「开局选特质」的概念，
+        /// 局内花重编程器重编不该被一个开局特质一票否决。做法：只在判定期间把星际迷航的
+        /// `incompatiblePerks` 临时清空（`finally` 还原），离开这个方法就恢复原样，
+        /// 开局选特质界面的互斥行为**完全不受影响**。
+        /// </summary>
+        internal static class StartrakReprogrammerExemption
+        {
+            /// <summary>判定期间把星际迷航的互斥表摘掉，返回原表（null = 没动过）。</summary>
+            internal static List<string> Suppress()
+            {
+                try
+                {
+                    if (!StartingPerk.IsPerkActive(StartingOptions.PerkStartrak)) return null;
+                    var defs = StartingPerkList.AllPerkDefinitionsWithMods();
+                    if (defs == null) return null;
+                    foreach (var p in defs)
+                    {
+                        if (p == null || !string.Equals(p.id, StartingOptions.PerkStartrak, StringComparison.Ordinal)) continue;
+                        if (p.incompatiblePerks == null || p.incompatiblePerks.Count == 0) return null;
+                        var saved = p.incompatiblePerks;
+                        p.incompatiblePerks = null;
+                        return saved;
+                    }
+                }
+                catch { }
+                return null;
+            }
+
+            /// <summary>还原互斥表。</summary>
+            internal static void Restore(List<string> saved)
+            {
+                if (saved == null) return;
+                try
+                {
+                    var defs = StartingPerkList.AllPerkDefinitionsWithMods();
+                    if (defs == null) return;
+                    foreach (var p in defs)
+                    {
+                        if (p == null || !string.Equals(p.id, StartingOptions.PerkStartrak, StringComparison.Ordinal)) continue;
+                        if (p.incompatiblePerks == null) p.incompatiblePerks = saved;
+                        return;
+                    }
+                }
+                catch { }
+            }
+
+            [HarmonyPatch(typeof(MindReprogrammerHelper), "CanApply")]
+            internal static class CanApplyExemptionPatch
+            {
+                private static void Prefix(out List<string> __state) { __state = Suppress(); }
+                private static void Postfix(List<string> __state) { Restore(__state); }
+            }
+
+            /// <summary>
+            /// `GetBlockTooltip` 也读互斥表来写「为什么不能选」的提示；
+            /// 判定期间同样豁免，否则界面会显示「与『星』际迷航互斥」而实际可以选。
+            /// </summary>
+            [HarmonyPatch(typeof(MindReprogrammerHelper), "GetBlockTooltip")]
+            internal static class BlockTooltipExemptionPatch
+            {
+                private static void Prefix(out List<string> __state) { __state = Suppress(); }
+                private static void Postfix(List<string> __state) { Restore(__state); }
+            }
+        }
+
+        /// <summary>
         /// 依赖**房产状态**的特质闸门：这些只在「还没处置店铺产权」时才有意义。
         ///
         /// owner 2026-12-08：「房贷 / 自建房这种要检查当前有没买房什么的」。

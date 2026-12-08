@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Los periódicos ahora cuentan como agente de f
 dsp_newspaper_recipe_taste,Poco apetecible
 dsp_newspaper_recipe_tooltip_flux,"Agente de flujo (básico): un aditivo práctico que aumenta la pureza del mineral metálico al usarlo mientras fundes. Se consume en el proceso."
 dsp_newspaper_recipe_tooltip_yeast,"Levadura sintética: una sustancia ilegal que puede sustituir a la levadura para fermentar vino ligeramente cancerígeno a muy bajo coste. Solo necesita agua."
-dsp_mortgage_description,Compras la tienda al empezar con una deuda de 7000 creditos.
+dsp_mortgage_description,"Compras la tienda al empezar con una deuda de 7000 creditos. Se paga en 14 semanas a 500 creditos por semana hasta liquidarla."
 dsp_self_built_name,"Autoconstruida"
 dsp_self_built_description,"La propiedad es tuya desde el principio, pero el coste base de la electricidad y la limpieza pasa a ser de 10 créditos, más 5 por cada nivel de dificultad por encima de la dificultad base. Necesitas 2000 créditos para resolver la disputa inmobiliaria y obtener la escritura."
 dsp_selfbuilt_dispute_paid,Aquí tienes 2000 créditos. La escritura es mía.

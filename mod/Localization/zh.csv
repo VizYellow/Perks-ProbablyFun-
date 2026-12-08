@@ -38,7 +38,7 @@ dsp_newspaper_recipe_description,报纸现在被视为助熔剂、合成酵母�
 dsp_newspaper_recipe_taste,难以下咽
 dsp_newspaper_recipe_tooltip_flux,助熔剂（基础）：实用的添加剂，在冶炼时使用可提高金属矿石的纯度。会在过程中被消耗。
 dsp_newspaper_recipe_tooltip_yeast,合成酵母：一种非法物质，可以用来代替酵母，以极其廉价的方式生产带有轻微致癌性的酒。只需加水即可。
-dsp_mortgage_description,开局以7000债务买下店铺。
+dsp_mortgage_description,开局以7000债务买下店铺。这笔债务分14周偿还，每周500信用点，直到还清。
 dsp_self_built_name,自建房
 dsp_self_built_description,初始拥有店铺，但是供电和清洁服务的基础费用变为10信用点，每比基础难度提高一个难度额外增加5信用点。你需要2000信用点处理房产纠纷以获得房产证。
 dsp_selfbuilt_dispute_paid,这是2000信用点，房产证归我了。

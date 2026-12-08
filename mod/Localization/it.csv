@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"I giornali ora contano come agente flussante, 
 dsp_newspaper_recipe_taste,Poco appetitoso
 dsp_newspaper_recipe_tooltip_flux,"Agente flussante (base): un additivo pratico che aumenta la purezza del minerale metallico se usato durante la fusione. Viene consumato nel processo."
 dsp_newspaper_recipe_tooltip_yeast,"Lievito sintetico: una sostanza illegale che può sostituire il lievito per produrre a pochissimo prezzo un vino leggermente cancerogeno. Basta solo acqua."
-dsp_mortgage_description,Compri il negozio all'inizio con un debito di 7000 crediti.
+dsp_mortgage_description,"Compri il negozio all'inizio con un debito di 7000 crediti. Si estingue in 14 settimane a 500 crediti a settimana."
 dsp_self_built_name,"Costruito da sé"
 dsp_self_built_description,"Sei proprietario dell'immobile fin dall'inizio, ma il costo base di elettricità e pulizia diventa di 10 crediti, più 5 per ogni livello di difficoltà superiore a quello base. Ti servono 2000 crediti per risolvere la disputa immobiliare e ottenere l'atto."
 dsp_selfbuilt_dispute_paid,Ecco 2000 crediti. L'atto è mio.

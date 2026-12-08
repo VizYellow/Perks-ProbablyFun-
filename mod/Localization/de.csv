@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Zeitungen zählen jetzt als Flussmittel, als s
 dsp_newspaper_recipe_taste,Unappetitlich
 dsp_newspaper_recipe_tooltip_flux,"Flussmittel (Basis): ein praktisches Zusatzmittel, das die Reinheit von Metallerz erhöht, wenn man es beim Schmelzen verwendet. Es wird dabei verbraucht."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetische Hefe: eine illegale Substanz, die Hefe ersetzen kann, um sehr billig leicht krebserregenden Wein zu brauen. Sie braucht nur Wasser."
-dsp_mortgage_description,Du kaufst den Laden zu Beginn mit 7000 Credits Schulden.
+dsp_mortgage_description,"Du kaufst den Laden zu Beginn mit 7000 Kredit Schulden. Die Schuld wird ueber 14 Wochen mit 500 Krediten pro Woche abbezahlt, bis sie getilgt ist."
 dsp_self_built_name,"Selbst gebaut"
 dsp_self_built_description,"Du besitzt das Grundstück von Anfang an, aber die Grundkosten für Strom und Reinigung betragen 10 Credits, plus 5 weitere für jede Schwierigkeitsstufe über der Basisschwierigkeit. Du brauchst 2000 Credits, um den Immobilienstreit zu klären und die Urkunde zu erhalten."
 dsp_selfbuilt_dispute_paid,Hier sind 2000 Credits. Die Urkunde gehört mir.

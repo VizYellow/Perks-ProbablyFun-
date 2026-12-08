@@ -38,7 +38,7 @@ dsp_newspaper_recipe_description,"Newspapers now count as a flux agent, syntheti
 dsp_newspaper_recipe_taste,Unappetizing
 dsp_newspaper_recipe_tooltip_flux,"Flux agent (Basic): a practical additive that raises the purity of metal ore when used while smelting. It is consumed in the process."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetic yeast: an illegal substance that can replace yeast to brew slightly carcinogenic wine very cheaply. Water is all it needs."
-dsp_mortgage_description,You buy the store at the start of the run with a 7000 credit debt.
+dsp_mortgage_description,"You buy the store at the start of the run with a 7000 credit debt. It is paid off over 14 weeks at 500 credits per week until it is cleared."
 dsp_self_built_name,"Self-Built"
 dsp_self_built_description,"You own the property from the start, but the base cost of power and janitorial services becomes 10 credits, plus 5 more for each difficulty step above the base difficulty. You need 2000 credits to settle the property dispute and obtain the deed."
 dsp_selfbuilt_dispute_paid,Here are 2000 credits. The deed is mine.

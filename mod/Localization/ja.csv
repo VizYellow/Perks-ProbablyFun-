@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"新聞は融剤、合成イースト、そし�
 dsp_newspaper_recipe_taste,飲み込みにくい
 dsp_newspaper_recipe_tooltip_flux,"融剤（ベーシック）：精錬時に使うと金属鉱石の純度を高める実用的な添加物。使用すると消費される。"
 dsp_newspaper_recipe_tooltip_yeast,"合成イースト：イーストの代わりに使える違法物質。ごく安価に、わずかに発がん性のある酒を造れる。必要なのは水だけ。"
-dsp_mortgage_description,開始時に7000クレジットの借金で店を買い取ります。
+dsp_mortgage_description,"開始時に7000クレジットの借金で店を買い取る。借金は14週かけて毎週500クレジットずつ返済する。"
 dsp_self_built_name,"自前物件"
 dsp_self_built_description,最初から店舗の所有権を持つが、電力と清掃サービスの基本費用は10クレジットになり、基本難易度より1段階ごとに5クレジット加算される。不動産紛争を解決して権利書を得るには2000クレジットが必要。
 dsp_selfbuilt_dispute_paid,ここに2000クレジット。権利書はもらった。

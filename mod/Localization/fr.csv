@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Les journaux comptent désormais comme fondant
 dsp_newspaper_recipe_taste,Fadeur
 dsp_newspaper_recipe_tooltip_flux,"Fondant (basique) : un additif pratique qui augmente la pureté du minerai métallique lorsqu'il est utilisé pendant la fonte. Il est consommé dans l'opération."
 dsp_newspaper_recipe_tooltip_yeast,"Levure synthétique : une substance illégale qui remplace la levure pour brasser à très bas prix un vin légèrement cancérigène. Il ne lui faut que de l'eau."
-dsp_mortgage_description,Vous achetez la boutique au debut avec une dette de 7000 credits.
+dsp_mortgage_description,"Vous achetez le magasin au debut avec une dette de 7000 credits. Elle se rembourse sur 14 semaines a 500 credits par semaine jusqu'a extinction."
 dsp_self_built_name,"Autoconstruit"
 dsp_self_built_description,"Vous êtes propriétaire des lieux dès le départ, mais le coût de base de l'électricité et de l'entretien passe à 10 crédits, plus 5 par niveau de difficulté au-dessus de la difficulté de base. Il vous faut 2000 crédits pour régler le litige immobilier et obtenir l'acte de propriété."
 dsp_selfbuilt_dispute_paid,Voici 2000 crédits. L'acte est à moi.
