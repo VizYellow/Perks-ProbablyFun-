@@ -715,6 +715,36 @@ namespace TraitsProbablyFun
         ///   它按当前语言返回正确的 TMP_FontAsset（zh → simplifiedChineseFont、ja → japaneseFont…）。
         ///   这才是原版界面自己在用的字体来源，比自己猜一个可靠。
         /// </summary>
+        /// <summary>这个字体资产有没有中文字形（没有就当它不能画中文）。</summary>
+        private static bool HasCjk(TMP_FontAsset font)
+        {
+            if (font == null) return false;
+            try { return font.HasCharacter('中'); } catch { return false; }
+        }
+
+        /// <summary>
+        /// 在内存里所有 TMP 字体资产中找一个**有中文字形**的（`Resources.FindObjectsOfTypeAll` 只读，
+        /// 不改任何资产的 fallback 表、不动文件）。找不到返回 null。
+        /// 说明：没有采用「给所有字体追加 fallback」那套全局改法，因为那会改变整个游戏的字体渲染；
+        /// 这里只用于我们自己新建的那几个 TMP 文字。
+        /// </summary>
+        private static TMP_FontAsset FindCjkFont()
+        {
+            try
+            {
+                var fonts = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
+                if (fonts == null) return null;
+                for (int i = 0; i < fonts.Length; i++)
+                {
+                    var f = fonts[i];
+                    if (f == null) continue;
+                    if (HasCjk(f)) return f;
+                }
+            }
+            catch { }
+            return null;
+        }
+
         private static void ApplyFontFallback(TextMeshProUGUI txt)
         {
             if (txt == null) return;
@@ -736,15 +766,26 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                // ② 缓存（FontLoader 拿不到时才用）
-                if (txt.font == null && _fbFont != null)
+                // ② 缓存 / ③ 场景扫描：**必须"有中文字形"才认**
+                //   ⚠ 2026-12-07 玩家报「每周三选一面板只有图片、没有文字」：
+                //   旧逻辑只在 `txt.font == null` 时才用缓存，而模板克隆来的字体**非空但没有中文字形**
+                //   （NotoSans-Medium SDF 这类只有拉丁字符），于是 `if (txt.font != null) return;`
+                //   直接带着没中文的字体返回 → 文字全空白。现在改成按"有没有中文字形"判。
+                if (!HasCjk(txt.font))
                 {
-                    txt.font = _fbFont;
-                    if (_fbMat != null) txt.fontSharedMaterial = _fbMat;
+                    var cjk = (_fbFont != null && HasCjk(_fbFont)) ? _fbFont : FindCjkFont();
+                    if (cjk != null)
+                    {
+                        _fbFont = cjk;
+                        _fbMat = cjk.material;
+                        txt.font = _fbFont;
+                        if (_fbMat != null) txt.fontSharedMaterial = _fbMat;
+                        return;
+                    }
                 }
-                if (txt.font != null) return;
+                if (HasCjk(txt.font)) return;
 
-                // ③ 兜底：场景里任意一个带字体的 TMP（可能是西方字体，但至少不是空）
+                // ③ 实在找不到中文字体：退回"场景里任意一个有字体的 TMP"，至少不是空（可能显示方块）
                 var all = Resources.FindObjectsOfTypeAll<TextMeshProUGUI>();
                 if (all == null) return;
                 for (int i = 0; i < all.Length; i++)
