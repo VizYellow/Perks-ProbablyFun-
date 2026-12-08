@@ -3,7 +3,7 @@
   <ID>traits_probably_fun</ID>
   <Name>更多特质：可能是神人</Name>
   <Author>ASUS</Author>
-  <ModVersion>0.9.853</ModVersion>
+  <ModVersion>0.9.854</ModVersion>
   <Description>新增2个专精。
 新增96个特质。</Description>
   <GameVersions>
@@ -25,7 +25,18 @@
        未声明的权限…请审阅并启用」。现在改用游戏给 mod 的合规通道
        `ModHelper.WriteModDataFileText`（只写进 persistentDataPath\ModData\<modId>\），
        我们的 DLL 里一个 System.IO 引用都没有 —— 不要再往源码里加 File/Directory/Path/StreamWriter，
-       也别用 ES3.Save(带路径) / ES3Settings(path)。 -->  <Capabilities />
+       也别用 ES3.Save(带路径) / ES3Settings(path)。 -->    <!-- ⚠ 2026-12-08 真实事故：游戏更新到 VERSION 101-Rev2 / Scanner 5 后，本 mod 被整包拒绝——
+       "使用了清单文件中未声明的权限：读取或写入此电脑上任意位置的文件 (files)"。
+       触发点是 `SaveFiles.IndexLoad` / `SaveFiles.IndexSave`（存档目录里的键值，我们用来存
+       mod 设置项「界面放大」与「开局预设」）。这两个 API 在旧扫描器里是放行的，Scanner v5 把它
+       归到 `files` 能力下。
+       处置：按官方指引**声明 files**（提示原文就是「模组作者需要更新清单文件」）。
+       `files` 不在 Retiring 列表（那是 reflection-external / native / dynamic-code / threads），
+       所以仍然可以声明；代价是订阅者会看到一次权限提示，需要手动允许。
+       注意：我们仍然**没有**任何 System.IO 调用，改的是「存档读写要走游戏给的 SaveFiles 门面」。 -->
+  <Capabilities>
+    <Capability>files</Capability>
+  </Capabilities>
 </Mod>
 
 
