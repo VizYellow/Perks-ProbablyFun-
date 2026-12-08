@@ -1,11 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Mod>
   <ID>traits_probably_fun</ID>
   <Name>更多特质：可能是神人</Name>
-  <Author>ASUS</Author>
+  <Author>Viz</Author>
   <ModVersion>0.9.856</ModVersion>
   <Description>新增2个专精。
-新增96个特质。</Description>
+新增102个特质。</Description>
   <GameVersions>
     <Version>0.46D</Version>
   </GameVersions>
@@ -13,27 +13,21 @@
   <Assemblies>
     <Assembly>TraitsProbablyFun.dll</Assembly>
   </Assemblies>
-  <!-- 一个能力都不声明。
-       Harmony 打补丁 + AccessTools 反射游戏自己的类型（Assembly-CSharp）不算外部反射，
-       扫描器认这种形状；碰到"运行时才知道的类型/名字"的地方我们走游戏的 ModReflect 门面。
-       反射进 System.* / UnityEngine 内部、动态生成代码、原生库、后台线程这四类
-       （reflection-external / dynamic-code / native / threads）从 12 月 10 日起
-       会被直接拒绝，且声明了也没用 —— 所以这里保持空。 -->
-  <!-- 一个能力都不声明。
-       ⚠ 2026-11-16 教训（0.9.569）：预设导出用了 System.IO.File/Directory → 扫描器判成
-       「files = 读写这台电脑上任意位置的文件」(Severe)，玩家侧直接报「未加载：新版本使用了
-       未声明的权限…请审阅并启用」。现在改用游戏给 mod 的合规通道
-       `ModHelper.WriteModDataFileText`（只写进 persistentDataPath\ModData\<modId>\），
-       我们的 DLL 里一个 System.IO 引用都没有 —— 不要再往源码里加 File/Directory/Path/StreamWriter，
-       也别用 ES3.Save(带路径) / ES3Settings(path)。 -->    <!-- ⚠ 2026-12-08 真实事故：游戏更新到 VERSION 101-Rev2 / Scanner 5 后，本 mod 被整包拒绝——
-       "使用了清单文件中未声明的权限：读取或写入此电脑上任意位置的文件 (files)"。
-       触发点是 `SaveFiles.IndexLoad` / `SaveFiles.IndexSave`（存档目录里的键值，我们用来存
-       mod 设置项「界面放大」与「开局预设」）。这两个 API 在旧扫描器里是放行的，Scanner v5 把它
-       归到 `files` 能力下。
-       处置：按官方指引**声明 files**（提示原文就是「模组作者需要更新清单文件」）。
-       `files` 不在 Retiring 列表（那是 reflection-external / native / dynamic-code / threads），
-       所以仍然可以声明；代价是订阅者会看到一次权限提示，需要手动允许。
-       注意：我们仍然**没有**任何 System.IO 调用，改的是「存档读写要走游戏给的 SaveFiles 门面」。 -->
+  <!-- 一个能力都不声明（<Capabilities /> 保持空）。三条历史教训，动这行之前先读完：
+       1) 反射：Harmony 打补丁 + AccessTools 反射游戏自己的类型（Assembly-CSharp）不算外部反射，
+          扫描器认这种形状；运行时才知道的类型/名字走游戏的 ModReflect 门面。
+          reflection-external / dynamic-code / native / threads 这几类会被直接拒绝，声明了也没用。
+       2) 文件（2026-11-16，0.9.569）：预设导出曾用 System.IO.File/Directory → 被判
+          「files = 读写这台电脑上任意位置的文件」(Severe)，玩家侧报「未加载：使用了未声明的权限」。
+          改用游戏给的 `ModHelper.WriteModDataFileText`（只写 persistentDataPath\ModData\<modId>\）。
+          ⚠ 不要再往源码里加 File / Directory / Path / StreamWriter / ES3.Save(带路径) / ES3Settings(path)。
+       3) 文件（2026-12-08，Scanner v5 / 游戏 VERSION 101-Rev2）：`SaveFiles.IndexLoad/IndexSave`
+          （存「界面放大」与「开局预设」）被 v5 归进 `files`，整包被拒。
+          曾按官方指引声明 files（订阅者会看到一次权限提示），后改为**根本不用这些 API**：
+          持久化统一走 `Persist`（底层 `ModHelper.GetConfig(modId).Define(...).Set(...)`，
+          落盘发生在游戏程序集内部），我们的 IL 里既没有 SaveFiles 也没有 System.IO ⇒ 清单回到空声明。
+          ⚠ 因此：不要再引入 SaveFiles.IndexLoad/IndexSave，也不要直接读游戏 ConfigEntry.Value（只读），
+          写一律走 Set(T)。 -->
     <Capabilities />
 </Mod>
 
