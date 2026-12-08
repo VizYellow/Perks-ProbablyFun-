@@ -6,8 +6,9 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 冷品店（-2，绿）：开局获得一个破旧的冰箱和一箱红魔鬼啤酒、一盒贝氏优质香草冰淇淋。
-    /// owner 补充：冰箱有一个电池，啤酒和冰淇淋已经放进了冰箱并在开始时有冰镇词条。
+    /// 冷品店（-1，绿）：开局获得 1 个破旧的冰箱和 5 瓶红魔鬼啤酒。
+    /// owner 2026-12-07 改稿：冰箱内容物改为 5 瓶啤酒（冰镇的）；电池电量改为 56 kJ；特性点下调一费。
+    /// 原稿（作废）：一箱红魔鬼啤酒 + 一盒贝氏优质香草冰淇淋（冰淇淋段已整段删除）。
     ///
     /// 原版口径（已反编译核实）：
     ///   · 冰箱 = `fridge`（`MachineFridge.Fridge()`，价值 100，FRIDGE_TAG，自带电池槽 + 冷藏 5×2 / 冷冻 3×2）。
@@ -26,13 +27,15 @@ namespace TraitsProbablyFun
     {
         private const string FridgeId = "fridge";
         private const string BatteryId = "energy_credit";
-        private const string BeerCaseId = "beerCase";
         private const string BeerId = "red_beer";
-        private const string IceCreamId = "beis_icecream";
 
-        /// <summary>一箱 = 8 支。</summary>
-        private const int BeerPerCase = 8;
-        private const int IceCreamCount = 2;   // owner 2026-11-18 按设计稿：1 盒 → 2 盒
+        /// <summary>开局给 5 瓶啤酒（owner 2026-12-07：不再给整箱，也不再给冰淇淋）。</summary>
+        private const int BeerCount = 5;
+
+        /// <summary>电池电量（owner 2026-12-07：56 kJ；原版 energy_credit 是 100 kJ）。</summary>
+        private const int BatteryEnergyKj = 56;
+
+        private const string EnergyTag = "power_source_item_energy";
 
         /// <summary>开局冰箱是「扩容过 2 次」的版本（冷藏区 5×(2+2)=5×4，冷冻区 3×4）。</summary>
         private const int StorageUpgrades = 2;
@@ -85,9 +88,28 @@ namespace TraitsProbablyFun
                 try
                 {
                     var slot = MachineHelper.GetBatterySlot(fridge);
-                    if (slot != null && GraphUtils.TryAcceptAll(slot, DirectoryMaster.Item(BatteryId)) == 0)
+                    var battery = DirectoryMaster.Item(BatteryId);
+                    if (slot != null && battery != null && GraphUtils.TryAcceptAll(slot, battery) == 0)
                     {
                         charge = 1;
+                        // owner 2026-12-07：电量固定为 56 kJ（原版 energy_credit 出厂是 100）
+                        try
+                        {
+                            battery.ModifyTag(EnergyTag, delegate (TagState state)
+                            {
+                                state.Enable().SetInt(BatteryEnergyKj);
+                            });
+                            battery.ModifyTag("power_source_item_max_energy", delegate (TagState state)
+                            {
+                                state.Enable().SetInt(BatteryEnergyKj);
+                            });
+                            PowerHelper.UpdateEnergyCreditSprite(battery);
+                            DiagSwitch.Log(Plugin.LogTag + " 冷品店：电池电量设为 " + BatteryEnergyKj + " kJ");
+                        }
+                        catch (Exception e2)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 冷品店：设置电池电量失败 " + e2.Message);
+                        }
                     }
                 }
                 catch (Exception e)
@@ -95,79 +117,35 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 冷品店：装电池失败 " + e.Message);
                 }
 
-                // 一箱 8 支红魔鬼啤酒
-                int beers = 0;
-                GameItem beerCase = null;
+                // owner 2026-12-07：不再给啤酒箱，直接在冰箱里放 5 瓶啤酒
                 try
                 {
-                    beerCase = DirectoryMaster.Item(BeerCaseId);
-                    if (beerCase != null)
+                    var chillZone = MachineFridge.GetChillZone(fridge);
+                    int beers = 0;
+                    for (int i = 0; i < BeerCount; i++)
                     {
-                        for (int i = 0; i < BeerPerCase; i++)
+                        var beer = DirectoryMaster.Item(BeerId);
+                        if (beer == null) break;
+                        if (chillZone != null && GraphUtils.TryAcceptAll(chillZone, beer) == 0)
                         {
-                            if (GraphUtils.TryAcceptAll(beerCase.contentWindow, DirectoryMaster.Item(BeerId)) == 0)
-                            {
-                                beers++;
-                            }
+                            MachineFridge.ChillItem(beer);   // 冰镇词条（chilled，+20）
+                            beers++;
+                        }
+                        else if (GraphUtils.TryAcceptAll(inv, beer) == 0)
+                        {
+                            DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冷藏区放不下第 " + (i + 1)
+                                             + " 瓶啤酒，已放到主物品栏");
                         }
                     }
+                    DiagSwitch.Log(Plugin.LogTag + " 冷品店：开局 " + beers + " 瓶冰镇红魔鬼啤酒");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 冷品店：装啤酒失败 " + e.Message);
+                    Debug.LogWarning(Plugin.LogTag + " 冷品店：放啤酒失败 " + e.Message);
                 }
 
-                // 把啤酒箱和冰淇淋放进冷藏区，并立刻打上「冰镇」词条
                 int chilled = 0;
                 int frozen = 0;
-                try
-                {
-                    var chill = MachineFridge.GetChillZone(fridge);
-                    var freeze = MachineFridge.GetFreezeZone(fridge);
-
-                    // 啤酒箱 5×4，正好铺满扩容后的冷藏区
-                    if (chill != null && beerCase != null && GraphUtils.TryAcceptAll(chill, beerCase) == 0)
-                    {
-                        MachineFridge.ChillItem(beerCase);
-                        chilled++;
-                    }
-                    else if (beerCase != null)
-                    {
-                        // 冷藏区没位置 → 啤酒箱单独放进主物品栏，别弄丢
-                        if (GraphUtils.TryAcceptAll(inv, beerCase) == 0)
-                        {
-                            DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冷藏区放不下啤酒箱，已放到主物品栏");
-                        }
-                    }
-
-                    // 冰淇淋：放冷冻区，词条是「冷冻」（frozen，+25）—— owner 定稿：开局就是冷冻
-                    // 2026-11-18 按设计稿改成 2 盒（以前只造 1 盒；放不下就退到冷冻区/冷藏区/主物品栏）
-                    for (int ice = 0; ice < IceCreamCount; ice++)
-                    {
-                        var iceCream = DirectoryMaster.Item(IceCreamId);
-                        if (iceCream == null) break;
-
-                        bool placed = freeze != null && GraphUtils.TryAcceptAll(freeze, iceCream) == 0;
-                        if (!placed && chill != null && GraphUtils.TryAcceptAll(chill, iceCream) == 0)
-                        {
-                            placed = true;
-                        }
-                        if (placed)
-                        {
-                            MachineFridge.FreezeItem(iceCream);
-                            frozen++;
-                        }
-                        else if (GraphUtils.TryAcceptAll(inv, iceCream) == 0)
-                        {
-                            DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冰箱放不下第 " + (ice + 1)
-                                             + " 盒冰淇淋，已放到主物品栏");
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 冷品店：放冷藏区失败 " + e.Message);
-                }
 
                 // 返回值是「没放进去的数量」：0 = 成功放进去
                 // ⚠ 玩家「小米智能收割机」2026-11-13：「雄星壮志中途给的给物品的天赋不会给予物品，比如说冷饮商」。
@@ -179,9 +157,9 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                DiagSwitch.Log(Plugin.LogTag + " 冷品店：破旧冰箱 +" + (charge > 0 ? " 1 节能量电池" : " 电池失败")
-                          + "，啤酒 " + beers + "/" + BeerPerCase + " 支装箱，冰镇 " + chilled + " 件"
-                          + "，冷冻 " + frozen + " 件");
+                DiagSwitch.Log(Plugin.LogTag + " 冷品店：破旧冰箱 +"
+                          + (charge > 0 ? " 1 节 " + BatteryEnergyKj + "kJ 电池" : " 电池失败")
+                          + "，冰镇 " + chilled + " 件，冷冻 " + frozen + " 件");
             }
             catch (Exception e)
             {

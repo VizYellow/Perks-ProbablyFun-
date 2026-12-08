@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,유통업자
 dsp_distributor_description,"스승 밑에서 수련하던 시절 당신은 이미 공급업자 담당자들을 상대해 왔습니다. 공급망을 쥐고 있으면 한발 앞서 나갈 수 있습니다."
@@ -163,7 +163,7 @@ dsp_meeting_room_description,주 진열장이 두 줄 줄어듭니다.
 dsp_rat_infestation_name,쥐 떼
 dsp_rat_infestation_description,청소 서비스 비용이 10 크레딧 늘어납니다. 매일 주 진열장이... 쥐똥으로 채워집니다. 야간 서비스에서 방역업자를 고용하면 이 특성을 제거할 수 있습니다.
 dsp_cold_shop_name,냉장 가게
-dsp_cold_shop_description,"허름한 냉장고 1대와 레드 임프 맥주 1상자, 베이스 프리미엄 바닐라 아이스크림 2통을 가지고 시작합니다."
+dsp_cold_shop_description,낡은 냉장고와 레드 임프 맥주 5병을 가지고 시작합니다.
 dsp_godzilla_name,고질라
 dsp_godzilla_description,하루에 한 번 핵 폐기물을 먹으면 야간 행동력 3을 얻습니다. 매주 월요일 기업 폐기물 담당자가 핵 폐기물 한 캔을 문 앞에 가져다줍니다.
 dsp_godzilla_menu,먹기
@@ -585,3 +585,13 @@ dsp_option_share_cigarette_menu_off_tooltip,켜짐: 메뉴에 '담배 나누기'
 dsp_option_vanessa_off_tooltip,켜짐: AI 모드 상인이 더 이상 방문하지 않습니다. 꺼짐: '그들은 수백만'은 평소대로 그녀가 옵니다. 특성 자체의 효과(개조 배수 등)는 영향받지 않습니다.
 dsp_vampire_eat_meat,생고기 먹기
 dsp_vampire_ate_meat,생고기를 먹었습니다.
+
+dsp_ration_branch_name,배급소 분소
+dsp_ration_branch_description,월요일에는 배급 배달원이 와서 식품과 음료를 대량으로 일률 20% 할인해 판매합니다(배급권 잔액에서 먼저 차감). 일요일에는 회수원이 와서 식품을 일률 30% 할인해 매입합니다(크레딧 지불).
+dsp_ration_courier_hello,이번 주 식품 배급이 도착했습니다. 남은 식품 할당량은 {0}입니다. 얼마나 구매하시겠습니까?
+dsp_ration_courier_again,더 필요하신가요? 남은 식품 할당량은 {0}입니다.
+dsp_ration_choice_none,필요 없습니다
+dsp_ration_choice_amount,{0} 크레딧
+dsp_ration_recycler_intro,"저는 식량창고 책임자로, 배급소 분소의 남는 식품을 회수합니다. 예산이 바닥나면 기부도 환영합니다. 식품 할당량을 늘리는 데도 도움이 됩니다."
+dsp_ration_donate,기부
+dsp_ration_week_log,"배급소 분소: 이번 주 할당량 +{0}, 현재 {1}."

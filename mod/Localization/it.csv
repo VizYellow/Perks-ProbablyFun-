@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributore
 dsp_distributor_description,"Durante la formazione sotto Il Mentore lavoravi già con gli agenti dei fornitori. Controllare la filiera ti dà un passo di vantaggio."
@@ -163,7 +163,7 @@ dsp_meeting_room_description,Il tuo inventario principale perde due file.
 dsp_rat_infestation_name,Infestazione di topi
 dsp_rat_infestation_description,Il servizio di pulizia costa 10 crediti in più. Ogni giorno il tuo inventario principale si riempie di... escrementi di topo. Puoi ingaggiare un disinfestatore dai servizi notturni per togliere questo tratto.
 dsp_cold_shop_name,Negozio refrigerato
-dsp_cold_shop_description,"Parti con 1 frigorifero malandato, 1 cassa di birra Red Imp e 2 confezioni di gelato alla vaniglia Beis premium."
+dsp_cold_shop_description,Inizi con un frigorifero malandato e 5 bottiglie di birra Red Imp.
 dsp_godzilla_name,Godzilla
 dsp_godzilla_description,"Una volta al giorno, mangiare scorie nucleari ti dà 3 azioni notturne in più. Ogni lunedì il Gestore dei rifiuti aziendali ti porta una lattina di scorie nucleari alla porta."
 dsp_godzilla_menu,Mangia
@@ -578,3 +578,13 @@ dsp_option_share_cigarette_menu_off_tooltip,Attivo: la voce "condividi una sigar
 dsp_option_vanessa_off_tooltip,Attivo: la commerciante di mod IA non passa piu. Disattivo: "Sono milioni" la porta come al solito. Gli altri effetti del perk (come gli aumenti raddoppiati) restano invariati.
 dsp_vampire_eat_meat,Mangia carne cruda
 dsp_vampire_ate_meat,"Mangi un pezzo di carne cruda."
+
+dsp_ration_branch_name,Filiale di razionamento
+dsp_ration_branch_description,"Il lunedì un corriere del razionamento vende cibo e bevande sfuse con uno sconto fisso del 20% (si consuma prima il saldo dei buoni). La domenica un riciclatore ricompra il cibo con uno sconto fisso del 30%, pagando in crediti."
+dsp_ration_courier_hello,La razione di cibo di questa settimana è arrivata. Ti restano {0} di quota. Quanto vuoi comprare?
+dsp_ration_courier_again,Altro? Ti restano ancora {0} di quota.
+dsp_ration_choice_none,"No, grazie"
+dsp_ration_choice_amount,{0} crediti
+dsp_ration_recycler_intro,"Dirigo la banca alimentare. Ricompro il cibo in eccesso della filiale di razionamento. Se il budget finisce, accettiamo anche donazioni: aiutano ad alzare la tua quota."
+dsp_ration_donate,Dona
+dsp_ration_week_log,"Filiale di razionamento: quota +{0} questa settimana, ora {1}."

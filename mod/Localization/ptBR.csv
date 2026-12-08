@@ -1,4 +1,4 @@
-﻿# Especialização inicial: Distribuidor
+# Especialização inicial: Distribuidor
 # Terminologia conforme o inglês oficial: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distribuidor
 dsp_distributor_description,"Enquanto treinava sob o Mentor, você já cuidava dos representantes dos fornecedores. Controlar a cadeia de suprimentos te coloca um passo à frente."
@@ -163,7 +163,7 @@ dsp_meeting_room_description,Seu inventário principal perde duas fileiras.
 dsp_rat_infestation_name,Infestação de Ratos
 dsp_rat_infestation_description,O serviço de limpeza custa 10 créditos a mais. Todo dia seu inventário principal se enche de... cocô de rato. Você pode contratar um exterminador nos serviços noturnos para remover este traço.
 dsp_cold_shop_name,Loja Frigorífica
-dsp_cold_shop_description,"Começa com 1 geladeira precária, 1 caixa de cerveja Red Imp e 2 caixas de sorvete de baunilha premium Beis."
+dsp_cold_shop_description,Você começa com uma geladeira surrada e 5 garrafas de cerveja Red Imp.
 dsp_godzilla_name,Godzilla
 dsp_godzilla_description,"Uma vez por dia, comer lixo nuclear te dá 3 ações noturnas extras. Toda segunda-feira, o Gerente de Resíduos Corporativos traz uma lata de lixo nuclear até a sua porta."
 dsp_godzilla_menu,Comer
@@ -578,3 +578,13 @@ dsp_option_share_cigarette_menu_off_tooltip,Ligado: a linha "dividir um cigarro"
 dsp_option_vanessa_off_tooltip,Ligado: a comerciante de mods de IA para de aparecer. Desligado: "Sao milhoes" continua a trazer ela como sempre. Os demais efeitos do perk (como os aumentos dobrados) nao mudam.
 dsp_vampire_eat_meat,Comer carne crua
 dsp_vampire_ate_meat,"Voce come um pedaco de carne crua."
+
+dsp_ration_branch_name,Filial do racionamento
+dsp_ration_branch_description,"Nas segundas-feiras um entregador de rações vende comida e bebida a granel com 20% de desconto fixo (o saldo de cupons é gasto primeiro). Nos domingos um reciclador compra comida com 30% de desconto fixo, pagando em créditos."
+dsp_ration_courier_hello,A ração de comida desta semana chegou. Você tem {0} de cota restante. Quanto quer comprar?
+dsp_ration_courier_again,Mais alguma coisa? Ainda restam {0} de cota.
+dsp_ration_choice_none,"Não, obrigado"
+dsp_ration_choice_amount,{0} créditos
+dsp_ration_recycler_intro,"Eu dirijo o banco de alimentos. Compro o excedente de comida da filial do racionamento. Se meu orçamento acabar, doações também são bem-vindas — e ajudam a aumentar sua cota."
+dsp_ration_donate,Doar
+dsp_ration_week_log,"Filial do racionamento: cota +{0} nesta semana, agora {1}."

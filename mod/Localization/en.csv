@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributor
 dsp_distributor_description,"While training under The Mentor you already worked the supplier reps. Controlling the supply chain puts you a step ahead."
@@ -162,7 +162,7 @@ dsp_meeting_room_description,Your main inventory loses two rows.
 dsp_rat_infestation_name,Rat Infestation
 dsp_rat_infestation_description,Cleaning service costs 10 more credits. Every day your main inventory fills up with... rat droppings. You can hire an exterminator from the nightly services to remove this trait.
 dsp_cold_shop_name,Cold Storage Shop
-dsp_cold_shop_description,"Start with 1 shabby fridge, 1 case of Red Imp beer and 2 boxes of Beis premium vanilla ice cream."
+dsp_cold_shop_description,Start with a shabby refrigerator and 5 bottles of Red Imp beer.
 dsp_godzilla_name,Godzilla
 dsp_godzilla_description,"Once a day, eating Nuclear Waste gives you 3 extra night actions. Every Monday, the Corporate Waste Manager brings one can of Nuclear Waste to your door."
 dsp_godzilla_menu,Eat
@@ -577,3 +577,13 @@ dsp_option_share_cigarette_menu_off_tooltip,On: the "share a smoke" row stays in
 dsp_option_vanessa_off_tooltip,On: the AI-mod merchant stops visiting. Off: They're Millions still brings her as usual. The perk's own effects (such as doubled augments) are unaffected.
 dsp_vampire_eat_meat,Eat raw meat
 dsp_vampire_ate_meat,"You eat a piece of raw meat."
+
+dsp_ration_branch_name,Ration Station Branch
+dsp_ration_branch_description,"On Mondays a ration courier visits and sells bulk food and drinks at a flat 20% discount (coupon balance is spent first). On Sundays a recycler visits and buys food back at a flat 30% discount, paying in credits."
+dsp_ration_courier_hello,This week's food ration has arrived. You have {0} food quota left. How much would you like to buy?
+dsp_ration_courier_again,Anything else? You still have {0} food quota.
+dsp_ration_choice_none,"No, thanks"
+dsp_ration_choice_amount,{0} credits
+dsp_ration_recycler_intro,"I run the food bank. I buy back surplus food from the ration branch. If my budget runs out, donations are welcome too — and they help raise your food quota."
+dsp_ration_donate,Donate
+dsp_ration_week_log,"Ration Branch: quota +{0} this week, now {1}."

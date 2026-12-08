@@ -1,4 +1,4 @@
-﻿# 開始時の専精：ディストリビューター
+# 開始時の専精：ディストリビューター
 # 用語は公式英語に準拠：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,ディストリビューター
 dsp_distributor_description,"導師のもとで修業していた頃から、すでに取引先の担当者たちと懇意にしていた。供給網を握れば、一歩先を行ける。"
@@ -163,7 +163,7 @@ dsp_meeting_room_description,メインのインベントリが二列減る。
 dsp_rat_infestation_name,鼠害
 dsp_rat_infestation_description,清掃サービスの費用が10クレジット高くなる。毎日メインのインベントリが……ネズミの糞で埋まっていく。夜間サービスで駆除業者を雇えば、この特性を外せる。
 dsp_cold_shop_name,冷蔵品の店
-dsp_cold_shop_description,粗末な冷蔵庫1台、レッドインプビール1箱、ベイズ特級バニラアイス2箱を持って始める。
+dsp_cold_shop_description,ボロボロの冷蔵庫とレッドインプビール5本を持って開始する。
 dsp_godzilla_name,ゴジラ
 dsp_godzilla_description,1日1回、核廃棄物を食べると夜間行動が3回増える。毎週月曜日、企業廃棄物管理官が核廃棄物を1缶持って店に来る。
 dsp_godzilla_menu,食べる
@@ -585,3 +585,13 @@ dsp_option_share_cigarette_menu_off_tooltip,オン：メニューに「煙草を
 dsp_option_vanessa_off_tooltip,オン：AI MODを売る商人が来なくなります。オフ：「彼らは数百万」は従来どおり彼女が来ます。特性自体の効果（改造の倍化など）は変わりません。
 dsp_vampire_eat_meat,生肉を食べる
 dsp_vampire_ate_meat,生肉を食べた。
+
+dsp_ration_branch_name,配給所分所
+dsp_ration_branch_description,月曜に配給の配達員が来て、食料と飲料を大量に一律2割引で売る（先に配給券の残高から引かれる）。日曜に回収員が来て、食料を一律3割引で買い取る（クレジット払い）。
+dsp_ration_courier_hello,今週の食料配給が届きました。残りの食品配额は{0}です。いくつ買いますか？
+dsp_ration_courier_again,まだ必要ですか？残りの食品配额は{0}です。
+dsp_ration_choice_none,要らない
+dsp_ration_choice_amount,{0} クレジット
+dsp_ration_recycler_intro,私は糧站の責任者で、配給所分所の余った食料を回収している。予算が尽きたら寄付も歓迎だ——食品配额の増加にもつながる。
+dsp_ration_donate,寄付する
+dsp_ration_week_log,配給所分所：今週の配额 +{0}、現在 {1}。

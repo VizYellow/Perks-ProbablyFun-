@@ -1,4 +1,4 @@
-﻿# Specjalizacja startowa: Dystrybutor
+# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Dystrybutor
 dsp_distributor_description,"Podczas szkolenia u Mentora pracowałeś już z przedstawicielami dostawców. Kontrola łańcucha dostaw daje ci przewagę."
@@ -163,7 +163,7 @@ dsp_meeting_room_description,Twój główny ekwipunek traci dwa rzędy.
 dsp_rat_infestation_name,Plaga szczurów
 dsp_rat_infestation_description,Sprzątanie kosztuje 10 kredytów więcej. Codziennie główny ekwipunek zapełnia się... szczurzymi odchodami. Deratyzatora wynajmiesz w nocnych usługach — usunie tę cechę.
 dsp_cold_shop_name,Sklep z chłodnią
-dsp_cold_shop_description,"Zaczynasz z 1 zniszczoną lodówką, 1 skrzynką piwa Czerwony Diabeł i 2 pudełkami lodów waniliowych Beis premium."
+dsp_cold_shop_description,Zaczynasz ze zniszczona lodowka i 5 butelkami piwa Red Imp.
 dsp_godzilla_name,Godzilla
 dsp_godzilla_description,Raz dziennie zjedzenie odpadów jądrowych daje ci 3 dodatkowe nocne akcje. W każdy poniedziałek Kierownik od Odpadów Korporacyjnych przynosi ci pod drzwi jedną puszkę odpadów jądrowych.
 dsp_godzilla_menu,Zjedz
@@ -585,3 +585,13 @@ dsp_option_share_cigarette_menu_off_tooltip,"Wl.: wiersz ""podziel sie papierose
 dsp_option_vanessa_off_tooltip,Wl.: handlarka modow AI przestaje przychodzic. Wyl.: "Sa ich miliony" nadal ja przysyla. Efekty samego perk (np. podwojone augmentacje) pozostaja bez zmian.
 dsp_vampire_eat_meat,Zjedz surowe mieso
 dsp_vampire_ate_meat,"Zjesz kawalek surowego miesa."
+
+dsp_ration_branch_name,Filia punktu racjonowania
+dsp_ration_branch_description,"W poniedzialki kurier racjonowania sprzedaje hurtowo jedzenie i napoje z stalym 20% rabatem (najpierw zuzywane jest saldo kuponow). W niedziele recykler odkupuje jedzenie z stalym 30% upustem, placac kredytami."
+dsp_ration_courier_hello,Przydzial jedzenia na ten tydzien dotarl. Masz jeszcze {0} kwoty. Ile chcesz kupic?
+dsp_ration_courier_again,Cos jeszcze? Masz jeszcze {0} kwoty.
+dsp_ration_choice_none,"Nie, dziekuje"
+dsp_ration_choice_amount,{0} kredytow
+dsp_ration_recycler_intro,"Kieruje bankiem zywnosci. Skupuje nadwyzki jedzenia z filii racjonowania. Gdy budzet sie skonczy, darowizny tez sa mile widziane — pomagaja podniesc twoja kwote."
+dsp_ration_donate,Przekaz w darowiznie
+dsp_ration_week_log,"Filia racjonowania: kwota +{0} w tym tygodniu, teraz {1}."

@@ -1,4 +1,4 @@
-﻿# Starting specialization: Distributor
+# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,经销商
 dsp_distributor_description,在跟随导师训练期间，你提前打点好了和各个厂家代表之间的关系。把握供货渠道足以让你快人一步。
@@ -162,7 +162,7 @@ dsp_meeting_room_description,你的主物品栏减少两行。
 dsp_rat_infestation_name,鼠患
 dsp_rat_infestation_description,清洁服务的费用提高10信用点。每天你的主物品栏中会出现大量的……老鼠屎。你可以在夜间服务中聘请捕鼠人来移除这一特质。
 dsp_cold_shop_name,冷品店
-dsp_cold_shop_description,开局获得1个破旧的冰箱和1箱红魔鬼啤酒、2盒贝氏优质香草冰淇淋。
+dsp_cold_shop_description,开局获得1个破旧的冰箱和5瓶红魔鬼啤酒。
 dsp_godzilla_name,哥斯拉
 dsp_godzilla_description,每天一次，食用核废料令你可以执行额外3次夜间行动。每周一，企业废弃物管理员会携带1罐核废料上门。
 dsp_godzilla_menu,食用
@@ -576,3 +576,13 @@ dsp_option_share_cigarette_menu_off_tooltip,开启=菜单里保留「散烟」�
 dsp_option_vanessa_off_tooltip,开启=这位卖 AI 模组的商人不再上门；关闭=「百万大军」照常会来她。特质本身的改造人翻倍等效果不受影响。
 dsp_vampire_eat_meat,食用生肉
 dsp_vampire_ate_meat,你吃下了一块生肉。
+
+dsp_ration_branch_name,配给站分站
+dsp_ration_branch_description,配给站送货员会在周一上门以固定八折出售大量食品饮料（优先以配给券余额支付）。配给站回收员会在周日以固定七折回收食品（以信用点支付）。
+dsp_ration_courier_hello,这周的食品配给到了，您还有{0}食品配额。请问你要购买多少？
+dsp_ration_courier_again,还有需要吗？您还有{0}食品配额。
+dsp_ration_choice_none,不用了
+dsp_ration_choice_amount,{0} 信用点
+dsp_ration_recycler_intro,我是粮站负责人，负责回收配给站分站的多余食物。如果预算用完，我们也欢迎捐赠——而且这会有助于增加你的食品配额。
+dsp_ration_donate,捐赠
+dsp_ration_week_log,配给站分站：本周配额 +{0}，现有 {1}。

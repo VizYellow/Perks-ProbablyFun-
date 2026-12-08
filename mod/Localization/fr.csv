@@ -1,4 +1,4 @@
-﻿# Spécialité de départ : Distributeur
+# Spécialité de départ : Distributeur
 # Terminologie reprise de la localisation officielle du jeu : Faveurs de Wild / Brasserie du Diable carmin / Labo de chimie des strates inférieures / Pharmacie des strates supérieures / Coopérative minière GP / Agrandissement de vitrine I
 dsp_distributor_name,Distributeur
 dsp_distributor_description,"Pendant votre formation auprès du Mentor, vous avez déjà travaillé avec les représentants des fournisseurs. Contrôler la chaîne d'approvisionnement vous donne une longueur d'avance."
@@ -163,7 +163,7 @@ dsp_meeting_room_description,Votre inventaire principal perd deux rangées.
 dsp_rat_infestation_name,Infestation de rats
 dsp_rat_infestation_description,Le service d'entretien coûte 10 crédits de plus. Chaque jour, votre inventaire principal se remplit de... crottes de rat. Vous pouvez engager un exterminateur via les services de nuit pour retirer cet atout.
 dsp_cold_shop_name,Boutique du froid
-dsp_cold_shop_description,"Vous commencez avec 1 réfrigérateur délabré, 1 caisse de bière Red Imp et 2 boîtes de glace à la vanille Beis premium."
+dsp_cold_shop_description,Vous commencez avec un réfrigérateur délabré et 5 bouteilles de bière Red Imp.
 dsp_godzilla_name,Godzilla
 dsp_godzilla_description,"Une fois par jour, manger des déchets nucléaires vous accorde 3 actions nocturnes supplémentaires. Chaque lundi, le Gestionnaire des déchets vous apporte une boîte de déchets nucléaires."
 dsp_godzilla_menu,Manger
@@ -578,3 +578,13 @@ dsp_option_share_cigarette_menu_off_tooltip,Actif : la ligne "partager une cigar
 dsp_option_vanessa_off_tooltip,"Actif : la marchande de mods IA ne passe plus. Inactif : ""Ils sont des millions"" la fait venir comme d'habitude. Les autres effets du perk (augmentations doublees, etc.) ne changent pas."
 dsp_vampire_eat_meat,Manger de la viande crue
 dsp_vampire_ate_meat,"Vous mangez un morceau de viande crue."
+
+dsp_ration_branch_name,Succursale de ravitaillement
+dsp_ration_branch_description,"Le lundi, un coursier de ravitaillement vend de la nourriture et des boissons en gros avec 20% de remise fixe (le solde de coupons est dépensé en premier). Le dimanche, un recycleur rachète la nourriture avec 30% de décote fixe, payé en crédits."
+dsp_ration_courier_hello,La ration de nourriture de cette semaine est arrivée. Il vous reste {0} de quota. Combien voulez-vous acheter ?
+dsp_ration_courier_again,Autre chose ? Il vous reste {0} de quota.
+dsp_ration_choice_none,Non merci
+dsp_ration_choice_amount,{0} crédits
+dsp_ration_recycler_intro,"Je dirige la banque alimentaire. Je rachète le surplus de nourriture de la succursale de ravitaillement. Si mon budget est épuisé, les dons sont bienvenus — ils font grimper votre quota."
+dsp_ration_donate,Donner
+dsp_ration_week_log,"Succursale de ravitaillement : quota +{0} cette semaine, désormais {1}."

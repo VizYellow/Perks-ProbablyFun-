@@ -1,4 +1,4 @@
-﻿# Especialización inicial: Distribuidor
+# Especialización inicial: Distribuidor
 # Términos según el inglés oficial: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distribuidor
 dsp_distributor_description,"Mientras te formabas con El Mentor ya tratabas con los representantes de los proveedores. Controlar la cadena de suministro te da un paso de ventaja."
@@ -163,7 +163,7 @@ dsp_meeting_room_description,Tu inventario principal pierde dos filas.
 dsp_rat_infestation_name,Plaga de ratas
 dsp_rat_infestation_description,El servicio de limpieza cuesta 10 créditos más. Cada día tu inventario principal se llena de... excrementos de rata. Puedes contratar a un exterminador en los servicios nocturnos para quitarte este rasgo.
 dsp_cold_shop_name,Tienda de almacenamiento en frío
-dsp_cold_shop_description,"Empiezas con 1 nevera destartalada, 1 caja de cerveza Red Imp y 2 cajas de helado de vainilla premium Beis."
+dsp_cold_shop_description,Empiezas con una nevera destartalada y 5 botellas de cerveza Red Imp.
 dsp_godzilla_name,Godzilla
 dsp_godzilla_description,"Una vez al día, comer residuos nucleares te da 3 acciones nocturnas extra. Cada lunes el Gestor de Residuos Corporativos te trae una lata de residuos nucleares a la puerta."
 dsp_godzilla_menu,Comer
@@ -585,3 +585,13 @@ dsp_option_share_cigarette_menu_off_tooltip,Activado: la fila "compartir un ciga
 dsp_option_vanessa_off_tooltip,Activado: la comerciante de mods de IA deja de venir. Desactivado: "Son millones" la sigue trayendo como siempre. Los demas efectos del rasgo (como los aumentos duplicados) no cambian.
 dsp_vampire_eat_meat,Comer carne cruda
 dsp_vampire_ate_meat,"Te comes un trozo de carne cruda."
+
+dsp_ration_branch_name,Sucursal de racionamiento
+dsp_ration_branch_description,Los lunes un repartidor de raciones vende comida y bebida al por mayor con un 20% de descuento fijo (primero se gasta el saldo de cupones). Los domingos un reciclador compra comida con un 30% de descuento fijo y paga en créditos.
+dsp_ration_courier_hello,La ración de comida de esta semana ha llegado. Te quedan {0} de cuota. ¿Cuánto quieres comprar?
+dsp_ration_courier_again,¿Algo más? Aún te quedan {0} de cuota.
+dsp_ration_choice_none,"No, gracias"
+dsp_ration_choice_amount,{0} créditos
+dsp_ration_recycler_intro,"Dirijo el banco de alimentos. Recompro el excedente de comida de la sucursal de racionamiento. Si se acaba mi presupuesto, también aceptamos donaciones, y ayudan a subir tu cuota."
+dsp_ration_donate,Donar
+dsp_ration_week_log,"Sucursal de racionamiento: cuota +{0} esta semana, ahora {1}."

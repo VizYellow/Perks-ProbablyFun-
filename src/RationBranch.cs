@@ -1,0 +1,725 @@
+﻿using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 配给站分站（-1，花 1 点，绿）—— owner 2026-12-07 设计稿：
+    ///   「配给站送货员会在周一上门以固定八折出售大量食品饮料（优先以配给券余额支付）。
+    ///     配给站回收员会在周日以固定七折回收食品（以信用点支付）。」
+    ///
+    /// 机制（反编译核实）：
+    ///   · 配给券余额 = `PlayerStore.Instance.commissaryData.redeemedCredit`（CommissaryData.cs）；
+    ///     **配了「王尔德的配给站」时改读 `PlayerStore.Instance.wildFavor`**（owner 2026-12-07 追加口径：
+    ///     「送货员读取王尔德的恩惠而非配给券余额」）——那边有 `WildRation.Reconcile` 维持两者恒等。
+    ///   · 周一 = `dayCounter % 7 == 1`；周日 = `dayCounter % 7 == 0`（同 Godzilla / 哥斯拉的判定）。
+    ///   · 上门 = `StoreClientManager.AddNextClient(client)`（哥斯拉 Godzilla.cs:335 同款，
+    ///     对话型顾客用 `clientIntent = DIALOGUE`）。
+    ///   · 选项 = `Dialogue.AddChoice(item, name, desc, nextDialogue, action, choiceEnabled)`
+    ///     （Dialogue.cs:57-80；`choiceEnabled=false` 时由 nextDialogue.isDisabledFunc 挡住）。
+    ///   · 对话结束/离场 = `DialogUIManager.Instance.CurrentClientLeave()`。
+    ///   · 给物品上桌 = `PlayerStore.TryAddDirectSellingItemToTable(id, isOwend: true)`（哥斯拉同款）。
+    ///   · 交易额统计 = `RunStats.OnItemSold(item, cost, boughtFor, client)` 的 Postfix。
+    ///   · 回收商原型 = 原版 `StoreClientList.CreateFoodBankBuyer()`
+    ///     （粮站负责人 `name_food_bank_supplier`、只收 FOOD、`DiscountSell50` 五折）；
+    ///     我们只收食物/水/饮料、折价改成 -30%、预算 = 配送员的一半。
+    /// </summary>
+    internal static class RationBranch
+    {
+        internal const string PerkId = "dsp_ration_branch";
+        internal const string CourierId = "dsp_ration_courier";
+        internal const string RecyclerId = "dsp_ration_recycler";
+
+        internal static bool Active => StartingOptions.Has(PerkId);
+
+        // ---------------------------------------------------------------- 数值口径（owner 定稿）
+        private const int BaseQuota = 200;             // 初始食品配额
+        private const int WeeklyGrowth = 20;           // 每周 +20
+        private const float SalesShare = 0.05f;        // 总交易额的 5%
+        private const int CapPerWeek = 40;             // 上面那 5% 封顶 = 周数 × 40
+        private const float MerchantShare = 0.10f;     // 上周与本特性商人的交易额 10%
+        private const float DeliveryPrice = 0.8f;      // 八折出售
+        private const float DeliveryValueFactor = 1.25f;// 给到的食物总价值 = 价格 × 1.25
+        private const int RecyclerDiscountPct = -30;   // 回收只吃自带 -30%
+        private const int DonationMultiplier = 3;      // 捐赠亏损 ×3 计入商人交易额
+        private const int MondayMod = 1;
+        private const int SundayMod = 0;
+
+        /// <summary>可选购买档位（owner：50 / 100 / 200 / 500 + 剩余配额档）。</summary>
+        private static readonly int[] Amounts = { 50, 100, 200, 500 };
+
+        // ---------------------------------------------------------------- 存档键
+        private const string InitKey = "dsp_ration_init";           // 是否已经给过初始配额
+        private const string WeekKey = "dsp_ration_week";           // 已结算到第几周
+        private const string SalesKey = "dsp_ration_sales";         // 本周总交易额
+        private const string MerchantKey = "dsp_ration_merchant";   // 本周与本特性商人的交易额
+        private const string MondayDayKey = "dsp_ration_monday_day"; // 上次派送货员的天
+        private const string SundayDayKey = "dsp_ration_sunday_day"; // 上次派回收员的天
+        private const string RecyclerBudgetKey = "dsp_ration_recycler_budget"; // 本次回收员预算
+
+        // ---------------------------------------------------------------- 余额读写
+
+        /// <summary>当前可用的「配给余额」：配了王尔德配给站就读王尔德的恩惠，否则读配给券余额。</summary>
+        internal static int GetBalance()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return 0;
+                if (StartingOptions.Has(StartingOptions.PerkWildRation)) return store.wildFavor;
+                return store.commissaryData != null ? store.commissaryData.redeemedCredit : 0;
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>扣余额（先扣配给余额，不足部分由调用方从信用点补）。返回实际扣掉的余额。</summary>
+        internal static int SpendBalance(int want)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null || want <= 0) return 0;
+                int have = GetBalance();
+                int take = Math.Min(have, want);
+                if (take <= 0) return 0;
+                if (StartingOptions.Has(StartingOptions.PerkWildRation)) store.wildFavor -= take;
+                else store.commissaryData.redeemedCredit -= take;
+                return take;
+            }
+            catch { return 0; }
+        }
+
+        private static void AddBalance(int amount)
+        {
+            try
+            {
+                if (amount <= 0) return;
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+                if (StartingOptions.Has(StartingOptions.PerkWildRation)) store.wildFavor += amount;
+                else if (store.commissaryData != null) store.commissaryData.redeemedCredit += amount;
+            }
+            catch { }
+        }
+
+        private static int Cash()
+        {
+            try { return PlayerStore.Instance != null ? PlayerStore.Instance.playerCash : 0; }
+            catch { return 0; }
+        }
+
+        /// <summary>这一档能不能买：余额 + 现金 ≥ 金额，且配额（余额）本身也要够一部分？</summary>
+        internal static bool CanAfford(int amount)
+        {
+            try { return amount > 0 && GetBalance() + Cash() >= amount; }
+            catch { return false; }
+        }
+
+        // ---------------------------------------------------------------- 每日调度
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class DailyPatch
+        {
+            private static void Postfix()
+            {
+                try
+                {
+                    if (!Active) return;
+                    EnsureInit();
+                    var station = StoreStation.Instance;
+                    if (station == null) return;
+                    int mod = ((station.dayCounter % 7) + 7) % 7;
+                    if (mod == MondayMod)
+                    {
+                        TickWeek();            // 周一：结算配额增长
+                        SpawnCourier();        // 周一：送货员上门
+                    }
+                    else if (mod == SundayMod)
+                    {
+                        SpawnRecycler();       // 周日：回收员上门
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：每日调度失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>开局把配额设到 200（一次性，存档标记幂等）。</summary>
+        internal static void EnsureInit()
+        {
+            try
+            {
+                if (!Active) return;
+                if (ModData.GetBool(InitKey, false)) return;
+                AddBalance(BaseQuota);
+                ModData.SetBool(InitKey, true);
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额 → " + BaseQuota);
+            }
+            catch { }
+        }
+
+        /// <summary>周一结算：+20 + min(本周总交易额 5%, 周数×40) + 上周商人交易额 10%。</summary>
+        internal static void TickWeek()
+        {
+            try
+            {
+                int week = ModData.GetInt(WeekKey, 0);
+                int sales = ModData.GetInt(SalesKey, 0);
+                int merchant = ModData.GetInt(MerchantKey, 0);
+
+                int newWeek = week + 1;
+                int cap = newWeek * CapPerWeek;
+                int salesBonus = Math.Min((int)Math.Round(sales * SalesShare), cap);
+                int merchantBonus = (int)Math.Round(merchant * MerchantShare);
+
+                int gain = WeeklyGrowth + salesBonus + merchantBonus;
+                AddBalance(gain);
+
+                // 结算完清零本周计数（merchant 的 10% 就是「上一周」的口径）
+                ModData.SetInt(WeekKey, newWeek);
+                ModData.SetInt(SalesKey, 0);
+                ModData.SetInt(MerchantKey, 0);
+
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：第 " + newWeek + " 周结算 → 配额 +" + gain
+                               + "（固定 " + WeeklyGrowth + " + 交易额5% " + salesBonus + "（封顶 " + cap
+                               + "）+ 上周商人10% " + merchantBonus + "），现有 " + GetBalance());
+                try
+                {
+                    PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_ration_week_log")
+                        .Replace("{0}", gain.ToString()).Replace("{1}", GetBalance().ToString()), "8f8a6a");
+                }
+                catch { }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：周结算失败 " + e.Message); }
+        }
+
+        /// <summary>配送员预算（回收员预算 = 它的一半）。</summary>
+        internal static int CourierBudget()
+        {
+            try
+            {
+                int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 0;
+                return 400 + Math.Max(0, day) * 6;
+            }
+            catch { return 400; }
+        }
+
+        // ---------------------------------------------------------------- 送货员（周一）
+
+        private static void SpawnCourier()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var station = StoreStation.Instance;
+                if (store == null || station == null || store.storeClientManager == null) return;
+                if (ModData.GetInt(MondayDayKey, -1) == station.dayCounter) return;
+                if (AnyOurClientPresent()) return;
+
+                var client = BuildCourier();
+                if (client == null) return;
+                store.storeClientManager.AddNextClient(client);
+                ModData.SetInt(MondayDayKey, station.dayCounter);
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周一，送货员排到队首（配额 " + GetBalance() + "）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：派送货员失败 " + e.Message); }
+        }
+
+        private static bool AnyOurClientPresent()
+        {
+            try
+            {
+                var mgr = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientManager : null;
+                if (mgr == null) return false;
+                var stack = mgr.GetClientStack();
+                if (stack == null) return false;
+                foreach (var c in stack)
+                {
+                    if (c == null) continue;
+                    if (c.identifier == CourierId || c.identifier == RecyclerId) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        internal static StoreClient BuildCourier()
+        {
+            try
+            {
+                var client = new StoreClient();
+                client.identifier = CourierId;
+                client.displayName = Loc.Table("ClientName", "name_courrier", "Courier");
+                client.spriteName = SpriteDict.GetCourrierSpriteName();
+                StoreClientFactionSetup.InitLowerLevelCitizen(client);
+                client.clientIntent = StoreClient.ClientIntent.DIALOGUE;
+                client.tradeReputationMultiplier = 1.0;
+                client.cooldown = 6;
+                AttachDeliveryDialogue(client, true);
+                client.CompleteClientCreation();
+                return client;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 配给站分站：造送货员失败 " + e.Message);
+                return null;
+            }
+        }
+
+        /// <summary>造一轮送货对话（第一次的问候语不同；买完再问「还有需要吗」时就传 false）。</summary>
+        private static void AttachDeliveryDialogue(StoreClient client, bool firstRound)
+        {
+            try
+            {
+                int balance = GetBalance();
+                string head = Txt.Get(firstRound ? "dsp_ration_courier_hello" : "dsp_ration_courier_again")
+                                   .Replace("{0}", balance.ToString());
+
+                var ask = new Dialogue();
+                ask.SetText(client.displayName, head);
+
+                // 选项：不用了 + 各档（放不下的档整条不显示 —— 用 isHiddenFunc + 不 Add 双重保险）
+                var bye = new Dialogue().SetText("PLAYER", Txt.Get("dsp_ration_choice_none"));
+                ask.AddChoice(DirectoryMaster.Item("x"), "", "", bye, delegate
+                {
+                    try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
+                });
+
+                for (int i = 0; i < Amounts.Length; i++)
+                {
+                    int amount = Amounts[i];
+                    if (!CanAfford(amount)) continue;   // owner：组合不够就不可选「也不显示」
+                    AddAmountChoice(client, ask, amount);
+                }
+
+                // 「XX 点」= 剩余余额（仅在余额 < 500 时出现，owner 2026-12-07 口径）
+                if (balance > 0 && balance < 500)
+                {
+                    AddAmountChoice(client, ask, balance);
+                }
+
+                client.mainDialogue = ask;
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：造送货对话失败 " + e.Message); }
+        }
+
+        private static void AddAmountChoice(StoreClient client, Dialogue ask, int amount)
+        {
+            try
+            {
+                string label = Txt.Get("dsp_ration_choice_amount").Replace("{0}", amount.ToString());
+                var next = new Dialogue().SetText("PLAYER", label);
+                ask.AddChoice(DirectoryMaster.Item("$"), "", "", next,
+                    delegate { Buy(client, amount); },
+                    delegate { return CanAfford(amount); });
+            }
+            catch { }
+        }
+
+        /// <summary>买下 amount：扣余额 → 不足扣信用点 → 给价值 1.25× 的食物 → 还有配额就问「还有需要吗」。</summary>
+        private static void Buy(StoreClient client, int amount)
+        {
+            try
+            {
+                int tookBalance = SpendBalance(amount);
+                int rest = amount - tookBalance;
+                if (rest > 0)
+                {
+                    var store = PlayerStore.Instance;
+                    if (store != null) store.playerCash -= rest;
+                }
+
+                int targetValue = (int)Math.Round(amount / DeliveryPrice);   // = amount × 1.25
+                int given = GiveFood(targetValue);
+
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：购买 " + amount + "（余额 " + tookBalance
+                               + " + 现金 " + rest + "）→ 目标价值 " + targetValue + "，实给价值 " + given);
+
+                // 还有配额就再问一轮（owner：「还有需要吗」→ 回到同一组选项）
+                if (GetBalance() + Cash() > 0 && HasAnyAffordable())
+                {
+                    AttachDeliveryDialogue(client, false);
+                    try { DialogUIManager.Instance.StartDialogue(client.mainDialogue, true); }
+                    catch { try { DialogUIManager.Instance.CurrentClientLeave(); } catch { } }
+                }
+                else
+                {
+                    try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：结算失败 " + e.Message); }
+        }
+
+        private static bool HasAnyAffordable()
+        {
+            for (int i = 0; i < Amounts.Length; i++) if (CanAfford(Amounts[i])) return true;
+            int b = GetBalance();
+            return b > 0 && b < 500 && CanAfford(b);
+        }
+
+        // ---------------------------------------------------------------- 食物池（按价值分档）
+        //
+        // ⚠ 水必须「灌满再给」：空瓶的 unitValue 只是瓶价（large_bottled_water 仅 9），
+        //   真正价值来自 `WaterHelper.GetContainerPrice(item)`（`LIQUID_CONTAINER_BASE_PRICE_TAG`，
+        //   `GameItem.GetBaseValue()` 里加上的一项）。反编译核实：
+        //     `GetWaterPrice(parts) = round(40 × parts / 1e6)`
+        //     ⇒ 250ml ≈ 10、450ml ≈ 18、750ml ≈ 30、2000ml ≈ 80。
+        //   灌水入口（WaterPremadeHelper.cs:157-170）：
+        //     `AccurateBaseWater(size)`        → 基础水（grade 2）
+        //     `AccurateHighQualityWater(size)` → 优质水（grade 1）
+        // 池子里以 `water:<size>:<base|hq>` 表示「灌好的水」，其余就是普通物品 id。
+        private const string WaterPrefix = "water:";
+
+        private static string Water(string size, bool highQuality)
+        {
+            return WaterPrefix + size + ":" + (highQuality ? "hq" : "base");
+        }
+
+        /// <summary>低档：小的加工食品 / 饮料 / 散装啤酒 / 基础水（小瓶、微型）。</summary>
+        private static readonly string[] LowPool =
+        {
+            Water("mini_bottle", false),            // 瓶装水（微型）450→250ml ≈ 10
+            Water("small_bottled_water", false),    // 瓶装水（小）450ml ≈ 18
+            "processed_milk", "processed_juice", "processed_meat", "processed_cheese",
+            "cat_bar", "li_eat_snackbar", "cup_noodle", "galaxy_blend",
+            "red_beer", "soda_red", "energy_drink", "meat_scrap", "small_morsel",
+        };
+
+        /// <summary>中档：价值稍高的 + 基础水（中瓶 = 750ml 标准瓶）。</summary>
+        private static readonly string[] MidPool =
+        {
+            Water("bottled_water", false),          // 瓶装水（标准）750ml ≈ 30
+            "water_ration", "water_ration_small",   // 密封水配给包（标准 30 / 小 15）
+            "morsel", "fat_meat", "beis_icecream", "bottle_hot_sauce", "small_raw_meat",
+        };
+
+        /// <summary>高档：基础水 2L（灌满 ≈ 80）+ 优质水（小/中）+ 高价值食物。</summary>
+        private static readonly string[] HighPool =
+        {
+            Water("large_bottled_water", false),    // 基础水 2L ≈ 80
+            Water("large_bottled_water", true),     // 优质水 2L ≈ 200
+            Water("small_bottled_water", true),     // 优质水（小）
+            Water("bottled_water", true),           // 优质水（标准）
+            "nudka", "raw_meat",
+        };
+
+        /// <summary>
+        /// 把总价值约 targetValue 的食物发到交易区（已拥有），返回实际给到的总价值。
+        /// 最高档（> 625，即 500 档及以上）按 owner 要求先必给「生肉（标准）159」+「努特加 85」两件。
+        /// </summary>
+        internal static int GiveFood(int targetValue)
+        {
+            int given = 0;
+            try
+            {
+                if (targetValue <= 0) return 0;
+                int guard = 0;
+
+                if (targetValue > 625)
+                {
+                    // owner 2026-12-07：最高档**先独立判定几次大件**（每次从大件池里随机挑一件），
+                    // 判完再用普通档位补足剩余价值。
+                    int bigRolls = 2;
+                    for (int roll = 0; roll < bigRolls && given < targetValue; roll++)
+                    {
+                        string big = Pick(BigPool);
+                        if (big == null) break;
+                        int v = AddEntry(big);
+                        if (v <= 0) break;
+                        given += v;
+                    }
+                }
+
+                while (given < targetValue && guard++ < 40)
+                {
+                    int remain = targetValue - given;
+                    string entry = PickForRemain(remain, targetValue);
+                    if (entry == null) break;
+                    int v = AddEntry(entry);
+                    if (v <= 0) break;      // 交易区放不下了
+                    given += v;
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：发食物失败 " + e.Message); }
+            return given;
+        }
+
+        /// <summary>按剩余价值挑一个别超太多的条目。</summary>
+        private static string PickForRemain(int remain, int target)
+        {
+            try
+            {
+                string[] pool = target <= 125 ? LowPool
+                              : target <= 250 ? Concat(LowPool, MidPool)
+                              : Concat(LowPool, MidPool, HighPool);
+                string best = null; int bestV = -1;
+                string smallest = null; int smallV = int.MaxValue;
+                for (int i = 0; i < pool.Length; i++)
+                {
+                    int v = ValueOf(pool[i]);
+                    if (v <= 0) continue;
+                    if (v <= remain && v > bestV) { best = pool[i]; bestV = v; }
+                    if (v < smallV) { smallest = pool[i]; smallV = v; }
+                }
+                return best ?? smallest;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>大件池（最高档先独立判定几次从这里挑）。</summary>
+        private static readonly string[] BigPool =
+        {
+            "raw_meat",                              // 生肉（标准）159
+            "nudka",                                 // 努特加 85
+            Water("large_bottled_water", false),     // 基础水 2L ≈ 80
+            Water("large_bottled_water", true),      // 优质水 2L ≈ 200
+        };
+
+        private static string Pick(string[] pool)
+        {
+            try { return pool != null && pool.Length > 0 ? pool[UnityEngine.Random.Range(0, pool.Length)] : null; }
+            catch { return null; }
+        }
+
+        private static string[] Concat(params string[][] arrays)
+        {
+            var list = new List<string>();
+            foreach (var a in arrays) if (a != null) list.AddRange(a);
+            return list.ToArray();
+        }
+
+        private static readonly Dictionary<string, int> _valueCache = new Dictionary<string, int>();
+
+        /// <summary>条目 → 一件「现成物品」（水条目会灌满）。</summary>
+        private static GameItem CreateEntry(string entry)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(entry)) return null;
+                if (entry.StartsWith(WaterPrefix, StringComparison.Ordinal))
+                {
+                    string[] parts = entry.Split(':');
+                    if (parts.Length < 3) return null;
+                    string size = parts[1];
+                    bool hq = parts[2] == "hq";
+                    return hq ? WaterPremadeHelper.AccurateHighQualityWater(size)
+                              : WaterPremadeHelper.AccurateBaseWater(size);
+                }
+                return DirectoryMaster.Item(entry);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 配给站分站：造物品 " + entry + " 失败 " + e.Message);
+                return null;
+            }
+        }
+
+        /// <summary>条目价值（水条目按「灌满后」的价值算，缓存一次）。</summary>
+        private static int ValueOf(string entry)
+        {
+            try
+            {
+                if (_valueCache.TryGetValue(entry, out int cached)) return cached;
+                var tmp = CreateEntry(entry);
+                if (tmp == null) return 0;
+                int v = (int)tmp.GetBaseValue();     // 含容器水价（GetContainerPrice）
+                if (v <= 0) v = (int)tmp.GetCurrentValue();
+                _valueCache[entry] = v;
+                // 这个是「试算用的临时物品」，别留在游戏里
+                try { tmp.Destroy(); } catch { }
+                return v;
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>把一件物品放到交易区（已拥有），返回它的价值；放不下返回 0。</summary>
+        private static int AddEntry(string entry)
+        {
+            try
+            {
+                var item = CreateEntry(entry);
+                if (item == null) return 0;
+                int v = (int)item.GetBaseValue();
+                if (v <= 0) v = (int)item.GetCurrentValue();
+                if (!PlayerStore.Instance.TryAddDirectSellingItemToTable(item, isOwend: true))
+                {
+                    try { item.Destroy(); } catch { }
+                    return 0;
+                }
+                return v;
+            }
+            catch { return 0; }
+        }
+
+        // ---------------------------------------------------------------- 回收员（周日）
+
+        private static void SpawnRecycler()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var station = StoreStation.Instance;
+                if (store == null || station == null || store.storeClientManager == null) return;
+                if (ModData.GetInt(SundayDayKey, -1) == station.dayCounter) return;
+                if (AnyOurClientPresent()) return;
+
+                var client = BuildRecycler();
+                if (client == null) return;
+                store.storeClientManager.AddNextClient(client);
+                ModData.SetInt(SundayDayKey, station.dayCounter);
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周日，回收员排到队首（预算 "
+                               + ModData.GetInt(RecyclerBudgetKey, 0) + "）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：派回收员失败 " + e.Message); }
+        }
+
+        /// <summary>回收员 = 原版粮站负责人形态，只收食物/水/饮料，自带 -30%，预算 = 配送员的一半。</summary>
+        internal static StoreClient BuildRecycler()
+        {
+            try
+            {
+                int budget = Math.Max(50, CourierBudget() / 2);
+                ModData.SetInt(RecyclerBudgetKey, budget);
+
+                var client = new StoreClient();
+                client.identifier = RecyclerId;
+                // 形象/名字沿用原版粮站负责人（owner：用游戏里的翻译）
+                client.displayName = LocHelper.GetLocalizedClientName("name_food_bank_supplier");
+                client.spriteName = SpriteDict.GetRandomLowerLevelSpriteName();
+                StoreClientFactionSetup.InitLowerLevelCitizen(client);
+                client.clientIntent = StoreClient.ClientIntent.BUY;
+                client.tradeReputationMultiplier = 3.0;
+                client.cooldown = 6;
+                client.SetBudget(budget);
+
+                // 只吃自带的 -30%（「不受到任何加减价影响」：别的折价特征一概不挂）
+                client.onItemAddedToCounters = delegate (GameItem item)
+                {
+                    try { if (GeneralHelper.IsItemOwned(item)) item.AddItemFeature(ItemFeatureList.Discount(RecyclerDiscountPct)); }
+                    catch { }
+                };
+
+                // 只收「食物 / 水 / 饮料」——反编译核实这几类不是同一个类型标记：
+                //   食物 FOOD、基础水 WATER_RATION、瓶装水 WATER、饮料 BREVAGE。
+                // owner 2026-12-07：「ALCOHOL 不要」⇒ 不收酒类（烈酒/葡萄酒等），只留饮料那条 BREVAGE。
+                client.clientBuyingTagList.Add("FOOD");
+                client.clientBuyingTagList.Add("WATER");
+                client.clientBuyingTagList.Add("WATER_RATION");
+                client.clientBuyingTagList.Add("BREVAGE");
+
+                var donate = new Dialogue().SetText("PLAYER", Txt.Get("dsp_ration_donate"));
+                var last = new Dialogue().SetText(client.displayName, Txt.Get("dsp_ration_recycler_intro"));
+                last.AddChoice(DirectoryMaster.Item("$"), "", "", donate, delegate { DonateAll(); });
+                client.mainDialogue = last;
+
+                client.CompleteClientCreation();
+                return client;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 配给站分站：造回收员失败 " + e.Message);
+                return null;
+            }
+        }
+
+        /// <summary>捐赠：把柜台上的食物交出去（不换钱），亏损 ×3 计入商人交易额。</summary>
+        internal static void DonateAll()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) { try { DialogUIManager.Instance.CurrentClientLeave(); } catch { } return; }
+
+                int loss = 0, n = 0;
+                var front = entry.frontInvinvElement;
+                // 柜台（前柜）上的食物：直接销毁（相当于送给对方）
+                var victims = new List<GameItem>();
+                CollectFood(front, victims);
+                for (int i = 0; i < victims.Count; i++)
+                {
+                    var it = victims[i];
+                    if (it == null) continue;
+                    try
+                    {
+                        loss += (int)it.GetCurrentValue();
+                        n++;
+                        it.parentInventory?.Expel(it);
+                        it.Destroy();
+                    }
+                    catch { }
+                }
+
+                if (n > 0)
+                {
+                    int credit = loss * DonationMultiplier;
+                    AddMerchantTrade(credit);
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：捐赠 " + n + " 件食物（亏损 " + loss
+                                   + "，×" + DonationMultiplier + " = " + credit + " 计入商人交易额）");
+                }
+                try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：捐赠失败 " + e.Message); }
+        }
+
+        /// <summary>是不是「食物 / 水 / 饮料」（四类类型标记，见上方 clientBuyingTagList 的注释）。</summary>
+        internal static bool IsFoodish(GameItem item)
+        {
+            try
+            {
+                if (item == null) return false;
+                // owner 2026-12-07：ALCOHOL 不算（酒类不收）
+                return item.IsGameItemType("FOOD") || item.IsGameItemType("WATER")
+                       || item.IsGameItemType("WATER_RATION") || item.IsGameItemType("BREVAGE");
+            }
+            catch { return false; }
+        }
+
+        private static void CollectFood(GameInventory inv, List<GameItem> into)
+        {
+            try
+            {
+                if (inv == null || into == null) return;
+                var items = inv.childItems;   // GameInventory.childItems（GameInventory.cs:17）
+                if (items == null) return;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var it = items[i];
+                    if (it == null) continue;
+                    try { if (IsFoodish(it)) into.Add(it); } catch { }
+                }
+            }
+            catch { }
+        }
+
+        // ---------------------------------------------------------------- 交易额统计
+
+        private static void AddMerchantTrade(int amount)
+        {
+            try
+            {
+                if (amount <= 0) return;
+                ModData.SetInt(MerchantKey, ModData.GetInt(MerchantKey, 0) + amount);
+            }
+            catch { }
+        }
+
+        [HarmonyPatch(typeof(RunStats), nameof(RunStats.OnItemSold))]
+        internal static class TradeTrackPatch
+        {
+            private static void Postfix(int cost, StoreClient client)
+            {
+                try
+                {
+                    if (!Active || cost <= 0 || client == null) return;
+                    // 本周总交易额
+                    ModData.SetInt(SalesKey, ModData.GetInt(SalesKey, 0) + cost);
+                    // 与本特性商人的交易额
+                    if (client.identifier == CourierId || client.identifier == RecyclerId)
+                        AddMerchantTrade(cost);
+                }
+                catch { }
+            }
+        }
+    }
+}

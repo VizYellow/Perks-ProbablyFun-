@@ -1,4 +1,4 @@
-﻿# Start-Spezialisierung: Distributor
+# Start-Spezialisierung: Distributor
 # Begriffe laut offizieller englischer Fassung: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Vertriebspartner
 dsp_distributor_description,"Während deiner Ausbildung unter dem Mentor hast du bereits mit den Lieferantenvertretern gearbeitet. Wer die Lieferkette kontrolliert, ist einen Schritt voraus."
@@ -163,7 +163,7 @@ dsp_meeting_room_description,Dein Hauptinventar verliert zwei Reihen.
 dsp_rat_infestation_name,Rattenbefall
 dsp_rat_infestation_description,"Der Reinigungsdienst kostet 10 Credits mehr. Jeden Tag füllt sich dein Hauptinventar mit… Rattenkot. Du kannst in den Nachtdiensten einen Kammerjäger anheuern, um diesen Perk loszuwerden."
 dsp_cold_shop_name,Kühlhaus-Laden
-dsp_cold_shop_description,"Du startest mit 1 schäbigen Kühlschrank, 1 Kasten Red Imp Beer und 2 Packungen Beis Premium-Vanilleeis."
+dsp_cold_shop_description,Du startest mit einem schäbigen Kühlschrank und 5 Flaschen Red-Imp-Bier.
 dsp_godzilla_name,Godzilla
 dsp_godzilla_description,Einmal pro Tag gibt dir das Fressen von Atommüll 3 zusätzliche Nachtaktionen. Jeden Montag bringt der Betriebsabfallmanager eine Dose Atommüll an deine Tür.
 dsp_godzilla_menu,Essen
@@ -585,3 +585,13 @@ dsp_option_share_cigarette_menu_off_tooltip,An: Die Zeile "Zigarette teilen" ble
 dsp_option_vanessa_off_tooltip,An: Die Haendlerin fuer KI-Mods kommt nicht mehr vorbei. Aus: "Sie sind Millionen" bringt sie wie gewohnt. Die eigenen Effekte des Perks (z. B. doppelte Augments) bleiben unberuehrt.
 dsp_vampire_eat_meat,Rohes Fleisch essen
 dsp_vampire_ate_meat,"Du isst ein Stueck rohes Fleisch."
+
+dsp_ration_branch_name,Rationierungs-Nebenstelle
+dsp_ration_branch_description,"Montags kommt ein Rationierungsbote und verkauft Massenware an Essen und Getränken mit festen 20% Rabatt (Gutscheinguthaben wird zuerst verbraucht). Sonntags kommt ein Verwetter und kauft Essen mit festen 30% Abschlag zurück, bezahlt in Credits."
+dsp_ration_courier_hello,Die Essensration dieser Woche ist da. Du hast noch {0} Essensquote. Wie viel möchtest du kaufen?
+dsp_ration_courier_again,Noch etwas? Du hast noch {0} Essensquote.
+dsp_ration_choice_none,"Nein, danke"
+dsp_ration_choice_amount,{0} Credits
+dsp_ration_recycler_intro,"Ich leite die Lebensmittelbank. Ich kaufe überschüssiges Essen der Rationierungs-Nebenstelle zurück. Ist mein Budget alle, sind Spenden willkommen — sie erhöhen deine Essensquote."
+dsp_ration_donate,Spenden
+dsp_ration_week_log,"Rationierungs-Nebenstelle: Quote +{0} diese Woche, jetzt {1}."

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -202,7 +202,7 @@ namespace TraitsProbablyFun
             "dsp_magician_piper", "dsp_manifest_destiny", "dsp_meeting_room", "dsp_money_laundering", "dsp_mortgage", "dsp_mutual_choice",
             "dsp_never_empty_handed", "dsp_new_world", "dsp_newspaper_recipe", "dsp_newspaper_stand", "dsp_nine_eleven", "dsp_no_questions",
             "dsp_no_trash", "dsp_notorious_villain", "dsp_one_for_ten_thousand", "dsp_opening_bonus", "dsp_patience_limit",
-            "dsp_phone_frugal", "dsp_picky_customers",
+            "dsp_phone_frugal", "dsp_ration_branch", "dsp_picky_customers",
             "dsp_poet_admirer", "dsp_prohibition", "dsp_rat_infestation", "dsp_revolutionary_influence", "dsp_scav_drone", "dsp_self_built",
             "dsp_share_cigarette", "dsp_shawshank", "dsp_silvertongue", "dsp_smelting", "dsp_snack_addiction", "dsp_snake_oil",
             "dsp_speculator", "dsp_stable_partnership", "dsp_strict_crackdown", "dsp_summon_anytime", "dsp_sunday",
