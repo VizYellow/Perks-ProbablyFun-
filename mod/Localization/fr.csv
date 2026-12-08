@@ -559,7 +559,7 @@ dsp_mission_covers_description,Les services de fixer et de destruction de preuve
 dsp_civic_duty_name,Devoir civique
 dsp_civic_duty_description,"Tuer un cyborg ne donne ni crédit ni réputation de sécurité, et l'épargner coûte une amende de 100 crédits."
 dsp_bulk_recharge_name,Recharge en gros
-dsp_bulk_recharge_description,Chaque crédit dépensé dans le réseau de Wilde vous donne un point de faveur de Wilde.
+dsp_bulk_recharge_description,"Les credits depenses dans le reseau de Wilde vous rapportent la moitie en faveurs de Wilde."
 dsp_civic_duty_spare_fine,"Devoir civique : augment relache, amende de 100."
 dsp_fa_call_come,Venez donc.
 dsp_fa_call_quit,"Pardon, je me suis trompe."

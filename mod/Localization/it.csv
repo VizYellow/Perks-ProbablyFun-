@@ -559,7 +559,7 @@ dsp_mission_covers_description,I servizi di fixer e distruzione prove costano la
 dsp_civic_duty_name,Dovere civico
 dsp_civic_duty_description,"Uccidere un cyborg non dà crediti né reputazione di sicurezza, e risparmiarlo costa una multa di 100 crediti."
 dsp_bulk_recharge_name,Ricarica volume
-dsp_bulk_recharge_description,Ogni credito speso nella rete di Wilde ti concede un punto di favore di Wilde.
+dsp_bulk_recharge_description,"I crediti spesi nella rete di Wilde ti danno la meta di quella cifra in favore di Wilde."
 dsp_civic_duty_spare_fine,"Dovere civico: hai risparmiato un potenziato, multa di 100."
 dsp_fa_call_come,Venga pure.
 dsp_fa_call_quit,"Scusi, ho sbagliato numero."

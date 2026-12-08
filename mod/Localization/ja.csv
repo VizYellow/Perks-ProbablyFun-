@@ -566,7 +566,7 @@ dsp_mission_covers_description,掃除屋・証拠隠滅の価格と効果が半�
 dsp_civic_duty_name,市民の義務
 dsp_civic_duty_description,強化人間を殺してもクレジットと治安の評判の報酬は得られず、見逃すと100クレジットの罰金を科される。
 dsp_bulk_recharge_name,まとめチャージ
-dsp_bulk_recharge_description,ワイルドの人脈ネットワークでクレジットを1使うごとに、ワイルドの恩恵が1点入る。
+dsp_bulk_recharge_description,"ワイルドのネットワークでクレジットを使うと、その半分のワイルドの恩寵を得る。"
 dsp_civic_duty_spare_fine,市民の義務：改造体を見逃したため、罰金 100 クレジット。
 dsp_fa_call_come,来てください。
 dsp_fa_call_quit,まちがえました。

@@ -559,7 +559,7 @@ dsp_mission_covers_description,Servicos de resolvedor e destruicao de provas cus
 dsp_civic_duty_name,Dever cívico
 dsp_civic_duty_description,"Matar um ciborgue não dá créditos nem reputação de segurança, e poupar um custa uma multa de 100 créditos."
 dsp_bulk_recharge_name,Recarga em quantidade
-dsp_bulk_recharge_description,Cada crédito gasto na rede de Wilde concede um ponto de Favor de Wilde.
+dsp_bulk_recharge_description,"Creditos gastos na rede do Wilde rendem metade disso em Favor do Wilde."
 dsp_civic_duty_spare_fine,"Dever civico: voce poupou um aumentado, multa de 100."
 dsp_fa_call_come,"Venha, por favor."
 dsp_fa_call_quit,"Desculpa, liguei errado."

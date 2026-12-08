@@ -566,7 +566,7 @@ dsp_mission_covers_description,해결사·증거 인멸의 가격과 효과가 �
 dsp_civic_duty_name,시민의 의무
 dsp_civic_duty_description,"사이보그를 죽여도 크레딧과 치안 평판 보상을 얻지 못하며, 놓아주면 100크레딧 벌금을 물습니다."
 dsp_bulk_recharge_name,대량 충전
-dsp_bulk_recharge_description,와일드의 인맥 네트워크에서 크레딧을 1쓸 때마다 와일드의 호의 1점을 얻습니다.
+dsp_bulk_recharge_description,"와일드의 네트워크에서 크레딧을 쓰면 그 절반만큼 와일드의 호의를 얻습니다."
 dsp_civic_duty_spare_fine,시민 의무: 개조체를 놓아줘 100 크레딧 벌금을 부과했습니다.
 dsp_fa_call_come,와 주세요.
 dsp_fa_call_quit,잘못 걸었습니다.

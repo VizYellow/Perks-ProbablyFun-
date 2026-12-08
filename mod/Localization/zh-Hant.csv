@@ -558,7 +558,7 @@ dsp_mission_covers_description,收尾人、銷毀罪證的價格和效果減半�
 dsp_civic_duty_name,公民義務
 dsp_civic_duty_description,殺死改造體不會給予信用點和治安部聲望獎勵，放過改造體會罰款100信用點。
 dsp_bulk_recharge_name,多充多送
-dsp_bulk_recharge_description,在王爾德的人脈網絡中每花費一點信用點就獲得一點王爾德的恩惠。
+dsp_bulk_recharge_description,在王爾德的人脈網絡中花費信用點，會獲得一半的王爾德的恩惠。
 dsp_civic_duty_spare_fine,公民義務：放過改造體，罰款 100 信用點。
 dsp_fa_call_come,請過來。
 dsp_fa_call_quit,打錯了。
