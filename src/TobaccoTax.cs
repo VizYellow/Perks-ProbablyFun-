@@ -106,54 +106,47 @@ namespace TraitsProbablyFun
         //   ⇒ 加一层「按物品记住上一次输出」的幂等守卫：某次调用的**输入**正好等于
         //     我们上一次给这件物品的**输出**时，说明它已经是加价后的值，直接放行不再乘。
         //     正常重复查询（输入仍是原价 45）不受影响，每次都会正确地乘一次。
-        private sealed class MarkedBox
+        /// <summary>每件物品的**原始基数**（第一次加价前看到的原版价格）。</summary>
+        private sealed class BaseBox
         {
-            internal long Out;
+            internal long Base;
+            internal bool Has;
         }
 
-        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox>
-            _lastNeg = new System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox>();
-        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox>
-            _lastCur = new System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox>();
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, BaseBox>
+            _baseNeg = new System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, BaseBox>();
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, BaseBox>
+            _baseCur = new System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, BaseBox>();
 
-        /// <summary>这个输入是不是我们自己上一次的输出（= 已经被加过价了）。</summary>
-        private static bool _feedBackLogged;
-
-        private static bool AlreadyMarked(
-            System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox> table,
-            GameItem item, long incoming)
+        /// <summary>
+        /// 取这件物品的原始基数：第一次见到时记下来，之后一直沿用。
+        /// ⚠ 这是「烟草税还在指数上涨」的根治点（玩家 2026-12-08：45×1.5ⁿ，n 每秒 +8）：
+        ///   以前的写法是 `__result = MarkedUp(__result)`，而调用方会把上一次的**结果**
+        ///   当成新基数再问一次 ⇒ 45 → 67 → 100 → 151 …。深度守卫只挡同帧嵌套，
+        ///   「按上次输出」的回喂守卫也挡不住「调用方缓存/回填后带新基数重算」。
+        ///   现在改成：每件物品只记一次原始基数，之后恒等于 `原始基数 × 1.5`，
+        ///   问多少次都不会再变（真幂等）。
+        /// </summary>
+        private static bool TakeBase(
+            System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, BaseBox> table,
+            GameItem item, long incoming, out long baseValue)
         {
+            baseValue = incoming;
             if (item == null || incoming <= 0) return false;
-            MarkedBox box;
-            if (!table.TryGetValue(item, out box) || box == null || box.Out != incoming) return false;
-            if (!_feedBackLogged)
-            {
-                _feedBackLogged = true;
-                DiagSwitch.Log(Plugin.LogTag + " 烟草税：检测到价格回喂（输入 " + incoming
-                    + " 等于上次加价结果，物品 " + (item.identifier ?? "?") + "）——已跳过二次加价");
-            }
-            return true;
-        }
-
-        private static void RememberMarked(
-            System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, MarkedBox> table,
-            GameItem item, long marked)
-        {
-            if (item == null || marked <= 0) return;
             try
             {
-                MarkedBox box;
-                if (table.TryGetValue(item, out box) && box != null)
+                BaseBox box;
+                if (table.TryGetValue(item, out box) && box != null && box.Has)
                 {
-                    box.Out = marked;
+                    baseValue = box.Base;
+                    return false;          // 已经有基数：调用方这次传进来的不是原价
                 }
-                else
-                {
-                    box = new MarkedBox { Out = marked };
-                    table.Add(item, box);
-                }
+                if (box == null) { box = new BaseBox(); table.Add(item, box); }
+                box.Base = incoming;
+                box.Has = true;
+                return true;               // 首次：本次 incoming 就是原始基数
             }
-            catch { }
+            catch { return false; }
         }
 
         /// <summary>
@@ -179,9 +172,9 @@ namespace TraitsProbablyFun
                     if (!IsCigarette(__instance)) return;    // 先做便宜的判定，再问特质开关
                     if (!Active) return;
                     if (__result >= RunawayCap) return;                          // 失控保护
-                    if (AlreadyMarked(_lastNeg, __instance, __result)) return;    // 回喂：已加过价
-                    long marked = MarkedUp(__result);
-                    RememberMarked(_lastNeg, __instance, marked);
+                    long baseValue;
+                    TakeBase(_baseNeg, __instance, __result, out baseValue);
+                    long marked = MarkedUp(baseValue);   // 恒按原始基数算，不再叠加
                     __result = marked;
                 }
                 catch { }
@@ -211,9 +204,9 @@ namespace TraitsProbablyFun
                     if (!IsCigarette(__instance)) return;
                     if (!Active) return;
                     if (__result >= RunawayCap) return;                          // 失控保护
-                    if (AlreadyMarked(_lastCur, __instance, __result)) return;    // 回喂：已加过价
-                    long marked = MarkedUp(__result);
-                    RememberMarked(_lastCur, __instance, marked);
+                    long baseValue;
+                    TakeBase(_baseCur, __instance, __result, out baseValue);
+                    long marked = MarkedUp(baseValue);   // 恒按原始基数算，不再叠加
                     __result = marked;
                 }
                 catch { }
