@@ -125,6 +125,7 @@ namespace TraitsProbablyFun
             _lastDiagItem = null;
             Godzilla.EatButton = null;
             SnackAddiction.EatButton = null;
+            Vampire.MeatButton = null;
             FormerGeologist.SipButton = null;
             BloodDonor.DonateButton = null;
             NewspaperStand.SellButton = null;
@@ -291,6 +292,7 @@ namespace TraitsProbablyFun
                     // 点击命中失效 → 反馈「漫游癖 + 哥斯拉 时喝不了核废料」。现在一次建好，不再重建。
                     bool needShare = StartingOptions.Has(StartingOptions.PerkShareCigarette);
                     bool needSnack = StartingOptions.Has(StartingOptions.PerkSnackAddiction);
+                    bool needVampire = StartingOptions.Has(StartingOptions.PerkVampire);   // 吸血鬼：食用生肉
                     bool needGodzilla = StartingOptions.Has(StartingOptions.PerkGodzilla);
                     bool needSip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
                     // ⚠ 献血**和兑换**都已经移到配给站窗口，这里两行都不建（`BloodDonorCommissary.cs`
@@ -302,6 +304,7 @@ namespace TraitsProbablyFun
                     int extraRows = 0;
                     if (needShare) extraRows++;
                     if (needSnack) extraRows++;
+                    if (needVampire) extraRows++;
                     if (needGodzilla) extraRows++;
                     if (needSip) extraRows++;
                     if (needDonor) extraRows++;   // 献血
@@ -418,6 +421,7 @@ namespace TraitsProbablyFun
                     // 行数 = 本存档真正拥有的扩展特质数；只建只挂自己的行，绝不删/动别人的行。
                     AttachOne(grid, ref _shareButton, ButtonName, Txt.Get("dsp_share_cigarette_menu"), needShare, color);
                     AttachOne(grid, ref SnackAddiction.EatButton, SnackAddiction.EatButtonName, Txt.Get(SnackAddiction.ButtonTextKey), needSnack, color);
+                    AttachOne(grid, ref Vampire.MeatButton, Vampire.MeatButtonName, Txt.Get(Vampire.MeatTextKey), needVampire, color);
                     AttachOne(grid, ref Godzilla.EatButton, Godzilla.EatButtonName, Txt.Get(Godzilla.ButtonTextKey), needGodzilla, color);
                     AttachOne(grid, ref FormerGeologist.SipButton, FormerGeologist.SipButtonName, Txt.Get(FormerGeologist.ButtonTextKey), needSip, color);
                     AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), needDonor, color);
@@ -628,6 +632,8 @@ namespace TraitsProbablyFun
                         changed |= ApplyRow(Godzilla.EatButton, Godzilla.CanEat(item), Txt.Get(Godzilla.ButtonTextKey));
                     if (Alive(SnackAddiction.EatButton))
                         changed |= ApplyRow(SnackAddiction.EatButton, SnackAddiction.CanEat(item), Txt.Get(SnackAddiction.ButtonTextKey));
+                    if (Alive(Vampire.MeatButton))
+                        changed |= ApplyRow(Vampire.MeatButton, Vampire.CanEatMeat(item), Txt.Get(Vampire.MeatTextKey));
                     if (Alive(BloodDonor.DonateButton))
                         changed |= ApplyRow(BloodDonor.DonateButton, BloodDonor.DonateRowVisible(item),
                                             BloodDonor.DonateRowText(item), BloodDonor.CanDonate(item));
@@ -1087,12 +1093,14 @@ namespace TraitsProbablyFun
                 var color = RenderHandler.ColorPalette.LightGray;
                 bool share = StartingOptions.Has(StartingOptions.PerkShareCigarette);
                 bool snack = StartingOptions.Has(StartingOptions.PerkSnackAddiction);
+                bool vampire = StartingOptions.Has(StartingOptions.PerkVampire);
                 bool godzilla = StartingOptions.Has(StartingOptions.PerkGodzilla);
                 bool sip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
                 bool donor = false;   // 献血/兑换已移到配给站窗口（owner 2026-11-22）
                 bool paper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                 AttachOne(grid, ref _shareButton, ButtonName, Txt.Get("dsp_share_cigarette_menu"), share, color);
                 AttachOne(grid, ref SnackAddiction.EatButton, SnackAddiction.EatButtonName, Txt.Get(SnackAddiction.ButtonTextKey), snack, color);
+                AttachOne(grid, ref Vampire.MeatButton, Vampire.MeatButtonName, Txt.Get(Vampire.MeatTextKey), vampire, color);
                 AttachOne(grid, ref Godzilla.EatButton, Godzilla.EatButtonName, Txt.Get(Godzilla.ButtonTextKey), godzilla, color);
                 AttachOne(grid, ref FormerGeologist.SipButton, FormerGeologist.SipButtonName, Txt.Get(FormerGeologist.ButtonTextKey), sip, color);
                 AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), donor, color);
@@ -1139,6 +1147,7 @@ namespace TraitsProbablyFun
             {
                 if (ReferenceEquals(e, _shareButton)) return true;
                 if (ReferenceEquals(e, SnackAddiction.EatButton)) return true;
+                if (ReferenceEquals(e, Vampire.MeatButton)) return true;
                 if (ReferenceEquals(e, Godzilla.EatButton)) return true;
                 if (ReferenceEquals(e, FormerGeologist.SipButton)) return true;
                 if (ReferenceEquals(e, BloodDonor.DonateButton)) return true;
@@ -1159,6 +1168,7 @@ namespace TraitsProbablyFun
         {
             ButtonName,
             SnackAddiction.EatButtonName,
+            Vampire.MeatButtonName,
             Godzilla.EatButtonName,
             FormerGeologist.SipButtonName,
             BloodDonor.ButtonName,
@@ -1175,6 +1185,7 @@ namespace TraitsProbablyFun
                 if (grid == null) return true;
                 if (StartingOptions.Has(StartingOptions.PerkShareCigarette) && !InGrid(grid, _shareButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkSnackAddiction) && !InGrid(grid, SnackAddiction.EatButton)) return true;
+                if (StartingOptions.Has(StartingOptions.PerkVampire) && !InGrid(grid, Vampire.MeatButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkGodzilla) && !InGrid(grid, Godzilla.EatButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkFormerGeologist) && !InGrid(grid, FormerGeologist.SipButton)) return true;
                 // 2026-11-27 P0：献血/兑换两行**自 2026-11-22 起就不再建了**（needDonor 写死 false，
@@ -1322,6 +1333,18 @@ namespace TraitsProbablyFun
                         BloodDonor.RedeemFromMenu(bagItem);
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 献血站：菜单兑换失败 " + e.Message); }
+                    try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
+                    return false;
+                }
+                if (button != null && Vampire.MeatButton != null && button == Vampire.MeatButton)
+                {
+                    // 吸血鬼（2026-12-08）：右键「食用生肉」——吃掉一份，记饥渴覆盖。
+                    try
+                    {
+                        var meatItem = CurrentItem(__instance);
+                        Vampire.EatMeatFromMenu(meatItem);
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 吸血鬼：菜单吃生肉失败 " + e); }
                     try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
                     return false;
                 }

@@ -444,7 +444,7 @@ dsp_double_minded_bonus,Gender Match
 dsp_berserker_name,Berserker
 dsp_berserker_description,Taking dream dust makes you sleepwalk at night. Light injuries do not hinder your actions.
 dsp_vampire_name,Vampire
-dsp_vampire_description,You must drink blood bags regularly, or suffer a -8% trade penalty. Drinking blue blood grants you the Opening Bonus perk. This perk cannot be cured.
+dsp_vampire_description,"You must periodically drink a blood bag or eat the raw meat of mammals, or you suffer a -8% trade penalty. Drinking blue blood grants you the Opening Bonus perk. This addiction cannot be cured."
 dsp_vampire_penalty,Thirst
 dsp_vampire_bc_soon,Vampire: thirsty in {0} day(s)
 dsp_vampire_bc_now,Vampire: thirsty
@@ -575,3 +575,5 @@ dsp_preset_rename_label,Name:
 dsp_option_jackie_ring_len_tooltip,On: the ring length goes back to the vanilla 1-5 s random (the melody stays the same). Off: the default fixed 7 s. Only affects the ringtone while you have Jackie Chan.
 dsp_option_share_cigarette_menu_off_tooltip,On: the "share a smoke" row stays in the menu. Off: no extra right-click row at all (the perk's budget/reputation effects still apply). Use it to work around the stray "-" entry in the menu.
 dsp_option_vanessa_off_tooltip,On: the AI-mod merchant stops visiting. Off: They're Millions still brings her as usual. The perk's own effects (such as doubled augments) are unaffected.
+dsp_vampire_eat_meat,Eat raw meat
+dsp_vampire_ate_meat,"You eat a piece of raw meat."

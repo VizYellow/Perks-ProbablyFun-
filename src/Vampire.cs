@@ -79,8 +79,22 @@ namespace TraitsProbablyFun
         //   血袋 `blood_bag`      → 等级 2 ⇒ 3 + 2 = **5 天**
         //   蓝血 `blue_blood_bag` → 等级 7 ⇒ 3 + 7 = **10 天**（一周）
         // ---------------------------------------------------------------------------------------------
-        internal const int BagCover = 2;    // 血袋等级
-        internal const int BlueCover = 7;   // 蓝血等级（一周）
+        internal const int BagCover = 2;    // 血袋等级（3 + 2 = 5 天）
+        internal const int BlueCover = 11;  // 蓝血等级（3 + 11 = 14 天；owner 2026-12-08 定稿）
+
+        /// <summary>
+        /// 哺乳类生肉 → 等级（能顶的天数 = 3 + 等级）。
+        /// owner 2026-12-08 直接给的是**天数**：动物下水 3 / 动物脂肪 5 / 生肉（小）7 / 生肉（标准）10，
+        /// 换算成等级就是 0 / 2 / 4 / 7（中文名从游戏本地化表核对过）。
+        /// ⚠ 不含 morsel / small_morsel（「一口食物」「一小口食物」，肉培养机的通用口粮）。
+        /// </summary>
+        private static readonly Dictionary<string, int> MeatLevels = new Dictionary<string, int>
+        {
+            { "meat_scrap",     0 },   // 动物下水      3 天
+            { "fat_meat",       2 },   // 动物脂肪      5 天
+            { "small_raw_meat", 4 },   // 生肉（小）    7 天
+            { "raw_meat",       7 },   // 生肉（标准） 10 天
+        };
 
         private const string CoverKey = "dsp_vampire_cover";
 
@@ -215,6 +229,66 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 吸血鬼：吸食处理失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 食用生肉（2026-12-08 新稿）
+
+        /// <summary>右键菜单里的「食用生肉」行（与零食成瘾同一套菜单机制）。</summary>
+        internal static RichTextElement MeatButton;
+        internal const string MeatButtonName = "nodeButtonEatMeat";
+        internal const string MeatTextKey = "dsp_vampire_eat_meat";
+
+        /// <summary>能不能对这一件「食用生肉」：特质生效 + 是那四种肉之一 + 物品属于玩家。</summary>
+        internal static bool CanEatMeat(GameItem item)
+        {
+            if (!Active || item == null) return false;
+            try
+            {
+                if (item.identifier == null || !MeatLevels.ContainsKey(item.identifier)) return false;
+                return GeneralHelper.IsItemOwned(item);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// 右键点「食用生肉」：吃掉一份（数量 &gt;1 就减一，否则整件销毁），
+        /// 记一次饥渴覆盖（等级见 `MeatLevels`），并刷新 −8% 惩罚标签。
+        /// </summary>
+        internal static void EatMeatFromMenu(GameItem item)
+        {
+            if (!CanEatMeat(item)) return;
+            try
+            {
+                int level;
+                if (!MeatLevels.TryGetValue(item.identifier, out level)) return;
+                string id = item.identifier;
+
+                try
+                {
+                    if (item.unitCount > 1)
+                    {
+                        item.unitCount--;
+                        try { item.Validate(); } catch { }
+                    }
+                    else
+                    {
+                        item.parentInventory?.Expel(item);
+                        item.Destroy();
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 吸血鬼：吃生肉消耗失败 " + e.Message); }
+
+                LastBloodDay = Today;
+                Cover = level;
+                RescanCounters("吃了生肉");
+                StoreUIManager.Instance?.Notify(Txt.Get("dsp_vampire_ate_meat"));
+                DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：吃了 " + id + "（等级 " + level + "），可顶 "
+                          + (ThirstDays + level) + " 天（当前日 " + Today + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 吸血鬼：吃生肉失败 " + e.Message);
             }
         }
 

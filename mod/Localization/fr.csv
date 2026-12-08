@@ -445,7 +445,7 @@ dsp_double_minded_bonus,Sexe correspondant
 dsp_berserker_name,Berserker
 dsp_berserker_description,La poussière de rêve vous fait somnambuler la nuit. Les blessures légères ne gênent pas vos actions.
 dsp_vampire_name,Vampire
-dsp_vampire_description,Vous devez boire des poches de sang regulierement, sinon vous subissez -8% de penalite commerciale. Boire du sang bleu vous accorde le perk Bonus d'ouverture. Ce perk ne peut pas etre gueri.
+dsp_vampire_description,"Vous devez regulierement boire une poche de sang ou manger de la viande crue de mammifere, sinon vous subissez -8% de penalite d'echange. Le sang bleu vous accorde le perk Bonus d'ouverture. Cette addiction est incurable."
 dsp_vampire_penalty,Soif
 dsp_vampire_bc_soon,Vampire : soif dans {0} jour(s)
 dsp_vampire_bc_now,Vampire : assoiffé
@@ -576,3 +576,5 @@ dsp_preset_rename_label,Nom :
 dsp_option_jackie_ring_len_tooltip,Actif : la sonnerie revient aux 1-5 s aleatoires du jeu (melodie inchangee). Inactif : 7 s fixes par defaut. N'affecte que la sonnerie avec Jackie Chan.
 dsp_option_share_cigarette_menu_off_tooltip,Actif : la ligne "partager une cigarette" reste dans le menu. Inactif : aucune ligne ajoutee au menu contextuel (les effets de budget/reputation du perk s'appliquent quand meme). Utile pour contourner l'entree "-" en trop dans le menu.
 dsp_option_vanessa_off_tooltip,"Actif : la marchande de mods IA ne passe plus. Inactif : ""Ils sont des millions"" la fait venir comme d'habitude. Les autres effets du perk (augmentations doublees, etc.) ne changent pas."
+dsp_vampire_eat_meat,Manger de la viande crue
+dsp_vampire_ate_meat,"Vous mangez un morceau de viande crue."

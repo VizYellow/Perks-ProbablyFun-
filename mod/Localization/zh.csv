@@ -444,7 +444,7 @@ dsp_double_minded_bonus,性别匹配
 dsp_berserker_name,狂战士
 dsp_berserker_description,服用梦尘会让你在夜间梦游。轻伤不会阻碍你的行动。
 dsp_vampire_name,吸血鬼
-dsp_vampire_description,你需要定期吸取血袋，否则会受到-8%交易惩罚。吸取蓝血会使你获得开门红特质。这一特质无法被治愈。
+dsp_vampire_description,你需要定期吸取血袋或食用哺乳类动物的生肉，否则会受到-8%交易惩罚。吸取蓝血会使你获得开门红特质。这一成瘾无法被治愈。
 dsp_vampire_penalty,饥渴
 dsp_vampire_bc_soon,吸血鬼 {0}天后饥渴
 dsp_vampire_bc_now,吸血鬼 饥渴中
@@ -574,3 +574,5 @@ dsp_preset_rename_label,名字：
 dsp_option_jackie_ring_len_tooltip,开启=响铃时长回到原版的 1~5 秒随机（铃声旋律不变）；关闭=默认的 7 秒固定响铃。只影响有「成龙」特质时的电话铃声。
 dsp_option_share_cigarette_menu_off_tooltip,开启=菜单里保留「散烟」那一行；关闭=彻底不往右键菜单加行（特质本身的预算/声望效果仍然生效）。菜单里那条「-」多出来的问题可以靠它绕开。
 dsp_option_vanessa_off_tooltip,开启=这位卖 AI 模组的商人不再上门；关闭=「百万大军」照常会来她。特质本身的改造人翻倍等效果不受影响。
+dsp_vampire_eat_meat,食用生肉
+dsp_vampire_ate_meat,你吃下了一块生肉。
