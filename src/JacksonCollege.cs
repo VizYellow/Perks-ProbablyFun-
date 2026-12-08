@@ -46,6 +46,9 @@ namespace TraitsProbablyFun
 
         private const string JunkModuleTag = "MODULE";   // 兜底：模组类物品的类型
 
+        /// <summary>折扣特征的标识（`ItemFeatureList.Discount()` 内部就是 "discount"，这里用它做幂等判重）。</summary>
+        internal const string DiscountFeatureId = "discount";
+
         // ---------------------------------------------------------------- 判定
 
         /// <summary>劣质模组：原版那两个 id，或带模组类型但质量档是 corrupt/ruined。</summary>
@@ -200,20 +203,7 @@ namespace TraitsProbablyFun
                     int n = 0;
                     foreach (var item in CollectJunkModules())
                     {
-                        if (item == null) continue;
-                        try
-                        {
-                            ItemFeature f = ItemFeatureList.Discount(-ModuleDiscount);
-                            if (f != null)
-                            {
-                                // 同 Discount()：双设 pre/actual（项目铁律，单设 GetFakeValueModifier 会不生效）
-                                f.SetPreExposedValueMod(-ModuleDiscount);
-                                f.SetValueModifier(-ModuleDiscount);
-                                item.AddItemFeature(f);
-                                n++;
-                            }
-                        }
-                        catch { }
+                        if (applyDiscount(item)) n++;
                     }
                     if (n > 0)
                         DiagSwitch.Log(Plugin.LogTag + " 杰克逊大专：劣质模组 -" + ModuleDiscount + "% 折扣已挂 "
@@ -223,6 +213,27 @@ namespace TraitsProbablyFun
                 {
                     DiagSwitch.Warn(Plugin.LogTag + " 杰克逊大专：挂折扣失败 " + e.Message);
                 }
+            }
+
+            /// <summary>
+            /// 给一件劣质模组挂 -20% 折扣；已经是我们的结果就不重复挂（幂等）。
+            /// 返回 true = 本次新挂上了。
+            /// </summary>
+            internal static bool applyDiscount(GameItem item)
+            {
+                if (item == null) return false;
+                try
+                {
+                    if (item.IsAlreadyContainFeatureWithId(DiscountFeatureId)) return false;
+                    ItemFeature f = ItemFeatureList.Discount(-ModuleDiscount);
+                    if (f == null) return false;
+                    // 同 Discount()：双设 pre/actual（项目铁律，单设 GetFakeValueModifier 会不生效）
+                    f.SetPreExposedValueMod(-ModuleDiscount);
+                    f.SetValueModifier(-ModuleDiscount);
+                    item.AddItemFeature(f);
+                    return true;
+                }
+                catch { return false; }
             }
 
             private static List<GameItem> CollectJunkModules()
@@ -237,6 +248,42 @@ namespace TraitsProbablyFun
                 }
                 catch { }
                 return list;
+            }
+        }
+
+        /// <summary>
+        /// 劣质模组「上柜台那一刻」贴折扣（2026-12-08 玩家 狗篮子：大专的劣质模组没打折）。
+        ///
+        /// 根因：以前只在 `PlaceInventorInventory` 的 Postfix 里扫 `GetAllOwnedItems()`，
+        /// 但杰克逊供货商的货是以**未拥有**状态放到玩家柜台的
+        /// （`TryAddDirectSellingItemToTable(GameItem, isOwend=false)` → `GraphUtils.TryAcceptAllOrDestroy(frontInvinvElement, item)`），
+        /// 未拥有的物品不在 `GetAllOwnedItems()` 里 ⇒ 一件都扫不到 ⇒ 折扣其实从来没生效过。
+        /// 他「前助理叫上门」的猜测只是巧合（两条路径都不生效），真正原因是这个判定口径。
+        ///
+        /// 改法：挂在 `TryAddDirectSellingItemToTable` 的 GameItem 重载上（原版唯一的下货漏斗，
+        /// 字符串重载也走它），按 id 判劣质模组直接贴折扣，**与拥有状态无关**。
+        /// ⚠ 该方法有 string / GameItem 两个重载，必须带参数类型，否则 AmbiguousMatch → 整个 mod 不加载。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), "TryAddDirectSellingItemToTable",
+            new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) })]
+        internal static class JunkModuleTableDiscountPatch
+        {
+            private static void Postfix(GameItem gameItem)
+            {
+                try
+                {
+                    if (!Active) return;
+                    if (!IsJunkModule(gameItem)) return;
+                    if (JunkModulePatch.applyDiscount(gameItem))
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 杰克逊大专：劣质模组上柜台即贴 -" + ModuleDiscount
+                                   + "% 折扣（" + gameItem.identifier + "）");
+                    }
+                }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 杰克逊大专：上柜台贴折扣失败 " + e.Message);
+                }
             }
         }
     }
