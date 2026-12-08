@@ -72,6 +72,14 @@ namespace TraitsProbablyFun
                             skippedIds.Add(perk.id);
                             continue;
                         }
+                        // 2026-12-08 owner：「房贷 / 自建房这种要检查当前有没买房什么的」——
+                        // 这一类只在**还没处置店铺产权**时才有意义，见 PropertyStateBlocks。
+                        if (PropertyStateBlocks(perk.id))
+                        {
+                            skipped++;
+                            skippedIds.Add(perk.id + "(房产已处置)");
+                            continue;
+                        }
                         if (seen.Contains(perk.id)) continue;
                         __result.Add(perk);
                         seen.Add(perk.id);
@@ -92,6 +100,37 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：追加特质失败 " + e.Message);
                 }
             }
+        }
+
+        /// <summary>
+        /// 依赖**房产状态**的特质闸门：这些只在「还没处置店铺产权」时才有意义。
+        ///
+        /// owner 2026-12-08：「房贷 / 自建房这种要检查当前有没买房什么的」。
+        ///   · 房贷 `dsp_mortgage`   —— 已在还贷 / 已买断 ⇒ 再背一次 7000 贷款没有意义（还会把期数重置）；
+        ///   · 自建房 `dsp_self_built` —— 同上；它会把 `rentValue` 归零，正在还贷的存档会被搅乱。
+        ///
+        /// 判据全部用原版 `PlayerStore` 的字段（psdec 反编译核实存在，且我们自己就在读写）：
+        ///   `IsPropertyPaid`（买断后为 true）、`isPayingMortgage`（正在还贷）。
+        /// 原版那几个房租类特质（`bad_lease` / `prime_real_estate`）**不是** mindEditable，
+        /// 根本不会出现在重编程器列表里，不需要额外处理。
+        /// </summary>
+        private static bool PropertyStateBlocks(string perkId)
+        {
+            if (string.IsNullOrEmpty(perkId)) return false;
+            if (!string.Equals(perkId, StartingOptions.PerkMortgage, StringComparison.Ordinal)
+                && !string.Equals(perkId, StartingOptions.PerkSelfBuilt, StringComparison.Ordinal))
+            {
+                return false;
+            }
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return false;
+                if (store.IsPropertyPaid) return true;        // 已买断（买断本身会结局，保险起见仍挡）
+                if (store.isPayingMortgage) return true;      // 正在还房贷
+            }
+            catch { }
+            return false;
         }
 
         [HarmonyPatch(typeof(MindReprogrammerHelper), "OnPerkAdded")]
