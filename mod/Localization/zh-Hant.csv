@@ -452,7 +452,7 @@ dsp_vampire_bc_bags,血袋 {0}
 dsp_tainted_witness_name,污點證人
 dsp_tainted_witness_description,擊殺改造體或有效舉報後，調查進度-10
 dsp_summon_anytime_name,隨叫隨到
-dsp_summon_anytime_description,所有聯絡人會立刻上門。聯絡人的冷卻減少一天。
+dsp_summon_anytime_description,【即將移除】官方將在 beta 版本中加入同效果的特質，本特質會在其進入正式版後被移除，請不要選擇。\n所有聯絡人會立刻上門，聯絡人的冷卻減少一天。
 dsp_summon_anytime_line,別擋道。
 dsp_fifth_republic_name,第五共和國
 dsp_fifth_republic_description,每週都會出現「治安部預算增加」事件。出現「治安部預算增加」事件的當天一定會有突擊檢查。

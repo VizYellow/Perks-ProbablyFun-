@@ -453,7 +453,7 @@ dsp_vampire_bc_bags,poches de sang {0}
 dsp_tainted_witness_name,Témoin compromis
 dsp_tainted_witness_description,Après avoir tué un augmenté ou fait un signalement valide : progression de l'enquête -10
 dsp_summon_anytime_name,Toujours disponible
-dsp_summon_anytime_description,Tous les contacts viennent immediatement dans votre boutique. Le temps de recharge des contacts est reduit d'un jour.
+dsp_summon_anytime_description,"**[OBSOLETE]** Le jeu ajoute un perk au meme effet dans une version beta ; celui-ci sera retire des que l'autre sortira. Ne le prenez pas.\nTous les contacts viennent immediatement et leurs temps de recharge sont reduits d'un jour."
 dsp_summon_anytime_line,Pousse-toi.
 dsp_fifth_republic_name,La 5e République
 dsp_fifth_republic_description,"Chaque semaine, un événement « Augmentation du budget de la sécurité » apparaît. Le jour où il apparaît, il y a toujours une inspection surprise."
