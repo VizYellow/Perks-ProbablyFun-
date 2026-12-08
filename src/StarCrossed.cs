@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -193,7 +193,7 @@ namespace TraitsProbablyFun
         //   · 排除（兜底仍走 NeverGrant / StartOnlyPerks 过滤）：StartOnlyPerks 4 个 + 原版开局一次性 20 个 + dsp_addict（开局一次性口径）。
         internal static readonly HashSet<string> AmbitionWhitelist = new HashSet<string>
         {
-            "dsp_beer_hall_orator", "dsp_berserker", "dsp_better_broker", "dsp_blood_donor", "dsp_built_on_dump", "dsp_byproduct",
+            "dsp_beer_hall_orator", "dsp_berserker", "dsp_better_broker", "dsp_blood_donor", "dsp_built_on_dump", "dsp_bulk_recharge", "dsp_byproduct",
             "dsp_careless_tutor", "dsp_cellar", "dsp_charm_mushroom", "dsp_cold_shop", "dsp_corner_market", "dsp_double_minded",
             "dsp_ecommerce",
             "dsp_fifth_republic", "dsp_force_open", "dsp_foreknowledge", "dsp_former_assistant", "dsp_former_geologist", "dsp_fruit_battery",
