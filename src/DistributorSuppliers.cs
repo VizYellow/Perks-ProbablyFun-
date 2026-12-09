@@ -50,6 +50,9 @@ namespace TraitsProbablyFun
         /// <summary>批发折扣（负数 = 降价 20%）。</summary>
         internal const int WholesaleDiscount = -20;
 
+        /// <summary>13区卡特尔被举报时扣的治安部声望（owner 2026-12-09 原稿：扣 10 点）。</summary>
+        internal const int CartelReportRepPenalty = 10;
+
         // identifier：电话对话键 / 送货客户键
         internal const string ButcherDialogId = "dsp_butcher";
         internal const string LiDialogId = "dsp_li_bei_wen";
@@ -72,8 +75,6 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 注册
 
-        private static bool _registered;
-
         /// <summary>
         /// 装一次：注册四位电话联系人 + 四个电话对话 + 四个送货客户。
         /// 幂等（`_registered` 闸）；任何一步失败只丢那一条，不影响别的。
@@ -88,6 +89,7 @@ namespace TraitsProbablyFun
                 RegisterDialogFuncs(reason);
                 RegisterCourierFactories(reason);
                 ApplyOpeningCooldownsOnce(reason);
+                GrantJobPhones(reason);
             }
             catch (Exception e)
             {
@@ -143,6 +145,70 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 经销商供货商：开局冷却设置失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 解锁职业 → 拿到对应供货商电话
+
+        /// <summary>
+        /// owner 2026-12-09 新稿：「解锁每个主要职业时，会获得对应供货商电话——意思就是
+        /// 每个有对应供货商的职业被解锁之后，都会在电话簿里加入相应电话，
+        /// 来直接把对应的供货商在次日叫过来，冷却为 6 天。」
+        ///
+        /// 「主要职业」= 原版 `NetworkUpgrade` 里的 `RETIRED_*` 系列（`NetworkUpgrade.cs:128-134`）：
+        ///   退役农夫 / 退役枪匠 / 退役化学家 / 退役牧场主 —— 各对应一位供货商。
+        ///
+        /// 做法：每次注册时检查这些升级的 `state`（2 = 已解锁），发现某个职业已解锁且**还没发过电话**，
+        ///   就把对应供货商的冷却设成 6 天（`JobSupplierCooldownDays`）。ModData 按职业记标记，只做一次。
+        /// </summary>
+        private static void GrantJobPhones(string reason)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store?.networkUpgrade == null || store.PhoneClientDict == null) return;
+
+                var map = new (string jobId, long phone, string dialogId, string locId, string label)[]
+                {
+                    ("RETIRED_FARMER",   ButcherNumber,  ButcherDialogId, "name_the_butcher",    "退役农夫→屠夫"),
+                    ("RETIRED_GUNSMITH", GeorgioNumber,  GeorgioDialogId, "name_georgio",        "退役枪匠→乔治奥"),
+                    ("RETIRED_CHEMIST",  LiBeiWenNumber, LiDialogId,      "name_li_bei_wen",     "退役化学家→李北文"),
+                    ("RETIRED_RANCHER",  CartelNumber,   CartelDialogId, "name_cartel_handler", "退役牧场主→13区卡特尔"),
+                };
+
+                foreach (var e in map)
+                {
+                    string flagKey = "dsp_job_phone_" + e.jobId;
+                    if (ModData.GetBool(flagKey, false)) continue;
+                    if (!store.networkUpgrade.TryGetValue(e.jobId, out var up) || up == null) continue;
+                    if (up.state != 2) continue;             // 还没解锁
+
+                    if (!store.PhoneClientDict.ContainsKey(e.phone))
+                    {
+                        store.PhoneClientDict[e.phone] = new StorePhoneClient
+                        {
+                            displayName = e.locId,
+                            locID = e.locId,
+                            cooldownDuration = JobSupplierCooldownDays,
+                            dialogFuncId = e.dialogId,
+                            phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
+                            phoneState = StorePhoneClient.PhoneState.Regular,
+                        };
+                    }
+                    else
+                    {
+                        // 电话已经在（开局那四位注册过）：把冷却口径改成职业那档 6 天
+                        try { store.PhoneClientDict[e.phone].cooldownDuration = JobSupplierCooldownDays; } catch { }
+                    }
+
+                    ModData.SetBool(flagKey, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：" + e.label + " 已解锁 → 电话纳入电话簿（"
+                               + JobSupplierCooldownDays + " 天冷却，" + reason + "）");
+                }
+            }
+            catch (Exception e2)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：发职业电话失败 " + e2.Message);
             }
         }
 
@@ -375,7 +441,7 @@ namespace TraitsProbablyFun
         /// </summary>
         private static StoreClient MakeCourier(string identifier, string nameLocKey, string spriteName,
                                               string dialog1, string dialog2, string dialogDone,
-                                              long phoneNumber, Action deliver)
+                                              long phoneNumber, Action deliver, bool isCartel = false)
         {
             var c = new StoreClient();
             c.identifier = identifier;
@@ -410,6 +476,31 @@ namespace TraitsProbablyFun
                     {
                         pc.phoneState = StorePhoneClient.PhoneState.NotResponding;
                     }
+
+                    // owner 2026-12-09：13区卡特尔被举报时要说那句话，并扣 10 点治安部声望。
+                    //   `StoreReputation.ModReputation(factionId, value, notify)` 是原版公开入口
+                    //   （`StoreReputation.cs:416`），治安部派系 id 是 `FACTION_SECURITY`（`:55`）。
+                    if (isCartel)
+                    {
+                        try
+                        {
+                            StoreReputation.ModReputation("FACTION_SECURITY", -CartelReportRepPenalty, true);
+                            DiagSwitch.Log(Plugin.LogTag + " 13区卡特尔被举报：治安部声望 -"
+                                       + CartelReportRepPenalty);
+                        }
+                        catch (Exception e)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 卡特尔：扣治安部声望失败 " + e.Message);
+                        }
+                        try
+                        {
+                            var d = new Dialogue();
+                            d.SetText(LocHelper.GetLocalizedClientName("name_cartel_handler"),
+                                      LocHelper.GetLocalizedDialogue("dsp_cartel_report_line"));
+                            DialogUIManager.Instance.StartDialogue(d);
+                        }
+                        catch { }
+                    }
                 }
                 catch { }
             });
@@ -438,7 +529,7 @@ namespace TraitsProbablyFun
             // 13区卡特尔：梦尘 + 一些「近药用以上纯度」的随机药（owner 口径）
             return MakeCourier(CartelClientId, "name_cartel_handler", SpriteDict.GetCartelHandlerSpriteName(),
                 "dsp_cartel_deliver_1", "dsp_cartel_deliver_2", "dsp_cartel_done",
-                CartelNumber, DeliverCartelStock);
+                CartelNumber, DeliverCartelStock, isCartel: true);
         }
 
         private static StoreClient CreateGeorgioCourier()
