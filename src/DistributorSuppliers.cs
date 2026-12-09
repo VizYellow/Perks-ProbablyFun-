@@ -389,15 +389,20 @@ namespace TraitsProbablyFun
 
         private static Dialogue CartelPhoneDialog(StorePhoneClient client)
         {
+            // ⚠ 对话链必须「一句接一句」地串起来：
+            //   `d.NextDialogue()` 会**覆盖**根对话的后继，所以连写三遍只会剩最后一句。
+            //   正确做法是拿住每一句的引用，逐级 SetNextDialogue，最后一句挂下单选项。
             var d = new Dialogue();
-            d.SetText(client.GetLocalizedDisplayName(),
-                      LocHelper.GetLocalizedDialogue("dsp_cartel_intro_1"));
-            d.NextDialogue().SetText(client.GetLocalizedDisplayName(),
-                      LocHelper.GetLocalizedDialogue("dsp_cartel_intro_2"));
-            d.NextDialogue().SetText(client.GetLocalizedDisplayName(),
-                      LocHelper.GetLocalizedDialogue("dsp_cartel_intro_3"));
-            d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client, client.GetLocalizedDisplayName(),
-                        "dsp_cartel_ready", CartelClientId), null);
+            var line1 = d.SetText(client.GetLocalizedDisplayName(),
+                        LocHelper.GetLocalizedDialogue("dsp_cartel_intro_1"));
+            var line2 = new Dialogue().SetText(client.GetLocalizedDisplayName(),
+                        LocHelper.GetLocalizedDialogue("dsp_cartel_intro_2"));
+            var line3 = new Dialogue().SetText(client.GetLocalizedDisplayName(),
+                        LocHelper.GetLocalizedDialogue("dsp_cartel_intro_3"));
+            line1.SetNextDialogue(line2);
+            line2.SetNextDialogue(line3);
+            line3.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client,
+                        client.GetLocalizedDisplayName(), "dsp_cartel_ready", CartelClientId), null);
             return d;
         }
 
@@ -525,9 +530,22 @@ namespace TraitsProbablyFun
                         }
                         try
                         {
+                            // owner 2026-12-09 原文顺序：
+                            //   卡特尔：「哦？你可能要长个记性了。」
+                            //   警官：「怎么回事？」「到局里喝两杯再走吧。」
                             var d = new Dialogue();
-                            d.SetText(LocHelper.GetLocalizedClientName("name_cartel_handler"),
+                            var cartel = d.SetText(LocHelper.GetLocalizedClientName("name_cartel_handler"),
                                       LocHelper.GetLocalizedDialogue("dsp_cartel_report_line"));
+                            var officer1 = new Dialogue().SetText(LocHelper.GetLocalizedClientName("name_security_officer"),
+                                      LocHelper.GetLocalizedDialogue("dsp_officer_line_1"));
+                            var officer2 = new Dialogue().SetText(LocHelper.GetLocalizedClientName("name_security_officer"),
+                                      LocHelper.GetLocalizedDialogue("dsp_officer_line_2"));
+                            cartel.SetNextDialogue(officer1);
+                            officer1.SetNextDialogue(officer2);
+                            officer2.SetEndAction(delegate
+                            {
+                                try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
+                            });
                             DialogUIManager.Instance.StartDialogue(d);
                         }
                         catch { }
