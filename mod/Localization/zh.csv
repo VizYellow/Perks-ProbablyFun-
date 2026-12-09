@@ -537,7 +537,7 @@ dsp_lagging_market_description,市场事件多持续一天，且在首日只会�
 dsp_keen_nose_name,敏锐嗅觉
 dsp_keen_nose_description,正在生效的每个事件提供2%交易奖励。开局获得半瓶“同步”神经活性香水。
 dsp_money_laundering_name,洗钱
-dsp_money_laundering_description,作为一项夜间服务，你可以花费15信用点（随时间增加）来获得两倍的王尔德恩惠，并消除等同于花费的犯罪嫌疑度。
+dsp_money_laundering_description,在夜间服务中花费信用点会消除等额犯罪嫌疑度。作为一项夜间服务，你可以花费15信用点（随时间增加）来获得两倍的王尔德的恩惠。
 dsp_perk_tab_all,全部
 dsp_perk_tab_uncategorized,未分类
 dsp_perk_filter_point_all,所有

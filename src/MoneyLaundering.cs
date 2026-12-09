@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -221,20 +221,56 @@ namespace TraitsProbablyFun
                     var store = PlayerStore.Instance;
                     if (store == null) return;
 
+                    // 2026-12-09 owner 新规格：
+                    //   1) 洗钱服务本身（勾选时）：花 cost 得两倍王尔德恩惠；
+                    //   2) 所有夜间服务花掉的信用点：每一条罪证各减那么多（不是总额分摊，
+                    //      也不只算洗钱这一条）。所以「没勾选洗钱服务」时不能提前 return。
                     var svc = StoreService.FindServiceByID(ServiceId);
-                    if (svc == null || !svc.unlocked || !svc.isUsing) return;
+                    bool ownUsing = svc != null && svc.unlocked && svc.isUsing;
+                    int paid = ownUsing ? Math.Max(0, svc.cost) : 0;
 
-                    int paid = svc.cost;
-                    if (paid <= 0) return;
+                    int favor = 0;
+                    if (paid > 0)
+                    {
+                        favor = paid * FavorMultiplier;
+                        store.wildFavor += favor;
+                    }
 
-                    int favor = paid * FavorMultiplier;
-                    store.wildFavor += favor;
+                    // 今晚所有 unlocked && isUsing 服务的费用合计（原版 EndNight 已逐项扣过钱）
+                    int totalNight = 0;
+                    try
+                    {
+                        var all = store.storeService;
+                        if (all != null)
+                        {
+                            for (int i = 0; i < all.Count; i++)
+                            {
+                                var s = all[i];
+                                if (s == null || !s.unlocked || !s.isUsing) continue;
+                                if (s.cost > 0) totalNight += s.cost;
+                            }
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        DiagSwitch.Warn(Plugin.LogTag + " 洗钱：统计夜间服务合计失败 " + e.Message);
+                        totalNight = 0;
+                    }
 
-                    int reduced = DebtSuspicion.ReduceSuspicion(paid, "洗钱 " + paid);
+                    int reduced = 0;
+                    if (totalNight > 0)
+                    {
+                        reduced = DebtSuspicion.ReduceSuspicionEach(
+                            totalNight, "洗钱（夜间服务合计 " + totalNight + "）");
+                    }
 
-                    DiagSwitch.Log(Plugin.LogTag + " 洗钱：夜间服务花 " + paid
-                              + " —— 王尔德恩惠 +" + favor + "（现 " + store.wildFavor + "）"
-                              + "，降低犯罪嫌疑度 " + reduced);
+                    // 事件级可见日志：玩家反馈「洗钱没效果」时靠这一行判断
+                    if (paid > 0 || reduced > 0)
+                    {
+                        Debug.Log(Plugin.LogTag + " 洗钱：本笔服务 " + paid + " -> 王尔德恩惠 +" + favor
+                                  + "（现 " + store.wildFavor + "）；夜间服务合计 " + totalNight
+                                  + " 信用点 -> 每条罪证各减 " + totalNight + "（合计减 " + reduced + "）");
+                    }
                 }
                 catch (Exception e)
                 {

@@ -546,7 +546,7 @@ dsp_lagging_market_description,"시장 이벤트가 하루 더 지속되며, 첫
 dsp_keen_nose_name,예민한 후각
 dsp_keen_nose_description,발동 중인 이벤트마다 2% 거래 보너스를 받습니다. 시작 시 SYNC 뉴로액티브 향수를 반쯤 사용한 상태로 소지합니다.
 dsp_money_laundering_name,자금 세탁
-dsp_money_laundering_description,야간 서비스로 15크레딧(시간이 지나면 증가)을 지불하면 그 두 배의 와일드의 호의를 얻고, 지불한 만큼 범죄 혐의가 줄어듭니다.
+dsp_money_laundering_description,야간 서비스에 크레딧을 쓰면 같은 수치만큼 범죄 혐의가 사라집니다. 야간 서비스로 15크레딧(시간이 지나면 증가)을 써서 그 두 배의 와일드 은혜를 얻을 수 있습니다.
 dsp_perk_tab_all,전체
 dsp_perk_tab_uncategorized,미분류
 dsp_perk_filter_point_all,전체

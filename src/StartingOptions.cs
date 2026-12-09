@@ -584,7 +584,7 @@ namespace TraitsProbablyFun
         // 迟滞市场 -1（绿，花 1 点）：事件多持续一天；事件首日只产生一半效果（次日恢复）
         AddPerk(PerkLaggingMarket, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 洗钱 -2（花 2 点）：开局 +210 信用点 +2100 债务；每次还债消等额罪证 +300 王尔德恩惠
-        AddPerk(PerkMoneyLaundering, 2, StartingPerk.StartingPerkType.POSITIVE);
+        AddPerk(PerkMoneyLaundering, 1, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-12-09: 洗钱改为 -1
             // owner 2026-11-12 解封：千千静听 2 绿（播放音乐时 +5% 交易奖励）；
             // 万众一心 0 黄（所有派系声望同幅变化，中性色）
             AddPerk(PerkThousandMiles, 2, StartingPerk.StartingPerkType.POSITIVE);

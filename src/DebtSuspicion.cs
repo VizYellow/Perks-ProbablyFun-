@@ -24,6 +24,51 @@ namespace TraitsProbablyFun
     internal static class DebtSuspicion
     {
         /// <summary>按 B1 等额把 crimeAmount 各项合计降低 amount（总额 = min(amount, 当前合计)），返回实际降低的总额。打一行日志。</summary>
+        /// <summary>
+        /// 洗钱专用：**每一条**有罪的 `crimeAmount[i]` 各减 `amount`（各自钳到 0），不是总额分摊。
+        ///
+        /// owner 2026-12-09 口径：「是每一项的罪证都会消除那么多」+「也不是平摊着消除」。
+        /// ⚠ 与 <see cref="ReduceSuspicion"/> 的区别：那个是「总额只减 amount、在各条之间轮转分摊」，
+        ///   还债那条链在用，**不能动**；洗钱走这一条新方法，别混用。
+        /// </summary>
+        internal static int ReduceSuspicionEach(int amount, string reason)
+        {
+            if (amount <= 0) return 0;
+            try
+            {
+                var store = PlayerStore.Instance;
+                var sec = store != null ? store.secData : null;
+                var list = sec != null ? sec.crimeAmount : null;
+                if (list == null || list.Count == 0) return 0;
+
+                int totalBefore = 0;
+                for (int i = 0; i < list.Count; i++) totalBefore += Math.Max(0, list[i]);
+                if (totalBefore <= 0) return 0;
+
+                int totalAfter = 0;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (list[i] > 0)
+                    {
+                        list[i] -= amount;              // 每条各减 amount
+                        if (list[i] < 0) list[i] = 0;   // 钳到 0，不出现负数
+                    }
+                    totalAfter += Math.Max(0, list[i]);
+                }
+
+                int reduced = totalBefore - totalAfter;
+                DiagSwitch.Log(reason + "：每条罪证各减 " + amount
+                               + "，罪证合计 " + totalBefore + " → " + totalAfter
+                               + "（共减 " + reduced + "）");
+                return reduced;
+            }
+            catch (Exception e)
+            {
+                DiagSwitch.Warn("洗钱：消除罪证失败 " + e.Message);
+                return 0;
+            }
+        }
+
         internal static int ReduceSuspicion(int amount, string reason)
         {
             if (amount <= 0) return 0;
