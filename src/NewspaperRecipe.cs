@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
@@ -265,7 +265,13 @@ namespace TraitsProbablyFun
             {
                 if (!Active) return;
                 if (consumedInputs == null || consumedInputs.Count == 0) return;
-                if (fluxLevel >= 1) return;   // 原版已有助熔剂/高级助熔剂生效，报纸不抢、也不消耗
+
+                // owner 2026-12-09（方案 A）：「报纸优先」—— 炉子里同时有真助熔剂（flux_agent /
+                // advanced_flux_agent）和报纸时，**优先烧报纸**，把真助熔剂省下来。
+                //   旧口径（B）是 `if (fluxLevel >= 1) return;`——原版助熔剂已经生效时报纸不抢也不消耗，
+                //   结果是玩家攒的报纸永远轮不到烧，「报纸当助熔剂」在实践中等于没有。
+                //   现在反过来：只要投料格里有报纸就用它顶上 flux=1 并消耗一份报纸。
+                //   ⚠ 提纯只看 flux >= 1，报纸顶上去不会让结果变强；真助熔剂本身仍由原版自己处理。
 
                 // 同一炉的第二块锭（range 对象相同）：报纸已在上一次销毁，直接沿用保底。
                 if (_fluxedBatches.TryGetValue(consumedInputs, out _))
@@ -282,11 +288,13 @@ namespace TraitsProbablyFun
                     var paper = GraphUtils.FindChildType<GameItem>(inv, i => i != null && i.identifier == NewspaperId);
                     if (paper == null) return;
 
+                    int before = fluxLevel;
                     fluxLevel = 1;          // 与 flux_agent 完全一致：保底到 1
                     paper.Destroy();        // 用过即消耗：一炉只烧一份报纸
                     _fluxedBatches.Add(consumedInputs, paper);
 
-                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：报纸作为助熔剂，本次熔炼全部锭纯度保底 1（已消耗一份报纸）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：报纸优先作为助熔剂（fluxLevel " + before
+                               + " → 1，已消耗一份报纸，真助熔剂省下）");
                 }
                 catch (Exception e)
                 {
