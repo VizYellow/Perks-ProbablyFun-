@@ -96,10 +96,10 @@ dsp_share_cigarette_line_fake_1,"...Ce truc a un goût bizarre."
 dsp_share_cigarette_line_fake_2,"Bof, c'est gratuit. Je ne vais pas me plaindre."
 dsp_share_cigarette_line_fake_3,"Ce machin... bon, ça fera l'affaire."
 dsp_share_cigarette_menu,Proposer une cigarette
-dsp_distributor_supplies_1,"Quatre contacts téléphoniques de fournisseurs en plus (le Boucher, Li Bei Wen, le Cartel du 13e district et Georgio)"
+dsp_distributor_supplies_1,"Quatre contacts téléphoniques de fournisseurs uniques en plus (le Boucher, Li Bei Wen, le Cartel du 13e district et Georgio)"
 dsp_distributor_supplies_2,"Débloquer un métier principal donne le contact du fournisseur correspondant"
-dsp_distributor_supplies_3,"\"Extension de vitrine I\" débloquée dès le départ"
-dsp_distributor_supplies_5,"400 faveurs de Wilde (crédits de départ : 600)"
+dsp_distributor_supplies_3,"\"Extension de vitrine I\" débloquée"
+dsp_distributor_supplies_5,"400 faveurs de Wilde"
 dsp_distributor_supplies_4,"Équipement supplémentaire (zone de stockage)"
 dsp_better_broker_name,Courtier consciencieux
 dsp_better_broker_description,"Les demandes du marché et les clients réclament plus volontiers les marchandises encombrantes que vous possédez déjà, surtout le jour du loyer. Les demandes du marché ne réclament jamais deux fois le même objet."
