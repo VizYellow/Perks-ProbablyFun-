@@ -62,7 +62,7 @@ namespace TraitsProbablyFun
         internal const string Tag = "DSP_UNIVERSAL_LIQUID_TAG";
 
         /// <summary>开局携带瓶数。owner 2026-11-28：「改为开局给两瓶」（原设计稿/CSV 都写一瓶）。</summary>
-        internal const int StartBottleCount = 2;
+        internal const int StartBottleCount = 1;   // 2026-12-08 owner 削弱：开局 2 瓶 → 1 瓶（回到原始设计稿）
 
         /// <summary>要并入的工具（第四个是高级提取器，理由见类注释）。</summary>
         private static readonly string[] SourceToolIds =
@@ -165,6 +165,11 @@ namespace TraitsProbablyFun
                 if (!_built) return;
 
                 item.EnableTag(Tag);
+                // 2026-12-08 玩家 Wrcb：「点了万能液体之后给努特加加个工具词条，能放工具箱里」。
+                // 原版 `ToolboxHelper.IsToolboxCompatible`（ToolboxHelper.cs:105）的放行条件里
+                // 就有 `!item.IsTag("TOOLBOX_ITEM_TAG")` —— 打这个标签即可，不用改原版判定
+                //（原版 `AnimalMarkHelper.cs:147/164` 给「笔」也是同一手法）。EnableTag 幂等。
+                try { if (!item.IsTag("TOOLBOX_ITEM_TAG")) item.EnableTag("TOOLBOX_ITEM_TAG"); } catch { }
                 _attached.Add(item);
                 item.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.mayThisTargetItemFunc, _may);
                 item.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.canThisTargetItemFunc, _can);
