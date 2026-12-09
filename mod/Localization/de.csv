@@ -96,11 +96,11 @@ dsp_share_cigarette_line_fake_1,"…Das schmeckt irgendwie komisch."
 dsp_share_cigarette_line_fake_2,"Egal, ist gratis. Will mich nicht beschweren."
 dsp_share_cigarette_line_fake_3,"Das Ding… na gut, es tut's."
 dsp_share_cigarette_menu,Eine Zigarette anbieten
-dsp_distributor_supplies_1,"Schaltet Red Imp Brewery, Lower Levels Chemist, Upper Level Pharmacist und GP Mining Coop frei."
-dsp_distributor_supplies_2,"Schaltet Showcase Expansion I frei."
-dsp_distributor_supplies_3,Zusatzausstattung: Lagerraum
-dsp_distributor_supplies_5,"Startkapital: 200."
-dsp_distributor_supplies_4,Die Gratisproben aller Lieferanten liegen schon im Lagerraum.
+dsp_distributor_supplies_1,"Zusätzlich vier Lieferanten-Telefonnummern (der Metzger, Li Bei Wen, das Kartell des 13. Bezirks und Georgio)"
+dsp_distributor_supplies_2,"Beim Freischalten eines Hauptberufs erhaeltst du die passende Lieferanten-Nummer"
+dsp_distributor_supplies_3,"\"Vitrinenausbau I\" von Anfang an freigeschaltet"
+dsp_distributor_supplies_5,"400 Wildes Gunst (Startguthaben: 600)"
+dsp_distributor_supplies_4,"Zusatzausstattung (Lagerbereich)"
 dsp_better_broker_name,Pflichtbewusster Makler
 dsp_better_broker_description,"Marktaufträge und Kunden fragen eher nach sperriger Ware, die du schon hast, besonders am Zahltag. Marktaufträge verlangen nie zweimal denselben Gegenstand."
 dsp_notorious_villain_name,Berüchtigter Schurke

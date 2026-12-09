@@ -1,4 +1,4 @@
-# Starting specialization: Distributor
+﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Distributore
 dsp_distributor_description,"Durante la formazione sotto Il Mentore lavoravi già con gli agenti dei fornitori. Controllare la filiera ti dà un passo di vantaggio."
@@ -96,11 +96,11 @@ dsp_share_cigarette_line_fake_1,"...Questa ha un sapore un po' strano."
 dsp_share_cigarette_line_fake_2,"Vabbè, è gratis. Non mi lamento."
 dsp_share_cigarette_line_fake_3,"Questa roba... va beh, può andare."
 dsp_share_cigarette_menu,Offri una sigaretta
-dsp_distributor_supplies_1,"Sblocca Birreria Red Imp, Farmacista dei livelli inferiori, Farmacista del livello superiore e Cooperativa mineraria GP."
-dsp_distributor_supplies_2,"Sblocca Ampliamento vetrina I."
-dsp_distributor_supplies_3,Attrezzatura extra: magazzino
-dsp_distributor_supplies_5,"Crediti iniziali: 200."
-dsp_distributor_supplies_4,I campioni di ogni fornitore sono già nel magazzino.
+dsp_distributor_supplies_1,"Quattro contatti telefonici extra di fornitori (il Macellaio, Li Bei Wen, il Cartello del 13o distretto e Georgio)"
+dsp_distributor_supplies_2,"Sbloccando una professione principale ottieni il contatto del fornitore corrispondente"
+dsp_distributor_supplies_3,"\"Ampliamento vetrina I\" sbloccato dall'inizio"
+dsp_distributor_supplies_5,"400 favori di Wilde (crediti iniziali: 600)"
+dsp_distributor_supplies_4,"Attrezzatura extra (zona di stoccaggio)"
 dsp_better_broker_name,Intermediario scrupoloso
 dsp_better_broker_description,"Gli incarichi del mercato e i clienti chiedono più spesso merci ingombranti che possiedi già, soprattutto il giorno dell'affitto. Gli incarichi del mercato non chiedono mai due volte lo stesso oggetto."
 dsp_notorious_villain_name,Malfattore famigerato

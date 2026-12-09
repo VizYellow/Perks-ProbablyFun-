@@ -95,11 +95,11 @@ dsp_share_cigarette_line_fake_1,……這煙味兒有點怪。
 dsp_share_cigarette_line_fake_2,算了，白抽的，不挑。
 dsp_share_cigarette_line_fake_3,這煙……行吧，湊合。
 dsp_share_cigarette_menu,散煙
-dsp_distributor_supplies_1,初始解鎖“紅魔鬼釀酒廠”“下城區化學家”“上層區藥商”“GP採礦合作社”
-dsp_distributor_supplies_2,初始解鎖“展示櫃擴建I”
-dsp_distributor_supplies_3,額外設備（儲藏區）
-dsp_distributor_supplies_5,初始信用點只有200
-dsp_distributor_supplies_4,各個廠家已送來免費樣品（已收納進儲藏區）
+dsp_distributor_supplies_1,額外四位供貨商的電話（屠夫、李北文、13區卡特爾、喬治奧）
+dsp_distributor_supplies_2,解鎖每個主要職業時，會獲得對應供貨商電話
+dsp_distributor_supplies_3,初始解鎖「展示櫃擴建I」
+dsp_distributor_supplies_5,400點王爾德的恩惠（初始信用點數為600）
+dsp_distributor_supplies_4,額外設備（儲藏區）
 dsp_better_broker_name,負責的掮客
 dsp_better_broker_description,市場委託和顧客更傾向於購買你擁有的大宗物品，尤其是在交租日。市場委託的物品要求不會重複。
 dsp_notorious_villain_name,知名惡棍

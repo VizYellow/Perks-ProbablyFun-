@@ -96,11 +96,11 @@ dsp_share_cigarette_line_fake_1,"...Isso tem um gosto meio estranho."
 dsp_share_cigarette_line_fake_2,"Deixa, é de graça. Não vou reclamar."
 dsp_share_cigarette_line_fake_3,"Essa coisa... tá, quebra o galho."
 dsp_share_cigarette_menu,Oferecer um Cigarro
-dsp_distributor_supplies_1,"Desbloqueia Red Imp Brewery, Lower Levels Chemist, Upper Level Pharmacist e GP Mining Coop."
-dsp_distributor_supplies_2,"Desbloqueia Showcase Expansion I."
-dsp_distributor_supplies_3,Equipamento extra: depósito
-dsp_distributor_supplies_5,"Créditos iniciais: 200."
-dsp_distributor_supplies_4,As amostras de todos os fornecedores já estão no depósito.
+dsp_distributor_supplies_1,"Quatro contatos telefônicos extras de fornecedores (o Açougueiro, Li Bei Wen, o Cartel do 13o distrito e Georgio)"
+dsp_distributor_supplies_2,"Ao desbloquear uma profissão principal você ganha o contato do fornecedor correspondente"
+dsp_distributor_supplies_3,"\"Expansão de Vitrine I\" desbloqueada desde o início"
+dsp_distributor_supplies_5,"400 de Favor de Wilde (créditos iniciais: 600)"
+dsp_distributor_supplies_4,"Equipamento extra (área de armazenamento)"
 dsp_better_broker_name,Corretor Dedicado
 dsp_better_broker_description,"As Encomendas do mercado e os clientes têm mais chance de pedir itens volumosos que você já tem, especialmente no dia do aluguel. As Encomendas do mercado nunca pedem o mesmo item duas vezes."
 dsp_notorious_villain_name,Vilão Notório

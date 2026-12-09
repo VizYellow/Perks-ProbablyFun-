@@ -96,11 +96,11 @@ dsp_share_cigarette_line_fake_1,"……ちょっと味が変だな。"
 dsp_share_cigarette_line_fake_2,"まあいい、タダだし。文句は言わないよ。"
 dsp_share_cigarette_line_fake_3,"これは……まあ、悪くない。"
 dsp_share_cigarette_menu,煙草を差し出す
-dsp_distributor_supplies_1,"レッドインプ醸造所、下層街の化学者、上層区の薬剤師、GP採掘協同組合を解放する。"
-dsp_distributor_supplies_2,"陳列ケース拡張 Iを解放する。"
-dsp_distributor_supplies_3,追加設備：保管庫
-dsp_distributor_supplies_5,"開始クレジット：200。"
-dsp_distributor_supplies_4,各社の無料サンプルは保管庫に収納済み。
+dsp_distributor_supplies_1,"追加の供給元4名の電話（屠夫・李北文・13区カ特尔・ジョルジオ）"
+dsp_distributor_supplies_2,"主要な職業を解放すると、対応する供給元の電話を獲得"
+dsp_distributor_supplies_3,"「ショーケース拡張I」を最初から解放"
+dsp_distributor_supplies_5,"ワイルドの恩寵400（開始クレジット：600）"
+dsp_distributor_supplies_4,"追加設備（倉庫区）"
 dsp_better_broker_name,忠実なブローカー
 dsp_better_broker_description,"マーケット依頼と客は、あなたがすでに持っているかさばる品を求める傾向が強くなる。とくに家賃の日は顕著だ。マーケット依頼は同じ品を二度要求しない。"
 dsp_notorious_villain_name,札付きの悪党

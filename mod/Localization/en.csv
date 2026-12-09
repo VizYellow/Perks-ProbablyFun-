@@ -95,11 +95,11 @@ dsp_share_cigarette_line_fake_1,"...This tastes a bit off."
 dsp_share_cigarette_line_fake_2,"Whatever, it's free. Not complaining."
 dsp_share_cigarette_line_fake_3,"This thing... fine, it'll do."
 dsp_share_cigarette_menu,Offer a Cigarette
-dsp_distributor_supplies_1,"Unlocks Red Imp Brewery, Lower Levels Chemist, Upper Level Pharmacist and GP Mining Coop."
-dsp_distributor_supplies_2,"Unlocks Showcase Expansion I."
-dsp_distributor_supplies_3,Extra equipment (back storage).
-dsp_distributor_supplies_5,Starting credits: only 200.
-dsp_distributor_supplies_4,Free samples from every supplier are already in the back storage.
+dsp_distributor_supplies_1,"Four extra supplier phone contacts (the Butcher, Li Bei Wen, 13th District Cartel and Georgio)"
+dsp_distributor_supplies_2,"Unlocking a main profession grants the matching supplier's phone contact"
+dsp_distributor_supplies_3,"\"Showcase Expansion I\" unlocked from the start"
+dsp_distributor_supplies_5,"400 Wilde's Favor (starting credits: 600)"
+dsp_distributor_supplies_4,"Extra equipment (storage area)"
 dsp_better_broker_name,Dutiful Broker
 dsp_better_broker_description,"Market requests and customers are more likely to ask for bulky goods you already own, especially on rent day."
 dsp_notorious_villain_name,Notorious Villain

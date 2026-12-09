@@ -96,11 +96,11 @@ dsp_share_cigarette_line_fake_1,"...맛이 좀 이상한데."
 dsp_share_cigarette_line_fake_2,"뭐 공짜니까. 불평은 안 해."
 dsp_share_cigarette_line_fake_3,"이거... 뭐 그럭저럭이네."
 dsp_share_cigarette_menu,담배 권하기
-dsp_distributor_supplies_1,"레드 임프 양조장과 하층 화학자와 상층 약사와 GP 광업 협동조합이 해금됩니다."
-dsp_distributor_supplies_2,"쇼케이스 확장 I이 해금됩니다."
-dsp_distributor_supplies_3,추가 설비: 창고
-dsp_distributor_supplies_5,"시작 크레딧: 200."
-dsp_distributor_supplies_4,각 업체의 무료 샘플은 창고에 보관되어 있습니다.
+dsp_distributor_supplies_1,"추가 네 명의 공급업체 전화(도살자, 리베이원, 13구 카르텔, 조르지오)"
+dsp_distributor_supplies_2,"주요 직업을 해금하면 해당 공급업체 전화를 얻습니다"
+dsp_distributor_supplies_3,"\"진열장 확장 I\" 처음부터 해금"
+dsp_distributor_supplies_5,"와일드의 호의 400(시작 크레딧 600)"
+dsp_distributor_supplies_4,"추가 장비(보관 구역)"
 dsp_better_broker_name,성실한 중개인
 dsp_better_broker_description,"시장 주문과 손님이 당신이 이미 가진 부피 큰 물건을 더 자주 찾습니다. 특히 월세 날에 그렇습니다. 시장 주문은 같은 물건을 두 번 요구하지 않습니다."
 dsp_notorious_villain_name,악명 높은 악당
