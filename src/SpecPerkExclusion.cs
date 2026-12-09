@@ -164,6 +164,54 @@ namespace TraitsProbablyFun
             private static void Prefix()
             {
                 EnsureSummonAnytimeExclusion("特质界面重建");
+                MoveBulkRechargeAfterNineEleven();
+            }
+        }
+
+        // ---------------------------------------------------------------- 列表顺序：多充多送紧跟 9-ELEVEN
+
+        /// <summary>「多充多送」= 玩家口中的「买一送一」，要求排在「9-ELEVEN」的下一个。</summary>
+        internal const string BulkRechargeId = "dsp_bulk_recharge";
+        internal const string NineElevenId = "dsp_nine_eleven";
+
+        /// <summary>
+        /// 把「多充多送」挪到「9-ELEVEN」的**下一个**位置（owner 2026-12-09）。
+        ///
+        /// 为什么不能靠改 id 或 cost：原版 `NewGamePerksUI.Open()` 的排序是
+        ///   `b.cost.CompareTo(a.cost)` 降序，同 cost 再按 `string.CompareOrdinal(a.id, b.id)`；
+        ///   两者都是 cost=2，而 `dsp_bulk_recharge`（b…）按字母序排在 `dsp_nine_eleven`（n…）**之前**，
+        ///   所以默认顺序里它是第 6、9-ELEVEN 是第 10，方向正好相反。
+        ///   改 id 会动到存档里已存的 `startingPerks`（玩家已有预设/存档会认不出），改 cost 会动点数语义，
+        ///   所以都不做；改为在**界面重建前**对 `sorted` 做一次局部换位（不动其它元素、不重排全表）。
+        /// </summary>
+        private static void MoveBulkRechargeAfterNineEleven()
+        {
+            try
+            {
+                var sorted = ModReflect.GetStatic(typeof(NewGamePerksUI), "sorted") as List<StartingPerk>;
+                if (sorted == null || sorted.Count < 2) return;
+
+                int iBulk = -1, iNine = -1;
+                for (int i = 0; i < sorted.Count; i++)
+                {
+                    var p = sorted[i];
+                    if (p == null || p.id == null) continue;
+                    if (string.Equals(p.id, BulkRechargeId, StringComparison.Ordinal)) iBulk = i;
+                    else if (string.Equals(p.id, NineElevenId, StringComparison.Ordinal)) iNine = i;
+                }
+                if (iBulk < 0 || iNine < 0) return;
+                if (iBulk == iNine + 1) return;          // 已经就在下一个，什么都不做
+
+                // 取出「多充多送」，插到「9-ELEVEN」当前下标之后
+                var perk = sorted[iBulk];
+                sorted.RemoveAt(iBulk);
+                if (iBulk < iNine) iNine--;              // 移除后 9-ELEVEN 下标前移
+                int target = Math.Min(iNine + 1, sorted.Count);
+                sorted.Insert(target, perk);
+            }
+            catch (Exception e)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 特质列表排序：挪动「多充多送」失败 " + e.Message);
             }
         }
     }
