@@ -389,10 +389,27 @@ namespace TraitsProbablyFun
 
         private static Dialogue CartelPhoneDialog(StorePhoneClient client)
         {
+            // owner 2026-12-09：「13区卡特尔**首次登场**对话」——这三句只在第一次打通时说，
+            //   之后就只留「下单」那一句（否则每次订货都要听一遍三句开场白）。
+            bool firstTime = !ModData.GetBool(CartelIntroSeenKey, false);
+
             // ⚠ 对话链必须「一句接一句」地串起来：
-            //   `d.NextDialogue()` 会**覆盖**根对话的后继，所以连写三遍只会剩最后一句。
+            //   `Dialogue.NextDialogue()` 是惰性创建、第二次调用返回**同一个**后继节点，
+            //   所以 `d.NextDialogue().SetText(A); d.NextDialogue().SetText(B);` 会把 A 覆盖成 B。
             //   正确做法是拿住每一句的引用，逐级 SetNextDialogue，最后一句挂下单选项。
             var d = new Dialogue();
+
+            if (!firstTime)
+            {
+                d.SetText(client.GetLocalizedDisplayName(),
+                          LocHelper.GetLocalizedDialogue("dsp_cartel_greet"));
+                d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client,
+                          client.GetLocalizedDisplayName(), "dsp_cartel_ready", CartelClientId), null);
+                return d;
+            }
+
+            ModData.SetBool(CartelIntroSeenKey, true);
+
             var line1 = d.SetText(client.GetLocalizedDisplayName(),
                         LocHelper.GetLocalizedDialogue("dsp_cartel_intro_1"));
             var line2 = new Dialogue().SetText(client.GetLocalizedDisplayName(),
@@ -405,6 +422,8 @@ namespace TraitsProbablyFun
                         client.GetLocalizedDisplayName(), "dsp_cartel_ready", CartelClientId), null);
             return d;
         }
+
+        private const string CartelIntroSeenKey = "dsp_cartel_intro_seen";
 
         private static Dialogue GeorgioPhoneDialog(StorePhoneClient client)
         {
