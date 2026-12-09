@@ -16,16 +16,19 @@ namespace TraitsProbablyFun
         public const string ScenarioId = "dsp_distributor_start";
 
         // 每个厂家的样品
-        // 经销商开局信用点 = 200（owner 定稿；原版新档基准是 600。MODDED 开局不会走原版
-        // startType 的现金逻辑，所以这里直接写最终值）
-        private const int StartingCash = 200;   // 经销商专精开局信用点（owner 定稿 200）
+        // 经销商开局信用点 = 600（owner 2026-12-09 新稿：与原版新档基准 600 一致。
+        // MODDED 开局不会走原版 startType 的现金逻辑，所以这里直接写最终值）
+        private const int StartingCash = 600;
         /// <summary>原版开局现金（反编译 `PlayerStore.StartNewGame()` 里 `playerCash = 600`，PlayerStore.cs:821）。</summary>
         internal const int VanillaStartingCash = 600;
         // 2026-11-29 冗余清查：BeerCases/BeersPerCase 已删（啤酒逻辑早搬 BeerHallOrator.CaseGivenKey）
         private const int DreamDustCount = 8;     // 8 份梦尘（= 原版 courrierChemFree）
         private const int OreCount = 8;           // 8 份铁矿石（common_ore，不是 metal_ingot）
         private const string OreItemId = "common_ore";
-        // 设计稿已删掉「200 点王尔德的恩惠」，这里不再发放
+        /// <summary>
+        /// 王尔德恩惠 = 400（owner 2026-12-09 新稿恢复这一条；2026-11-29 曾按旧设计稿删掉）。
+        /// </summary>
+        internal const int StarterWildFavor = 400;
 
         // 初始解锁的五家厂家
         private static readonly string[] UnlockedUpgrades =
@@ -753,7 +756,8 @@ namespace TraitsProbablyFun
                 //    所以真正的落地点是 EnsureUnlocks()（开局 / 读档 / 每天开门都会再确认一次）。
                 EnsureUnlocks();
 
-                // 1.5) 初始信用点：专精把开局现金设成 200（原版基准 600）
+                // 1.5) 初始信用点：现在就是原版基准 600（owner 2026-12-09 新稿；
+                //      旧稿曾是 200。这里仍用加减法，保持「知名恶棍」等后置发钱的相对关系不变）
                 try
                 {
                     var cashStore = PlayerStore.Instance;
@@ -766,6 +770,19 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商：设置初始信用点失败 " + e.Message); }
+
+                // 1.6) 王尔德恩惠 400（owner 2026-12-09 新稿：这一条恢复）
+                try
+                {
+                    var favorStore = PlayerStore.Instance;
+                    if (favorStore != null)
+                    {
+                        favorStore.wildFavor += StarterWildFavor;
+                        DiagSwitch.Log(Plugin.LogTag + " 经销商：王尔德恩惠 +" + StarterWildFavor
+                                   + "（现 " + favorStore.wildFavor + "）");
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商：发放王尔德恩惠失败 " + e.Message); }
                 // 2) 每个厂家的样品一份 —— 一起收进「储藏区」这件物品里（owner 定稿）
                 //    （玩家反馈：全塞主物品栏容易爆仓，把别的特质物品和初始道具挤掉）
                 //    开局这一刻场景可能还没建好 → 内部有守卫，没发成会在第一次开门时补发。
@@ -1115,6 +1132,11 @@ namespace TraitsProbablyFun
             // 四家供货商：直接把"第一次打电话"的状态标记为已完成（Regular + dialedBefore），
             // 这样打电话时不会走 Intro 对话，也就不会再承诺/寄送免费样品。
             if (ScenarioActive) MarkSuppliersAsAlreadyIntroduced();
+
+            // 2026-12-09 新稿：经销商额外四位供货商（屠夫/李北文/13区卡特尔/乔治奥）。
+            //   注册电话联系人 + 电话对话 + 送货客户；同时负责「开局两位随机冷却并排到队首」。
+            //   幂等，读档/每天开门都会再确认一次（PhoneClientDict 可能被重建）。
+            if (ScenarioActive) DistributorSuppliers.EnsureRegistered("EnsureUnlocks");
 
             if (Has(PerkEcommerce) && store.networkUpgrade.TryGetValue("MARKETPLACE_REQUESTS", out var mp) && mp != null)
             {

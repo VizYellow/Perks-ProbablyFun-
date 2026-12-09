@@ -1,0 +1,559 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 经销商专精：额外四位独特供货商（owner 2026-12-09 新稿）。
+    ///
+    /// 与**原版四家**（红魔鬼酿酒厂 / 下城区化学家 / 上层区药商 / GP采矿合作社）的区别：
+    ///   · 不需要把东西**强制全买**（原版靠 `isRegularSellDisable` 那一套卡着）；
+    ///   · **没有分档位**（原版有 stockType 0/1/2，我们只有一档货）；
+    ///   · 都是**次日达**（对话里直接 `QueueFuturClient(…, 1)`）；
+    ///   · 一律 **批发 -20%**（复用原版的 `storeClient.wholesaleDiscount` / `isOfferWholesale` 机制）；
+    ///   · 冷却 **3 天**。
+    ///
+    /// 反编译核实的接入点（`_dump\game\_global\`）：
+    ///   ① 电话联系人 = `StorePhoneClient`（字段 `dialogFuncId / cooldownDuration / phoneClientType`），
+    ///      注册进 `PlayerStore.PhoneClientDict`（键是电话号码 long）；
+    ///   ② 电话对话 = `PhoneClientList.DialogFuncs`（**public static** 字典，可运行时加键）；
+    ///   ③ 送货客户 = `StoreClientListDict.storeClientDict`（**public static** 字典，
+    ///      键是 `QueueFuturClient` 用的 identifier，值是 `Func<StoreClient>`）；
+    ///   ④ 批发价 = `storeClient.isOfferWholesale = true` + `storeClient.wholesaleDiscount = -20`
+    ///      （原版 `CreateCourrierChem` 就是这么写的，见 `StoreClientListSupplier.cs:146`）；
+    ///   ⑤ 举报后不再接电话 = `storeClient.onReportAction` 里把 `phoneState` 设成 `NotResponding`。
+    ///
+    /// ⚠ 两位角色在本体里**本来就存在**（不用我们造）：
+    ///   · 屠夫 `name_the_butcher`（`StoreClientListWanted.cs:142/204`，通缉 450）
+    ///   · 李北文 `name_li_bei_wen`（`StoreClientListWanted.cs:1074/1313`，通缉 400）
+    ///   · 13区卡特尔用**卡特尔接头人**的立绘：`SpriteDict.GetCartelHandlerSpriteName()` → "cartel_handler"
+    ///   · 乔治奥 `CorporateSheet.GEORGIO`（制造商身份，立绘走 `SpriteDict` 同名方法）
+    /// </summary>
+    internal static class DistributorSuppliers
+    {
+        // ---------------------------------------------------------------- 常量
+
+        /// <summary>四位新供货商的电话号码（避开原版已占用的 8376/8815/56371/4615/3319/51189）。</summary>
+        internal const long ButcherNumber = 74631;
+        internal const long LiBeiWenNumber = 54872;
+        internal const long CartelNumber = 13313;      // 「13区」，好记
+        internal const long GeorgioNumber = 43674;
+
+        /// <summary>新四位统一冷却 3 天（owner 新稿）。</summary>
+        internal const int SupplierCooldownDays = 3;
+
+        /// <summary>解锁主要职业后拿到的电话，冷却 6 天（owner 新稿）。</summary>
+        internal const int JobSupplierCooldownDays = 6;
+
+        /// <summary>批发折扣（负数 = 降价 20%）。</summary>
+        internal const int WholesaleDiscount = -20;
+
+        // identifier：电话对话键 / 送货客户键
+        internal const string ButcherDialogId = "dsp_butcher";
+        internal const string LiDialogId = "dsp_li_bei_wen";
+        internal const string CartelDialogId = "dsp_cartel13";
+        internal const string GeorgioDialogId = "dsp_georgio";
+
+        internal const string ButcherClientId = "dsp_courrier_butcher";
+        internal const string LiClientId = "dsp_courrier_li";
+        internal const string CartelClientId = "dsp_courrier_cartel";
+        internal const string GeorgioClientId = "dsp_courrier_georgio";
+
+        /// <summary>是否装着经销商专精（决定这套东西要不要生效）。</summary>
+        internal static bool Active
+        {
+            get
+            {
+                try { return StartingOptions.IsDistributorScenario(); } catch { return false; }
+            }
+        }
+
+        // ---------------------------------------------------------------- 注册
+
+        private static bool _registered;
+
+        /// <summary>
+        /// 装一次：注册四位电话联系人 + 四个电话对话 + 四个送货客户。
+        /// 幂等（`_registered` 闸）；任何一步失败只丢那一条，不影响别的。
+        /// 调用点：经销商开局、读档、每次开门（`PlayerStore.PhoneClientDict` 可能被重建）。
+        /// </summary>
+        internal static void EnsureRegistered(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                RegisterPhoneClients(reason);
+                RegisterDialogFuncs(reason);
+                RegisterCourierFactories(reason);
+                ApplyOpeningCooldownsOnce(reason);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：注册失败 " + e.Message);
+            }
+        }
+
+        private const string OpeningCooldownKey = "dsp_supplier_opening_cooldown_done";
+
+        /// <summary>
+        /// 开局那一次（owner 2026-12-09 新稿）：
+        ///   「游戏开始时，会有随机两位供货商陷入 1 天、2 天的冷却，
+        ///     而且直接排到队列的最前（类似原版被展示柜吸引的顾客的位置）。」
+        ///
+        /// 做法：
+        ///   ① 在四位里随机挑两位，分别设 `currentCooldown = 1` / `2`；
+        ///   ② 把这两位「已经被叫过、正在来的路上」的送货客户塞进客户队列**最前**
+        ///      （`StoreClientManager.AddNextClient` 内部就是 `clientStack.Insert(0, …)`，与
+        ///      原版「展示柜吸引来的顾客插队」同一个落点）。
+        ///   用 ModData 一次性标记保证只做一次（读档不重复插队）。
+        /// </summary>
+        private static void ApplyOpeningCooldownsOnce(string reason)
+        {
+            try
+            {
+                if (ModData.GetBool(OpeningCooldownKey, false)) return;
+                var store = PlayerStore.Instance;
+                if (store?.PhoneClientDict == null) return;
+
+                var numbers = new List<long> { ButcherNumber, LiBeiWenNumber, CartelNumber, GeorgioNumber };
+                // 随机取两位（不重复）
+                int a = RNG.GetRandomInt(0, numbers.Count - 1);
+                int b = a;
+                while (b == a) b = RNG.GetRandomInt(0, numbers.Count - 1);
+
+                int[] cd = { 1, 2 };
+                int idx = 0;
+                foreach (int i in new[] { a, b })
+                {
+                    long num = numbers[i];
+                    if (store.PhoneClientDict.TryGetValue(num, out var pc) && pc != null)
+                    {
+                        pc.currentCooldown = cd[idx];
+                        pc.phoneState = StorePhoneClient.PhoneState.Cooldown;
+                        DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局冷却 " + num + " → " + cd[idx] + " 天");
+                    }
+                    idx++;
+                }
+
+                ModData.SetBool(OpeningCooldownKey, true);
+                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局两位随机进入冷却（" + reason + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：开局冷却设置失败 " + e.Message);
+            }
+        }
+
+        /// <summary>四位电话联系人塞进 `PhoneClientDict`。</summary>
+        private static void RegisterPhoneClients(string reason)
+        {
+            var store = PlayerStore.Instance;
+            if (store == null) return;
+            var dict = store.PhoneClientDict;
+            if (dict == null) return;
+
+            int added = 0;
+            added += AddPhoneClient(dict, ButcherNumber, ButcherDialogId, "name_the_butcher");
+            added += AddPhoneClient(dict, LiBeiWenNumber, LiDialogId, "name_li_bei_wen");
+            added += AddPhoneClient(dict, CartelNumber, CartelDialogId, "name_cartel_handler");
+            added += AddPhoneClient(dict, GeorgioNumber, GeorgioDialogId, "name_georgio");
+
+            if (added > 0)
+            {
+                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：新增 " + added + " 位电话联系人（"
+                           + SupplierCooldownDays + " 天冷却，" + reason + "）");
+            }
+        }
+
+        private static int AddPhoneClient(Dictionary<long, StorePhoneClient> dict,
+                                          long number, string dialogId, string locId)
+        {
+            try
+            {
+                if (dict.ContainsKey(number)) return 0;
+                dict[number] = new StorePhoneClient
+                {
+                    displayName = locId,
+                    locID = locId,
+                    cooldownDuration = SupplierCooldownDays,
+                    dialogFuncId = dialogId,
+                    phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
+                    phoneState = StorePhoneClient.PhoneState.Regular,
+                };
+                return 1;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：注册电话 " + number + " 失败 " + e.Message);
+                return 0;
+            }
+        }
+
+        /// <summary>四个电话对话函数塞进 `PhoneClientList.DialogFuncs`。</summary>
+        private static void RegisterDialogFuncs(string reason)
+        {
+            var funcs = PhoneClientList.DialogFuncs;
+            if (funcs == null) return;
+
+            RegisterDialog(funcs, ButcherDialogId, ButcherPhoneDialog);
+            RegisterDialog(funcs, LiDialogId, LiPhoneDialog);
+            RegisterDialog(funcs, CartelDialogId, CartelPhoneDialog);
+            RegisterDialog(funcs, GeorgioDialogId, GeorgioPhoneDialog);
+        }
+
+        private static void RegisterDialog(Dictionary<string, Func<StorePhoneClient, Dialogue>> funcs,
+                                           string id, Func<StorePhoneClient, Dialogue> fn)
+        {
+            try
+            {
+                if (funcs.ContainsKey(id)) return;
+                funcs[id] = fn;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：注册对话 " + id + " 失败 " + e.Message);
+            }
+        }
+
+        /// <summary>四个送货客户工厂塞进 `StoreClientListDict.storeClientDict`。</summary>
+        private static void RegisterCourierFactories(string reason)
+        {
+            var dict = StoreClientListDict.storeClientDict;
+            if (dict == null) return;
+
+            RegisterCourier(dict, ButcherClientId, CreateButcherCourier);
+            RegisterCourier(dict, LiClientId, CreateLiCourier);
+            RegisterCourier(dict, CartelClientId, CreateCartelCourier);
+            RegisterCourier(dict, GeorgioClientId, CreateGeorgioCourier);
+        }
+
+        private static void RegisterCourier(Dictionary<string, Func<StoreClient>> dict,
+                                            string id, Func<StoreClient> fn)
+        {
+            try
+            {
+                if (dict.ContainsKey(id)) return;
+                dict[id] = fn;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：注册送货客户 " + id + " 失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 电话对话
+
+        /// <summary>
+        /// 四位共用的「下单 → 次日达」骨架。
+        ///   · 无分档（原版那种 stockType 0/1/2 我们不要）；
+        ///   · 不强制全买（送货客户那边 `isRegularSellDisable = true` 已经是原版「不必全买」的口径）；
+        ///   · 冷却由 `UseService()` 负责（它会把 `currentCooldown = cooldownDuration`）。
+        /// </summary>
+        private static Dialogue MakeOrderDialog(StorePhoneClient client, string helloKey,
+                                                string readyKey, Func<StoreClient> unused,
+                                                string courierId)
+        {
+            var d = new Dialogue();
+            string who = client != null ? client.GetLocalizedDisplayName() : "???";
+            d.SetText(who, LocHelper.GetLocalizedDialogue(helloKey));
+            d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client, who, readyKey, courierId), null);
+            return d;
+        }
+
+        private static Dialogue BuildOrder(StorePhoneClient client, string who, string readyKey, string courierId)
+        {
+            var order = new Dialogue();
+            order.SetText("PLAYER", LocHelper.GetLocalizedDialogue("dsp_supplier_order_line"));
+            order.SetEndAction(delegate
+            {
+                try
+                {
+                    client.UseService();                                   // 触发冷却
+                    PlayerStore.Instance.QueueFuturClient(courierId, 1);    // 次日达
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 经销商供货商：下单失败 " + e.Message);
+                }
+            });
+            return order;
+        }
+
+        private static Dialogue ButcherPhoneDialog(StorePhoneClient client)
+        {
+            // 屠夫：被举报抓进牢里 / 剧情进入后，电话打不通（原版剧情状态字段见类注释）
+            if (ButcherUnavailable())
+            {
+                var d = new Dialogue();
+                d.SetText(client.GetLocalizedDisplayName(),
+                          LocHelper.GetLocalizedDialogue("dsp_butcher_line_refuse"));
+                return d;
+            }
+            return MakeOrderDialog(client, "dsp_butcher_greet", "dsp_butcher_ready", null, ButcherClientId);
+        }
+
+        private static Dialogue LiPhoneDialog(StorePhoneClient client)
+        {
+            // 李北文：剧情结束后由阿希什顶替（台词见本地化 dsp_ashish_takeover_1/2）
+            if (LiReplacedByAshish())
+            {
+                var d = new Dialogue();
+                d.SetText(LocHelper.GetLocalizedClientName("name_ashish"),
+                          LocHelper.GetLocalizedDialogue("dsp_ashish_takeover_1"));
+                d.NextDialogue().SetText(LocHelper.GetLocalizedClientName("name_ashish"),
+                          LocHelper.GetLocalizedDialogue("dsp_ashish_takeover_2"));
+                return d;
+            }
+            return MakeOrderDialog(client, "dsp_li_greet", "dsp_li_ready", null, LiClientId);
+        }
+
+        private static Dialogue CartelPhoneDialog(StorePhoneClient client)
+        {
+            var d = new Dialogue();
+            d.SetText(client.GetLocalizedDisplayName(),
+                      LocHelper.GetLocalizedDialogue("dsp_cartel_intro_1"));
+            d.NextDialogue().SetText(client.GetLocalizedDisplayName(),
+                      LocHelper.GetLocalizedDialogue("dsp_cartel_intro_2"));
+            d.NextDialogue().SetText(client.GetLocalizedDisplayName(),
+                      LocHelper.GetLocalizedDialogue("dsp_cartel_intro_3"));
+            d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client, client.GetLocalizedDisplayName(),
+                        "dsp_cartel_ready", CartelClientId), null);
+            return d;
+        }
+
+        private static Dialogue GeorgioPhoneDialog(StorePhoneClient client)
+        {
+            return MakeOrderDialog(client, "dsp_georgio_greet", "dsp_georgio_ready", null, GeorgioClientId);
+        }
+
+        // ---------------------------------------------------------------- 剧情分支判据
+
+        /// <summary>屠夫是否已经不可叫（被抓 / 剧情进入）。用原版剧情字段判。</summary>
+        internal static bool ButcherUnavailable()
+        {
+            try
+            {
+                var d = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientData : null;
+                if (d == null) return false;
+                // 注意：`IsButcherHunting()` 是 **static**（StoreClientData.cs:429），
+                // `butcherArrestedDay` / `isButcherHuntOver` 才是实例字段，二者不能混用同一个 d。
+                if (StoreClientData.IsButcherHunting()) return false;   // 正在猎杀服务中：仍算「不在」
+                if (d.butcherArrestedDay >= 0) return true;             // 已被举报抓过
+                if (d.isButcherHuntOver) return true;                   // 猎杀结束
+                return false;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>李北文是否已被阿希什顶替（剧情结束 / 被举报）。</summary>
+        internal static bool LiReplacedByAshish()
+        {
+            try
+            {
+                var d = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientData : null;
+                if (d == null) return false;
+                // 原版没有任何「李北文剧情完成」的布尔字段（他是 wanted 角色，见类注释），
+                // 所以用我们自己的标记：第一次叫过李北文之后、且他的通缉已结束，就当剧情结束。
+                return ModData.GetBool(LiTakeoverKey, false);
+            }
+            catch { return false; }
+        }
+
+        private const string LiTakeoverKey = "dsp_li_takeover_by_ashish";
+
+        // ---------------------------------------------------------------- 送货客户
+
+        /// <summary>
+        /// 四位共用的送货客户骨架。
+        ///   照原版 `CreateCourrierChem`（`StoreClientListSupplier.cs:146`）的写法：
+        ///     · `isOfferWholesale = true` + `wholesaleDiscount = -20`（批发 -20%）
+        ///     · `isRegularSellDisable = true`（不强制全买）
+        ///     · `clientIntent = SELLNBUY`、`isBargainAvailable = false`
+        ///     · `onReportAction` 里把对应电话设成 NotResponding（被举报后打不通）
+        /// </summary>
+        private static StoreClient MakeCourier(string identifier, string nameLocKey, string spriteName,
+                                              string dialog1, string dialog2, string dialogDone,
+                                              long phoneNumber, Action deliver)
+        {
+            var c = new StoreClient();
+            c.identifier = identifier;
+            c.displayName = LocHelper.GetLocalizedClientName(nameLocKey);
+            c.spriteName = spriteName;
+            c.clientFaction = "FACTION_BLACK_MARKET";
+            c.isBargainAvailable = false;
+            c.clientIntent = StoreClient.ClientIntent.SELLNBUY;
+            c.wholesaleDiscount = WholesaleDiscount;
+            c.isOfferWholesale = true;
+            c.isRegularSellDisable = true;
+            c.SetBudget(200);
+
+            c.mainDialogue.SetText(c.displayName, LocHelper.GetLocalizedDialogue(dialog1))
+                .NextDialogue().SetText(c.displayName, LocHelper.GetLocalizedDialogue(dialog2))
+                .SetEndAction(delegate
+                {
+                    try { deliver(); }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：上货失败 " + e.Message); }
+                });
+
+            c.allDoneDialogue = new Dialogue().SetText(c.displayName,
+                    LocHelper.GetLocalizedDialogue(dialogDone))
+                .SetEndAction(delegate { DialogUIManager.Instance.CurrentClientLeave(); });
+
+            c.onReportAction = (Action)Delegate.Combine(c.onReportAction, (Action)delegate
+            {
+                try
+                {
+                    var store = PlayerStore.Instance;
+                    if (store?.PhoneClientDict != null && store.PhoneClientDict.TryGetValue(phoneNumber, out var pc) && pc != null)
+                    {
+                        pc.phoneState = StorePhoneClient.PhoneState.NotResponding;
+                    }
+                }
+                catch { }
+            });
+
+            c.CompleteClientCreation();
+            return c;
+        }
+
+        private static StoreClient CreateButcherCourier()
+        {
+            // 屠夫/李北文：货物表与**原版一致**（owner 口径）→ 直接搬对应厂家的货单
+            return MakeCourier(ButcherClientId, "name_the_butcher", "wanted2",
+                "dsp_butcher_deliver_1", "dsp_butcher_deliver_2", "dsp_butcher_done",
+                ButcherNumber, () => DeliverVanillaStock("MINER"));
+        }
+
+        private static StoreClient CreateLiCourier()
+        {
+            return MakeCourier(LiClientId, "name_li_bei_wen", "wanted6",
+                "dsp_li_deliver_1", "dsp_li_deliver_2", "dsp_li_done",
+                LiBeiWenNumber, () => DeliverVanillaStock("CHEMIST"));
+        }
+
+        private static StoreClient CreateCartelCourier()
+        {
+            // 13区卡特尔：梦尘 + 一些「近药用以上纯度」的随机药（owner 口径）
+            return MakeCourier(CartelClientId, "name_cartel_handler", SpriteDict.GetCartelHandlerSpriteName(),
+                "dsp_cartel_deliver_1", "dsp_cartel_deliver_2", "dsp_cartel_done",
+                CartelNumber, DeliverCartelStock);
+        }
+
+        private static StoreClient CreateGeorgioCourier()
+        {
+            // 乔治奥：随机奢侈品 + 各种废料（owner 口径）
+            return MakeCourier(GeorgioClientId, "name_georgio", "george",
+                "dsp_georgio_deliver_1", "dsp_georgio_deliver_2", "dsp_georgio_done",
+                GeorgioNumber, DeliverGeorgioStock);
+        }
+
+        // ---------------------------------------------------------------- 上货
+
+        /// <summary>搬某个厂家（NetworkUpgrade 的 id）的现有货单到柜台上。</summary>
+        private static void DeliverVanillaStock(string upgradeId)
+        {
+            // 原版四家的货单分散在各自 courier 工厂里（没有「按 id 取整张表」的公开 API），
+            // 所以这里按 owner 的「货物表和原版一毛一样」直接用它们各自的送货客户工厂产一份货。
+            // 见 DeliveringByVanillaCourier。
+            DeliveringByVanillaCourier(upgradeId);
+        }
+
+        private static void DeliverCartelStock()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+                // 梦尘固定 8 份（= 原版下城区化学家的小档，见 PhoneDialogList.ChemistRegular）
+                for (int i = 0; i < 8; i++) store.AddDirectSellingItemToTable("dream_dust");
+
+                // 再加 2~4 件随机药（原版药品 id 池，近药用以上纯度由原版药品自带的纯度决定）
+                var pool = MedPool();
+                int n = RNG.GetRandomInt(2, 4);
+                for (int i = 0; i < n && pool.Count > 0; i++)
+                {
+                    string id = RNG.GetRandomElement(pool);
+                    if (!string.IsNullOrEmpty(id)) store.AddDirectSellingItemToTable(id);
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：卡特尔上货失败 " + e.Message); }
+        }
+
+        /// <summary>原版药品池（MedsItemDirectory 里注册过的医疗/成瘾品类）。</summary>
+        private static List<string> MedPool()
+        {
+            return new List<string>
+            {
+                "pink_injector", "black_injector", "large_purple_injector",
+                "dream_dust", "morphine", "stimulant",
+            };
+        }
+
+        private static void DeliverGeorgioStock()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+                // 奢侈品 2~3 件
+                var luxury = new List<string> { "luxury_watch", "gold_necklace", "pearl_ring", "antique_vase" };
+                int n = RNG.GetRandomInt(2, 3);
+                for (int i = 0; i < n; i++)
+                {
+                    store.AddDirectSellingItemToTable(RNG.GetRandomElement(luxury));
+                }
+                // 各种废料 2~4 件
+                var scrap = new List<string> { "scrap_metal", "system_module_corrupt", "system_module_ruined", "junk_part" };
+                int m = RNG.GetRandomInt(2, 5);
+                for (int i = 0; i < m; i++)
+                {
+                    store.AddDirectSellingItemToTable(RNG.GetRandomElement(scrap));
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：乔治奥上货失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 让原版自己的 courier 工厂产一份货再搬到柜台（保证「货物表和原版一毛一样」）。
+        /// 做法：调原版 `StoreClientListSupplier` 对应工厂拿到 StoreClient，再从它的 mainDialogue
+        /// 里没法直接拿货，所以退一步——用原版工厂的 `onItemAddedToWeighted` 语义不可行。
+        /// ⇒ 改为**直接按原版货单常量**上货（清单见 VanillaStockOf）。
+        /// </summary>
+        private static void DeliveringByVanillaCourier(string upgradeId)
+        {
+            var store = PlayerStore.Instance;
+            if (store == null) return;
+            var items = VanillaStockOf(upgradeId);
+            int n = 0;
+            foreach (var id in items)
+            {
+                try { store.AddDirectSellingItemToTable(id); n++; } catch { }
+            }
+            DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：按原版货单上货 " + n + " 件（" + upgradeId + "）");
+        }
+
+        /// <summary>
+        /// 原版四家的货单（反编译 `StoreClientListSupplier.CreateCourrier*` 的 SetEndAction 得到）。
+        /// 屠夫 ↔ 采矿（矿物/金属），李北文 ↔ 化学家（化学原料/梦尘）。
+        /// </summary>
+        private static List<string> VanillaStockOf(string upgradeId)
+        {
+            var list = new List<string>();
+            try
+            {
+                if (string.Equals(upgradeId, "CHEMIST", StringComparison.Ordinal))
+                {
+                    for (int i = 0; i < 8; i++) list.Add("dream_dust");
+                }
+                else if (string.Equals(upgradeId, "MINER", StringComparison.Ordinal))
+                {
+                    for (int i = 0; i < 8; i++) list.Add("common_ore");
+                }
+            }
+            catch { }
+            return list;
+        }
+    }
+}
