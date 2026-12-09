@@ -415,7 +415,7 @@ namespace TraitsProbablyFun
             {
                 var d = new Dialogue();
                 d.SetText(client.GetLocalizedDisplayName(),
-                          LocHelper.GetLocalizedDialogue("dsp_butcher_line_refuse"));
+                          LocHelper.GetLocalizedDialogue("dsp_butcher_refuse"));
                 return d;
             }
             return MakeOrderDialog(client, "dsp_butcher_greet", "dsp_butcher_ready", null, ButcherClientId);
