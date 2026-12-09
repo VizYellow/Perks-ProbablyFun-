@@ -193,6 +193,7 @@ namespace TraitsProbablyFun
                             dialogFuncId = e.dialogId,
                             phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
                             phoneState = StorePhoneClient.PhoneState.Regular,
+                            dialedBefore = true,   // 同上：不置 true 电话簿里看不见
                         };
                     }
                     else
@@ -247,6 +248,7 @@ namespace TraitsProbablyFun
                     dialogFuncId = dialogId,
                     phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
                     phoneState = StorePhoneClient.PhoneState.Regular,
+                    dialedBefore = true,     // ← 必须 true，否则 ShownInPhoneBook() 返回 false（电话簿看不见）
                 };
                 return 1;
             }
