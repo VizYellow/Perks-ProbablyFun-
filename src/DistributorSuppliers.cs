@@ -125,6 +125,10 @@ namespace TraitsProbablyFun
                 int b = a;
                 while (b == a) b = RNG.GetRandomInt(0, numbers.Count - 1);
 
+                // 一次性标记只在**真的排进队列**之后才置位；
+                //   开局那一刻 storeClientManager / clientStack 可能还没建好，
+                //   提前置位就会永远补不上 ⇒ 改成「入队成功才算完成」。
+                bool queued = false;
                 int[] cd = { 1, 2 };
                 int idx = 0;
                 foreach (int i in new[] { a, b })
@@ -136,16 +140,61 @@ namespace TraitsProbablyFun
                         pc.phoneState = StorePhoneClient.PhoneState.Cooldown;
                         DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局冷却 " + num + " → " + cd[idx] + " 天");
                     }
+
+                    // 真正排到队列最前（owner 原话「直接排到队列的最前，类似原版被展示柜吸引的顾客的位置」）。
+                    //   `StoreClientManager.AddNextClient` 的落点就是 `clientStack.Insert(0, client)`
+                    //   （StoreClientManager.cs:490-503），跟展示柜插队完全同一个位置。
+                    try
+                    {
+                        var mgr = store.storeClientManager;
+                        if (mgr != null)
+                        {
+                            string courierId = CourierIdOf(num);
+                            if (!string.IsNullOrEmpty(courierId)
+                                && StoreClientListDict.storeClientDict != null
+                                && StoreClientListDict.storeClientDict.TryGetValue(courierId, out var factory)
+                                && factory != null)
+                            {
+                                mgr.AddNextClient(factory());
+                                queued = true;
+                                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局把 " + courierId
+                                           + " 排到客户队列最前");
+                            }
+                        }
+                    }
+                    catch (Exception e2)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 经销商供货商：开局插队失败 " + e2.Message);
+                    }
+
                     idx++;
                 }
 
-                ModData.SetBool(OpeningCooldownKey, true);
-                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局两位随机进入冷却（" + reason + "）");
+                // 冷却天数已经设上了就算「做过」，但插队没成的话下一天还要再试
+                if (queued)
+                {
+                    ModData.SetBool(OpeningCooldownKey, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局两位随机进入冷却并已排到队首（" + reason + "）");
+                }
+                else
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：冷却已设，但队列未就绪，下次开门再试（" + reason + "）");
+                }
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 经销商供货商：开局冷却设置失败 " + e.Message);
             }
+        }
+
+        /// <summary>电话号码 → 对应的送货客户 identifier（开局插队用）。</summary>
+        private static string CourierIdOf(long number)
+        {
+            if (number == ButcherNumber) return ButcherClientId;
+            if (number == LiBeiWenNumber) return LiClientId;
+            if (number == CartelNumber) return CartelClientId;
+            if (number == GeorgioNumber) return GeorgioClientId;
+            return null;
         }
 
         // ---------------------------------------------------------------- 解锁职业 → 拿到对应供货商电话
