@@ -525,9 +525,13 @@ namespace TraitsProbablyFun
                     //   现在只要「我们这条已解锁且在选用中」就一律放行。
                     if (!hasOurs) return;
 
-                    // 先把我们这条封顶到现金（改的是 cost 本身，原版 EndNight 就是扣 cost）
+                    // ⚠ 2026-12-08 玩家反馈「有学前贷时取消部分夜间服务，合计金额会等于当前现金」：
+                    //   以前这里会**改写服务费用**（`s.cost = min(原价, 现金-其它)`），于是
+                    //   合计 == 其它 + (现金-其它) == 现金 —— 恒等式，取消任何一项都会重新算一遍。
+                    //   现在只**读**、不写：按钮照旧放行（#91 不回归），费用保持原值，
+                    //   现金不够时按原版规则扣（owner 2026-11-13 口径：扣成负数）。
                     int cash = PlayerStore.Instance.playerCash;
-                    int clamped = ClampOwnCostToCash(services, cash);
+                    int payable = ClampOwnCostToCash(services, cash);
 
                     if (_endDayButton == null)
                         _endDayButton = AccessTools.FieldRefAccess<EndOfDayUIManager, TabletButton>("endDayButton");
@@ -536,7 +540,7 @@ namespace TraitsProbablyFun
                     {
                         btn.SetInteractable(true);      // owner 2026-12-01：一律放行，绝不再卡住结账
                         DiagSwitch.Log(Plugin.LogTag + " 付费深造：现金 " + cash + "，服务总额 " + total
-                                  + "（我们这条 " + ours + " → 封顶后 " + clamped + "）→ 放行「结束营业」");
+                                  + "（我们这条 " + ours + "，现金可付 " + payable + "）→ 放行「结束营业」");
                     }
                 }
                 catch (Exception e)
@@ -582,15 +586,12 @@ namespace TraitsProbablyFun
                 if (s == null || s.id != ServiceId) continue;
                 if (!s.unlocked || !s.isUsing) return 0;
                 int original = Math.Max(0, s.cost);
-                int capped = Math.Min(original, available);
-                if (capped != original)
-                {
-                    s.cost = capped;
-                    DiagSwitch.Log(Plugin.LogTag + " 付费深造：现金 " + safeCash + " 扣掉其它服务 " + others
-                              + " 后可用 " + available + " → 本期只扣 " + capped
-                              + "（原 " + original + "），放行结束营业");
-                }
-                return capped;
+                // ⚠ 只算「现金最多能付多少」，**绝不写回 s.cost**（见调用点注释）
+                int payable = Math.Min(original, available);
+                DiagSwitch.Log(Plugin.LogTag + " 付费深造：现金 " + safeCash + " 扣掉其它服务 " + others
+                          + " 后可用 " + available + "（本期原价 " + original
+                          + "，可付 " + payable + "）——不改写费用，按原版规则扣");
+                return payable;
             }
             return 0;
         }
