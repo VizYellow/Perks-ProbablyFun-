@@ -340,6 +340,16 @@ namespace TraitsProbablyFun
                 {
                     client.UseService();                                   // 触发冷却
                     PlayerStore.Instance.QueueFuturClient(courierId, 1);    // 次日达
+
+                    // 屠夫/李北文：第一次被叫来时若还没触发个人剧情，就顺手触发（owner 2026-09）
+                    if (string.Equals(courierId, ButcherClientId, StringComparison.Ordinal))
+                    {
+                        MaybeTriggerPersonalStory("butcher", "首次叫货");
+                    }
+                    else if (string.Equals(courierId, LiClientId, StringComparison.Ordinal))
+                    {
+                        MaybeTriggerPersonalStory("li", "首次叫货");
+                    }
                 }
                 catch (Exception e)
                 {
@@ -398,38 +408,57 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 剧情分支判据
 
-        /// <summary>屠夫是否已经不可叫（被抓 / 剧情进入）。用原版剧情字段判。</summary>
+        /// <summary>
+        /// 屠夫是否已经不可叫（被举报抓走 / 剧情结束）。
+        ///
+        /// owner 2026-12-09：「一旦射击或者举报过屠夫，进入了屠夫的相关剧情，屠夫就不会再通过电话被打通。」
+        /// 判据用原版自己的账本 `PlayerStore.wantedStatus["wanted2"] == 1`
+        ///   —— 屠夫的 wantedPosterId 是 `"wanted2"`（`StoreClientListWanted.cs:133/194`），
+        ///      写入点 `PlayerStore.cs:3397`（处理完通缉就置 1），
+        ///      读取点 `StoreClientManager.cs:851-855`（同一个判据决定还要不要排他的后续剧情）。
+        /// 这比只读 `butcherArrestedDay` / `isButcherHuntOver` 更早生效：
+        ///   玩家一举报（进入剧情）就立刻打不通，不用等到「被抓走那天」。
+        /// </summary>
         internal static bool ButcherUnavailable()
         {
             try
             {
-                var d = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientData : null;
-                if (d == null) return false;
-                // 注意：`IsButcherHunting()` 是 **static**（StoreClientData.cs:429），
-                // `butcherArrestedDay` / `isButcherHuntOver` 才是实例字段，二者不能混用同一个 d。
-                if (StoreClientData.IsButcherHunting()) return false;   // 正在猎杀服务中：仍算「不在」
-                if (d.butcherArrestedDay >= 0) return true;             // 已被举报抓过
-                if (d.isButcherHuntOver) return true;                   // 猎杀结束
+                var store = PlayerStore.Instance;
+                if (store == null) return false;
+                if (store.wantedStatus != null
+                    && store.wantedStatus.TryGetValue("wanted2", out int v) && v == 1) return true;
+
+                // 兜底：原版那两个剧情字段（任一成立也算「已进入剧情」）
+                var d = store.storeClientData;
+                if (d != null)
+                {
+                    if (d.butcherArrestedDay >= 0) return true;
+                    if (d.isButcherHuntOver) return true;
+                }
                 return false;
             }
             catch { return false; }
         }
 
-        /// <summary>李北文是否已被阿希什顶替（剧情结束 / 被举报）。</summary>
+        /// <summary>
+        /// 李北文是否已被阿希什顶替（剧情结束 / 被举报 / 被击杀）。
+        ///
+        /// **原版就有判据**，不用我们自造标记：
+        ///   `PlayerStore.wantedStatus["wanted6"] == 1` 表示这个通缉角色「已经处理完了」
+        ///   —— 写入点是 `PlayerStore.cs:3397`（`wantedStatus[storeClient.wantedPosterId] = 1`），
+        ///   读取点是 `StoreClientManager.cs:978`（用同一个判据决定还要不要排李北文的后续剧情）。
+        ///   李北文的 wantedPosterId 就是 `"wanted6"`（`StoreClientListWanted.cs:1074-1078`）。
+        /// </summary>
         internal static bool LiReplacedByAshish()
         {
             try
             {
-                var d = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientData : null;
-                if (d == null) return false;
-                // 原版没有任何「李北文剧情完成」的布尔字段（他是 wanted 角色，见类注释），
-                // 所以用我们自己的标记：第一次叫过李北文之后、且他的通缉已结束，就当剧情结束。
-                return ModData.GetBool(LiTakeoverKey, false);
+                var store = PlayerStore.Instance;
+                if (store?.wantedStatus == null) return false;
+                return store.wantedStatus.TryGetValue("wanted6", out int v) && v == 1;
             }
             catch { return false; }
         }
-
-        private const string LiTakeoverKey = "dsp_li_takeover_by_ashish";
 
         // ---------------------------------------------------------------- 送货客户
 
@@ -509,6 +538,52 @@ namespace TraitsProbablyFun
 
             c.CompleteClientCreation();
             return c;
+        }
+
+        /// <summary>
+        /// 屠夫 / 李北文**第一次被叫来**时若还没触发过个人剧情，就直接触发（owner 2026-12-09）。
+        ///
+        /// 用原版自己的剧情入口，不另造：
+        ///   · 李北文：`StoreClientManager.cs:974-982` 读 `storeClientData.liNextVisitDay` / `liNextVisit`，
+        ///     到日子就排 `CreateWanted6Supply()`（`liNextVisit != 2`）或 `CreateWanted6Finale()`（`== 2`）；
+        ///     我们把它设成「今天 + 1，第 1 次」，原版第二天就会自己把剧情送上门。
+        ///   · 屠夫：`wantedStatus["wanted2"]`；未处理时把 `CreateWanted2()` 排进队列。
+        /// 只在「第一次叫」时做（用 ModData 记一次性标记），不会每次订货都触发。
+        /// </summary>
+        private static void MaybeTriggerPersonalStory(string which, string reason)
+        {
+            try
+            {
+                string key = "dsp_story_triggered_" + which;
+                if (ModData.GetBool(key, false)) return;
+
+                var store = PlayerStore.Instance;
+                var mgr = store != null ? store.storeClientManager : null;
+                if (store == null || mgr == null) return;
+
+                if (string.Equals(which, "li", StringComparison.Ordinal))
+                {
+                    var data = store.storeClientData;
+                    if (data == null) return;
+                    if (store.wantedStatus != null
+                        && store.wantedStatus.TryGetValue("wanted6", out int lv) && lv == 1) return;   // 已处理过就不触发
+                    data.liNextVisit = 1;                                    // 第 1 次（supply）
+                    data.liNextVisitDay = StoreStation.Instance.dayCounter + 1;
+                    ModData.SetBool(key, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 李北文：首次叫货 → 已安排个人剧情（次日，" + reason + "）");
+                }
+                else if (string.Equals(which, "butcher", StringComparison.Ordinal))
+                {
+                    if (store.wantedStatus != null && store.wantedStatus.TryGetValue("wanted2", out int v) && v == 1) return;
+                    mgr.AddNextClient(StoreClientListWanted.CreateWanted2());
+                    ModData.SetBool(key, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 屠夫：首次叫货 → 已排入个人剧情（" + reason + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：触发个人剧情失败 " + e.Message);
+            }
         }
 
         private static StoreClient CreateButcherCourier()
@@ -628,8 +703,14 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 原版四家的货单（反编译 `StoreClientListSupplier.CreateCourrier*` 的 SetEndAction 得到）。
-        /// 屠夫 ↔ 采矿（矿物/金属），李北文 ↔ 化学家（化学原料/梦尘）。
+        /// 原版货单（逐项反编译 `StoreClientListSupplier.cs` 得到，**不是推测**）：
+        ///   · `CreateCourrierMining`：`common_ore` × 6（stockType 0）/ × **12**（stockType 1）
+        ///   · `CreateCourrierChem`  ：`dream_dust` × 8（stockType 0）/ × **16**（stockType 1）
+        ///   · `CreateCourrierPharma`：`pink_injector`（同构）
+        ///
+        /// owner 口径「屠夫、李北文的货物表和原版一毛一样」⇒ 品类完全照搬。
+        /// owner 又要「不分档位」⇒ 固定给**大档**数量（12 / 16），既不引入分档，
+        /// 也与原版大档完全一致。
         /// </summary>
         private static List<string> VanillaStockOf(string upgradeId)
         {
@@ -638,11 +719,15 @@ namespace TraitsProbablyFun
             {
                 if (string.Equals(upgradeId, "CHEMIST", StringComparison.Ordinal))
                 {
-                    for (int i = 0; i < 8; i++) list.Add("dream_dust");
+                    for (int i = 0; i < 16; i++) list.Add("dream_dust");      // 原版 stockType 1
                 }
                 else if (string.Equals(upgradeId, "MINER", StringComparison.Ordinal))
                 {
-                    for (int i = 0; i < 8; i++) list.Add("common_ore");
+                    for (int i = 0; i < 12; i++) list.Add("common_ore");      // 原版 stockType 1
+                }
+                else if (string.Equals(upgradeId, "PHARMA", StringComparison.Ordinal))
+                {
+                    for (int i = 0; i < 8; i++) list.Add("pink_injector");
                 }
             }
             catch { }
