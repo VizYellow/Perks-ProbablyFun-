@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -206,10 +207,66 @@ namespace TraitsProbablyFun
                 int cut = id.IndexOf('#');
                 return cut > 0 ? id.Substring(0, cut) : id;
             }
+            private static readonly ConditionalWeakTable<GameItem, CaseCount> _caseCount
+                = new ConditionalWeakTable<GameItem, CaseCount>();
+
+            private sealed class CaseCount { public int Count = -1; }
+
+            /// <summary>
+            /// 在箱子**还没被拆/清空**时数出瓶数并缓存（按物品实例）。
+            /// 2026-12-09 修：卖出去时箱内子物品往往已被拆光，`CountBeers` 现场数永远是 0
+            /// ⇒ 一直走「8 瓶兜底」，「按实际瓶数给声望」其实从没生效（只装 5 瓶也按 8 瓶算）。
+            /// </summary>
+            internal static void SnapshotCase(GameItem item)
+            {
+                try
+                {
+                    if (item == null) return;
+                    if (!string.Equals(BaseId(item.identifier), BeerCaseItemId, StringComparison.Ordinal)) return;
+                    int n = 0;
+                    var kids = item.FindAllChildItems();
+                    if (kids != null)
+                    {
+                        for (int i = 0; i < kids.Count; i++)
+                        {
+                            var kid = kids[i];
+                            if (kid != null && string.Equals(BaseId(kid.identifier), BeerBottleId, StringComparison.Ordinal)) n++;
+                        }
+                    }
+                    if (n <= 0) return;                       // 这一刻就数不到，不覆盖已有快照
+                    var box = _caseCount.GetOrCreateValue(item);
+                    box.Count = n;
+                    DiagSwitch.Log(Plugin.LogTag + " 啤酒馆演说家：箱子快照 " + n + " 瓶（" + BaseId(item.identifier) + "）");
+                }
+                catch { }
+            }
+
+            /// <summary>箱子里的瓶子被取出/放回 → 快照作废，下次重新数。</summary>
+            internal static void InvalidateCase(GameItem item)
+            {
+                try
+                {
+                    if (item == null) return;
+                    if (_caseCount.TryGetValue(item, out var box)) box.Count = -1;
+                }
+                catch { }
+            }
+
             private static int CountBeers(GameItem item)
             {
                 if (string.Equals(BaseId(item.identifier), BeerBottleId, StringComparison.Ordinal)) return 1;
                 if (!string.Equals(BaseId(item.identifier), BeerCaseItemId, StringComparison.Ordinal)) return 0;
+
+                // 先读快照（进客户区那一刻记下的真实瓶数），再退到现场数。
+                try
+                {
+                    if (_caseCount.TryGetValue(item, out var snap) && snap.Count >= 0)
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 啤酒馆演说家：用快照 " + snap.Count + " 瓶");
+                        return snap.Count;
+                    }
+                }
+                catch { }
 
                 int n = 0;
                 try
@@ -228,15 +285,22 @@ namespace TraitsProbablyFun
                 {
                     Debug.LogWarning(Plugin.LogTag + " 啤酒馆演说家：数箱子里的啤酒失败 " + e.Message);
                 }
- // 2026-11-25: selling a case can already have emptied its children, so count 0
- // happens for a full case. Vanilla FullBeer always holds 8 bottles - fall back.
- if (n == 0)
- {
- DiagSwitch.Log(Plugin.LogTag + " 啤酒馆演说家：箱子里数不到散瓶，按 8 瓶兜底 ");
- return 8;
- }
+                if (n == 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 啤酒馆演说家：箱子里数不到散瓶，按 8 瓶兜底 ");
+                    return 8;
+                }
+                var box = _caseCount.GetOrCreateValue(item);
+                box.Count = n;                                // 现场数成功也顺手记下
                 return n;
- }
+            }
+
+            /// <summary>进客户区时快照瓶数（最关键的一个点：那时箱子还是满的）。</summary>
+            [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToClientArea))]
+            internal static class SnapshotCaseOnClientAreaPatch
+            {
+                private static void Postfix(GameItem __instance) { SnapshotCase(__instance); }
+            }
         }
     }
 }
