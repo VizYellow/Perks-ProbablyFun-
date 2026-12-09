@@ -27,6 +27,7 @@ namespace TraitsProbablyFun
         /// <summary>全部迁移项，按顺序跑。</summary>
         private static readonly List<IMigration> Migrations = new List<IMigration>
         {
+            new RepairRenovationNegativeDay(),
             new RemoveStraySilvertongue(),
         };
 
@@ -49,6 +50,97 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 老档迁移：整体失败（不影响读档）" + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 迁移项 0
+
+        /// <summary>
+        /// 修「装修」留下的负天数老档（玩家 2026-12-09 报：负 7 天开局 + 开门 0 客人）。
+        ///
+        /// 根因与修法见 <c>Trait34.cs</c> 那段 ③ 的说明：旧实现把 `PlayerStore.startingDay` 与
+        /// `StoreStation.dayCounter` 都写成 **-6**，而 `StoreStation.dayCounter` 是
+        /// `[ES3Serializable]`（StoreStation.cs:23）⇒ 负值直接进了存档。
+        /// 0.9.864 起装修不再动天数，但**已经存成负数的档**不会自己好：
+        ///   · 原版每一条 `dayCounter == 1/2/7/…` 的引导客人调度永远命中不了 ⇒ 开门 0 客人；
+        ///   · `StoreCalendar.GetDayOfWeek()` 的 switch 只覆盖 0..6 ⇒ HUD 星期显示 "Error"；
+        ///   · 夜间服务价 `dayCounter / 10` 向零截断 ⇒ 白便宜。
+        ///
+        /// 修法：把 `dayCounter` 归到 **1**（= 原版开局日），顺手把两个倒计时复位成原版开局值
+        /// （`dayUntilRent = 6` / `dayUntilLoan = 12`，PlayerStore.cs:819-820 ——
+        /// 旧实现给它们 +7 变成了 13 / 19）。`startingDay` 也一起改回 1：
+        /// 它是 `[ES3NonSerializable]`、且开局后只被 `skipIntro` 那段（PlayerStore.cs:2066）读，
+        /// 负数会让 `dayCounter < startingDay + 3` 恒成立而无限给「入室盗窃宽限期」。
+        ///
+        /// 判据只认「真的被旧装修压过」的档：`dayCounter &lt; 1` **且**身上有 `dsp_renovation`。
+        /// 没选装修却出现负天数的档（别的 mod/改档工具造成）不动它 —— 那不是我们该改的数据。
+        /// 幂等键 dsp_migration_renovation_day_v1：每档跑一次（值一旦归正，判据自然不再成立）。
+        /// </summary>
+        private class RepairRenovationNegativeDay : IMigration
+        {
+            public string Name => "修装修留下的负天数";
+
+            private const string DoneKey = "dsp_migration_renovation_day_v1";
+
+            public void Run(string reason)
+            {
+                try
+                {
+                    if (ModData.GetBool(DoneKey, false))
+                    {
+                        DiagSwitch.Log("老档迁移[装修负天数]：本档已迁移过，跳过");
+                        return;
+                    }
+
+                    var store = PlayerStore.Instance;
+                    var station = StoreStation.Instance;
+                    if (store == null || station == null) return;      // 读档还没就绪 → 下次再来
+
+                    bool hasPerk = false;
+                    try
+                    {
+                        var list = store.startingPerks;
+                        if (list != null)
+                        {
+                            for (int i = 0; i < list.Count; i++)
+                            {
+                                var p = list[i];
+                                if (p != null && p.id == StartingOptions.PerkRenovation) { hasPerk = true; break; }
+                            }
+                        }
+                    }
+                    catch { }
+
+                    if (!hasPerk)
+                    {
+                        DiagSwitch.Log("老档迁移[装修负天数]：本档没选装修，不动（" + reason + "）");
+                        ModData.SetBool(DoneKey, true);
+                        return;
+                    }
+
+                    int before = station.dayCounter;
+                    if (before >= 1)
+                    {
+                        DiagSwitch.Log("老档迁移[装修负天数]：天数已是第 " + before + " 天，无需处理（" + reason + "）");
+                        ModData.SetBool(DoneKey, true);
+                        return;
+                    }
+
+                    station.dayCounter = 1;             // 原版开局日
+                    store.startingDay = 1;              // 原版基准（旧实现写成了负数）
+                    store.dayUntilRent = 6;             // PlayerStore.cs:819
+                    store.dayUntilLoan = 12;            // PlayerStore.cs:820
+                    ModData.SetBool(DoneKey, true);
+
+                    // 这条要能被玩家/日志直接看见：迁移是修老档的，别被诊断开关吞掉
+                    Debug.LogWarning(Plugin.LogTag + " 老档迁移[装修负天数]：dayCounter " + before
+                                     + " → 1（dayUntilRent/dayUntilLoan 复位 6/12，startingDay → 1）。"
+                                     + "原先负天数期间那几天没有客人是必然的，从今天起恢复正常（" + reason + "）");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 老档迁移[装修负天数]：失败 " + e.Message);
+                }
             }
         }
 

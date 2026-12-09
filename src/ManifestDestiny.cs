@@ -44,8 +44,9 @@ namespace TraitsProbablyFun
         {
             try
             {
-                // 下限夹 0：装修特质的开局把 dayCounter 压到 -6（Trait34.RenovationStartPatch），
-                // 不夹的话 Mathf.Min(-6, 50) = -6 ⇒ 头 7 天运气会被倒扣 6 点（owner 2026-11-28 批的回归修复）。
+                // 下限夹 0：装修（Renovation）现在不再把 dayCounter 压成负数（2026-12-09 重做，
+                // 第一周 = 第 1..7 天），这里保留 Mathf.Max(0, …) 是纯防御 ——
+                // 万一别的特质/存档把天数写成负数，幸运也不会被倒扣。
                 int target = Active ? Mathf.Max(0, Mathf.Min(Today, LuckCap)) : 0;
                 int applied = ModData.GetInt(AppliedKey, 0);
                 if (target == applied) return;

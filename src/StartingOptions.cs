@@ -483,8 +483,9 @@ namespace TraitsProbablyFun
         AddPerk(PerkAlcoholSmooth, 0, StartingPerk.StartingPerkType.NEUTRAL);
         // 80天环游地球 0（中性）：第 80 天开局、1000 信用点、全派系 +15、一周重放事件
         // 80天环游地球 0（中性）：从第 80 天开局、补发前 80 天事件
-        // owner 2026-12-05：与「装修」互斥 —— 两者都在 `PlayerStore.startingDay` / `StoreStation.dayCounter`
-        //   上开局写值（装修写 -6、环游写 80），同时选必然后执行的那个覆盖前一个，另一个完全失效。
+        // owner 2026-12-05：与「装修」互斥 —— 80 天局直接从第 80 天开局，装修的「第一周」
+        //   （第 1..7 天）在这一局里永远走不到（2026-12-09 装修已改成不改天数，
+        //   但两者语义仍互斥：一个跳过前 80 天，一个只在开局 7 天内有意义）。
         AddPerk(PerkAroundWorld80, 0, StartingPerk.StartingPerkType.NEUTRAL,
             new[] { PerkRenovation });
         // 万能液体 -1（绿，花 1 点）：努特加可以当螺丝刀/等离子切割机/剪线钳/模组提取器用，开局送一瓶

@@ -126,9 +126,11 @@ namespace TraitsProbablyFun
                     if (!store.isAugIntroduced) return;
                     if (store.isAugEnded) return;
 
-                    // ⚠ 装修（Renovation）把起始日压到 -6，第一周 dayCounter < 1、没有顾客 ⇒ 狂潮毫无作用。
-                    //   等到 dayCounter >= 1（第一周结束）再触发。
-                    if (station.dayCounter < 1) return;
+                    // ⚠ 装修（Renovation）的第一周（第 1..7 天）没有普通顾客 ⇒ 狂潮毫无作用。
+                    //   等到第 8 天（第一周结束）再触发。
+                    //   （2026-12-09：装修改成「dayCounter 走原版口径、第一周 = 1..7」，
+                    //     旧写法 `dayCounter < 1` 在新口径下永远不会成立，必须同步改成 <= 7。）
+                    if (station.dayCounter <= 7 && Trait34.RenovationActive) return;
 
                     // 规格：「在改造体出现的**次日**，进入为期一周的改造体狂潮事件。」
                     // 所以起始天记成 today + 1，事件用 QueueFuturEvent 排到明天 ——
