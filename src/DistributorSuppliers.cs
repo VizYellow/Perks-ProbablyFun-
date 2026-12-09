@@ -374,38 +374,58 @@ namespace TraitsProbablyFun
         {
             var d = new Dialogue();
             string who = client != null ? client.GetLocalizedDisplayName() : "???";
-            d.SetText(who, LocHelper.GetLocalizedDialogue(helloKey));
-            d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client, who, readyKey, courierId), null);
+            d.SetText(who, Txt.Get(helloKey));
+            d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client, who, readyKey, courierId),
+                        delegate { DoOrder(client, courierId); });
             return d;
         }
 
-        private static Dialogue BuildOrder(StorePhoneClient client, string who, string readyKey, string courierId)
+        /// <summary>
+        /// 下单对话 + **点击那一刻就进冷却**。
+        ///
+        /// ⚠ 2026-12-10 修（玩家报「电话打完还是就绪」）：
+        ///   原来把 `UseService()` 放在 `order.SetEndAction(...)` 里 —— 那是「这句话读完」才触发，
+        ///   玩家中途关掉电话/挂断时 EndAction 不执行 ⇒ 状态停在 Regular（看着像没冷却）。
+        ///   原版 `PhoneDialogList.ChemistRegular` 的写法是把它放进 `AddChoice` 的**点击回调**，
+        ///   这里照原版改成同样时机；EndAction 只留收尾 UI（与原版一致）。
+        /// 返回的 Dialogue 直接给 `AddChoice` 用（第 4 个参数），回调作用户点下去那一刻的动作。
+        /// </summary>
+        private static Dialogue BuildOrder(StorePhoneClient client, string who, string readyKey,
+                                           string courierId, Action onClickExtra = null)
         {
             var order = new Dialogue();
-            order.SetText("PLAYER", LocHelper.GetLocalizedDialogue("dsp_supplier_order_line"));
+            order.SetText("PLAYER", Txt.Get("dsp_supplier_order_line"));
             order.SetEndAction(delegate
             {
-                try
-                {
-                    client.UseService();                                   // 触发冷却
-                    PlayerStore.Instance.QueueFuturClient(courierId, 1);    // 次日达
-
-                    // 屠夫/李北文：第一次被叫来时若还没触发个人剧情，就顺手触发（owner 2026-09）
-                    if (string.Equals(courierId, ButcherClientId, StringComparison.Ordinal))
-                    {
-                        MaybeTriggerPersonalStory("butcher", "首次叫货");
-                    }
-                    else if (string.Equals(courierId, LiClientId, StringComparison.Ordinal))
-                    {
-                        MaybeTriggerPersonalStory("li", "首次叫货");
-                    }
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 经销商供货商：下单失败 " + e.Message);
-                }
+                try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { }
             });
             return order;
+        }
+
+        /// <summary>点「下单」那一刻真正要做的事（进冷却 + 排次日送货 + 触发个人剧情）。</summary>
+        private static void DoOrder(StorePhoneClient client, string courierId)
+        {
+            try
+            {
+                client.UseService();                                   // 立刻进冷却（原版口径）
+                PlayerStore.Instance.QueueFuturClient(courierId, 1);    // 次日达
+                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：下单成功 " + courierId
+                           + "（状态 → Cooldown " + client.currentCooldown + " 天）");
+
+                // 屠夫/李北文：第一次被叫来时若还没触发个人剧情，就顺手触发
+                if (string.Equals(courierId, ButcherClientId, StringComparison.Ordinal))
+                {
+                    MaybeTriggerPersonalStory("butcher", "首次叫货");
+                }
+                else if (string.Equals(courierId, LiClientId, StringComparison.Ordinal))
+                {
+                    MaybeTriggerPersonalStory("li", "首次叫货");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：下单失败 " + e.Message);
+            }
         }
 
         private static Dialogue ButcherPhoneDialog(StorePhoneClient client)
@@ -415,7 +435,7 @@ namespace TraitsProbablyFun
             {
                 var d = new Dialogue();
                 d.SetText(client.GetLocalizedDisplayName(),
-                          LocHelper.GetLocalizedDialogue("dsp_butcher_refuse"));
+                          Txt.Get("dsp_butcher_refuse"));
                 return d;
             }
             return MakeOrderDialog(client, "dsp_butcher_greet", "dsp_butcher_ready", null, ButcherClientId);
@@ -428,9 +448,9 @@ namespace TraitsProbablyFun
             {
                 var d = new Dialogue();
                 d.SetText(LocHelper.GetLocalizedClientName("name_ashish"),
-                          LocHelper.GetLocalizedDialogue("dsp_ashish_takeover_1"));
+                          Txt.Get("dsp_ashish_takeover_1"));
                 d.NextDialogue().SetText(LocHelper.GetLocalizedClientName("name_ashish"),
-                          LocHelper.GetLocalizedDialogue("dsp_ashish_takeover_2"));
+                          Txt.Get("dsp_ashish_takeover_2"));
                 return d;
             }
             return MakeOrderDialog(client, "dsp_li_greet", "dsp_li_ready", null, LiClientId);
@@ -451,24 +471,26 @@ namespace TraitsProbablyFun
             if (!firstTime)
             {
                 d.SetText(client.GetLocalizedDisplayName(),
-                          LocHelper.GetLocalizedDialogue("dsp_cartel_greet"));
+                          Txt.Get("dsp_cartel_greet"));
                 d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client,
-                          client.GetLocalizedDisplayName(), "dsp_cartel_ready", CartelClientId), null);
+                          client.GetLocalizedDisplayName(), "dsp_cartel_ready", CartelClientId),
+                          delegate { DoOrder(client, CartelClientId); });
                 return d;
             }
 
             ModData.SetBool(CartelIntroSeenKey, true);
 
             var line1 = d.SetText(client.GetLocalizedDisplayName(),
-                        LocHelper.GetLocalizedDialogue("dsp_cartel_intro_1"));
+                        Txt.Get("dsp_cartel_intro_1"));
             var line2 = new Dialogue().SetText(client.GetLocalizedDisplayName(),
-                        LocHelper.GetLocalizedDialogue("dsp_cartel_intro_2"));
+                        Txt.Get("dsp_cartel_intro_2"));
             var line3 = new Dialogue().SetText(client.GetLocalizedDisplayName(),
-                        LocHelper.GetLocalizedDialogue("dsp_cartel_intro_3"));
+                        Txt.Get("dsp_cartel_intro_3"));
             line1.SetNextDialogue(line2);
             line2.SetNextDialogue(line3);
             line3.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client,
-                        client.GetLocalizedDisplayName(), "dsp_cartel_ready", CartelClientId), null);
+                        client.GetLocalizedDisplayName(), "dsp_cartel_ready", CartelClientId),
+                        delegate { DoOrder(client, CartelClientId); });
             return d;
         }
 
@@ -559,8 +581,8 @@ namespace TraitsProbablyFun
             c.isRegularSellDisable = true;
             c.SetBudget(200);
 
-            c.mainDialogue.SetText(c.displayName, LocHelper.GetLocalizedDialogue(dialog1))
-                .NextDialogue().SetText(c.displayName, LocHelper.GetLocalizedDialogue(dialog2))
+            c.mainDialogue.SetText(c.displayName, Txt.Get(dialog1))
+                .NextDialogue().SetText(c.displayName, Txt.Get(dialog2))
                 .SetEndAction(delegate
                 {
                     try { deliver(); }
@@ -568,7 +590,7 @@ namespace TraitsProbablyFun
                 });
 
             c.allDoneDialogue = new Dialogue().SetText(c.displayName,
-                    LocHelper.GetLocalizedDialogue(dialogDone))
+                    Txt.Get(dialogDone))
                 .SetEndAction(delegate { DialogUIManager.Instance.CurrentClientLeave(); });
 
             c.onReportAction = (Action)Delegate.Combine(c.onReportAction, (Action)delegate
@@ -603,11 +625,11 @@ namespace TraitsProbablyFun
                             //   警官：「怎么回事？」「到局里喝两杯再走吧。」
                             var d = new Dialogue();
                             var cartel = d.SetText(LocHelper.GetLocalizedClientName("name_cartel_handler"),
-                                      LocHelper.GetLocalizedDialogue("dsp_cartel_report_line"));
+                                      Txt.Get("dsp_cartel_report_line"));
                             var officer1 = new Dialogue().SetText(LocHelper.GetLocalizedClientName("name_security_officer"),
-                                      LocHelper.GetLocalizedDialogue("dsp_officer_line_1"));
+                                      Txt.Get("dsp_officer_line_1"));
                             var officer2 = new Dialogue().SetText(LocHelper.GetLocalizedClientName("name_security_officer"),
-                                      LocHelper.GetLocalizedDialogue("dsp_officer_line_2"));
+                                      Txt.Get("dsp_officer_line_2"));
                             cartel.SetNextDialogue(officer1);
                             officer1.SetNextDialogue(officer2);
                             officer2.SetEndAction(delegate
