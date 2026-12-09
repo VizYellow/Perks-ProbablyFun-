@@ -816,53 +816,6 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>
-        /// **老存档迁移**：把旧版装修写进存档的负数天数纠正回第 1 天。
-        ///
-        /// 为什么需要（玩家 果园天尊 2026-12-08 报「装修进游戏后是负7天开局，开门营业客人为0」）：
-        ///   · 旧版装修把 `startingDay` 与 `StoreStation.dayCounter` 都写成 **-6**
-        ///     （并给 `dayUntilRent/dayUntilLoan` +7），第一周靠「dayCounter &lt; 1」判据屏蔽顾客；
-        ///   · `StoreStation.dayCounter` 是 **[ES3Serializable]** ⇒ 负值已经**写进了存档**；
-        ///   · 现在代码改成「第一周 = 第 1..7 天、不碰天数」，但**老存档里的负值不会自己变回来**
-        ///     ⇒ 读到 -6/-7 的档，原版所有 `dayCounter == 1/2/7/…` 的引导客人调度依旧落空，
-        ///     表现仍是「负天数开局 + 开门 0 客人」。
-        ///
-        /// 修法：每天开场时若装修生效且 `dayCounter &lt; 1`，拨回 **1**（第 1 天正是原版引导流程第一天）。
-        /// 只影响负数，正数一律不动。
-        /// </summary>
-        internal static void MigrateNegativeDay(string reason)
-        {
-            try
-            {
-                if (!RenovationActive) return;
-                var station = StoreStation.Instance;
-                if (station == null) return;
-                int day = station.dayCounter;
-                if (day >= 1) return;            // 正常天数，不动
-
-                station.dayCounter = 1;
-                var store = PlayerStore.Instance;
-                if (store != null)
-                {
-                    try { store.dayUntilRent = 6; } catch { }   // 旧版为抵消负数给过 +7，一并还原
-                    try { store.dayUntilLoan = 12; } catch { }
-                }
-                DiagSwitch.Log(Plugin.LogTag + " 装修：老存档迁移 —— 天数 " + day + " → 1（" + reason
-                           + "，第一周按第 1..7 天重新计）");
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 装修：负数天数迁移失败 " + e.Message);
-            }
-        }
-
-        /// <summary>每天开场兜底（`StoreStation.StartDay`）。</summary>
-        [HarmonyPatch(typeof(StoreStation), nameof(StoreStation.StartDay))]
-        internal static class RenovationMigrateOnStartDayPatch
-        {
-            private static void Postfix() { MigrateNegativeDay("新的一天开始"); }
-        }
-
         /// <summary>第一周内普通/随机顾客一个都不生成。</summary>
         [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.GetNormalCustomerCount))]
         internal static class RenovationNoCustomerPatch
