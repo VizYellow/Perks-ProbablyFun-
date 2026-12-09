@@ -646,34 +646,64 @@ namespace TraitsProbablyFun
             DeliveringByVanillaCourier(upgradeId);
         }
 
+        /// <summary>
+        /// 13区卡特尔上货（owner 2026-12-09）：「出售**近药用以上纯度**的梦尘
+        /// 和一些随机近药用以上纯度的药」。
+        ///
+        /// 纯度口径（反编译核实）：
+        ///   · 梦尘/药品的纯度是**成分百分比**，原版街售标准是 60~80%
+        ///     （`ChemFinisherRecipe.SetCompositionStreetStandard` → `SetCompositionByPurity(item, 60, 80, id)`）；
+        ///   · 「近药用以上」⇒ 我们按**上沿区间**铺：梦尘 80~95%、其它药 75~95%
+        ///     （仍走原版同一个 API `ChemFinisherRecipe.SetCompositionByPurity`，不自己造纯度值）。
+        /// 物品 id 全部来自原版注册表（我先前用的 morphine/stimulant **不存在**，已剔除）。
+        /// </summary>
         private static void DeliverCartelStock()
         {
             try
             {
                 var store = PlayerStore.Instance;
                 if (store == null) return;
-                // 梦尘固定 8 份（= 原版下城区化学家的小档，见 PhoneDialogList.ChemistRegular）
-                for (int i = 0; i < 8; i++) store.AddDirectSellingItemToTable("dream_dust");
 
-                // 再加 2~4 件随机药（原版药品 id 池，近药用以上纯度由原版药品自带的纯度决定）
+                // ① 梦尘 8 份，纯度 80~95%（近药用以上）
+                for (int i = 0; i < 8; i++) SpawnDrug("dream_dust", 80, 95);
+
+                // ② 再加 2~4 件随机药，纯度 75~95%
                 var pool = MedPool();
                 int n = RNG.GetRandomInt(2, 4);
                 for (int i = 0; i < n && pool.Count > 0; i++)
                 {
-                    string id = RNG.GetRandomElement(pool);
-                    if (!string.IsNullOrEmpty(id)) store.AddDirectSellingItemToTable(id);
+                    SpawnDrug(RNG.GetRandomElement(pool), 75, 95);
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：卡特尔上货失败 " + e.Message); }
         }
 
-        /// <summary>原版药品池（MedsItemDirectory 里注册过的医疗/成瘾品类）。</summary>
+        /// <summary>造一份指定纯度的药并上柜台（纯度用原版 `ChemFinisherRecipe`，不自己编）。</summary>
+        private static void SpawnDrug(string id, int minPurity, int maxPurity)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null || string.IsNullOrEmpty(id)) return;
+                var item = DirectoryMaster.Item(id);
+                if (item == null) return;
+                try { ChemFinisherRecipe.SetCompositionByPurity(item, minPurity, maxPurity, id); } catch { }
+                store.AddDirectSellingItemToTable(item);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：造药失败 " + id + " " + e.Message); }
+        }
+
+        /// <summary>
+        /// 原版**真实存在**的药品池（已逐个对照 `Add("id", …)` 注册表核实）：
+        ///   pink_alt_injector = 奥克莫吸注射器（李北文那种药）、pink_injector = 奥克西莫、
+        ///   black_injector = 赛纳普斯、large_purple_injector = 免疫宁、fanta_pill、nudka。
+        /// </summary>
         private static List<string> MedPool()
         {
             return new List<string>
             {
-                "pink_injector", "black_injector", "large_purple_injector",
-                "dream_dust", "morphine", "stimulant",
+                "pink_alt_injector", "pink_injector", "black_injector",
+                "large_purple_injector", "fanta_pill", "nudka",
             };
         }
 
@@ -683,15 +713,25 @@ namespace TraitsProbablyFun
             {
                 var store = PlayerStore.Instance;
                 if (store == null) return;
-                // 奢侈品 2~3 件
-                var luxury = new List<string> { "luxury_watch", "gold_necklace", "pearl_ring", "antique_vase" };
+                // 奢侈品 2~3 件 —— id 全部来自原版注册表（先前写的 luxury_watch/gold_necklace 等**不存在**）
+                var luxury = new List<string>
+                {
+                    "bottled_water_premium", "neuroactive_perfume", "pheromone_perfume",
+                    "self_refilling_neuroactive_perfume", "skincare_cream",
+                    "luxury_supply_crate", "portable_water_purifier",
+                };
                 int n = RNG.GetRandomInt(2, 3);
                 for (int i = 0; i < n; i++)
                 {
                     store.AddDirectSellingItemToTable(RNG.GetRandomElement(luxury));
                 }
-                // 各种废料 2~4 件
-                var scrap = new List<string> { "scrap_metal", "system_module_corrupt", "system_module_ruined", "junk_part" };
+
+                // 各种废料 2~4 件 —— 同样全部核实存在（junk_part 不存在，换成 trash_pile / debris_pile1）
+                var scrap = new List<string>
+                {
+                    "scrap_metal", "system_module_corrupt", "system_module_ruined",
+                    "furnace_module_junk", "trash_pile", "debris_pile1",
+                };
                 int m = RNG.GetRandomInt(2, 5);
                 for (int i = 0; i < m; i++)
                 {
