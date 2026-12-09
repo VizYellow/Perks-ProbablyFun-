@@ -616,3 +616,8 @@ dsp_georgio_deliver_1,乔治奥来了！
 dsp_georgio_deliver_2,看这些宝贝！
 dsp_georgio_done,回头见，我的朋友！
 dsp_cartel_greet,我这儿有货。要什么？
+dsp_job_phone_greet,我这儿有些东西。你要吗？
+dsp_job_phone_order,明天送过来吧。
+dsp_job_phone_ready,好，明天见。
+dsp_job_phone_decline,不必了。
+dsp_job_phone_bye,有事再找我。

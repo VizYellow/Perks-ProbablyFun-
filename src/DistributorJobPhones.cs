@@ -1,0 +1,227 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 经销商专精：**解锁王尔德人脉网络里的行业项 → 获得对应卖家的电话**
+    /// （owner 2026-12-10 逐条定稿）。
+    ///
+    /// 口径：每解锁一项行业升级，电话簿里就出现「卖这种东西的卖家」的电话，
+    ///   次日可叫，冷却 **6 天**（`JobSupplierCooldownDays`）。
+    ///
+    /// 定稿映射（全部经 owner 逐条确认，角色 id 均为原版 `StoreClientListDict.storeClientDict` 里的真实键）：
+    ///   RETIRED_FARMER          退休农夫        → retired_farmer        退休农夫
+    ///   RETIRED_RANCHER         养殖            → wanted7               胡安
+    ///   RETIRED_GUNSMITH        退休枪匠        → retired_gunsmith      退休枪匠（卖枪械零件）
+    ///   RETIRED_CHEMIST         退休化学家      → shadyFarmer           可疑的农场主
+    ///   AQUACULTURE             水产养殖        → retired_aquafarmer    退休水产养殖户
+    ///   AQUACULTURE_II          水产养殖 II     → 不给（owner 明确）
+    ///   RUINED_MACHINE_UNLOCK   废弃机器拆解    → machine_scrapper      废料拆解工
+    ///   WINEMAKER               退休酿酒师      → retired_winemaker     退休酿酒师
+    ///   WATER_TRADER            水资源交易      → storyWaterVendor      下层区公民（卖水者）
+    ///   HYPERTECH_SMUGGLER / PLANT_DNA          → 不给（owner：不是职业）
+    ///
+    /// 实现要点：
+    ///   · 电话联系人注册进 `PlayerStore.PhoneClientDict`（`dialedBefore = true`，
+    ///     否则 `ShownInPhoneBook()` 返回 false，电话簿里看不见 —— 踩过）；
+    ///   · 电话对话注册进 `PhoneClientList.DialogFuncs`（public static 字典）；
+    ///   · 解锁判定：`PlayerStore.networkUpgrade[id].state == 2`（原版 Unlock() 写 2）；
+    ///   · 到访复用原版该角色自己的工厂（`StoreClientListDict.storeClientDict[角色 id]`），
+    ///     所以货单/对话天然和原版一致，不用我们另造；
+    ///   · 每个升级项一个 ModData 标记，只发一次。
+    /// </summary>
+    internal static class DistributorJobPhones
+    {
+        /// <summary>这些职业电话的冷却（owner 稿：6 天）。</summary>
+        internal const int CooldownDays = 6;
+
+        /// <summary>号码段：91001 起，避开原版与经销商开局四位已占的号。</summary>
+        internal const long FirstNumber = 91001;
+
+        /// <summary>一行映射：升级项 id / 电话显示名 key / 到访角色 id / 玩家可见称呼。</summary>
+        private sealed class Row
+        {
+            public string UpgradeId;
+            public string NameKey;      // 本体 ClientName 表里的键（原版就有）
+            public string ClientId;     // StoreClientListDict 的键
+            public string Label;        // 日志用中文
+            public long Number;
+        }
+
+        private static readonly Row[] Rows =
+        {
+            NewRow("RETIRED_FARMER",        "name_retired_farmer",     "retired_farmer",     "退休农夫"),
+            NewRow("RETIRED_RANCHER",       "name_juan",               "wanted7",            "胡安（养殖）"),
+            NewRow("RETIRED_GUNSMITH",      "name_retired_gunsmith",   "retired_gunsmith",   "退休枪匠"),
+            NewRow("RETIRED_CHEMIST",       "name_shady_farmer",       "shadyFarmer",        "可疑的农场主"),
+            NewRow("AQUACULTURE",           "name_retired_aquafarmer", "retired_aquafarmer", "退休水产养殖户"),
+            NewRow("RUINED_MACHINE_UNLOCK", "name_scrapper",           "machine_scrapper",   "废料拆解工"),
+            NewRow("WINEMAKER",             "name_retired_winemaker",  "retired_winemaker",  "退休酿酒师"),
+            NewRow("WATER_TRADER",          "name_lower_levels_citizen", "storyWaterVendor", "卖水者"),
+        };
+
+        private static int _nextNumber = 0;
+
+        private static Row NewRow(string up, string nameKey, string clientId, string label)
+        {
+            var r = new Row();
+            r.UpgradeId = up;
+            r.NameKey = nameKey;
+            r.ClientId = clientId;
+            r.Label = label;
+            r.Number = FirstNumber + (_nextNumber++);
+            return r;
+        }
+
+        internal static bool Active
+        {
+            get { try { return StartingOptions.IsDistributorScenario(); } catch { return false; } }
+        }
+
+        // ---------------------------------------------------------------- 注册
+
+        internal static void EnsureRegistered(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store?.PhoneClientDict == null) return;
+
+                int added = 0;
+                foreach (var row in Rows)
+                {
+                    if (store.PhoneClientDict.ContainsKey(row.Number)) continue;
+                    store.PhoneClientDict[row.Number] = new StorePhoneClient
+                    {
+                        displayName = row.NameKey,
+                        locID = row.NameKey,
+                        cooldownDuration = CooldownDays,
+                        dialogFuncId = "dsp_job_" + row.ClientId,
+                        phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
+                        phoneState = StorePhoneClient.PhoneState.Regular,
+                        dialedBefore = true,       // ← 不置 true 电话簿里看不见
+                    };
+                    added++;
+                }
+                if (added > 0)
+                    DiagSwitch.Log(Plugin.LogTag + " 职业电话：" + added + " 部已注册（"
+                               + CooldownDays + " 天冷却，" + reason + "）");
+
+                EnsureDialogFuncs();
+                GrantUnlocked(reason);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 职业电话：注册失败 " + e.Message);
+            }
+        }
+
+        private static void EnsureDialogFuncs()
+        {
+            try
+            {
+                var funcs = PhoneClientList.DialogFuncs;
+                if (funcs == null) return;
+                foreach (var row in Rows)
+                {
+                    string id = "dsp_job_" + row.ClientId;
+                    if (funcs.ContainsKey(id)) continue;
+                    var captured = row;
+                    funcs[id] = delegate (StorePhoneClient client)
+                    {
+                        return BuildDialog(captured, client);
+                    };
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 职业电话：注册对话失败 " + e.Message);
+            }
+        }
+
+        /// <summary>解锁校验：某一项行业升级已解锁且还没发过它的电话 → 标记（电话本来就一直在簿里）。</summary>
+        private static void GrantUnlocked(string reason)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store?.networkUpgrade == null) return;
+
+                foreach (var row in Rows)
+                {
+                    string flag = "dsp_job_phone_" + row.UpgradeId;
+                    if (ModData.GetBool(flag, false)) continue;
+                    if (!store.networkUpgrade.TryGetValue(row.UpgradeId, out var up) || up == null) continue;
+                    if (up.state != 2) continue;          // 原版 Unlock() 把 state 写成 2
+
+                    ModData.SetBool(flag, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 职业电话：" + row.Label + "（" + row.UpgradeId
+                               + "）已解锁 → 电话可用（" + reason + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 职业电话：解锁校验失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 对话
+
+        /// <summary>
+        /// 电话对话：「叫我过去」→ 进冷却 + 次日排原版那个角色上门。
+        /// ⚠ 对话链必须显式 SetNextDialogue 串起来（`NextDialogue()` 是惰性创建、返回同一节点，
+        ///   连写多次会互相覆盖 —— 反编译 Dialogue.cs 证实过）。
+        /// ⚠ 进冷却放在 **AddChoice 的点击回调**里（不是 EndAction），玩家中途挂断也能进冷却。
+        /// </summary>
+        private static Dialogue BuildDialog(Row row, StorePhoneClient client)
+        {
+            var d = new Dialogue();
+            string who = client != null ? client.GetLocalizedDisplayName() : "???";
+
+            var yes = new Dialogue().SetText("PLAYER", Txt.Get("dsp_job_phone_order"));
+            var ready = new Dialogue().SetText(who, Txt.Get("dsp_job_phone_ready"));
+            ready.SetEndAction(delegate
+            {
+                try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { }
+            });
+
+            d.SetText(who, Txt.Get("dsp_job_phone_greet"));
+            d.AddChoice(DirectoryMaster.Item("$"), "", "", yes, delegate
+            {
+                DoOrder(row, client, ready);
+            });
+
+            // 「不必了」分支
+            var no = new Dialogue().SetText("PLAYER", Txt.Get("dsp_job_phone_decline"));
+            var bye = new Dialogue().SetText(who, Txt.Get("dsp_job_phone_bye"));
+            bye.SetEndAction(delegate
+            {
+                try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { }
+            });
+            no.SetNextDialogue(bye);
+            d.AddChoice(DirectoryMaster.Item("$"), "", "", no, null);
+
+            return d;
+        }
+
+        private static void DoOrder(Row row, StorePhoneClient client, Dialogue ready)
+        {
+            try
+            {
+                client.UseService();                                   // 立刻进冷却
+                PlayerStore.Instance.QueueFuturClient(row.ClientId, 1); // 次日达（原版那个角色上门）
+                DiagSwitch.Log(Plugin.LogTag + " 职业电话：叫来 " + row.Label
+                           + "（冷却 " + client.currentCooldown + " 天）");
+                try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 职业电话：下单失败 " + e.Message);
+            }
+        }
+    }
+}

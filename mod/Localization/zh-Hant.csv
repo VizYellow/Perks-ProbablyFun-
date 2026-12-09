@@ -617,3 +617,8 @@ dsp_georgio_deliver_1,喬治奧來了！
 dsp_georgio_deliver_2,看這些寶貝！
 dsp_georgio_done,回頭見，我的朋友！
 dsp_cartel_greet,我這兒有貨。要什麼？
+dsp_job_phone_greet,我這兒有些東西。你要嗎？
+dsp_job_phone_order,明天送過來吧。
+dsp_job_phone_ready,好，明天見。
+dsp_job_phone_decline,不必了。
+dsp_job_phone_bye,有事再找我。

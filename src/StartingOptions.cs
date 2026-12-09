@@ -1138,6 +1138,12 @@ namespace TraitsProbablyFun
             //   幂等，读档/每天开门都会再确认一次（PhoneClientDict 可能被重建）。
             if (ScenarioActive) DistributorSuppliers.EnsureRegistered("EnsureUnlocks");
 
+            // 2026-12-10 新稿：解锁王尔德人脉网络里的行业项 → 获得对应卖家的电话
+            //   （owner 逐条定稿：退休农夫/胡安/退休枪匠/可疑的农场主/退休水产养殖户/
+            //     废料拆解工/退休酿酒师/卖水者；水产养殖II 与超科技走私、植物基因不给）
+            //   次日达、6 天冷却；幂等，读档/每天开门都会再确认。
+            if (ScenarioActive) DistributorJobPhones.EnsureRegistered("EnsureUnlocks");
+
             if (Has(PerkEcommerce) && store.networkUpgrade.TryGetValue("MARKETPLACE_REQUESTS", out var mp) && mp != null)
             {
                 if (mp.state != 2)
