@@ -3124,6 +3124,9 @@ namespace TraitsProbablyFun
         /// 原因：我们把「双击水龙头 / 右键打开」全接管了。现在只要水龙头上已经有别人的窗口，
         /// 四处接管（双击、右键打开、补「打开」行、OpenContent）**一律让路**，玩家仍可从档案箱的纸条进水培。
         /// </summary>
+        /// <summary>给「右键菜单行」用的公开版：判断这件水龙头是否已被别的 mod 占了窗口。</summary>
+        internal static bool TapTakenByOtherPublic(GameItem tap) { return TapTakenByOther(tap); }
+
         private static bool TapTakenByOther(GameItem tap)
         {
             if (tap == null) return false;

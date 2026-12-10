@@ -144,12 +144,37 @@ namespace TraitsProbablyFun
             // 唯独 Jackie 留着旧引用 ⇒ `ApplyAllRows` 里 `Alive(Jackie.MergeButton)` 返回 false（拼合行不显示），
             // `TriggerButton` 里 `button == Jackie.MergeButton` 也不匹配（点击无效）。订阅者报「更新后合不了垃圾」正是这个。
             Jackie.MergeButton = null;
+            HydroButton = null;
             BloodDonor.RedeemButton = null;   // 兑换行同理（2026-11-26 补建的那条）
             if (hadCache)
                 DiagSwitch.Log(Plugin.LogTag + " 有烟同享：右键菜单界面重建过（新实例），缓存的行全部作废、重新挂");
         }
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkShareCigarette);
+
+        /// <summary>
+        /// 「水管水培」独立菜单行（owner 2026-12-11：右键「打开」不动，另加一行**不同名**的选项）。
+        ///
+        /// 只在**水龙头已经被别的 mod 占了窗口**时才需要这一行 ——
+        /// 没被占时原版「打开」就能开到我们的窗口（HydroQuestion 会接管那一行）。
+        /// </summary>
+        internal static RichTextElement HydroButton;
+        internal const string HydroButtonName = "nodeButtonHydroWater";
+        internal const string HydroTextKey = "dsp_hydro_menu_row";
+
+        /// <summary>这一行要不要出现在当前菜单里。</summary>
+        internal static bool NeedHydroRow()
+        {
+            try
+            {
+                if (!HydroQuestion.Active) return false;
+                var tap = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.faucet : null;
+                if (tap == null) return false;
+                // 只有「对方占了窗口」时才需要额外行；否则原版「打开」已经能用
+                return HydroQuestion.TapTakenByOtherPublic(tap);
+            }
+            catch { return false; }
+        }
         /// <summary>
         /// 这个客户是不是「刚散过烟的那位」。
         /// ⚠ 2026-11-30：`StoreClient` 实例是复用的，只判 `client == _shared` 会让后面同 identifier 的
@@ -351,6 +376,7 @@ namespace TraitsProbablyFun
                     bool needDonor = false;
                     bool needPaper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                     bool needJackie = StartingOptions.Has(StartingOptions.PerkJackieChan);   // 成龙：垃圾拼合
+                    bool needHydro = NeedHydroRow();                                         // 水管水培（龙头被别的 mod 占用时）
                     int extraRows = 0;
                     if (needShare) extraRows++;
                     if (needSnack) extraRows++;
@@ -361,6 +387,7 @@ namespace TraitsProbablyFun
                     if (needDonor) extraRows++;   // 兑换（同一特质两行）
                     if (needPaper) extraRows++;
                     if (needJackie) extraRows++;
+                    if (needHydro) extraRows++;
 
                     // ⚠ 没拥有任何扩展特质：一个格子都不用加，**绝不动原版右键菜单**。
                     // 以前是无条件重建网格（Detach 原按钮 → 新建 GridPixelElement → window.Attach 顶替），
@@ -477,7 +504,9 @@ namespace TraitsProbablyFun
                     AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), needDonor, color);
                     AttachOne(grid, ref BloodDonor.RedeemButton, BloodDonor.RedeemButtonName, Txt.Get(BloodDonor.RedeemTextKey), needDonor, color);
                     AttachOne(grid, ref NewspaperStand.SellButton, NewspaperStand.ButtonName, Txt.Get(NewspaperStand.ButtonTextKey), needPaper, color);
-                    AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey), needJackie, color);
+                    AttachOne(grid, ref HydroButton, HydroButtonName, Txt.Get(HydroTextKey), NeedHydroRow(), color);
+                AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey), needJackie, color);
+                    AttachOne(grid, ref HydroButton, HydroButtonName, Txt.Get(HydroTextKey), needHydro, color);
 
                     // 复用原版 ItemContextHandler.OnEventInit 的那几步（ItemContextHandler.cs:143-154）：
                     // grid.Validate() → window.Attach(grid) → 给窗口下所有 Transform 打 ContextMenuNode 标签
@@ -704,6 +733,8 @@ namespace TraitsProbablyFun
                         changed |= ApplyRow(Jackie.MergeButton, junk, Txt.Get(Jackie.ButtonTextKey),
                                             Jackie.CanMerge(item));
                     }
+                    if (Alive(HydroButton))
+                        changed |= ApplyRow(HydroButton, NeedHydroRow(), Txt.Get(HydroTextKey));
 
                     if (changed && !ReferenceEquals(_menuWindow, null))
                     {
@@ -1204,6 +1235,7 @@ namespace TraitsProbablyFun
                 if (ReferenceEquals(e, BloodDonor.RedeemButton)) return true;   // 2026-11-26 加固
                 if (ReferenceEquals(e, NewspaperStand.SellButton)) return true;
                 if (ReferenceEquals(e, Jackie.MergeButton)) return true;
+                if (ReferenceEquals(e, HydroButton)) return true;
 
                 // 名字兜底：覆盖「上一轮已作废的旧行」
                 var go = e.handler != null ? e.handler.gameObject : null;
@@ -1225,6 +1257,7 @@ namespace TraitsProbablyFun
             BloodDonor.RedeemButtonName,   // 2026-11-26 加固：兑换行也是我们自己的行
             NewspaperStand.ButtonName,
             Jackie.ButtonName,
+            HydroButtonName,
         };
 
         /// <summary>「本存档该有的扩展行」里有没有哪一行不在当前网格上（= 被别的 mod 顶掉了 / 丢了）。</summary>
@@ -1244,6 +1277,7 @@ namespace TraitsProbablyFun
                 //   现在与 needDonor 对齐：不再把这两行算进「缺行」判据。
                 if (StartingOptions.Has(StartingOptions.PerkNewspaperStand) && !InGrid(grid, NewspaperStand.SellButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkJackieChan) && !InGrid(grid, Jackie.MergeButton)) return true;
+                if (NeedHydroRow() && !InGrid(grid, HydroButton)) return true;
                 return false;
             }
             catch { return true; }
@@ -1344,6 +1378,19 @@ namespace TraitsProbablyFun
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 哥斯拉：菜单吃核废料失败 " + e.Message); }
                     try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
+                    return false;
+                }
+                if (button != null && HydroButton != null && button == HydroButton)
+                {
+                    // 「水管水培」独立行：直接弹我们自己的水培窗口。
+                    // `HydroQuestion.ShowWindow()` 是 internal static、无参，可直接调。
+                    try
+                    {
+                        HydroQuestion.ShowWindow();
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：右键「水管水培」行 → 已弹出水培窗口");
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：菜单行打开失败 " + e.Message); }
+                    try { ItemContextHandlerReset(__instance); } catch { }
                     return false;
                 }
                 if (button != null && Jackie.MergeButton != null && button == Jackie.MergeButton)
