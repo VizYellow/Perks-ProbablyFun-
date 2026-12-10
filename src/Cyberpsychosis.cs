@@ -214,7 +214,9 @@ namespace TraitsProbablyFun
             try
             {
                 // 池子只收原版 1 点负面特质，所以先查原版定义表；查不到再用 PerkDefs.Find 兜一次
-                var all = StartingPerkList.AllPerkDefinitions();
+                // 2026-12-11 P0 修复：必须用 **WithMods** 版本，否则字典里没有我们自己的 dsp_* 定义，
+                // 「已选特质声明了 incompatiblePerks」这一侧永远读不到（房贷 = dsp_mortgage 就是这么漏的）。
+                var all = StartingPerkList.AllPerkDefinitionsWithMods();
                 if (all != null)
                 {
                     foreach (var p in all)
@@ -262,7 +264,9 @@ namespace TraitsProbablyFun
                 foreach (var id in pool)
                 {
                     bool bad = false;
-                    if (defs.TryGetValue(id, out var self) && self != null && self.incompatiblePerks != null)
+                    StartingPerk self = null;
+                    if (!defs.TryGetValue(id, out self) || self == null) self = PerkDefs.Find(id);
+                    if (self != null && self.incompatiblePerks != null)
                     {
                         foreach (var t in taken)
                         {
@@ -275,7 +279,10 @@ namespace TraitsProbablyFun
                     {
                         foreach (var t in taken)
                         {
-                            if (string.IsNullOrEmpty(t) || !defs.TryGetValue(t, out var other) || other == null) continue;
+                            if (string.IsNullOrEmpty(t)) continue;
+                        StartingPerk other;
+                        if (!defs.TryGetValue(t, out other) || other == null) other = PerkDefs.Find(t);
+                        if (other == null) continue;
                             if (other.incompatiblePerks != null && other.incompatiblePerks.Contains(id)) { bad = true; break; }
                         }
                     }

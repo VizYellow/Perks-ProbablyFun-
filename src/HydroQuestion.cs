@@ -3406,41 +3406,7 @@ namespace TraitsProbablyFun
             try { return TapTakenByOther(item); } catch { return false; }
         }
 
-        /// <summary>
-        /// 右键菜单补回「打开」这一行。
-        ///
-        /// 原版 `ItemContextHandler.UpdateConditions()` 里
-        /// `canOpen = currentItem.contentWindow != null && …`，
-        /// 方案 A 之后水龙头没有窗口 → 这一行**整行不显示**（玩家反馈「右键无打开」）。
-        /// 这里在该方法之后把这一行强行显示出来，点击时由既有的 `OpenButtonPatch` 接管开我们的窗口。
-        /// </summary>
-        [HarmonyPatch(typeof(ItemContextHandler), "UpdateConditions")]
-        internal static class ForceOpenRowPatch
-        {
-            private static AccessTools.FieldRef<ItemContextHandler, GameItem> _cur;
-            private static AccessTools.FieldRef<ItemContextHandler, RichTextElement> _open;
 
-            private static void Postfix(ItemContextHandler __instance)
-            {
-                try
-                {
-                    // 诊断探针（2026-11-28，纯日志）：右键菜单刷新时打一条当前物品
-                    try { LogEntry("右键菜单UpdateConditions", _cur != null ? _cur(__instance) : null, null); } catch { }
-                    if (!Active || __instance == null) return;
-                    if (_cur == null) _cur = AccessTools.FieldRefAccess<ItemContextHandler, GameItem>("currentItem");
-                    if (_open == null) _open = AccessTools.FieldRefAccess<ItemContextHandler, RichTextElement>("buttonOpen");
-                    var item = _cur(__instance);
-                    if (!IsTapItem(item)) return;
-                    if (TapTakenByOther(item)) return;      // 别人的窗口，别抢那一行
-                    var btn = _open(__instance);
-                    if (btn == null) return;
-                    var go = btn.handler.gameObject;
-                    if (!go.activeSelf) go.SetActive(true);
-                    btn.SetText(Txt.Get("dsp_hydro_open_menu"), 10000, RenderHandler.ColorPalette.LightGray);
-                }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：补「打开」行失败 " + e.Message); }
-            }
-        }
 
         [HarmonyPatch(typeof(ItemMouseDoubleClickHandler), nameof(ItemMouseDoubleClickHandler.OpenContentAction))]
         internal static class OpenContentInterceptPatch
