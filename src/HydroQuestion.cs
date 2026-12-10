@@ -968,6 +968,96 @@ namespace TraitsProbablyFun
             catch { }
         }
 
+        // ═══════════════════ 与「更好的水龙头 / Faucet Filter」共存（2026-12） ═══════════════════
+        //
+        // 玩家 LTFUST 麻瓜：「同时游玩更好的水龙头 + 水管水培时，水管水培的 UI 窗口无法打开、种子无法拖入。」
+        //
+        // 对方 mod（工坊 3833421581，FaucetFilter.dll，反编译产物在 D:\psmod\_mods_src\betterfaucet）
+        // 只碰水龙头这一件物品，但碰得很硬：
+        //
+        //   FaucetController.cs:1106-1107  _faucet.DisableTag("IS_TOOLTIP_DISABLED_TAG"); _faucet.onLoaded = OnFaucetLoaded;
+        //   FaucetController.cs:1377        _faucet.SetContentWindow(pixelWindow);            ← 龙头的窗口归它（UI 那一半的原因）
+        //   FaucetController.cs:3632        _faucet.mayItemTargetThisFunc = (s, t) => true;   ← 赋值，不是追加
+        //   FaucetController.cs:3633        _faucet.canItemTargetThisFunc = (s, t) => true;   ← 赋值，不是追加
+        //   FaucetController.cs:3634        _faucet.onItemTargetThisFunc  = null;             ← 把我们的落点整段清空
+        //   （SetupUpgradeTarget()，只在 `_stage == "rust"` 时调；可它在 Build/阶段切换/场景重载时都会重跑）
+        //
+        // 我们这边「把种子拖到水龙头/纸条上」挂的正是这三个字段（EnsureSeedTargetHooks :948-950），
+        // 而原版真正撒手时只调 `targetItem.onItemTargetThisFunc`（GameItem.cs:1091）——
+        // 于是：悬停判定被对方恒 true 放行（拖拽看着能放），真放下时那个字段已被置 null
+        //   ⇒ **什么都不发生** = 玩家说的「种子拖不进去」。
+        //
+        // 修法（不抢对方的窗口、不反射对方的程序集、对方没装时行为完全不变）：
+        //   ① `GameItem.MayTarget/CanTarget` Prefix —— 每次拖拽判定前幂等补回三个委托
+        //      （不能只在开门/开窗补：对方每次重建面板都会再覆盖一遍）；
+        //   ② `GameItem.Target` Prefix —— 真正撒手时由我们自己分发种子，不再依赖那个可能被置 null 的字段。
+        //
+        // UI 那一半（龙头窗口被对方接管 ⇒ 双击龙头的四条接管路径全部让路，见 TapTakenByOther :3037）
+        // 属于 owner 已经拍过板的口径（0.9.327 玩家 he1989223 要求「也让他打开更好水龙头的界面」），
+        // 这里**不动**，只把落点修好；两边的取舍写进报告交 owner 决定。
+
+        /// <summary>补挂过程中防重入（AddUnique 只读比对，正常不会递归，纯保险）。</summary>
+        private static bool _rehookingSeeds;
+
+        /// <summary>
+        /// 拖拽判定（`MayTarget` / `CanTarget`）时把种子落点委托**幂等**补回。
+        /// 判据先走最便宜的一步（只有水龙头 / 我们的纸条才往下走），再判特质。
+        /// </summary>
+        internal static void RehookSeedTargets(GameItem target)
+        {
+            if (_rehookingSeeds || target == null) return;
+            try
+            {
+                if (!IsFaucet(target) && !IsHydroManual(target)) return;   // 常见情形（拖到别的物品）在这里就 return
+                if (!PerkOn) return;
+                _rehookingSeeds = true;
+                try
+                {
+                    target.mayItemTargetThisFunc = AddUnique(target.mayItemTargetThisFunc, SeedTargetMay);
+                    target.canItemTargetThisFunc = AddUnique(target.canItemTargetThisFunc, SeedTargetMay);
+                    target.onItemTargetThisFunc = AddUnique(target.onItemTargetThisFunc, SeedTargetOn);
+                }
+                finally { _rehookingSeeds = false; }
+            }
+            catch { }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayTarget), new[] { typeof(GameItem) })]
+        internal static class SeedRehookMayTargetPatch
+        {
+            private static void Prefix(GameItem targetItem) { RehookSeedTargets(targetItem); }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.CanTarget), new[] { typeof(GameItem) })]
+        internal static class SeedRehookCanTargetPatch
+        {
+            private static void Prefix(GameItem targetItem) { RehookSeedTargets(targetItem); }
+        }
+
+        /// <summary>
+        /// 真正撒手：自己把种子分发进空槽，不再指望 `onItemTargetThisFunc` 还挂着我们的回调。
+        /// 只在「源 = 可分发种子 且 目标 = 水龙头 / 纸条 / 我们的种子槽」时接管；
+        /// 只有**至少放进去一颗**才拦原版（一颗都放不进就照原版走，免得吞掉别人的落点行为）。
+        /// </summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.Target), new[] { typeof(GameItem) })]
+        internal static class SeedDropInterceptPatch
+        {
+            private static bool Prefix(GameItem __instance, GameItem targetItem)
+            {
+                try
+                {
+                    if (__instance == null || targetItem == null) return true;
+                    if (!IsHydroSeedTarget(targetItem)) return true;
+                    if (!PerkOn || !IsDistributableSeed(__instance)) return true;
+                    bool onTap = IsFaucet(targetItem);
+                    int moved = DistributeSeedStack(__instance, onTap ? "拖到水龙头（落点拦截）" : "拖到水培纸条（落点拦截）");
+                    if (moved > 0) return false;
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：种子落点拦截失败 " + e.Message); }
+                return true;
+            }
+        }
+
         /// <summary>
         /// 从 source 里逐颗取出，放进所有空种子槽（每槽一颗）。
         /// 放不下的自然留在 source 原来的库存里 —— 不 Destroy、不悬空。
