@@ -225,6 +225,43 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// 早晨序列 `OnShutterDoorOpenMorning()` 的异常兜底（**吞掉**，只记一次日志）。
+        ///
+        /// 为什么必须在这里吞、而不是让它抛到 `OpenShutter()`：
+        ///   它的调用点是 `OpenShutter():97`，后面还有 `:98 ShowFrontArea()`、`:99 OnLateShutterOpen()`、
+        ///   `:100` 那个「2.75 秒后 unlock」的协程、以及 `EmporiumEntry.Validate()`。
+        ///   它一抛，后面的全不执行 ⇒ 锁永停 1 ⇒ **之后每次点卷帘门都没反应**。
+        /// 里面跑的是「每周一次」的分红 / 鉴定证书重发 / 彩票 / 王尔德早晨 ——
+        /// 正好只在星期天（`dayCounter % 7 == 0`）真正生效，所以症状是「每到星期天必现」。
+        /// 这些都是**可选副作用**，失败不该让玩家今天开不了店。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreShutterButton), nameof(StoreShutterButton.OnShutterDoorOpenMorning))]
+        internal static class MorningSequenceGuardPatch
+        {
+            private static Exception Finalizer(Exception __exception)
+            {
+                if (__exception == null) return null;      // 正常：什么都不做
+
+                if (!_loggedMorningStack)
+                {
+                    _loggedMorningStack = true;
+                    Debug.LogWarning(Plugin.LogTag + " 卷帘门：早晨序列抛异常（已吞掉，保证今天仍能开门）。"
+                                     + "真根因见下一条堆栈（只打一次）：" + __exception);
+                }
+                else
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 卷帘门：早晨序列又抛了一次（"
+                                     + __exception.GetType().Name + "），已吞掉");
+                }
+
+                return null;                                // 吞掉 —— 让 OpenShutter 继续往下走
+            }
+        }
+
+        /// <summary>早晨序列的堆栈只打一次（同一处异常会每天重复，避免刷满日志）。</summary>
+        private static bool _loggedMorningStack;
+
+        /// <summary>
         /// 晨报：把原版那条「***Extra check in case of bug, Triggered***」**提前**到
         /// `InitPanel()` 之前（原版在 :62-67，被 :59 的日历面板与 :60 的 InitPanel 挡在前面）。
         /// 判据与原版一致：只有停在 CLOSED 才改回 MORNING；flag 无论什么状态都复位。
