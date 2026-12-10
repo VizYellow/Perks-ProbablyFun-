@@ -581,7 +581,6 @@ dsp_perk_chooser_confirm,선택 확인
 dsp_perk_chooser_skip,이번 주 건너뛰기
 dsp_preset_rename_label,이름:
 dsp_option_jackie_ring_len_tooltip,켜짐: 벨소리 길이가 바닐라의 1~5초 무작위로 돌아갑니다(멜로디는 그대로). 꺼짐: 기본 7초 고정. 저키 찬 보유 시의 벨소리에만 영향을 줍니다.
-dsp_option_share_cigarette_menu_off_tooltip,켜짐: 메뉴에 '담배 나누기' 줄이 남습니다. 꺼짐: 우클릭 메뉴에 줄을 전혀 추가하지 않습니다(특성 자체의 예산/평판 효과는 그대로 적용). 메뉴에 생기는 불필요한 '-' 항목을 피할 수 있습니다.
 dsp_option_vanessa_off_tooltip,켜짐: AI 모드 상인이 더 이상 방문하지 않습니다. 꺼짐: '그들은 수백만'은 평소대로 그녀가 옵니다. 특성 자체의 효과(개조 배수 등)는 영향받지 않습니다.
 dsp_vampire_eat_meat,생고기 먹기
 dsp_vampire_ate_meat,생고기를 먹었습니다.

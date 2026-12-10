@@ -574,7 +574,6 @@ dsp_perk_chooser_confirm,Confirmar
 dsp_perk_chooser_skip,Pular esta semana
 dsp_preset_rename_label,Nome:
 dsp_option_jackie_ring_len_tooltip,Ligado: o toque volta aos 1-5 s aleatorios do vanilla (a melodia continua igual). Desligado: 7 s fixos por padrao. Afeta apenas o toque com Jackie Chan.
-dsp_option_share_cigarette_menu_off_tooltip,Ligado: a linha "dividir um cigarro" continua no menu. Desligado: nenhuma linha extra e adicionada ao menu de contexto (os efeitos de orcamento/reputacao do perk continuam valendo). Serve para contornar a entrada "-" sobrando no menu.
 dsp_option_vanessa_off_tooltip,Ligado: a comerciante de mods de IA para de aparecer. Desligado: "Sao milhoes" continua a trazer ela como sempre. Os demais efeitos do perk (como os aumentos dobrados) nao mudam.
 dsp_vampire_eat_meat,Comer carne crua
 dsp_vampire_ate_meat,"Voce come um pedaco de carne crua."

@@ -321,7 +321,6 @@ namespace TraitsProbablyFun
             //   以前它排在闸后面 ⇒ 一旦被封过一次，连 handler 换实例（换场景/读档/别的 mod 重建菜单）都走不到解封
             //   ⇒ 所有扩展行永久消失，只能重启游戏。这是 2026-11-27 P0 加闸时引入的顺序错误。
             ResetIfStale(__instance);
-            if (MenuHookDisabled()) { DiagOnce("menu-off", "有烟同享诊断：菜单 hook 已在选项里被关掉（dsp_share_cigarette_menu_off=1），本次不建行"); return; }   // 总闸：选项里关掉后，连「建行」都不做
             // ⚠ 2026-11-28（程序审计）撤掉这里的 `StoreNotOpen()` 闸：
             //   它是 2026-11-27 P0 死循环修复时顺手加的，但**死循环真正路径是 Late Postfix（OnEventPress）**，
             //   而 EnsureRows 是**建行入口**——夜里(CLOSED)/开店前(MORNING)/夜间服务时玩家右键整理库存，
@@ -504,8 +503,7 @@ namespace TraitsProbablyFun
                     AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), needDonor, color);
                     AttachOne(grid, ref BloodDonor.RedeemButton, BloodDonor.RedeemButtonName, Txt.Get(BloodDonor.RedeemTextKey), needDonor, color);
                     AttachOne(grid, ref NewspaperStand.SellButton, NewspaperStand.ButtonName, Txt.Get(NewspaperStand.ButtonTextKey), needPaper, color);
-                    AttachOne(grid, ref HydroButton, HydroButtonName, Txt.Get(HydroTextKey), NeedHydroRow(), color);
-                AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey), needJackie, color);
+                    AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey), needJackie, color);
                     AttachOne(grid, ref HydroButton, HydroButtonName, Txt.Get(HydroTextKey), needHydro, color);
 
                     // 复用原版 ItemContextHandler.OnEventInit 的那几步（ItemContextHandler.cs:143-154）：
@@ -660,7 +658,6 @@ namespace TraitsProbablyFun
             /// </summary>
             internal static bool TryBeginRepair(string why)
             {
-                if (MenuHookDisabled()) return false;
                 if (StoreNotOpen()) return false;
                 // ⚠ 2026-11-27（#25）：`_repairFailed` 以前一旦置 true 就只能靠「handler 换实例」解封，
                 //   万一那次失败是暂时的（别的 mod 正在重建菜单），玩家就永久没有扩展行。
@@ -694,7 +691,6 @@ namespace TraitsProbablyFun
             internal static void ApplyAllRows(ItemContextHandler __instance)
             {
                 if (__instance == null) return;
-                if (MenuHookDisabled()) return;
                 if (_menuOwner == null) return;
                 try
                 {
@@ -785,7 +781,6 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (__instance == null || _menuOwner != __instance) return;
-                    if (MenuHookDisabled()) return;                       // 兜底总闸
                     if (StoreNotOpen()) return;                           // 过夜/关店拆建期绝不修复
                     var window = ModReflect.Get(__instance, "contextWindow") as PixelWindow;
                     if (window == null) return;
@@ -1002,6 +997,13 @@ namespace TraitsProbablyFun
         {
             if (!need)
             {
+                // owner 2026-12-11：**有选了才有选项，没选没有** ——
+                // 以前这里只把引用置 null，已经挂进网格的那一行会**留着旧文案继续显示**
+                // （玩家看到的「多出来一条 -／一条点不动的旧行」就是它）。现在先把它藏起来再置空。
+                if (Alive(btn))
+                {
+                    try { btn.handler.gameObject.SetActive(false); } catch { }
+                }
                 btn = null;
                 return;
             }
@@ -1043,28 +1045,6 @@ namespace TraitsProbablyFun
         /// </summary>
         internal const int MaxMenuRows = 32;
 
-        /// <summary>
-        /// **兜底开关（程序审计 2026-11-27 · 建议③）**：玩家反馈「关掉单项开关后日志仍显示菜单 hook 在工作」。
-        /// 这里给「有烟同享」的**右键菜单 hook** 一个总闸：ModData 键 `dsp_share_cigarette_menu_off` = 1 时
-        /// 菜单的补挂 / 复查 / 刷新 / 扩容全部跳过（特质本身的预算/声望效果不受影响，只是不在菜单里加行）。
-        /// </summary>
-        /// <summary>设置键：由「游戏选项」里的开关写入（`SaveFiles` 索引）。</summary>
-        internal const string MenuOffKey = "dsp_share_cigarette_menu_off";
-
-        internal static bool MenuHookDisabled()
-        {
-            // ⚠ 2026-11-27（程序审计 · 低危 A）：以前只读 `ModData`，但全代码没有人写这个键
-            //   ⇒ 「彻底关掉有烟同享」永远关不掉（玩家反馈第 2 问）。现在以「游戏选项开关」写入的
-            //   `SaveFiles` 索引为准（见 ModOptions.Register 的 AddGameOptionToggle），
-            //   同时兼容老的 ModData 键（谁先置 1 都算关）。
-            try
-            {
-                string v = Persist.LoadString(MenuOffKey, null);
-                if (!string.IsNullOrEmpty(v)) return v == "1";
-            }
-            catch { }
-            try { return ModData.GetInt(MenuOffKey, 0) == 1; } catch { return false; }
-        }
 
         /// <summary>过夜/关店的过渡态：这时 UI 正在拆建，任何「补挂 + 重建窗口」都不该跑（死循环根因）。</summary>
         private static bool StoreNotOpen()

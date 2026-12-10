@@ -574,7 +574,6 @@ dsp_perk_chooser_confirm,Conferma
 dsp_perk_chooser_skip,Salta questa settimana
 dsp_preset_rename_label,Nome:
 dsp_option_jackie_ring_len_tooltip,Attivo: lo squillo torna agli 1-5 s casuali del gioco (la melodia resta uguale). Disattivo: 7 s fissi predefiniti. Riguarda solo lo squillo con Jackie Chan.
-dsp_option_share_cigarette_menu_off_tooltip,Attivo: la voce "condividi una sigaretta" resta nel menu. Disattivo: nessuna riga extra nel menu contestuale (gli effetti di budget/reputazione del perk valgono comunque). Utile per aggirare la voce "-" in piu nel menu.
 dsp_option_vanessa_off_tooltip,Attivo: la commerciante di mod IA non passa piu. Disattivo: "Sono milioni" la porta come al solito. Gli altri effetti del perk (come gli aumenti raddoppiati) restano invariati.
 dsp_vampire_eat_meat,Mangia carne cruda
 dsp_vampire_ate_meat,"Mangi un pezzo di carne cruda."

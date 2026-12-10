@@ -581,7 +581,6 @@ dsp_perk_chooser_confirm,Confirmar
 dsp_perk_chooser_skip,Saltar esta semana
 dsp_preset_rename_label,Nombre:
 dsp_option_jackie_ring_len_tooltip,Activado: el timbre vuelve a los 1-5 s aleatorios del juego (la melodia no cambia). Desactivado: 7 s fijos por defecto. Solo afecta al timbre con Jackie Chan.
-dsp_option_share_cigarette_menu_off_tooltip,Activado: la fila "compartir un cigarro" se queda en el menu. Desactivado: no se anade ninguna fila al menu contextual (los efectos de presupuesto/reputacion del rasgo siguen aplicandose). Sirve para evitar la entrada "-" sobrante del menu.
 dsp_option_vanessa_off_tooltip,Activado: la comerciante de mods de IA deja de venir. Desactivado: "Son millones" la sigue trayendo como siempre. Los demas efectos del rasgo (como los aumentos duplicados) no cambian.
 dsp_vampire_eat_meat,Comer carne cruda
 dsp_vampire_ate_meat,"Te comes un trozo de carne cruda."
