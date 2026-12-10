@@ -27,7 +27,9 @@ namespace TraitsProbablyFun
         /// <summary>全部迁移项，按顺序跑。</summary>
         private static readonly List<IMigration> Migrations = new List<IMigration>
         {
-            new RepairRenovationNegativeDay(),
+            // ⚠ 2026-12-11：装修改回「第 -6 天开局」后，这条「把负天数归 1」的迁移会把开局当场抹平，
+            //   所以**停用**（保留类定义，方便以后需要时再打开）。原因见 Trait34 ③ 段。
+            // new RepairRenovationNegativeDay(),
             new RemoveStraySilvertongue(),
         };
 

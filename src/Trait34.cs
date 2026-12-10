@@ -762,19 +762,30 @@ namespace TraitsProbablyFun
         // =====================================================================================
         internal static bool RenovationActive => SafeHas(StartingOptions.PerkRenovation);
 
-        /// <summary>第一周 = 开局第 1..7 天（dayCounter 走原版口径，不偏移）。</summary>
+        /// <summary>
+        /// 第一周 = **天数还没到 1**（owner 2026-12-11 定稿：改回从第 -6 天开局）。
+        /// 起始日被压到 -6 ⇒ **-6..0 共 7 天**都算第一周，`dayCounter < 1` 就是这个区间。
+        /// （中间曾短暂用过「第 1..7 天」口径，那是为了避免负天数引起的一串副作用；
+        ///   现在按 owner 要求改回 -6，副作用由下面 StartPatch 的 +7 与各补丁一起处理。）
+        /// </summary>
         internal static bool InFirstWeek()
         {
             try
             {
                 if (!RenovationActive) return false;
                 var station = StoreStation.Instance;
-                return station != null && station.dayCounter >= 1 && station.dayCounter <= FirstWeekLastDay;
+                return station != null && station.dayCounter < 1;
             }
             catch { return false; }
         }
 
-        /// <summary>第一周的最后一天：dayCounter 1..7（第 7 天正是 `%7 == 0` 的交租日）。</summary>
+        /// <summary>
+        /// 装修开局起始日 = **-6**（owner 2026-12-11 定稿）。-6..0 共 7 天 = 第一周。
+        /// 旧实现就是 -6（玩家记成 -7 是被别的显示位移误导）。
+        /// </summary>
+        private const int RenovationStartDay = -6;
+
+        /// <summary>第一周的最后一天（供 GetRentDayCounter 补丁返回一个「永远不等于 0」的值）。</summary>
         private const int FirstWeekLastDay = 7;
         private const string Renovation1Id = "RENOVATION1";
 
@@ -788,12 +799,25 @@ namespace TraitsProbablyFun
                 {
                     if (__instance == null || !RenovationActive) return;
 
-                    // ⚠ 这里**故意不碰** `startingDay` / `StoreStation.dayCounter` / `dayUntilRent`。
-                    //   旧版把 startingDay 与 dayCounter 都写成 -6（并给两个倒计时 +7），
-                    //   结果就是玩家报的「负 7 天开局 + 开门 0 客人」：原版每一条
-                    //   `dayCounter == 1/2/7/…` 的引导客人调度全部落空。详见上面 ③ 的整段说明。
-                    DiagSwitch.Log(Plugin.LogTag + " 装修：起始日保持原版第 " + __instance.startingDay
-                              + " 天（第一周 = 第 1.." + FirstWeekLastDay + " 天，期间无普通顾客、房东不收租）");
+                    // 80 天环游地球自己会把 dayCounter 拨到 80；两个同时选必冲突 ⇒ 以 80 天局为准。
+                    if (SafeHas(StartingOptions.PerkAroundWorld80))
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 装修：本局同时选了 80 天环游地球 → 不压起始日（以第 80 天为准）");
+                        return;
+                    }
+
+                    var station = StoreStation.Instance;
+                    if (station == null) return;
+
+                    // owner 2026-12-11：改回「第 -6 天开局」（-6..0 共 7 天 = 第一周）。
+                    __instance.startingDay = RenovationStartDay;
+                    station.dayCounter = RenovationStartDay;
+                    // 面板上的「还有几天交租 / 还贷」读的是这两个计数，原版开局是 6 / 12
+                    // （PlayerStore.cs:819-820）。起始日整体前移 7 天，这里也 +7，否则会显示「还有 -7 天」。
+                    __instance.dayUntilRent = 6 + 7;
+                    __instance.dayUntilLoan = 12 + 7;
+                    DiagSwitch.Log(Plugin.LogTag + " 装修：起始日压到第 " + RenovationStartDay
+                              + " 天（day<1 期间无顾客、无租金）");
 
                     // 开局送「店铺翻新I」：Unlock() 会跑 baseStoreAttractiveness += 150 的官方加成
                     try
@@ -960,6 +984,41 @@ namespace TraitsProbablyFun
                           + " startingPerks=[" + ids + "]");
             }
             catch { }
+        }
+
+        // ---------------------------------------------------------------- 负天数的星期文本归一化
+        //
+        // ⚠ owner 2026-12-11 要求装修改回「第 -6 天开局」后，这条必须存在：
+        //   `StoreCalendar.GetDayOfWeek()`（反编译 StoreCalendar.cs）是
+        //       return (dayCounter % 7) switch { 0 => 周日, 1 => 周一, …, 6 => 周六, _ => "Error" };
+        //   C# 负模下 `-6 % 7 == -6`、`-1 % 7 == -1`，全部落进 `_` ⇒ **HUD 第一周直接显示 "Error"**。
+        // 修法：Postfix 覆盖返回值，把负数按 7 的周期折回 0..6 再用同一条本地化键。
+        //   相位核对（原版第 0 天是周日）：-1 → 6 周六、-6 → 1 周一、-7 → 0 周日 —— 与真实星期一致。
+        // 只改**文本显示**，不碰 dayCounter（那是存档字段，动了会引发别处一串偏移）。
+        [HarmonyPatch(typeof(StoreCalendar), nameof(StoreCalendar.GetDayOfWeek))]
+        internal static class RenovationWeekdayPatch
+        {
+            private static void Postfix(ref string __result)
+            {
+                try
+                {
+                    if (!RenovationActive) return;
+                    var station = StoreStation.Instance;
+                    if (station == null) return;
+                    int day = station.dayCounter;
+                    if (day >= 0) return;                       // 正常天数不用管
+
+                    int week = ((day % 7) + 7) % 7;             // 负模归一化
+                    string[] keys =
+                    {
+                        "mech_calendar_sunday", "mech_calendar_monday", "mech_calendar_tuesday",
+                        "mech_calendar_wednesday", "mech_calendar_thursday",
+                        "mech_calendar_friday", "mech_calendar_saturday",
+                    };
+                    __result = LocHelper.GetLocalizedMechanic(keys[week]);
+                }
+                catch { }
+            }
         }
 
         // ---- 统一的 SafeHas（读特质时不抛异常）----
