@@ -934,6 +934,30 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch { }
+
+                // ⚠ 2026-12-11 修：上面把 has/day/ids 都算出来了，**却从来没有打印出来** ——
+                //   正是 owner 2026-11-27 报「日志里一行装修日志都没有」的原因（函数是空的）。
+                //   现在一次性把「判断装修生效所需的所有输入」打出来并算出第一周判定，
+                //   玩家报「第一周没生效」时一条日志就能定性：
+                //     · Has=False                → 特质没读出来（存档/选择问题）
+                //     · day 不在 1..7            → 当前不在第一周
+                //     · InFirstWeek=True 但顾客仍来 / 房东仍收租 → 补丁没生效（挂点问题）
+                int attract = -1;
+                try { attract = PlayerStore.Instance != null ? PlayerStore.Instance.GetCurrentStoreAttractiveness() : -1; } catch { }
+                bool inFirstWeek = false;
+                try { inFirstWeek = InFirstWeek(); } catch { }
+                int rentCounter = -1;
+                try { rentCounter = PlayerStore.Instance != null ? PlayerStore.Instance.GetRentDayCounter() : -1; } catch { }
+                bool payingRent = false;
+                try { payingRent = PlayerStore.Instance != null && PlayerStore.Instance.IsPayingRent(); } catch { }
+
+                Debug.Log(Plugin.LogTag + " 装修诊断（" + where + "）：Has=" + has
+                          + " day=" + day
+                          + " InFirstWeek=" + inFirstWeek
+                          + " 吸引力=" + attract
+                          + " 距交租=" + rentCounter
+                          + " IsPayingRent=" + payingRent
+                          + " startingPerks=[" + ids + "]");
             }
             catch { }
         }

@@ -22,6 +22,10 @@ namespace TraitsProbablyFun
         // 赝品：预算【先加 50 固定值】再 +5%，交易奖励 5%，声望倍率 +0.6
         // 正品：好处翻倍 → 先加 100 固定值再 +10%，交易奖励 10%，声望倍率 +1.2
         // ⚠ 2026-11-17 owner 定：「交易奖励提高到 5%、10%」（原 2% / 4%）。
+        // ⚠ 2026-11-30 预算口径（数值未动）：固定值与百分比都加在**原版已经算好的顾客预算之上**，
+        //    并且**只加一次**；写回走 `OverrideBudget`，绝不重跑 `StoreClient.ApplyBudgetModifier()`。
+        //    旧写法走 `SetBudget`，而它体内会再跑一次 `ApplyBudgetModifier` ⇒ 店吸引力(≥900 时 ×2)/
+        //    背书等级/马屁精这些倍率会在**整份预算**上叠第二次，玩家看到的就是「分一包烟预算直接翻倍」。
         internal const int FakeBudgetFlat = 50;
         internal const int FakeBudgetPercent = 5;
         internal const int FakeTradeBonusPercent = 5;
@@ -52,17 +56,24 @@ namespace TraitsProbablyFun
         private static StoreClient _shared;
         /// <summary>
         /// 散烟给同一位顾客的预算只该**放大一次**。玩家「未有归期」报告（截图）：
-        /// 「就是 3、4000 预算，散烟就变 2.3 万」—— 根因是 `SetBudget` / `SetClientBudget` 的 Prefix
+        /// 「就是 3、4000 预算，散烟就变 2.3 万」—— 根因是 `SetBudget` / `SetClientBudget` 的补丁
         /// 对同一位顾客**每次调用都乘一次** (值+100)×1.1，而这个接口在一次接待里会被反复调用
         /// （原版每次刷新预算都调），于是 3000 → 1.1^n 指数涨，二十来次就到两万多。
-        /// 这里记住「原值 / 增过的值」：原版拿同一个原值再来，直接给增过的值；已经给过增过的值，原样放行。
-        /// 只有出现**新的原值**时才重新算一次（且固定值只加一次）。
+        /// 这里记住「原版名义值 / 我们加成后的值」：原版拿名义值再来，直接给加成后的值；已经给过更大的值，原样放行。
+        /// 只有出现**新的名义值**时才重新算一次（且固定值只加一次）。
         /// </summary>
         private static readonly Dictionary<StoreClient, int> _budgetBase = new Dictionary<StoreClient, int>();
         /// <summary>已经就「预算膨胀回灌」打过日志的客户（每客户只提示一次）。</summary>
         private static readonly HashSet<StoreClient> _inflationLogged = new HashSet<StoreClient>();
         private static readonly Dictionary<StoreClient, int> _budgetBoosted = new Dictionary<StoreClient, int>();
-        private static bool _boosting;
+        /// <summary>
+        /// 原版 `SetBudget` / `SetClientBudget` 本次调用送进来的**名义预算**。
+        /// Prefix 只记录、不改值；真正的加成在 Postfix 里做（口径见 `ApplyBudgetRefresh`）：
+        /// 必须拿名义值来判断这是「原版重新报价」还是「把膨胀后的值回灌」，但**写入**必须在
+        /// 原版那份 `ApplyBudgetModifier` 之后，免得店里的倍率在整份预算上被乘第二次。
+        /// 主线程单线程执行，`SetBudget` 方法体内不会重入 `SetBudget`，所以一个静态字段够用。
+        /// </summary>
+        private static int _pendingBudget;
 
         // 每位「到场顾客」只抽一次。
         // ⚠ 以前按 client.identifier（模板 id）记：同模板的普通顾客（lowerWorker 等）会共享一个 id，
@@ -158,6 +169,45 @@ namespace TraitsProbablyFun
             if (item == null) return false;
             try { return item.IsTag(CigaretteTag); }
             catch { return false; }
+        }
+
+        // ---- 由子代理误放进内部类、已提升到主类（外层 static）的共用 helper ----
+
+        /// <summary>
+        /// 这个 `StoreClient` 是不是**当前正在接待**那位顾客的蓝图。
+        /// ⚠ 必须有这一条：`StoreClient` 实例是复用的，`_shared` 一旦指上去就一直成立，
+        /// 于是后面每一位新顾客的 `SetBudget` 都会被乘一次 —— 玩家「未有归期」报的
+        /// 「3、4000 预算散烟就变 2.3 万」就是这条链（每次接待都乘 1.1，累积成指数）。
+        /// </summary>
+        private static bool IsCurrentClient(StoreClient client)
+        {
+            if (client == null) return false;
+            try
+            {
+                var store = PlayerStore.Instance;
+                var cur = store != null && store.currentClientInstance != null
+                    ? store.currentClientInstance.GetClientBlueprint()
+                    : null;
+                return cur != null && ReferenceEquals(cur, client);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>这位顾客这一趟的百分比加成（正品 10% / 赝品 5%）。</summary>
+        private static int PctFor(StoreClient client)
+        {
+            int pct;
+            return _budgetPct.TryGetValue(client, out pct) ? pct : BudgetPercent;
+        }
+
+        /// <summary>
+        /// 这位顾客这一次的固定加成（正品 100 / 赝品 50）。
+        /// `_flatUsed` 保证固定值**只加一次**：同一份蓝图后续的预算刷新只按百分比走。
+        /// </summary>
+        private static int FlatFor(StoreClient client)
+        {
+            int flat;
+            return _budgetFlat.TryGetValue(client, out flat) ? flat : BudgetFlat;
         }
 
         /// <summary>这包烟能不能分享（特质开着 + 是烟 + 是你的）。</summary>
@@ -1469,22 +1519,35 @@ namespace TraitsProbablyFun
 
             try
             {
+                // ⚠ 2026-11-30 修「给上层区供货商分一包，预算直接翻倍」（玩家 Maple）：
+                //   顾客身上那份 `clientBudget` 存的是**已经过 ApplyBudgetModifier 的值**
+                //   （`StoreClient.cs:1022-1066`：吸引力 ≥900 时 `clientBudget += num`，也就是 ×2；
+                //    另外 背书等级 / UL_TOP_REVIEW / SEC_RELIABLE_VENDOR / 马屁精(上层区) 各再叠一段）。
+                //   旧写法在这里调 `client.SetBudget(after)`，而 `SetBudget`（`StoreClient.cs:992-997`）
+                //   方法体内是 `clientBudget = budget;` **再跑一遍** `ApplyBudgetModifier()` ⇒
+                //   店里原有的那些倍率在**整份预算**上被第二次乘上去：
+                //     吸引力 900 时 (预算+100)×1.1 → 再 ×2 ≈ 直接翻倍；
+                //   而前期吸引力倍率≈1（<300 没有加成），所以"前期没感觉"——正是玩家描述的现象。
+                //   改用 `OverrideBudget`（`StoreClient.cs:999-1002`，只写字段、不重跑修饰），
+                //   「增加预算」就回到一次性口径：在顾客**当前**预算上加固定值再按百分比，不再放大店里的倍率。
                 int now = client.GetBudget();
-                if (now > 0)
+                if (now > 0 && client.useClientBudget)
                 {
-                    _boosting = true;
-                    int after = Boost(client, now);
+                    int after = Boost(client, now, now);
                     DiagSwitch.Log(Plugin.LogTag + " 有烟同享：预算加成 " + now + " → " + after
-                              + "（+固定 " + BudgetFlat + " 再 +" + BudgetPercent + "%）");
-                    client.SetBudget(after);
-                    _boosting = false;
+                              + "（+固定 " + FlatFor(client) + " 再 +" + PctFor(client) + "%）");
+                    // 写回**不重跑** ApplyBudgetModifier：否则吸引力/背书/声望带来的倍率会在整份预算上叠第二次。
+                    client.OverrideBudget(after);
                     DiagSwitch.Log(Plugin.LogTag + " 有烟同享：预算 " + now + " → " + after
-                              + "（只放大这一次；之后原版刷新预算不会再乘）");
+                              + "（只加这一次；之后原版刷新预算不会再乘）");
+                }
+                else if (now > 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：这位顾客没有预算口径（useClientBudget=false），跳过预算加成 " + now);
                 }
             }
             catch (Exception e)
             {
-                _boosting = false;
                 Debug.LogWarning(Plugin.LogTag + " 有烟同享：调整预算失败 " + e.Message);
             }
 
@@ -1531,14 +1594,31 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 原版**重新报价**预算时（同一趟接待里再次 `SetBudget`），把散烟加成保持住。
+        ///
+        /// ⚠ 2026-11-30 修正（玩家 Maple「给上层区供货商分一包，预算直接翻倍」）：
+        ///   以前是 Prefix 改 `budget` 再交给原版 `SetBudget(int)`，而它的方法体是
+        ///   `clientBudget = budget; ApplyBudgetModifier();`（`StoreClient.cs:992-997`）
+        ///   ⇒ 我们加的那部分（固定 +100、+10%）还要**再被店里的倍率乘一遍**
+        ///   （吸引力 ≥900 时 ×2、背书等级 ×1.25、马屁精上层区 ×1.1 …），
+        ///   稳定口径应当是「在原版报价**之上**加固定值/百分比」，不是「先加成再让倍率放大」。
+        ///   所以拆成两步：Prefix 只记下名义值，Postfix 在原版那套修饰跑完之后，
+        ///   按**实际预算**（`GetBudget()`，已含全部倍率）算加成，再用 `OverrideBudget` 写回
+        ///   （不重跑 `ApplyBudgetModifier`，绝不会把整份预算再乘一遍）。
+        ///   幂等：`Boost` 里的 `_budgetBase` / `_budgetBoosted` 保证同一份名义值只抬一次。
+        /// </summary>
         [HarmonyPatch(typeof(StoreClient), nameof(StoreClient.SetBudget), new[] { typeof(int) })]
         internal static class SetBudgetPatch
         {
             private static void Prefix(StoreClient __instance, ref int budget)
             {
-                if (!Active || _boosting || !IsShared(__instance)) return;
-                if (!IsCurrentClient(__instance)) return;
-                budget = Boost(__instance, budget);
+                _pendingBudget = budget;
+            }
+
+            private static void Postfix(StoreClient __instance)
+            {
+                ApplyBudgetRefresh(__instance);
             }
         }
 
@@ -1547,40 +1627,56 @@ namespace TraitsProbablyFun
         {
             private static void Prefix(StoreClient __instance, ref int amount)
             {
-                if (!Active || _boosting || !IsShared(__instance)) return;
-                if (!IsCurrentClient(__instance)) return;
-                amount = Boost(__instance, amount);
+                _pendingBudget = amount;
+            }
+
+            private static void Postfix(StoreClient __instance)
+            {
+                ApplyBudgetRefresh(__instance);
             }
         }
 
         /// <summary>
-        /// 预算 = (原值 + 固定值) × (100 + 百分比)%，向上取整。
-        /// 固定值只在第一次（分享那一下）加，之后同一顾客的预算刷新只按百分比放大。
+        /// 原版重新设预算之后把散烟加成补回去（只在「这位就是散过烟的那位顾客」时生效）。
         /// </summary>
-        /// <summary>
-        /// 这个 `StoreClient` 是不是**当前正在接待**那位顾客的蓝图。
-        /// ⚠ 必须有这一条：`StoreClient` 实例是复用的，`_shared` 一旦指上去就一直成立，
-        /// 于是后面每一位新顾客的 `SetBudget` 都会被乘一次 —— 玩家「未有归期」报的
-        /// 「3、4000 预算散烟就变 2.3 万」就是这条链（每次接待都乘 1.1，累积成指数）。
-        /// </summary>
-        private static bool IsCurrentClient(StoreClient client)
+        private static void ApplyBudgetRefresh(StoreClient client)
         {
-            if (client == null) return false;
             try
             {
-                var store = PlayerStore.Instance;
-                var cur = store != null && store.currentClientInstance != null
-                    ? store.currentClientInstance.GetClientBlueprint()
-                    : null;
-                return cur != null && ReferenceEquals(cur, client);
+                if (!Active || !IsShared(client)) return;   // IsShared 已含「必须仍是当前顾客」
+                if (!client.useClientBudget) return;
+                int actual = client.GetBudget();
+                if (actual <= 0) return;
+                int after = Boost(client, _pendingBudget, actual);
+                if (after == actual) return;
+                client.OverrideBudget(after);
+                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：原版重新报价预算 " + _pendingBudget + "（实际 " + actual + "）→ " + after);
             }
-            catch { return false; }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 有烟同享：保持预算加成失败 " + e.Message);
+            }
         }
 
-        private static int Boost(StoreClient client, int value)
+
+
+
+        /// <summary>
+        /// 加成口径：**在原版给到的预算之上**加固定值再按百分比，向上取整 ——
+        /// `加成后 = ceil((原版预算 + 固定值) × (100 + 百分比) / 100)`。
+        ///
+        /// 两个入参对应「原版说了多少」与「顾客身上实际是多少」：
+        ///   · `nominal`：原版这次 `SetBudget` / `SetClientBudget` 送进来的名义值；
+        ///   · `actual` ：跑完原版 `ApplyBudgetModifier` 之后 `GetBudget()` 的值（含店吸引力 / 背书 /
+        ///     UL_TOP_REVIEW / SEC_RELIABLE_VENDOR / 马屁精等倍率；这些倍率**必须只算一次**）。
+        /// 「有烟同享」只在真正分享那一下调用一次（`Give` 里 nominal == actual == 当前预算），
+        /// 之后原版重新报价时由 `ApplyBudgetRefresh` 负责把加成保持住。
+        ///
+        /// 固定值(`_flatUsed`)只加一次，之后同一顾客的预算刷新只按百分比走。
+        /// </summary>
+        private static int Boost(StoreClient client, int nominal, int actual)
         {
-            if (client == null) return value;
-            if (value <= 0) return value;   // 0 = 没有预算，别再乘出个固定值来
+            if (client == null || actual <= 0) return actual;   // 0 = 没有预算，别再乘出个固定值来
 
             int prevBase, prevBoosted;
             if (_budgetBase.TryGetValue(client, out prevBase) && _budgetBoosted.TryGetValue(client, out prevBoosted))
@@ -1589,37 +1685,37 @@ namespace TraitsProbablyFun
                 //   上一版为了防指数增长写成「非基准值一律原样放行」，结果原版每次刷新预算（送来的名义值
                 //   跟第一次不完全相等）就把加成**冲掉**了 —— 玩家看到的就是「增加预算没效果」。
                 //   正确口径（既持久又绝不叠乘）：
-                //     · `value <= prevBoosted`（原版又送来名义值 / 接近的刷新值）→ 一律抬到加成后的固定值；
-                //     · `value >  prevBoosted`（`ApplyBudgetModifier` 把膨胀后的值回灌）→ 原样放行，绝不乘第二次。
-                if (value <= prevBoosted) return prevBoosted;
+                //     · `actual <= prevBoosted`（原版又按名义值重算了一遍 / 接近的刷新值）→ 一律抬到加成后的固定值；
+                //     · `actual >  prevBoosted`（`ApplyBudgetModifier` 把膨胀后的值回灌）→ 原样放行，绝不乘第二次。
+                if (actual <= prevBoosted) return prevBoosted;
                 // ⚠ 2026-11-27（程序审计）「3000 → ~10000」指数增长的根因：
                 //   原版 `StoreClient.SetBudget(int)`（StoreClient.cs:992-997）体内在 `clientBudget = budget` 之后
                 //   会调 `ApplyBudgetModifier()`（StoreClient.cs:1022-1066），把 UL_TOP_REVIEW / SEC_RELIABLE_VENDOR /
                 //   店吸引力等修饰叠进 clientBudget；下次刷新预算是拿**膨胀后的 clientBudget** 回灌 SetBudget ——
                 //   那**不是**新的原始基准。以前这里把它当新基准再 ×(1+pct)，于是每轮 ≈ ×(1.1)×(1+modifier) 复合。
-                //   现在：只有「等于原始基准」的输入才重放加成，其它一律**原样放行**（加成只作用一次，符合原意）。
+                //   现在：只有「不超过已经加成的值」的输入才会被抬回加成值，其它一律**原样放行**
+                //   （加成只作用一次，符合原意）。
                 if (!_inflationLogged.Contains(client))
                 {
                     _inflationLogged.Add(client);
-                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：预算刷新收到膨胀值 " + value
-                              + "（名义 " + prevBase + "，加成后应 " + prevBoosted
+                    DiagSwitch.Log(Plugin.LogTag + " 有烟同享：预算刷新收到膨胀值 " + actual
+                              + "（名义 " + nominal + "，名义基准 " + prevBase + "，加成后应 " + prevBoosted
                               + "）→ 原样放行，不再叠乘（防指数增长）；此后的名义刷新仍会抬到加成值");
                 }
-                return value;
+                return actual;
             }
 
-            int pct = BudgetPercent;
-            if (!_budgetPct.TryGetValue(client, out pct)) pct = BudgetPercent;
+            int pct = PctFor(client);
 
             int flat = 0;
             if (!_flatUsed.Contains(client))
             {
-                if (!_budgetFlat.TryGetValue(client, out flat)) flat = BudgetFlat;
+                flat = FlatFor(client);
                 _flatUsed.Add(client);
             }
 
-            int boosted = Mathf.CeilToInt((value + flat) * (100f + pct) / 100f);
-            _budgetBase[client] = value;
+            int boosted = Mathf.CeilToInt((actual + flat) * (100f + pct) / 100f);
+            _budgetBase[client] = nominal;
             _budgetBoosted[client] = boosted;
             return boosted;
         }
