@@ -91,26 +91,13 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store?.PhoneClientDict == null) return;
 
-                int added = 0;
-                foreach (var row in Rows)
-                {
-                    if (store.PhoneClientDict.ContainsKey(row.Number)) continue;
-                    store.PhoneClientDict[row.Number] = new StorePhoneClient
-                    {
-                        displayName = row.NameKey,
-                        locID = row.NameKey,
-                        cooldownDuration = CooldownDays,
-                        dialogFuncId = "dsp_job_" + row.ClientId,
-                        phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
-                        phoneState = StorePhoneClient.PhoneState.Regular,
-                        dialedBefore = true,       // ← 不置 true 电话簿里看不见
-                    };
-                    added++;
-                }
-                if (added > 0)
-                    DiagSwitch.Log(Plugin.LogTag + " 职业电话：" + added + " 部已注册（"
-                               + CooldownDays + " 天冷却，" + reason + "）");
-
+                // ⚠ 2026-12-11 玩家「粉肠龙哒」报「经销商开局会解锁一大堆的电话，除了写上去的四个
+                //   还有特殊 NPC 和普通 NPC 的电话」——根因就在这里：
+                //   原来无条件把 8 部职业电话全注册进电话簿且 dialedBefore = true，
+                //   于是不管有没有解锁对应行业，电话全都看得见。
+                //   规格要的是「**解锁**后才出现」，所以改成：
+                //     ① 对话函数始终注册（解锁当天就能拨，不用等下次开门）；
+                //     ② 电话**只在对应行业项已解锁时**才写进 PhoneClientDict。
                 EnsureDialogFuncs();
                 GrantUnlocked(reason);
             }
@@ -153,14 +140,31 @@ namespace TraitsProbablyFun
 
                 foreach (var row in Rows)
                 {
-                    string flag = "dsp_job_phone_" + row.UpgradeId;
-                    if (ModData.GetBool(flag, false)) continue;
                     if (!store.networkUpgrade.TryGetValue(row.UpgradeId, out var up) || up == null) continue;
                     if (up.state != 2) continue;          // 原版 Unlock() 把 state 写成 2
 
-                    ModData.SetBool(flag, true);
-                    DiagSwitch.Log(Plugin.LogTag + " 职业电话：" + row.Label + "（" + row.UpgradeId
-                               + "）已解锁 → 电话可用（" + reason + "）");
+                    // 解锁了 → 此刻才把这部电话写进电话簿（玩家要的是「解锁后出现」）
+                    if (!store.PhoneClientDict.ContainsKey(row.Number))
+                    {
+                        store.PhoneClientDict[row.Number] = new StorePhoneClient
+                        {
+                            displayName = row.NameKey,
+                            locID = row.NameKey,
+                            cooldownDuration = CooldownDays,
+                            dialogFuncId = "dsp_job_" + row.ClientId,
+                            phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
+                            phoneState = StorePhoneClient.PhoneState.Regular,
+                            dialedBefore = true,   // 不置 true 电话簿里看不见
+                        };
+                    }
+
+                    string flag = "dsp_job_phone_" + row.UpgradeId;
+                    if (!ModData.GetBool(flag, false))
+                    {
+                        ModData.SetBool(flag, true);
+                        DiagSwitch.Log(Plugin.LogTag + " 职业电话：" + row.Label + "（" + row.UpgradeId
+                                   + "）已解锁 → 电话进入电话簿（" + reason + "）");
+                    }
                 }
             }
             catch (Exception e)
