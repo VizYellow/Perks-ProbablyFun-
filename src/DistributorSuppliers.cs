@@ -341,8 +341,28 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // ⚠ 2026-12-11 玩家「打电话打多了经销商的特殊联系人就重复来」：
+                //   `QueueFuturClient` 只往「未来 N 天」的队列里加一项，**不去重** ——
+                //   同一天连打两次，就会排出两个同 id 客户，第二天同一人上门两次。
+                //   原版自己就用 `StoreClientManager.IsClientQueued(identifier)` 防这个
+                //   （见 `CheckRentDay()` 里 `!IsClientQueued("merchant")`），照原版口径补一道。
+                // ⚠ 原版 `StoreClientManager.IsClientQueued` 是 **private**，直接调不了；
+                //   为它引反射又不值得（扫描器风险）⇒ 用我们自己的「已下单」标记：
+                //   下单时置 1，该供货商真正到场时（`AddNextClient` Postfix）清 0。
+                bool alreadyQueued = ModData.GetBool(OrderedKey(courierId), false);
+
+                if (alreadyQueued)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：" + courierId
+                               + " 已经在来的路上，本次不重复下单（也不进冷却）");
+                    try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_supplier_already_coming")); } catch { }
+                    try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { }
+                    return;
+                }
+
                 client.UseService();                                   // 立刻进冷却（原版口径）
                 PlayerStore.Instance.QueueFuturClient(courierId, 1);    // 次日达
+                SetOrdered(courierId, true);                            // 标记「已下单、正在来」
                 DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：下单成功 " + courierId
                            + "（状态 → Cooldown " + client.currentCooldown + " 天）");
 
@@ -359,6 +379,44 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 经销商供货商：下单失败 " + e.Message);
+            }
+        }
+
+        /// <summary>「这位供货商已经下过单、正在来」的 ModData 键。</summary>
+        private static string OrderedKey(string courierId) { return "dsp_supplier_ordered_" + courierId; }
+
+        private static void SetOrdered(string courierId, bool on)
+        {
+            try { ModData.SetBool(OrderedKey(courierId), on); } catch { }
+        }
+
+        /// <summary>
+        /// 供货商**真正到场**时清掉「已下单」标记（`AddNextClient` 是客户进场的统一落点，
+        /// 与卷帘门那套分析里用的 `clientStack.Insert(0, …)` 是同一个方法）。
+        /// 判据用客户 id 反查电话 courierId。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.AddNextClient))]
+        internal static class ClearOrderedWhenArrivedPatch
+        {
+            private static void Postfix(StoreClient storeClient)
+            {
+                try
+                {
+                    if (storeClient == null || string.IsNullOrEmpty(storeClient.identifier)) return;
+                    // 只认经销商这四位供货商的送货客户 id
+                    foreach (var cid in new[]
+                    {
+                        ButcherClientId, LiClientId, CartelClientId, GeorgioClientId,
+                    })
+                    {
+                        if (string.Equals(storeClient.identifier, cid, StringComparison.Ordinal))
+                        {
+                            SetOrdered(cid, false);
+                            return;
+                        }
+                    }
+                }
+                catch { }
             }
         }
 

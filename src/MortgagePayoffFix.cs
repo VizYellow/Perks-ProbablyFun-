@@ -68,45 +68,17 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>
-        /// 让**最后一周（`mortgageWeekLeft == 1`）也能一次性结清**。
-        ///
-        /// 原版 `StoreClientList.CreateLoanSharkCollect()` 里那条「一次性付清」选项带条件
-        /// `if (PlayerStore.Instance.mortgageWeekLeft > 1)`：
-        ///   · `weekLeft == 1`（最后一期）时该选项**直接不出现**，玩家只能「付本周 500」；
-        ///   · 玩家把钱攒够了（≥ `GetMortgagePayoffAmount()`）也点不到，看起来就是「没有这个按钮」。
-        ///
-        /// 修法：在 `CreateLoanSharkCollect` 末尾（构建完对话之后）检查这次要显示的选项；
-        /// 若 `weekLeft == 1` 且玩家现金够结清，就补上同样的 `AddChoice` 选项
-        /// （走原版同一套 `PayOffMortgage()` + `BuildLoanSettled` 收尾路径，不自己发明扣款逻辑）。
-        ///
-        /// ⚠ 该方法是 `static StoreClient CreateLoanSharkCollect()`（无参），Postfix 用 `__result` 拿生成好的客户。
-        /// </summary>
-        [HarmonyPatch(typeof(StoreClientList), nameof(StoreClientList.CreateLoanSharkCollect))]
-        internal static class AllowFinalWeekPayoffPatch
-        {
-            private static void Postfix(StoreClient __result)
-            {
-                try
-                {
-                    var store = PlayerStore.Instance;
-                    if (store == null || __result == null) return;
-                    if (!store.isPayingMortgage) return;
-                    if (store.mortgageWeekLeft != 1) return;                       // 只处理「最后一周」这种缺按钮的情况
-                    if (store.playerCash < store.GetMortgagePayoffAmount()) return; // 钱不够，原版本来也不该给
+        // ⚠ 2026-12-11 移除：原来这里有一个 `AllowFinalWeekPayoffPatch`
+        //   （挂在 `StoreClientList.CreateLoanSharkCollect` 的 Postfix，最后一周现金够就当场结清）。
+        //   玩家报「房贷付款日无法开门」就是它引起的：
+        //     · 该工厂是 `StoreClientManager.CheckRentDay()` **执行中**被调用的
+        //       （`AddClient(CreateLoanSharkCollect())`），此刻正在改 clientStack；
+        //     · 里面调的 `OnMortgagePaidOff()` 会翻 `IsPropertyPaid=true` / `isPayingMortgage=false`，
+        //       还会跑 `OnStoreOwned()` + `QueueStoreOwnedVisits()`（成就 / 王尔德到访），
+        //       正好落在租日排队逻辑中段 ⇒ 与 CheckRentDay 后续分支（:549 的 IsPropertyPaid 分支）
+        //       打架，那一天客户队列与早晨流程不一致，卷帘门开门序列被打断。
+        //   现在已经删掉，回到原版行为：最后一周只能付本周那 500，不会自动结清。
+        //   若仍要「最后一周可一次结清」，正确做法是在对话框建好后**追加选项**，而不是在工厂里动手。
 
-                    // 已经够结清了：把「付本周」那条改造成「一次结清」的入口不合适（可能牵连对话框引用），
-                    // 改为直接结清——玩家既然钱够，就不需要再来一次催收对话。
-                    store.PayOffMortgage();
-                    store.OnMortgagePaidOff();
-                    DiagSwitch.Log(Plugin.LogTag + " 房贷：最后一周且现金足够 → 已一次性结清（"
-                               + store.GetMortgagePayoffAmount() + "）");
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 房贷：最后一周结清处理失败 " + e.Message);
-                }
-            }
-        }
     }
 }
