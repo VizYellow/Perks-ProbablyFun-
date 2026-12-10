@@ -166,6 +166,36 @@ namespace TraitsProbablyFun
         {
             private static void Prefix()
             {
+                // ⚠ 2026-12-11 玩家「想吃麻辣烫：每到星期天就无法开始营业，点击开门没反应」：
+                //   星期天 = `dayCounter % 7 == 0`，那天早晨会激活 `rent_day` / `mortgage_payment` 事件
+                //   （AdvCalendarUIManager.HandleInnateEvent）。点击没反应只可能是下面三道闸之一，
+                //   所以在动手自愈**之前**先无条件打一行，把当时的全部判据钉死：
+                //     · flag > 0            → 锁没放开（本类会自愈）
+                //     · isClientBeingArrested / isHandlingShootout / isShot → 某条剧情链占着
+                //     · storeState != MORNING（例如 CLOSED）→ 早晨流程没把状态推回来（本类不修，要另查）
+                //   正常路径下这行也只在**点击时**打，不会刷屏。
+                try
+                {
+                    var s0 = PlayerStore.Instance;
+                    if (s0 != null)
+                    {
+                        int rentCnt = -1;
+                        try { rentCnt = s0.GetRentDayCounter(); } catch { }
+                        bool shot = false;
+                        try { var ui0 = StoreUIManager.Instance; shot = ui0 != null && (ui0.isShot || ui0.shotClientInstance != null); } catch { }
+                        Debug.Log(Plugin.LogTag + " 卷帘门点击诊断：第 " + DayNo() + " 天"
+                                  + " state=" + s0.storeState
+                                  + " flag=" + s0.lockShutterButtonFlag
+                                  + " 逮捕=" + s0.isClientBeingArrested
+                                  + " 枪战=" + s0.isHandlingShootout
+                                  + " 中弹=" + shot
+                                  + " 距交租=" + rentCnt + "（0=今天是租日）"
+                                  + " 在还贷=" + s0.isPayingMortgage
+                                  + " 产权已买断=" + s0.IsPropertyPaid);
+                    }
+                }
+                catch { }
+
                 try
                 {
                     var store = PlayerStore.Instance;
