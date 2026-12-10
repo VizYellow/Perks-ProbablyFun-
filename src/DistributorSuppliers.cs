@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -356,7 +356,9 @@ namespace TraitsProbablyFun
                     DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：" + courierId
                                + " 已经在来的路上，本次不重复下单（也不进冷却）");
                     try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_supplier_already_coming")); } catch { }
-                    try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { }
+                    // 2026-12-11 审计：这里**不要**手动调 PhoneUIManager.OnPhoneDialogEnd() ——
+                    //   它负责清 _inPhoneCall / 收电话 UI / 跑原版收尾，在别人流程中途调会打断状态机。
+                    //   只提示 + return，让原版自己把电话流程走完。
                     return;
                 }
 
@@ -391,27 +393,35 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 供货商**真正到场**时清掉「已下单」标记（`AddNextClient` 是客户进场的统一落点，
-        /// 与卷帘门那套分析里用的 `clientStack.Insert(0, …)` 是同一个方法）。
-        /// 判据用客户 id 反查电话 courierId。
+        /// 供货商**真正到场**时清掉「已下单」标记。
+        /// ⚠ 2026-12-11 审计修正：原来挂 `StoreClientManager.AddNextClient` 是**错的** ——
+        ///   那个方法只是 `clientStack.Insert(0, client)`（排队），下单后立刻就把标记清了，
+        ///   下一次再打电话又能排一个 ⇒ 去重实际没生效。
+        ///   现在挂 `PlayerStore.GetNextClient`（实际反编译核实：`:1536` 里
+        ///   `clientStack.RemoveAt(0)` → `currentClientInstance = CreateClientInstance(...)`，
+        ///   这才是「真正站到柜台前」的那一刻）。
+        /// 判据用 `currentClientInstance` 的客户 id 反查电话 courierId。
         /// </summary>
-        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.AddNextClient))]
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetNextClient))]
         internal static class ClearOrderedWhenArrivedPatch
         {
-            private static void Postfix(StoreClient storeClient)
-            {
+            private static void Postfix(){
                 try
                 {
-                    if (storeClient == null || string.IsNullOrEmpty(storeClient.identifier)) return;
-                    // 只认经销商这四位供货商的送货客户 id
+                    // GetNextClient() 无参数：到场的人就是当前的 currentClientInstance
+                    var cur = PlayerStore.Instance?.currentClientInstance;
+                    var sc = cur != null ? cur.GetClientBlueprint() : null;
+                    if (sc == null || string.IsNullOrEmpty(sc.identifier)) return;
+
                     foreach (var cid in new[]
                     {
                         ButcherClientId, LiClientId, CartelClientId, GeorgioClientId,
                     })
                     {
-                        if (string.Equals(storeClient.identifier, cid, StringComparison.Ordinal))
+                        if (string.Equals(sc.identifier, cid, StringComparison.Ordinal))
                         {
                             SetOrdered(cid, false);
+                            DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：已到场 " + cid + "，清除「已下单」标记");
                             return;
                         }
                     }
@@ -872,6 +882,30 @@ namespace TraitsProbablyFun
             }
             catch { }
             return list;
+        }
+        /// <summary>
+        /// 换天兜底：把四位供货商的「已下单」标记全部清掉。
+        /// ⚠ 2026-12-11 审计新增：该标记是**存档级** ModData，玩家若在「已下单、人还没来」时存盘退出，
+        ///   读档后标记仍是 true ⇒ 那位供货商会被永远判成「已经在来的路上」而叫不来。
+        ///   换天意味着上一单已走完或作废，清掉最安全；当天新下的单在 BeginDay 之后才置位，不受影响。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class ResetOrderedOnNewDayPatch
+        {
+            private static void Postfix()
+            {
+                try
+                {
+                    foreach (var cid in new[]
+                    {
+                        ButcherClientId, LiClientId, CartelClientId, GeorgioClientId,
+                    })
+                    {
+                        SetOrdered(cid, false);
+                    }
+                }
+                catch { }
+            }
         }
     }
 }

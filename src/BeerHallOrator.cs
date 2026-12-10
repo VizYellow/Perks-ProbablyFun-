@@ -140,7 +140,7 @@ namespace TraitsProbablyFun
             /// 为了让「声望飘字 Reputation Pop」（工坊 3829053332）这类显示模组能看见我们这一笔。
             ///
             /// 那类模组是 **Prefix 快照 + Postfix 取差值**（它 DLL 里就是 `Prefix`/`Postfix`/`Delta`/
-            /// `GetReputation` 这些字符串），而原来我们是在 `SellItem` 的 Postfix 里调 `ModReputationRaw`
+            /// `GetReputation` 这些字符串），而原来我们是在 `SellItem` 的 Postfix 里加声望
             /// —— 那时它已经算完差值、字也弹过了，永远看不到。
             /// 现在挪到 `OnItemTraded` 的 Prefix 里加，并用 `Priority.Low` 让它的快照 Prefix **先**跑：
             /// 于是它的「后 - 前」差值会把我们这 +0.8 和原版 `value/400` 那一笔算进同一个数 → 飘字里就有。
@@ -168,7 +168,13 @@ namespace TraitsProbablyFun
                     {
                         if (rep != null && string.Equals(rep.factionId, faction, StringComparison.Ordinal))
                         {
-                            rep.ModReputationRaw(gain);
+                            // 2026-12-11 P1（玩家报「啤酒馆的额外声望不会被万众一心平均掉」）：
+                            //   以前这里走 `ModReputationRaw`，而「万众一心」的摊派挂在**实例**
+                            //   `StoreReputation.ModReputation(double)`（OneForTenThousand.cs:85）上，
+                            //   Raw 完全不经过它 ⇒ 这份声望永远只加给单个派系。
+                            //   改走 `ModReputation(gain)`：原版倍率照常（游戏内所有声望增长都走这一条），
+                            //   再由此触发万众一心的摊派（它给其余派系补差额时用 Raw，不会重复算倍率）。
+                            rep.ModReputation(gain);
                             DiagSwitch.Log(Plugin.LogTag + " 啤酒馆演说家：卖出 " + bottles + " 瓶红魔鬼啤酒，"
                                       + faction + " +" + gain);
                             return;
