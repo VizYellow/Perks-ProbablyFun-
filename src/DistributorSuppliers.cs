@@ -89,7 +89,6 @@ namespace TraitsProbablyFun
                 RegisterDialogFuncs(reason);
                 RegisterCourierFactories(reason);
                 ApplyOpeningCooldownsOnce(reason);
-                GrantJobPhones(reason);
             }
             catch (Exception e)
             {
@@ -195,71 +194,6 @@ namespace TraitsProbablyFun
             if (number == CartelNumber) return CartelClientId;
             if (number == GeorgioNumber) return GeorgioClientId;
             return null;
-        }
-
-        // ---------------------------------------------------------------- 解锁职业 → 拿到对应供货商电话
-
-        /// <summary>
-        /// owner 2026-12-09 新稿：「解锁每个主要职业时，会获得对应供货商电话——意思就是
-        /// 每个有对应供货商的职业被解锁之后，都会在电话簿里加入相应电话，
-        /// 来直接把对应的供货商在次日叫过来，冷却为 6 天。」
-        ///
-        /// 「主要职业」= 原版 `NetworkUpgrade` 里的 `RETIRED_*` 系列（`NetworkUpgrade.cs:128-134`）：
-        ///   退役农夫 / 退役枪匠 / 退役化学家 / 退役牧场主 —— 各对应一位供货商。
-        ///
-        /// 做法：每次注册时检查这些升级的 `state`（2 = 已解锁），发现某个职业已解锁且**还没发过电话**，
-        ///   就把对应供货商的冷却设成 6 天（`JobSupplierCooldownDays`）。ModData 按职业记标记，只做一次。
-        /// </summary>
-        private static void GrantJobPhones(string reason)
-        {
-            try
-            {
-                var store = PlayerStore.Instance;
-                if (store?.networkUpgrade == null || store.PhoneClientDict == null) return;
-
-                var map = new (string jobId, long phone, string dialogId, string locId, string label)[]
-                {
-                    ("RETIRED_FARMER",   ButcherNumber,  ButcherDialogId, "name_the_butcher",    "退役农夫→屠夫"),
-                    ("RETIRED_GUNSMITH", GeorgioNumber,  GeorgioDialogId, "name_georgio",        "退役枪匠→乔治奥"),
-                    ("RETIRED_CHEMIST",  LiBeiWenNumber, LiDialogId,      "name_li_bei_wen",     "退役化学家→李北文"),
-                    ("RETIRED_RANCHER",  CartelNumber,   CartelDialogId, "name_cartel_handler", "退役牧场主→13区卡特尔"),
-                };
-
-                foreach (var e in map)
-                {
-                    string flagKey = "dsp_job_phone_" + e.jobId;
-                    if (ModData.GetBool(flagKey, false)) continue;
-                    if (!store.networkUpgrade.TryGetValue(e.jobId, out var up) || up == null) continue;
-                    if (up.state != 2) continue;             // 还没解锁
-
-                    if (!store.PhoneClientDict.ContainsKey(e.phone))
-                    {
-                        store.PhoneClientDict[e.phone] = new StorePhoneClient
-                        {
-                            displayName = e.locId,
-                            locID = e.locId,
-                            cooldownDuration = JobSupplierCooldownDays,
-                            dialogFuncId = e.dialogId,
-                            phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
-                            phoneState = StorePhoneClient.PhoneState.Regular,
-                            dialedBefore = true,   // 同上：不置 true 电话簿里看不见
-                        };
-                    }
-                    else
-                    {
-                        // 电话已经在（开局那四位注册过）：把冷却口径改成职业那档 6 天
-                        try { store.PhoneClientDict[e.phone].cooldownDuration = JobSupplierCooldownDays; } catch { }
-                    }
-
-                    ModData.SetBool(flagKey, true);
-                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：" + e.label + " 已解锁 → 电话纳入电话簿（"
-                               + JobSupplierCooldownDays + " 天冷却，" + reason + "）");
-                }
-            }
-            catch (Exception e2)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：发职业电话失败 " + e2.Message);
-            }
         }
 
         /// <summary>四位电话联系人塞进 `PhoneClientDict`。</summary>
