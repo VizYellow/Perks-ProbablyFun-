@@ -1,0 +1,219 @@
+﻿using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 垃圾管道（`dsp_built_on_dump`，0 点，owner 2026-12-11 定稿，原「建在垃圾场上」）：
+    ///   ① **初始解锁垃圾场暗格**，且开局就是**已维修**状态；
+    ///   ② 主区域垃圾桶多一个**右键选项「倾倒」**，把桶内物品立刻移进垃圾场的暗格。
+    ///
+    /// 暗格是**官方**设施（不是我们造的）：`HiddenStashHelper`（现装 DLL 反编译核实）
+    ///   · 物品/库存 id `dumping_ground_stash`、标签 `HIDDEN_STASH_TAG`、8×8；
+    ///   · `HIDDEN_STASH_REPAIR_COUNT_INT` 是维修进度，`IsRepaired(stash) = GetRepairs(stash) >= 4`
+    ///     （`REPAIR_SCRAP_NEEDED = 4`，即描述里的「4 个废金属」）；
+    ///   · 未修好时 `contentWindow.isLocked = true`，且库存的 `mayInventoryAddItemFunc`
+    ///     直接拒绝放入 ⇒ 所以「开局已维修」等价于**开局把维修进度写成 4**，不需要绕任何机制；
+    ///   · 暗格物品停在 `EmporiumEntry.Instance.stashHolderElement`（`HiddenStashHelper.Holder`）里，
+    ///     桶内物品要进的是它 `contentWindow.child` 那个库存（`GetParentWithIdentifier("dumping_ground_stash")`）。
+    ///
+    /// 设计上刻意**不重造**任何东西：维修门槛、8×8 容量、放不进去时的原版判定，全部沿用官方。
+    /// </summary>
+    internal static class TrashChute
+    {
+        internal const string StashId = "dumping_ground_stash";
+        internal const string StashTag = "HIDDEN_STASH_TAG";
+        internal const string RepairInt = "HIDDEN_STASH_REPAIR_COUNT_INT";
+        internal const string LootedTag = "HIDDEN_STASH_LOOTED_TAG";
+        internal const int RepairsNeeded = 4;      // = HiddenStashHelper.REPAIR_SCRAP_NEEDED
+
+        internal static bool Active
+        {
+            get { try { return StartingOptions.Has(StartingOptions.PerkOnDump); } catch { return false; } }
+        }
+
+        /// <summary>右键菜单行（由 `SharedCigarette` 的菜单构建器挂上去，底下的点击分发也在那儿）。</summary>
+        internal const string DumpButtonName = "nodeButtonTrashDump";
+        internal static RichTextElement DumpButton;
+
+        // ---------------------------------------------------------------- ① 开局已维修
+
+        private static bool _loggedRepair;
+
+        /// <summary>
+        /// 把暗格修到「已维修」：维修进度写成 4 + 清掉「已被搜刮」标记。
+        /// 幂等：已经是 4 就什么都不做。挂在 `StoreStation.StartDay` 的 Postfix 上 ——
+        /// 换天必然经过它，所以**新开局、读档、以及「中途才拿到特质」三种情况都被覆盖**，
+        /// 而且暗格被拆/被卖后重新出现也会自动修好。
+        /// </summary>
+        internal static void EnsureStashRepaired(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                var stash = FindStash();
+                if (stash == null) return;
+
+                int before = 0;
+                try { before = stash.GetTagReadonly(RepairInt).GetInt(); } catch { }
+                if (before < RepairsNeeded)
+                {
+                    stash.ModifyTag(RepairInt, delegate (TagState s) { s.Enable().SetInt(RepairsNeeded); });
+                }
+                // 清「已被搜刮」：选择这个特质就等于已经发现过它（不再走概率发现）
+                try { if (stash.IsTag(LootedTag)) stash.DisableTag(LootedTag); } catch { }
+                // 立刻把窗口的锁解开（原版 ApplyRepairState 是 private，我们在 onLoaded 之外补一次）
+                try
+                {
+                    if (stash.contentWindow != null) stash.contentWindow.isLocked = false;
+                }
+                catch { }
+
+                if (!_loggedRepair)
+                {
+                    _loggedRepair = true;
+                    DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格已就绪（维修 " + before + " → "
+                                   + RepairsNeeded + "，解锁）" + "（" + reason + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 垃圾管道：初始化暗格失败 " + e.Message);
+            }
+        }
+
+        /// <summary>在官方的「暗格停放处」里找出暗格物品（按 `HIDDEN_STASH_TAG` 认，不按名字）。</summary>
+        private static GameItem FindStash()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return null;
+                var holder = entry.stashHolderElement;
+                if (holder == null) return null;
+
+                // 先看直接子项，再递归（暗格可能被摆进某个容器/地面网格里）
+                try
+                {
+                    var direct = holder.childItems;
+                    if (direct != null)
+                    {
+                        for (int i = 0; i < direct.Count; i++)
+                        {
+                            var it = direct[i];
+                            if (it == null) continue;
+                            try { if (it.IsTag(StashTag)) return it; } catch { }
+                        }
+                    }
+                }
+                catch { }
+
+                try
+                {
+                    var all = GraphUtils.FindAllChildrenType<GameItem>(holder);
+                    if (all != null)
+                    {
+                        for (int i = 0; i < all.Count; i++)
+                        {
+                            var it = all[i];
+                            if (it == null) continue;
+                            try { if (it.IsTag(StashTag)) return it; } catch { }
+                        }
+                    }
+                }
+                catch { }
+            }
+            catch { }
+            return null;
+        }
+
+        [HarmonyPatch(typeof(StoreStation), nameof(StoreStation.StartDay))]
+        internal static class StartDayRepairPatch
+        {
+            private static void Postfix() { EnsureStashRepaired("换天"); }
+        }
+
+        // ---------------------------------------------------------------- ② 倾倒
+
+        /// <summary>
+        /// 右键「倾倒」：把垃圾桶里的东西全搬进官方的垃圾场暗格。
+        ///
+        /// 判据（都能在现装 DLL 里核到）：
+        ///   · 暗格库存 = `stash.contentWindow.child as GameInventory`，其 `identifier` 是 `dumping_ground_stash`；
+        ///   · 暗格只收「已维修」状态的东西（`mayInventoryAddItemFunc` 里卡 `IsRepaired`）——
+        ///     我们已经在 ① 里把它修好了；
+        ///   · 上货用 `GraphUtils.EmporiumTryAdd(库存, 物品)`（原版自己给柜台/容器上货用的就是这个入口）。
+        ///
+        /// 安全边界：逐件搬，**搬不动的留在桶里**（不销毁、不凭空生成）；一次最多搬 64 件防死循环。
+        /// </summary>
+        internal static void DumpFromMenu(GameItem trashcan)
+        {
+            if (!Active) return;
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+
+                // 只认垃圾桶：点到别的物品时什么都不做（右键行按特质全局挂，这里做物品级判据）
+                if (trashcan == null || entry.trashcan == null || !ReferenceEquals(trashcan, entry.trashcan))
+                {
+                    return;
+                }
+
+                EnsureStashRepaired("倾倒前");
+
+                var stash = FindStash();
+                if (stash == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 垃圾管道：找不到垃圾场暗格，本次倾倒取消");
+                    return;
+                }
+                GameInventory stashInv = null;
+                try { stashInv = stash.contentWindow != null ? stash.contentWindow.child as GameInventory : null; }
+                catch { }
+                if (stashInv == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 垃圾管道：暗格库存取不到，本次倾倒取消");
+                    return;
+                }
+
+                var trashInv = entry.trashcanInvElement;
+                if (trashInv == null) return;
+
+                List<GameItem> items = null;
+                try { items = GraphUtils.FindAllChildrenType<GameItem>(trashInv); }
+                catch { try { items = trashInv.childItems; } catch { } }
+                if (items == null || items.Count == 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾桶是空的，无需倾倒");
+                    return;
+                }
+
+                int moved = 0, failed = 0;
+                for (int i = 0; i < items.Count && moved + failed < 64; i++)
+                {
+                    var it = items[i];
+                    if (it == null) continue;
+                    try
+                    {
+                        // EmporiumTryAdd 返回 void：只能靠「父库存是否变了」判断成没成
+                        var parentBefore = it.parentInventory;
+                        GraphUtils.EmporiumTryAdd(stashInv, it);
+                        if (ReferenceEquals(it.parentInventory, stashInv)) moved++;
+                        else failed++;
+                    }
+                    catch { failed++; }
+                }
+
+                Debug.Log(Plugin.LogTag + " 垃圾管道：倾倒 → 垃圾场暗格 " + moved + " 件"
+                          + (failed > 0 ? "（" + failed + " 件放不进暗格，留在垃圾桶里）" : ""));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 垃圾管道：倾倒失败 " + e.Message);
+            }
+        }
+    }
+}

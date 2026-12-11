@@ -390,7 +390,8 @@ namespace TraitsProbablyFun
                     bool needDonor = false;
                     bool needPaper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                     bool needJackie = StartingOptions.Has(StartingOptions.PerkJackieChan);   // 成龙：垃圾拼合
-                    bool needHydro = NeedHydroRow();                                         // 水培（选了水培特质才有这一行；显示时还要点的是水龙头）
+                    bool needHydro = NeedHydroRow();                                         // 水培（选了水培特质才有这一行；显示时还
+                    bool needDump = TrashChute.Active;                                       // 垃圾管道：倾倒（垃圾桶专用）水龙头）
                     int extraRows = 0;
                     if (needShare) extraRows++;
                     if (needSnack) extraRows++;
@@ -402,6 +403,7 @@ namespace TraitsProbablyFun
                     if (needPaper) extraRows++;
                     if (needJackie) extraRows++;
                     if (needHydro) extraRows++;
+                    if (needDump) extraRows++;
 
                     // ⚠ 没拥有任何扩展特质：一个格子都不用加，**绝不动原版右键菜单**。
                     // 以前是无条件重建网格（Detach 原按钮 → 新建 GridPixelElement → window.Attach 顶替），
@@ -520,6 +522,7 @@ namespace TraitsProbablyFun
                     AttachOne(grid, ref NewspaperStand.SellButton, NewspaperStand.ButtonName, Txt.Get(NewspaperStand.ButtonTextKey), needPaper, color);
                     AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey), needJackie, color);
                     AttachOne(grid, ref HydroButton, HydroButtonName, Txt.Get(HydroTextKey), needHydro, color);
+                    AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName, Txt.Get("dsp_trash_dump_menu"), needDump, color);
 
                     // 复用原版 ItemContextHandler.OnEventInit 的那几步（ItemContextHandler.cs:143-154）：
                     // grid.Validate() → window.Attach(grid) → 给窗口下所有 Transform 打 ContextMenuNode 标签
@@ -1253,6 +1256,7 @@ namespace TraitsProbablyFun
             NewspaperStand.ButtonName,
             Jackie.ButtonName,
             HydroButtonName,
+            TrashChute.DumpButtonName,
         };
 
         /// <summary>「本存档该有的扩展行」里有没有哪一行不在当前网格上（= 被别的 mod 顶掉了 / 丢了）。</summary>
@@ -1273,6 +1277,7 @@ namespace TraitsProbablyFun
                 if (StartingOptions.Has(StartingOptions.PerkNewspaperStand) && !InGrid(grid, NewspaperStand.SellButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkJackieChan) && !InGrid(grid, Jackie.MergeButton)) return true;
                 if (NeedHydroRow() && !InGrid(grid, HydroButton)) return true;
+                if (TrashChute.Active && !InGrid(grid, TrashChute.DumpButton)) return true;
                 return false;
             }
             catch { return true; }
@@ -1373,6 +1378,17 @@ namespace TraitsProbablyFun
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 哥斯拉：菜单吃核废料失败 " + e.Message); }
                     try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
+                    return false;
+                }
+                if (button != null && TrashChute.DumpButton != null && button == TrashChute.DumpButton)
+                {
+                    try
+                    {
+                        var trashItem = CurrentItem(__instance);
+                        TrashChute.DumpFromMenu(trashItem);
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 垃圾管道：菜单🔡倒失败 " + e.Message); }
+                    try { ItemContextHandlerReset(__instance); } catch { }
                     return false;
                 }
                 if (button != null && HydroButton != null && button == HydroButton)

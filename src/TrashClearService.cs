@@ -1,0 +1,198 @@
+﻿using System;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 走私垃圾桶（`dsp_no_trash`，-2）的**可选清桶**：一项夜间服务「清除垃圾桶内物品」。
+    ///
+    /// owner 2026-12-11 定稿（方案 A：放在夜间服务里）：
+    ///   · **默认关闭**；
+    ///   · 打开后**当晚生效，次日自动关闭**（不保持打开）；
+    ///   · **需要夜间清洁服务开着才能打开**；清洁服务一关，这一项**自动关**。
+    ///
+    /// 为什么不能直接放行原版 `ClearTrash`：
+    ///   原版清桶只在 `PlayerStore.HandleJanitorial()` 里执行（`PlayerStore.cs:1990`），
+    ///   而「垃圾管道（原建在垃圾场上）」为不涨肮脏度把整个 `HandleJanitorial()` 拦掉了
+    ///   （`PerkPatches.JanitorialDisabledPatch` 返回 false）——两者现在**不再互斥**（owner 定稿 D），
+    ///   所以同时拥有时原版清桶一夜都不会跑。这里因此自己清，不依赖原版那一条链。
+    /// </summary>
+    internal static class TrashClearService
+    {
+        internal const string ServiceId = "DSP_TRASH_CLEAR";
+        internal const string JanitorialId = "JANITORIAL_SERVICE";
+
+        internal static bool Active
+        {
+            get { try { return StartingOptions.Has(StartingOptions.PerkNoTrash); } catch { return false; } }
+        }
+
+        /// <summary>清洁服务是否「已解锁且正在使用」——这是本项能不能打开的前提。</summary>
+        internal static bool JanitorialOn()
+        {
+            try
+            {
+                var services = PlayerStore.Instance != null ? PlayerStore.Instance.storeService : null;
+                if (services == null) return false;
+                for (int i = 0; i < services.Count; i++)
+                {
+                    var s = services[i];
+                    if (s == null) continue;
+                    if (!string.Equals(s.id, JanitorialId, StringComparison.Ordinal)) continue;
+                    return s.unlocked && s.isUsing;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>把服务挂进夜间服务表 / 同步它的可选项状态。幂等，挂在 BeginDay。</summary>
+        internal static void EnsureService(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                var services = PlayerStore.Instance != null ? PlayerStore.Instance.storeService : null;
+                if (services == null || services.Count == 0) return;
+
+                bool janitor = JanitorialOn();
+
+                StoreService svc = null;
+                for (int i = 0; i < services.Count; i++)
+                {
+                    var s = services[i];
+                    if (s != null && s.id == ServiceId) { svc = s; break; }
+                }
+
+                if (svc == null)
+                {
+                    services.Add(new StoreService
+                    {
+                        id = ServiceId,
+                        displayName = Txt.Get("dsp_no_trash_clear_service"),
+                        description = "",
+                        cost = 0,
+                        unlocked = janitor,
+                        introduced = true,
+                        isUsing = false,          // 默认关闭
+                        isMandatory = false,
+                        tooltip = "",
+                    });
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：新增夜间服务「清除垃圾桶内物品」（可用=" + janitor + "，" + reason + "）");
+                    return;
+                }
+
+                // 可用性跟着清洁服务走
+                if (svc.unlocked != janitor) svc.unlocked = janitor;
+                // 清洁关了 ⇒ 这一项自动关
+                if (!janitor && svc.isUsing) svc.isUsing = false;
+                // 次日自动关闭：换天时一律复位成「关」（玩家想用就当晚再勾）
+                if (janitor && svc.isUsing && !_runningTonight)
+                {
+                    svc.isUsing = false;
+                }
+                svc.cost = 0;
+
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：挂夜间服务失败 " + e.Message);
+            }
+        }
+
+        private static bool _runningTonight;
+
+        /// <summary>
+        /// 夜间结算：服务被勾选 ⇒ 清空垃圾桶内的物品。
+        /// 口径沿用原版 ClearTrash 的「清空销毁」，但**跳过危险废料与暗格物品**（那两类原版也不动）。
+        /// </summary>
+        internal static void RunIfRequested()
+        {
+            if (!Active) return;
+            try
+            {
+                var store = PlayerStore.Instance;
+                var services = store != null ? store.storeService : null;
+                if (services == null) return;
+
+                StoreService mine = null;
+                for (int i = 0; i < services.Count; i++)
+                {
+                    var s = services[i];
+                    if (s != null && s.id == ServiceId) { mine = s; break; }
+                }
+                if (mine == null) return;
+
+                // 只有「今晚被勾选 + 清洁服务也开着」才清
+                if (!mine.unlocked || !mine.isUsing) return;
+                if (!JanitorialOn()) return;
+
+                _runningTonight = true;
+                try
+                {
+                    int n = ClearTrashcanContents();
+                    Debug.Log(Plugin.LogTag + " 走私垃圾桶：按玩家选择清空垃圾桶 " + n + " 件（仅此一晚，明天自动关闭）");
+                }
+                finally
+                {
+                    _runningTonight = false;
+                    // 立刻关掉自己：做到「打开后不会保持打开」
+                    try { mine.isUsing = false; } catch { }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：清桶失败 " + e.Message);
+            }
+        }
+
+        /// <summary>清空垃圾桶内容物；危险废料与暗格里的东西跳过（与原版 ClearTrash 同口径）。</summary>
+        private static int ClearTrashcanContents()
+        {
+            int n = 0;
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                var inv = entry != null ? entry.trashcanInvElement : null;
+                if (inv == null) return 0;
+
+                System.Collections.Generic.List<GameItem> items = null;
+                try { items = GraphUtils.FindAllChildrenType<GameItem>(inv); }
+                catch { try { items = inv.childItems; } catch { } }
+                if (items == null) return 0;
+
+                // 倒序删，避免边遍历边改集合
+                for (int i = items.Count - 1; i >= 0; i--)
+                {
+                    var it = items[i];
+                    if (it == null) continue;
+                    try
+                    {
+                        if (it.IsGameItemType("RADIOACTIVE")) continue;   // 危险废料不动
+                        if (it.IsTag("DSP_UNIVERSAL_LIQUID_TAG")) continue;
+                        // 暗格里的东西不动（`HiddenStashHelper.IsInStash` 的等价判据）
+                        if (it.GetParentWithIdentifier("dumping_ground_stash") != null) continue;
+                        it.Destroy();
+                        n++;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return n;
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayServicePatch
+        {
+            private static void Postfix() { EnsureService("换天刷新"); }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]
+        internal static class EndNightClearPatch
+        {
+            private static void Postfix() { RunIfRequested(); }
+        }
+    }
+}

@@ -632,3 +632,5 @@ dsp_job_phone_bye,"필요하면 전화해."
 dsp_supplier_already_coming,"이미 오고 있어. 내일 도착해."
 dsp_hydro_menu_row,수경 재배
 dsp_shutter_morning_failed,오늘 아침 정산에서 오류가 발생했습니다. 배당·감정서 등 일부 처리가 적용되지 않았을 수 있습니다. 상점은 정상적으로 열 수 있습니다.
+dsp_trash_dump_menu,쏟기
+dsp_no_trash_clear_service,쓰레기통 내용물 치우기
