@@ -1193,6 +1193,12 @@ namespace TraitsProbablyFun
                 AttachOne(grid, ref NewspaperStand.SellButton, NewspaperStand.ButtonName, Txt.Get(NewspaperStand.ButtonTextKey), paper, color);
                 AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey),
                           StartingOptions.Has(StartingOptions.PerkJackieChan), color);
+                // ⚠ 2026-12-11：补挂路径以前**漏了这两行**，而 `OwnRowsMissing` 会把「缺行」判成真，
+                //   于是每次右键都会走补挂、补挂又建不出来 → 反复尝试 + 日志噪音。
+                //   水培行是历史遗留（同一坑），倾倒行是本次新增，一起补上。
+                AttachOne(grid, ref HydroButton, HydroButtonName, Txt.Get(HydroTextKey), NeedHydroRow(), color);
+                AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName,
+                          Txt.Get("dsp_trash_dump_menu"), TrashChute.Active, color);
                 try { grid.Validate(); } catch { }
                 try
                 {

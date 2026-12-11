@@ -169,10 +169,17 @@ namespace TraitsProbablyFun
                     if (it == null) continue;
                     try
                     {
-                        if (it.IsGameItemType("RADIOACTIVE")) continue;   // 危险废料不动
-                        if (it.IsTag("DSP_UNIVERSAL_LIQUID_TAG")) continue;
-                        // 暗格里的东西不动（`HiddenStashHelper.IsInStash` 的等价判据）
-                        if (it.GetParentWithIdentifier("dumping_ground_stash") != null) continue;
+                        // ⚠ 判据**照抄原版** `PlayerStore.ClearTrash`（:2075）：
+                        //     if (!GeneralHelper.IsHazardousWaste(item) && !IsKeptInTrash(item)) { Destroy(); }
+                        //   我第一版自己猜了 RADIOACTIVE 类型 + 暗格库存 id，两处都不对：
+                        //   危险废料的真判据是 `GeneralHelper.IsHazardousWaste`；而「保留」判据
+                        //   `IsKeptInTrash`（:2083-2090）认的是 **`smuggler_bay_mod`**（走私暗格那个 mod
+                        //   本体及其子物品），不是暗格库存 id。用错会把危险废料和暗格本体一起清掉。
+                        if (GeneralHelper.IsHazardousWaste(it)) continue;
+                        if (it.IsID("smuggler_bay_mod")) continue;
+                        var keptParent = GraphUtils.FindParentType(it,
+                            (GameItem parent) => parent.IsID("smuggler_bay_mod"));
+                        if (keptParent != null) continue;
                         it.Destroy();
                         n++;
                     }
