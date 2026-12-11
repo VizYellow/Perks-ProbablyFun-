@@ -11,12 +11,12 @@ dsp_smelting_name,Fundición
 dsp_smelting_description,"Empiezas con un Horno destartalado equipado con un Módulo de alto horno y 6 de chatarra."
 dsp_ecommerce_name,Comercio electrónico
 dsp_ecommerce_description,Las solicitudes del mercado se desbloquean desde el principio. Un comprador menos cada día, pero una solicitud extra cada dos días. Las solicitudes extra nunca repiten un tipo que ya tengas.
-dsp_built_on_dump_name,Construido sobre el vertedero
-dsp_built_on_dump_description,"Los objetos que pongas en el cubo de basura pasan al suelo del vertedero al instante; puedes recuperarlos antes de que acabe la noche. El servicio nocturno de limpieza y todo lo ligado a él dejan de funcionar. Te encargas tú de limpiar."
+dsp_built_on_dump_name,Tolva de basura
+dsp_built_on_dump_description,El escondite del vertedero se desbloquea desde el principio. El cubo de basura gana una opcion de clic derecho "Volcar" que mueve su contenido de inmediato al escondite del vertedero.
 dsp_tacit_understanding_name,Entendimiento tácito
 dsp_tacit_understanding_description,"Las inspecciones son más frecuentes. Mientras tu reputación con Seguridad esté por encima de 0 las inspecciones siempre las hará el inspector corrupto. Los ladrones, los carteristas y los ladrones de comida aparecen algo más a menudo."
 dsp_no_trash_name,Cubo de contrabando
-dsp_no_trash_description,El cubo de basura se convierte en un escondite de contrabandista y el servicio de limpieza ya no lo vacía. Aún puedes dejar objetos fuera del mostrador antes de cerrar para que se los lleven.
+dsp_no_trash_description,El cubo de basura se convierte en un compartimento de contrabando. Puedes elegir si el servicio de limpieza vacia los objetos que contiene.
 dsp_former_assistant_name,Antiguo ayudante
 dsp_former_assistant_discount_name,Antiguo ayudante
 dsp_former_assistant_description,Desbloquea Inversión Jackson I desde el principio. Obtienes un 10% de bonificación comercial al tratar con el Dr. Jackson. Cada 3 días puedes llamarle para que venga a comerciar con tu tienda.

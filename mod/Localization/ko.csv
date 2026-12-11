@@ -11,12 +11,12 @@ dsp_smelting_name,제련
 dsp_smelting_description,"고로 모듈을 단 허름한 용광로와 고철 6점을 가지고 시작합니다."
 dsp_ecommerce_name,전자상거래
 dsp_ecommerce_description,시작부터 시장 주문이 해금됩니다. 매일 구매자가 한 명 줄어들지만 시장 주문은 이틀에 하나 더 받습니다. 추가 주문은 이미 있는 종류와 겹치지 않습니다.
-dsp_built_on_dump_name,쓰레기장 위에 세운 가게
-dsp_built_on_dump_description,"쓰레기통에 넣은 물건이 곧바로 쓰레기장 바닥으로 옮겨지고 밤이 끝나기 전에 되찾을 수 있습니다. 야간 청소 서비스와 거기에 연결된 모든 기능이 작동하지 않습니다. 청소는 직접 하셔야 합니다."
+dsp_built_on_dump_name,쓰레기 투입구
+dsp_built_on_dump_description,처음부터 매립지 비밀 보관함이 해금됩니다. 쓰레기통에 우클릭 항목 '쏟기'가 추가되어 안의 물건을 즉시 매립지 비밀 보관함으로 옮길 수 있습니다.
 dsp_tacit_understanding_name,암묵적 이해
 dsp_tacit_understanding_description,"검문이 더 자주 이루어집니다. 치안부 평판이 0보다 높으면 검문은 항상 부패한 검문관이 나옵니다. 도둑과 소매치기와 음식 도둑이 조금 더 자주 찾아옵니다."
 dsp_no_trash_name,밀수 쓰레기통
-dsp_no_trash_description,쓰레기통이 밀수 은닉처로 개조되어 청소 서비스가 더 이상 비우지 않는다. 폐점 전에 카운터 밖에 물건을 두면 그대로 가져가진다.
+dsp_no_trash_description,쓰레기통이 밀수용 비밀 공간으로 개조됩니다. 청소 서비스가 쓰레기통 안의 물건을 치우게 할지 선택할 수 있습니다.
 dsp_former_assistant_name,전직 비서
 dsp_former_assistant_discount_name,전직 비서
 dsp_former_assistant_description,시작부터 잭슨 투자 I이 해금됩니다. 잭슨 박사와 거래할 때 10% 거래 보너스를 받습니다. 3일마다 한 번 그를 불러 가게로 오게 할 수 있습니다.

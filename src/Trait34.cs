@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -120,7 +120,7 @@ namespace TraitsProbablyFun
                 }
                 catch { }
 
-                DiagSwitch.Log("囤货居奇诊断：物品 " + id + " —— " + why
+                Debug.Log(Plugin.LogTag + " 囤货居奇诊断：物品 " + id + " —— " + why
                           + "；物品特征 " + featTotal + " 条（其中 Event 类 " + featEvent + " 条），当前激活事件 "
                           + activeEvents + " 个");
             }

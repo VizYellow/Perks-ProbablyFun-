@@ -10,12 +10,12 @@ dsp_smelting_name,Smelting
 dsp_smelting_description,"Start with a shabby Furnace fitted with a Blast Furnace Module and 6 scrap metal."
 dsp_ecommerce_name,E-commerce
 dsp_ecommerce_description,Unlocks Marketplace Requests from the start. One fewer buyer arrives each day, but you receive one extra marketplace request every two days. Extra requests never duplicate a type you already have.
-dsp_built_on_dump_name,Built on the Dumping Grounds
-dsp_built_on_dump_description,"Items put in the Trash Can are moved onto the ground at the Dumping Grounds right away; you can take them back before the night ends. The nightly cleaning service and everything tied to it stop working. You clean up yourself."
+dsp_built_on_dump_name,Trash Chute
+dsp_built_on_dump_description,The landfill stash is unlocked from the start. The trash can gains a right-click option "Dump" that immediately moves its contents into the landfill stash.
 dsp_tacit_understanding_name,Tacit Understanding
 dsp_tacit_understanding_description,"Inspections are more frequent. As long as your Security reputation is above 0, inspections are always carried out by the corrupt inspector. Thieves, pickpockets and food thieves visit slightly more often."
 dsp_no_trash_name,Smuggling Trash Can
-dsp_no_trash_description,The trash can is converted into a smuggler stash that the janitorial service no longer cleans. You can still leave items outside the counter before closing so that they get picked up.
+dsp_no_trash_description,The trash can is converted into a smuggler's compartment. You can choose whether the cleaning service empties the items inside it.
 dsp_former_assistant_name,Former Assistant
 dsp_former_assistant_discount_name,Former Assistant
 dsp_former_assistant_description,Unlocks Jackson Investment I from the start. You get a 10% trade bonus when dealing with Dr. Jackson. Once every 3 days you can call him to come and trade with your store.

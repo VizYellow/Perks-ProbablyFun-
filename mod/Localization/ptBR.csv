@@ -11,12 +11,12 @@ dsp_smelting_name,Fundição
 dsp_smelting_description,"Começa com um Forno precário equipado com um Módulo de Alto-Forno e 6 de sucata."
 dsp_ecommerce_name,Comércio eletrônico
 dsp_ecommerce_description,Desbloqueia Solicitações do Mercado desde o início. Um comprador a menos por dia, mas uma solicitação extra a cada dois dias. Solicitações extras nunca repetem um tipo que você já tem.
-dsp_built_on_dump_name,Construído no Lixão
-dsp_built_on_dump_description,"Os itens colocados na Lixeira vão direto para o chão do Lixão; você pode pegá-los de volta antes que a noite termine. O serviço de limpeza noturno e tudo ligado a ele param de funcionar. Você mesmo faz a limpeza."
+dsp_built_on_dump_name,Tubo de lixo
+dsp_built_on_dump_description,O esconderijo do aterro e desbloqueado desde o inicio. A lixeira ganha uma opcao de clique direito "Despejar" que move o conteudo imediatamente para o esconderijo do aterro.
 dsp_tacit_understanding_name,Entendimento Tácito
 dsp_tacit_understanding_description,"As inspeções são mais frequentes. Enquanto sua Reputação com a Segurança estiver acima de 0, as inspeções sempre serão feitas pelo inspetor corrupto. Ladrões, batedores de carteira e ladrões de comida aparecem com um pouco mais de frequência."
 dsp_no_trash_name,Lixeira de contrabando
-dsp_no_trash_description,A lata de lixo vira um esconderijo de contrabandista que o serviço de limpeza não esvazia mais. Você ainda pode deixar itens fora do balcão antes de fechar para que sejam levados.
+dsp_no_trash_description,A lixeira e convertida em um compartimento de contrabando. Voce pode escolher se o servico de limpeza descarta os itens dentro dela.
 dsp_former_assistant_name,Ex-Assistente
 dsp_former_assistant_discount_name,Ex-Assistente
 dsp_former_assistant_description,Desbloqueia Jackson Investment I desde o início. Você ganha um bônus de negociação de 10% ao negociar com o Dr. Jackson. A cada 3 dias você pode ligar para ele e pedir que venha negociar na sua loja.

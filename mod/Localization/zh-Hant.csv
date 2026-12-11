@@ -10,12 +10,12 @@ dsp_smelting_name,冶煉
 dsp_smelting_description,開局自帶1個帶有高爐模組的破舊熔爐和6份廢金屬。
 dsp_ecommerce_name,電商
 dsp_ecommerce_description,初始解鎖市場委託。每天會少來一位買家，但每兩天多收到一個市場委託。額外的市場委託類型不會和已有的重複。
-dsp_built_on_dump_name,建在垃圾場上
-dsp_built_on_dump_description,放入垃圾桶的物品會立刻被移動到垃圾場的地上，你可以在過夜前將其取回。夜間清潔服務和任何相關內容無法生效。你會自行打掃衛生。
+dsp_built_on_dump_name,垃圾管道
+dsp_built_on_dump_description,初始解鎖垃圾場暗格。垃圾桶新增一個右鍵選項「傾倒」，能使其中的物品立刻被移動到垃圾場的暗格中。
 dsp_tacit_understanding_name,心照不宣
 dsp_tacit_understanding_description,盤查更加頻繁。但只要治安部聲望大於0，進行盤查的總會是腐敗的檢查員。小偷、扒手和食物竊賊的造訪頻率略微提高。
 dsp_no_trash_name,走私垃圾桶
-dsp_no_trash_description,垃圾桶被改造為走私暗格，且不再被清潔服務清理。你仍然可以在閉店前將物品放到櫃檯外，使其被撿走。
+dsp_no_trash_description,垃圾桶被改造為走私暗格。你可以選擇是否讓清潔服務清除垃圾桶中的物品。
 dsp_former_assistant_name,前助理
 dsp_former_assistant_discount_name,前助理
 dsp_former_assistant_description,初始解鎖傑克遜投資I。你在和傑克遜博士交易時獲得10%的交易獎勵。每3天一次，你可以通過電話聯繫博士上門交易。

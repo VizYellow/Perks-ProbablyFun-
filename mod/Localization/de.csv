@@ -11,12 +11,12 @@ dsp_smelting_name,Schmelzen
 dsp_smelting_description,"Du startest mit einem schäbigen Schmelzofen mit Hochofenmodul und 6 Altmetall."
 dsp_ecommerce_name,Onlinehandel
 dsp_ecommerce_description,Marktanfragen sind von Anfang an freigeschaltet. Jeden Tag kommt ein Käufer weniger, dafür alle zwei Tage eine zusätzliche Marktanfrage. Zusätzliche Anfragen wiederholen nie eine Art, die du schon hast.
-dsp_built_on_dump_name,Auf der Deponie gebaut
-dsp_built_on_dump_description,"Gegenstände im Mülleimer landen sofort auf dem Boden der Deponie; du kannst sie vor Tagesende zurückholen. Der nächtliche Reinigungsdienst und alles, was daran hängt, funktioniert nicht mehr. Du räumst selbst auf."
+dsp_built_on_dump_name,Muellschacht
+dsp_built_on_dump_description,Das Versteck auf der Deponie ist von Anfang an freigeschaltet. Die Muelltonne erhaelt einen Rechtsklick-Eintrag "Abladen", der ihren Inhalt sofort in das Versteck auf der Deponie bewegt.
 dsp_tacit_understanding_name,Ungeschriebenes Einverständnis
 dsp_tacit_understanding_description,"Kontrollen sind häufiger. Solange dein Ruf bei der Sicherheit über 0 liegt, führen immer die korrupten Inspektoren die Kontrolle durch. Diebe, Taschendiebe und Essensdiebe kommen etwas öfter."
 dsp_no_trash_name,Schmuggel-Mülltonne
-dsp_no_trash_description,"Die Mülltonne wird zum Schmuggelversteck umgebaut und vom Reinigungsservice nicht mehr geleert. Du kannst Gegenstände vor Ladenschluss trotzdem draußen vor dem Tresen liegen lassen, damit sie mitgenommen werden."
+dsp_no_trash_description,Die Muelltonne wird zu einem Schmugglerfaecher umgebaut. Du kannst waehlen, ob der Reinigungsdienst die Gegenstaende darin entsorgt.
 dsp_former_assistant_name,Ehemaliger Assistent
 dsp_former_assistant_discount_name,Ehemaliger Assistent
 dsp_former_assistant_description,"Schaltet Jackson-Investition I von Anfang an frei. Beim Handel mit Dr. Jackson bekommst du 10% Handelsbonus. Alle 3 Tage kannst du ihn anrufen, damit er kommt und mit deinem Laden handelt."

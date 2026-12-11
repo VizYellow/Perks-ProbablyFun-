@@ -11,12 +11,12 @@ dsp_smelting_name,Fusione
 dsp_smelting_description,"Parti con una Fornace malandata dotata di un Modulo altoforno e 6 rottami metallici."
 dsp_ecommerce_name,Commercio online
 dsp_ecommerce_description,Le richieste del mercato sono sbloccate fin dall inizio. Un acquirente in meno ogni giorno, ma una richiesta extra ogni due giorni. Le richieste extra non ripetono mai un tipo che hai già.
-dsp_built_on_dump_name,Costruito sulla discarica
-dsp_built_on_dump_description,"Gli oggetti messi nel Bidone della spazzatura finiscono subito sul terreno della Discarica; puoi riprenderli prima che finisca la notte. Il servizio di pulizia notturno e tutto ciò che vi è collegato smettono di funzionare. Le pulizie te le fai da solo."
+dsp_built_on_dump_name,Condotto della spazzatura
+dsp_built_on_dump_description,La cache della discarica e sbloccata fin dall inizio. Il cestino ottiene una voce del menu contestuale "Scarica" che sposta subito il contenuto nella cache della discarica.
 dsp_tacit_understanding_name,Intesa tacita
 dsp_tacit_understanding_description,"Le ispezioni sono più frequenti. Finché la tua reputazione con la Sicurezza resta sopra 0, le ispezioni vengono sempre condotte dall'ispettore corrotto. Ladri, borseggiatori e ladri di cibo passano un po' più spesso."
 dsp_no_trash_name,Bidone di contrabbando
-dsp_no_trash_description,Il bidone diventa un nascondiglio da contrabbandiere che il servizio di pulizia non svuota più. Puoi comunque lasciare oggetti fuori dal bancone prima della chiusura perché vengano presi.
+dsp_no_trash_description,Il cestino viene trasformato in un vano per il contrabbando. Puoi scegliere se il servizio di pulizia svuota gli oggetti al suo interno.
 dsp_former_assistant_name,Ex assistente
 dsp_former_assistant_discount_name,Ex assistente
 dsp_former_assistant_description,Sblocca Investimento Jackson I fin dall'inizio. Ottieni un bonus commerciale del 10% quando tratti con il Dott. Jackson. Ogni 3 giorni puoi chiamarlo per farlo venire a commerciare nel tuo negozio.

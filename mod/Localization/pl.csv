@@ -11,12 +11,12 @@ dsp_smelting_name,Wytop
 dsp_smelting_description,"Zaczynasz ze zniszczonym Piecem wyposażonym w Moduł wielkiego pieca i 6 złomu."
 dsp_ecommerce_name,Handel online
 dsp_ecommerce_description,Zlecenia rynkowe są odblokowane od początku. Codziennie o jednego kupca mniej, ale co dwa dni jedno dodatkowe zlecenie. Dodatkowe zlecenia nie powtarzają typu, który już masz.
-dsp_built_on_dump_name,Budowa na wysypisku
-dsp_built_on_dump_description,"Przedmioty wrzucone do Kosza od razu lądują na ziemi na Wysypisku; możesz je odzyskać przed końcem nocy. Nocna usługa sprzątania i wszystko z nią związane przestaje działać. Sprzątasz sam."
+dsp_built_on_dump_name,Zsyp na smieci
+dsp_built_on_dump_description,Kryjowka na wysypisku jest odblokowana od poczatku. Kosz na smieci zyskuje opcje prawego przycisku "Wysyp", ktora natychmiast przenosi jego zawartosc do kryjowki na wysypisku.
 dsp_tacit_understanding_name,Milczące porozumienie
 dsp_tacit_understanding_description,"Kontrole są częstsze. Dopóki twoja reputacja u Bezpieki jest powyżej 0, kontrole zawsze przeprowadza skorumpowany inspektor. Złodzieje, kieszonkowcy i złodzieje jedzenia zaglądają nieco częściej."
 dsp_no_trash_name,Przemytniczy śmietnik
-dsp_no_trash_description,"Kosz na śmieci staje się skrytką przemytnika, której usługa sprzątania już nie opróżnia. Nadal możesz zostawić przedmioty poza ladą przed zamknięciem, żeby ktoś je zabrał."
+dsp_no_trash_description,Kosz na smieci zostaje przerobiony na skrytke przemytnicza. Mozesz wybrac, czy usluga sprzatania ma usuwac przedmioty z jego wnetrza.
 dsp_former_assistant_name,Były asystent
 dsp_former_assistant_discount_name,Były asystent
 dsp_former_assistant_description,Od początku odblokowuje Inwestycję Jacksona I. Handel z dr. Jacksonem daje ci 10% premii do handlu. Raz na 3 dni możesz zadzwonić po niego — przyjdzie i będzie handlował w twoim sklepie.

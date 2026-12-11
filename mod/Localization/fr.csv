@@ -11,12 +11,12 @@ dsp_smelting_name,Fonte
 dsp_smelting_description,"Vous commencez avec un four délabré, équipé d'un module de haut fourneau, et 6 ferrailles."
 dsp_ecommerce_name,E-commerce
 dsp_ecommerce_description,Les demandes du marché sont débloquées dès le début. Un acheteur en moins chaque jour, mais une demande supplémentaire tous les deux jours. Les demandes supplémentaires ne répètent jamais un type que vous avez déjà.
-dsp_built_on_dump_name,Construit sur la décharge
-dsp_built_on_dump_description,"Les objets placés dans la poubelle tombent aussitôt au sol de la décharge ; vous pouvez les récupérer avant la fin de la nuit. Le service d'entretien nocturne et tout ce qui en dépend cessent de fonctionner. C'est vous qui faites le ménage."
+dsp_built_on_dump_name,Vide-ordures
+dsp_built_on_dump_description,La cache de la decharge est debloquee des le depart. La poubelle gagne une option de clic droit "Vider" qui deplace immediatement son contenu dans la cache de la decharge.
 dsp_tacit_understanding_name,Entente tacite
 dsp_tacit_understanding_description,"Les inspections sont plus fréquentes. Tant que votre réputation auprès de la Sécurité est supérieure à 0, les inspections sont toujours menées par l'inspecteur corrompu. Les voleurs, les pickpockets et les voleurs de nourriture passent un peu plus souvent."
 dsp_no_trash_name,Poubelle de contrebande
-dsp_no_trash_description,La poubelle devient une cache de contrebandier que le service de nettoyage ne vide plus. Vous pouvez toujours laisser des objets hors du comptoir avant la fermeture pour qu'ils soient emportés.
+dsp_no_trash_description,La poubelle est transformee en compartiment de contrebande. Vous pouvez choisir si le service de nettoyage vide ou non son contenu.
 dsp_former_assistant_name,Ancien assistant
 dsp_former_assistant_discount_name,Ancien assistant
 dsp_former_assistant_description,Débloque Investissement I dès le départ. Vous obtenez un bonus commercial de 10 % avec le Dr Jackson. Tous les 3 jours, vous pouvez l'appeler pour qu'il vienne commercer dans votre boutique.

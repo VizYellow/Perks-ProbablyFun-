@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -407,15 +407,17 @@ namespace TraitsProbablyFun
             AddPerk(PerkWanderlust, 0, StartingPerk.StartingPerkType.POSITIVE);   // 设计稿 0，绿框
             AddPerk(PerkSmelting, 2, StartingPerk.StartingPerkType.POSITIVE);      // 设计稿 -2（2026-11-18 以稿为准，原 -1）
             AddPerk(PerkEcommerce, 0, StartingPerk.StartingPerkType.NEUTRAL);
-            // 两个「垃圾」类特质彼此互斥；「建在垃圾场」排掉原版「索耶的伙计」（sawyer_crew，会动垃圾桶/清洁那套）。
-            // 「没有垃圾」不再排索耶（owner 2026-11-14：二者不再互斥）——没有垃圾的清洁服务正常可用、索耶照常上门。
-            AddPerk(PerkOnDump, 0, StartingPerk.StartingPerkType.NEUTRAL,
-                new[] { PerkNoTrash, SawyerCrewPerkId });
+            // 2026-12-11 owner：两条「垃圾」类特质之间仍然互斥（都改垃圾桶用途，同时选会让同一个桶承载两套语义）。
+            // 「垃圾管道」**不再**排原版「索耶的伙计」（sawyer_crew）：当初排它是因为我们无条件拦截清桶、
+            // 与索耶那套清洁/垃圾桶逻辑抢；现在「走私垃圾桶」的清桶拦截改成**可选**，
+            // 冲突前提消失，索耶照常上门、清洁服务照常可用。
+            // owner 2026-12-11 定稿 D：**全部解除**——「垃圾管道」不与任何特质互斥。
+            AddPerk(PerkOnDump, 0, StartingPerk.StartingPerkType.NEUTRAL);
             // 心照不宣（盘查更频繁）与「莫问来路」（永不盘查）、「严厉追查」（永不腐败）语义相反，互斥
             AddPerk(PerkTacit, 0, StartingPerk.StartingPerkType.NEUTRAL,
                 new[] { PerkNoQuestions, PerkStrictCrackdown });
-            AddPerk(PerkNoTrash, 2, StartingPerk.StartingPerkType.POSITIVE,   // owner 2026-11-11：改为 -2（界面显示 -2），绿框
-                new[] { PerkOnDump });
+            // owner 2026-12-11 定稿 D：**全部解除**——「走私垃圾桶 -2」不与任何特质互斥。
+            AddPerk(PerkNoTrash, 2, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-11：改为 -2（界面显示 -2），绿框
             AddPerk(PerkFormerAssistant, 1, StartingPerk.StartingPerkType.POSITIVE);   // 设计稿 -1
             // 心疼话费靠电话服务加成，稳定合作屏蔽了经销商电话下单 → 二者互斥
             AddPerk(PerkPhoneFrugal, 1, StartingPerk.StartingPerkType.NEUTRAL,   // 设计稿 -1（2026-11-18 以稿为准，原 0）
