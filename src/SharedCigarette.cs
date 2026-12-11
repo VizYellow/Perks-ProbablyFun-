@@ -162,18 +162,33 @@ namespace TraitsProbablyFun
         internal const string HydroButtonName = "nodeButtonHydroWater";
         internal const string HydroTextKey = "dsp_hydro_menu_row";
 
-        /// <summary>这一行要不要出现在当前菜单里。</summary>
+        /// <summary>这一行要不要出现在当前菜单里（建行/算行数用：只看特质）。</summary>
         internal static bool NeedHydroRow()
         {
             try
             {
-                if (!HydroQuestion.Active) return false;
-                var tap = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.faucet : null;
-                if (tap == null) return false;
-                // 只有「对方占了窗口」时才需要额外行；否则原版「打开」已经能用
-                return HydroQuestion.TapTakenByOtherPublic(tap);
+                return HydroQuestion.Active;
             }
             catch { return false; }
+        }
+
+        /// <summary>
+        /// 这一行**这一次**要不要显示：既有水培特质、右键点的又必须是水龙头。
+        ///
+        /// owner 2026-12-11 的口径：「有选了才有选项，没选没有」。以前这里额外要求
+        /// 「水龙头已经被别的 mod（更好的水龙头）占了窗口」才显示，于是：
+        ///   · 没装对方 mod 的玩家，右键水龙头**根本看不到「水培」这一行**；
+        ///   · 而装了对方 mod 的玩家，右键**任何一件物品**都会看到它（以前这里完全不判断物品）。
+        /// 现在统一成：选了水培特质 + 点的是水龙头 = 有这一行，点下去直接开我们自己的窗口；
+        /// 点别的物品不会再冒出来。
+        ///
+        /// 与「更好的水龙头」的共存方式没变：右键/双击水龙头时若它已经占了窗口，我们仍然让路
+        /// （`HydroQuestion.TapTakenByOther`），玩家从这一行走我们的界面。
+        /// </summary>
+        internal static bool NeedHydroRow(GameItem item)
+        {
+            if (!NeedHydroRow()) return false;
+            try { return HydroQuestion.IsTapItemPublic(item); } catch { return false; }
         }
         /// <summary>
         /// 这个客户是不是「刚散过烟的那位」。
@@ -375,7 +390,7 @@ namespace TraitsProbablyFun
                     bool needDonor = false;
                     bool needPaper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                     bool needJackie = StartingOptions.Has(StartingOptions.PerkJackieChan);   // 成龙：垃圾拼合
-                    bool needHydro = NeedHydroRow();                                         // 水管水培（龙头被别的 mod 占用时）
+                    bool needHydro = NeedHydroRow();                                         // 水培（选了水培特质才有这一行；显示时还要点的是水龙头）
                     int extraRows = 0;
                     if (needShare) extraRows++;
                     if (needSnack) extraRows++;
@@ -730,7 +745,7 @@ namespace TraitsProbablyFun
                                             Jackie.CanMerge(item));
                     }
                     if (Alive(HydroButton))
-                        changed |= ApplyRow(HydroButton, NeedHydroRow(), Txt.Get(HydroTextKey));
+                        changed |= ApplyRow(HydroButton, NeedHydroRow(item), Txt.Get(HydroTextKey));
 
                     if (changed && !ReferenceEquals(_menuWindow, null))
                     {
