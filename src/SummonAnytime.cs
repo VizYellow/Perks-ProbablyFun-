@@ -278,6 +278,7 @@ namespace TraitsProbablyFun
                 if (CanDeferToPhoneClose())
                 {
                     _pendingSummonId = storeClientId;
+                    try { ModData.Set(PendingKey, storeClientId); } catch { }
                     DiagSwitch.Log("随叫随到：暂存召唤 id=" + storeClientId
                               + "，等电话界面关闭后再造人（那时 stockType/amountSpent 已落定）");
                     return false;
@@ -331,6 +332,15 @@ namespace TraitsProbablyFun
         private static string _pendingSummonId;
 
         /// <summary>
+        /// 挂起召唤的**存档级**备份键。
+        /// ⚠ 2026-12-11 玩家 aaa：「电话打了今明两天都没来，但是次数消耗了」——
+        ///   根因是挂起的 id 只在内存里，一旦那通电话没走 `PhoneUIManager.CloseUI`
+        ///   （别的方式关窗 / 切场景 / 读档），补造就永远不跑，而 `UseService()` 已扣冷却。
+        ///   写进 ModData 之后，读档/换天仍能把它补出来。
+        /// </summary>
+        private const string PendingKey = "dsp_summon_pending";
+
+        /// <summary>
         /// 能不能推迟到「电话界面关闭」再造人。`PhoneUIManager.CloseUI` 我们已经挂了 Postfix，
         /// 所以恒定可以；留这道口子是为了将来若那个补丁没挂上时能退回立刻造，而不是把人永久卡住。
         /// </summary>
@@ -346,11 +356,17 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // 内存没有就回落到 ModData（进程重启 / 读档后仍能补出来）
+                if (string.IsNullOrEmpty(_pendingSummonId))
+                {
+                    try { _pendingSummonId = ModData.Get(PendingKey, null); } catch { }
+                }
                 if (string.IsNullOrEmpty(_pendingSummonId)) return;
-                if (!Active) { _pendingSummonId = null; return; }
+                if (!Active) { _pendingSummonId = null; try { ModData.Set(PendingKey, ""); } catch { } return; }
 
                 string id = _pendingSummonId;
                 _pendingSummonId = null;
+                try { ModData.Set(PendingKey, ""); } catch { }   // 先清键：失败也不无限重试
 
                 var store = PlayerStore.Instance;
                 if (store == null) return;

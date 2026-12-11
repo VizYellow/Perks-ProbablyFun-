@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -383,7 +383,7 @@ namespace TraitsProbablyFun
             Water("small_bottled_water", false),    // 瓶装水（小）450ml ≈ 18
             "processed_milk", "processed_juice", "processed_meat", "processed_cheese",
             "cat_bar", "li_eat_snackbar", "cup_noodle", "galaxy_blend",
-            "red_beer", "soda_red", "energy_drink", "meat_scrap", "small_morsel",
+            "red_beer", "soda_red", "energy_drink", "small_morsel",
         };
 
         /// <summary>中档：价值稍高的 + 基础水（中瓶 = 750ml 标准瓶）。</summary>
@@ -391,7 +391,7 @@ namespace TraitsProbablyFun
         {
             Water("bottled_water", false),          // 瓶装水（标准）750ml ≈ 30
             "water_ration", "water_ration_small",   // 密封水配给包（标准 30 / 小 15）
-            "morsel", "fat_meat", "beis_icecream", "bottle_hot_sauce", "small_raw_meat",
+            "morsel", "fat_meat", "beis_icecream", "small_raw_meat",
         };
 
         /// <summary>高档：基础水 2L（灌满 ≈ 80）+ 优质水（小/中）+ 高价值食物。</summary>

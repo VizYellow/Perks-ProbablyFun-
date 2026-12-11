@@ -701,14 +701,14 @@ namespace TraitsProbablyFun
             // 屠夫/李北文：货物表与**原版一致**（owner 口径）→ 直接搬对应厂家的货单
             return MakeCourier(ButcherClientId, "name_the_butcher", "wanted2",
                 "dsp_butcher_deliver_1", "dsp_butcher_deliver_2", "dsp_butcher_done",
-                ButcherNumber, () => DeliverVanillaStock("MINER"));
+                ButcherNumber, DeliverButcherStock);
         }
 
         private static StoreClient CreateLiCourier()
         {
             return MakeCourier(LiClientId, "name_li_bei_wen", "wanted6",
                 "dsp_li_deliver_1", "dsp_li_deliver_2", "dsp_li_done",
-                LiBeiWenNumber, () => DeliverVanillaStock("CHEMIST"));
+                LiBeiWenNumber, DeliverLiStock);
         }
 
         private static StoreClient CreateCartelCourier()
@@ -756,16 +756,18 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null) return;
 
-                // ① 梦尘 8 份，纯度 80~95%（近药用以上）
-                for (int i = 0; i < 8; i++) SpawnDrug("dream_dust", 80, 95);
-
-                // ② 再加 2~4 件随机药，纯度 75~95%
-                var pool = MedPool();
-                int n = RNG.GetRandomInt(2, 4);
-                for (int i = 0; i < n && pool.Count > 0; i++)
-                {
-                    SpawnDrug(RNG.GetRandomElement(pool), 75, 95);
-                }
+                // ⚠ 2026-12-11 owner 定稿：卡特尔的货**只有这三样**，且都至少「近药用以上」纯度，
+                //   梦尘必须**明显占多数**。
+                //   缘起：官方化学家线里玩家就是化学家、每周上交梦尘给卡特尔这个组织——高纯度梦尘
+                //   是对「速通化学家」那些玩家的致敬，所以这里梦尘给 10 件、其它两样只是点缀。
+                //   · dream_dust      ×10（80~95%；原版街售标准是 60~80%，这里取上沿）
+                //   · fanta_pill      ×2 （75~95%）
+                //   · nightmare_dust  ×1 （75~95%，少量）
+                //   ⚠ 不再用 MedPool() 随机池：里面混着 pink_injector / black_injector /
+                //     large_purple_injector / nudka，那些不属于卡特尔的货。
+                for (int i = 0; i < 10; i++) SpawnDrug("dream_dust", 80, 95);
+                for (int i = 0; i < 2; i++) SpawnDrug("fanta_pill", 75, 95);
+                SpawnDrug("nightmare_dust", 75, 95);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：卡特尔上货失败 " + e.Message); }
         }
@@ -851,6 +853,86 @@ namespace TraitsProbablyFun
             }
             DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：按原版货单上货 " + n + " 件（" + upgradeId + "）");
         }
+        /// <summary>
+        /// 屠夫上货（owner 2026-12-11 定稿）：「屠夫卖畜产」。
+        ///   raw_meat ×4 + small_raw_meat ×4 + fat_meat ×2 + meat_scrap ×2 = 12 件
+        ///   （数量沿用原版「大档」的 12 件口径，不分档。）
+        ///
+        /// ⚠ 2026-12-11 修：以前屠夫接的是 `DeliverVanillaStock("MINER")` —— 那是**矿工**的货单
+        ///   （`common_ore` ×12），所以玩家看到「屠夫卖雷霆矿石」。原版矿工货单本身没错，
+        ///   错在把屠夫映射到了矿工。
+        ///
+        /// 名称不用我们翻：物品由 `DirectoryMaster.Item(id)` 生成，名字走游戏自己的
+        ///   Unity Localization（玩家什么语言就显示什么）。
+        /// </summary>
+        /// <summary>
+        /// 李北文上货（owner 2026-12-11 定稿）：「咖啡片、奥克莫吸，还有化学成型机能做的医疗品」。
+        ///
+        /// ⚠ 以前接的是 `DeliverVanillaStock("CHEMIST")` —— 那是原版**化学家**的整张货单，
+        ///   而那张单子的主货是 `dream_dust` ×16。梦尘归卡特尔（化学家线致敬），不该由李北文卖，
+        ///   所以这里换成显式清单，品类各归各位。
+        ///
+        /// 清单依据（id 全部对照 `MedsItemDirectory` 的 `Add("id", …)` 注册表核实过）：
+        ///   · `pink_alt_injector`  奥克莫吸（注射器；`pink_injector` 是奥克西莫，别混）× **10**
+        ///   · `caffeine_pill`      咖啡片 × 10
+        /// ⚠ owner 2026-12-11 第二次定稿：李北文**只卖这两样**，且奥克莫吸**至少 10 件**。
+        ///   其它医疗品（吞噬霉素/氰化物/嗅盐）已移除。
+        /// 纯度：owner「掺兑以上」⇒ 用原版**街售标准**（`ChemFinisherRecipe.SetCompositionStreetStandard`
+        ///   = 60~80%，`ChemFinisherRecipe.cs:107-110`）。注意档次与卡特尔拉开：
+        ///   卡特尔是「近药用以上」（梦尘 80~95、其它 75~95），李北文只是街售标准。
+        /// ⚠ 别忘了：**梦尘归卡特尔**（化学家线致敬），李北文不卖。
+        /// </summary>
+        private static void DeliverLiStock()
+        {
+            var store = PlayerStore.Instance;
+            if (store == null) return;
+            // 奥克莫吸 ×10，按street standard（60~80%）铺纯度
+            for (int i = 0; i < 10; i++)
+            {
+                try { store.AddDirectSellingItemToTable(MakeStreetDrug("pink_alt_injector")); } catch { }
+            }
+            // 咖啡片 ×10（非化学成品，直接上货）
+            for (int i = 0; i < 10; i++)
+            {
+                try { store.AddDirectSellingItemToTable("caffeine_pill"); } catch { }
+            }
+            DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：李北文上货 20 件（奥克莫吸 ×10 街售标准 / 咖啡片 ×10）");
+        }
+
+        /// <summary>造一份「街售标准」纯度的药（60~80%，走原版 `SetCompositionStreetStandard`）。</summary>
+        private static GameItem MakeStreetDrug(string id)
+        {
+            var item = DirectoryMaster.Item(id);
+            if (item == null) return null;
+            try { ChemFinisherRecipe.SetCompositionStreetStandard(item, id); } catch { }
+            return item;
+        }
+
+        private static void DeliverButcherStock()
+        {
+            var store = PlayerStore.Instance;
+            if (store == null) return;
+            var items = ButcherStock();
+            int n = 0;
+            foreach (var id in items)
+            {
+                try { store.AddDirectSellingItemToTable(id); n++; } catch { }
+            }
+            DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：屠夫上货 " + n + " 件畜产（生肉/小生肉/脂肪/下水）");
+        }
+
+        /// <summary>屠夫的畜产货单（数量为原版「大档」12 件的口径）。</summary>
+        private static List<string> ButcherStock()
+        {
+            var list = new List<string>();
+            for (int i = 0; i < 4; i++) list.Add("raw_meat");        // 159 / 件
+            for (int i = 0; i < 4; i++) list.Add("small_raw_meat");  // 65
+            for (int i = 0; i < 2; i++) list.Add("fat_meat");        // 40
+            for (int i = 0; i < 2; i++) list.Add("meat_scrap");      // 12
+            return list;
+        }
+
+
 
         /// <summary>
         /// 原版货单（逐项反编译 `StoreClientListSupplier.cs` 得到，**不是推测**）：
