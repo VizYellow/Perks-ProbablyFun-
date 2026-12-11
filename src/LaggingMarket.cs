@@ -381,14 +381,21 @@ namespace TraitsProbablyFun
                     int v;
                     if (!int.TryParse(parts[i], out v)) continue;
                     int halved = HalfValue(v);
-                    int amplifiedFromHalved = Mathf.RoundToInt(halved * Speculator.Scale);
+                    // 2026-12-11 修复（玩家 Cioe：羊群效应 + 囤货居奇时，供水危机给红魔鬼啤酒的加价
+                    //   没被正确忽略）：下面「放大值」那两支必须**以 Speculator.Active 为前提**。
+                    //   否则取整巧合会误命中：v=2 → halved=1 → Round(1*1.5)=2 == v，于是走放大分支、
+                    //   把值写成 Round(2*1.5)=3 —— 事件的 negociationDatas 停在错值（既非原值也非减半），
+                    //   囤货居奇随后按「>0 即抬价不利」抹除/还原的就是这个错值，表现出来就是加价没被忽略。
+                    bool spec = Speculator.Active;
+                    int amplifiedFromHalved = spec ? Mathf.RoundToInt(halved * Speculator.Scale) : int.MinValue;
+                    int amplifiedFromFull = spec ? Mathf.RoundToInt(v * Speculator.Scale) : int.MinValue;
                     if (nd.value == halved) { nd.value = v; restored++; }
-                    else if (nd.value == amplifiedFromHalved) { nd.value = Mathf.RoundToInt(v * Speculator.Scale); restored++; }
+                    else if (spec && nd.value == amplifiedFromHalved) { nd.value = amplifiedFromFull; restored++; }
                     // ⚠ 2026-12-02 审计 P2：case C 原来不计数 ⇒ 若某轮全部命中 case C，
                     //   `restored == 0` 使下面的 `if (restored > 0 && reattach)` 不成立、不重贴，
                     //   实价就停在旧特征上（展示价已经对了，成交价没跟上）。
                     //   这里单独记「已确认对齐」的条数，两种情况都触发重贴。
-                    else if (nd.value == Mathf.RoundToInt(v * Speculator.Scale)) { aligned++; }
+                    else if (spec && nd.value == amplifiedFromFull) { aligned++; }
                     else { DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：" + Name(ev) + " 还原跳过一条（当前 " + nd.value + " / saved " + v + "，两种口径都不匹配）"); continue; }
                 }
 
