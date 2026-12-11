@@ -622,3 +622,4 @@ dsp_job_phone_decline,不必了。
 dsp_job_phone_bye,有事再找我。
 dsp_supplier_already_coming,他已经在来的路上了，明天就到。
 dsp_hydro_menu_row,水培
+dsp_shutter_morning_failed,早晨结算出现异常：今天部分结算（分红 / 鉴定证书等）可能未生效，已保证店铺可以正常开门。

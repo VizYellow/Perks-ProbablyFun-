@@ -242,6 +242,25 @@ namespace TraitsProbablyFun
             {
                 if (__exception == null) return null;      // 正常：什么都不做
 
+                // ⚠ 2026-12-11 改进（层 1）：吞异常之前**先把锁复位**。
+                //   原来只 `return null`（吞掉）就依赖 `OpenShutter():100` 那个「2.75 秒后解锁」的协程，
+                //   而异常让 :98/:99/:100 全都不会执行 ⇒ 协程根本没启动 ⇒ 锁照样停在 1。
+                //   也就是说：旧写法虽然「吞了异常」，但**并没有真正解除卡死**，只能等自愈轮询。
+                //   这里主动复位（`lockShutterButtonFlag` 是 public 字段，无需反射），
+                //   点完卷帘门立刻可用，不必等任何轮询。
+                try
+                {
+                    var store = PlayerStore.Instance;
+                    if (store != null && store.lockShutterButtonFlag > 0)
+                    {
+                        int before = store.lockShutterButtonFlag;
+                        store.lockShutterButtonFlag = 0;
+                        Debug.LogWarning(Plugin.LogTag + " 卷帘门：早晨序列异常，已主动解锁 lockShutterButtonFlag "
+                                         + before + " → 0（不必等自愈）");
+                    }
+                }
+                catch { }
+
                 if (!_loggedMorningStack)
                 {
                     _loggedMorningStack = true;
@@ -253,6 +272,15 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 卷帘门：早晨序列又抛了一次（"
                                      + __exception.GetType().Name + "），已吞掉");
                 }
+
+                // 层 2：面向玩家的提示（只在真异常时出现，一辈子没几次，不刷屏）
+                try
+                {
+                    string msg = Txt.Get("dsp_shutter_morning_failed");
+                    if (!string.IsNullOrEmpty(msg) && msg != "dsp_shutter_morning_failed")
+                        StoreUIManager.Instance?.Notify(msg);
+                }
+                catch { }
 
                 return null;                                // 吞掉 —— 让 OpenShutter 继续往下走
             }

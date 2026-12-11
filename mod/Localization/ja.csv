@@ -631,3 +631,4 @@ dsp_job_phone_decline,"今はいい。"
 dsp_job_phone_bye,"必要なら電話してくれ。"
 dsp_supplier_already_coming,"もう来る途中だ。明日には着く。"
 dsp_hydro_menu_row,水耕栽培
+dsp_shutter_morning_failed,今朝の精算でエラーが発生しました。配当や鑑定書など一部の処理が今日は適用されていない可能性があります。店は通常どおり開けられます。
