@@ -80,6 +80,120 @@ namespace TraitsProbablyFun
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMutualChoice);
 
         /// <summary>
+        /// 按 owner 2026-12-13 的口径补一名客人：
+        /// 「在生成这位新客人时，让他购买的类型范围：**从兴趣不包含这些物品类型的客人类型作为可能的客人池子**」。
+        ///
+        /// 也就是**先收窄池子再抽**，不是先抽一个再改它的字段：
+        ///   ① 取原版这一档的实际候选池（`StoreClientList.GetRandomClientPool(faction)` +
+        ///      `StoreClientManager.GetAttractivenessTier()`，与 `PickRandomClient` 同一口径）；
+        ///   ② 逐条 `entries[i].create()` 造出客人，只看两件事：`IsClientValid` 过不过、
+        ///      `clientBuyingTagList` 是否与走掉那位重叠；**重叠的直接从池子里剔除**；
+        ///   ③ 在剩下的合规条目里按原版同一套权重（`tierWeights[tier]` + `RNG.GetOdd`）抽一个；
+        ///   ④ 记进原版的冷却账（`TrackClient`），与 `PickClient()` 的行为一致。
+        /// 池子里一条都不合规时不补人（这才是「池子里没有这类客人」的真实结果），并记一行日志。
+        /// </summary>
+        private static StoreClient PickFiltered(StoreClientManager mgr,
+                                                System.Collections.Generic.List<string> departing,
+                                                out string howOut)
+        {
+            howOut = "";
+            if (mgr == null) return null;
+            try
+            {
+                int tier = StoreClientManager.GetAttractivenessTier();
+                string faction = null;
+                try { faction = mgr.ComputeClientType(); } catch { faction = null; }
+
+                // 与 `PickClient()` 完全同构：先按「今天该出的派系池」筛，筛不出合规的再退回通用池。
+                var chosen = TryPickFromPool(mgr, faction ?? "", tier, departing, out string how1);
+                if (chosen != null)
+                {
+                    howOut = how1;
+                    return chosen;
+                }
+                if (!string.IsNullOrEmpty(faction))
+                {
+                    var alt = TryPickFromPool(mgr, "", tier, departing, out string how2);
+                    if (alt != null)
+                    {
+                        howOut = how2 + "（派系池无合规 → 退回通用池）";
+                        return alt;
+                    }
+                    howOut = how1 + "；" + how2;
+                    return null;
+                }
+                howOut = how1;
+                return null;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 双向选择：按池子筛客人失败 " + e.Message);
+                return null;
+            }
+        }
+
+        /// <summary>在指定派系池里筛出「兴趣不含走掉那位类型」的客人再抽一个；抽不到返回 null。</summary>
+        private static StoreClient TryPickFromPool(StoreClientManager mgr, string faction, int tier,
+                                                   System.Collections.Generic.List<string> departing,
+                                                   out string howOut)
+        {
+            howOut = "池子里没有合规客人";
+            try
+            {
+                var cands = new System.Collections.Generic.List<RandomClientPool.Entry>();
+                var pool = StoreClientList.GetRandomClientPool(faction ?? "");
+                if (pool != null && pool.entries != null)
+                {
+                    for (int i = 0; i < pool.entries.Count; i++)
+                    {
+                        var e = pool.entries[i];
+                        if (e == null || e.create == null || e.tierWeights == null) continue;
+                        if (tier < 0 || tier >= e.tierWeights.Length) continue;
+                        if (e.tierWeights[tier] <= 0) continue;               // 这一档权重为 0 = 不出现
+                        cands.Add(e);
+                    }
+                }
+
+                var okClients = new System.Collections.Generic.List<StoreClient>();
+                var okWeights = new System.Collections.Generic.List<int>();
+                int overlapped = 0, invalid = 0;
+                for (int i = 0; i < cands.Count; i++)
+                {
+                    var e = cands[i];
+                    StoreClient probe = null;
+                    try { probe = e.create(); } catch { probe = null; }
+                    if (probe == null) { invalid++; continue; }
+                    bool valid = false;
+                    try { valid = StoreClientManager.IsClientValid(probe); } catch { valid = false; }
+                    if (!valid) { invalid++; continue; }
+                    if (OverlapsDeparting(probe, departing)) { overlapped++; continue; }
+                    okClients.Add(probe);
+                    okWeights.Add(e.tierWeights[tier]);
+                }
+
+                if (okClients.Count == 0)
+                {
+                    howOut = "池子 " + cands.Count + " 类里 0 类合规（重叠 " + overlapped + " / 无效 " + invalid + "）";
+                    return null;
+                }
+
+                int idx = (okClients.Count == 1) ? 0 : RNG.GetOdd(okWeights);
+                if (idx < 0 || idx >= okClients.Count) idx = 0;
+                var chosen = okClients[idx];
+                try { mgr.TrackClient(chosen); } catch { }
+                howOut = "池子 " + cands.Count + " 类 → 剔除重叠 " + overlapped + " / 无效 " + invalid
+                         + " → 合规 " + okClients.Count + " 类中抽中 " + chosen.identifier;
+                return chosen;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 双向选择：池子筛选失败 " + e.Message);
+                howOut = "池子筛选异常：" + e.Message;
+                return null;
+            }
+        }
+
+        /// <summary>
         /// 抽到的客人「想买的类型」里，有没有跟刚走掉那位重叠的。
         /// owner 2026-12-13：「生成这个客人的时候选择的范围不包含任何刚刚想买的东西的类型」——
         /// 所以这里只做**判断**，判断结果决定「这位候选要不要丢掉重抽」，绝不去改客人的字段。
@@ -230,26 +344,16 @@ namespace TraitsProbablyFun
                     string pickLog = "";
                     try
                     {
-                        for (int attempt = 0; attempt < 8; attempt++)
-                        {
-                            var cand = mgr.PickClient();
-                            if (cand == null) break;
-                            fresh = cand;
-                            if (!OverlapsDeparting(cand, leftTags))
-                            {
-                                pickLog = attempt == 0 ? "一次抽中" : ("抽了 " + (attempt + 1) + " 次才抽到不重叠的");
-                                break;
-                            }
-                        }
+                        fresh = PickFiltered(mgr, leftTags, out pickLog);
                     }
                     catch (Exception e)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 双向选择：抽新顾客失败 " + e.Message);
+                        Debug.LogWarning(Plugin.LogTag + " 双向选择：按池子筛客人失败 " + e.Message);
                     }
 
                     if (fresh == null)
                     {
-                        DiagSwitch.Log(Plugin.LogTag + " 双向选择：这一轮没抽到可用的顾客，今天不补");
+                        DiagSwitch.Log(Plugin.LogTag + " 双向选择：这次没补人（" + (string.IsNullOrEmpty(pickLog) ? "池子里没有合规客人" : pickLog) + "）");
                         return;
                     }
 
@@ -262,7 +366,7 @@ namespace TraitsProbablyFun
                     ModData.SetInt(CountKey, used + 1);
                     DiagSwitch.Log(Plugin.LogTag + " 双向选择：" + (client.displayName ?? client.identifier)
                               + " 没成交就走了 → 队列补一名顾客（今天第 " + (used + 1) + "/" + PerDay
-                              + " 次，第 " + today + " 天，营业中；" + (string.IsNullOrEmpty(pickLog) ? "取样 8 次仍全部重叠，用了最后那位" : pickLog) + "）");
+                              + " 次，第 " + today + " 天，营业中；" + pickLog + "）");
                 }
                 catch (Exception e)
                 {
