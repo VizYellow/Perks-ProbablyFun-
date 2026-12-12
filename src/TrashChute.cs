@@ -29,6 +29,9 @@ namespace TraitsProbablyFun
         internal const string LootedTag = "HIDDEN_STASH_LOOTED_TAG";
         internal const int RepairsNeeded = 4;      // = HiddenStashHelper.REPAIR_SCRAP_NEEDED
 
+        /// <summary>「已把暗格解锁并清掉已搜刮标记」的一次性标记。</summary>
+        private const string InitOnceKey = "dsp_trash_chute_stash_init";
+
         internal static bool Active
         {
             get { try { return StartingOptions.Has(StartingOptions.PerkOnDump); } catch { return false; } }
@@ -62,8 +65,22 @@ namespace TraitsProbablyFun
                 {
                     stash.ModifyTag(RepairInt, delegate (TagState s) { s.Enable().SetInt(RepairsNeeded); });
                 }
-                // 清「已被搜刮」：选择这个特质就等于已经发现过它（不再走概率发现）
-                try { if (stash.IsTag(LootedTag)) stash.DisableTag(LootedTag); } catch { }
+                // ⚠ 2026-12-11 玩家「Ain't Got Nobody」：垃圾管道导致垃圾场暗格**每天刷新物资**。
+                //   根因：这段以前挂在换天上、而且**每天都**清 `HIDDEN_STASH_LOOTED_TAG`
+                //   （= 这个暗格已被搜刮）。清掉它 = 原版认为暗格又没被搜过 ⇒ 每天重新发一份物资。
+                //   现在改成**一次性**：只在本存档第一次解锁时清掉，之后绝不再动这个标记。
+                try
+                {
+                    bool inited = false;
+                    try { inited = ModData.GetBool(InitOnceKey, false); } catch { }
+                    if (!inited)
+                    {
+                        if (stash.IsTag(LootedTag)) stash.DisableTag(LootedTag);
+                        try { ModData.SetBool(InitOnceKey, true); } catch { }
+                        DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：首次解锁垃圾场暗格（已清「已搜刮」标记，之后不再刷新）");
+                    }
+                }
+                catch { }
                 // 立刻把窗口的锁解开（原版 ApplyRepairState 是 private，我们在 onLoaded 之外补一次）
                 try
                 {
