@@ -626,3 +626,6 @@ dsp_hydro_menu_row,水培
 dsp_shutter_morning_failed,早晨結算出現異常：今天部分結算（分紅／鑑定證書等）可能未生效，已保證店鋪可以正常開門。
 dsp_trash_dump_menu,傾倒
 dsp_no_trash_clear_service,清除垃圾桶內物品
+dsp_jackie_no_candidate,這次沒找到匹配的武器，沒能拼出來。
+dsp_jackie_create_failed,武器沒造出來（可能被別的模組改過），這次拼合失敗。
+dsp_jackie_merge_failed,這次拼合沒有成功。

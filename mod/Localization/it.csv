@@ -627,3 +627,6 @@ dsp_hydro_menu_row,Idroponica
 dsp_shutter_morning_failed,Il regolamento del mattino ha incontrato un errore: alcuni passaggi (dividendi, certificati, ecc.) potrebbero non essere stati applicati oggi. Il negozio puo comunque aprire normalmente.
 dsp_trash_dump_menu,Scarica
 dsp_no_trash_clear_service,Svuota il cestino
+dsp_jackie_no_candidate,Questa volta non si e trovata un arma adatta, non e stato creato nulla.
+dsp_jackie_create_failed,Non e stato possibile creare l arma (forse un altra mod l ha modificata), questa fusione e fallita.
+dsp_jackie_merge_failed,Questa fusione non e riuscita.

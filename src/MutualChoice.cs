@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -166,7 +166,42 @@ namespace TraitsProbablyFun
                         return;
                     }
 
-                    mgr.AddClient(fresh);
+                    // ⚠ 2026-12-11 owner：补进来的顾客要放到**队列第一位**，不是最后。
+                    //   `AddClient` 是追加到队尾；`AddNextClient` 内部是 `clientStack.Insert(0, …)`
+                    //   （与「展示柜吸引来的顾客插队」同一个落点）。
+                    // 2026-12-11 owner：「拒绝的顾客类型」= 触发双向选择、没成交就走的那位。
+                    //   新补进来的顾客**不得购买那位会买的任何类型物品** ⇒ 把那些类型塞进它的黑名单
+                    //   （`StoreClient.clientBlackTagList`，现装 DLL 里 `IsClientRefusingItem` 读的就是它）。
+                    try
+                    {
+                        var leftTags = client.clientBuyingTagList;
+                        if (leftTags != null && leftTags.Count > 0 && fresh.clientBlackTagList != null)
+                        {
+                            int added = 0;
+                            for (int t = 0; t < leftTags.Count; t++)
+                            {
+                                string tag = leftTags[t];
+                                if (string.IsNullOrEmpty(tag)) continue;
+                                if (!fresh.clientBlackTagList.Contains(tag))
+                                {
+                                    fresh.clientBlackTagList.Add(tag);
+                                    added++;
+                                }
+                            }
+                            if (added > 0)
+                            {
+                                DiagSwitch.Log(Plugin.LogTag + " 双向选择：新顾客拉黑 " + added
+                                          + " 个类型（这些是走掉那位会买的："
+                                          + string.Join(",", leftTags.ToArray()) + "）");
+                            }
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 双向选择：设置黑名单失败 " + e.Message);
+                    }
+
+                    mgr.AddNextClient(fresh);
                     if (_addedDay != today) { _addedDay = today; _added.Clear(); }
                     _added.Add(fresh);
                     ModData.SetInt(DayKey, today);

@@ -634,3 +634,6 @@ dsp_hydro_menu_row,Wasser-Hydrokultur
 dsp_shutter_morning_failed,Bei der Morgenabrechnung ist ein Fehler aufgetreten: Einige Schritte (Dividenden, Zertifikate usw.) wurden heute moeglicherweise nicht angewandt. Der Laden laesst sich trotzdem normal oeffnen.
 dsp_trash_dump_menu,Abladen
 dsp_no_trash_clear_service,Muelltonne leeren
+dsp_jackie_no_candidate,Diesmal wurde keine passende Waffe gefunden, es wurde nichts hergestellt.
+dsp_jackie_create_failed,Die Waffe konnte nicht erzeugt werden (moeglicherweise von einer anderen Mod veraendert); diese Zusammenfuehrung ist fehlgeschlagen.
+dsp_jackie_merge_failed,Diese Zusammenfuehrung war nicht erfolgreich.

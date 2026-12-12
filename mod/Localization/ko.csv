@@ -634,3 +634,6 @@ dsp_hydro_menu_row,수경 재배
 dsp_shutter_morning_failed,오늘 아침 정산에서 오류가 발생했습니다. 배당·감정서 등 일부 처리가 적용되지 않았을 수 있습니다. 상점은 정상적으로 열 수 있습니다.
 dsp_trash_dump_menu,쏟기
 dsp_no_trash_clear_service,쓰레기통 내용물 치우기
+dsp_jackie_no_candidate,이번에는 맞는 무기를 찾지 못해 만들지 못했습니다.
+dsp_jackie_create_failed,무기를 생성하지 못했습니다(다른 모드가 변경했을 수 있음). 이번 합성은 실패했습니다.
+dsp_jackie_merge_failed,이번 합성이 성공하지 못했습니다.

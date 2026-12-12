@@ -183,16 +183,16 @@ namespace TraitsProbablyFun
             log = "";
             try
             {
-                if (junk == null || junk.Count == 0) return false;
+                if (junk == null || junk.Count == 0) { log = "no-junk"; return false; }
 
                 long total = 0;
                 foreach (var it in junk) { try { total += it.unitValue; } catch { } }
 
                 var picked = ChooseWeapon(total, out string how);
-                if (picked == null) return false;
+                if (picked == null) { log = "no-candidate"; return false; }
 
                 var weapon = DirectoryMaster.Item(picked.Id);
-                if (weapon == null) return false;
+                if (weapon == null) { log = "create-failed:" + picked.Id; return false; }
 
                 // 2026-11-28 修 bug：以前漏了这一行，合成品 unitValue 保持候选武器原版价
                 // （拼出 250 的砍刀再当素材时却按原版价累计），与 :21 注释 / CSV 文案矛盾。
@@ -210,6 +210,7 @@ namespace TraitsProbablyFun
                 if (!placed) placed = GiveToPlayer(weapon);
                 if (!placed)
                 {
+                    log = "no-space:" + picked.Id;
                     try { weapon.Destroy(); } catch { }
                     return false;
                 }
@@ -221,7 +222,7 @@ namespace TraitsProbablyFun
             }
             catch (Exception e)
             {
-                log = "异常:" + e.GetType().Name;
+                log = "exception:" + e.GetType().Name;
                 Debug.LogWarning(Plugin.LogTag + " 成龙：合成失败 " + e.Message);
                 return false;
             }
@@ -253,7 +254,25 @@ namespace TraitsProbablyFun
                 }
                 if (!DoMerge(junk, homeInv, out string log))
                 {
-                    Notify(Txt.Get("dsp_jackie_no_space"));
+                    // 2026-12-11：以前这里**不管什么原因**都提示「武器没地方放了」，
+                    //   而 DoMerge 的失败点有四种（找不到候选 / 武器造不出来 / 真没地方 / 异常）。
+                    //   玩家（配「深空当铺：长夜」这类会改近战武器的 mod）看到的就是误触发。
+                    //   现在按原因给不同文案，并且**无条件**打一行日志，便于直接定位。
+                    Debug.Log(Plugin.LogTag + " 成龙：拼合失败（" + log + "），点击物="
+                              + (clicked != null ? clicked.identifier : "?")
+                              + "，可拼垃圾=" + junk.Count);
+                    try
+                    {
+                        if (log != null && log.StartsWith("create-failed"))
+                            Notify(Txt.Get("dsp_jackie_create_failed"));
+                        else if (log != null && log.StartsWith("no-candidate"))
+                            Notify(Txt.Get("dsp_jackie_no_candidate"));
+                        else if (log != null && log.StartsWith("no-space"))
+                            Notify(Txt.Get("dsp_jackie_no_space"));
+                        else
+                            Notify(Txt.Get("dsp_jackie_merge_failed"));
+                    }
+                    catch { }
                     return;
                 }
                 DiagSwitch.Log(Plugin.LogTag + " 成龙（右键·本层）" + log);

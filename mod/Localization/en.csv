@@ -626,3 +626,6 @@ dsp_hydro_menu_row,Hydroponic Water
 dsp_shutter_morning_failed,This morning's settlement hit an error: some steps (dividends, certificates, etc.) may not have applied today. Your shop can still open normally.
 dsp_trash_dump_menu,Dump
 dsp_no_trash_clear_service,Empty the trash can
+dsp_jackie_no_candidate,No matching weapon was found this time, so nothing was made.
+dsp_jackie_create_failed,The weapon could not be created (another mod may have altered it), so this merge failed.
+dsp_jackie_merge_failed,This merge did not succeed.

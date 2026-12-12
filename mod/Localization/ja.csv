@@ -634,3 +634,6 @@ dsp_hydro_menu_row,水耕栽培
 dsp_shutter_morning_failed,今朝の精算でエラーが発生しました。配当や鑑定書など一部の処理が今日は適用されていない可能性があります。店は通常どおり開けられます。
 dsp_trash_dump_menu,排出
 dsp_no_trash_clear_service,ゴミ箱の中身を処分
+dsp_jackie_no_candidate,今回は適合する武器が見つからず、作成できませんでした。
+dsp_jackie_create_failed,武器を生成できませんでした（別の MOD に変更されている可能性）。今回の合成は失敗です。
+dsp_jackie_merge_failed,今回の合成は成功しませんでした。
