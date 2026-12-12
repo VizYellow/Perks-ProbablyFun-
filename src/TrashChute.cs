@@ -208,15 +208,31 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                int moved = 0, failed = 0;
+                int moved = 0, failed = 0, skipped = 0;
                 for (int i = 0; i < items.Count && moved + failed < 64; i++)
                 {
                     var it = items[i];
                     if (it == null) continue;
                     try
                     {
+                        // ⚠ 2026-12-11 审计：**走私暗格本体及其内容不搬**。
+                        //   原版 `ClearTrash` 的保留判据 `IsKeptInTrash`（PlayerStore.cs:2083-2090）
+                        //   认的就是 `smuggler_bay_mod`（本体或父级）。倾倒语义相同，必须同样保留，
+                        //   否则「走私垃圾桶 + 垃圾管道」同时选时，一点倾倒就把整个走私暗格搬进垃圾场暗格。
+                        bool kept = false;
+                        try { kept = it.IsID("smuggler_bay_mod"); } catch { }
+                        if (!kept)
+                        {
+                            try
+                            {
+                                kept = GraphUtils.FindParentType(it,
+                                    (GameItem parent) => parent.IsID("smuggler_bay_mod")) != null;
+                            }
+                            catch { }
+                        }
+                        if (kept) { skipped++; continue; }
+
                         // EmporiumTryAdd 返回 void：只能靠「父库存是否变了」判断成没成
-                        var parentBefore = it.parentInventory;
                         GraphUtils.EmporiumTryAdd(stashInv, it);
                         if (ReferenceEquals(it.parentInventory, stashInv)) moved++;
                         else failed++;
@@ -224,6 +240,10 @@ namespace TraitsProbablyFun
                     catch { failed++; }
                 }
 
+                if (skipped > 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：跳过走私暗格及其内容 " + skipped + " 件");
+                }
                 Debug.Log(Plugin.LogTag + " 垃圾管道：倾倒 → 垃圾场暗格 " + moved + " 件"
                           + (failed > 0 ? "（" + failed + " 件放不进暗格，留在垃圾桶里）" : ""));
             }

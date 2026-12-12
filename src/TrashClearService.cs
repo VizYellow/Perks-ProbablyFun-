@@ -50,7 +50,29 @@ namespace TraitsProbablyFun
         /// <summary>把服务挂进夜间服务表 / 同步它的可选项状态。幂等，挂在 BeginDay。</summary>
         internal static void EnsureService(string reason, bool resetUsing)
         {
-            if (!Active) return;
+            if (!Active)
+            {
+                // 2026-12-11：特质被移除（例如用心灵重编程器卸掉「走私垃圾桶」）时，
+                // 把我们加的夜间服务从列表里**摘掉**，不留一行永远不可用的脏服务。
+                try
+                {
+                    var svcs = PlayerStore.Instance != null ? PlayerStore.Instance.storeService : null;
+                    if (svcs != null)
+                    {
+                        for (int i = svcs.Count - 1; i >= 0; i--)
+                        {
+                            var s = svcs[i];
+                            if (s != null && s.id == ServiceId)
+                            {
+                                svcs.RemoveAt(i);
+                                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：特质已移除，摘掉夜间服务「清除垃圾桶内物品」");
+                            }
+                        }
+                    }
+                }
+                catch { }
+                return;
+            }
             try
             {
                 var services = PlayerStore.Instance != null ? PlayerStore.Instance.storeService : null;
