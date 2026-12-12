@@ -59,6 +59,37 @@ namespace TraitsProbablyFun
                 if (gids != null) ids.AddRange(gids);
                 var mids = DirectoryMaster.GetIdentifierList<GameItem>(MeleeDirectory);
                 if (mids != null) ids.AddRange(mids);
+
+                // ⚠ 2026-12-12 玩家「成龙好像拼不了垃圾」：官方 12-11 更新后静态核查过
+                //   `GetIdentifierList` / 两个目录类名 / MELEE_WEAPON 词条都还在（未被删除），
+                //   但「按目录类名查」本身是**脆弱**的：任何一次目录改名/注册变化都会返回空表，
+                //   于是候选池为空 ⇒ 每次拼合都走「找不到匹配武器」，玩家看到的就是「完全拼不了」。
+                //   这里加兜底：按类名查不到时，退回「全部物品」（dictionaryClassName = null）再筛。
+                if (ids.Count == 0)
+                {
+                    try
+                    {
+                        var all = DirectoryMaster.GetIdentifierList<GameItem>();
+                        if (all != null) ids.AddRange(all);
+                        Debug.Log(Plugin.LogTag + " 成龙：按目录类名查不到武器，已退回全量物品枚举（"
+                                  + (all != null ? all.Count : 0) + " 个 id）");
+                    }
+                    catch (Exception e2)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 成龙：全量枚举也失败 " + e2.Message);
+                    }
+                }
+                // 兜底档：只要 id 来自近战武器目录就收（不要求词条/单价都通过）。
+                var loose = new List<Candidate>();
+                // 近战目录里到底有哪些 id（用于判断「这个 id 是不是近战武器」）
+                var meleeIds = new HashSet<string>();
+                try
+                {
+                    var only = DirectoryMaster.GetIdentifierList<GameItem>(MeleeDirectory);
+                    if (only != null) foreach (var mid in only) if (!string.IsNullOrEmpty(mid)) meleeIds.Add(mid);
+                }
+                catch { }
+
                 foreach (var id in ids)
                 {
                     if (string.IsNullOrEmpty(id)) continue;
@@ -66,17 +97,36 @@ namespace TraitsProbablyFun
                     {
                         var item = DirectoryMaster.Item(id);
                         if (item == null) continue;
-                        if (item.IsGameItemType(MeleeType) && item.unitValue > 0)
-                            list.Add(new Candidate { Id = id, Value = item.unitValue });
+                        bool melee = false;
+                        long val = 0;
+                        try { melee = item.IsGameItemType(MeleeType); } catch { }
+                        try { val = item.unitValue; } catch { }
+                        if (melee && val > 0)
+                            list.Add(new Candidate { Id = id, Value = val });
+                        else if (melee || meleeIds.Contains(id))
+                            loose.Add(new Candidate { Id = id, Value = val > 0 ? val : 1L });
                         item.Destroy();
                     }
                     catch { }
+                }
+
+                // ⚠ 2026-12-12 根治「成龙拼不了」：严格档为空时启用兜底档。
+                //   玩家日志 `拼合失败（no-candidate）` ⇒ 池子为空，垃圾再多也拼不出来。
+                //   兜底档的单价只决定「选中哪一把」，成品单价由 `DoMerge` 覆盖成垃圾总值，不会算错价。
+                if (list.Count == 0 && loose.Count > 0)
+                {
+                    list.AddRange(loose);
+                    Debug.Log(Plugin.LogTag + " 成龙：严格档为空（疑被其它 mod 改了武器词条/单价），"
+                              + "已启用兜底档 " + loose.Count + " 把近战武器");
                 }
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 成龙：枚举近战武器失败 " + e.Message);
             }
+            // 候选池大小**无条件可见**：0 = 拼合必然失败（找不到匹配武器），
+            // 玩家再报「拼不了」时这一行能直接区分「候选为空」还是「垃圾没凑够」。
+            Debug.Log(Plugin.LogTag + " 成龙：近战武器候选池 " + list.Count + " 个");
             list.Sort((a, b) => a.Value.CompareTo(b.Value));
             _candidates = list;
             DiagSwitch.Log(Plugin.LogTag + " 成龙：近战武器候选 " + list.Count + " 件"
@@ -106,9 +156,41 @@ namespace TraitsProbablyFun
             return false;
         }
 
+        /// <summary>
+        /// 官方「压缩」产物 —— **显式纳入拼合范围**（owner 2026-12-11 要求）。
+        ///
+        /// 为什么必须走 id 白名单：`compacted_junk`（压缩垃圾）与 `compacted_scrap_metal`（废金属压块）
+        /// **不带 `JUNK` 词条**，所以 `IsJunk` 判 false ⇒ 右键没有拼合行、拖拽也不会被收集。
+        /// 玩家反复反馈「这两件还是不能拼」，根因就在这里。按 id 认，不受词条影响。
+        /// </summary>
+        private static readonly string[] ExtraJunkIds =
+        {
+            "compacted_junk",          // 压缩垃圾
+            "compacted_scrap_metal",   // 废金属压块
+        };
+
+        /// <summary>是不是我们额外纳入拼合范围的那两个「压缩」产物。</summary>
+        private static bool IsExtraJunk(GameItem item)
+        {
+            try
+            {
+                if (item == null) return false;
+                string id = item.identifier;
+                if (string.IsNullOrEmpty(id)) return false;
+                for (int i = 0; i < ExtraJunkIds.Length; i++)
+                {
+                    if (string.Equals(id, ExtraJunkIds[i], StringComparison.Ordinal)) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
         private static bool CanBeMergeMaterial(GameItem item)
         {
             if (item == null) return false;
+            // 压缩产物优先放行（它们没有 JUNK 词条，也不该被「容器/机械」判据挡掉）
+            if (IsExtraJunk(item)) return true;
             // 2026-11-28 owner 实测定稿：带 MAKESHIFT+JUNK 双词条 = 成龙拼出的半成品（或原版天生同词条的
             // 自制破烂武器，MeleeWeaponItemDirectory.cs:30-33/:151-152），无条件当素材 —— 否则成品继承的
             // TOOL 词条（撬棍/螺丝刀类 :69-72、:120-136）会被 IsMachineLike 挡掉，表现为
@@ -121,6 +203,8 @@ namespace TraitsProbablyFun
 
         internal static bool IsJunk(GameItem item)
         {
+            // ⚠ 压缩产物没有 JUNK 词条，但 owner 要求纳入拼合 ⇒ 这里按 id 认。
+            if (IsExtraJunk(item)) return true;
             try { return item != null && item.IsGameItemType(JunkType); }
             catch { return false; }
         }

@@ -333,7 +333,7 @@ namespace TraitsProbablyFun
                 // 这一行的「选中热区」：点行内空白处 → 选中这个槽并在下面预览它的特性
                 MakeClickArea(_box, "pick" + i, new Vector2(Pad, y),
                               new Vector2(BoxW - Pad * 2f - (DelW + BtnW * 3f + 18f) - CountW - 6f, RowH - 4f),
-                              SlotOfRow(row));
+                              row);
             }
 
             // 预览区：选中槽的「名字 + 特性（N）」标题一行，下面最多两行图标（悬停看效果）
@@ -1163,7 +1163,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>行内透明热区：点一下就把这个槽设为「预览中」。</summary>
-        private static void MakeClickArea(RectTransform parent, string name, Vector2 pos, Vector2 size, int slot)
+        private static void MakeClickArea(RectTransform parent, string name, Vector2 pos, Vector2 size, int row)
         {
             try
             {
@@ -1182,7 +1182,10 @@ namespace TraitsProbablyFun
                 var btn = g.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
                 btn.onClick.RemoveAllListeners();
-                btn.onClick.AddListener(delegate { SelectSlot(slot); });
+                // ⚠ 2026-12-12 玩家 Hoksin：「切换页数后，点击任意一行，依然显示第一页对应行存储的特性组合」。
+                //   根因就是这里：以前把 slot 作为参数**捕获**下来，而刷新只重建预览区、不重建热区，
+                //   于是翻页后热区仍指向第 1 页的槽。改成存**行号**、点击时按当前 `_page` 现算。
+                btn.onClick.AddListener(delegate { SelectSlot(SlotOfRow(row)); });
                 // ⚠ 不要 SetAsFirstSibling：窗口底板（body）是 raycastTarget=true 的 Image，
                 //   把它放到最底层就会被底板吃掉点击 → 表现为「点行没反应、预览永远不变」。
             }

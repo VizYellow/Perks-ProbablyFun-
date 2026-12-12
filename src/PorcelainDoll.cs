@@ -63,11 +63,20 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>价格修正的重入深度：>0 表示本次求值已经在我们的 Adjust 里（防连乘）。</summary>
+        private static int _depth;
+
         private static void Adjust(ref long value, string where, GameItem item)
         {
             try
             {
                 if (!Active || value <= 0) return;
+
+                // ⚠ 2026-12-12 审计：和烟草税/敏锐嗅觉同一类病 —— 这里直接对「当前值」乘 ±5%，
+                //   而 GetCurrentValue / GetNegociatedValue 会被 UI 每帧调用、并被别的补丁重入，
+                //   每重入一层就再乘一次 ⇒ 受伤期间价格层层缩放。重入时一律不改，只让最外层生效。
+                if (_depth > 0) return;
+
                 var store = PlayerStore.Instance;
                 if (store == null || store.healthData == null) return;
                 if (store.healthData.woundState <= 0) return;      // 只在受伤时罚
@@ -75,10 +84,18 @@ namespace TraitsProbablyFun
                 bool? buys = PlayerBuys(item);
                 if (buys == null) return;                          // 判不出方向 → 不动
 
-                long adjusted = buys.Value
-                    ? (long)Math.Round(value * (1.0 + PenaltyPct / 100.0))    // 我方买：多付 5%
-                    : (long)Math.Round(value * (1.0 - PenaltyPct / 100.0));   // 我方卖：少收 5%
-                if (adjusted < 0) adjusted = 0;
+                // 熔断：单次幅度封顶 ±50%（正常只有 5%），防任何未预见的循环
+                double pct = PenaltyPct;
+                if (pct > 50.0) pct = 50.0;
+                if (pct < 0.0) pct = 0.0;
+
+                _depth++;
+                try
+                {
+                    long adjusted = buys.Value
+                        ? (long)Math.Round(value * (1.0 + pct / 100.0))    // 我方买：多付 5%
+                        : (long)Math.Round(value * (1.0 - pct / 100.0));   // 我方卖：少收 5%
+                    if (adjusted < 0) adjusted = 0;
                 if (adjusted != value)
                 {
                     // ⚠ 每次价格计算都走这里（GetCurrentValue/GetNegociatedValue 被 UI 每帧调用）
@@ -88,8 +105,10 @@ namespace TraitsProbablyFun
                         DiagSwitch.Log(Plugin.LogTag + " 瓷娃娃：" + where + "（受伤 " + store.healthData.woundState
                                   + "）" + (buys.Value ? "买" : "卖") + "价 " + value + " → " + adjusted);
                     }
+                    }
+                    value = adjusted;
                 }
-                value = adjusted;
+                finally { _depth--; }
             }
             catch { }
         }

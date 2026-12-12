@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -49,8 +49,122 @@ namespace TraitsProbablyFun
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkScavDrone);
 
         /// <summary>口袋 #3 / #4（没这个特质 / 还没建时为 null）。给「贼不走空」数空口袋用。</summary>
+
+        // ---------------------------------------------------------------- 多件分发（owner 2026-12-12）
+        /// <summary>口袋入槽回调（静态单例，避免每次重建都 new 闭包）。</summary>
+        private static readonly Action<GameItem, GameInventory, SlotMarker> _onPocketItemAdded = OnPocketItemAdded;
+
+        /// <summary>重入闸：我们自己的搬运会再次触发回调，必须挡掉。</summary>
+        private static bool _distributing;
+
+        /// <summary>已经挂过回调的口袋（口袋会随窗口重建，按实例记，幂等）。</summary>
+        private static readonly System.Collections.Generic.HashSet<GameSlotInventory> _hookedPockets = new System.Collections.Generic.HashSet<GameSlotInventory>();
         internal static GameSlotInventory ExtraPocket3 => _pocket3;
         internal static GameSlotInventory ExtraPocket4 => _pocket4;
+
+        // ---------------------------------------------------------------- 多件分发的实现
+
+        /// <summary>给四个口袋挂上「入槽后自动分发」回调（幂等）。</summary>
+        private static void HookPocketDistribution()
+        {
+            try
+            {
+                HookOne(_pocket1);
+                HookOne(_pocket2);
+                HookOne(_pocket3);
+                HookOne(_pocket4);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：挂分发回调失败 " + e.Message); }
+        }
+
+        private static void HookOne(GameSlotInventory pocket)
+        {
+            if (pocket == null) return;
+            try
+            {
+                if (_hookedPockets.Contains(pocket)) return;
+                pocket.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(
+                    pocket.onSlotAddItemEndFunc, _onPocketItemAdded);
+                _hookedPockets.Add(pocket);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：口袋挂回调失败 " + e.Message); }
+        }
+
+        /// <summary>一件东西落进口袋后：把同 id 的其它散件依次填进其余空口袋。</summary>
+        private static void OnPocketItemAdded(GameItem item, GameInventory inv, SlotMarker slot)
+        {
+            if (_distributing) return;
+            if (item == null) return;
+            if (!StartingOptions.Has(StartingOptions.PerkScavDrone)) return;
+            string id = null;
+            try { id = item.identifier; } catch { }
+            if (string.IsNullOrEmpty(id)) return;
+
+            var pockets = new GameSlotInventory[] { _pocket1, _pocket2, _pocket3, _pocket4 };
+            _distributing = true;
+            try
+            {
+                int moved = 0;
+                for (int p = 0; p < pockets.Length; p++)
+                {
+                    var pocket = pockets[p];
+                    if (pocket == null || ReferenceEquals(pocket, inv)) continue;
+                    if (!IsEmptySlot(pocket)) continue;                 // 只填空口袋，不挤占
+                    var src = FindSameIdOutside(id, item);
+                    if (src == null) break;
+                    try
+                    {
+                        int left = GraphUtils.TryAcceptAll(pocket, src);
+                        // TryAcceptAll 返回「没放进去的数量」，0 = 放好了
+                        if (left == 0 && src.parentInventory != null) moved++;
+                    }
+                    catch { }
+                }
+                if (moved > 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：一件入袋后自动铺开 " + moved
+                                   + " 件同名物品到其它口袋（" + id + "）");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：分发失败 " + e.Message); }
+            finally { _distributing = false; }
+        }
+
+        private static bool IsEmptySlot(GameSlotInventory pocket)
+        {
+            try
+            {
+                var kids = pocket != null ? pocket.childItems : null;
+                return kids == null || kids.Count == 0;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>在夜间那几个库存里找一件同 id、且不是 seed 的物品（用于搬进口袋）。</summary>
+        private static GameItem FindSameIdOutside(string id, GameItem seed)
+        {
+            try
+            {
+                var bags = new GameInventory[] { _ground, _bag, _pocket1, _pocket2, _pocket3, _pocket4 };
+                for (int b = 0; b < bags.Length; b++)
+                {
+                    var inv = bags[b];
+                    if (inv == null) continue;
+                    var kids = inv.childItems;
+                    if (kids == null) continue;
+                    for (int i = kids.Count - 1; i >= 0; i--)
+                    {
+                        var it = kids[i];
+                        if (it == null || ReferenceEquals(it, seed)) continue;
+                        string k = null;
+                        try { k = it.identifier; } catch { continue; }
+                        if (string.Equals(k, id, StringComparison.Ordinal)) return it;
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
 
         /// <summary>
         /// 官方生命周期点（新局 / 读档）各调一次：这时特质一定已生效，判一次就定，之后不再变。
@@ -315,6 +429,8 @@ namespace TraitsProbablyFun
             _pocket2 = p2;
             _pocket3 = p3;
             _pocket4 = p4;
+            HookPocketDistribution();
+
             _ground = ground;
             _bag = bag;
             _window = window;
