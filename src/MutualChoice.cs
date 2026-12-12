@@ -79,6 +79,39 @@ namespace TraitsProbablyFun
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMutualChoice);
 
+        /// <summary>
+        /// **真正的成交判据**：原版只要**卖出一件东西**就会走
+        /// `PlayerStore.PerformOnSoldCheck(GameItem item, StoreClient currentClient)`（现装 DLL `:2982`）。
+        ///
+        /// ⚠ 2026-12-13 玩家妄聞羽：「目前雙向選擇還是幾乎會在其實有交易、只是客人沒把錢全部花完
+        ///   當成沒買任何東西的補客人，等於每天都送兩個客人」。
+        ///   根因：以前只挂 `StoreClient.CompleteBusiness`，而它只在「这位顾客的生意**整个**办完」
+        ///   才置 `isBusinessComplete = true`；客人只买走一部分（钱没花完、还想继续看）时它不触发，
+        ///   于是 `_tradedInstances` 里没有这位 ⇒ 离店时被判「没成交」⇒ 白送一个顾客。
+        ///   （原版还留着 `StoreClient.ReopenBusiness()`，本身就说明这个标记会被重开、不能当成交证据。）
+        /// 现在改挂成交入口：每卖出一件就记一次，与顾客有没有花完钱无关。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.PerformOnSoldCheck))]
+        internal static class SoldPatch
+        {
+            private static void Postfix(StoreClient currentClient)
+            {
+                try
+                {
+                    if (!Active || currentClient == null) return;
+                    var inst = PlayerStore.Instance != null ? PlayerStore.Instance.currentClientInstance : null;
+                    if (inst == null) return;
+                    if (_tradedInstances.Add(inst))
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 双向选择：记一笔成交 " + currentClient.identifier
+                                  + "（按顾客实例，成交入口 PerformOnSoldCheck；今天已记 "
+                                  + _tradedInstances.Count + " 位）");
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 双向选择：记成交失败 " + e.Message); }
+            }
+        }
+
         /// <summary>任何一次真正的成交都会走这里 —— 记下来，供离店时判定「有没有交易」。</summary>
         [HarmonyPatch(typeof(StoreClient), nameof(StoreClient.CompleteBusiness))]
         internal static class TradePatch

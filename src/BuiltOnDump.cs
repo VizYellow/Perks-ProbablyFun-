@@ -46,17 +46,33 @@ namespace TraitsProbablyFun
         /// <summary>我们自己那条「放入垃圾桶后搬运」的回调（存一份引用，才能判断原版有没有把我们顶掉）。</summary>
         private static readonly Action<GameItem, GameInventory, SlotMarker> _onAdded = OnTrashItemAdded;
 
+        /// <summary>
+        /// ⚠ 2026-12-13 **整体停用**（退休旧行为）。
+        ///
+        /// owner 2026-12-11 已把这个特质改成「**垃圾管道**」：开局解锁并修好垃圾场暗格 +
+        /// 垃圾桶右键多一个「倾倒」，玩家手动把桶里的东西倒进暗格（见 `TrashChute`）。
+        /// 但这一套旧的「建在垃圾场上」——**东西一进桶就自动搬走**（放进桶即搬 + 0.5 秒轮询兜底）——
+        /// 一直还在跑，而且两者共用同一个 `PerkOnDump` 判据 ⇒ 玩家
+        /// （Mr. Bator 2026-12-13：「Trash chute perk is not working. The trash can automatically
+        /// transports items to the dump still and have no 'dump' option or toggle.」）
+        /// 看到的正是「桶里的东西还是自动被送去垃圾场」——自动搬运把「倾倒」这个手动动作变成了空操作。
+        /// 现在恒 false：本类的自动搬运 / 轮询 / Arrive·Leave / ClearTrash 补丁全部走不进来，
+        /// 该特质的行为只剩 `TrashChute`（手动倾倒）。留着代码是为了以后要查旧逻辑时有据可依。
+        /// </summary>
         private static bool Active
         {
-            get
-            {
-                // ⚠ 读档 / 回主菜单的瞬间 `PlayerStore.Instance` 是 null，
-                // `ModHelper.IsStartingPerkActive` 会触发 `new PlayerStore()` 构造
-                // （里面 `new GameGridInventory` → `TreeNodeRender.Instantiate` → NRE）。
-                // 所以这里必须兜住：场景没就绪就返回 false，静默跳过。
-                try { return StartingOptions.Has(StartingOptions.PerkOnDump); }
-                catch { return false; }
-            }
+            get { return false; }
+        }
+
+        /// <summary>旧判据（停用期间不再调用，保留以便回溯）。</summary>
+        private static bool ActiveByPerk()
+        {
+            // ⚠ 读档 / 回主菜单的瞬间 `PlayerStore.Instance` 是 null，
+            // `ModHelper.IsStartingPerkActive` 会触发 `new PlayerStore()` 构造
+            // （里面 `new GameGridInventory` → `TreeNodeRender.Instantiate` → NRE）。
+            // 所以这里必须兜住：场景没就绪就返回 false，静默跳过。
+            try { return StartingOptions.Has(StartingOptions.PerkOnDump); }
+            catch { return false; }
         }
 
         /// <summary>
