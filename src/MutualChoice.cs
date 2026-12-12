@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -177,22 +177,30 @@ namespace TraitsProbablyFun
                         var leftTags = client.clientBuyingTagList;
                         if (leftTags != null && leftTags.Count > 0 && fresh.clientBlackTagList != null)
                         {
-                            int added = 0;
+                            // ⚠ 2026-12-12 玩家「那就这样吧」：补进来的顾客自己的购买表被自己拉黑。
+                            //   走掉那位买 A/B/C，新顾客自己也要买 B ⇒ 以前把 B 一起塞进黑名单，
+                            //   于是同一位顾客同时显示「感兴趣：B」和「限制条件：B」，可卖数量 0、成交按钮变灰。
+                            //   规格（owner 2026-12-11）是「新顾客不得购买**走掉那位会买的**类型」，
+                            //   不是「新顾客不得购买自己会买的类型」⇒ 与新顾客自己的购买表重叠的类型必须跳过。
+                            var ownTags = fresh.clientBuyingTagList;
+                            int added = 0, skipped = 0;
                             for (int t = 0; t < leftTags.Count; t++)
                             {
                                 string tag = leftTags[t];
                                 if (string.IsNullOrEmpty(tag)) continue;
+                                if (ownTags != null && ownTags.Contains(tag)) { skipped++; continue; }
                                 if (!fresh.clientBlackTagList.Contains(tag))
                                 {
                                     fresh.clientBlackTagList.Add(tag);
                                     added++;
                                 }
                             }
-                            if (added > 0)
+                            if (added > 0 || skipped > 0)
                             {
                                 DiagSwitch.Log(Plugin.LogTag + " 双向选择：新顾客拉黑 " + added
-                                          + " 个类型（这些是走掉那位会买的："
-                                          + string.Join(",", leftTags.ToArray()) + "）");
+                                          + " 个类型（走掉那位会买的：" + string.Join(",", leftTags.ToArray())
+                                          + (skipped > 0 ? "；另有 " + skipped + " 个类型与新顾客自己的购买表重叠，已跳过" : "")
+                                          + "）");
                             }
                         }
                     }
