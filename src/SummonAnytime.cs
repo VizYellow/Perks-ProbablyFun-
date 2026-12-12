@@ -277,8 +277,8 @@ namespace TraitsProbablyFun
                 //   拿不到电话 UI 时退回立刻造（至少不会永久卡住）。
                 if (CanDeferToPhoneClose())
                 {
-                    _pendingSummonId = storeClientId;
-                    try { ModData.Set(PendingKey, storeClientId); } catch { }
+                    if (!_pendingSummonIds.Contains(storeClientId)) _pendingSummonIds.Add(storeClientId);
+                    try { ModData.Set(PendingKey, string.Join(PendingSep.ToString(), _pendingSummonIds)); } catch { }
                     DiagSwitch.Log("随叫随到：暂存召唤 id=" + storeClientId
                               + "，等电话界面关闭后再造人（那时 stockType/amountSpent 已落定）");
                     return false;
@@ -329,7 +329,16 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>暂存中的召唤 id（null/空 = 没有挂起的召唤）。</summary>
-        private static string _pendingSummonId;
+        /// <summary>
+        /// 待补造的召唤**队列**。
+        /// ⚠ 2026-12-11 玩家 Jacob：「随叫随到同时叫多个供货商只会来最后一个」——
+        ///   原来这里是**单个字符串**，第二次下单直接覆盖第一次，补造时只剩最后一个。
+        ///   ModData 里也用 `\n` 分隔存多个 id，读档后能一起补出来。
+        /// </summary>
+        private static readonly System.Collections.Generic.List<string> _pendingSummonIds =
+            new System.Collections.Generic.List<string>();
+
+        private const char PendingSep = '\n';
 
         /// <summary>
         /// 挂起召唤的**存档级**备份键。
@@ -357,33 +366,65 @@ namespace TraitsProbablyFun
             try
             {
                 // 内存没有就回落到 ModData（进程重启 / 读档后仍能补出来）
-                if (string.IsNullOrEmpty(_pendingSummonId))
+                if (_pendingSummonIds.Count == 0)
                 {
-                    try { _pendingSummonId = ModData.Get(PendingKey, null); } catch { }
+                    string saved = null;
+                    try { saved = ModData.Get(PendingKey, null); } catch { }
+                    if (!string.IsNullOrEmpty(saved))
+                    {
+                        var parts = saved.Split(PendingSep);
+                        for (int i = 0; i < parts.Length; i++)
+                        {
+                            string id = parts[i] != null ? parts[i].Trim() : null;
+                            if (string.IsNullOrEmpty(id)) continue;
+                            if (!_pendingSummonIds.Contains(id)) _pendingSummonIds.Add(id);
+                        }
+                    }
                 }
-                if (string.IsNullOrEmpty(_pendingSummonId)) return;
-                if (!Active) { _pendingSummonId = null; try { ModData.Set(PendingKey, ""); } catch { } return; }
+                if (_pendingSummonIds.Count == 0) return;
 
-                string id = _pendingSummonId;
-                _pendingSummonId = null;
+                if (!Active)
+                {
+                    _pendingSummonIds.Clear();
+                    try { ModData.Set(PendingKey, ""); } catch { }
+                    return;
+                }
+
+                // 先取快照并清空，避免补造过程中再入队导致重复
+                var ids = new System.Collections.Generic.List<string>(_pendingSummonIds);
+                _pendingSummonIds.Clear();
                 try { ModData.Set(PendingKey, ""); } catch { }   // 先清键：失败也不无限重试
 
                 var store = PlayerStore.Instance;
                 if (store == null) return;
-
-                var client = StoreClientListDict.CreateStoreClient(id);
-                if (client == null) return;
-
                 var mgr = store.storeClientManager;
                 if (mgr == null) return;
 
-                try { mgr.AddNextClient(client); } catch { }
-                DiagSwitch.Log("随叫随到：电话结束后造人并排入队首 " + id
-                          + "（stockType=" + StockTypeOf(id) + ", amountSpent=" + AmountSpentOf(id) + "）");
+                int ok = 0;
+                for (int k = 0; k < ids.Count; k++)
+                {
+                    string id = ids[k];
+                    if (string.IsNullOrEmpty(id)) continue;
+                    try
+                    {
+                        var client = StoreClientListDict.CreateStoreClient(id);
+                        if (client == null) continue;
+                        mgr.AddNextClient(client);
+                        ok++;
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 随叫随到：补造召唤失败 " + id + " " + e.Message);
+                    }
+                }
+                if (ids.Count > 0)
+                {
+                    DiagSwitch.Log("随叫随到：补造挂起召唤 " + ok + "/" + ids.Count + " 个（队列）");
+                }
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 随叫随到：补造人失败（该单退回原版队列）" + e.Message);
+                Debug.LogWarning(Plugin.LogTag + " 随叫随到：补造挂起召唤失败 " + e.Message);
             }
         }
 

@@ -128,6 +128,7 @@ namespace TraitsProbablyFun
                 //   开局那一刻 storeClientManager / clientStack 可能还没建好，
                 //   提前置位就会永远补不上 ⇒ 改成「入队成功才算完成」。
                 bool queued = false;
+                bool cooldownSet = false;
                 int[] cd = { 1, 2 };
                 int idx = 0;
                 foreach (int i in new[] { a, b })
@@ -137,6 +138,7 @@ namespace TraitsProbablyFun
                     {
                         pc.currentCooldown = cd[idx];
                         pc.phoneState = StorePhoneClient.PhoneState.Cooldown;
+                        cooldownSet = true;
                         DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局冷却 " + num + " → " + cd[idx] + " 天");
                     }
 
@@ -169,10 +171,18 @@ namespace TraitsProbablyFun
                     idx++;
                 }
 
-                // 冷却天数已经设上了就算「做过」，但插队没成的话下一天还要再试
-                if (queued)
+                // ⚠ 2026-12-11 玩家 RUST流风：「经销商开局会使四个独特联系人和四个供货商电话不可用」：
+                //   原来一次性标记只在「插队成功」时才置位，而开局 storeClientManager 往往还没就绪
+                //   ⇒ queued 恒 false ⇒ 下次开门**再随机抽两位**、再设一次 Cooldown
+                //   ⇒ 反复几轮之后四位全被设成 Cooldown，电话簿里全部点不动。
+                //   现在：**冷却一设上就置位**（抽人只发生一次），插队另用标记、失败可以明天再试，
+                //   但绝不再重新抽人/重新设冷却。
+                if (cooldownSet)
                 {
                     ModData.SetBool(OpeningCooldownKey, true);
+                }
+                if (queued)
+                {
                     DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局两位随机进入冷却并已排到队首（" + reason + "）");
                 }
                 else

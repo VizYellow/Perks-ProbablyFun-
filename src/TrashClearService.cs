@@ -48,7 +48,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>把服务挂进夜间服务表 / 同步它的可选项状态。幂等，挂在 BeginDay。</summary>
-        internal static void EnsureService(string reason)
+        internal static void EnsureService(string reason, bool resetUsing)
         {
             if (!Active) return;
             try
@@ -87,8 +87,11 @@ namespace TraitsProbablyFun
                 if (svc.unlocked != janitor) svc.unlocked = janitor;
                 // 清洁关了 ⇒ 这一项自动关
                 if (!janitor && svc.isUsing) svc.isUsing = false;
-                // 次日自动关闭：换天时一律复位成「关」（玩家想用就当晚再勾）
-                if (janitor && svc.isUsing && !_runningTonight)
+                // 复位语义按调用点区分：
+                //   · 换天（resetUsing=true）：一律复位成「关」 —— 默认关闭、次日不保持；
+                //   · 面板刷新（resetUsing=false）：**绝不动玩家的勾选**，
+                //     否则玩家点一下、RefreshUI 立刻把它清掉，这个选项就永远打不开。
+                if (resetUsing && janitor && svc.isUsing && !_runningTonight)
                 {
                     svc.isUsing = false;
                 }
@@ -193,7 +196,20 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
         internal static class BeginDayServicePatch
         {
-            private static void Postfix() { EnsureService("换天刷新"); }
+            private static void Postfix() { EnsureService("换天刷新", true); }
+        }
+
+        /// <summary>
+        /// 夜间服务面板每次刷新时同步可用性。
+        /// 为什么需要：`unlocked`（= 清洁服务是否开着）原来只在**换天**同步，
+        /// 玩家若在当天晚上才把夜间清洁服务勾上，我们这一项要等到第二天才变可用 —— 体感是「勾了没反应」。
+        /// ⚠ 这里用 `resetUsing: false`：面板刷新会在玩家点复选框之后触发（OnToggled → RefreshUI），
+        ///   若一并复位 isUsing，玩家刚勾上的选择会被立刻清掉。
+        /// </summary>
+        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.RefreshUI))]
+        internal static class RefreshUiAvailabilityPatch
+        {
+            private static void Postfix() { EnsureService("夜间面板刷新", false); }
         }
 
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]

@@ -111,7 +111,9 @@ namespace TraitsProbablyFun
                 string key = where + "|" + n + "|" + (playerBuys ? "买" : "卖") + "|" + result;
                 if (ModData.GetBool(LogKey + "|" + key, false)) return;
                 ModData.SetBool(LogKey + "|" + key, true);
-                DiagSwitch.Log(Plugin.LogTag + " 敏锐嗅觉：" + where + " " + n + " 个生效事件 → "
+                // 2026-12-11：改成无条件可见 —— 玩家报「事件在场但没有额外 2%」时，
+                //   这一行是唯一能分辨「事件数=0」「判不出买卖方向」「被别的补丁覆盖」的证据。
+                Debug.Log(Plugin.LogTag + " 敏锐嗅觉：" + where + " " + n + " 个生效事件 → "
                           + (pct > 0 ? "+" : "") + pct.ToString("0.#") + "%（我方" + (playerBuys ? "买" : "卖")
                           + "），结果 " + result);
             }
@@ -122,6 +124,9 @@ namespace TraitsProbablyFun
 
         /// <summary>实价（成交价）：`GameItem.GetNegociatedValue()`（GameItem.cs:1740-1755）。</summary>
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
+        // 2026-12-11：必须最后跑 —— 同方法上还有 Byproduct / FormerAssistant / BeerHallOrator 的 Postfix，
+        //   若我们先跑、别人从 base 重算，我们的 +2% 就被抹掉（玩家报「营养果歉收时没有额外 2%」）。
+        [HarmonyPriority(Priority.Last)]
         internal static class TradePricePatch
         {
             private static void Postfix(ref long __result)
@@ -132,6 +137,7 @@ namespace TraitsProbablyFun
 
         /// <summary>展示价：`GameItem.GetCurrentValue(...)`（GameItem.cs:1771-1814）。只改带事件的口径。</summary>
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetCurrentValue))]
+        [HarmonyPriority(Priority.Last)]
         internal static class DisplayPricePatch
         {
             private static void Postfix(bool includeEvents, ref long __result)
