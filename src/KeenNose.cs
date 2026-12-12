@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -30,6 +30,12 @@ namespace TraitsProbablyFun
 
         /// <summary>每个生效事件的交易奖励百分比（owner 定稿 2%）。</summary>
         internal const int PercentPerEvent = 2;
+
+        /// <summary>价格修正的重入深度：>0 表示本次求值已经在我们的 Adjust 里。</summary>
+        private static int _depth;
+
+        /// <summary>诊断日志的会话内去重集合（不进存档）。</summary>
+        private static readonly HashSet<string> _loggedKeys = new HashSet<string>();
 
         /// <summary>开局那瓶「用过两次」：满瓶 5 次 − 2 = 剩余 3 次。</summary>
         internal const int UsesAlreadySpent = 2;
@@ -84,6 +90,12 @@ namespace TraitsProbablyFun
                 if (!Active) return;
                 if (value <= 0) return;
 
+                // ⚠ 2026-12-11 玩家反馈（附了 IL 层定位）：「敏锐嗅觉导致所有东西价格持续下降」。
+                //   根因与烟草税同款：`GetCurrentValue` 在**单次求值**里会被别的 mod 重入调用多次，
+                //   而我们每次都拿「当前值」乘 ⇒ 1.02^n 连乘，玩家档里同一件货被修正 5000+ 次。
+                //   这里加**深度守卫**：重入时一律不改，只让最外层那一次生效。
+                if (_depth > 0) return;
+
                 int n = ActiveEventCount();
                 if (n <= 0) return;
 
@@ -91,11 +103,21 @@ namespace TraitsProbablyFun
                 if (buys == null) return;               // 判不出买卖方向 → 不动
 
                 double pct = PercentPerEvent * n * (buys.Value ? -1.0 : 1.0);
-                long adjusted = (long)Math.Round(value * (1.0 + pct / 100.0));
-                if (adjusted < 0) adjusted = 0;
-                value = adjusted;
+                // 熔断：单次修正幅度封顶 ±50%（正常情况下 2%×事件数远低于此），
+                // 防止任何未预见的循环把价格推到离谱。
+                if (pct > 50.0) pct = 50.0;
+                if (pct < -50.0) pct = -50.0;
 
-                LogOnce(where, n, buys.Value, pct, adjusted);
+                _depth++;
+                try
+                {
+                    long adjusted = (long)Math.Round(value * (1.0 + pct / 100.0));
+                    if (adjusted < 0) adjusted = 0;
+                    value = adjusted;
+                }
+                finally { _depth--; }
+
+                LogOnce(where, n, buys.Value, pct, value);
             }
             catch (Exception e)
             {
@@ -109,8 +131,11 @@ namespace TraitsProbablyFun
             try
             {
                 string key = where + "|" + n + "|" + (playerBuys ? "买" : "卖") + "|" + result;
-                if (ModData.GetBool(LogKey + "|" + key, false)) return;
-                ModData.SetBool(LogKey + "|" + key, true);
+                // ⚠ 2026-12-11 玩家反馈附带项：以前这里把去重键写进**存档 ModData**
+                //   （`dsp_keen_nose_log|…`），玩家档里积了 777 条并会持续增长。
+                //   去重只需要「本次会话内别刷屏」，改成内存集合、上限 200 条，不再污染存档。
+                if (_loggedKeys.Count > 200) _loggedKeys.Clear();
+                if (!_loggedKeys.Add(key)) return;
                 // 2026-12-11：改成无条件可见 —— 玩家报「事件在场但没有额外 2%」时，
                 //   这一行是唯一能分辨「事件数=0」「判不出买卖方向」「被别的补丁覆盖」的证据。
                 Debug.Log(Plugin.LogTag + " 敏锐嗅觉：" + where + " " + n + " 个生效事件 → "
