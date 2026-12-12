@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -49,6 +49,13 @@ namespace TraitsProbablyFun
 
         /// <summary>批发折扣（负数 = 降价 20%）。</summary>
         internal const int WholesaleDiscount = -20;
+
+        /// <summary>
+        /// 电话叫来时货上的**友情价**价格系数（owner 2026-12-13：-5%）。
+        /// 语义与 `Vanessa.PricePercent` 一致：正=加价 / 负=折扣；用法 `ItemFeatureList.Discount(FriendPricePercent)`
+        /// 再 `SetValueModifier(FriendPricePercent)`（原版工厂已设 preExposed，这里补 valueModifier 防「暴露后变回原价」）。
+        /// </summary>
+        internal const int FriendPricePercent = -5;
 
         /// <summary>13区卡特尔被举报时扣的治安部声望（owner 2026-12-09 原稿：扣 10 点）。</summary>
         internal const int CartelReportRepPenalty = 10;
@@ -215,10 +222,10 @@ namespace TraitsProbablyFun
             if (dict == null) return;
 
             int added = 0;
-            added += AddPhoneClient(dict, ButcherNumber, ButcherDialogId, "name_the_butcher");
-            added += AddPhoneClient(dict, LiBeiWenNumber, LiDialogId, "name_li_bei_wen");
-            added += AddPhoneClient(dict, CartelNumber, CartelDialogId, "name_cartel_handler");
-            added += AddPhoneClient(dict, GeorgioNumber, GeorgioDialogId, "name_georgio");
+            added += AddPhoneClient(dict, ButcherNumber, ButcherDialogId, "name_the_butcher", ButcherClientId);
+            added += AddPhoneClient(dict, LiBeiWenNumber, LiDialogId, "name_li_bei_wen", LiClientId);
+            added += AddPhoneClient(dict, CartelNumber, CartelDialogId, "name_cartel_handler", CartelClientId);
+            added += AddPhoneClient(dict, GeorgioNumber, GeorgioDialogId, "name_georgio", GeorgioClientId);
 
             if (added > 0)
             {
@@ -228,7 +235,7 @@ namespace TraitsProbablyFun
         }
 
         private static int AddPhoneClient(Dictionary<long, StorePhoneClient> dict,
-                                          long number, string dialogId, string locId)
+                                          long number, string dialogId, string locId, string courierId)
         {
             try
             {
@@ -242,6 +249,14 @@ namespace TraitsProbablyFun
                     phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
                     phoneState = StorePhoneClient.PhoneState.Regular,
                     dialedBefore = true,     // ← 必须 true，否则 ShownInPhoneBook() 返回 false（电话簿看不见）
+                    // ⚠ owner 2026-12-13：「为这些角色以电话叫来的方式来的时候，适配供货商、电话的有关特质的效果」。
+                    //   原版与电话挂钩的几个特质都是**按 alias 认人**的（`StorePhoneClient.alias` 里放
+                    //   「这通电话会把谁叫上门」的客户 id）：
+                    //     · 随叫随到（`SummonAnytime.IsPhoneAlias`）—— 只有 alias 命中才允许「立刻上门」；
+                    //     · 电话省钱 / 高昂话费（`PhoneFrugal.IsPhoneClientAtStore`）—— 同一套 alias 判据。
+                    //   以前这四个联系人 alias 是 null ⇒ 随叫随到对这四位完全不生效（打过去还是次日达）。
+                    //   现在把送货客户 id 写进去，这些特质就自动覆盖到经销商供货商。
+                    alias = new List<string> { courierId },
                 };
                 return 1;
             }
@@ -377,16 +392,9 @@ namespace TraitsProbablyFun
                 SetOrdered(courierId, true);                            // 标记「已下单、正在来」
                 DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：下单成功 " + courierId
                            + "（状态 → Cooldown " + client.currentCooldown + " 天）");
-
-                // 屠夫/李北文：第一次被叫来时若还没触发个人剧情，就顺手触发
-                if (string.Equals(courierId, ButcherClientId, StringComparison.Ordinal))
-                {
-                    MaybeTriggerPersonalStory("butcher", "首次叫货");
-                }
-                else if (string.Equals(courierId, LiClientId, StringComparison.Ordinal))
-                {
-                    MaybeTriggerPersonalStory("li", "首次叫货");
-                }
+                // ⚠ owner 2026-12-13：「触发点就是**首次到来**」——
+                //   个人剧情不再在下单时排，改到这位供货商**真的站到柜台前**那一刻（见
+                //   `ClearOrderedWhenArrivedPatch`，挂 `PlayerStore.GetNextClient`）。
             }
             catch (Exception e)
             {
@@ -432,6 +440,17 @@ namespace TraitsProbablyFun
                         {
                             SetOrdered(cid, false);
                             DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：已到场 " + cid + "，清除「已下单」标记");
+                            // owner 2026-12-13：「触发点就是**首次到来**」——
+                            //   个人剧情在这位供货商第一次真正到场时触发（一次性标记在
+                            //   `MaybeTriggerPersonalStory` 里，之后同一位不会再触发）。
+                            if (string.Equals(cid, ButcherClientId, StringComparison.Ordinal))
+                            {
+                                MaybeTriggerPersonalStory("butcher", "首次到场");
+                            }
+                            else if (string.Equals(cid, LiClientId, StringComparison.Ordinal))
+                            {
+                                MaybeTriggerPersonalStory("li", "首次到场");
+                            }
                             return;
                         }
                     }
@@ -590,7 +609,12 @@ namespace TraitsProbablyFun
             c.clientIntent = StoreClient.ClientIntent.SELLNBUY;
             c.wholesaleDiscount = WholesaleDiscount;
             c.isOfferWholesale = true;
-            c.isRegularSellDisable = true;
+            // owner 2026-12-13：**批发 + 单买都要**（「因为这些角色本身剧情中可以散卖东西」）。
+            //   这个字段的原版语义（`NegociationUIManager.cs:947`：`primaryButton.SetInteractable(
+            //   list.Count > 0 && !storeClient.isRegularSellDisable && …)`）= 普通成交按钮是否可用：
+            //   置 true 就只有「批发」一档可点（原版供货商送货员就是这么设的，`StoreClientListSupplier.cs:41`），
+            //   置 false 则**批发（-20%）与逐件购买并存**，与原版剧情里这些人物散卖货的口径一致。
+            c.isRegularSellDisable = false;
             c.SetBudget(200);
 
             c.mainDialogue.SetText(c.displayName, Txt.Get(dialog1))
@@ -661,7 +685,8 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 屠夫 / 李北文**第一次被叫来**时若还没触发过个人剧情，就直接触发（owner 2026-12-09）。
+        /// 屠夫 / 李北文**第一次真正到场**时若还没触发过个人剧情，就直接触发
+        /// （owner 2026-12-09 定稿，2026-12-13 明确触发点：「触发点就是首次到来」）。
         ///
         /// 用原版自己的剧情入口，不另造：
         ///   · 李北文：`StoreClientManager.cs:974-982` 读 `storeClientData.liNextVisitDay` / `liNextVisit`，
@@ -695,9 +720,25 @@ namespace TraitsProbablyFun
                 else if (string.Equals(which, "butcher", StringComparison.Ordinal))
                 {
                     if (store.wantedStatus != null && store.wantedStatus.TryGetValue("wanted2", out int v) && v == 1) return;
-                    mgr.AddNextClient(StoreClientListWanted.CreateWanted2());
+                    // ⚠ owner 2026-12-13：「如果没有相关特质的话，屠夫应该也是次日达」。
+                    //   以前这里是 `mgr.AddNextClient(CreateWanted2())`（= clientStack.Insert(0)），
+                    //   所以屠夫的个人剧情**当天就插队上门**，跟「电话叫来 → 次日达」的节奏不一致。
+                    //   现在：
+                    //     · 有「随叫随到」（`dsp_summon_anytime`）⇒ 保持立刻上门；
+                    //     · 没有 ⇒ 走原版未来队列 `QueueFuturClient("wanted2", 1)`（次日），
+                    //       "wanted2" 在原版 `StoreClientListDict.storeClientDict` 里已注册（CreateWanted2），
+                    //       所以明天由原版自己把人送来，不用我们造对象。
+                    if (SummonAnytime.Active)
+                    {
+                        mgr.AddNextClient(StoreClientListWanted.CreateWanted2());
+                        DiagSwitch.Log(Plugin.LogTag + " 屠夫：首次到场 → 已排入个人剧情（随叫随到 → 立刻上门）");
+                    }
+                    else
+                    {
+                        store.QueueFuturClient("wanted2", 1);
+                        DiagSwitch.Log(Plugin.LogTag + " 屠夫：首次到场 → 已排入个人剧情（次日达）");
+                    }
                     ModData.SetBool(key, true);
-                    DiagSwitch.Log(Plugin.LogTag + " 屠夫：首次叫货 → 已排入个人剧情（" + reason + "）");
                 }
             }
             catch (Exception e)
@@ -811,35 +852,117 @@ namespace TraitsProbablyFun
             };
         }
 
+        /// <summary>
+        /// 电话叫来的这四位给货打「**友情价 -5%**」（owner 2026-12-13：「这些角色以电话叫来时，物品 -5% 友情价
+        /// （参考凡妮莎的对应代码）」）。
+        ///
+        /// 照 `Vanessa.PlaceAiModules` 的原版工厂写法（不要自己拼 ItemFeature）：
+        ///   · `ItemFeatureList.Discount(-5)` —— 就是原版 `EquipmentCondition.Discount()` /
+        ///     「批发·清仓折扣」共用的那一个：`FeatureType.TemporaryBuying` / identifier &amp; category = "discount" /
+        ///     valueStage = Market / isFeatureMatch = true，并已 `SetPreExposedValueMod(-5)`；
+        ///   · 再补一刀 `SetValueModifier(-5)`（技能 §46.1）：`ItemFeature.GetCurrentValueMod` 未暴露时读
+        ///     preExposeValueModifier、被顾客/放大镜**暴露后**读 valueModifier，工厂只设了前者。
+        /// 标签沿用梵妮莎那条本地化键 `dsp_vanessa_friend_price`（=「友情价」，12 语已存在），不新增键。
+        ///
+        /// 生命周期：`TemporaryBuying` 在成交完成时由原版清掉（`PlayerStore.cs:3167` 等），
+        /// 所以折扣只作用于这次议价/成交，买走后不会留在物品上 —— 与梵妮莎那边的口径一致。
+        /// </summary>
+        internal static void ApplyFriendPrice(GameItem item)
+        {
+            if (item == null) return;
+            try
+            {
+                var f = ItemFeatureList.Discount(FriendPricePercent);
+                try { f.SetValueModifier(FriendPricePercent); } catch { }
+                try
+                {
+                    string label = Txt.Get("dsp_vanessa_friend_price");
+                    if (string.IsNullOrEmpty(label) || label == "dsp_vanessa_friend_price") label = "友情价";
+                    f.SetPublicDisplay(label);
+                    f.SetActualDisplay(label);
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：友情价标签失败 " + e.Message); }
+                item.AddItemFeature(f);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：友情价特征挂载失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 上货前护栏：物品**显示名为空**（含造不出来、或本地化缺键）就不上柜台，并记一行日志。
+        /// 玩家报「乔治奥带来一个显示错误的无价值物品」的通用防线 —— 以后不必逐个猜是哪个 id。
+        /// </summary>
+        private static void AddStrict(string id, string kind)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            GameItem item = null;
+            try
+            {
+                item = DirectoryMaster.Item(id);
+                if (item == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商供货商：乔治奥的" + kind + " id=" + id + " 造不出来，跳过");
+                    return;
+                }
+                string shown = null;
+                try { shown = item.name; } catch { }
+                if (string.IsNullOrEmpty(shown))
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商供货商：乔治奥的" + kind + " id=" + id
+                                    + " 显示名为空（本地化缺键/占位物品），跳过");
+                    try { item.Destroy(); } catch { }
+                    return;
+                }
+                PlayerStore.Instance.AddDirectSellingItemToTable(item);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：乔治奥的" + kind + " id=" + id + " 上货失败 " + e.Message);
+                try { if (item != null) item.Destroy(); } catch { }
+            }
+        }
+
         private static void DeliverGeorgioStock()
         {
             try
             {
                 var store = PlayerStore.Instance;
                 if (store == null) return;
-                // 奢侈品 2~3 件 —— id 全部来自原版注册表（先前写的 luxury_watch/gold_necklace 等**不存在**）
+                // 奢侈品 2~3 件 —— id 全部来自原版注册表
+                // ⚠ 2026-12-12 玩家 RUST流风：「乔治奥会带来一个显示错误的无价值物品」。
+                //   嫌疑 id `luxury_supply_crate`：本会话早前已记录它走
+                //   `ContainerItemDirectory.LuxurySupplyCrate()` 会撞
+                //   `MissingMethodException: GameItem.ReadTagInt`（新版删掉了该 API，别的 mod 因此崩过），
+                //   所以从货单里摘掉。其余 id 保留。
                 var luxury = new List<string>
                 {
+                    // 2026-12-12 owner「池子少」：按原版 `StoreClientList.CreateThief()` 的奢侈品货单扩池
+                    // （turbo_booster_adv / module_programmer / scratcher_stack 三个 id 均出自那份 5% 概率货单，已核实存在）。
                     "bottled_water_premium", "neuroactive_perfume", "pheromone_perfume",
                     "self_refilling_neuroactive_perfume", "skincare_cream",
-                    "luxury_supply_crate", "portable_water_purifier",
+                    "portable_water_purifier", "turbo_booster_adv",
+                    "module_programmer", "scratcher_stack",
                 };
-                int n = RNG.GetRandomInt(2, 3);
+                int n = RNG.GetRandomInt(2, 3);   // 件数回到原口径；owner 说的是池子少，不是件数
                 for (int i = 0; i < n; i++)
                 {
-                    store.AddDirectSellingItemToTable(RNG.GetRandomElement(luxury));
+                    AddStrict(RNG.GetRandomElement(luxury), "奢侈品");
                 }
 
-                // 各种废料 2~4 件 —— 同样全部核实存在（junk_part 不存在，换成 trash_pile / debris_pile1）
+                // 各种废料 2~4 件
+                // ⚠ 2026-12-12 玩家 RUST流风：「乔治奥会带来**囤积癖的垃圾堆**」——
+                //   就是 `trash_pile` / `debris_pile1`，两者属于囤积癖那套，已摘掉。
                 var scrap = new List<string>
                 {
                     "scrap_metal", "system_module_corrupt", "system_module_ruined",
-                    "furnace_module_junk", "trash_pile", "debris_pile1",
+                    "furnace_module_junk",
                 };
                 int m = RNG.GetRandomInt(2, 5);
                 for (int i = 0; i < m; i++)
                 {
-                    store.AddDirectSellingItemToTable(RNG.GetRandomElement(scrap));
+                    AddStrict(RNG.GetRandomElement(scrap), "废料");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：乔治奥上货失败 " + e.Message); }

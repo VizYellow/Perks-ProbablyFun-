@@ -155,6 +155,11 @@ namespace TraitsProbablyFun
                             phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
                             phoneState = StorePhoneClient.PhoneState.Regular,
                             dialedBefore = true,   // 不置 true 电话簿里看不见
+                            // owner 2026-12-13：电话叫来的这些角色也要吃「电话相关特质」的效果。
+                            //   随叫随到（`SummonAnytime.IsPhoneAlias`）与电话省钱/高昂话费
+                            //   （`PhoneFrugal.IsPhoneClientAtStore`）都只认 `StorePhoneClient.alias` 里的客户 id，
+                            //   这里把「这通电话叫上门的那位」写进去（原版角色自己的 id，如 retired_farmer）。
+                            alias = new List<string> { row.ClientId },
                         };
                     }
 
