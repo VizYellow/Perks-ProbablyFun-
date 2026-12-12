@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -150,8 +150,23 @@ namespace TraitsProbablyFun
                 if (mine == null) return;
 
                 // 只有「今晚被勾选 + 清洁服务也开着」才清
-                if (!mine.unlocked || !mine.isUsing) return;
-                if (!JanitorialOn()) return;
+                // ⚠ 2026-12-13：不加日志的话「没清」永远查不出来是勾选没生效还是判据跳过，
+                //   所以每条提前返回都留一行（玩家再报时直接看这三行）。
+                if (!mine.unlocked)
+                {
+                    Debug.Log(Plugin.LogTag + " 走私垃圾桶：今晚没清 —— 清洁服务没开（本项未解锁）");
+                    return;
+                }
+                if (!mine.isUsing)
+                {
+                    Debug.Log(Plugin.LogTag + " 走私垃圾桶：今晚没清 —— 玩家没勾选「清除垃圾桶内物品」（默认关、只当晚生效）");
+                    return;
+                }
+                if (!JanitorialOn())
+                {
+                    Debug.Log(Plugin.LogTag + " 走私垃圾桶：今晚没清 —— 夜间清洁服务当前没有开启");
+                    return;
+                }
 
                 _runningTonight = true;
                 try
@@ -172,26 +187,45 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>清空垃圾桶内容物；危险废料与暗格里的东西跳过（与原版 ClearTrash 同口径）。</summary>
+        /// <summary>
+        /// 清空垃圾桶内容物；危险废料与走私暗格本体跳过（与原版 `ClearTrash` 同口径）。
+        ///
+        /// ⚠ 2026-12-13 玩家無垢 / 做减求空：「選了走私垃圾桶 + 清潔服務 + 清潔垃圾桶還是不會清理，
+        ///   本來想玩開箱的，但現在沒辦法清理報廢的箱子了」。
+        ///   根因：以前对**容器**（开箱者开完的报废箱子 `loot_crate_*`、背包等）直接 `it.Destroy()`，
+        ///   而「还有内含物的容器」这一下会失败（或者只把外壳删掉留下内含物），异常被吞掉 ⇒
+        ///   玩家看到的就是「清完还是原样、件数 0」。现在改成**先清容器内的东西、再删容器本身**。
+        ///   顺带每次都打一行「看到 N 件 / 清掉 M 件 / 跳过 K 件（危险废料 a、暗格 b、失败 c）」，
+        ///   下次再报同类问题时一眼能定性。
+        /// </summary>
         private static int ClearTrashcanContents()
         {
-            int n = 0;
+            int n = 0, seen = 0, hazard = 0, kept = 0, failed = 0;
             try
             {
                 var entry = EmporiumEntry.Instance;
                 var inv = entry != null ? entry.trashcanInvElement : null;
-                if (inv == null) return 0;
+                if (inv == null)
+                {
+                    Debug.Log(Plugin.LogTag + " 走私垃圾桶：找不到垃圾桶库存，今晚没清");
+                    return 0;
+                }
 
                 System.Collections.Generic.List<GameItem> items = null;
                 try { items = GraphUtils.FindAllChildrenType<GameItem>(inv); }
                 catch { try { items = inv.childItems; } catch { } }
-                if (items == null) return 0;
+                if (items == null)
+                {
+                    Debug.Log(Plugin.LogTag + " 走私垃圾桶：取不到垃圾桶内容物列表，今晚没清");
+                    return 0;
+                }
 
                 // 倒序删，避免边遍历边改集合
                 for (int i = items.Count - 1; i >= 0; i--)
                 {
                     var it = items[i];
                     if (it == null) continue;
+                    seen++;
                     try
                     {
                         // ⚠ 判据**照抄原版** `PlayerStore.ClearTrash`（:2075）：
@@ -200,19 +234,60 @@ namespace TraitsProbablyFun
                         //   危险废料的真判据是 `GeneralHelper.IsHazardousWaste`；而「保留」判据
                         //   `IsKeptInTrash`（:2083-2090）认的是 **`smuggler_bay_mod`**（走私暗格那个 mod
                         //   本体及其子物品），不是暗格库存 id。用错会把危险废料和暗格本体一起清掉。
-                        if (GeneralHelper.IsHazardousWaste(it)) continue;
-                        if (it.IsID("smuggler_bay_mod")) continue;
+                        if (GeneralHelper.IsHazardousWaste(it)) { hazard++; continue; }
+                        if (it.IsID("smuggler_bay_mod")) { kept++; continue; }
                         var keptParent = GraphUtils.FindParentType(it,
                             (GameItem parent) => parent.IsID("smuggler_bay_mod"));
-                        if (keptParent != null) continue;
-                        it.Destroy();
-                        n++;
+                        if (keptParent != null) { kept++; continue; }
+                        if (DestroyWithContents(it)) n++;
+                        else failed++;
                     }
-                    catch { }
+                    catch { failed++; }
+                }
+                Debug.Log(Plugin.LogTag + " 走私垃圾桶：清桶 —— 看到 " + seen + " 件，清掉 " + n
+                          + " 件；跳过 " + hazard + " 件危险废料 / " + kept + " 件暗格本体，失败 " + failed + " 件");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：清桶异常 " + e.Message);
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// 删掉一件物品**连同它的内含物**：容器（报废的箱子 / 背包 / 储藏格子）直接删会失败，
+        /// 所以先把里面的东西递归删掉，再删容器本身。返回是否删除成功。
+        /// </summary>
+        private static bool DestroyWithContents(GameItem it)
+        {
+            if (it == null) return false;
+            int guard = 0;
+            try
+            {
+                // 递归上限防环（容器套容器，正常不会超过 8 层）
+                while (guard++ < 8)
+                {
+                    System.Collections.Generic.List<GameItem> kids = null;
+                    try { kids = GraphUtils.FindAllChildrenType<GameItem>(it); } catch { kids = null; }
+                    if (kids == null || kids.Count == 0) break;
+                    bool removed = false;
+                    for (int k = kids.Count - 1; k >= 0; k--)
+                    {
+                        var kid = kids[k];
+                        if (kid == null || ReferenceEquals(kid, it)) continue;
+                        try { kid.Destroy(); removed = true; } catch { }
+                    }
+                    if (!removed) break;
                 }
             }
             catch { }
-            return n;
+            try { it.Destroy(); return true; }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：销毁 " + (it.identifier ?? "?")
+                                 + " 失败（多半是容器还有内含物） " + e.Message);
+                return false;
+            }
         }
 
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]

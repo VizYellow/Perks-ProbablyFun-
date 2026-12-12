@@ -816,8 +816,8 @@ namespace TraitsProbablyFun
                 //   · nightmare_dust  ×1 （75~95%，少量）
                 //   ⚠ 不再用 MedPool() 随机池：里面混着 pink_injector / black_injector /
                 //     large_purple_injector / nudka，那些不属于卡特尔的货。
-                for (int i = 0; i < 10; i++) SpawnDrug("dream_dust", 80, 95);
-                for (int i = 0; i < 2; i++) SpawnDrug("fanta_pill", 75, 95);
+                for (int i = 0; i < Bill(10); i++) SpawnDrug("dream_dust", 80, 95);
+                for (int i = 0; i < Bill(2); i++) SpawnDrug("fanta_pill", 75, 95);
                 SpawnDrug("nightmare_dust", 75, 95);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：卡特尔上货失败 " + e.Message); }
@@ -945,7 +945,7 @@ namespace TraitsProbablyFun
                     "portable_water_purifier", "turbo_booster_adv",
                     "module_programmer", "scratcher_stack",
                 };
-                int n = RNG.GetRandomInt(2, 3);   // 件数回到原口径；owner 说的是池子少，不是件数
+                int n = Bill(RNG.GetRandomInt(2, 3));   // 件数回到原口径；owner 说的是池子少，不是件数（「令人心疼的话费」开着时 +50%）
                 for (int i = 0; i < n; i++)
                 {
                     AddStrict(RNG.GetRandomElement(luxury), "奢侈品");
@@ -959,7 +959,7 @@ namespace TraitsProbablyFun
                     "scrap_metal", "system_module_corrupt", "system_module_ruined",
                     "furnace_module_junk",
                 };
-                int m = RNG.GetRandomInt(2, 5);
+                int m = Bill(RNG.GetRandomInt(2, 5));
                 for (int i = 0; i < m; i++)
                 {
                     AddStrict(RNG.GetRandomElement(scrap), "废料");
@@ -1020,12 +1020,12 @@ namespace TraitsProbablyFun
             var store = PlayerStore.Instance;
             if (store == null) return;
             // 奥克莫吸 ×10，按street standard（60~80%）铺纯度
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < Bill(10); i++)
             {
                 try { store.AddDirectSellingItemToTable(MakeStreetDrug("pink_alt_injector")); } catch { }
             }
             // 咖啡片 ×10（非化学成品，直接上货）
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < Bill(10); i++)
             {
                 try { store.AddDirectSellingItemToTable("caffeine_pill"); } catch { }
             }
@@ -1054,14 +1054,39 @@ namespace TraitsProbablyFun
             DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：屠夫上货 " + n + " 件畜产（生肉/小生肉/脂肪/下水）");
         }
 
-        /// <summary>屠夫的畜产货单（数量为原版「大档」12 件的口径）。</summary>
+        /// <summary>
+        /// 「令人心疼的话费」（`dsp_phone_frugal`）对**这四位**同样生效（owner 2026-12-13：「令人心疼的话费要生效」）。
+        ///
+        /// 该特质的原版口径：打电话 -10 信用点；**电话上门服务的商品 +50%、预算 +25%**。
+        /// 预算那半条不用我们管 —— `PhoneFrugal` 挂的是 `StoreClient.SetBudget` 的 Prefix，
+        /// 而我们已经把这四位的送货客户 id 写进了电话联系人的 `alias`（`AddPhoneClient` 里），
+        /// 所以 `IsPhoneSummoned` 命中、预算自动 +25%。
+        /// 商品那半条 `PhoneFrugal` 是靠 `GetPlan` 里写死的原版单次件数（啤酒/梦尘/矿/粉针）来补的，
+        /// 我们这四家的货单不在那张表里 ⇒ 在这里按同一口径 **ceil(1.5N)** 自己补。
+        /// </summary>
+        private static int Bill(int n)
+        {
+            if (n <= 0) return 0;
+            try
+            {
+                if (!StartingOptions.Has(StartingOptions.PerkPhoneFrugal)) return n;
+                if (!PhoneFrugal.IsPhoneSummoned(ButcherClientId)
+                    && !PhoneFrugal.IsPhoneSummoned(LiClientId)
+                    && !PhoneFrugal.IsPhoneSummoned(CartelClientId)
+                    && !PhoneFrugal.IsPhoneSummoned(GeorgioClientId)) return n;
+                return Mathf.CeilToInt(n * 1.5f);
+            }
+            catch { return n; }
+        }
+
+        /// <summary>屠夫的畜产货单（数量为原版「大档」12 件的口径；「令人心疼的话费」开着时 +50%）。</summary>
         private static List<string> ButcherStock()
         {
             var list = new List<string>();
-            for (int i = 0; i < 4; i++) list.Add("raw_meat");        // 159 / 件
-            for (int i = 0; i < 4; i++) list.Add("small_raw_meat");  // 65
-            for (int i = 0; i < 2; i++) list.Add("fat_meat");        // 40
-            for (int i = 0; i < 2; i++) list.Add("meat_scrap");      // 12
+            for (int i = 0; i < Bill(4); i++) list.Add("raw_meat");        // 159 / 件
+            for (int i = 0; i < Bill(4); i++) list.Add("small_raw_meat");  // 65
+            for (int i = 0; i < Bill(2); i++) list.Add("fat_meat");        // 40
+            for (int i = 0; i < Bill(2); i++) list.Add("meat_scrap");      // 12
             return list;
         }
 

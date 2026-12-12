@@ -63,6 +63,9 @@ namespace TraitsProbablyFun
             return true;
         }
 
+        // ⚠ owner 2026-12-13 明确：**八部职业电话叫来的原版角色不给 -5%**（「3 不要」）。
+        //   所以这里只有「批发供货商」一条判据，不做 alias 扩展。
+
         /// <summary>当前正在接待的那位是不是这种送货员。</summary>
         internal static bool IsWholesaleSupplierNow()
         {
