@@ -80,6 +80,27 @@ namespace TraitsProbablyFun
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMutualChoice);
 
         /// <summary>
+        /// 抽到的客人「想买的类型」里，有没有跟刚走掉那位重叠的。
+        /// owner 2026-12-13：「生成这个客人的时候选择的范围不包含任何刚刚想买的东西的类型」——
+        /// 所以这里只做**判断**，判断结果决定「这位候选要不要丢掉重抽」，绝不去改客人的字段。
+        /// </summary>
+        private static bool OverlapsDeparting(StoreClient cand, System.Collections.Generic.List<string> departing)
+        {
+            if (cand == null) return false;
+            if (departing == null || departing.Count == 0) return false;
+            System.Collections.Generic.List<string> own = null;
+            try { own = cand.clientBuyingTagList; } catch { }
+            if (own == null || own.Count == 0) return false;     // 纯卖家 / 没有购买类型 ⇒ 不算重叠
+            for (int i = 0; i < own.Count; i++)
+            {
+                string t = own[i];
+                if (string.IsNullOrEmpty(t)) continue;
+                if (departing.Contains(t)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// **真正的成交判据**：原版只要**卖出一件东西**就会走
         /// `PlayerStore.PerformOnSoldCheck(GameItem item, StoreClient currentClient)`（现装 DLL `:2982`）。
         ///
@@ -192,55 +213,47 @@ namespace TraitsProbablyFun
                         return;
                     }
 
-                    var fresh = mgr.PickClient();
+                    // owner 2026-12-13 明确口径：**在「生成这位新客人」的时候就筛掉它** ——
+                    //   候选取样范围里不要包含「任何刚走掉那位想买的类型」，抽到重叠的就重抽，
+                    //   不是先抽一个再把类型塞进它的黑名单。
+                    //
+                    // 为什么要这样改（两轮玩家反馈的教训）：
+                    //   · 旧做法（0.9.881）：抽完再往新客人的 `clientBlackTagList` 里灌走掉那位的购买类型
+                    //     ⇒ 新客人自己也可能买这些类型，于是它「感兴趣」和「限制条件」自相矛盾，可卖 0
+                    //     （玩家妄聞羽：「只增加了限制但沒保證他有其他需求」）。
+                    //   · 半修（`c005cba`）：跳过与新客人自己购买表重叠的类型 ⇒ 不再自相矛盾，
+                    //     但本质还是「事后改黑名单」，抽到重叠客人时这条规则等于没生效。
+                    //   · 现在：**在取样阶段过滤**——抽到「想买走掉那位想要的东西」的客人就丢掉重抽（最多 8 次），
+                    //     抽到不重叠的才用。新客人保有自己的真实需求，全程不改它的任何字段。
+                    var leftTags = client.clientBuyingTagList;
+                    StoreClient fresh = null;
+                    string pickLog = "";
+                    try
+                    {
+                        for (int attempt = 0; attempt < 8; attempt++)
+                        {
+                            var cand = mgr.PickClient();
+                            if (cand == null) break;
+                            fresh = cand;
+                            if (!OverlapsDeparting(cand, leftTags))
+                            {
+                                pickLog = attempt == 0 ? "一次抽中" : ("抽了 " + (attempt + 1) + " 次才抽到不重叠的");
+                                break;
+                            }
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 双向选择：抽新顾客失败 " + e.Message);
+                    }
+
                     if (fresh == null)
                     {
                         DiagSwitch.Log(Plugin.LogTag + " 双向选择：这一轮没抽到可用的顾客，今天不补");
                         return;
                     }
 
-                    // ⚠ 2026-12-11 owner：补进来的顾客要放到**队列第一位**，不是最后。
-                    //   `AddClient` 是追加到队尾；`AddNextClient` 内部是 `clientStack.Insert(0, …)`
-                    //   （与「展示柜吸引来的顾客插队」同一个落点）。
-                    // 2026-12-11 owner：「拒绝的顾客类型」= 触发双向选择、没成交就走的那位。
-                    //   新补进来的顾客**不得购买那位会买的任何类型物品** ⇒ 把那些类型塞进它的黑名单
-                    //   （`StoreClient.clientBlackTagList`，现装 DLL 里 `IsClientRefusingItem` 读的就是它）。
-                    try
-                    {
-                        var leftTags = client.clientBuyingTagList;
-                        if (leftTags != null && leftTags.Count > 0 && fresh.clientBlackTagList != null)
-                        {
-                            // ⚠ 2026-12-12 玩家「那就这样吧」：补进来的顾客自己的购买表被自己拉黑。
-                            //   走掉那位买 A/B/C，新顾客自己也要买 B ⇒ 以前把 B 一起塞进黑名单，
-                            //   于是同一位顾客同时显示「感兴趣：B」和「限制条件：B」，可卖数量 0、成交按钮变灰。
-                            //   规格（owner 2026-12-11）是「新顾客不得购买**走掉那位会买的**类型」，
-                            //   不是「新顾客不得购买自己会买的类型」⇒ 与新顾客自己的购买表重叠的类型必须跳过。
-                            var ownTags = fresh.clientBuyingTagList;
-                            int added = 0, skipped = 0;
-                            for (int t = 0; t < leftTags.Count; t++)
-                            {
-                                string tag = leftTags[t];
-                                if (string.IsNullOrEmpty(tag)) continue;
-                                if (ownTags != null && ownTags.Contains(tag)) { skipped++; continue; }
-                                if (!fresh.clientBlackTagList.Contains(tag))
-                                {
-                                    fresh.clientBlackTagList.Add(tag);
-                                    added++;
-                                }
-                            }
-                            if (added > 0 || skipped > 0)
-                            {
-                                DiagSwitch.Log(Plugin.LogTag + " 双向选择：新顾客拉黑 " + added
-                                          + " 个类型（走掉那位会买的：" + string.Join(",", leftTags.ToArray())
-                                          + (skipped > 0 ? "；另有 " + skipped + " 个类型与新顾客自己的购买表重叠，已跳过" : "")
-                                          + "）");
-                            }
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        Debug.LogWarning(Plugin.LogTag + " 双向选择：设置黑名单失败 " + e.Message);
-                    }
+                    // （黑名单那一段已删除：owner 2026-12-13 的口径是在**取样阶段**过滤，不改客人字段。）
 
                     mgr.AddNextClient(fresh);
                     if (_addedDay != today) { _addedDay = today; _added.Clear(); }
@@ -249,7 +262,7 @@ namespace TraitsProbablyFun
                     ModData.SetInt(CountKey, used + 1);
                     DiagSwitch.Log(Plugin.LogTag + " 双向选择：" + (client.displayName ?? client.identifier)
                               + " 没成交就走了 → 队列补一名顾客（今天第 " + (used + 1) + "/" + PerDay
-                              + " 次，第 " + today + " 天，营业中）");
+                              + " 次，第 " + today + " 天，营业中；" + (string.IsNullOrEmpty(pickLog) ? "取样 8 次仍全部重叠，用了最后那位" : pickLog) + "）");
                 }
                 catch (Exception e)
                 {
