@@ -637,3 +637,4 @@ dsp_no_trash_clear_service,Oprozniac kosz na smieci
 dsp_jackie_no_candidate,Tym razem nie znaleziono pasujacej broni, nic nie powstało.
 dsp_jackie_create_failed,Nie udalo sie utworzyc broni (byc moze zmienil ja inny mod), to laczenie nie powiodło sie.
 dsp_jackie_merge_failed,To laczenie sie nie powiodło.
+dsp_trash_chute_no_stash,Kryjowka na wysypisku jest niedostepna (brak lub nie naprawiona), wiec nic nie wysypano.

@@ -628,3 +628,4 @@ dsp_no_trash_clear_service,清除垃圾桶内物品
 dsp_jackie_no_candidate,这次没找到匹配的武器，没能拼出来。
 dsp_jackie_create_failed,武器没造出来（可能被别的模组改过），这次拼合失败。
 dsp_jackie_merge_failed,这次拼合没有成功。
+dsp_trash_chute_no_stash,垃圾场暗格不可用（找不到或还没修好），这次倾倒没能进行。

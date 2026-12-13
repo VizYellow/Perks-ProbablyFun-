@@ -629,3 +629,4 @@ dsp_no_trash_clear_service,Empty the trash can
 dsp_jackie_no_candidate,No matching weapon was found this time, so nothing was made.
 dsp_jackie_create_failed,The weapon could not be created (another mod may have altered it), so this merge failed.
 dsp_jackie_merge_failed,This merge did not succeed.
+dsp_trash_chute_no_stash,The landfill stash is unavailable (missing or not repaired yet), so nothing was dumped.

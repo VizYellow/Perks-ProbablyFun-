@@ -637,3 +637,4 @@ dsp_no_trash_clear_service,Vaciar el cubo de basura
 dsp_jackie_no_candidate,Esta vez no se encontro un arma compatible, no se fabrico nada.
 dsp_jackie_create_failed,No se pudo crear el arma (puede que otro mod la haya modificado); esta fusion ha fallado.
 dsp_jackie_merge_failed,Esta fusion no ha tenido exito.
+dsp_trash_chute_no_stash,El escondite del vertedero no esta disponible (falta o aun no esta reparado), asi que no se volco nada.

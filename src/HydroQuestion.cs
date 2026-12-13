@@ -163,6 +163,27 @@ namespace TraitsProbablyFun
         /// （玩家 伊尔果 2026-11-20 截图报的就是这条）。
         /// </summary>
         internal static bool CanUpgradeOutput() => PerkOn && ModData.GetInt(OutExtraKey, 0) < MaxOutputExtraCols;
+        /// <summary>一件「标准废金属」的基准价（`scrap_metal` 的 unitValue = 10）。</summary>
+        private const int ScrapBaseValue = 10;
+
+        /// <summary>单件物品最多折算几份废金属（防止离谱高价物一次加满）。</summary>
+        private const int MaxScrapUnitsPerItem = 6;
+
+        /// <summary>把这件「废金属类」物品折算成几份废金属（按价值；不足一份按一份算）。</summary>
+        private static int ScrapUnits(GameItem scrap)
+        {
+            try
+            {
+                if (scrap == null) return 1;
+                long v = scrap.unitValue;
+                int n = (int)(v / ScrapBaseValue);
+                if (n < 1) n = 1;
+                if (n > MaxScrapUnitsPerItem) n = MaxScrapUnitsPerItem;
+                return n;
+            }
+            catch { return 1; }
+        }
+
         internal static bool CanUpgradeSeedsByElec() => PerkOn && ModData.GetInt(ElecExtraKey, 0) < ElecSlotsMax;
         internal static bool CanUpgradeSeedsByIngot() => PerkOn && ModData.GetInt(IngotExtraKey, 0) < IngotSlotsMax;
 
@@ -517,17 +538,25 @@ namespace TraitsProbablyFun
                     {
                         try
                         {
-                            if (src == null || !PerkOn) return false;
-                            if (!(IsFaucet(tgt) || IsHydroManual(tgt))) return false;
-                            string id = src.identifier;
+                            // ⚠⚠ 2026-12-13 P0 回归（我自己 0.9.889 引入）：
+                            //   `GameItem.MayTarget/CanTarget` 的 **AND 链**里包含目标侧委托
+                            //   （`flag = flag & obj2 & flag3`，见现装 DLL GameItem.cs:1075/1126），
+                            //   所以目标侧返回 false 会**否掉整条判定**，不是「不参与」。
+                            //   这里以前对非营养片来源返回 false ⇒ 金属锭 / 废金属 / 种子全部被否掉，
+                            //   表现为「拖不上水龙头、也没有提示」（玩家报「不能用金属锭扩容」）。
+                            //   现在：非营养片来源一律 **true（放行、不表态）**，交给各自的判据去决定。
+                            if (src == null || !PerkOn) return true;
+                            if (!(IsFaucet(tgt) || IsHydroManual(tgt))) return true;
+                            string id = null;
+                            try { id = src.identifier; } catch { return true; }
                             bool ok = string.Equals(id, NutrientTabletId, StringComparison.Ordinal)
                                    || string.Equals(id, NutrientBottleId, StringComparison.Ordinal);
                             // ⚠ 2026-12-13 P0：这里**必须**严格只认营养片/营养片瓶。
                             //   以前只有这一句 `if (!ok) return false;` 之后的 return CanUpgradeSpeed()，
                             //   而它上方那一版漏了 `ok` 判断（见 ConsumeTablet 里的详细说明），
                             //   导致任何物品（水瓶/水箱）拖到龙头上都被放行、随后被当营养片销毁。
-                            if (!ok) return false;
-                            return CanUpgradeSpeed();
+                            if (!ok) return true;          // 不是改造材料：放行、不表态
+                            return CanUpgradeSpeed();      // 是营养片/瓶：满了才拒绝
                         }
                         catch { return false; }
                     };
@@ -690,12 +719,17 @@ namespace TraitsProbablyFun
             try
             {
                 if (!Active || !CanUpgradeOutput()) return;
-                int extra = Math.Min(MaxOutputExtraCols, ModData.GetInt(OutExtraKey, 0) + 2);
+                // ⚠ 2026-12-13 玩家：「用水管水培的废金属压块升级时，会把整个压块视为一个废金属」。
+                //   以前这里**按件**一律 +2 列，与物品价值无关；压块（45）比废金属（10）贵 4 倍多，
+                //   却同样只 +2 列。改成按**价值折算件数**：unitValue / 废金属基准价。
+                int units = ScrapUnits(scrap);
+                int extra = Math.Min(MaxOutputExtraCols, ModData.GetInt(OutExtraKey, 0) + 2 * units);
                 ModData.SetInt(OutExtraKey, extra);
                 StartingPerkContent.ConsumeUpgradeMaterial(scrap);
                 ApplyOutputShape();
                 PlayUpgradeSound();
-                DiagSwitch.Log(Plugin.LogTag + " 水管水培：废金属改造 → 输出区 " + OutputCols() + " 列");
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：废金属改造（" + units + " 件份）→ 输出区 "
+                          + OutputCols() + " 列");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：废金属改造失败 " + e.Message); }
         }

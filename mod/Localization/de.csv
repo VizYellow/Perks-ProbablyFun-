@@ -637,3 +637,4 @@ dsp_no_trash_clear_service,Muelltonne leeren
 dsp_jackie_no_candidate,Diesmal wurde keine passende Waffe gefunden, es wurde nichts hergestellt.
 dsp_jackie_create_failed,Die Waffe konnte nicht erzeugt werden (moeglicherweise von einer anderen Mod veraendert); diese Zusammenfuehrung ist fehlgeschlagen.
 dsp_jackie_merge_failed,Diese Zusammenfuehrung war nicht erfolgreich.
+dsp_trash_chute_no_stash,Das Versteck auf der Deponie ist nicht verfuegbar (fehlt oder ist noch nicht repariert), daher wurde nichts abgeladen.

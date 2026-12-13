@@ -630,3 +630,4 @@ dsp_no_trash_clear_service,Esvaziar a lixeira
 dsp_jackie_no_candidate,Nenhuma arma compativel foi encontrada desta vez, nada foi criado.
 dsp_jackie_create_failed,Nao foi possivel criar a arma (outro mod pode ter alterado), esta fusao falhou.
 dsp_jackie_merge_failed,Esta fusao nao teve sucesso.
+dsp_trash_chute_no_stash,O esconderijo do aterro nao esta disponivel (ausente ou ainda nao reparado), entao nada foi despejado.

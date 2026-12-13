@@ -101,6 +101,18 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>玩家可见提示（取不到文案就静默，不影响功能）。</summary>
+        private static void NotifyPlayer(string key)
+        {
+            try
+            {
+                string msg = Txt.Get(key);
+                if (string.IsNullOrEmpty(msg) || msg == key) return;
+                StoreUIManager.Instance?.Notify(msg);
+            }
+            catch { }
+        }
+
         /// <summary>在官方的「暗格停放处」里找出暗格物品（按 `HIDDEN_STASH_TAG` 认，不按名字）。</summary>
         private static GameItem FindStash()
         {
@@ -152,6 +164,25 @@ namespace TraitsProbablyFun
             private static void Postfix() { EnsureStashRepaired("换天"); }
         }
 
+        /// <summary>
+        /// ⚠ 2026-12-13 玩家「垃圾管道用不了」：修复只挂在 `StartDay` 上，
+        ///   若游戏生成/摆放暗格晚于那次调用，暗格就一直停在**未维修（锁着）**状态，
+        ///   玩家右键「倾倒」也搬不进去（`mayInventoryAddItemFunc` 会拒绝）。
+        ///   这里补两个更靠后的自愈点：真换天（BeginDay）与开门（OpenShutter）。
+        ///   整个 `EnsureStashRepaired` 是幂等的，多跑不会重复发放。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayRepairPatch
+        {
+            private static void Postfix() { EnsureStashRepaired("换天·BeginDay"); }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.OpenShutter))]
+        internal static class OpenShutterRepairPatch
+        {
+            private static void Postfix() { EnsureStashRepaired("开门"); }
+        }
+
         // ---------------------------------------------------------------- ② 倾倒
 
         /// <summary>
@@ -184,7 +215,10 @@ namespace TraitsProbablyFun
                 var stash = FindStash();
                 if (stash == null)
                 {
-                    DiagSwitch.Warn(Plugin.LogTag + " 垃圾管道：找不到垃圾场暗格，本次倾倒取消");
+                    // ⚠ 2026-12-13 玩家「垃圾管道用不了」：这里以前只写 DiagSwitch（默认关闭），
+                    //   玩家点「倾倒」看到的就是「什么都没发生」。改成玩家可见提示。
+                    Debug.LogWarning(Plugin.LogTag + " 垃圾管道：找不到垃圾场暗格，本次倾倒取消");
+                    NotifyPlayer("dsp_trash_chute_no_stash");
                     return;
                 }
                 GameInventory stashInv = null;
@@ -192,7 +226,8 @@ namespace TraitsProbablyFun
                 catch { }
                 if (stashInv == null)
                 {
-                    DiagSwitch.Warn(Plugin.LogTag + " 垃圾管道：暗格库存取不到，本次倾倒取消");
+                    Debug.LogWarning(Plugin.LogTag + " 垃圾管道：暗格库存取不到，本次倾倒取消");
+                    NotifyPlayer("dsp_trash_chute_no_stash");
                     return;
                 }
 

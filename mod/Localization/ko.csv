@@ -637,3 +637,4 @@ dsp_no_trash_clear_service,쓰레기통 내용물 치우기
 dsp_jackie_no_candidate,이번에는 맞는 무기를 찾지 못해 만들지 못했습니다.
 dsp_jackie_create_failed,무기를 생성하지 못했습니다(다른 모드가 변경했을 수 있음). 이번 합성은 실패했습니다.
 dsp_jackie_merge_failed,이번 합성이 성공하지 못했습니다.
+dsp_trash_chute_no_stash,매립지 비밀 보관함을 사용할 수 없습니다(없거나 아직 수리되지 않음). 이번 쏟기는 진행되지 않았습니다.

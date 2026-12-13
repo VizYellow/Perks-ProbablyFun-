@@ -630,3 +630,4 @@ dsp_no_trash_clear_service,Vider la poubelle
 dsp_jackie_no_candidate,Aucune arme correspondante trouvee cette fois, rien n a ete fabrique.
 dsp_jackie_create_failed,L arme n a pas pu etre creee (une autre mod l a peut-etre modifiee), cette fusion a echoue.
 dsp_jackie_merge_failed,Cette fusion n a pas reussi.
+dsp_trash_chute_no_stash,La cache de la decharge est indisponible (absente ou pas encore reparee), rien n a ete vide.
