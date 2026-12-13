@@ -54,13 +54,34 @@ namespace TraitsProbablyFun
             return false;
         }
 
-        /// <summary>这件客户蓝图是不是「电话叫来的批发供货商送货员」。</summary>
+        /// <summary>我们自己的四位供货商送货客户 id（`DistributorSuppliers` 里定义的那套）。</summary>
+        private static readonly string[] OurCouriers =
+        {
+            DistributorSuppliers.ButcherClientId,
+            DistributorSuppliers.LiClientId,
+            DistributorSuppliers.CartelClientId,
+            DistributorSuppliers.GeorgioClientId,
+        };
+
+        /// <summary>这件客户蓝图是不是「我们自己的批发供货商送货员」。</summary>
+        /// <remarks>
+        /// ⚠ 2026-12-13 玩家报「只要 mod 启动就有 5% 友情价，不加任何特质也生效」。
+        ///   原判据是 `sc.isOfferWholesale && 不是原版 courier` —— 而 `isOfferWholesale`
+        ///   是原版**所有批发型顾客**的通用字段，于是普通顾客来买东西也被打了 -5%。
+        ///   现在改成**只认我们自己那四位送货客户的 id**，与特性/电话是否叫来无关，
+        ///   也不会再波及原版顾客。
+        /// </remarks>
         internal static bool IsWholesaleSupplier(StoreClient sc)
         {
-            if (sc == null || string.IsNullOrEmpty(sc.identifier)) return false;
-            try { if (!sc.isOfferWholesale) return false; } catch { return false; }
-            if (IsVanillaCourier(sc.identifier)) return false;
-            return true;
+            if (sc == null) return false;
+            string id = null;
+            try { id = sc.identifier; } catch { return false; }
+            if (string.IsNullOrEmpty(id)) return false;
+            for (int i = 0; i < OurCouriers.Length; i++)
+            {
+                if (string.Equals(id, OurCouriers[i], StringComparison.Ordinal)) return true;
+            }
+            return false;
         }
 
         // ⚠ owner 2026-12-13 明确：**八部职业电话叫来的原版角色不给 -5%**（「3 不要」）。

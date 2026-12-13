@@ -385,6 +385,15 @@ namespace TraitsProbablyFun
         private static bool _tabletBuilt;
         private static readonly HashSet<GameItem> _tabletHooked = new HashSet<GameItem>();
 
+        // ---- 目标侧（水龙头/纸条）的升级物资委托：见 EnsureTabletTargetHooks 的说明 ----
+        private static Func<GameItem, GameItem, bool> _tabletTargetMay;
+        private static Action<GameItem, GameItem> _tabletTargetOn;
+        private static bool _tabletTargetBuilt;
+
+        /// <summary>同帧去重：防止「物品自身那侧」与「目标侧」两条路都触发时重复消耗。</summary>
+        private static GameItem _lastConsumedTablet;
+        private static int _lastConsumedFrame = -1;
+
         /// <summary>
         /// 给一张营养片挂「可以拖到水龙头上做改造」的两个委托（幂等，按**实例**去重）。
         /// 由 `HydroNutrientTablet` 在物品创建时调用；照 UniversalLiquid 给努特加挂用法的那套写法。
@@ -408,18 +417,7 @@ namespace TraitsProbablyFun
                         try { return PerkOn && CanUpgradeSpeed() && (IsFaucet(target) || IsHydroManual(target)); }
                         catch { return false; }
                     };
-                    _tabletOn = (src, target) =>
-                    {
-                        try
-                        {
-                            if (!PerkOn || !(IsFaucet(target) || IsHydroManual(target))) return;
-                            if (string.Equals(src.identifier, NutrientBottleId, StringComparison.Ordinal))
-                                OnTabletBottleUsed(src);      // 拖瓶子：数瓶内张数、只吃该吃的
-                            else
-                                OnNutrientUsed(src);           // 单片：老路径不变
-                        }
-                        catch { }
-                    };
+                    _tabletOn = (src, target) => ConsumeTablet(src, target);
                     _tabletBuilt = true;
                 }
                 // ⚠ 2026-11-28（程序审计 · #29 复因）：**必须同时挂 may + can + on 三个**。
@@ -432,6 +430,68 @@ namespace TraitsProbablyFun
                 tablet.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(tablet.canThisTargetItemFunc, _tabletCan);
                 tablet.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(tablet.onThisTargetItemFunc, _tabletOn);
                 _tabletHooked.Add(tablet);
+            }
+            catch { }
+        }
+
+        /// <summary>统一入口：把升级物资「用在」水龙头/纸条上（同帧只吃一次）。</summary>
+        private static void ConsumeTablet(GameItem src, GameItem target)
+        {
+            try
+            {
+                if (src == null || target == null) return;
+                if (!PerkOn) return;
+                if (!(IsFaucet(target) || IsHydroManual(target))) return;
+                // 同帧去重：物品自身那侧与目标侧可能都会被调一次
+                if (ReferenceEquals(src, _lastConsumedTablet) && Time.frameCount == _lastConsumedFrame) return;
+                _lastConsumedTablet = src;
+                _lastConsumedFrame = Time.frameCount;
+
+                string id = null;
+                try { id = src.identifier; } catch { return; }
+                if (string.Equals(id, NutrientBottleId, StringComparison.Ordinal))
+                    OnTabletBottleUsed(src);      // 拖瓶子：数瓶内张数、只吃该吃的
+                else
+                    OnNutrientUsed(src);          // 单片：老路径不变
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：升级物资使用失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 给**目标**（水龙头 / 水培纸条）挂上「接受升级物资」的三个委托，并幂等补回。
+        /// ⚠ 为什么必须补目标侧：「更好的水龙头」会把 `_faucet.onItemTargetThisFunc` 置 null
+        ///   （FaucetController.cs:3634），而原版撒手时只调目标侧那个字段 ⇒ 只挂物品自身那侧
+        ///   会出现「拖得动、松手没反应、也没提示」——玩家 2026-12-13 报的就是这个。
+        /// </summary>
+        private static void EnsureTabletTargetHooks(GameItem target)
+        {
+            if (target == null) return;
+            try
+            {
+                if (!IsFaucet(target) && !IsHydroManual(target)) return;
+                if (!PerkOn) return;
+                if (!_tabletTargetBuilt)
+                {
+                    _tabletTargetMay = (src, tgt) =>
+                    {
+                        try
+                        {
+                            if (src == null || !PerkOn) return false;
+                            if (!(IsFaucet(tgt) || IsHydroManual(tgt))) return false;
+                            string id = src.identifier;
+                            bool ok = string.Equals(id, NutrientTabletId, StringComparison.Ordinal)
+                                   || string.Equals(id, NutrientBottleId, StringComparison.Ordinal);
+                            if (!ok) return false;
+                            return CanUpgradeSpeed();
+                        }
+                        catch { return false; }
+                    };
+                    _tabletTargetOn = (src, tgt) => ConsumeTablet(src, tgt);
+                    _tabletTargetBuilt = true;
+                }
+                target.mayItemTargetThisFunc = AddUnique(target.mayItemTargetThisFunc, _tabletTargetMay);
+                target.canItemTargetThisFunc = AddUnique(target.canItemTargetThisFunc, _tabletTargetMay);
+                target.onItemTargetThisFunc = AddUnique(target.onItemTargetThisFunc, _tabletTargetOn);
             }
             catch { }
         }
@@ -964,6 +1024,8 @@ namespace TraitsProbablyFun
                 if (!PerkOn) return;
                 EnsureSeedTargetHooks(EmporiumEntry.Instance?.faucet);
                 EnsureSeedTargetHooks(_manual);
+                EnsureTabletTargetHooks(EmporiumEntry.Instance?.faucet);
+                EnsureTabletTargetHooks(_manual);
             }
             catch { }
         }
@@ -1016,6 +1078,8 @@ namespace TraitsProbablyFun
                     target.mayItemTargetThisFunc = AddUnique(target.mayItemTargetThisFunc, SeedTargetMay);
                     target.canItemTargetThisFunc = AddUnique(target.canItemTargetThisFunc, SeedTargetMay);
                     target.onItemTargetThisFunc = AddUnique(target.onItemTargetThisFunc, SeedTargetOn);
+                    // 升级物资也要补：对方每次重建面板都会把 onItemTargetThisFunc 置 null
+                    EnsureTabletTargetHooks(target);
                 }
                 finally { _rehookingSeeds = false; }
             }
