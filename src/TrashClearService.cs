@@ -275,6 +275,11 @@ namespace TraitsProbablyFun
                     {
                         var kid = kids[k];
                         if (kid == null || ReferenceEquals(kid, it)) continue;
+                        // ⚠ 2026-12-13：递归清内含物时也要**保留**走私暗格本体与危险废料 ——
+                        //   否则「把走私暗格塞进垃圾桶里的箱子、再清桶」会把整个暗格一起销毁（玩家丢东西）。
+                        //   顶层判据已经跳过它们，但容器一旦被销毁，容器里的暗格就没人保护了。
+                        try { if (kid.IsID("smuggler_bay_mod")) continue; } catch { }
+                        try { if (GeneralHelper.IsHazardousWaste(kid)) continue; } catch { }
                         try { kid.Destroy(); removed = true; } catch { }
                     }
                     if (!removed) break;
