@@ -160,6 +160,8 @@ dsp_snack_addiction_menu,Essen
 # Wildes Informant: Telefon-Texte (neu aufgebaut)
 dsp_meeting_room_name,Niedrige Decke
 dsp_meeting_room_description,Dein Hauptinventar verliert zwei Reihen.
+dsp_huge_storage_name,Riesiges Lager
+dsp_huge_storage_description,Dein Hauptinventar waechst von 24x10 auf 26x12.
 dsp_rat_infestation_name,Rattenbefall
 dsp_rat_infestation_description,"Der Reinigungsdienst kostet 10 Credits mehr. Jeden Tag füllt sich dein Hauptinventar mit… Rattenkot. Du kannst in den Nachtdiensten einen Kammerjäger anheuern, um diesen Perk loszuwerden."
 dsp_cold_shop_name,Kühlhaus-Laden

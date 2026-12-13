@@ -160,6 +160,8 @@ dsp_snack_addiction_menu,Manger
 # L'informateur de Wilde : répliques téléphoniques (reconstruites)
 dsp_meeting_room_name,Plafond bas
 dsp_meeting_room_description,Votre inventaire principal perd deux rangées.
+dsp_huge_storage_name,Entrepot geant
+dsp_huge_storage_description,Votre inventaire principal passe de 24x10 a 26x12.
 dsp_rat_infestation_name,Infestation de rats
 dsp_rat_infestation_description,Le service d'entretien coûte 10 crédits de plus. Chaque jour, votre inventaire principal se remplit de... crottes de rat. Vous pouvez engager un exterminateur via les services de nuit pour retirer cet atout.
 dsp_cold_shop_name,Boutique du froid

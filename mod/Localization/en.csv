@@ -159,6 +159,8 @@ dsp_snack_addiction_menu,Eat
 # 王尔德的线人：电话台词（重建）
 dsp_meeting_room_name,Low Ceiling
 dsp_meeting_room_description,Your main inventory loses two rows.
+dsp_huge_storage_name,Huge Storage
+dsp_huge_storage_description,Your main inventory grows from 24x10 to 26x12.
 dsp_rat_infestation_name,Rat Infestation
 dsp_rat_infestation_description,Cleaning service costs 10 more credits. Every day your main inventory fills up with... rat droppings. You can hire an exterminator from the nightly services to remove this trait.
 dsp_cold_shop_name,Cold Storage Shop

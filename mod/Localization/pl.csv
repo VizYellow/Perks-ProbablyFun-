@@ -160,6 +160,8 @@ dsp_snack_addiction_menu,Zjedz
 # Informator Wilde'a: kwestie telefoniczne (odbudowa)
 dsp_meeting_room_name,Niski sufit
 dsp_meeting_room_description,Twój główny ekwipunek traci dwa rzędy.
+dsp_huge_storage_name,Ogromny magazyn
+dsp_huge_storage_description,Twoj glowny ekwipunek rosnie z 24x10 do 26x12.
 dsp_rat_infestation_name,Plaga szczurów
 dsp_rat_infestation_description,Sprzątanie kosztuje 10 kredytów więcej. Codziennie główny ekwipunek zapełnia się... szczurzymi odchodami. Deratyzatora wynajmiesz w nocnych usługach — usunie tę cechę.
 dsp_cold_shop_name,Sklep z chłodnią

@@ -160,6 +160,8 @@ dsp_snack_addiction_menu,Съесть
 # Информатор Уайльда: телефонные реплики (пересобрано)
 dsp_meeting_room_name,Низкий потолок
 dsp_meeting_room_description,Основной склад теряет два ряда.
+dsp_huge_storage_name,Огромный склад
+dsp_huge_storage_description,Размер основного инвентаря увеличивается с 24×10 до 26×12.
 dsp_rat_infestation_name,Нашествие крыс
 dsp_rat_infestation_description,Уборка стоит на 10 кредитов дороже. Каждый день ваш основной склад заполняется... крысиным помётом. Вы можете нанять крысолова в ночных услугах, чтобы избавиться от этого перка.
 dsp_cold_shop_name,Магазин-холодильник

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -102,6 +102,8 @@ namespace TraitsProbablyFun
         public const string PerkHarshBargain = "dsp_harsh_bargain";
         public const string PerkSilvertongue = "dsp_silvertongue";          // 油嘴滑舌 -1（绿）
         public const string PerkMeetingRoom = "dsp_meeting_room";          // 碰头房 +1（红，主物品栏少两行）
+        /// <summary>巨大仓储 -2（绿）：主物品栏 24×10 → 26×12（owner 设计稿原文）。</summary>
+        public const string PerkHugeStorage = "dsp_huge_storage";
         public const string PerkRatInfestation = "dsp_rat_infestation";     // 鼠患 +1（红，每天垃圾桶里堆老鼠屎）
         public const string PerkColdShop = "dsp_cold_shop";                 // 冷品店 -2（破旧冰箱+冰镇啤酒冰淇淋）
         public const string PerkGodzilla = "dsp_godzilla";                  // 哥斯拉 -4（吃核废料换夜间行动）
@@ -223,7 +225,7 @@ namespace TraitsProbablyFun
             PerkStablePartnership, PerkBetterBroker, PerkNotoriousVillain, PerkCyberpsychosis, PerkSnackAddiction,
             PerkOpeningBonus, PerkByproduct, PerkWildLover,
             PerkForeKnowledge, PerkSpeculator, PerkPickyCustomers, PerkHarshBargain,
-            PerkSilvertongue, PerkMeetingRoom, PerkRatInfestation, PerkColdShop, PerkGodzilla,
+            PerkSilvertongue, PerkMeetingRoom, PerkHugeStorage, PerkRatInfestation, PerkColdShop, PerkGodzilla,
             PerkStrictCrackdown, PerkNeverEmptyHanded, PerkPatienceLimit,
             PerkHeroHistory, PerkGatheringStorm, PerkFormerGeologist, PerkFruitBattery,
             PerkProhibition, PerkTobaccoTax, PerkBloodDonor, PerkForceOpen, PerkVendetta,
@@ -539,7 +541,13 @@ namespace TraitsProbablyFun
             // 油嘴滑舌是另一张牌，两者没有互斥理由；原 `new[] { PerkVampire }` 是「舌灿莲花误映射」的连带错误。
             AddPerk(PerkSilvertongue, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 碰头房（低檐矮筑）：+2 红（主物品栏减少两行）
-            AddPerk(PerkMeetingRoom, -2, StartingPerk.StartingPerkType.NEGATIVE);
+            AddPerk(PerkMeetingRoom, -2, StartingPerk.StartingPerkType.NEGATIVE,
+                new[] { PerkHugeStorage });
+            // 巨大仓储：-2（界面显示 -2 = 玩家付 2 点，绿框）。owner 设计稿原文：
+            //   「巨大仓储 -2 / 主物品栏的尺寸从24×10增大为26×12。」
+            // 与「碰头房」双向互斥：两者都改主物品栏尺寸，同时拿着就会互相覆盖。
+            AddPerk(PerkHugeStorage, 2, StartingPerk.StartingPerkType.POSITIVE,
+                new[] { PerkMeetingRoom });
             // 鼠患：+1 红（每天垃圾桶里堆老鼠屎）
             AddPerk(PerkRatInfestation, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 冷品店：-2 绿（破旧冰箱 + 一箱啤酒 + 一盒冰淇淋，开局即冰镇）
@@ -893,6 +901,7 @@ namespace TraitsProbablyFun
                 NotoriousVillain.ResetSession();
                 WildRation.ResetSession();   // 2026-11-29 P1：静态对账快照换档必须清零，否则跨档虚假 delta 污染恩惠
             if (Has(PerkMeetingRoom)) MeetingRoom.Apply();
+                if (Has(PerkHugeStorage)) HugeStorage.Apply();
                 TrashcanText.Refresh();
 
                 DiagSwitch.Log(Plugin.LogTag + " OnNewGame scenario=" + scenarioId
@@ -981,6 +990,7 @@ namespace TraitsProbablyFun
                     case PerkGodzilla: Godzilla.TryDeliverIfMonday(); break;
                     case PerkSpeculator: Speculator.ApplyLateScale("单发派发"); break;
                     case PerkMeetingRoom: MeetingRoom.Apply(); break;
+                    case PerkHugeStorage: HugeStorage.Apply(); break;
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
                     // 礼拜日：钩子已生效（顾客数），这里补一次「当天是不是礼拜日」的对账 ——
                     // 心灵重编程器若在礼拜日当天拿到它，能立刻补上蒙福与葡萄酒（幂等）。

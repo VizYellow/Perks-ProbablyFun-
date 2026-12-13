@@ -159,6 +159,8 @@ dsp_snack_addiction_menu,吃掉
 # 王尔德的线人：电话台词（重建）
 dsp_meeting_room_name,低簷矮築
 dsp_meeting_room_description,你的主物品欄減少兩行。
+dsp_huge_storage_name,巨大倉儲
+dsp_huge_storage_description,你的主物品欄尺寸從 24×10 增大為 26×12。
 dsp_rat_infestation_name,鼠患
 dsp_rat_infestation_description,清潔服務的費用提高10信用點。每天你的主物品欄中會出現大量的……老鼠屎。你可以在夜間服務中聘請捕鼠人來移除這一特質。
 dsp_cold_shop_name,冷品店

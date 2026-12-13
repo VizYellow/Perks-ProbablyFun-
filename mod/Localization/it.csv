@@ -160,6 +160,8 @@ dsp_snack_addiction_menu,Mangia
 # 王尔德的线人：电话台词（重建）
 dsp_meeting_room_name,Soffitto basso
 dsp_meeting_room_description,Il tuo inventario principale perde due file.
+dsp_huge_storage_name,Magazzino enorme
+dsp_huge_storage_description,Il tuo inventario principale passa da 24x10 a 26x12.
 dsp_rat_infestation_name,Infestazione di topi
 dsp_rat_infestation_description,Il servizio di pulizia costa 10 crediti in più. Ogni giorno il tuo inventario principale si riempie di... escrementi di topo. Puoi ingaggiare un disinfestatore dai servizi notturni per togliere questo tratto.
 dsp_cold_shop_name,Negozio refrigerato

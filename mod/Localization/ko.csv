@@ -160,6 +160,8 @@ dsp_snack_addiction_menu,먹기
 # 王尔德的线人：电话台词（重建）
 dsp_meeting_room_name,낮은 천장
 dsp_meeting_room_description,주 진열장이 두 줄 줄어듭니다.
+dsp_huge_storage_name,거대 창고
+dsp_huge_storage_description,주 인벤토리 크기가 24×10에서 26×12로 늘어납니다.
 dsp_rat_infestation_name,쥐 떼
 dsp_rat_infestation_description,청소 서비스 비용이 10 크레딧 늘어납니다. 매일 주 진열장이... 쥐똥으로 채워집니다. 야간 서비스에서 방역업자를 고용하면 이 특성을 제거할 수 있습니다.
 dsp_cold_shop_name,냉장 가게

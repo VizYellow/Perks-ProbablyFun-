@@ -160,6 +160,8 @@ dsp_snack_addiction_menu,Comer
 # Informante de Wilde: líneas de teléfono (reconstruidas)
 dsp_meeting_room_name,Techo bajo
 dsp_meeting_room_description,Tu inventario principal pierde dos filas.
+dsp_huge_storage_name,Almacen enorme
+dsp_huge_storage_description,Tu inventario principal pasa de 24x10 a 26x12.
 dsp_rat_infestation_name,Plaga de ratas
 dsp_rat_infestation_description,El servicio de limpieza cuesta 10 créditos más. Cada día tu inventario principal se llena de... excrementos de rata. Puedes contratar a un exterminador en los servicios nocturnos para quitarte este rasgo.
 dsp_cold_shop_name,Tienda de almacenamiento en frío
