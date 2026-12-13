@@ -25,14 +25,31 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class ShawshankShowcase
     {
-        /// <summary>展示柜 + 墙洞里的所有物品（墙洞只在肖申克生效时算进来）。</summary>
+        /// <summary>
+        /// 展示柜 + 墙洞里的所有物品（墙洞只在肖申克生效时算进来）。
+        ///
+        /// ⚠ 2026-12-13 玩家「。。」报「右边的墙没法吸引顾客」——**墙洞那一侧读错了对象**。
+        ///   以前这里读 `entry.hiddenElement`（字段），而墙洞在 `ResizeHole()` 放大到 4×4 / 读档重建之后，
+        ///   那个字段指向的是**旧对象**（组件注释里早就写过这个坑，`HoleItems()` 因此改用 `Shawshank.HoleGrid()`）——
+        ///   于是金额（`GetTypeTotalValue`）、件数（`GetTypeCount`）、水标签（`GetMostCommonWaterTypeInDisplay`）、
+        ///   灯牌（`HasShowcaseSpecialItem`）、有没有货（`HasMerchandise`）全都读到「墙洞里空空如也」，
+        ///   表现出来就是「放在墙洞那一侧引不来客人 / 引来的还是最便宜那档」。
+        ///   现在统一走 `HoleItems()`（= `Shawshank.HoleGrid()`，活引用，取不到才回退字段）。
+        /// </summary>
         internal static List<GameItem> AllDisplayItems()
         {
             var list = new List<GameItem>();
             var entry = EmporiumEntry.Instance;
             if (entry == null) return list;
-            if (entry.showcaseElement?.childItems != null) list.AddRange(entry.showcaseElement.childItems);
-            if (Shawshank.Active && entry.hiddenElement?.childItems != null) list.AddRange(entry.hiddenElement.childItems);
+            try
+            {
+                if (entry.showcaseElement?.childItems != null) list.AddRange(entry.showcaseElement.childItems);
+            }
+            catch { }
+            if (Shawshank.Active)
+            {
+                foreach (var it in HoleItems()) if (it != null) list.Add(it);
+            }
             return list;
         }
 
@@ -75,8 +92,10 @@ namespace TraitsProbablyFun
                 //     · 墙洞扩建（SizeOnly）→ **不掀海报**，走原版 `CollectConcealed`，里面算隐藏
                 try
                 {
-                    var hole = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.hiddenElement : null;
-                    int holeCount = hole != null ? hole.childItems.Count : -1;
+                    // ⚠ 2026-12-13：这里以前读 `hiddenElement` 字段（放大到 4×4 / 读档后是旧对象），
+                    //   日志会打出「洞里顶层=0」骗人。改读活引用 `Shawshank.HoleGrid()`。
+                    var grid = Shawshank.HoleGrid();
+                    int holeCount = grid != null ? grid.childItems.Count : -1;
                     bool pulled = false;
                     try { pulled = StorePoster.Instance != null && StorePoster.Instance.isPulled; } catch { }
                     DiagSwitch.Log(Plugin.LogTag + " 肖申克：搜查开始 肖申克=" + Shawshank.Active
