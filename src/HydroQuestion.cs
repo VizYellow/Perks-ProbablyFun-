@@ -199,6 +199,19 @@ namespace TraitsProbablyFun
             try
             {
                 if (!Active || !CanUpgradeSpeed()) return;
+                // ⚠ 2026-12-13 P0（水瓶被当营养片吞掉）：这个函数以前**不看来源是什么**就
+                //   `ConsumeUpgradeMaterial(tablet)` 销毁。现在只认真正的营养片，
+                //   其它任何物品（水瓶/水箱/其它材料）一律不动 —— 双保险，
+                //   即使以后有别的调用点误传进来也不会吞玩家东西。
+                if (tablet == null) return;
+                string tid = null;
+                try { tid = tablet.identifier; } catch { return; }
+                if (!string.Equals(tid, NutrientTabletId, StringComparison.Ordinal))
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 水管水培：OnNutrientUsed 收到的「" + tid
+                                    + "」不是营养片，拒绝消耗");
+                    return;
+                }
                 int n = ModData.GetInt(NutrientCounterKey, 0) + 1;
                 if (n >= NutrientPerLevel)
                 {
@@ -442,17 +455,45 @@ namespace TraitsProbablyFun
                 if (src == null || target == null) return;
                 if (!PerkOn) return;
                 if (!(IsFaucet(target) || IsHydroManual(target))) return;
+
+                // ⚠⚠ 2026-12-13 P0（玩家 Gwyncerbin / Dr.Kokodayo / FearlessReynald / 沉默乐队 / 科学灰骑士 /
+                //   名字都是浮云 / Seraphim 同时报）：「把水瓶拖到水管接水，瓶子直接没了」
+                //   「新版本水管会将所有装水容器视为营养片并将其销毁，在生长速度满 80 前无法取水」
+                //   「水箱也被没收」。
+                //
+                //   根因（两个改动叠加）：
+                //     ① `EnsureTabletTargetHooks` 给**水龙头/纸条**挂了目标侧委托，而它的 may 判据
+                //        `_tabletTargetMay` 只校验「目标是龙头/纸条 + 还没吃满 80 张」，
+                //        **没有校验来源是不是营养片** ⇒ 任何东西拖上去都能通过悬停判定；
+                //     ② 这里原先只区分「营养片瓶 / 其它」，`else` 分支无条件调 `OnNutrientUsed(src)`，
+                //        而 `OnNutrientUsed` 不看来源是什么、直接 `ConsumeUpgradeMaterial(tablet)` 销毁。
+                //   于是水瓶 / 水箱 / 任何装水容器（甚至别的材料）一拖上龙头就被当营养片吃掉 ——
+                //   玩家连水都接不了。
+                //
+                //   修法：来源改成**严格白名单**——只认 `nutrient_tablet`（单片）与
+                //   `nutrient_tablet_container`（营养片瓶）；其它一律直接 return，什么都不做、不销毁。
+                //   这也是这条交互从一开始就该有的判据（营养片/瓶之外没有任何东西属于「改造材料」）。
+                string id = null;
+                try { id = src.identifier; } catch { return; }
+                if (string.Equals(id, NutrientBottleId, StringComparison.Ordinal))
+                {
+                    // 瓶子：先数瓶内张数，空瓶只提示、绝不销毁
+                    OnTabletBottleUsed(src);
+                    return;
+                }
+                if (!string.Equals(id, NutrientTabletId, StringComparison.Ordinal))
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：拖上来的「" + id + "」不是营养片/营养片瓶，"
+                              + "不是改造材料 → 什么都不做（不销毁）");
+                    return;
+                }
+
                 // 同帧去重：物品自身那侧与目标侧可能都会被调一次
                 if (ReferenceEquals(src, _lastConsumedTablet) && Time.frameCount == _lastConsumedFrame) return;
                 _lastConsumedTablet = src;
                 _lastConsumedFrame = Time.frameCount;
 
-                string id = null;
-                try { id = src.identifier; } catch { return; }
-                if (string.Equals(id, NutrientBottleId, StringComparison.Ordinal))
-                    OnTabletBottleUsed(src);      // 拖瓶子：数瓶内张数、只吃该吃的
-                else
-                    OnNutrientUsed(src);          // 单片：老路径不变
+                OnNutrientUsed(src);              // 单片：老路径不变
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：升级物资使用失败 " + e.Message); }
         }
@@ -481,6 +522,10 @@ namespace TraitsProbablyFun
                             string id = src.identifier;
                             bool ok = string.Equals(id, NutrientTabletId, StringComparison.Ordinal)
                                    || string.Equals(id, NutrientBottleId, StringComparison.Ordinal);
+                            // ⚠ 2026-12-13 P0：这里**必须**严格只认营养片/营养片瓶。
+                            //   以前只有这一句 `if (!ok) return false;` 之后的 return CanUpgradeSpeed()，
+                            //   而它上方那一版漏了 `ok` 判断（见 ConsumeTablet 里的详细说明），
+                            //   导致任何物品（水瓶/水箱）拖到龙头上都被放行、随后被当营养片销毁。
                             if (!ok) return false;
                             return CanUpgradeSpeed();
                         }
