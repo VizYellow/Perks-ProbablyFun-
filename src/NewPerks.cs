@@ -55,22 +55,36 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null) return;
 
+                // ✅ 2026-12-14 owner 定稿：「要改」——「第三新东京市」在身时房贷按房价翻倍口径变成 14000。
+                //   依据：新东京的效果就是「房价翻倍」（`Tokyo3.BuyPriceMultiplier = 2`，
+                //   Postfix 在 `PlayerStore.GetStoreBuyPrice()` 上，只翻基础价那一支）。
+                //   房贷 7000 本就是「以 7000 债务买下店铺」，房价翻倍后同一口径就是 14000，
+                //   期数仍 14 周，于是每周 500 → 1000。
+                int total = MortgageTotal;
+                bool tokyo = false;
+                try { tokyo = StartingOptions.Has(StartingOptions.PerkTokyo3); } catch { }
+                if (tokyo) total *= Tokyo3BuyPriceMultiplier;
+
                 store.isPayingMortgage = true;
                 store.IsPropertyPaid = false;
                 store.mortgageTotalWeeks = MortgageWeeks;
                 store.mortgageWeekLeft = MortgageWeeks;
-                store.mortgageWeeklyPayment = Mathf.CeilToInt((float)MortgageTotal / MortgageWeeks);
+                store.mortgageWeeklyPayment = Mathf.CeilToInt((float)total / MortgageWeeks);
                 store.mortgageDownPaid = 0;
                 store.IsMortgageOfferDeclined = true;
 
-                DiagSwitch.Log(Plugin.LogTag + " 房贷：开局背负 " + MortgageTotal + "，每周支付 "
-                          + store.mortgageWeeklyPayment + "，共 " + MortgageWeeks + " 周");
+                DiagSwitch.Log(Plugin.LogTag + " 房贷：开局背负 " + total + "，每周支付 "
+                          + store.mortgageWeeklyPayment + "，共 " + MortgageWeeks + " 周"
+                          + (tokyo ? "（第三新东京市：房价翻倍口径 ×" + Tokyo3BuyPriceMultiplier + "）" : ""));
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 房贷：设置失败 " + e.Message);
             }
         }
+
+        /// <summary>与 `Tokyo3.BuyPriceMultiplier` 保持同一常数（那边是 private，这里复述并注明出处）。</summary>
+        private const int Tokyo3BuyPriceMultiplier = 2;
 
         // ---------------------------------------------------------------- 莫问来路：清标签 + 免疫盘查
         internal static bool NoQuestionsActive => StartingOptions.Has(StartingOptions.PerkNoQuestions);
@@ -841,7 +855,13 @@ namespace TraitsProbablyFun
                     // 而 0.9.531 及以前那张 `VanillaServiceBaseCost` 表的门槛是「自建房**或**鼠患」——
                     // 只要带鼠患，`else want = baseCost` 就会把保险一起钉成 4。
                     // 所以这里两个特质哪个在场都打一行：玩家再报「一直 4」，一眼能看出是不是原版给的。
-                    if (__instance.id == "INSURANCE_SERVICE")
+                    // ⚠ 2026-12-16 可靠性优化：这一整块**只是诊断日志**，代价却极高 ——
+                    //   `GetTotalEstimatedValue()`（反编译 PlayerStore）遍历**八个库存**并对每件物品调
+                    //   `GetNegociatedValue()`（后者会跑完整条价格补丁链，含本模组多个 Postfix），
+                    //   再加若干字符串拼接。而 `DiagSwitch.Log(message)` 是**先求值再传参**，
+                    //   所以诊断关闭时这笔开销照付（工程既往做法见 PorcelainDoll 的同类修复）。
+                    //   加 `DiagSwitch.Enabled` 前置：默认关 ⇒ 零遍历、零分配。
+                    if (__instance.id == "INSURANCE_SERVICE" && DiagSwitch.Enabled)
                     {
                         int worth = -1;
                         try { worth = PlayerStore.Instance.GetTotalEstimatedValue(); } catch { }
