@@ -213,13 +213,13 @@ namespace TraitsProbablyFun
         ///
         /// 只在**确实什么都没在发生**的时候才动手，条件全部满足才修：
         ///   · `isHandlingShootout || isClientBeingArrested` 为真（要救的对象）；
-        ///   · 柜台上没有顾客（`currentClientInstance == null`）—— 有人的时候一律不插手；
         ///   · 没有对白、没有警官独白在播（`currentDialog == null` 且 `isSecMonologuePlaying == false`）
         ///     —— 独白还在播 = 流程还在正常走；
         ///   · 这个状态已经持续 ≥ `StuckGraceSeconds`（10 秒），避开黑屏序列那 0.35 秒的过渡。
         /// 修法直接调原版自己的 `StoreUIManager.StartLeaveSec()`（它做的正是 `isShot = false` /
         /// `shotClientInstance = null` / `isHandlingShootout = false` / 警官退场），
-        /// 再补它不管的两样：`isClientBeingArrested` 与 `lockShutterButtonFlag`。
+        /// 再补它不管的两样：`isClientBeingArrested` 与 `lockShutterButtonFlag`；
+        /// 若柜台上还挂着顾客，再补一次 `DismissCurrentClient`（见方法内 2026-12-14 注释）。
         /// </summary>
         private const float StuckGraceSeconds = 10f;
         private static float _stuckSince = -1f;
@@ -235,18 +235,49 @@ namespace TraitsProbablyFun
                 try { leaked = store.isHandlingShootout || store.isClientBeingArrested; } catch { }
                 if (!leaked) { _stuckSince = -1f; return; }
 
-                // 柜台上还有人就说明流程还在正常走 —— 不插手
-                if (store.currentClientInstance != null) { _stuckSince = -1f; return; }
+                // ⚠ 2026-12-14 玩家报告「杀完改造体卡死在和治安部对话的环节，杀了也卡、放了也卡」：
+                //   原判据要求 `currentClientInstance == null` 才动手，但**枪击/逮捕流程里它一直不为 null** ——
+                //   尸体只是表现，柜台上的 `currentClientInstance` 还是那个改造体（见上面 ① 的注释），
+                //   直到 `OnArrestDialoguePlayed()` 里那句 `DismissCurrentClient` 跑完才会变 null。
+                //   而玩家卡死恰恰就是「那句 DismissCurrentClient 之前/之中断掉了」⇒ 旧判据**永远不成立**，
+                //   这条自救对真实现场从来没生效过（只有读档后 currentClientInstance 恰好为空时才救得到）。
+                //
+                //   现在改成：**柜台上有顾客也允许自救**，但必须同时满足「这段状态已经持续 ≥ 10 秒」
+                //   且「没有任何对白/独白在播」。后者是关键安全闸 —— 流程正常推进时一定在播对话，
+                //   播完立刻会走收尾；只有「没对话了、柜台还挂着、标志还漏着」才是真死锁。
+                //   有顾客时不额外要求，因为要救的正是「顾客还在、对话没了」这种局面。
+                bool hasClient = false;
+                try { hasClient = store.currentClientInstance != null; } catch { }
 
-                // 独白/对话还在播 = 流程还在正常走（黑屏序列那段也算），不插手
+                // 独白/对话还在播 = 流程还在正常走（黑屏序列那段也算），不插手。
+                // ⚠ 这里必须比原来更严：对话正常结束时 `EndConversation()` 会把 `currentDialog` 置 null，
+                //   而 `OnArrestDialoguePlayed()` 是**紧接着**才调 `DismissCurrentClient` + `StartLeaveSec`。
+                //   两者之间虽然只隔一帧，但如果只看 `currentDialog == null` 就动手，
+                //   等于和原版收尾抢跑。所以再加两道闸：
+                //     ① `isWaitingForManualAdvance`（等玩家点继续/等选项）一律不插手；
+                //     ② 黑屏序列在跑（`savingTMP` 显示中）不插手 —— 逮捕收尾走的就是黑屏序列。
                 bool dialogBusy = false;
                 try
                 {
                     var dlg = DialogUIManager.Instance;
-                    dialogBusy = dlg != null && (dlg.currentDialog != null || dlg.isSecMonologuePlaying);
+                    dialogBusy = dlg != null && (dlg.currentDialog != null
+                                                 || dlg.isSecMonologuePlaying
+                                                 || dlg.isWaitingForManualAdvance);
                 }
                 catch { }
                 if (dialogBusy) { _stuckSince = -1f; return; }
+
+                // 黑屏/过场正在播（逮捕收尾就在这段里）→ 不插手
+                try
+                {
+                    var ui0 = StoreUIManager.Instance;
+                    if (ui0 != null && ui0.savingTMP != null && ui0.savingTMP.gameObject.activeSelf)
+                    {
+                        _stuckSince = -1f;
+                        return;
+                    }
+                }
+                catch { }
 
                 if (_stuckSince < 0f) { _stuckSince = Time.time; return; }
                 if (Time.time - _stuckSince < StuckGraceSeconds) return;
@@ -269,9 +300,26 @@ namespace TraitsProbablyFun
 
                 DiagSwitch.Warn(Plugin.LogTag + " 耐心有限：检测到枪击/逮捕状态机泄漏（isShot=" + shotFlag
                                  + " 枪击对象=" + shotId
+                                 + " 柜台上还有顾客=" + hasClient
                                  + " isHandlingShootout=" + store.isHandlingShootout
                                  + " isClientBeingArrested=" + store.isClientBeingArrested
                                  + " 快门锁=" + store.lockShutterButtonFlag + "）→ 调 StartLeaveSec() 复位，解除死锁");
+                // ⚠ 2026-12-16 深审 A5：**顺序必须照原版** —— 先 `DismissCurrentClient`，后 `StartLeaveSec`。
+                //   反编译 `StoreUIManager.OnArrestDialoguePlayed()`（:886）原件就是这个顺序：
+                //       PlayerStore.Instance.DismissCurrentClient(callNextWhenPossible:false, right:false);
+                //       StartLeaveSec();
+                //   而 `StartLeaveSec()` 会把 `isShot` 置回 false，`DismissCurrentClient` 里有一句
+                //       `if (isAug && !StoreUIManager.Instance.isShot) AugHelper.OnAugLeftAlive();`
+                //   ⇒ 原实现「先 StartLeaveSec 再 Dismiss」等于**把击毙的改造体算成放走**：
+                //      `augPresence += Difficulty.Rules.augLeftAlivePresenceRise`（存在感凭空上涨、
+                //      影响夜间事件难度）并写进 NightLog。玩家视角 = 「我打死了，存在感却涨了」。
+                //   所以这里严格照原版：先收尾顾客（此时 isShot 仍为 true），再清状态机。
+                //   传 `interruptDialog:false`：此刻已无对话在播（上面已判 dialogBusy），也不能再打断别的东西；
+                //   `callNextWhenPossible:false` 不替玩家叫下一位。
+                if (hasClient)
+                {
+                    try { store.DismissCurrentClient(callNextWhenPossible: false, right: false, interruptDialog: false); } catch { }
+                }
                 // 原版收尾（跑不到的那个）：isShot / shotClientInstance / isHandlingShootout / 独白 / 警官退场
                 try { StoreUIManager.Instance?.StartLeaveSec(); } catch { }
                 // StartLeaveSec 不管的两样
