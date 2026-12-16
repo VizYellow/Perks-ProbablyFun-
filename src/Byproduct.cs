@@ -595,23 +595,73 @@ namespace TraitsProbablyFun
         private const string WholesaleFeatureId = "dspByproductWholesale";   // 老存档遗留，读档时清掉
         private const string WholesalePctTagLegacy = "DSP_WHOLESALE_PCT_INT"; // 同上：旧版打在物品上的标记
 
-        /// <summary>这一场批发折扣（正数百分比）；不是批发报价返回 0。</summary>
+        /// <summary>
+        /// 这一场的批发折扣（**正数百分比**）；不是副业第二次上门返回 0。
+        ///
+        /// ⚠ 2026-12-14 owner 追加口径：「小股东升级会让原版的供货商的批发优惠变为 35%，
+        ///   我们的厂商副业也要在有相应升级的时候比例变为这个」。
+        ///   原版就是这么算的（反编译 `Dividend.cs:67-74` `ShareholderHelper.WholesaleDiscount`）：
+        ///     `if (!NetworkUpgrade.IsUnlocked(shareholderId)) return baseDiscount;`
+        ///     `return baseDiscount + (-15);`
+        ///   也就是「股东升级解锁 → 再减 15 个点」，原版供货商基础 -20 ⇒ -35。
+        ///   所以这里不再写死 20，而是**直接调原版那个函数**（`-WholesalePct` 作为 base），
+        ///   比例天然与本体一致：没升级 -20%、有对应小股东 -35%。
+        ///
+        ///   「对应」= 本次供货商那一支：`brewer/miner/chemist/pharma` ↔ `*_SHAREHOLDER`
+        ///   （映射见本文件 `CourierSuppliers`，与 `Dividend.cs:35-65` 的 dividends 表同源）。
+        ///   客户 id 形如 `dsp_byproduct_visit_<supplier>`，前缀后那段就是供货商键。
+        /// </summary>
         private static int CurrentWholesalePct()
         {
             try
             {
-                var bp = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
-                if (bp == null || !bp.isOfferWholesale) return 0;
-                int d = bp.wholesaleDiscount;      // 负数，例如 -20
-                if (d >= 0 || d <= -100) return 0;
-                return Mathf.Abs(d);
+                if (!SecondVisitDeal()) return 0;
+                int basePct = WholesalePct;                 // 20
+
+                string supplier = DealSupplier();
+                if (string.IsNullOrEmpty(supplier)) return basePct;
+
+                string shareholder = supplier.ToUpperInvariant() + "_SHAREHOLDER";
+                int discount;
+                try
+                {
+                    // 原版函数：未解锁返回 baseDiscount，已解锁返回 baseDiscount + (-15)
+                    discount = ShareholderHelper.WholesaleDiscount(shareholder, -basePct);
+                }
+                catch
+                {
+                    // 兜底（原版函数改名/不可用时）：自己按同一口径算
+                    discount = NetworkUpgrade.IsUnlocked(shareholder) ? (-basePct - 15) : -basePct;
+                }
+
+                int pct = Mathf.Abs(discount);
+                if (pct <= 0 || pct >= 100) return basePct;
+
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：本场批发折扣 -" + pct + "%"
+                              + "（供货商 " + supplier + "，股东升级 "
+                              + shareholder + (NetworkUpgrade.IsUnlocked(shareholder) ? " 已解锁" : " 未解锁")
+                              + "）");
+                }
+                return pct;
             }
-            catch { return 0; }
+            catch { return WholesalePct; }
         }
 
-        /// <summary>「正在结算」的那一件（`BuyItem` 的作用域内），只有它会按批发价算。</summary>
-        private static GameItem _settleItem;
-        private static int _settlePct;
+
+        /// <summary>本次副业供货商的键（`brewer/miner/chemist/pharma`），取不到返回 null。</summary>
+        private static string DealSupplier()
+        {
+            try
+            {
+                var bpId = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint()?.identifier;
+                if (string.IsNullOrEmpty(bpId)) return null;
+                if (!bpId.StartsWith(SecondVisitPrefix, StringComparison.Ordinal)) return null;
+                string s = bpId.Substring(SecondVisitPrefix.Length);
+                return string.IsNullOrEmpty(s) ? null : s;
+            }
+            catch { return null; }
+        }
 
         /// <summary>
         /// owner 定稿：「让厂商总能成交，而不是像原版一样一定要全买才成交。」
@@ -634,9 +684,28 @@ namespace TraitsProbablyFun
                 if (!Active) return;
                 try
                 {
+                    // ⚠ 2026-12-16 修回归：判据以前是 `client.isOfferWholesale`，但 owner 2026-12-14 定稿后
+                    //   副业客户是 `isOfferWholesale = false`（「本客户没有批发这一个选项」，见
+                    //   `CreateSecondVisitClient` 那段注释）⇒ 这个判据对**我们自己的人**恒为假，
+                    //   于是「买走一部分也算成交」这条从来没再触发过（厂商离店时不补记成交）。
+                    //   现在改成认「这位是不是我们的副业客户」：identifier 前缀 `dsp_byproduct_visit_`；
+                    //   再保留 `isOfferWholesale` 作为**原版批发客户**（屠夫/拾荒者…）的兼容分支。
                     var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
-                    if (client == null || !client.isOfferWholesale) return;
+                    if (client == null) return;
+                    bool ours = SecondVisitDeal();
+                    if (!ours && !client.isOfferWholesale) return;
                     _soldToUs = client;
+
+                    // 「尾货」折扣只属于**交易区里的那一趟**：玩家把货买进自己口袋之后必须摘掉，
+                    // 否则这件东西以后卖给谁都永远带着 -20%（玩家会当成「价格坏了」）。
+                    // 原版 `BuyItem()`（单件买这条主路径）只清 `Event` 与香水特征，
+                    // **不清** `TemporaryBuying`（`GameItem.RemoveFeatureRelatedToEvent` /
+                    // `PlayerStore.BuyItem` 反编译核实）；只有 `BuyAllItemFromTable` / `AcceptBarter`
+                    // 会调 `RemoveFeatureTemporaryBuying()`。所以这里补一刀，只摘我们自己的那个 id。
+                    if (gameItem != null)
+                    {
+                        try { gameItem.RemoveItemFeatureByID(FeatureWholesale); } catch { }
+                    }
                 }
                 catch { }
             }
@@ -676,128 +745,93 @@ namespace TraitsProbablyFun
         /// ⚠ 只认「正在结算」这一件：平板上的行/总计/批发价三栏照旧走原版口径，
         /// 否则又会回到「逐件价已经是批发价 → 两栏一样 → 玩家以为天赋没生效」（见上面的投诉史③）。
         /// </summary>
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BuyItem))]
-        internal static class WholesaleSettlePatch
-        {
-            private static void Prefix(GameItem item)
-            {
-                _settleItem = null;
-                _settlePct = 0;
-                if (!Active || item == null) return;
-                if (InWholesaleFlow) return;       // 「接受批发」整柜走 OnItemBought，不经过这里
-                try
-                {
-                    if (GeneralHelper.IsItemOwned(item)) return;   // 自己的货不谈批发价
-                    // owner 2026-12-07：批发价**只限副业带来的那一次买卖**。
-                    // 原版 `isOfferWholesale = true` 的客户（屠夫 wanted2 / 拾荒者 / 矿工…）单件购买
-                    // 也会走到这里；不加这道闸，他们自己的货也会被我们按批发价结算。
-                    if (!item.IsTag(ByproductGoodsTag)) return;
-                    int pct = CurrentWholesalePct();
-                    if (pct <= 0) return;
-                    _settleItem = item;
-                    _settlePct = pct;
-                }
-                catch { }
-            }
-
-            private static void Postfix()
-            {
-                _settleItem = null;
-                _settlePct = 0;
-            }
-        }
-
-        /// <summary>结算价（只对 `WholesaleSettlePatch` 标记的那一件生效，其余保持原版）。</summary>
-        [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
-        internal static class WholesaleSettlePricePatch
-        {
-            private static void Postfix(GameItem __instance, ref long __result)
-            {
-                if (__instance == null || _settlePct <= 0) return;
-                if (!ReferenceEquals(__instance, _settleItem)) return;
-                try
-                {
-                    int pct = _settlePct;
-                    if (pct <= 0 || pct >= 100) return;
-                    long before = __result;
-                    // 口径必须和原版 `RNG.CalculatePercentageOff(v, -pct)` 一致：
-                    // 那是 `v + v * -pct / 100`（整数除法截断），不是四舍五入。
-                    __result = before - before * pct / 100;
-                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：结算按批发价 -" + pct + "%："
-                              + __instance.identifier + " " + before + " → " + __result);
-                }
-                catch { }
-            }
-        }
+        // ---------------------------------------------------------------- 交易区口径（2026-12-14）
 
         /// <summary>
-        /// 「批发价」那一栏显示的数（也是「接受批发」真扣的钱）改成**逐件折后之和**。
-        ///
-        /// 原版（PlayerStore.cs:3185-3199）是「先把整柜原值加起来，再打一次折」：
-        /// `CalculatePercentageOff(Σ原价, -pct)`；而我们上面按**每一件**打折时是逐件取整
-        /// （`v - v*pct/100`），8 件下来能和「合计再打一次折」差 1~5 个信用点。
-        /// 差出来的方向恰好是「一件件买比接受批发贵」，也就是 0.9.370 玩家「可爱的星星雨」
-        /// 报过的「买两箱啤酒的价格是比批发价要贵的」。
-        ///
-        /// 所以这里统一口径：合计也用逐件折后相加 →
-        ///   · 「批发价」那一栏 = 界面上逐件折后价之和；
-        ///   · 「购买 N 物品」（走 `WholesaleSettlePatch` 逐件结算）= 同一个数；
-        ///   · 「接受批发」（`OnWholesaleClick` 直接扣 `GetWholesalePrice()`）= 同一个数。
-        /// 三条路一个价，玩家不会看到「单买比批发贵 2 块」。
-        /// ⚠ 不能再顺便改 `GetNegociatedValue`（0.9.527 就是这么干的，结果两栏一样）——
-        /// 逐件价必须留在原版，界面上「总计 239 / 批发价 206」才有对比。
+        /// 现在是不是「副业第二次上门」这位客户（批发价只对他生效）。
         /// </summary>
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetWholesalePrice))]
-        internal static class WholesaleTotalPatch
+        private static bool SecondVisitDeal()
         {
-            private static void Postfix(ref int __result)
+            try
             {
-                if (!Active) return;
-                try
-                {
-                    // owner 2026-12-07：只有「第二次上门」（副业那次买卖）才重算这一栏。
-                    // 其他带 `isOfferWholesale = true` 的原版客户（屠夫 wanted2 / 拾荒者 / 矿工…）
-                    // 的「批发价」栏交还原版算法（Σ原价 × 折扣），不再套副业的逐件折后之和。
-                    var bpId = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint()?.identifier;
-                    if (string.IsNullOrEmpty(bpId) || !bpId.StartsWith(SecondVisitPrefix, StringComparison.Ordinal)) return;
-
-                    int pct = CurrentWholesalePct();
-                    if (pct <= 0) return;
-
-                    var nonOwned = EmporiumEntry.Instance?.GetAllNonOwnedItem();
-                    if (nonOwned == null || nonOwned.Count == 0) return;
-
-                    int sum = 0;
-                    foreach (var item in nonOwned)
-                    {
-                        if (item == null) continue;
-                        int v = (int)item.GetNegociatedValue();   // 原版价（逐件不再打折）
-                        sum += v - v * pct / 100;
-                    }
-                    if (sum <= 0) return;
-                    __result = sum;
-                }
-                catch { }
+                var bpId = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint()?.identifier;
+                return !string.IsNullOrEmpty(bpId)
+                       && bpId.StartsWith(SecondVisitPrefix, StringComparison.Ordinal);
             }
+            catch { return false; }
         }
 
+        // ---------------------------------------------------------------- 「批发价」标签（ItemFeature，2026-12-14）
+
         /// <summary>
-        /// 「全部买下」流程的作用域（`GetWholesalePrice` 与逐件结算都在里面）。
+        /// 给交易区里的货挂**「批发价」标签**，价格由该特征修正 -20%。
         ///
-        /// 以前只是个 bool，靠 Prefix/Postfix 成对置位。可一旦 `OnWholesaleClick` 半路抛异常，
-        /// Postfix 不会跑 → 这个标志**永久卡在 true** → 之后所有单买都不打折，
-        /// 表现就是玩家说的「不购买所有的副产品，它就不会是批发价」。
-        /// 现在记帧号：整个点击是同步的、一帧内跑完，跨帧即失效，异常也不会留后遗症。
+        /// ⚠ 2026-12-14 owner 两条口径连起来是这个意思（先「没有批发这一个选项」，再
+        ///   「没有批发价这个标签，但价格却降了 20%」）：**面板上要能看到『批发价』这行标签**，
+        ///   价格随之 -20%。所以不能只偷偷改价格。
+        ///
+        /// 本项目的正确做法是 `ItemFeature`（同 摇摆 `DoubleMinded.cs:158-173`、
+        ///   前助理 `FormerAssistant.cs:390-397`）：
+        ///   · `SetPublicDisplay/SetActualDisplay` → 面板上那行标签文字；
+        ///   · `SetPreExposedValueMod` + `SetValueModifier` **双设** -20%
+        ///     （只设前者会在「暴露」之后悄悄变回原价，千千静听踩过）；
+        ///   · `item.AddItemFeature(feature)` 挂上去。
+        /// 价格由特征自己算，显示价与结算价同源（`BuyItem` 取的就是 `GetNegociatedValue`）。
         /// </summary>
-        private static int _flowFrame = -1;
+        internal const int WholesalePct = 20;
 
-        private static bool InWholesaleFlow => _flowFrame >= 0 && _flowFrame == Time.frameCount;
+        /// <summary>「批发价」特征的 id（移除/判重都用它）。</summary>
+        internal const string FeatureWholesale = "dspByproductWholesalePrice";
 
-        [HarmonyPatch(typeof(NegociationUIManager), nameof(NegociationUIManager.OnWholesaleClick))]
-        internal static class WholesaleFlowPatch
+        /// <summary>「尾货」特征挂过日志的物品（按 hash 去重）。</summary>
+        private static readonly System.Collections.Generic.HashSet<int> _loggedFeature =
+            new System.Collections.Generic.HashSet<int>();
+
+        /// <summary>给一件交易区里的货挂「批发价」标签 + 价格修正（幂等，比例随股东升级变化）。</summary>
+        internal static void ApplyWholesaleFeature(GameItem item)
         {
-            private static void Prefix() { _flowFrame = Time.frameCount; }
-            private static void Postfix() { _flowFrame = -1; }
+            if (item == null) return;
+            try
+            {
+                item.RemoveItemFeatureByID(FeatureWholesale);
+
+                // 比例：没小股东升级 -20%；对应股东升级解锁后 -35%（与原版 WholesaleDiscount 一致）
+                int pct = CurrentWholesalePct();
+                if (pct <= 0 || pct >= 100) pct = WholesalePct;
+
+                var feature = new ItemFeature(ItemFeature.FeatureType.TemporaryBuying);
+                feature.identifier = FeatureWholesale;
+                feature.category = FeatureWholesale;
+                feature.valueStage = ItemFeature.ValueStage.Market;
+
+                // 标签文字：owner 2026-12-14 定稿「写尾货，不需要写比例」。
+                string display = null;
+                try { display = Txt.Get("dsp_byproduct_tail_goods"); } catch { }
+                if (string.IsNullOrEmpty(display) || display == "dsp_byproduct_tail_goods")
+                {
+                    display = "尾货";
+                }
+                feature.SetPublicDisplay(display);
+                feature.SetActualDisplay(display);
+                feature.isFeatureMatch = true;
+
+                // ⚠ 双设（千千静听教训：只设 preExposed，暴露后只读 valueModifier → 悄悄变回原价）
+                feature.SetPreExposedValueMod(-pct);
+                feature.SetValueModifier(-pct);
+
+                item.AddItemFeature(feature);
+
+                if (_loggedFeature.Add(item.GetHashCode()))
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：交易区物品挂上「批发价」标签 -" + pct
+                              + "%：" + (item.identifier ?? "?") + "（显示：" + display + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 厂商副业：挂批发价标签失败（"
+                                 + (item != null ? item.identifier : "?") + "）" + e.Message);
+            }
         }
 
         /// <summary>
@@ -856,7 +890,18 @@ namespace TraitsProbablyFun
 
             int budget;
             var items = CreateBatch(supplier, bulk, out budget);
-            if (items == null || items.Count == 0) return;
+            if (items == null || items.Count == 0)
+            {
+                // ⚠ 2026-12-14 玩家：「话费矿石供应商 18 个矿有概率第 2 批货不来」。
+                //   这里是「整个第二趟一件货都没造出来」的唯一出口 —— 以前**静默 return**，
+                //   玩家只看到「人来了/或者人没来但没货」，日志里一点线索都没有。
+                //   现在至少留下真警告（不走诊断开关），能直接区分是「预算/池子抽不出货」
+                //   还是「货造出来了但摆不下」。
+                Debug.LogWarning(Plugin.LogTag + " 厂商副业：" + supplier + " 这一趟一件货都没造出来"
+                                 + "（预算 " + budget + "，" + (bulk ? "大份" : "小份") + "，" + reason
+                                 + "）—— 本次不给货");
+                return;
+            }
 
             try
             {
@@ -930,50 +975,81 @@ namespace TraitsProbablyFun
         /// 插进去的几件只要把柜台顶满，后面还没摆的梦尘就会被静默跳过。
         /// 现在第二次上门是**单独一趟、只带副产品**（不再和原版主货抢），所以不需要延后一帧。
         ///
-        /// ⚠ 再也不要往**后仓**（`backInvinvElement`）摆待售货：
-        ///   `EmporiumEntry.GetAllNonOwnedItem()`（`EmporiumEntry.cs:1198-1216`）是「后仓 + 柜台」，
-        ///   而后仓的东西既显示不在出售列表里、也买不到，却会被 `PlayerStore.GetWholesalePrice()`
-        ///   算进「批发价」那一行 → 玩家看到批发价远高于实际货值（2026-11-12 反馈「错误地计算了两次批发价」，
-        ///   截图上 2 件货 59¢、批发价却写 79¢，多出来的就是后仓那几件）。
+        /// ⚠ 2026-12-14 修正：以前这里写「再也不要往后仓摆待售货」，是因为旧实现把后仓的
+        ///   非自有货也算进了「批发价」那一栏（导致批发价虚高）。现在价格只由每件货自己的
+        ///   「尾货」特征负责，后仓不再污染价格 —— 所以**前台放不下时可以退后仓**，
+        ///   不再把货直接销毁（那正是玩家看到「供货商空手而来」的原因）。
         /// </summary>
         private static void Place(GameItem item, bool owned)
         {
-            // owner 2026-12-07：摆上柜台之前先打副产标记 —— 批发价只认这一次买卖
-            // （`WholesaleSettlePatch` / `WholesaleTotalPatch` 都靠它区分「副业的货」）。
-            if (item != null)
-            {
-                try { item.ModifyTag(ByproductGoodsTag, delegate(TagState s) { s.Enable(); }); } catch { }
-            }
+            if (item == null) return;
+            // 来源标记：只用来标识「这是副业带来的货」，不再参与打折判定
+            try { item.ModifyTag(ByproductGoodsTag, delegate(TagState s) { s.Enable(); }); } catch { }
 
             var store = PlayerStore.Instance;
             if (store == null) return;
             try
             {
-                // 「待售」只在他站到柜台前的时候摆（`owned` 由调用点决定：
-                //   · 第二次上门 / 搭车补送 → 客户在场，owned=false，摆成待售让他卖给我们；
-                //   · 排不进队退回 → owned=true，直接算玩家的）。
-                var front = EmporiumEntry.Instance?.frontInvinvElement;
-                bool frontRoom = front != null && front.CanTakeAnything();
-                if (frontRoom && store.TryAddDirectSellingItemToTable(item, isOwend: owned))
-                {
-                    LogCounterState(item, owned);
-                    return;
-                }
-
-                // ② 柜台真的放不下（理论上不该发生，柜台 18×4）
+                // ⚠ 2026-12-14 定案（修「拖到交易区只读到其中一件」）：
+                //   待售货必须摆进**后仓**（`backInvinvElement`），这是逐件能买到的唯一前提。
+                //   反编译链条：
+                //     · `NegociationUIManager.ResolveMode`：`case ClientIntent.SELL: return Mode.Selling;`
+                //       （无条件，不看别的字段）；
+                //     · `Mode.Selling` 的逐件行来自 `GetNonOwnedBackInvItems()`
+                //       → `EmporiumEntry.GetBackInvItems()` = `backInvinvElement.childItems`，
+                //       再过滤 `!IsItemOwned`；
+                //     · 而原版送货员把货摆到**前台**（`StoreClientListSupplier.cs:30-283` 全是
+                //       `AddDirectSellingItemToTable(...)` → `frontInvinvElement`）。
+                //   ⇒ 原版这类客户**本来就没有逐件行**：前台货不在 Selling 列表里，
+                //     只有「接受批发」走 `GetAllNonOwnedItem()`（前+后）能整柜成交 ——
+                //     这正是历史投诉「不购买所有的副产品，它就不会是批发价」的机制。
+                //   所以我们要「交易区里每件都能单独买、都带尾货标签」，货就得进后仓。
+                //   （owner 2026-12-14 已确认口径：所有在交易中的都有批发价标签 + 本客户没有「批发」选项，
+                //     后者由 `isOfferWholesale = false` 实现，与后仓摆放是互补的两件事。）
                 if (!owned)
                 {
-                    DiagSwitch.Warn(Plugin.LogTag + " 厂商副业：柜台放不下，这件没上柜（不塞后仓，免得污染批发价）："
-                                     + (item != null ? item.identifier : "?"));
+                    var back = EmporiumEntry.Instance?.backInvinvElement;
+                    if (back != null && back.CanTakeAnything())
+                    {
+                        store.AddDirectToWeightedTable(item, isOwend: false);
+                        bool okBack = false;
+                        try { okBack = item.parentInventory != null; } catch { }
+                        if (okBack)
+                        {
+                            ApplyWholesaleFeature(item);     // 挂「尾货」标签 + 折扣
+                            LogCounterState(item, owned);
+                            return;
+                        }
+                    }
+
+                    // 后仓满 → 退前台（至少还能整柜成交，不至于空手）
+                    var front = EmporiumEntry.Instance?.frontInvinvElement;
+                    if (front != null && front.CanTakeAnything()
+                        && store.TryAddDirectSellingItemToTable(item, isOwend: false))
+                    {
+                        bool okFront = false;
+                        try { okFront = item.parentInventory != null; } catch { }
+                        if (okFront)
+                        {
+                            ApplyWholesaleFeature(item);
+                            LogCounterState(item, owned);
+                            DiagSwitch.Log(Plugin.LogTag + " 厂商副业：后仓满 → " + item.identifier + " 改放前台");
+                            return;
+                        }
+                    }
+
+                    DiagSwitch.Warn(Plugin.LogTag + " 厂商副业：后仓与前台都放不下，这件没摆上（"
+                                     + (item != null ? item.identifier : "?") + "）");
                     try { if (item != null) item.Destroy(); } catch { }
                     return;
                 }
+
                 // 已拥有的货：进玩家物品栏（不占柜台、也不进后仓）
                 bool moved = false;
                 try { ModHelper.MoveItemToInventory(item); moved = item != null && item.parentInventory != null; }
                 catch { moved = false; }
                 if (!moved) { try { if (item != null) item.Destroy(); } catch { } }
-                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：柜台放不下，自有副产品" + (moved ? "改放物品栏 " : "没放下，已回收 ")
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：自有副产品" + (moved ? "改放物品栏 " : "没放下，已回收 ")
                           + (item != null ? item.identifier : "?"));
             }
             catch (Exception e)
@@ -1043,6 +1119,64 @@ namespace TraitsProbablyFun
         }
 
         // ---------------------------------------------------------------- ① 送货员上门
+
+        /// <summary>
+        /// 送货车「空手而来」的护栏（2026-12-14 玩家「红魔鬼有时不带任何东西来」）。
+        ///
+        /// 根因（反编译核实）：`PlayerStore.TryAddDirectSellingItemToTable(string, …)` 一进门就有
+        ///   `if (!frontInvinvElement.CanTakeAnything()) { ReportUnplaced(...); return false; }`
+        ///   （`PlayerStore.cs:2530-2537`）—— **前台柜台满了就直接返回 false，物品压根不创建**。
+        ///   送货员的货正是走这个重载，所以柜台一被占满，红魔鬼就会**空手出现**。
+        ///   而「随叫随到」允许连着叫多位送货员，柜台被上一位的货占着的概率大增，于是表现为「有时」。
+        ///
+        /// 护栏做法：前台确实满了时，**改放到后仓**（`backInvinvElement`）并置为非自有，
+        ///   然后跳过原版（返回 false 但结果给 true）。放后仓是安全的，理由有两条：
+        ///   · 谈判面板「Selling」本来就只读后仓：`NegociationUIManager.GetNonOwnedBackInvItems()`
+        ///     → `EmporiumEntry.GetBackInvItems()` 且过滤 `!IsItemOwned`，所以货照样能摆上桌卖；
+///   · 价格口径由货上的「尾货」特征负责（`ApplyWholesaleFeature`），与货在哪一侧无关，
+///     所以退到后仓也不会丢折扣。
+        /// 后仓也放不下时才交回原版（那时是真的没地方了）。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.TryAddDirectSellingItemToTable),
+            new[] { typeof(string), typeof(bool), typeof(bool), typeof(bool), typeof(int) })]
+        internal static class SupplierOverflowPatch
+        {
+            private static bool Prefix(string identifier, bool isOwend, ref bool __result)
+            {
+                if (!Active || isOwend) return true;
+                if (string.IsNullOrEmpty(identifier)) return true;
+                try
+                {
+                    var entry = EmporiumEntry.Instance;
+                    var front = entry != null ? entry.frontInvinvElement : null;
+                    if (front != null && front.CanTakeAnything()) return true;   // 前台还有位置 → 走原版
+
+                    var back = entry != null ? entry.backInvinvElement : null;
+                    if (back == null) return true;
+
+                    var item = DirectoryMaster.Item(identifier);
+                    if (item == null) return true;
+
+                    try { GeneralHelper.SetItemOwned(item, false); } catch { }
+                    try { GraphUtils.TryAcceptAll(back, item); } catch { }
+
+                    bool placed = false;
+                    try { placed = item.parentInventory != null; } catch { }
+                    if (!placed)
+                    {
+                        DiagSwitch.Warn(Plugin.LogTag + " 厂商副业：前台与后仓都满了，" + identifier + " 无处可放（交回原版）");
+                        return true;
+                    }
+
+                    __result = true;
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：前台满 → " + identifier
+                              + " 改放后仓（避免送货员空手而来）");
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
         [HarmonyPatch(typeof(PlayerStore), "TryAddDirectSellingItemToTable",
             new[] { typeof(GameItem), typeof(bool), typeof(bool), typeof(bool), typeof(int) })]
         internal static class CourierPatch
@@ -1262,12 +1396,31 @@ namespace TraitsProbablyFun
             //   只剩「接受批发」= 全买一条路。
             //   修法照搬原版「一件一件卖」的客户模板（StoreClientListStory.CreateInventorIntro）：
             //   · `isRegularSellDisable = false` 重新打开「买下」按钮；
-            //   · `isMultiBuyDisabled = true` 让按钮一次只买「选中的那件」，而不是一锅端。
-            //   批发价不变：这一场 `isOfferWholesale` 仍为 true，玩家买任何一件都按批发价**结算**
-            //   （`WholesaleSettlePatch`），所以零散买和「接受批发」实际付款一致；
-            //   界面上逐件价显示原版报价、批发价那一栏是折后合计。
+            //   · `isMultiBuyDisabled = true` 让按钮一次只买「选中的那件」。
+            //
+            // ⚠ 2026-12-14 owner 最终口径（前面几轮反复的结论，以这里为准）：
+            //   · 「只是不用全买」「能一件一件买」——**不要**把列表塌缩成一件、也不要强制全买；
+            //   · 厂商副业「恒有 -20/-35」但没有批发选项。
+            //   ⇒ `isMultiBuyDisabled = false`：走**原版普通商人**的多买口径，
+            //      `BuildSelling` 的 `list` 就是交易区里的全部货（页脚总计 = 各件折后价之和），
+            //      想少买就把不想要的货从交易区挪走——这就是“正常的买卖逻辑”。
+            //      （以前设 true 会把列表塌缩成 `selectedItem ?? 第一件`，
+            //       页脚只算一件、且一次只能买一件 —— 玩家报的「只能一件一件买」就是这个。）
+            //   · `isRegularSellDisable = false`：打开「买下 N 件」按钮（原版送货员是 true，会禁用它）。
+            //   · `isOfferWholesale = false`：没有「接受批发」这一档（见下面那段注释）。
             c.isRegularSellDisable = false;
-            c.isMultiBuyDisabled = true;
+            c.isMultiBuyDisabled = false;
+
+            // ⚠ 2026-12-14 owner 定稿（取代 2026-11-14 那条「批发价不变」的旧口径）：
+            //   「应该要是所有的在交易中都有批发价标签，其效果是 -20%，然后本个对象没有批发这一个选项」
+            //   ⇒ 这位客户**不再提供「接受批发」**：
+            //      · `BuildSelling` 的 `flag = storeClient.isOfferWholesale && …`
+            //        （NegociationUIManager.cs:845）为假 ⇒ 不显示「批发价」页脚与「接受批发」按钮；
+            //      · `GetWholesalePrice()` 直接返回 -1（PlayerStore.cs:3187）。
+            //   折扣改由**逐件价**承担：`WholesaleSettlePricePatch` 对交易区里每一件打 -20%，
+            //   所以界面上看到的每一件就是批发价，买一件/买 N 件/全买，价格完全一致，
+            //   也不会再出现「批发价那一栏和实际扣款对不上」。
+            c.isOfferWholesale = false;
 
             // 形象 / 名字：优先用刚才那位「本人」；补排（读档后）时用 ModData 里存的 override。
             string srcSprite = !string.IsNullOrEmpty(overrideSprite) ? overrideSprite : ResolveSprite(src);
