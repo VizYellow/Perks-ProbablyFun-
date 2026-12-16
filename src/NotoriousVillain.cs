@@ -114,9 +114,45 @@ namespace TraitsProbablyFun
         internal static void ResetSession()
         {
             _grantedN = -1;
+            // ⚠ 这里**不再**复位 `_rockBottomSettled`（2026-12-16 深审）：
+            //   `ResetSession()` 会被 `StartingOptions.OnNewGame` 中段调用，而同一局的
+            //   `HandleNewGamePerk` 后置在那之后才跑。若在此刷掉标记，
+            //   `if (!_rockBottomSettled)` 会再次成立 ⇒ ResetLedger + 全额再发一次 ⇒ 资金翻倍
+            //   （玩家 Andrea 报的正是这个）。复位改由 `ResetForNewGame()` 在 StartNewGame 后置里做。
         }
 
-        /// <summary>读档：只复位内存缓存；金额账本在存档里，靠它补差（见 <see cref="GrantAtStart"/>）。</summary>
+        /// <summary>
+        /// 一贫如洗开局的「清账本 + 全额发」本局是否已经做过（防 `HandleNewGamePerk` 重入导致翻倍）。
+        ///
+        /// ⚠⚠ 2026-12-16 深审：**不能让 `ResetSession()` 复位它**，否则守卫形同虚设。
+        ///   反编译新开局时序（`EmporiumEntry.cs`）：
+        ///       `PlayerStore.Instance.StartNewGame();`                      // ① StartNewGamePostfix
+        ///       `StartingPerkContent.HandleNewGamePerkBeforeItems();`
+        ///       `AddStartingItem();`        // ② 内部 FireOnNewGameStarted → StartingOptions.OnNewGame
+        ///       `PlayerStore.Instance.HandleSkipIntro();`
+        ///       `StartingPerkContent.HandleNewGamePerk();`                  // ③ HandleNewGamePerkPostfix
+        ///       `PlayerStore.Instance.InitialSave();`
+        ///   `StartingOptions.OnNewGame`（②）里既有 `NotoriousVillain.GrantAtStart("OnNewGame 补差")`（L854），
+        ///   又有 `NotoriousVillain.ResetSession()`（L905）。以前 `ResetSession` 会把本标记刷成 false，
+        ///   于是走到 ③ 时 `if (!_rockBottomSettled)` 又成立 ⇒ 再 `ResetLedger` + 再全额发一次 ⇒ **翻倍**。
+        ///   这正是玩家 Andrea 报的「一贫如洗开局导致知名恶棍的资金结算被再结算一次」。
+        ///   ⇒ 复位时机改到「真正的新局入口」：`ResetForNewGame()`（见 `StartNewGamePostfix` 里
+        ///     ROCK_BOTTOM 分支之前那次调用），**不放进 `OnNewGame` 的中段**。
+        /// </summary>
+        private static bool _rockBottomSettled;
+
+        /// <summary>
+        /// 真正的新局起点复位（只在 `PlayerStore.StartNewGame` 后置里调，且在任何发放之前）。
+        /// 与 `ResetSession()` 分开：后者会被 `StartingOptions.OnNewGame` 中途调用，
+        /// 若在那里刷掉 `_rockBottomSettled`，`HandleNewGamePerk` 后置就会重复全额发放（翻倍）。
+        /// </summary>
+        internal static void ResetForNewGame()
+        {
+            _grantedN = -1;
+            _rockBottomSettled = false;
+        }
+
+        /// <summary>读档 / 换存档只复位内存缓存，**不动** `_rockBottomSettled`（金额账本在存档里）。</summary>
         internal static void OnGameLoaded()
         {
             _grantedN = -1;
@@ -244,6 +280,11 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    // ⚠ 2026-12-16：新局起点复位。必须在这里（任何发放之前）做，**不能**放进
+                    //   `StartingOptions.OnNewGame` —— 那个方法在 `HandleNewGamePerk` 之前跑，
+                    //   在中段刷掉 `_rockBottomSettled` 会让后置的守卫失效、导致全额发放两次（翻倍）。
+                    ResetForNewGame();
+
                     // ⚠ 2026-12-04 #91+知名恶棍：一贫如洗开局（ROCK_BOTTOM）在 HandleInitialItem
                     //   （NewGameData.cs:300）里把 playerCash = 0，发生在我们的 Postfix 之后
                     //   （调用链：EmporiumEntry.cs:387 StartNewGame → :389 AddStartingItem →
@@ -287,7 +328,20 @@ namespace TraitsProbablyFun
                     //   重复发一次全额。所以只在 ROCK_BOTTOM（即上面跳过的场景）才 ResetLedger。
                     bool rockBottom = false;
                     try { rockBottom = NewGameData.Instance != null && NewGameData.Instance.startType == NewGameData.StartType.ROCK_BOTTOM; } catch { }
-                    if (rockBottom) ResetLedger("HandleNewGamePerk 后置（ROCK_BOTTOM 延迟发放）");
+                    if (rockBottom)
+                    {
+                        // ⚠ 2026-12-15 玩家 Andrea：「一贫如洗开局会导致知名恶棍的资金结算被再结算一次，
+                        //   也就是知名恶棍带来的资金变成了两倍」。
+                        //   根因：`HandleNewGamePerk` 这条后置**会被调用多次**（每个开局特质结算一次），
+                        //   而这里每次都 `ResetLedger` + 全额发 ⇒ 清零、发全额、再清零、再发全额 = 翻倍。
+                        //   修法：一贫如洗的「清账本 + 全额发」**每局只做一次**（`_rockBottomSettled`），
+                        //   之后的重入只走 `GrantAtStart` 的差额补发（本身幂等，diff<=0 就直接返回）。
+                        if (!_rockBottomSettled)
+                        {
+                            _rockBottomSettled = true;
+                            ResetLedger("HandleNewGamePerk 后置（ROCK_BOTTOM 延迟发放，本局仅一次）");
+                        }
+                    }
                     GrantAtStart("开局补差（HandleNewGamePerk 后置）");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 知名恶棍：HandleNewGamePerk 后置补差失败 " + e.Message); }
