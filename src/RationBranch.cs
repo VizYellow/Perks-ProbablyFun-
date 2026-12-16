@@ -56,6 +56,8 @@ namespace TraitsProbablyFun
         private const string SalesKey = "dsp_ration_sales";         // 本周总交易额
         private const string MerchantKey = "dsp_ration_merchant";   // 本周与本特性商人的交易额
         private const string MondayDayKey = "dsp_ration_monday_day"; // 上次派送货员的天
+        /// <summary>上次做周结算的天（2026-12-16 深审 P0：`EnsureScheduled` 三处调用，必须防重复结算）。</summary>
+        private const string TickWeekDayKey = "dsp_ration_tickweek_day";
         private const string SundayDayKey = "dsp_ration_sunday_day"; // 上次派回收员的天
         private const string RecyclerBudgetKey = "dsp_ration_recycler_budget"; // 本次回收员预算
 
@@ -119,29 +121,54 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 每日调度
 
+        /// <summary>
+        /// 按「今天是周几」补一次排期。幂等：`SpawnCourier` / `SpawnRecycler` 各自有
+        /// `dsp_ration_monday_day` / `dsp_ration_sunday_day` 的「今天已经派过」标记。
+        ///
+        /// ⚠ 2026-12-14 玩家报「配给站员工特性第一周不来人」：
+        ///   `BeginDay()` **只在结束当天时**被 `EndOfDayUIManager.cs:265` 调（它内部才
+        ///   `StoreStation.StartDay()` 做 `dayCounter++`，见 PlayerStore.cs:1220-1229），
+        ///   **开局第一天根本不会走一次 BeginDay** ⇒ 只挂 `PlayerStore.BeginDay` 的排期
+        ///   在第一天一定是空跑。所以除了 BeginDay，还要在「开门 / 读档」各补一次
+        ///   （与 `Vanessa.Schedule`、`Byproduct.EnsurePendingSecondVisits` 同一套做法）：
+        ///   排队被换天/读档清掉时也能补回来。
+        /// </summary>
+        internal static void EnsureScheduled(string reason)
+        {
+            try
+            {
+                if (!Active) return;
+                EnsureInit();
+                var station = StoreStation.Instance;
+                if (station == null) return;
+
+                int mod = ((station.dayCounter % 7) + 7) % 7;
+                if (mod == MondayMod)
+                {
+                    TickWeek();
+                    SpawnCourier();
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：[" + reason + "] 第 " + station.dayCounter
+                              + " 天是周一，已补排送货员（配额 " + GetBalance() + "）");
+                }
+                else if (mod == SundayMod)
+                {
+                    SpawnRecycler();
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：[" + reason + "] 第 " + station.dayCounter
+                              + " 天是周日，已补排回收员");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 配给站分站：[" + reason + "] 补排期失败 " + e.Message);
+            }
+        }
+
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
         internal static class DailyPatch
         {
             private static void Postfix()
             {
-                try
-                {
-                    if (!Active) return;
-                    EnsureInit();
-                    var station = StoreStation.Instance;
-                    if (station == null) return;
-                    int mod = ((station.dayCounter % 7) + 7) % 7;
-                    if (mod == MondayMod)
-                    {
-                        TickWeek();            // 周一：结算配额增长
-                        SpawnCourier();        // 周一：送货员上门
-                    }
-                    else if (mod == SundayMod)
-                    {
-                        SpawnRecycler();       // 周日：回收员上门
-                    }
-                }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：每日调度失败 " + e.Message); }
+                EnsureScheduled("换日");
             }
         }
 
@@ -164,6 +191,19 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // ⚠ 2026-12-16 深审 P0：**必须有日标记**。
+                //   `EnsureScheduled` 现在被「开门 / 读档 / 换日」三处调用（`Plugin.cs` 两处 +
+                //   `DailyPatch`），而这三个时机在**同一个周一**完全可能都触发（开门一次、读档一次、
+                //   晚上换天一次）。`SpawnCourier` 自己有 `MondayDayKey` 挡重复，`TickWeek` 以前没有 ——
+                //   于是同一个周一每多跑一次就：`WeekKey` +1（周数虚高）、余额重复 +gain、
+                //   本周 `SalesKey` / `MerchantKey` 被清零（玩家当天后续的交易额不再计入下周结算）。
+                //   给 `TickWeek` 补上同款日标记，与 `SpawnCourier` 的口径一致。
+                var station = StoreStation.Instance;
+                if (station != null && ModData.GetInt(TickWeekDayKey, -1) == station.dayCounter)
+                {
+                    return;   // 这个周一已经结算过
+                }
+
                 int week = ModData.GetInt(WeekKey, 0);
                 int sales = ModData.GetInt(SalesKey, 0);
                 int merchant = ModData.GetInt(MerchantKey, 0);
@@ -180,6 +220,7 @@ namespace TraitsProbablyFun
                 ModData.SetInt(WeekKey, newWeek);
                 ModData.SetInt(SalesKey, 0);
                 ModData.SetInt(MerchantKey, 0);
+                if (station != null) ModData.SetInt(TickWeekDayKey, station.dayCounter);
 
                 DiagSwitch.Log(Plugin.LogTag + " 配给站分站：第 " + newWeek + " 周结算 → 配额 +" + gain
                                + "（固定 " + WeeklyGrowth + " + 交易额5% " + salesBonus + "（封顶 " + cap

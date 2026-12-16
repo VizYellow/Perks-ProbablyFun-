@@ -79,27 +79,37 @@ namespace TraitsProbablyFun
             try { template = DirectoryMaster.Item(SyntheticYeastId); }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报纸指南：取合成酵母模板失败 " + e.Message); }
 
-            if (template != null && template.IsTag("WINE_YEAST_TAG"))
+            // ⚠ 2026-12-14 玩家：「報紙酵母現在會產生一份報紙和一份合成酵母」。
+            //   这里取模板是 `DirectoryMaster.Item(...)` —— **每次都会造一个真实的合成酵母实例**。
+            //   旧代码只在「模板带酵母词条」那条成功分支里 Destroy()，
+            //   「模板拿到了但没有酵母词条」的兜底分支**从不销毁** ⇒ 每处理一份报纸就漏一个合成酵母实例，
+            //   物品表里就多出一份「合成酵母」。现在无条件下 finally 里销毁，一条都不漏。
+            try
             {
-                int power = template.GetTagReadonly("WINE_YEAST_POWER_INT").GetInt();
-                bool illegal = template.IsTag("WINE_YEAST_ILLEGAL_TAG");
-                bool reusable = template.IsTag("WINE_YEAST_REUSABLE_TAG");
+                if (template != null && template.IsTag("WINE_YEAST_TAG"))
+                {
+                    int power = template.GetTagReadonly("WINE_YEAST_POWER_INT").GetInt();
+                    bool illegal = template.IsTag("WINE_YEAST_ILLEGAL_TAG");
+                    bool reusable = template.IsTag("WINE_YEAST_REUSABLE_TAG");
 
-                target.EnableTag("WINE_YEAST_TAG");
-                target.ModifyTag("WINE_YEAST_POWER_INT", s => s.Enable().SetInt(power));
-                if (illegal) target.EnableTag("WINE_YEAST_ILLEGAL_TAG");
-                if (reusable) target.EnableTag("WINE_YEAST_REUSABLE_TAG");
+                    target.EnableTag("WINE_YEAST_TAG");
+                    target.ModifyTag("WINE_YEAST_POWER_INT", s => s.Enable().SetInt(power));
+                    if (illegal) target.EnableTag("WINE_YEAST_ILLEGAL_TAG");
+                    if (reusable) target.EnableTag("WINE_YEAST_REUSABLE_TAG");
 
-                DiagSwitch.Log(Plugin.LogTag + " 报纸指南：复用原版合成酵母身份（id=" + SyntheticYeastId
-                          + "，功率=" + power + "，非法=" + illegal + "，可重复=" + reusable + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：复用原版合成酵母身份（id=" + SyntheticYeastId
+                              + "，功率=" + power + "，非法=" + illegal + "，可重复=" + reusable + "）");
+                    return;
+                }
 
-                try { template.Destroy(); } catch { }
-                return;
+                // 兜底：拿不到原版实例时，用原版同一个初始化函数
+                WineHelper.InitIllegalYeast(target, YeastPower);
+                DiagSwitch.Warn(Plugin.LogTag + " 报纸指南：没拿到合成酵母模板，退回 InitIllegalYeast(" + YeastPower + ")");
             }
-
-            // 兜底：拿不到原版实例时，用原版同一个初始化函数
-            WineHelper.InitIllegalYeast(target, YeastPower);
-            DiagSwitch.Warn(Plugin.LogTag + " 报纸指南：没拿到合成酵母模板，退回 InitIllegalYeast(" + YeastPower + ")");
+            finally
+            {
+                if (template != null) { try { template.Destroy(); } catch { } }
+            }
         }
 
         /// <summary>「难以下咽 X」——等级用原版罗马数字，别硬编码。</summary>
@@ -276,7 +286,9 @@ namespace TraitsProbablyFun
                 // 同一炉的第二块锭（range 对象相同）：报纸已在上一次销毁，直接沿用保底。
                 if (_fluxedBatches.TryGetValue(consumedInputs, out _))
                 {
-                    fluxLevel = 1;
+                    // 同炉第二块锭：报纸已在上一块时烧掉，这里沿用「保底 1」——
+                    // 但同样**只抬不降**（原版 `num4 < 1 → 1` 的口径，见下方注释）。
+                    if (fluxLevel < 1) fluxLevel = 1;
                     return;
                 }
 
@@ -289,6 +301,22 @@ namespace TraitsProbablyFun
                     if (paper == null) return;
 
                     int before = fluxLevel;
+                    // ⚠ 2026-12-16 深审修正：**只抬不降**（原版口径）。
+                    //   反编译 `MachineFurnace.cs`（Furnace 里算 num4 那段）：
+                    //       `int num4 = MachineryHelper.GetCurrentQualityBonus(furnace) / 100;
+                    //        if (blast_module != null) num4--;
+                    //        if (advanced_flux_agent != null) { if (num4 < 1) num4 = 1; }
+                    //        else if (flux_agent != null && num4 < 1) { num4 = 1; flux_agent.Destroy(); }`
+                    //   也就是原版**只在 < 1 时才抬到 1**，品质加成让它可能是 2、3。
+                    //   我们以前无条件 `fluxLevel = 1;` 会把 2/3 **压回 1**，直接降低锭的提纯
+                    //   （`IngotPurityHelper.SetPurityFromInput` 用 `num2 + fluxLevel` 查纯度档）。
+                    //   报纸的语义只是「保底到 1、省下真助熔剂」⇒ 已经 ≥1 就不必烧报纸。
+                    if (fluxLevel >= 1)
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 报纸指南：本炉已有助熔剂（fluxLevel=" + fluxLevel
+                                   + " ≥ 1），报纸留着不用");
+                        return;
+                    }
                     fluxLevel = 1;          // 与 flux_agent 完全一致：保底到 1
                     paper.Destroy();        // 用过即消耗：一炉只烧一份报纸
                     _fluxedBatches.Add(consumedInputs, paper);
