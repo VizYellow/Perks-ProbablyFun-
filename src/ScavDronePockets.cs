@@ -254,17 +254,32 @@ namespace TraitsProbablyFun
             if (entry == null || entry.afterhourWindow == null) return;
             if (Alive(_window)) return;      // 我们的窗口还活着，不需要重建
 
-            int groundItems = -1;
+            // ⚠⚠ 2026-12-16：判据从「只看地面」扩到「地面 + 原版三个容器全空」。
+            //   原因：`BuildInstead` 会新建 `GameSlotInventory` 给口袋1/2/背包并覆写
+            //   `entry.afterhourPocketSlotInvLeft/Right/Backpack`，**原版那几个容器会被孤儿化**，
+            //   里面的东西随之丢失。以前只查地面，等于默认「口袋是空的」——不成立。
+            //   现在任一容器非空就不重建，等玩家自己腾空后由换天/开门重试接手。
+            int busy = -1;
+            string busyWhere = "";
             try
             {
-                var items = GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourInventory);
-                groundItems = items != null ? items.Count : 0;
+                busy = 0;
+                var ground = GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourInventory);
+                int nGround = ground != null ? ground.Count : 0;
+                int nP1 = CountIn(entry.afterhourPocketSlotInvLeft);
+                int nP2 = CountIn(entry.afterhourPocketSlotInvRight);
+                int nBag = CountIn(entry.afterhourPocketSlotInvBackpack);
+                busy = nGround + nP1 + nP2 + nBag;
+                if (busy > 0)
+                {
+                    busyWhere = " 地面=" + nGround + " 口袋1=" + nP1 + " 口袋2=" + nP2 + " 背包=" + nBag;
+                }
             }
-            catch { groundItems = -1; }
-            if (groundItems > 0)
+            catch { busy = -1; }
+            if (busy > 0)
             {
-                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（地面还有 " + groundItems
-                          + " 件），这次不重建（免得丢东西），下次重建时接管");
+                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（还有 " + busy + " 件没腾空："
+                          + busyWhere + "），这次不重建（免得丢东西），腾空后由换天/开门重试接管");
                 return;
             }
 
@@ -664,6 +679,58 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：调整口袋高度失败 " + e.Message);
+            }
+        }
+
+        private static int CountIn(GameInventory inv)
+        {
+            try
+            {
+                if (inv == null) return 0;
+                var items = GraphUtils.FindAllChildrenType<GameItem>(inv);
+                return items != null ? items.Count : 0;
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>
+        /// 换天 / 开门各补一次重试接管。
+        ///
+        /// ⚠⚠ 2026-12-16 多人报「scavenger drone perk is broken, the pocket is still 2 instead of 4」
+        ///   （just like nicotineheroinmorphine / 彼阳 / leechongdan6869）。
+        ///   查证过程记在此处，避免以后重走两条错路：
+        ///     ① 曾怀疑「第三方补了 `SetupAfterhourInv` ⇒ 我们让路」。二进制扫工坊 180 个 DLL，
+        ///        `SetupAfterhourInv` 命中 **0** 处（扫描器已用自己 DLL 验证可信）⇒ 不成立。
+        ///     ② 曾怀疑「废料客扩展 Junker Expanded（`content\410\3855447551`，
+        ///        `MaterialWorkshop.dll` v1.7.2）重建夜间面板把我们四列布局顶掉」。
+        ///        全量反编译 262 个类型：**无** `afterhourWindow` 赋值、**无** `SetupAfterhourInv` 调用，
+        ///        只**只读**引用 `afterhourInventory` / `afterhourPocketSlotInvLeft|Right|Backpack`
+        ///        判「这件东西在不在店内某个库存」⇒ 也不成立。
+        ///   **真病灶**：`RetryTakeover()` 有「容器还有东西就不重建（免得丢东西）」的保护，
+        ///   日志说「下次重建时接管」——**而「下次」根本不存在**。`OnGameReady()` 只有三处调用：
+        ///   `Plugin.cs` 读档、`StartingOptions.OnNewGame`、`ApplySinglePerkStartEffect`（天赋商店），
+        ///   之后没有任何重试点。拾荒玩家把东西留在垃圾场地面/口袋恰恰是常态，
+        ///   于是这一档永远停在原版两格。
+        ///   修法：换天、开门各补一次。`RetryTakeover` 本身幂等
+        ///   （`!_want || _row != null` 直接返回、我们的窗口活着也返回），腾空后自动长出口袋。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayRetryPatch
+        {
+            private static void Postfix()
+            {
+                try { RetryTakeover("换天"); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：换天重试接管失败 " + e.Message); }
+            }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.OpenShutter))]
+        internal static class OpenShutterRetryPatch
+        {
+            private static void Postfix()
+            {
+                try { RetryTakeover("开门"); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：开门重试接管失败 " + e.Message); }
             }
         }
 
