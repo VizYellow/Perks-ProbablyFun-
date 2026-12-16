@@ -111,13 +111,81 @@ namespace TraitsProbablyFun
         ///     而且直接排到队列的最前（类似原版被展示柜吸引的顾客的位置）。」
         ///
         /// 做法：
-        ///   ① 在四位里随机挑两位，分别设 `currentCooldown = 1` / `2`；
+        ///   ① 在四位里随机挑两位，分别设 `currentCooldown = 1` / `2`（**只设一次**，用
+        ///     `dsp_supplier_opening_cooldown_done` 落账，读档不重设）；
         ///   ② 把这两位「已经被叫过、正在来的路上」的送货客户塞进客户队列**最前**
         ///      （`StoreClientManager.AddNextClient` 内部就是 `clientStack.Insert(0, …)`，与
         ///      原版「展示柜吸引来的顾客插队」同一个落点）。
-        ///   用 ModData 一次性标记保证只做一次（读档不重复插队）。
+        ///
+        /// ⚠ 2026-12-14 深审 P1：② 用**独立的、按供货商各一个**的 ModData 键
+        ///   （`dsp_supplier_opening_queued_<courierId>`），不再由同一个一次性标记一票否决 ——
+        ///   以前 ① 一设冷却就置位，而开局那一刻 storeClientManager 往往未就绪（queued 恒 false），
+        ///   于是②**在大多数存档里永远不发生、且永不重试**，玩家看到的「开局两位直接上门」根本不来。
+        ///   现在：冷却和插队分开记账；插队每次调用时对「还没插过队」的那两位重试，成功才落各自标记。
         /// </summary>
         private static void ApplyOpeningCooldownsOnce(string reason)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store?.PhoneClientDict == null) return;
+
+                var numbers = new List<long> { ButcherNumber, LiBeiWenNumber, CartelNumber, GeorgioNumber };
+
+                // ① 抽两位并设冷却 —— 只做一次（用固定数组缓存抽签结果，重试时还是同两位）
+                EnsureOpeningPair(numbers);
+
+                // ② 把这两位排到队首 —— 每位一个独立标记，成功才落账；失败下次再试
+                bool queued = false;
+                foreach (int i in new[] { _openA, _openB })
+                {
+                    if (i < 0) continue;
+                    long num = numbers[i];
+                    string courierId = CourierIdOf(num);
+                    if (string.IsNullOrEmpty(courierId)) continue;
+                    if (ModData.GetBool(QueuedKey(courierId), false)) continue;   // 这位已经插过队了
+                    try
+                    {
+                        var mgr = store.storeClientManager;
+                        if (mgr != null
+                            && StoreClientListDict.storeClientDict != null
+                            && StoreClientListDict.storeClientDict.TryGetValue(courierId, out var factory)
+                            && factory != null)
+                        {
+                            mgr.AddNextClient(factory());
+                            ModData.SetBool(QueuedKey(courierId), true);
+                            queued = true;
+                            DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局把 " + courierId
+                                       + " 排到客户队列最前（" + reason + "）");
+                        }
+                    }
+                    catch (Exception e2)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 经销商供货商：开局插队失败 " + e2.Message);
+                    }
+                }
+                if (!queued)
+                {
+                    // 不报错、不重抽：下次 EnsureRegistered 还会再来试这两位
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：开局冷却设置失败 " + e.Message);
+            }
+        }
+
+        /// <summary>开局那两位是谁（同一次抽签，重试插队时用同一对，不重新抽）。</summary>
+        private static int _openA = -1, _openB = -1;
+
+        /// <summary>「这位供货商的开局插队已完成」的 ModData 键（按供货商各一个）。</summary>
+        private static string QueuedKey(string courierId) { return "dsp_supplier_opening_queued_" + courierId; }
+
+        /// <summary>
+        /// 抽那两位并设冷却（只做一次）。抽签结果缓存在 `_openA/_openB`，
+        /// 冷却落账用 `OpeningCooldownKey`；插队不再依赖它（各自用 `QueuedKey`）。
+        /// </summary>
+        private static void EnsureOpeningPair(List<long> numbers)
         {
             try
             {
@@ -125,21 +193,19 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store?.PhoneClientDict == null) return;
 
-                var numbers = new List<long> { ButcherNumber, LiBeiWenNumber, CartelNumber, GeorgioNumber };
-                // 随机取两位（不重复）
-                int a = RNG.GetRandomInt(0, numbers.Count - 1);
-                int b = a;
-                while (b == a) b = RNG.GetRandomInt(0, numbers.Count - 1);
+                if (_openA < 0 || _openB < 0)
+                {
+                    _openA = RNG.GetRandomInt(0, numbers.Count - 1);
+                    _openB = _openA;
+                    while (_openB == _openA) _openB = RNG.GetRandomInt(0, numbers.Count - 1);
+                }
 
-                // 一次性标记只在**真的排进队列**之后才置位；
-                //   开局那一刻 storeClientManager / clientStack 可能还没建好，
-                //   提前置位就会永远补不上 ⇒ 改成「入队成功才算完成」。
-                bool queued = false;
-                bool cooldownSet = false;
                 int[] cd = { 1, 2 };
                 int idx = 0;
-                foreach (int i in new[] { a, b })
+                bool cooldownSet = false;
+                foreach (int i in new[] { _openA, _openB })
                 {
+                    if (i < 0) continue;
                     long num = numbers[i];
                     if (store.PhoneClientDict.TryGetValue(num, out var pc) && pc != null)
                     {
@@ -148,59 +214,13 @@ namespace TraitsProbablyFun
                         cooldownSet = true;
                         DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局冷却 " + num + " → " + cd[idx] + " 天");
                     }
-
-                    // 真正排到队列最前（owner 原话「直接排到队列的最前，类似原版被展示柜吸引的顾客的位置」）。
-                    //   `StoreClientManager.AddNextClient` 的落点就是 `clientStack.Insert(0, client)`
-                    //   （StoreClientManager.cs:490-503），跟展示柜插队完全同一个位置。
-                    try
-                    {
-                        var mgr = store.storeClientManager;
-                        if (mgr != null)
-                        {
-                            string courierId = CourierIdOf(num);
-                            if (!string.IsNullOrEmpty(courierId)
-                                && StoreClientListDict.storeClientDict != null
-                                && StoreClientListDict.storeClientDict.TryGetValue(courierId, out var factory)
-                                && factory != null)
-                            {
-                                mgr.AddNextClient(factory());
-                                queued = true;
-                                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局把 " + courierId
-                                           + " 排到客户队列最前");
-                            }
-                        }
-                    }
-                    catch (Exception e2)
-                    {
-                        Debug.LogWarning(Plugin.LogTag + " 经销商供货商：开局插队失败 " + e2.Message);
-                    }
-
                     idx++;
                 }
-
-                // ⚠ 2026-12-11 玩家 RUST流风：「经销商开局会使四个独特联系人和四个供货商电话不可用」：
-                //   原来一次性标记只在「插队成功」时才置位，而开局 storeClientManager 往往还没就绪
-                //   ⇒ queued 恒 false ⇒ 下次开门**再随机抽两位**、再设一次 Cooldown
-                //   ⇒ 反复几轮之后四位全被设成 Cooldown，电话簿里全部点不动。
-                //   现在：**冷却一设上就置位**（抽人只发生一次），插队另用标记、失败可以明天再试，
-                //   但绝不再重新抽人/重新设冷却。
-                if (cooldownSet)
-                {
-                    ModData.SetBool(OpeningCooldownKey, true);
-                }
-                if (queued)
-                {
-                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局两位随机进入冷却并已排到队首（" + reason + "）");
-                }
-                else
-                {
-                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：冷却已设，但队列未就绪，下次开门再试（" + reason + "）");
-                }
+                // ⚠ 冷却**一设上就落账**（抽人只发生一次）——但插队不再受它控制，
+                //   失败的那两位下次 EnsureRegistered 还会按 `QueuedKey` 重试。
+                if (cooldownSet) ModData.SetBool(OpeningCooldownKey, true);
             }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：开局冷却设置失败 " + e.Message);
-            }
+            catch { }
         }
 
         /// <summary>电话号码 → 对应的送货客户 identifier（开局插队用）。</summary>
@@ -333,6 +353,30 @@ namespace TraitsProbablyFun
         {
             var d = new Dialogue();
             string who = client != null ? client.GetLocalizedDisplayName() : "???";
+
+            // ⚠⚠ 2026-12-14 深审 P0：**冷却闸**。原版每个电话对话工厂都按 `phoneState` 分支
+            //   （`PhoneClientList.cs`："RedImp" → Introduction/Regular/Cooldown 三档台词），
+            //   而原版 `PhoneUIManager.HandleCall / AutoCall / WillAnswerCall` **都不拦 Cooldown**
+            //   （反编译核实：全 dump 只有 ContactElement 的显示文案与 PhoneDialogList 的台词分支
+            //   区分冷却，没有其它闸）—— 也就是说「冷却期打不通」必须由**对话工厂自己**表达。
+            //   我们四个供货商的对话函数此前完全不看 `phoneState` ⇒ 冷却期照样接通、照样能点下单，
+            //   3 天冷却形同虚设，可以连着多天反复下单（还伴随 UseService 反复刷新冷却、话费反复扣 10）。
+            //   修法：与原版同一口径 —— Cooldown 状态只给一句「还在忙，过 X 天再打」，
+            //   **不挂任何下单选项**；NotResponding 同理（被举报后）。
+            var state = client != null ? client.phoneState : StorePhoneClient.PhoneState.Regular;
+            if (state == StorePhoneClient.PhoneState.Cooldown)
+            {
+                int left = 0;
+                try { left = Math.Max(0, client.currentCooldown); } catch { }
+                d.SetText(who, Txt.Fmt(Txt.Get("dsp_supplier_cooldown"), left));
+                return d;
+            }
+            if (state == StorePhoneClient.PhoneState.NotResponding)
+            {
+                d.SetText(who, Txt.Get("dsp_supplier_no_answer"));
+                return d;
+            }
+
             d.SetText(who, Txt.Get(helloKey));
             d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client, who, readyKey, courierId),
                         delegate { DoOrder(client, courierId); });
@@ -607,13 +651,15 @@ namespace TraitsProbablyFun
             c.clientFaction = "FACTION_BLACK_MARKET";
             c.isBargainAvailable = false;
             c.clientIntent = StoreClient.ClientIntent.SELLNBUY;
-            c.wholesaleDiscount = WholesaleDiscount;
+            c.wholesaleDiscount = WholesaleDiscount;   // -20%：owner 2026-12-14「批发-20%是对的，不用删」
             c.isOfferWholesale = true;
             // owner 2026-12-13：**批发 + 单买都要**（「因为这些角色本身剧情中可以散卖东西」）。
-            //   这个字段的原版语义（`NegociationUIManager.cs:947`：`primaryButton.SetInteractable(
+            //   字段语义（`NegociationUIManager.cs:947`：`primaryButton.SetInteractable(
             //   list.Count > 0 && !storeClient.isRegularSellDisable && …)`）= 普通成交按钮是否可用：
-            //   置 true 就只有「批发」一档可点（原版供货商送货员就是这么设的，`StoreClientListSupplier.cs:41`），
-            //   置 false 则**批发（-20%）与逐件购买并存**，与原版剧情里这些人物散卖货的口径一致。
+            //   true 就只有「批发」一档可点（原版送货员就是这样设置的）；
+            //   false 则**批发（-20%）与逐件购买并存**，与原版剧情里这些人物散卖货的口径一致。
+            // ⚠ 2026-12-14 owner：这几位**不是原版那种批发客户**（不会被强制全买），
+            //   但**批发价 -20% 是对的、不要删** ⇒ 保持「批发 + 逐件并存」这一组合。
             c.isRegularSellDisable = false;
             c.SetBudget(200);
 
@@ -712,6 +758,17 @@ namespace TraitsProbablyFun
                     if (data == null) return;
                     if (store.wantedStatus != null
                         && store.wantedStatus.TryGetValue("wanted6", out int lv) && lv == 1) return;   // 已处理过就不触发
+                    // ⚠ 2026-12-14 深审 P2：**原版剧情已在进行**（liNextVisitDay >= 0 且还没派完）
+                    //   时绝不能动这两个字段 —— 我们把 liNextVisit 强设回 1、日期改成「明天」，
+                    //   会把原版已排好的 finale（liNextVisit == 2）打回 supply ⇒ 补给来两次。
+                    //   此时只落一次性标记（不再重播），原版剧情照它自己的节奏走。
+                    if (data.liNextVisitDay >= 0)
+                    {
+                        ModData.SetBool(key, true);
+                        DiagSwitch.Log(Plugin.LogTag + " 李北文：原版剧情已在进行中（liNextVisitDay="
+                                  + data.liNextVisitDay + "，liNextVisit=" + data.liNextVisit + "）→ 不重播，只标记");
+                        return;
+                    }
                     data.liNextVisit = 1;                                    // 第 1 次（supply）
                     data.liNextVisitDay = StoreStation.Instance.dayCounter + 1;
                     ModData.SetBool(key, true);
@@ -720,6 +777,17 @@ namespace TraitsProbablyFun
                 else if (string.Equals(which, "butcher", StringComparison.Ordinal))
                 {
                     if (store.wantedStatus != null && store.wantedStatus.TryGetValue("wanted2", out int v) && v == 1) return;
+                    // ⚠ 2026-12-14 深审 P2：屠夫已被原版随机通缉池见过（butcherMetDay >= 0 = 剧情已开场）
+                    //   时再补一个 CreateWanted2 等于**重播初见对话**。只落标记、不排人。
+                    var d = store.storeClientData;
+                    int metDay = -1;
+                    try { metDay = d != null ? d.butcherMetDay : -1; } catch { metDay = -1; }
+                    if (metDay >= 0)
+                    {
+                        ModData.SetBool(key, true);
+                        DiagSwitch.Log(Plugin.LogTag + " 屠夫：原版剧情已在进行中（butcherMetDay=" + metDay + "）→ 不重播，只标记");
+                        return;
+                    }
                     // ⚠ owner 2026-12-13：「如果没有相关特质的话，屠夫应该也是次日达」。
                     //   以前这里是 `mgr.AddNextClient(CreateWanted2())`（= clientStack.Insert(0)），
                     //   所以屠夫的个人剧情**当天就插队上门**，跟「电话叫来 → 次日达」的节奏不一致。
@@ -872,6 +940,21 @@ namespace TraitsProbablyFun
             if (item == null) return;
             try
             {
+                // ⚠ 2026-12-14 深审 P2：**幂等** —— 同一件物品若走了多条上货路径（或者别的补丁也挂了折扣），
+                //   再叠一个「discount」特征就会变成 -10%、-15%（ItemFeature 会叠加显示）。
+                //   原版 `GameItem.FindItemFeatureByCategory("discount")` 就是查这个的：已经有折扣特征就不重复挂。
+                try
+                {
+                    var existing = item.FindItemFeatureByCategory("discount");
+                    if (existing != null)
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：这件已有 discount 特征，不重复挂友情价（"
+                                       + (item.identifier ?? "?") + "）");
+                        return;
+                    }
+                }
+                catch { }
+
                 var f = ItemFeatureList.Discount(FriendPricePercent);
                 try { f.SetValueModifier(FriendPricePercent); } catch { }
                 try
@@ -894,7 +977,13 @@ namespace TraitsProbablyFun
         /// 上货前护栏：物品**显示名为空**（含造不出来、或本地化缺键）就不上柜台，并记一行日志。
         /// 玩家报「乔治奥带来一个显示错误的无价值物品」的通用防线 —— 以后不必逐个猜是哪个 id。
         /// </summary>
-        private static void AddStrict(string id, string kind)
+        /// <summary>
+        /// 上货一件。`stolen = true` 时按原版手法给它挂「赃物」身份（`StolenHelper.InitStolenItem`）。
+        ///
+        /// owner 2026-12-14 口径：乔治奥按区域拾荒后，**上城区 / 治安部**带回来的货有概率是赃物，
+        /// 垃圾场不带（翻垃圾不算偷）。概率由调用点决定，这里只负责"要不要标记"。
+        /// </summary>
+        private static void AddStrict(string id, string kind, bool stolen = false)
         {
             if (string.IsNullOrEmpty(id)) return;
             GameItem item = null;
@@ -915,6 +1004,12 @@ namespace TraitsProbablyFun
                     try { item.Destroy(); } catch { }
                     return;
                 }
+                // ✅ 要有赃物身份就先标记（原版：`isStolen && isStolenItemIntroduced` 时才会初始化，
+                //   这里直接调 `InitStolenItem`，不依赖「本局是否已经引入过赃物」这个开关）。
+                if (stolen)
+                {
+                    try { StolenHelper.InitStolenItem(item, RNG.GetRandomInt(1, 3)); } catch { }
+                }
                 PlayerStore.Instance.AddDirectSellingItemToTable(item);
             }
             catch (Exception e)
@@ -930,40 +1025,44 @@ namespace TraitsProbablyFun
             {
                 var store = PlayerStore.Instance;
                 if (store == null) return;
-                // 奢侈品 2~3 件 —— id 全部来自原版注册表
-                // ⚠ 2026-12-12 玩家 RUST流风：「乔治奥会带来一个显示错误的无价值物品」。
-                //   嫌疑 id `luxury_supply_crate`：本会话早前已记录它走
-                //   `ContainerItemDirectory.LuxurySupplyCrate()` 会撞
-                //   `MissingMethodException: GameItem.ReadTagInt`（新版删掉了该 API，别的 mod 因此崩过），
-                //   所以从货单里摘掉。其余 id 保留。
-                var luxury = new List<string>
+
+                // 🆕 2026-12-14 owner 定稿（玩家建议，方案 B：「每次打电话随机一个区域」）：
+                //   乔治奥这趟去哪个地方拾荒**每趟随机**，不同区域带回来的货完全不同：
+                //     · 上城区 → 香水 / 奢侈品（**有概率是赃物**）
+                //     · 垃圾场 → 废料 / 模组编程器 / 打印机模组等工具（不带赃物，翻垃圾不算偷）
+                //     · 治安部 → 刀械 / 弹药（**有概率是赃物**）
+                //   赃物用原版 `StolenHelper.InitStolenItem` 标记（同万能液体/随叫随到的赃物口径）。
+                var upper = new List<string>
                 {
-                    // 2026-12-12 owner「池子少」：按原版 `StoreClientList.CreateThief()` 的奢侈品货单扩池
-                    // （turbo_booster_adv / module_programmer / scratcher_stack 三个 id 均出自那份 5% 概率货单，已核实存在）。
                     "bottled_water_premium", "neuroactive_perfume", "pheromone_perfume",
                     "self_refilling_neuroactive_perfume", "skincare_cream",
-                    "portable_water_purifier", "turbo_booster_adv",
-                    "module_programmer", "scratcher_stack",
+                    "portable_water_purifier", "turbo_booster_adv", "scratcher_stack",
                 };
-                int n = Bill(RNG.GetRandomInt(2, 3));   // 件数回到原口径；owner 说的是池子少，不是件数（「令人心疼的话费」开着时 +50%）
+                var dump = new List<string>
+                {
+                    "scrap_metal", "system_module_corrupt", "system_module_ruined", "furnace_module_junk",
+                    "module_programmer", "printer_module_metal", "printer_module_cnc", "printer_module_melee_batch",
+                };
+                var security = new List<string>
+                {
+                    "combat_knife", "combat_machete", "stun_baton", "crowbar", "hatchet",
+                    "gun_powder", "casing_box_10", "casing_box_22",
+                };
+
+                int area = RNG.GetRandomInt(0, 2);            // 0 上城区 / 1 垃圾场 / 2 治安部
+                string areaName = area == 0 ? "上城区" : (area == 1 ? "垃圾场" : "治安部");
+                var pool = area == 0 ? upper : (area == 1 ? dump : security);
+                int stolenPct = area == 0 ? 40 : (area == 2 ? 30 : 0);
+
+                int n = Bill(RNG.GetRandomInt(2, area == 1 ? 4 : 3));
                 for (int i = 0; i < n; i++)
                 {
-                    AddStrict(RNG.GetRandomElement(luxury), "奢侈品");
+                    string id = RNG.GetRandomElement(pool);
+                    bool stolen = stolenPct > 0 && RNG.GetRandomInt(1, 100) <= stolenPct;
+                    AddStrict(id, areaName, stolen);
                 }
-
-                // 各种废料 2~4 件
-                // ⚠ 2026-12-12 玩家 RUST流风：「乔治奥会带来**囤积癖的垃圾堆**」——
-                //   就是 `trash_pile` / `debris_pile1`，两者属于囤积癖那套，已摘掉。
-                var scrap = new List<string>
-                {
-                    "scrap_metal", "system_module_corrupt", "system_module_ruined",
-                    "furnace_module_junk",
-                };
-                int m = Bill(RNG.GetRandomInt(2, 5));
-                for (int i = 0; i < m; i++)
-                {
-                    AddStrict(RNG.GetRandomElement(scrap), "废料");
-                }
+                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：乔治奥这趟去「" + areaName + "」拾荒，带回 " + n
+                          + " 件" + (stolenPct > 0 ? "（每件 " + stolenPct + "% 概率是赃物）" : "（不带赃物）"));
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：乔治奥上货失败 " + e.Message); }
         }
@@ -1124,10 +1223,14 @@ namespace TraitsProbablyFun
             return list;
         }
         /// <summary>
-        /// 换天兜底：把四位供货商的「已下单」标记全部清掉。
+        /// 换天兜底：把四位供货商的「已下单」标记清掉 —— **但只在那位真的没在来的路上时**。
         /// ⚠ 2026-12-11 审计新增：该标记是**存档级** ModData，玩家若在「已下单、人还没来」时存盘退出，
         ///   读档后标记仍是 true ⇒ 那位供货商会被永远判成「已经在来的路上」而叫不来。
-        ///   换天意味着上一单已走完或作废，清掉最安全；当天新下的单在 BeginDay 之后才置位，不受影响。
+        /// ⚠ 2026-12-14 深审 P2：以前是无条件清 ⇒ 「N 天下单 → N+1 到场前标记已被清」，
+        ///   任何绕过冷却的路径都能立刻再下单（重复上门）。现在先查原版的**未来队列**：
+        ///   `futurStoreClientIdQueue` 里还有这位（= 正在路上），就**不清**；
+        ///   只有真的不在队列里（单已走完/作废）才清。原版 `IsClientQueued` 是 private，
+        ///   直接读 `PlayerStore.futurStoreClientIdQueue` 这个公共字段替代。
         /// </summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
         internal static class ResetOrderedOnNewDayPatch
@@ -1136,11 +1239,14 @@ namespace TraitsProbablyFun
             {
                 try
                 {
+                    var store = PlayerStore.Instance;
+                    var q = store != null ? store.futurStoreClientIdQueue : null;
                     foreach (var cid in new[]
                     {
                         ButcherClientId, LiClientId, CartelClientId, GeorgioClientId,
                     })
                     {
+                        if (q != null && q.Contains(cid)) continue;   // 正在路上：保留标记，防重复下单
                         SetOrdered(cid, false);
                     }
                 }

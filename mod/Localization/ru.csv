@@ -161,7 +161,7 @@ dsp_snack_addiction_menu,Съесть
 dsp_meeting_room_name,Низкий потолок
 dsp_meeting_room_description,Основной склад теряет два ряда.
 dsp_huge_storage_name,Огромный склад
-dsp_huge_storage_description,Размер основного инвентаря увеличивается с 24×10 до 26×12.
+dsp_huge_storage_description,Размер основного инвентаря увеличивается с 24×10 до 25×11.
 dsp_rat_infestation_name,Нашествие крыс
 dsp_rat_infestation_description,Уборка стоит на 10 кредитов дороже. Каждый день ваш основной склад заполняется... крысиным помётом. Вы можете нанять крысолова в ночных услугах, чтобы избавиться от этого перка.
 dsp_cold_shop_name,Магазин-холодильник
@@ -597,6 +597,8 @@ dsp_ration_recycler_intro,"Я заведую продовольственным 
 dsp_ration_donate,Пожертвовать
 dsp_ration_week_log,"Отделение пайкового пункта: квота +{0} за неделю, теперь {1}."
 dsp_supplier_order_line,"Хорошо, до завтра."
+dsp_supplier_cooldown,Ещё занят. Перезвони через {0} дн.
+dsp_supplier_no_answer,(Не отвечает.)
 dsp_butcher_greet,"У меня хороший товар. Нужен?"
 dsp_butcher_ready,"Доставлю завтра."
 dsp_butcher_refuse,"Я вырежу сало с твоего живота и поджарю на нём твоё же мясо."
@@ -640,3 +642,4 @@ dsp_jackie_no_candidate,Подходящее оружие не найдено, �
 dsp_jackie_create_failed,Оружие не удалось создать (возможно, его изменил другой мод), слияние не удалось.
 dsp_jackie_merge_failed,Это слияние не удалось.
 dsp_trash_chute_no_stash,Тайник на свалке недоступен (отсутствует или ещё не отремонтирован), поэтому высыпать не удалось.
+dsp_byproduct_tail_goods,Остатки

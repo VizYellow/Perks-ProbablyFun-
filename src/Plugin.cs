@@ -242,6 +242,10 @@ namespace TraitsProbablyFun
                 try { TheyreMillions.EnsureAtShutterOpen("开门"); } catch { }
                 // 厂商副业：开门时补排上一轮「还没轮到就被换天丢掉」的第二次上门（幂等）
                 try { Byproduct.EnsurePendingSecondVisits("开门"); } catch { }
+                // 配给站分站：**开局第一天不会走一次 BeginDay**（BeginDay 只在结束当天时被调，
+                // 见 `RationBranch.EnsureScheduled` 注释），只挂 BeginDay 会让「第一周的周一」
+                // 永远排不到送货员（玩家 2026-12-14 报「第一周不来人」）。开门补排一次，幂等。
+                try { RationBranch.EnsureScheduled("开门"); } catch { }
                 // 9-ELEVEn：开门时补发自动售货机+售水机（开局场景没就绪会延迟到这时，幂等）
                 try { NineEleven.Ensure("开门"); } catch { }
             // ⚠ 2026-11-23 bug：这里原来用 `Has(PerkNewWorld)` 把 Ensure 整个挡掉了 ——
@@ -250,6 +254,15 @@ namespace TraitsProbablyFun
             // 现在无条件调，由 Ensure 自己决定「改名」还是「改回去」。
             try { NewWorld.Ensure("开门"); } catch { }
                 if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashFilter.EnsureHook();
+                // ⚠ 2026-12-14：**走私暗格的改造本身也要每次开门重挂**。
+                //   垃圾桶物件在读档 / 换场景时会被重建（`EmporiumEntry.AddAlwayItems()`，
+                //   `EmporiumEntry.cs:1126`），新桶的库存是全新的 `GameGridInventory`，
+                //   而 `InitSmugglerBay` 挂的隐藏 / 拒收属性**跟着旧库存走**。
+                //   原来只在 `OnNewGame` 与「雄星壮志」发牌时改造一次 ⇒ 读档之后
+                //   桶就不再是暗格了（不隐藏、照常被盘查、照常被清洁服务清空）。
+                //   改造函数是幂等的（属性赋值型），重复调用无副作用。
+                if (StartingOptions.Has(StartingOptions.PerkNoTrash))
+                    StartingOptions.RestoreSmugglerBay("开门");
                 // 没有垃圾：收掉 0.9.447 及以前自己加的 5 信用点「地下交易」服务行（旧存档会带下来）
                 if (StartingOptions.Has(StartingOptions.PerkNoTrash))
                     PerkPatches.RetireLegacyUndergroundService("开门");
@@ -367,8 +380,13 @@ namespace TraitsProbablyFun
                 try { TheyreMillions.ResetSession(); } catch { }
                 // 厂商副业：读档后清掉「今天已安排过第二次上门」等内存集合（同进程读档不会重建进程）
                 try { Byproduct.ResetSession(); } catch { }
+                // 双向选择：读档后清掉「今天成交过的顾客实例 / 补进来的顾客」两个进程级静态集合
+                // （2026-12-14 深审 P2：旧实例引用跨档残留会误判成交/误清队列）
+                try { MutualChoice.ResetSession(); } catch { }
                 // 厂商副业：换天/读档把还没轮到的第二次上门丢掉后，读档时补排（幂等，货到即清标记）
                 try { Byproduct.EnsurePendingSecondVisits("读档"); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 厂商副业：读档补排失败 " + e.Message); }
+                // 配给站分站：读档补排（队列不进存档，周一/周日的人会丢；幂等）
+                try { RationBranch.EnsureScheduled("读档"); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：读档补排失败 " + e.Message); }
                 // 9-ELEVEn：读档补发自动售货机+售水机（幂等）
                 try { NineEleven.Ensure("读档"); } catch { }
             // 无条件调（理由同「开门」那处）：没选特质的档也要靠这里把缓存刷成 false、把名字改回去。
@@ -429,6 +447,11 @@ namespace TraitsProbablyFun
                 Trait34.OnGameLoaded();
                 // 没有垃圾：垃圾桶（走私暗格化）拒收存储类道具（照抄原版走私暗格判定）
                 if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashFilter.EnsureHook();
+                // ⚠ 2026-12-14：读档是**必须重挂暗格改造**的场景 —— 读档会重建垃圾桶物件，
+                //   新桶的库存是全新实例，`InitSmugglerBay` 的属性不会跟着过来。
+                //   不补这一步，读档后桶就不再是走私暗格（详见开门那处注释）。
+                if (StartingOptions.Has(StartingOptions.PerkNoTrash))
+                    StartingOptions.RestoreSmugglerBay("读档");
                 // 没有垃圾：读档后服务表是重建的，补挂「地下交易」开关（默认关）
                 if (StartingOptions.Has(StartingOptions.PerkNoTrash)) UndergroundTradeService.EnsureSetup("读档");
                 // 稳定合作：读档后服务表重建，补挂开关

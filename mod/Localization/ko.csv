@@ -161,7 +161,7 @@ dsp_snack_addiction_menu,먹기
 dsp_meeting_room_name,낮은 천장
 dsp_meeting_room_description,주 진열장이 두 줄 줄어듭니다.
 dsp_huge_storage_name,거대 창고
-dsp_huge_storage_description,주 인벤토리 크기가 24×10에서 26×12로 늘어납니다.
+dsp_huge_storage_description,주 인벤토리 크기가 24×10에서 25×11로 늘어납니다.
 dsp_rat_infestation_name,쥐 떼
 dsp_rat_infestation_description,청소 서비스 비용이 10 크레딧 늘어납니다. 매일 주 진열장이... 쥐똥으로 채워집니다. 야간 서비스에서 방역업자를 고용하면 이 특성을 제거할 수 있습니다.
 dsp_cold_shop_name,냉장 가게
@@ -597,6 +597,8 @@ dsp_ration_recycler_intro,"저는 식량창고 책임자로, 배급소 분소의
 dsp_ration_donate,기부
 dsp_ration_week_log,"배급소 분소: 이번 주 할당량 +{0}, 현재 {1}."
 dsp_supplier_order_line,"좋아, 내일 보자."
+dsp_supplier_cooldown,아직 바쁘다. {0}일 뒤에 다시 전화해.
+dsp_supplier_no_answer,(상대가 받지 않는다.)
 dsp_butcher_greet,"좋은 물건 있어. 필요한가?"
 dsp_butcher_ready,"내일 배달하지."
 dsp_butcher_refuse,"네 배의 기름을 잘라 네 고기를 그 위에 구워 먹겠다."
@@ -640,3 +642,4 @@ dsp_jackie_no_candidate,이번에는 맞는 무기를 찾지 못해 만들지 �
 dsp_jackie_create_failed,무기를 생성하지 못했습니다(다른 모드가 변경했을 수 있음). 이번 합성은 실패했습니다.
 dsp_jackie_merge_failed,이번 합성이 성공하지 못했습니다.
 dsp_trash_chute_no_stash,매립지 비밀 보관함을 사용할 수 없습니다(없거나 아직 수리되지 않음). 이번 쏟기는 진행되지 않았습니다.
+dsp_byproduct_tail_goods,재고 정리

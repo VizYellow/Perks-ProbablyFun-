@@ -161,7 +161,7 @@ dsp_snack_addiction_menu,食べる
 dsp_meeting_room_name,低い天井
 dsp_meeting_room_description,メインのインベントリが二列減る。
 dsp_huge_storage_name,巨大倉庫
-dsp_huge_storage_description,メインの所持欄が 24×10 から 26×12 に広がります。
+dsp_huge_storage_description,メインの所持欄が 24×10 から 25×11 に広がります。
 dsp_rat_infestation_name,鼠害
 dsp_rat_infestation_description,清掃サービスの費用が10クレジット高くなる。毎日メインのインベントリが……ネズミの糞で埋まっていく。夜間サービスで駆除業者を雇えば、この特性を外せる。
 dsp_cold_shop_name,冷蔵品の店
@@ -597,6 +597,8 @@ dsp_ration_recycler_intro,私は糧站の責任者で、配給所分所の余っ
 dsp_ration_donate,寄付する
 dsp_ration_week_log,配給所分所：今週の配额 +{0}、現在 {1}。
 dsp_supplier_order_line,"わかった。また明日。"
+dsp_supplier_cooldown,まだ忙しい。{0} 日後にかけ直してくれ。
+dsp_supplier_no_answer,（相手は出ない。）
 dsp_butcher_greet,"いい品がある。いるか？"
 dsp_butcher_ready,"明日届ける。"
 dsp_butcher_refuse,"腹の脂を切り落として、お前の肉をそこで焼いてやる。"
@@ -640,3 +642,4 @@ dsp_jackie_no_candidate,今回は適合する武器が見つからず、作成�
 dsp_jackie_create_failed,武器を生成できませんでした（別の MOD に変更されている可能性）。今回の合成は失敗です。
 dsp_jackie_merge_failed,今回の合成は成功しませんでした。
 dsp_trash_chute_no_stash,廃棄場の隠し収納が使えません（見つからない、または未修理）。今回の排出は行われませんでした。
+dsp_byproduct_tail_goods,在庫処分

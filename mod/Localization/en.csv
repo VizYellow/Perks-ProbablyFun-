@@ -160,7 +160,7 @@ dsp_snack_addiction_menu,Eat
 dsp_meeting_room_name,Low Ceiling
 dsp_meeting_room_description,Your main inventory loses two rows.
 dsp_huge_storage_name,Huge Storage
-dsp_huge_storage_description,Your main inventory grows from 24x10 to 26x12.
+dsp_huge_storage_description,Your main inventory grows from 24x10 to 25x11.
 dsp_rat_infestation_name,Rat Infestation
 dsp_rat_infestation_description,Cleaning service costs 10 more credits. Every day your main inventory fills up with... rat droppings. You can hire an exterminator from the nightly services to remove this trait.
 dsp_cold_shop_name,Cold Storage Shop
@@ -589,6 +589,8 @@ dsp_ration_recycler_intro,"I run the food bank. I buy back surplus food from the
 dsp_ration_donate,Donate
 dsp_ration_week_log,"Ration Branch: quota +{0} this week, now {1}."
 dsp_supplier_order_line,"Alright, see you tomorrow."
+dsp_supplier_cooldown,Still busy. Call me back in {0} day(s).
+dsp_supplier_no_answer,(No answer.)
 dsp_butcher_greet,"I've got good stock. Want some?"
 dsp_butcher_ready,"It'll be there tomorrow."
 dsp_butcher_refuse,"I'll cut the fat off your belly and fry your own meat in it."
@@ -632,3 +634,4 @@ dsp_jackie_no_candidate,No matching weapon was found this time, so nothing was m
 dsp_jackie_create_failed,The weapon could not be created (another mod may have altered it), so this merge failed.
 dsp_jackie_merge_failed,This merge did not succeed.
 dsp_trash_chute_no_stash,The landfill stash is unavailable (missing or not repaired yet), so nothing was dumped.
+dsp_byproduct_tail_goods,Clearance

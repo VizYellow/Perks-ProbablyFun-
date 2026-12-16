@@ -161,7 +161,7 @@ dsp_snack_addiction_menu,Essen
 dsp_meeting_room_name,Niedrige Decke
 dsp_meeting_room_description,Dein Hauptinventar verliert zwei Reihen.
 dsp_huge_storage_name,Riesiges Lager
-dsp_huge_storage_description,Dein Hauptinventar waechst von 24x10 auf 26x12.
+dsp_huge_storage_description,Dein Hauptinventar waechst von 24x10 auf 25x11.
 dsp_rat_infestation_name,Rattenbefall
 dsp_rat_infestation_description,"Der Reinigungsdienst kostet 10 Credits mehr. Jeden Tag füllt sich dein Hauptinventar mit… Rattenkot. Du kannst in den Nachtdiensten einen Kammerjäger anheuern, um diesen Perk loszuwerden."
 dsp_cold_shop_name,Kühlhaus-Laden
@@ -597,6 +597,8 @@ dsp_ration_recycler_intro,"Ich leite die Lebensmittelbank. Ich kaufe überschüs
 dsp_ration_donate,Spenden
 dsp_ration_week_log,"Rationierungs-Nebenstelle: Quote +{0} diese Woche, jetzt {1}."
 dsp_supplier_order_line,"Gut, bis morgen."
+dsp_supplier_cooldown,Noch beschaedigt. Ruf in {0} Tag(en) wieder an.
+dsp_supplier_no_answer,(Keine Antwort.)
 dsp_butcher_greet,"Ich habe gute Ware. Willst du was?"
 dsp_butcher_ready,"Morgen geliefert."
 dsp_butcher_refuse,"Ich schneide dir das Fett vom Bauch und brate dein eigenes Fleisch darin."
@@ -640,3 +642,4 @@ dsp_jackie_no_candidate,Diesmal wurde keine passende Waffe gefunden, es wurde ni
 dsp_jackie_create_failed,Die Waffe konnte nicht erzeugt werden (moeglicherweise von einer anderen Mod veraendert); diese Zusammenfuehrung ist fehlgeschlagen.
 dsp_jackie_merge_failed,Diese Zusammenfuehrung war nicht erfolgreich.
 dsp_trash_chute_no_stash,Das Versteck auf der Deponie ist nicht verfuegbar (fehlt oder ist noch nicht repariert), daher wurde nichts abgeladen.
+dsp_byproduct_tail_goods,Restposten

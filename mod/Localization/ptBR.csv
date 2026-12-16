@@ -161,7 +161,7 @@ dsp_snack_addiction_menu,Comer
 dsp_meeting_room_name,Pé-Direito Baixo
 dsp_meeting_room_description,Seu inventário principal perde duas fileiras.
 dsp_huge_storage_name,Armazem enorme
-dsp_huge_storage_description,Seu inventario principal passa de 24x10 para 26x12.
+dsp_huge_storage_description,Seu inventario principal passa de 24x10 para 25x11.
 dsp_rat_infestation_name,Infestação de Ratos
 dsp_rat_infestation_description,O serviço de limpeza custa 10 créditos a mais. Todo dia seu inventário principal se enche de... cocô de rato. Você pode contratar um exterminador nos serviços noturnos para remover este traço.
 dsp_cold_shop_name,Loja Frigorífica
@@ -590,6 +590,8 @@ dsp_ration_recycler_intro,"Eu dirijo o banco de alimentos. Compro o excedente de
 dsp_ration_donate,Doar
 dsp_ration_week_log,"Filial do racionamento: cota +{0} nesta semana, agora {1}."
 dsp_supplier_order_line,"Certo, ate amanha."
+dsp_supplier_cooldown,Ainda ocupado. Ligue em {0} dia(s).
+dsp_supplier_no_answer,(Sem resposta.)
 dsp_butcher_greet,"Tenho mercadoria boa. Quer?"
 dsp_butcher_ready,"Entrego amanha."
 dsp_butcher_refuse,"Vou cortar a gordura da sua barriga e fritar a sua propria carne nela."
@@ -633,3 +635,4 @@ dsp_jackie_no_candidate,Nenhuma arma compativel foi encontrada desta vez, nada f
 dsp_jackie_create_failed,Nao foi possivel criar a arma (outro mod pode ter alterado), esta fusao falhou.
 dsp_jackie_merge_failed,Esta fusao nao teve sucesso.
 dsp_trash_chute_no_stash,O esconderijo do aterro nao esta disponivel (ausente ou ainda nao reparado), entao nada foi despejado.
+dsp_byproduct_tail_goods,Liquidação

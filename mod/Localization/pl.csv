@@ -161,7 +161,7 @@ dsp_snack_addiction_menu,Zjedz
 dsp_meeting_room_name,Niski sufit
 dsp_meeting_room_description,Twój główny ekwipunek traci dwa rzędy.
 dsp_huge_storage_name,Ogromny magazyn
-dsp_huge_storage_description,Twoj glowny ekwipunek rosnie z 24x10 do 26x12.
+dsp_huge_storage_description,Twoj glowny ekwipunek rosnie z 24x10 do 25x11.
 dsp_rat_infestation_name,Plaga szczurów
 dsp_rat_infestation_description,Sprzątanie kosztuje 10 kredytów więcej. Codziennie główny ekwipunek zapełnia się... szczurzymi odchodami. Deratyzatora wynajmiesz w nocnych usługach — usunie tę cechę.
 dsp_cold_shop_name,Sklep z chłodnią
@@ -597,6 +597,8 @@ dsp_ration_recycler_intro,"Kieruje bankiem zywnosci. Skupuje nadwyzki jedzenia z
 dsp_ration_donate,Przekaz w darowiznie
 dsp_ration_week_log,"Filia racjonowania: kwota +{0} w tym tygodniu, teraz {1}."
 dsp_supplier_order_line,"Dobrze, do jutra."
+dsp_supplier_cooldown,Nadal zajety. Zadzwon za {0} dzien(dni).
+dsp_supplier_no_answer,(Brak odpowiedzi.)
 dsp_butcher_greet,"Mam dobry towar. Chcesz?"
 dsp_butcher_ready,"Dostawa jutro."
 dsp_butcher_refuse,"Odetne ci tluszcz z brzucha i usmaze w nim twoje wlasne mieso."
@@ -640,3 +642,4 @@ dsp_jackie_no_candidate,Tym razem nie znaleziono pasujacej broni, nic nie powsta
 dsp_jackie_create_failed,Nie udalo sie utworzyc broni (byc moze zmienil ja inny mod), to laczenie nie powiodło sie.
 dsp_jackie_merge_failed,To laczenie sie nie powiodło.
 dsp_trash_chute_no_stash,Kryjowka na wysypisku jest niedostepna (brak lub nie naprawiona), wiec nic nie wysypano.
+dsp_byproduct_tail_goods,Wyprzedaż

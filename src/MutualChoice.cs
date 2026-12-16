@@ -52,6 +52,19 @@ namespace TraitsProbablyFun
         private static readonly System.Collections.Generic.List<StoreClient> _added =
             new System.Collections.Generic.List<StoreClient>();
 
+        /// <summary>
+        /// 换存档/读档复位（2026-12-14 深审 P2）：`_tradedInstances`（HashSet&lt;StoreClientInstance&gt;）与
+        /// `_added`（List&lt;StoreClient&gt;）都是**进程级静态集合**，跨存档/读档不清理 ——
+        /// 旧存档的实例引用在新档里既可能误命中（Unity 实例复用）也可能漏命中；`_added` 里
+        /// 持有的旧蓝图在新 clientStack 上 Remove 永远 false（死路径）。挂进 Plugin 的读档入口。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            try { _tradedInstances.Clear(); } catch { }
+            try { _added.Clear(); } catch { }
+            _addedDay = -1;
+        }
+
         private static void PrunePreviousDay(int today, StoreClientManager mgr)
         {
             if (today == _addedDay) return;
@@ -271,6 +284,44 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 双向选择：记成交失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>
+        /// ⚠ 2026-12-14 玩家「时因」报「双向选择结算有问题：交易过 / 也会多顾客」。
+        ///
+        /// 上面两个记录点只覆盖两种情形：
+        ///   · `PerformOnSoldCheck` —— **我们把东西卖给顾客**（卖出一件即记）；
+        ///   · `CompleteBusiness`    —— 这位顾客的生意**整笔办完**。
+        /// 漏掉的是**我们从顾客手里买东西**这一方向：谈判界面成交时走
+        /// `PlayerStore.OnItemBought(gameItem, cost)`（反编译 `Mode.cs:1278` / `CachedRow.cs:1278`），
+        /// 它既不卖货、也不一定把整笔生意办完 ⇒ `_tradedInstances` 里没有这位
+        /// ⇒ 离店时被判「没成交」⇒ 白送一个顾客。这里补第三个记录点覆盖这个方向。
+        ///
+        /// 安全性：`OnItemBought` 只在「真的买下了一件东西」时被调（带 cost），
+        /// 不属于询价/预览路径，当成交证据不会误判。口径与上面两处一致：**按顾客实例**，不是 identifier。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.OnItemBought))]
+        internal static class BoughtPatch
+        {
+            private static void Postfix(GameItem gameItem)
+            {
+                try
+                {
+                    if (!Active) return;
+                    var store = PlayerStore.Instance;
+                    var inst = store != null ? store.currentClientInstance : null;
+                    if (inst == null) return;
+                    if (_tradedInstances.Add(inst))
+                    {
+                        string id = "?";
+                        try { id = inst.GetClientBlueprint().identifier; } catch { }
+                        DiagSwitch.Log(Plugin.LogTag + " 双向选择：记一笔成交 " + id
+                                  + "（按顾客实例，成交入口 OnItemBought 买入；今天已记 "
+                                  + _tradedInstances.Count + " 位）");
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 双向选择：记买入成交失败 " + e.Message); }
             }
         }
 

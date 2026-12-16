@@ -159,8 +159,8 @@ dsp_snack_addiction_menu,吃掉
 # 王尔德的线人：电话台词（重建）
 dsp_meeting_room_name,低檐矮筑
 dsp_meeting_room_description,你的主物品栏减少两行。
-dsp_huge_storage_name,巨大仓储
-dsp_huge_storage_description,你的主物品栏尺寸从 24×10 增大为 26×12。
+dsp_huge_storage_name,细致收纳
+dsp_huge_storage_description,你的主物品栏尺寸从 24×10 增大为 25×11。
 dsp_rat_infestation_name,鼠患
 dsp_rat_infestation_description,清洁服务的费用提高10信用点。每天你的主物品栏中会出现大量的……老鼠屎。你可以在夜间服务中聘请捕鼠人来移除这一特质。
 dsp_cold_shop_name,冷品店
@@ -588,6 +588,8 @@ dsp_ration_recycler_intro,我是粮站负责人，负责回收配给站分站的
 dsp_ration_donate,捐赠
 dsp_ration_week_log,配给站分站：本周配额 +{0}，现有 {1}。
 dsp_supplier_order_line,好的，明天见。
+dsp_supplier_cooldown,还在忙，过 {0} 天再打给我。
+dsp_supplier_no_answer,（对方没有接听。）
 dsp_butcher_greet,我这儿有好货。要吗？
 dsp_butcher_ready,明天送到。
 dsp_butcher_refuse,我会把你的腹油切下来煎你的肉的。
@@ -631,3 +633,4 @@ dsp_jackie_no_candidate,这次没找到匹配的武器，没能拼出来。
 dsp_jackie_create_failed,武器没造出来（可能被别的模组改过），这次拼合失败。
 dsp_jackie_merge_failed,这次拼合没有成功。
 dsp_trash_chute_no_stash,垃圾场暗格不可用（找不到或还没修好），这次倾倒没能进行。
+dsp_byproduct_tail_goods,尾货

@@ -161,7 +161,7 @@ dsp_snack_addiction_menu,Mangia
 dsp_meeting_room_name,Soffitto basso
 dsp_meeting_room_description,Il tuo inventario principale perde due file.
 dsp_huge_storage_name,Magazzino enorme
-dsp_huge_storage_description,Il tuo inventario principale passa da 24x10 a 26x12.
+dsp_huge_storage_description,Il tuo inventario principale passa da 24x10 a 25x11.
 dsp_rat_infestation_name,Infestazione di topi
 dsp_rat_infestation_description,Il servizio di pulizia costa 10 crediti in più. Ogni giorno il tuo inventario principale si riempie di... escrementi di topo. Puoi ingaggiare un disinfestatore dai servizi notturni per togliere questo tratto.
 dsp_cold_shop_name,Negozio refrigerato
@@ -590,6 +590,8 @@ dsp_ration_recycler_intro,"Dirigo la banca alimentare. Ricompro il cibo in ecces
 dsp_ration_donate,Dona
 dsp_ration_week_log,"Filiale di razionamento: quota +{0} questa settimana, ora {1}."
 dsp_supplier_order_line,"Bene, a domani."
+dsp_supplier_cooldown,Ancora occupato. Richiama tra {0} giorno/i.
+dsp_supplier_no_answer,(Nessuna risposta.)
 dsp_butcher_greet,"Ho buona merce. Ne vuoi?"
 dsp_butcher_ready,"Consegnata domani."
 dsp_butcher_refuse,"Ti tagliero il grasso dalla pancia e ci frigero la tua stessa carne."
@@ -633,3 +635,4 @@ dsp_jackie_no_candidate,Questa volta non si e trovata un arma adatta, non e stat
 dsp_jackie_create_failed,Non e stato possibile creare l arma (forse un altra mod l ha modificata), questa fusione e fallita.
 dsp_jackie_merge_failed,Questa fusione non e riuscita.
 dsp_trash_chute_no_stash,La cache della discarica non e disponibile (assente o non ancora riparata), quindi non e stato scaricato nulla.
+dsp_byproduct_tail_goods,Saldi

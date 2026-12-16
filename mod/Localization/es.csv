@@ -161,7 +161,7 @@ dsp_snack_addiction_menu,Comer
 dsp_meeting_room_name,Techo bajo
 dsp_meeting_room_description,Tu inventario principal pierde dos filas.
 dsp_huge_storage_name,Almacen enorme
-dsp_huge_storage_description,Tu inventario principal pasa de 24x10 a 26x12.
+dsp_huge_storage_description,Tu inventario principal pasa de 24x10 a 25x11.
 dsp_rat_infestation_name,Plaga de ratas
 dsp_rat_infestation_description,El servicio de limpieza cuesta 10 créditos más. Cada día tu inventario principal se llena de... excrementos de rata. Puedes contratar a un exterminador en los servicios nocturnos para quitarte este rasgo.
 dsp_cold_shop_name,Tienda de almacenamiento en frío
@@ -597,6 +597,8 @@ dsp_ration_recycler_intro,"Dirijo el banco de alimentos. Recompro el excedente d
 dsp_ration_donate,Donar
 dsp_ration_week_log,"Sucursal de racionamiento: cuota +{0} esta semana, ahora {1}."
 dsp_supplier_order_line,"Bien, hasta manana."
+dsp_supplier_cooldown,Aun ocupado. Llama en {0} dia(s).
+dsp_supplier_no_answer,(No contesta.)
 dsp_butcher_greet,"Tengo buena mercancia. Quieres algo?"
 dsp_butcher_ready,"Llega manana."
 dsp_butcher_refuse,"Te cortare la grasa de la barriga y freire tu propia carne en ella."
@@ -640,3 +642,4 @@ dsp_jackie_no_candidate,Esta vez no se encontro un arma compatible, no se fabric
 dsp_jackie_create_failed,No se pudo crear el arma (puede que otro mod la haya modificado); esta fusion ha fallado.
 dsp_jackie_merge_failed,Esta fusion no ha tenido exito.
 dsp_trash_chute_no_stash,El escondite del vertedero no esta disponible (falta o aun no esta reparado), asi que no se volco nada.
+dsp_byproduct_tail_goods,Saldo
