@@ -1398,18 +1398,27 @@ namespace TraitsProbablyFun
             //   · `isRegularSellDisable = false` 重新打开「买下」按钮；
             //   · `isMultiBuyDisabled = true` 让按钮一次只买「选中的那件」。
             //
-            // ⚠ 2026-12-14 owner 最终口径（前面几轮反复的结论，以这里为准）：
-            //   · 「只是不用全买」「能一件一件买」——**不要**把列表塌缩成一件、也不要强制全买；
-            //   · 厂商副业「恒有 -20/-35」但没有批发选项。
-            //   ⇒ `isMultiBuyDisabled = false`：走**原版普通商人**的多买口径，
-            //      `BuildSelling` 的 `list` 就是交易区里的全部货（页脚总计 = 各件折后价之和），
-            //      想少买就把不想要的货从交易区挪走——这就是“正常的买卖逻辑”。
-            //      （以前设 true 会把列表塌缩成 `selectedItem ?? 第一件`，
-            //       页脚只算一件、且一次只能买一件 —— 玩家报的「只能一件一件买」就是这个。）
-            //   · `isRegularSellDisable = false`：打开「买下 N 件」按钮（原版送货员是 true，会禁用它）。
-            //   · `isOfferWholesale = false`：没有「接受批发」这一档（见下面那段注释）。
+            // ⚠⚠ 2026-12-16 玩家 ReanSilver 实测（v0.9.931）：「是让全部商人在橱窗外的商品也有买入标签，
+            //   强制任何商人一键买入全部商品，……我退休的化学家选择了需要的商品买了后全部东西都被买入了
+            //   ……把整个前台的非自有货都并进待买清单，连副业标签都没检查。哪怕你去博士那买东西也强制所有都买」
+            //
+            //   反编译 `NegociationUIManager.BuildSelling` 后确认**我把字段语义搞反了**：
+            //     `List<GameItem> nonOwnedBackInvItems = GetNonOwnedBackInvItems();`   // 后仓全部非自有货
+            //     `List<GameItem> list = nonOwnedBackInvItems;`
+            //     `if (storeClient.isMultiBuyDisabled && nonOwnedBackInvItems.Count > 1)`
+            //         `list = new List<GameItem> { selectedItem ?? nonOwnedBackInvItems[0] };`   // 只留一件
+            //   而 `GetNonOwnedBackInvItems()` = `EmporiumEntry.Instance.GetBackInvItems()`
+            //   里 `!GeneralHelper.IsItemOwned(item)` 的**全部**。
+            //   ⇒ `isMultiBuyDisabled = false` 的真正含义是「页脚合计 = 后仓所有非自有货之和，一次买下全部」，
+            //     **不是**「能一件一件买」。以前注释里写的那个理解是错的。
+            //
+            //   owner 2026-12-14 的原话是「只是不用全买」「能一件一件买」——
+            //   达成这一点**恰恰需要 `isMultiBuyDisabled = true`**：
+            //     · true  ⇒ `list` 收缩成「你选中的那一件」⇒ 买一件、买 N 次都行，绝不一键全买；
+            //     · false ⇒ 一键把后仓所有非自有货全买走（玩家 ReanSilver 的报障原文）。
+            //   所以这里改成 true。
             c.isRegularSellDisable = false;
-            c.isMultiBuyDisabled = false;
+            c.isMultiBuyDisabled = true;
 
             // ⚠ 2026-12-14 owner 定稿（取代 2026-11-14 那条「批发价不变」的旧口径）：
             //   「应该要是所有的在交易中都有批发价标签，其效果是 -20%，然后本个对象没有批发这一个选项」

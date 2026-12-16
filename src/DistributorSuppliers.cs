@@ -377,9 +377,29 @@ namespace TraitsProbablyFun
                 return d;
             }
 
-            d.SetText(who, Txt.Get(helloKey));
-            d.AddChoice(DirectoryMaster.Item("$"), "", "", BuildOrder(client, who, readyKey, courierId),
+            // ✅ 2026-12-14 owner 定稿（玩家建议：参考原版厂家电话、重做对话、要能「打错了」挂断）：
+            //   四位供货商**统一**成同一段结构 ——
+            //     接通：「喂？」
+            //     选项：「我要订货」 / 「打错了」
+            //   「打错了」= 直接结束通话（走 `PhoneUIManager.OnPhoneDialogEnd()`，与原版挂断同一入口），
+            //   **不进冷却、不扣话费、不下单**。
+            string hello = Txt.Get("dsp_supplier_hello");
+            if (string.IsNullOrEmpty(hello) || hello == "dsp_supplier_hello") hello = Txt.Get(helloKey);
+            d.SetText(who, hello);
+
+            string order = Txt.Get("dsp_supplier_order");
+            if (string.IsNullOrEmpty(order) || order == "dsp_supplier_order") order = "$";
+            d.AddChoice(DirectoryMaster.Item("$"), order, "",
+                        BuildOrder(client, who, readyKey, courierId),
                         delegate { DoOrder(client, courierId); });
+
+            string wrong = Txt.Get("dsp_supplier_wrong_number");
+            if (string.IsNullOrEmpty(wrong) || wrong == "dsp_supplier_wrong_number") wrong = "…";
+            var hangUp = new Dialogue().SetText(who, wrong).SetEndAction(delegate
+            {
+                try { PhoneUIManager.Instance?.OnPhoneDialogEnd(); } catch { }
+            });
+            d.AddChoice(DirectoryMaster.Item("$"), wrong, "", hangUp, null);
             return d;
         }
 
@@ -661,6 +681,19 @@ namespace TraitsProbablyFun
             // ⚠ 2026-12-14 owner：这几位**不是原版那种批发客户**（不会被强制全买），
             //   但**批发价 -20% 是对的、不要删** ⇒ 保持「批发 + 逐件并存」这一组合。
             c.isRegularSellDisable = false;
+
+            // ⚠⚠ 2026-12-16 玩家 ReanSilver（v0.9.931）：「强制任何商人一键买入全部商品……
+            //   哪怕你去博士那买东西也强制所有都买」。
+            //   根因：这里以前**根本没设** `isMultiBuyDisabled`，走结构体默认值 `false`；
+            //   反编译 `NegociationUIManager.BuildSelling` 证明 `false` 的含义正是「一键买下后仓全部」：
+            //     `List<GameItem> nonOwnedBackInvItems = GetNonOwnedBackInvItems();`  // 后仓全部非自有货
+            //     `List<GameItem> list = nonOwnedBackInvItems;`
+            //     `if (storeClient.isMultiBuyDisabled && nonOwnedBackInvItems.Count > 1)`
+            //         `list = new List<GameItem> { selectedItem ?? nonOwnedBackInvItems[0] };`  // 只留一件
+            //   而 `GetNonOwnedBackInvItems()` = `GetBackInvItems()` 里 `!IsItemOwned` 的**全部**。
+            //   ⇒ 要让这几位「不用全买、能一件一件买」（owner 2026-12-14 口径），必须显式设 **true**。
+            c.isMultiBuyDisabled = true;
+
             c.SetBudget(200);
 
             c.mainDialogue.SetText(c.displayName, Txt.Get(dialog1))
