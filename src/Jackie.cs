@@ -320,22 +320,72 @@ namespace TraitsProbablyFun
 
         // ------------------------------------------------------------------ 收集
 
-        /// <summary>收集「某个容器层」里的垃圾（直接子项，不跨层）。</summary>
+        /// <summary>
+        /// 采集素材用的容器白名单：只认「玩家自己的储物」。
+        ///
+        /// ⚠⚠ 2026-12-16 玩家 Waaaaagh：「成龙可以直接把以物换物的来客带有的垃圾词条武器合成掉，纯白嫖」。
+        ///   根因：`CollectJunkIn(clicked.parentInventory)` 对**任何**容器都照收，包括交易柜台上的货 ——
+        ///   而以物换物来客带来的垃圾词条武器在成交前就摆在柜台上。
+        ///
+        ///   反编译证据（`EmporiumEntry`）：
+        ///     `TransferOwnershipFrontInv()` → `foreach (childItem in frontInvinvElement.childItems) SetItemOwned(childItem);`
+        ///     `TransferOwnershipBackInv()`  → 同上对 `backInvinvElement`
+        ///     `GeneralHelper.SetItemOwned(item, own = true)` → `item.EnableTag("IS_OWNED_TAG")`
+        ///   ⇒ **成交的那一刻才把柜台货转成「自有」**；成交之前它们都是 `owned = false`。
+        ///   所以「未成交的柜台货」有两个互相独立、都能判准的特征：
+        ///     ① 位于 `frontInvinvElement` / `backInvinvElement`（交易区两个柜台）；
+        ///     ② 没有 `IS_OWNED_TAG`。
+        ///   两道都挡，任一处成立就**不当素材**。宁可少收 —— 玩家自己的垃圾在自己仓库里，
+        ///   不满足这两条，照常可拼。
+        /// </summary>
+        private static bool IsPlayerStorage(GameInventory inv)
+        {
+            if (inv == null) return false;
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return true;      // 拿不到入口就不额外限制，保持旧行为
+                if (ReferenceEquals(inv, entry.frontInvinvElement)) return false;   // 客户区/前台
+                if (ReferenceEquals(inv, entry.backInvinvElement)) return false;    // 后柜台（批发交易区）
+            }
+            catch { }
+            return true;
+        }
+
+        /// <summary>收集「某个容器层」里的垃圾（直接子项，不跨层）。交易柜台上的货不算素材。</summary>
         private static List<GameItem> CollectJunkIn(GameInventory inv)
         {
             var result = new List<GameItem>();
             try
             {
                 if (inv == null || inv.childItems == null) return result;
+                bool playerStorage = IsPlayerStorage(inv);
                 foreach (var it in inv.childItems)
                 {
                     if (!IsJunk(it)) continue;
                     if (!CanBeMergeMaterial(it)) continue;
+                    // 交易区整层不算素材（见 IsPlayerStorage 注释）
+                    if (!playerStorage) continue;
+                    // 单件兜底：未成交的货（含客户带来的）一律没有 IS_OWNED_TAG，
+                    // 即便被挪出了柜台也不能当素材 —— 这正是「白嫖」的口子。
+                    if (!IsOwnedByPlayer(it)) continue;
                     result.Add(it);
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 成龙：收集本层垃圾失败 " + e.Message); }
             return result;
+        }
+
+        /// <summary>
+        /// 这件东西是不是「已经属于玩家」。反编译：`GeneralHelper.IsItemOwned(item)`
+        /// 就是 `item.IsTag("IS_OWNED_TAG")`；`EmporiumEntry.TransferOwnershipFrontInv/BackInv`
+        /// 在**成交时**才 `SetItemOwned(...)` 把柜台货转成自有。
+        /// ⇒ 未成交的柜台货 = 没有这个标签 = 不该被当素材。
+        /// </summary>
+        private static bool IsOwnedByPlayer(GameItem item)
+        {
+            if (item == null) return false;
+            try { return GeneralHelper.IsItemOwned(item); } catch { return false; }
         }
 
 
