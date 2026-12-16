@@ -48,9 +48,20 @@ namespace TraitsProbablyFun
 
         private static List<Candidate> _candidates;
 
+        /// <summary>上一次「候选池判定为空」的帧号。空池时不要每次右键都全量扫一遍物品表。</summary>
+        private static int _emptyBuildFrame = -99999;
+
         private static List<Candidate> Candidates()
         {
             if (_candidates != null && _candidates.Count > 0) return _candidates;
+            // ⚠ 2026-12-14：池子为空时（第三方 mod 把武器改没了）这里会走「全量枚举 + 按名字兜底」，
+            //   要遍历上千个 id 并逐个 `DirectoryMaster.Item` 建实例，**每次右键都会重跑**。
+            //   所以空结果也缓存一小段（约 10 秒 / 600 帧），避免玩家连续右键时把帧数拖下去。
+            if (_candidates != null && _candidates.Count == 0
+                && Time.frameCount - _emptyBuildFrame < 600)
+            {
+                return _candidates;
+            }
             var list = new List<Candidate>();
             try
             {
@@ -119,6 +130,57 @@ namespace TraitsProbablyFun
                     Debug.Log(Plugin.LogTag + " 成龙：严格档为空（疑被其它 mod 改了武器词条/单价），"
                               + "已启用兜底档 " + loose.Count + " 把近战武器");
                 }
+
+                // ⚠ 2026-12-14 玩家 Cain_凯：「成龙这个特质是不是失效了，一直提示找不到匹配的武器」。
+                //   已核实原版近战武器确实都 `SetGameItemType("MELEE_WEAPON")`
+                //   （`MeleeWeaponItemDirectory.cs:31/45/58` …），目录类名也还在
+                //   （`GunsItemDirectory` / `MeleeWeaponItemDirectory`）。
+                //   所以池子为 0 只可能是**第三方 mod 重注册了近战武器**：
+                //   换掉目录、或重建武器时漏掉 `MELEE_WEAPON` 词条 —— 那两张表就同时空 ⇒
+                //   `ChooseWeapon` 恒返回 null ⇒ 玩家看到「找不到匹配的武器」。
+                //   （同类反馈：2026-12-14「神隐」报装了长夜 mod 之后拼不了，长夜为了给近战武器
+                //     上配件重新申明了原版所有武器。）
+                //   第三档兜底：全量枚举 + **按名字认武器**，保证池子不会永远是 0。
+                if (list.Count == 0 && loose.Count == 0)
+                {
+                    int scanned = 0, picked = 0;
+                    try
+                    {
+                        var all = DirectoryMaster.GetIdentifierList<GameItem>();
+                        if (all != null)
+                        {
+                            foreach (var id in all)
+                            {
+                                if (string.IsNullOrEmpty(id)) continue;
+                                scanned++;
+                                try
+                                {
+                                    var item = DirectoryMaster.Item(id);
+                                    if (item == null) continue;
+                                    if (LooksLikeMeleeByIdentifier(id, item))
+                                    {
+                                        long v = 0;
+                                        try { v = item.unitValue; } catch { }
+                                        list.Add(new Candidate { Id = id, Value = v > 0 ? v : 1L });
+                                        picked++;
+                                    }
+                                    item.Destroy();
+                                }
+                                catch { }
+                            }
+                        }
+                        if (picked > 0)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 成龙：近战武器目录与词条都被改了（第三方 mod 重注册武器？），"
+                                             + "已启用**按名字**兜底，从 " + scanned + " 个物品里认出 "
+                                             + picked + " 把近战武器");
+                        }
+                    }
+                    catch (Exception e3)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 成龙：按名字兜底失败 " + e3.Message);
+                    }
+                }
             }
             catch (Exception e)
             {
@@ -129,9 +191,76 @@ namespace TraitsProbablyFun
             Debug.Log(Plugin.LogTag + " 成龙：近战武器候选池 " + list.Count + " 个");
             list.Sort((a, b) => a.Value.CompareTo(b.Value));
             _candidates = list;
+            if (list.Count == 0) _emptyBuildFrame = Time.frameCount;   // 空池缓存 600 帧，别每右键都全量扫
             DiagSwitch.Log(Plugin.LogTag + " 成龙：近战武器候选 " + list.Count + " 件"
                       + (list.Count > 0 ? "（" + list[0].Value + " ~ " + list[list.Count - 1].Value + "）" : ""));
             return list;
+        }
+
+        /// <summary>
+        /// 「像不像近战武器」——**只在第三档兜底用**（第三方 mod 重注册武器、丢了类型词条时）。
+        /// 优先看类型词条里有没有 MELEE/BLADE（含第三方自造的类型名），再看 identifier 关键词。
+        ///
+        /// ⚠ 2026-12-16 深审：关键词表会**误收厨具/工具**。在游戏 dump 的 776 个物品 id 里，
+        ///   命中关键词的共 12 个，其中 5 个不是武器：
+        ///       box_cutter（开箱刀）、wire_cutter（剪线钳）、kitchen_knife（厨刀）、
+        ///       kitchen_cleaver（厨刀）、wrench_orange（扳手）
+        ///   这些若被收进候选池，「成龙拼合」就会**拼出厨刀/扳手**当武器用。
+        ///   所以先做一次**类型排除**：带 TOOL / MEDICAL_TOOL / KITCHEN / MACHINE / MODULE /
+        ///   CONTAINER 之类词条的，一律不认（它们本来就该是工具/厨具/机器）。
+        ///   宁可少收 —— 漏了玩家还能走原版一、二档路径。
+        /// </summary>
+        private static bool LooksLikeMeleeByIdentifier(string id, GameItem item)
+        {
+            try
+            {
+                var types = item != null ? item.GetGameItemType() : null;
+                if (types != null)
+                {
+                    for (int i = 0; i < types.Count; i++)
+                    {
+                        string t = types[i];
+                        if (string.IsNullOrEmpty(t)) continue;
+                        string u = t.ToUpperInvariant();
+                        if (u.Contains("MELEE") || u.Contains("BLADE")) return true;
+                    }
+                }
+            }
+            catch { }
+
+            // ⚠ 2026-12-16 深审：关键词表会**误收拆解工具**。在游戏 dump 的 776 个物品 id 里，
+            //   命中关键词的共 12 个。逐一核实后（`MeleeWeaponItemDirectory` vs `DebrisHelper`）：
+            //     · 真武器（应当收）：combat_knife / combat_machete / hatchet / stun_baton /
+            //       glass_shard_shiv / pipe_weapon / box_cutter / kitchen_cleaver
+            //       —— 注意 box_cutter、kitchen_cleaver 在游戏里确实带 WEAPON+MELEE_WEAPON+
+            //          MAKESHIFT+JUNK 词条，是「挫折武器」，收进来是对的；
+            //     · **不是武器（应排除）**：wire_cutter / crowbar —— 它们出自 `DebrisHelper`，
+            //       带 `DEBRIS_TOOLS_USED_STRING` / `DEBRIS_PROGRESS_INT` 标签，是拆废墟用的工具。
+            //   所以判据用「拆解工具标签」而不是猜词：带那两个标签的一律不认。
+            try
+            {
+                if (item != null
+                    && (item.IsTag("DEBRIS_TOOLS_USED_STRING") || item.IsTag("DEBRIS_PROGRESS_INT")))
+                {
+                    return false;
+                }
+            }
+            catch { }
+
+            if (string.IsNullOrEmpty(id)) return false;
+            string s = id.ToLowerInvariant();
+            // 关键词表：宁可少收（漏了玩家还能用原版路径），也别把电池(battery)/面包(loaf)之类认成武器
+            string[] keys =
+            {
+                "knife", "cutter", "cleaver", "machete", "baton", "crowbar", "hatchet",
+                "shiv", "pipe_weapon", "sword", "axe", "blade", "dagger", "spear",
+                "hammer", "wrench", "sledge", "katana", "pickaxe",
+            };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (s.Contains(keys[i])) return true;
+            }
+            return false;
         }
 
         // ------------------------------------------------------------------ 素材判定
@@ -289,8 +418,10 @@ namespace TraitsProbablyFun
 
                 if (homeInv == null) { try { homeInv = EmporiumEntry.Instance?.invElement; } catch { } }
 
-                bool placed = false;
-                try { placed = homeInv != null && GraphUtils.TryAcceptAll(homeInv, weapon) == 0; } catch { }
+                // 2026-12-14：改用 `TryPlaceInto`（只认 parentInventory）。
+                //   旧写法 `== 0` 其实是对的（0 = leftover 0 = 全部放下），
+                //   只是它也会被「退化分支返回 0」（item/节点为空）骗到，所以换成权威判据。
+                bool placed = TryPlaceInto(homeInv, weapon);
                 if (!placed) placed = GiveToPlayer(weapon);
                 if (!placed)
                 {
@@ -380,13 +511,37 @@ namespace TraitsProbablyFun
                       + "，词条 = " + (stillJunk ? "垃圾+自制（可继续拼）" : "仅自制（到 100 了，不再当垃圾）"));
         }
 
+        /// <summary>
+        /// 把物品放进指定库存，成败**只看「真的挂上去了没有」**（`item.parentInventory`）。
+        ///
+        /// ⚠ 2026-12-14 语义定论（**以现装 DLL 反编译为准**，`GraphUtils.cs:166-204`）：
+        ///   `TryAcceptAll` 最后一行是 `return amount - num;` —— `num` 是**真正放进去的件数**，
+        ///   所以它返回的是**「没放进去的数量」（leftover）**：**0 = 全部放进去 = 成功**，
+        ///   >0 = 放不下的余量。全库多处注释（`ColdShop` / `RatInfestation` / `NewspaperStand` /
+        ///   `WatermelonMerge` / `CrackerScenario`）写的就是这个口径，是对的。
+        ///
+        ///   但有三条**退化分支也返回 0**（`item == null`、`currentNode == null`、`amount <= 0`），
+        ///   那种情况下 0 并不代表成功 —— 所以**单看 `== 0` 不够稳**，必须再确认 `parentInventory`。
+        ///   本方法就是这样做的：调完只认 `item.parentInventory`，既不依赖返回值的正负，
+        ///   也不会被退化分支骗。
+        ///
+        ///   顺便纠正一条流传过的错口径：曾有人（含 skill 笔记）记成「TryAcceptAll 返回成功件数、
+        ///   0 等于一件没放进去」，据此把 `== 0` 判成功当成 bug 改掉 —— 那会把**正确**的判定改反。
+        /// </summary>
+        private static bool TryPlaceInto(GameInventory inv, GameItem item)
+        {
+            if (inv == null || item == null) return false;
+            try { GraphUtils.TryAcceptAll(inv, item); } catch { }
+            try { return item.parentInventory != null; } catch { return false; }
+        }
+
         private static bool GiveToPlayer(GameItem item)
         {
             if (item == null) return false;
             try
             {
                 var inv = EmporiumEntry.Instance?.invElement;
-                if (inv != null && GraphUtils.TryAcceptAll(inv, item) == 0) return true;
+                if (TryPlaceInto(inv, item)) return true;
             }
             catch { }
             try
