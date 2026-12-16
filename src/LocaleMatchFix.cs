@@ -87,14 +87,45 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(ModHelper), nameof(ModHelper.GetLocalized))]
         internal static class GetLocalizedPatch
         {
+            // ⚠ 2026-12-16 可靠性深检：这是**最热路径之一**（UI 每帧要解析几十上百条文本），
+            //   而每次调用都在做三件重复且分配内存的事：
+            //     ① `ModLoader.Mods.Find(m => m.Manifest != null && m.Manifest.ID == modId)` —— 遍历全部已装 mod
+            //        （原版 `ModHelper.GetLocalized` 自己也要做一遍，我们等于做了两次）；
+            //     ② `CurrentLocaleCode()` —— 每次都问一次游戏 locale；
+            //     ③ 没精确命中时走归一化兜底：对**每张语言表**做 `ToLowerInvariant().Replace("-","").Replace("_","")`
+            //        （每次分配 2~3 个新字符串）。
+            //   下面按「modId + locale + key」缓存命中结果（含"查过但没有"），把上面的开销摊到一次。
+            //   缓存键带上 locale：换语言后自然失效。容量上限防无限增长（key 空间有限，2000 足够）。
+            private static readonly Dictionary<string, string> _cache = new Dictionary<string, string>(512);
+            private static readonly HashSet<string> _missed = new HashSet<string>();
+            private static string _cacheLocale;
+
             private static bool Prefix(string modId, string key, object[] args, ref string __result)
             {
                 try
                 {
-                    var mod = ModLoader.Mods.Find(m => m.Manifest != null && m.Manifest.ID == modId);
-                    if (mod == null || mod.Localization == null || mod.Localization.Count == 0) return true;
+                    if (string.IsNullOrEmpty(modId) || string.IsNullOrEmpty(key)) return true;
 
                     string code = CurrentLocaleCode();
+                    // 换语言 ⇒ 整套缓存作废（locale 变化是极低频事件）
+                    if (!string.Equals(code, _cacheLocale, StringComparison.Ordinal))
+                    {
+                        _cache.Clear();
+                        _missed.Clear();
+                        _cacheLocale = code;
+                    }
+
+                    // 只有「无参」才能安全缓存（带 args 要 string.Format，结果随参数变）
+                    bool cacheable = args == null || args.Length == 0;
+                    string cacheKey = cacheable ? (modId + "\n" + key) : null;
+                    if (cacheable)
+                    {
+                        if (_cache.TryGetValue(cacheKey, out var hit)) { __result = hit; return false; }
+                        if (_missed.Contains(cacheKey)) return true;   // 上次就没查到，交给原版（它也会回落到英文）
+                    }
+
+                    var mod = ModLoader.Mods.Find(m => m.Manifest != null && m.Manifest.ID == modId);
+                    if (mod == null || mod.Localization == null || mod.Localization.Count == 0) return true;
 
                     if (!_logged)
                     {
@@ -115,6 +146,7 @@ namespace TraitsProbablyFun
                             try { text = string.Format(text, args); }
                             catch { /* 格式串不匹配就用原文 */ }
                         }
+                        if (cacheable) CacheText(cacheKey, text);
                         __result = text;
                         return false;    // 已经拿到值，跳过原版（原版会回落到英文）
                     }
@@ -150,6 +182,7 @@ namespace TraitsProbablyFun
                                     try { text = string.Format(text, args); }
                                     catch { }
                                 }
+                                if (cacheable) CacheText(cacheKey, text);
                                 __result = text;
                                 DiagSwitch.Log(Plugin.LogTag + " 本地化回退：locale='" + code
                                           + "' 按归一化匹配到表 '" + pair.Key + "'（键 " + key + "）");
@@ -179,6 +212,7 @@ namespace TraitsProbablyFun
                                     try { text2 = string.Format(text2, args); }
                                     catch { }
                                 }
+                                if (cacheable) CacheText(cacheKey, text2);
                                 __result = text2;
                                 DiagSwitch.Log(Plugin.LogTag + " 本地化回退：locale='" + code
                                           + "' 按语言前缀匹配到表 '" + best + "'（键 " + key + "）");
@@ -186,12 +220,29 @@ namespace TraitsProbablyFun
                             }
                         }
                     }
+
+                    // 走到这里 = 三档都没命中 ⇒ 交给原版（它会自己回落到英文）。
+                    // 记进 `_missed`：这个 key 本次语言下**不必再走归一化遍历**，直接还回原版。
+                    // （容量上限：key 空间是本模组的 csv 键，量级几百，2000 足够且不会无限涨。）
+                    if (cacheable && _missed.Count < 2000) _missed.Add(cacheKey);
                 }
                 catch (Exception e)
                 {
                     Debug.LogWarning(Plugin.LogTag + " 本地化宽松匹配失败（走原版）：" + e.Message);
                 }
                 return true;
+            }
+
+            /// <summary>写入命中缓存（有上限；命中率极高，稀疏淘汰不影响正确性）。</summary>
+            private static void CacheText(string cacheKey, string text)
+            {
+                if (cacheKey == null || text == null) return;
+                try
+                {
+                    if (_cache.Count >= 2000) _cache.Clear();   // 极简淘汰：满了整体清空（重算一次而已）
+                    _cache[cacheKey] = text;
+                }
+                catch { }
             }
         }
     }
