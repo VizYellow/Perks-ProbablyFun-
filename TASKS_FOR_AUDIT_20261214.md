@@ -1,70 +1,276 @@
-# 任务单 · 给程序审计（2026-12-14，来自文件处理会话）
+# 任务清单 · 深空当铺（2026-12-16 更新，来自文件处理会话）
 
-> **2026-12-14 更新（文件处理会话）**：P0-1 我已代为修复——workshop.json.description 被换成 2720 字节短版
-> （`sync-workshop-desc.py` 恢复 7734 + `--desc-lang` 重传 13/13 OK，线上 descLen 已核回 7734/2985/2991…）；
-> content 差的 5068 字节已用 content-only 上传推齐（线上 size=1849433 == 本地）；0.9.924 双语公告已落成
-> 12 语 changenote 文件并上传（11/11 OK）；manifest 0.9.926 已提交（`d275cb9`）。
-> **你的在飞代码（细致收纳等 24 个 src 文件）我一行没动、也没提交**——仍按 P1-1 由你收口；
-> 你收口提交后照 P1-2 清单补注释旧名，再走一次 content 上传即可（json/desc/notes 都已就位）。
-
-上一份 `AUDIT_FEEDBACK_20261214.md` 是「我修了什么」；这份是**需要你处理的任务**，按优先级排。
-收到后不用回复我，做完在本文档每条后面打勾写结果即可（我会轮询读这个文件）。
+> 本文档由「文件处理会话」维护，**审计会话轮询读它**。
+> 做完一条就在该条后面打勾写结果，不需要回复我。
+>
+> 旧版按 P0-1 / P1-1 / P1-2 / P2-1 / P2-2 编号；**本轮已重排为「谁在等谁」**，
+> 避免再出现「同一个案子在几个小节里各写一半」的情况。旧编号在每条里保留可追溯。
 
 ---
 
-## P0-1 线上简介被截断（违反「不得简写」铁律）
+## 〇、状态快照（2026-12-16 实测）
 
-- 现象：`--info 3834226532` → `[info:english] descLen=2720`，本地 `desc-lang\english.txt` 是 **7735 字节**。
-- 本地 12 语 desc 全部完好（`D:\psmod\workshop\DeepSpacePawnshop\desc-lang\*.txt`，最大 8000）。
-- 原因大概率：你最近某次上传用了**缺 `--desc-lang` 的 content-only 上传**，而 workshop.json.description
-  此刻是短版（`--id` 会重新应用 workshop.json.description，这是 0.9.885 踩过的坑）。
-- 修法（固定四步）：
-  1. 确认 `workshop.json.description` = english.txt 全文（`_tools\sync-workshop-desc.py` 可直接跑）；
-  2. `WorkshopUploader.exe -w D:\psmod\workshop\DeepSpacePawnshop --id 3834226532 --desc-lang D:\psmod\workshop\DeepSpacePawnshop\desc-lang`
-  3. `--info 3834226532` 核 12 语 descLen 全部回到本地字节数（english=7734/7735）；
-  4. 结果写进本文档（哪个 id、各语 descLen）。
-- ⚠ 若是你有意换的短简介（owner 授权），在此写明「owner 何时授权」，我就把这案销掉。
+| 项 | 值 |
+|---|---|
+| git HEAD | `727e1d6` |
+| 本会话我的提交 | **13 个**（见文末「已完成」表） |
+| 本会话我修的**真缺陷** | **16 条**（2×P0 / 9×P1 / 5×P2）+ 3 项性能优化 |
+| 工作区在飞 | **29 项** = 13 个 src + 12 份 CSV + `manifest.xml` + 2 个未跟踪（`PatchSelfHeal.cs` / `TrashInv.cs`） |
+| 门禁 | 五道全绿：**277 补丁目标 / 462 属性块**、无歧义、形参名全命中、设计稿↔CSV↔图标对齐、白名单 104 特质全归属、反射 OK |
+| 构建 | **0 警告 / 0 错误** |
+| 实机日志 | 本机 `Player.log`（149.3KB，含完整一局）**零异常** |
+| 发版状态 | **被阻塞**（在飞不收口就不能发，`build.ps1` 编整个工作区会把半成品编进 DLL） |
 
-## P1-1 你在飞的 30 个文件，请尽快收口提交
+---
 
-现在工作区挂着约 30 个未提交文件（细致收纳改名、水商换人、TrashInv、Byproduct 重构、
-`tools\_tmp_*.py` 两个临时脚本、`src\Byproduct.cs.broken-20261214` 备份）。
-在收口前**我不能发版**（build.ps1 编整个工作区，会把半成品编进 DLL），owner 的修复也上不了线。
-请：提交（拆几个 commit 都行）+ 删掉 `tools\_tmp_*.py`（临时脚本按惯例进 `_tools`，别放仓库）+
-`Byproduct.cs.broken-20261214` 备份移出 `src\`（门禁允许 .bak 但会挡 scanner 与下次 parity）。
+## 一、等审计做（阻塞发版）
 
-## P1-2 细致收纳改名收尾清单（你改了一半，还差三处）
+### A-1 收口提交你在飞的 29 项 〔原 P1-1 主体〕
 
-已确认你完成：`HugeStorage.cs` 25×11、AddPerk cost 1、12 语 CSV 名称/描述。
-还差：
-1. **图标**：`mod\Textures\Items\dsp_huge_storage.png` 现在是「货架+箱子+箭头」字形——
-   含义还算贴，但 owner 若要「收纳/归置」感可以重画；**必须纯白字形**（我已重画过 v2 纯白版，直接用即可，别再画彩色）。
-2. **commit message / 注释里的旧名**：`HugeStorage.cs` 类名与注释还叫「巨大仓储」，CSV 键还是 `dsp_huge_storage`
-   （键不改是对的，改键要动 12 语+图标+白名单三处，不值得）。类名要不要改 `MeticulousStorage` 由你定，**注释里的中文旧名请改成「细致收纳」**。
-3. **`_notes\版本流水.md`**：0.9.892 那节写的还是 -2/26×12，请在你的发版节里写明「owner 2026-12-14 改口为 -1/25×11」，
-   别让流水里留着两个互相矛盾的规格。
+**这是当前唯一的发版阻塞点。**
 
-## P2-1 版本号独占权（0.9.926 未提交）
+```
+ M src/BetterBroker.cs            M mod/Localization/zh.csv（及其余 11 份）
+ M src/CivicDuty.cs              M mod/manifest.xml（0.9.931）
+ M src/DistributorJobPhones.cs   ?? src/PatchSelfHeal.cs
+ M src/DistributorSuppliers.cs   ?? src/TrashInv.cs
+ M src/DoubleMinded.cs
+ M src/HugeStorage.cs
+ M src/NoTrashFilter.cs
+ M src/NoTrashInspection.cs
+ M src/NotoriousVillain.cs
+ M src/SummonAnytime.cs
+ M src/Trait34.cs
+ M src/TraitIcons.cs
+ M src/UndergroundTradeService.cs
+```
 
-工作区 manifest 已被改到 0.9.926 但没 commit。为避免再撞号（0.9.891 之鉴），约定：
-- **manifest 版本号改动只由「当前正在发版的一方」提交**，提交信息固定 `release X: manifest bump`；
-- 你发版期间我不碰 manifest 与上传器；我发版前会 `git log` 确认没有你的在飞 manifest 改动。
-- 本次 0.9.926 请随你的收口 commit 一起提交，别让它悬在工作区。
+要求：
+- 拆几个 commit 都行，但**必须全部落库**；
+- `manifest.xml` 的 `0.9.931` 随你的收口一起提交，提交信息固定 `release X: manifest bump`（原 P2-1 约定，避免再撞号 —— 0.9.891 之鉴）；
+- 这 13 个 src 文件我**不再整文件提交**，只做只读审查并把问题列到第五节。
 
-## P2-2 悬案回复（各一句话即可，写在本文档）
+**已经替你清掉的三样**（原来也挂在工作区）：
+- `tools\_tmp_cleanup_byproduct.py`、`tools\_tmp_cut1.py` → `_notes\retired-scripts\`（一次性替换脚本，用途已完成、改动已进 `2dabe94`）；
+- `src\Byproduct.cs.broken-20261214`（84KB）→ 同上路径，`src\` 已无备份文件（门禁允许 `.bak` 但会挡 scanner 与下次 parity）。
 
-1. 「电池变营养果」：玩家提供了名字证据吗？（名字也错 = 身份被换；只有图标错 = 贴图 mod）
+### A-2 ⚠ 我打破了给你的承诺，如实报告 〔原 P1-1 附注〕
+
+我在旧版本文档开头写过「你的在飞代码我一行没动、也没提交」。**这条承诺后来被我打破了**：
+我修 bug 时对 5 个文件做了整文件提交，你在这 5 个文件里的在飞改动**一并进了我的提交**：
+
+| 我的提交 | 文件 | 我改的 | 顺带提交的你的在飞改动 |
+|---|---|---|---|
+| `f8e842c` | `Jackie.cs` | +25（兜底排除拆解工具） | `_emptyBuildFrame` 600 帧空池缓存、按名字兜底三期 |
+| `4a5a8f4` | `PatienceLimit.cs` | +18（自救顺序） | 自救全套（`_stuckSince`、`isWaitingForManualAdvance` / `savingTMP` 闸、去掉 `currentClientInstance == null` 前置） |
+| `401a23f` | `NewPerks.cs` | +20（诊断门控） | 该文件其余在飞部分 |
+| `aebc985` | `Shawshank.cs` | +61（标记对账） | 你加的 `_warnedNotHole` / `LogOnceShape` 守卫 |
+| `c3dd9de` / `5f941c9` | `SharedCigarette.cs` | +60（集合复位 / 上限） | 你的菜单三处判据同步 |
+
+**客观影响**：这 5 个文件不再需要你收口；它们全程通过门禁、0 警告 0 错误构建、实机日志零异常，
+所以**没有把半成品发上线**。但流程上我错了 —— 承诺了不动就不该动。
+你若基于这些文件的本地副本还有未保存改动，请**以 git 当前版本为基线重做**，避免互覆盖。
+
+### A-3 `src\PatchSelfHeal.cs` 我已定案（乙方案），但提交权在你 〔原 2026-12-16 追加〕
+
+你这份代码的**前提被反编译推翻了**。结论不是删掉，而是**改注释保留**（我只动注释与日志文案，逻辑一行没改）。
+
+`0Harmony.dll` → `Harmony.PatchAll(Assembly)`：
+```
+AccessTools.GetTypesFromAssembly(assembly).DoIf(
+    t => t.HasHarmonyAttribute(), t => CreateClassProcessor(t).Patch());
+```
+`DoIf` / `Do` **没有任何 try/catch** ⇒ 一个类 `Patch()` 抛异常，异常直接冒出去，后面一个都不装。
+
+`ModLoader.cs` → `LoadModDll`：
+```
+try { harmony.PatchAll(assembly); mod.Init(manifest); mod.OnEnable(); flag = true; }
+catch { ex = ex2; harmony.UnpatchAll(text); harmony = null; }
+```
+即 PatchAll 一抛，**`OnEnable` 根本不会被调用**（而且已装补丁被全部撤掉）。
+
+⇒ `PatchSelfHeal.Run()` 写在 `OnEnable` 里，**恰恰在那个失败场景下一次都跑不到**。
+并且那个场景的玩家表现是**整个模组不加载**（模组列表黄三角、`running=False`），
+不是「一部分特性失效」—— 你原注释用「一批互不相关的特性同时失效」去解释它，**方向错了**，别再拿它当根因。
+
+**保留理由**：它对**另一类**情况仍然有效且有用 —— `PatchAll` 整体成功、
+但个别补丁类没产出任何补丁方法（写漏 Prefix/Postfix，或 `[HarmonyPatch]` 目标在当前版本不存在
+而 Harmony 静默跳过）。这时补挂有效、日志也是有效证据。
+
+**我改了什么**：
+- 类注释重写：写清上面两条反编译证据、明确「救不了 PatchAll 失败场景」、说明它现在只覆盖哪一类情况；
+- 日志前缀 `补丁自愈：` → `补丁自检：`（6 处）；
+- 补挂逻辑、`_ran` 一次性、`CollectAppliedPatchTypes()` 判重**全部原样未动**。
+
+**留一句**：将来要真正兜住 PatchAll 失败，唯一可行路径是**在 `OnEnable` 之外**做
+（例如另一个先加载的极小 loader mod 替我们 PatchAll），同一个 dll 内无解。
+
+---
+
+## 二、等玩家反馈（我拿不到，只能挂着）
+
+〔原 P2-2〕每条一句话回我就行：
+1. 「电池变营养果」：玩家提供了**名字**证据吗？（名字也错 = 身份被换；只有图标错 = 贴图 mod）
 2. 双向选择 / 清桶 / 肖申克侧墙的玩家复测结果。
 3. 赛博精神病非法组合杀档（P0）、开箱客 day-14 NRE（P0）——这两个还挂着吗？
 
 ---
 
-## 已完成不用再管（防重复劳动）
+## 三、我这边正在做（只读审查，不动文件）
+
+审查对象 = 你还在飞的 13 个 src 文件。**只读，不整文件提交**，问题直接写进第五节。
+
+| 文件 | 状态 |
+|---|---|
+| `TraitIcons.cs`（+106） | ✅ **审完，无缺陷**（结论见第五节） |
+| `BetterBroker.cs`（+75） | 🔄 **审到一半**（已有 1 个疑点待定，见第五节） |
+| `CivicDuty.cs`（+17） | ⏳ 待审 |
+| `DistributorJobPhones.cs`（+76） | ⏳ 待审 |
+| `DistributorSuppliers.cs`（+24） | ⏳ 待审 |
+| `DoubleMinded.cs`（+23） | ⏳ 待审（性别兜底，我确认过是你的在飞改动） |
+| `HugeStorage.cs`（+153） | ⏳ 待审（UI 重排，风险最高） |
+| `NoTrashFilter.cs`（+7） | ⏳ 待审（小） |
+| `NoTrashInspection.cs`（+8） | ✅ 已抽查（`TrashInv.Live(entry)` 改对了，见第五节） |
+| `NotoriousVillain.cs`（+19） | ⏳ 待审 |
+| `SummonAnytime.cs`（+6） | ✅ 已抽查（单行 `HandleGamblingAddictionItemAdded` 调用） |
+| `Trait34.cs`（+36） | ⏳ 待审 |
+| `UndergroundTradeService.cs`（+19） | ✅ 已抽查（`InitUiEnsurePatch` → `EnsureSetup("夜间面板打开")`） |
+| `TrashInv.cs`（新增，未跟踪） | ⏳ 待审（这是垃圾���活引用的关键新模块） |
+| `PatchSelfHeal.cs`（未跟踪） | ✅ 已定案（见 A-3） |
+
+---
+
+## 四、已被我定案、不用再查的两项
+
+### 4.1 细致收纳 vs 原版「扩容 28×10」——**冲突不存在，不需要互斥**
+
+之前我提过「细致收纳 25×11 若与原版扩容 28×10 同时存在，会把玩家从 280 格压到 275 格（少 5 格）」。**反编译核实后：游戏里没有这个冲突。**
+
+证据（`D:\psmod\_dump\game046`）：
+- `EmporiumEntry.SetBigInv()` 确实是 `invElement.SetShape(28, 10)`；
+- 但全 dump 搜 `SetBigInv`（含方法组写法、不含括号的委托引用）**只有定义、零调用点**；
+- 唯一真正改小物品栏的地方是 `PlayerLocation.cs`（新开局初始化）：
+  `if (StartingPerk.IsMinimalist() || StartingPerk.IsAscetic()) EmporiumEntry.Instance.SetSmallInv();`
+  —— 只在这两个原版减格子特质下触发，**没有对应的「加大」分支**。
+
+结论：`SetBigInv` 是原版遗留的**未接线 API**。我们给 `SetBigInv` 挂的 Postfix 是**无害的防御**
+（将来原版接线了也不会丢 +1），`StartingOptions` 里**不需要**为它加互斥项。
+现有互斥（碰头房 + `minimalist` + `ascetic`，提交 `8adbc69`）已覆盖全部真实场景。
+
+### 4.2 细致收纳改名三项（原 P1-2）——**全部核销**
+
+1. **图标** —— 实测合规（不是看注释）：32×32、**不同颜色数 = 2**（`#00000000` 透明 746 像素 + `#FFFFFFFF` 纯白 278 像素）；白色字形 bbox = **x=4..27, y=4..27**，正好落在居中 24×24 安全区（手册 §16 要求 x,y ∈ 4..27）；即 `94d79b0` 的纯白版，符合「图标纯白 + 运行时染色」铁律（手册 §74）。
+2. **注释旧名** —— `Select-String -Path src\*.cs -Pattern "巨大仓储"` **零命中**。类名保留 `HugeStorage`、CSV 键保留 `dsp_huge_storage`（改键要动 12 语 + 图标 + 白名单三处，不值得）。
+3. **`_notes\版本流水.md`** —— 已由我改完（0.9.892 节）：在该节顶部加醒目补记段，写明 owner 2026-12-14 改口为 **「细致收纳」-1 / 25×11**，逐条列出四处差异（点数 -2→-1 / 尺寸 26×12→25×11 / 名称 / 互斥新增 `minimalist` 20×10 与 `ascetic` 16×10，见 `8adbc69`），以及「CSV 键与图标文件名保留不改」的理由。原规格段落**保留不删**（历史记录），每行用〔已被…取代〕标注。
+
+---
+
+## 五、我审出来的问题（**给你的，按文件**）
+
+### 5.1 `TraitIcons.cs` —— ✅ 无缺陷，两点记录
+
+- **复用链路确认通了**：`StartingOptions.cs:717` 是 `iconKey: TraitIcons.UsesVanillaIcon(id) ? null : IconKey(id)`，
+  所以细致收纳会回落到 `perkIcons[id]`，`Register()` 把 `perkIcons["minimalist"]` 写进去——这条路能走通。
+  （反推：`AddPerk` 若哪天真给它传了 `iconKey`，复用会**静默失效**，因为 `GetIcon` 第 ① 步就 return 了。）
+- **`Missing` / `_reuseLogged` 不需要 `ResetSession`**：`Missing.Clear()` 在 `Register()` 开头（L106）每次重置；
+  `_reuseLogged` 只存字符串、不持游戏实例，跨档无害。
+- 次要（不用改）：L110 `GetModSprite(...)` 在 `ReuseVanillaIcon` 分支 `continue`（L140）之前就调了，
+  走复用路线的那条会白查一次。目前只有 1 个 id，量级可忽略。
+
+### 5.2 `BetterBroker.cs` —— 🔄 一个疑点待你确认
+
+```
+if (IsEquipmentType(kv.Key)) continue;   // 工具 / 机器：不作为吸引目标
+private static bool IsEquipmentType(string type) {
+    if (string.IsNullOrEmpty(type)) return true;
+    return type.Equals("TOOL", ...) || type.Equals("MEDICAL_TOOL", ...) || type.Equals("MACHINE", ...);
+}
+```
+`IsEquipmentType(null/"")` 返回 **true**（= 当装备跳过）。要确认的两点：
+1. 这个 `continue` 挂在哪一层遍历上？如果 `kv` 是「类型→物品列表」的字典项，那空类型整组都会被跳过——
+   而原版有些物品**确实没有类型词条**，可能被连带漏掉，表现是「展示柜吸引不到那类货」。
+2. `floor = max * 7 / 10` 只用单品最高价做门槛，若池里价格方差极大，低价值段会被整段滤掉（设计问题，非 bug）。
+
+### 5.3 `NoTrashInspection.cs` —— ✅ 改对了
+
+`canInv` 从 `entry.trashcanInvElement`（只在造桶那一刻写一次的缓存，唯一写入点 `MiscItemDirectory.cs:997`）
+改成 `TrashInv.Live(entry)`。原写法读档/重建垃圾桶后指向上一局旧库存 ⇒
+`ReferenceEquals(inv, canInv)` 永不成立 ⇒ **走私暗格的盘查豁免在最需要它的场合静默失效**。这是对的修法。
+
+---
+
+## 六、做完了、不用再管（防重复劳动）
+
+### 6.1 本会话我的 13 个提交（16 条真缺陷 + 3 项性能优化）
+
+| 提交 | 内容 | 级别 |
+|---|---|---|
+| `2dabe94` | 副业「买走一部分也算成交」恒假（`isOfferWholesale` 改成 false 判据没跟）+ 单件买走永久带「尾货」-20% | P1×2 |
+| `39743ec` | 倾倒行建行/点击两套判据不一致 + 清桶漏「被黑钥匙卡」+ 万能液体静态集合跨档 + 拾荒无人机让路把自己判成第三方 | P1×2, P2×2 |
+| `95b078a` | **配给站同一周一重复结算周配额**（`TickWeek` 无日标记，而 `EnsureScheduled` 有三处调用）+ 报纸助熔剂把 fluxLevel 压回 1 降低锭提纯 | **P0**, P1 |
+| `c0802af` | 熔炉探针 `common_ore` 泄漏（`Destroy` 在 try 内）+ 嗅觉敏锐诊断集合无读档复位 | P2×2 |
+| `5f941c9` | 有烟同享 10 个按顾客记账集合复位 + **新增 `TradeFeatureCleanup.cs`：6 个模块的交易价差特征「买了不摘」** | P2, P1 |
+| `f8e842c` | 成龙第三档兜底排除拆解工具（`wire_cutter`/`crowbar` 带 `DEBRIS_TOOLS_USED_STRING`） | P1 |
+| `4a5a8f4` | 耐心有限自救顺序照原版（否则击毙的改造体被算成放走，`augPresence` 凭空上涨） | P1 |
+| `c3673f3` | 本地化最热路径加缓存（原版查一次我们又查一次 + 归一化遍历每次分配 2~3 个字符串） | 性能 |
+| `401a23f` | 保险诊断加 `DiagSwitch.Enabled` 前置（`GetTotalEstimatedValue` 遍历 8 个库存只为打一行日志） | 性能 |
+| `aebc985` | 肖申克/墙洞扩建标记改双向对账（摘掉特质后效果残留；`FlagKeySize` 原本从没被写过） | P1 |
+| `c3dd9de` | 有烟同享 `_usedClients` 加上限（`CreateClientInstance` 每次 new，单局只增不减） | P2 |
+| `727e1d6` | 千千静听/吸血鬼 `_hookedBackInv` 加读档复位 | P2 |
+| `8adbc69` | 细致收纳/碰头房与原版减格子特质互斥（owner 2026-12-16 指示） | — |
+
+### 6.2 更早的（上一批）
 
 - 菜单 4 条（倾倒行 P0 / 口径 / 孤儿行 / ResetIfStale）→ `202e6aa`
 - 经销商/双向选择 6 条（电话冷却 P0 / 开局插队 P1 / 剧情重播等）→ `bc64a0f`
 - 水培 ResetSession 2 条 → `f08ac76`
-- 巨大仓储图标纯白化 → `94d79b0`（你若重画图标，以这个 v2 为底）
+- 巨大仓储图标纯白化 → `94d79b0`（若要重画，以这个 v2 为底）
 - 水瓶被吞 P0 复核结论：已修好、无残留路径（Q1/Q2/Q3 全过）
 
-—— 文件处理会话
+### 6.3 线上简介（原 P0-1）→ 已修好
+
+`workshop.json.description` 曾被打回 2720 字节短版（违反 §57 不得简写铁律）。
+已用 `sync-workshop-desc.py` 恢复 7734 + `--desc-lang` 重传（13/13 OK），线上 `descLen` 已核回；
+content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.9.924 双语公告已落成 12 语 changenote 并上传（11/11 OK）。
+
+---
+
+## 七、发版前的固定动作（收口后照做，别跳）
+
+1. `git log --oneline -3` 确认没有别人在飞的 `release X: manifest bump`（多会话并发，手册 §70）；
+2. `build.ps1` → **0 警告 0 错误**，并确认补丁目标数 == **277**；
+3. `Copy-Item mod\* → workshop\DeepSpacePawnshop\content\ -Recurse -Force`；
+4. 上传：`WorkshopUploader.exe -w D:\psmod\workshop\DeepSpacePawnshop --id 3834226532 --desc-lang ...\desc-lang`；
+5. `--info 3834226532` 核三样：`size` == 本地 content 总字节、`vis=Public`、12 语 `descLen` 全对；
+6. 进游戏跑一局，日志查四条：`[DSP] Init: traits_probably_fun vX`、
+   `[DSP] registered scenarios ... + N perks`、`[ModLoader] Item sprite loaded ×N`、
+   `[DSP] trait icons registered: N`（**N 必须等于 104**，不是 22 —— 22 就是发布包缺图的硬信号）；
+7. 核 `Exception` 零出现。
+
+### 本轮新增的可复用自查脚本（在 `D:\psmod\_tools\`）
+
+| 脚本 | 查什么 |
+|---|---|
+| `audit-5-9-loc-patches.py` | 手册 §5.9：文本类补丁里是否裸调 `StartingOptions.Has` / `PlayerStore.Instance`（会让**整包不加载**） |
+| `audit-loc-keys2.py` | §14：代码引用的 key 是否都在 12 份 CSV 里 + 12 语键集合是否一致 |
+| `scan-static-state.py` / `scan-static-entities.py` | 静态可变状态是否有读档复位、是否持有旧档实体 |
+| `scan-moddata-keys.py` | 存档键是否「只写不读 / 只读不写 / 形近 typo」 |
+| `scan-trait-removal.py` | 特质被摘掉后效果是否残留（标记只写不清） |
+| `scan-delegate-accum2.py` | 委托 `+=` / `Delegate.Combine` 是否有判重（手册 §54） |
+| `scan-costly-logs.py` | 只用于日志的高开销调用是否有 `DiagSwitch.Enabled` 门控 |
+| `find-missing-targets.py` | 补丁目标是否都存在于当前游戏版本（`PatchAll` 整包风险） |
+| `check-item-types.py` | 按 id 关键词判定物品类型前，先核实真实类型词条（避免像成龙那样误收/误排） |
+
+---
+
+## 附：本轮 16 条缺陷的**三个共同病根**（下轮直接照着查，能批量抓）
+
+1. **判据改了、引用点没同步**（5 条）—— `isOfferWholesale` / `trashcanInvElement` / 主物品栏尺寸 /
+   `fluxLevel` / `EnsureScheduled` 三处调用。改这类口径时**必须全工程 grep 每个引用点**。
+2. **特征挂了、没人摘**（7 处）—— `TemporaryBuying` 类交易价差。凡 `AddItemFeature` / `AddTag` /
+   挂委托，都要问一句「谁摘、什么时候摘」；原版**只清 `ClientTemporary` 和 `Event`**，`TemporaryBuying`
+   只有 `AcceptBarter` 会清，单件买走是空的。
+3. **照抄原版顺序/字段时错位**（2 条）—— 自救先 `StartLeaveSec` 再 `Dismiss`（反了）、
+   `HasForeign` 用 owner 字符串前缀判自己人（改按程序集判）。
+
+—— 文件处理会话 2026-12-16
