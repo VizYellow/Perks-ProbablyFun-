@@ -397,6 +397,9 @@ namespace TraitsProbablyFun
                 try { KeenNose.ResetSession(); } catch { }
                 // 有烟同享：按顾客记账的十来个静态集合/字典（无上限、无整体清理）换档复位
                 try { SharedCigarette.ResetSession(); } catch { }
+                // 千千静听 / 吸血鬼：内柜台回调钩子持有的是上一档的 backInvinvElement 实例
+                try { ThousandMiles.ResetSession(); } catch { }
+                try { Vampire.ResetSession(); } catch { }
                 // 厂商副业：换天/读档把还没轮到的第二次上门丢掉后，读档时补排（幂等，货到即清标记）
                 try { Byproduct.EnsurePendingSecondVisits("读档"); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 厂商副业：读档补排失败 " + e.Message); }
                 // 配给站分站：读档补排（队列不进存档，周一/周日的人会丢；幂等）

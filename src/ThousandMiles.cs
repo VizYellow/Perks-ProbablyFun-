@@ -281,6 +281,18 @@ namespace TraitsProbablyFun
         private static GameInventory _hookedBackInv;
 
         /// <summary>
+        /// 换存档/读档复位（2026-12-16 可靠性深检，手册 §67）：
+        /// `_hookedBackInv` 持有的是**上一档**的 `EmporiumEntry.backInvinvElement` 实例。
+        /// 换档后新实例的 `ReferenceEquals` 为 false ⇒ 会重新 Combine（行为本身正确），
+        /// 但旧实例被这个静态字段钉住不放（连同整条库存图）。清掉即可，功能不受影响。
+        /// 挂 `Plugin` 的读档入口那一排。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            _hookedBackInv = null;
+        }
+
+        /// <summary>
         /// 内柜台（`backInvinvElement`）的「放上去立刻挂标签」钩子。
         ///
         /// ⚠ 玩家 2026-11-14 再报（赛博猫娘）：「并没修复，千千静听还是需要先到上半边蹭一下才能看到 buff」。

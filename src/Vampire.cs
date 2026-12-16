@@ -375,6 +375,16 @@ namespace TraitsProbablyFun
 
         private static GameInventory _hookedBackInv;
 
+        /// <summary>
+        /// 换存档/读档复位（2026-12-16 可靠性深检，手册 §67）：清掉上一档的
+        /// `backInvinvElement` 引用（旧实例连同整条库存图被静态字段钉住）。
+        /// 功能不受影响 —— 新档实例 `ReferenceEquals` 必为 false，本来就会重挂。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            _hookedBackInv = null;
+        }
+
         internal static void EnsureBackHook()
         {
             if (!Active) return;
