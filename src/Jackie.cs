@@ -36,6 +36,26 @@ namespace TraitsProbablyFun
         internal const string ButtonTextKey = "dsp_jackie_merge";
         internal static RichTextElement MergeButton;
 
+        /// <summary>
+        /// 原版登记的近战武器 id 全集（反编译 `MeleeWeaponItemDirectory.InitDirectory()` 逐字抄录）。
+        ///
+        /// ⚠ 这是「按目录类名查不到时」的**唯一**兜底依据。以前这里走的是「全量枚举 1 万多个 id
+        /// + 关键词表认武器」，两个致命问题（2026-12-16 玩家 Cro 实测）：
+        ///   · 对 1 万多个 id 逐个 `DirectoryMaster.Item()` 建实例 ⇒ 一次右键卡死 44 秒；
+        ///   · 关键词会命中 `printer_chip_combat_knife`（MODULE 芯片）、`knife_attack`（攻击表现对象）、
+        ///     `wire_cutter`/`wrench_orange`（拆解工具）等**非武器** ⇒ 合成出来是一堆杂物
+        ///     （玩家原话「合成出来的不是武器，而是一条鱼」）。
+        /// 白名单 + 「必须真的带 MELEE_WEAPON 词条」双重校验，从根上杜绝误选与卡顿。
+        ///
+        /// 注意 `crowbar` **在这 11 个里**，它是正牌近战武器（`JUNK,MAKESHIFT,MELEE_WEAPON,WEAPON`），
+        /// 不要因为它在 `DebrisHelper` 里也出现过就把它排掉。
+        /// </summary>
+        private static readonly string[] VanillaMeleeIds =
+        {
+            "kitchen_knife", "box_cutter", "combat_knife", "kitchen_cleaver", "combat_machete",
+            "pipe_weapon", "stun_baton", "crowbar", "hatchet", "glass_shard_shiv", "skinning_knife",
+        };
+
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkJackieChan);
 
         // ------------------------------------------------------------------ 候选武器表
@@ -71,24 +91,18 @@ namespace TraitsProbablyFun
                 var mids = DirectoryMaster.GetIdentifierList<GameItem>(MeleeDirectory);
                 if (mids != null) ids.AddRange(mids);
 
-                // ⚠ 2026-12-12 玩家「成龙好像拼不了垃圾」：官方 12-11 更新后静态核查过
-                //   `GetIdentifierList` / 两个目录类名 / MELEE_WEAPON 词条都还在（未被删除），
-                //   但「按目录类名查」本身是**脆弱**的：任何一次目录改名/注册变化都会返回空表，
-                //   于是候选池为空 ⇒ 每次拼合都走「找不到匹配武器」，玩家看到的就是「完全拼不了」。
-                //   这里加兜底：按类名查不到时，退回「全部物品」（dictionaryClassName = null）再筛。
+                // ⚠ 2026-12-16 玩家 Cro（v0.9.931）：「游戏刚加载完 MeleeWeaponItemDirectory 就已经是空的。
+                //   合成时没找到武器，备用逻辑便扫描了全部 10,355 个物品的 ID …这既会造成卡顿，
+                //   也可能把鱼之类的非武器物品选进去。」
+                //   所以这里**不再退回全量物品枚举**（那一步要为上万个 id 逐个 `DirectoryMaster.Item()`
+                //   建实例、再筛、再 Destroy，玩家实测卡死 44 秒）。
+                //   目录类名查不到时直接走后面的「原版 11 把白名单」兜底 —— 那 11 个 id 是反编译
+                //   `MeleeWeaponItemDirectory.InitDirectory()` 抄下来的全集，逐个验证「存在 + 带
+                //   MELEE_WEAPON 词条」即可，既准又不卡。
                 if (ids.Count == 0)
                 {
-                    try
-                    {
-                        var all = DirectoryMaster.GetIdentifierList<GameItem>();
-                        if (all != null) ids.AddRange(all);
-                        Debug.Log(Plugin.LogTag + " 成龙：按目录类名查不到武器，已退回全量物品枚举（"
-                                  + (all != null ? all.Count : 0) + " 个 id）");
-                    }
-                    catch (Exception e2)
-                    {
-                        Debug.LogWarning(Plugin.LogTag + " 成龙：全量枚举也失败 " + e2.Message);
-                    }
+                    Debug.Log(Plugin.LogTag + " 成龙：按目录类名查不到近战武器（第三方 mod 重注册？），"
+                              + "改走原版白名单兜底（不再全量枚举物品表）");
                 }
                 // 兜底档：只要 id 来自近战武器目录就收（不要求词条/单价都通过）。
                 var loose = new List<Candidate>();
@@ -141,44 +155,75 @@ namespace TraitsProbablyFun
                 //   （同类反馈：2026-12-14「神隐」报装了长夜 mod 之后拼不了，长夜为了给近战武器
                 //     上配件重新申明了原版所有武器。）
                 //   第三档兜底：全量枚举 + **按名字认武器**，保证池子不会永远是 0。
+                // ⚠ 2026-12-16 玩家 Cro（v0.9.931 实测）：「我用『成龙』特质合成垃圾时，游戏卡住了约 44 秒。
+                //   恢复后，合成出来的不是武器，而是一条鱼。……游戏刚加载完，MeleeWeaponItemDirectory
+                //   就已经是空的。合成时没找到武器，备用逻辑便扫描了全部 10,355 个物品的 ID，
+                //   用 sword、blade 等关键词筛选。这既会造成卡顿，也可能把鱼之类的非武器物品选进去。」
+                //
+                //   他说得对，这段「全量枚举 + 按名字认武器」是**双重灾难**：
+                //     ① 性能：对 1 万多个 id 逐个 `DirectoryMaster.Item(id)` 建实例再 Destroy，
+                //        一次右键就是几十秒卡死（玩家实测 44 秒）；
+                //     ② 正确性：关键词表能命中一批**根本不是武器**的东西（全 dump 807 个登记 id 实测）：
+                //          · `printer_chip_combat_knife` / `printer_chip_hatchet` / `printer_chip_box_cutter` …
+                //            （6 个打印芯片，类型是 MODULE，只是名字里带武器名）；
+                //          · `knife_attack` / `cleaver_attack` / `hatchet_attack` / `crowbar_attack` /
+                //            `fireaxe_attack` / `stun_baton_damage` / `stun_baton_stun`（9 个攻击表现对象）；
+                //          · `wire_cutter` / `wrench_orange`（拆解工具）。
+                //        被选中的那个 id 会被 `DirectoryMaster.Item()` 造成实体当成品交出去 ——
+                //        玩家看到的「合成出一条鱼」就是这么来的。
+                //
+                //   按 Cro 的建议改成**原版白名单**：反编译 `MeleeWeaponItemDirectory.InitDirectory()`
+                //   原文只有这 11 个 `Add(...)`，这就是「原版登记的近战武器」全集：
+                //       kitchen_knife / box_cutter / combat_knife / kitchen_cleaver / combat_machete /
+                //       pipe_weapon / stun_baton / crowbar / hatchet / glass_shard_shiv / skinning_knife
+                //   逐个 `DirectoryMaster.Item` 验证**仍然存在**且**确实带 MELEE_WEAPON 词条**才收；
+                //   一个都不剩就返回空池 ⇒ `DoMerge` 走 `no-candidate`，玩家看到「合成失败」，
+                //   **不消耗材料**（`DoMerge` 在 ChooseWeapon 返回 null 时立即 return false，
+                //   此时还没 Destroy 任何垃圾）。
                 if (list.Count == 0 && loose.Count == 0)
                 {
-                    int scanned = 0, picked = 0;
+                    int present = 0, verified = 0;
                     try
                     {
-                        var all = DirectoryMaster.GetIdentifierList<GameItem>();
-                        if (all != null)
+                        for (int i = 0; i < VanillaMeleeIds.Length; i++)
                         {
-                            foreach (var id in all)
+                            string vid = VanillaMeleeIds[i];
+                            try
                             {
-                                if (string.IsNullOrEmpty(id)) continue;
-                                scanned++;
-                                try
+                                var item = DirectoryMaster.Item(vid);
+                                if (item == null) continue;
+                                present++;
+                                bool isMelee = false;
+                                long v = 0;
+                                try { isMelee = item.IsGameItemType(MeleeType); } catch { }
+                                try { v = item.unitValue; } catch { }
+                                // 必须同时满足：确实带 MELEE_WEAPON 词条 + 有正价值
+                                if (isMelee && v > 0)
                                 {
-                                    var item = DirectoryMaster.Item(id);
-                                    if (item == null) continue;
-                                    if (LooksLikeMeleeByIdentifier(id, item))
-                                    {
-                                        long v = 0;
-                                        try { v = item.unitValue; } catch { }
-                                        list.Add(new Candidate { Id = id, Value = v > 0 ? v : 1L });
-                                        picked++;
-                                    }
-                                    item.Destroy();
+                                    list.Add(new Candidate { Id = vid, Value = v });
+                                    verified++;
                                 }
-                                catch { }
+                                item.Destroy();
                             }
+                            catch { }
                         }
-                        if (picked > 0)
+                        if (verified > 0)
                         {
-                            Debug.LogWarning(Plugin.LogTag + " 成龙：近战武器目录与词条都被改了（第三方 mod 重注册武器？），"
-                                             + "已启用**按名字**兜底，从 " + scanned + " 个物品里认出 "
-                                             + picked + " 把近战武器");
+                            Debug.LogWarning(Plugin.LogTag + " 成龙：近战武器目录查不到（第三方 mod 重注册武器？），"
+                                             + "已按原版白名单找回 " + verified + "/" + VanillaMeleeIds.Length
+                                             + " 把近战武器（存在 " + present + " 个）");
+                        }
+                        else
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 成龙：原版近战武器白名单里一个都不可用"
+                                             + "（存在 " + present + "/" + VanillaMeleeIds.Length
+                                             + " 个，但都没带 MELEE_WEAPON 词条或单价为 0）"
+                                             + " → 本次拼合将报「找不到匹配的武器」且不消耗材料");
                         }
                     }
                     catch (Exception e3)
                     {
-                        Debug.LogWarning(Plugin.LogTag + " 成龙：按名字兜底失败 " + e3.Message);
+                        Debug.LogWarning(Plugin.LogTag + " 成龙：白名单找回失败 " + e3.Message);
                     }
                 }
             }
@@ -197,71 +242,6 @@ namespace TraitsProbablyFun
             return list;
         }
 
-        /// <summary>
-        /// 「像不像近战武器」——**只在第三档兜底用**（第三方 mod 重注册武器、丢了类型词条时）。
-        /// 优先看类型词条里有没有 MELEE/BLADE（含第三方自造的类型名），再看 identifier 关键词。
-        ///
-        /// ⚠ 2026-12-16 深审：关键词表会**误收厨具/工具**。在游戏 dump 的 776 个物品 id 里，
-        ///   命中关键词的共 12 个，其中 5 个不是武器：
-        ///       box_cutter（开箱刀）、wire_cutter（剪线钳）、kitchen_knife（厨刀）、
-        ///       kitchen_cleaver（厨刀）、wrench_orange（扳手）
-        ///   这些若被收进候选池，「成龙拼合」就会**拼出厨刀/扳手**当武器用。
-        ///   所以先做一次**类型排除**：带 TOOL / MEDICAL_TOOL / KITCHEN / MACHINE / MODULE /
-        ///   CONTAINER 之类词条的，一律不认（它们本来就该是工具/厨具/机器）。
-        ///   宁可少收 —— 漏了玩家还能走原版一、二档路径。
-        /// </summary>
-        private static bool LooksLikeMeleeByIdentifier(string id, GameItem item)
-        {
-            try
-            {
-                var types = item != null ? item.GetGameItemType() : null;
-                if (types != null)
-                {
-                    for (int i = 0; i < types.Count; i++)
-                    {
-                        string t = types[i];
-                        if (string.IsNullOrEmpty(t)) continue;
-                        string u = t.ToUpperInvariant();
-                        if (u.Contains("MELEE") || u.Contains("BLADE")) return true;
-                    }
-                }
-            }
-            catch { }
-
-            // ⚠ 2026-12-16 深审：关键词表会**误收拆解工具**。在游戏 dump 的 776 个物品 id 里，
-            //   命中关键词的共 12 个。逐一核实后（`MeleeWeaponItemDirectory` vs `DebrisHelper`）：
-            //     · 真武器（应当收）：combat_knife / combat_machete / hatchet / stun_baton /
-            //       glass_shard_shiv / pipe_weapon / box_cutter / kitchen_cleaver
-            //       —— 注意 box_cutter、kitchen_cleaver 在游戏里确实带 WEAPON+MELEE_WEAPON+
-            //          MAKESHIFT+JUNK 词条，是「挫折武器」，收进来是对的；
-            //     · **不是武器（应排除）**：wire_cutter / crowbar —— 它们出自 `DebrisHelper`，
-            //       带 `DEBRIS_TOOLS_USED_STRING` / `DEBRIS_PROGRESS_INT` 标签，是拆废墟用的工具。
-            //   所以判据用「拆解工具标签」而不是猜词：带那两个标签的一律不认。
-            try
-            {
-                if (item != null
-                    && (item.IsTag("DEBRIS_TOOLS_USED_STRING") || item.IsTag("DEBRIS_PROGRESS_INT")))
-                {
-                    return false;
-                }
-            }
-            catch { }
-
-            if (string.IsNullOrEmpty(id)) return false;
-            string s = id.ToLowerInvariant();
-            // 关键词表：宁可少收（漏了玩家还能用原版路径），也别把电池(battery)/面包(loaf)之类认成武器
-            string[] keys =
-            {
-                "knife", "cutter", "cleaver", "machete", "baton", "crowbar", "hatchet",
-                "shiv", "pipe_weapon", "sword", "axe", "blade", "dagger", "spear",
-                "hammer", "wrench", "sledge", "katana", "pickaxe",
-            };
-            for (int i = 0; i < keys.Length; i++)
-            {
-                if (s.Contains(keys[i])) return true;
-            }
-            return false;
-        }
 
         // ------------------------------------------------------------------ 素材判定
 
