@@ -2914,6 +2914,15 @@ namespace TraitsProbablyFun
             _loggedNonSeed = false;
             _loggedKeepHopper = false;
             try { for (int i = 0; i < _slots.Length; i++) _slots[i] = null; } catch { }
+            // ⚠ 2026-12-14 深审 P2：`_tabletHooked`（HashSet<GameItem>）持有的是**旧存档里**那些
+            //   营养片/瓶的实例引用，读档后不会自己清空 ⇒ 每次换档只增不减（死引用内存泄漏，
+            //   也让「已挂过委托」的判断对着死对象放行）。委托本身是静态单例（_tabletCan/_tabletOn），
+            //   清集合不影响已经挂在物品上的那一份；新档物品是新实例，会重新走一遍 Attach。
+            try { _tabletHooked.Clear(); } catch { }
+            // ⚠ 2026-12-14 深审 P2：`_waterSlot` 同理 —— 换档后到工厂重建之前，
+            //   `RefillWaterForVanillaChecks`/`OurWaterSlot` 还指着旧档水槽，当夜换水可能灌进死槽、
+            //   水质判定读到旧水。清掉后由 BuildWindow 无条件重赋（:2446 一带）。
+            try { _waterSlot = null; } catch { }
             DiagSwitch.Log(Plugin.LogTag + " 水管水培：新存档会话 → 纸条闸门与窗口引用已复位（" + reason + "）");
         }
 
