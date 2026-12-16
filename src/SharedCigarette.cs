@@ -146,6 +146,7 @@ namespace TraitsProbablyFun
             Jackie.MergeButton = null;
             HydroButton = null;
             BloodDonor.RedeemButton = null;   // 兑换行同理（2026-11-26 补建的那条）
+            TrashChute.DumpButton = null;     // 倾倒行同理（2026-12-14 深审 P2：这里以前漏了，存读档后点击倾倒可能一次无响应）
             if (hadCache)
                 DiagSwitch.Log(Plugin.LogTag + " 有烟同享：右键菜单界面重建过（新实例），缓存的行全部作废、重新挂");
         }
@@ -391,7 +392,8 @@ namespace TraitsProbablyFun
                     bool needPaper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                     bool needJackie = StartingOptions.Has(StartingOptions.PerkJackieChan);   // 成龙：垃圾拼合
                     bool needHydro = NeedHydroRow();                                         // 水培（选了水培特质才有这一行；显示时还
-                    bool needDump = TrashChute.Active;                                       // 垃圾管道：倾倒（垃圾桶专用）水龙头）
+                    // 垃圾管道：倾倒 —— **只在右键垃圾桶这一个实体时出现**（owner 2026-12-14 指正：绑定到实体）
+                    bool needDump = TrashChute.Active && TrashChute.IsTrashcanItem(CurrentItem(__instance));
                     int extraRows = 0;
                     if (needShare) extraRows++;
                     if (needSnack) extraRows++;
@@ -512,6 +514,7 @@ namespace TraitsProbablyFun
                     var color = RenderHandler.ColorPalette.LightGray;
 
                     // 行数 = 本存档真正拥有的扩展特质数；只建只挂自己的行，绝不删/动别人的行。
+                    AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName, Txt.Get("dsp_trash_dump_menu"), needDump, color);
                     AttachOne(grid, ref _shareButton, ButtonName, Txt.Get("dsp_share_cigarette_menu"), needShare, color);
                     AttachOne(grid, ref SnackAddiction.EatButton, SnackAddiction.EatButtonName, Txt.Get(SnackAddiction.ButtonTextKey), needSnack, color);
                     AttachOne(grid, ref Vampire.MeatButton, Vampire.MeatButtonName, Txt.Get(Vampire.MeatTextKey), needVampire, color);
@@ -522,7 +525,6 @@ namespace TraitsProbablyFun
                     AttachOne(grid, ref NewspaperStand.SellButton, NewspaperStand.ButtonName, Txt.Get(NewspaperStand.ButtonTextKey), needPaper, color);
                     AttachOne(grid, ref Jackie.MergeButton, Jackie.ButtonName, Txt.Get(Jackie.ButtonTextKey), needJackie, color);
                     AttachOne(grid, ref HydroButton, HydroButtonName, Txt.Get(HydroTextKey), needHydro, color);
-                    AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName, Txt.Get("dsp_trash_dump_menu"), needDump, color);
 
                     // 复用原版 ItemContextHandler.OnEventInit 的那几步（ItemContextHandler.cs:143-154）：
                     // grid.Validate() → window.Attach(grid) → 给窗口下所有 Transform 打 ContextMenuNode 标签
@@ -749,6 +751,13 @@ namespace TraitsProbablyFun
                     }
                     if (Alive(HydroButton))
                         changed |= ApplyRow(HydroButton, NeedHydroRow(item), Txt.Get(HydroTextKey));
+                    // ⚠ 2026-12-14 深审 P0：「倾倒」行在 AttachOne 建好后**永远隐藏** ——
+                    //   AttachOne 建完每行都 SetActive(false)，其余十行都在这里按物品刷显隐，
+                    //   唯独 dump 行没有任何分支给它 SetActive(true) ⇒ 玩家报的
+                    //   「垃圾管道还是没有提供倾倒右键」根因就在这（0.9.888 修的是自动搬运，这条漏网）。
+                    //   显示条件 = 当前右键点的就是垃圾桶（need 的另一半判据，见 AttachOne 处）。
+                    if (Alive(TrashChute.DumpButton))
+                        changed |= ApplyRow(TrashChute.DumpButton, TrashChute.IsTrashcanItem(item), Txt.Get("dsp_trash_dump_menu"));
 
                     if (changed && !ReferenceEquals(_menuWindow, null))
                     {
@@ -833,6 +842,12 @@ namespace TraitsProbablyFun
             if (handler == null) return null;
             if (_currentItem == null) _currentItem = AccessTools.FieldRefAccess<ItemContextHandler, GameItem>("currentItem");
             return _currentItem(handler);
+        }
+
+        /// <summary>用**缓存的菜单 handler**（`_menuOwner`）取当前右键的物品，供没有 handler 的调用点用。</summary>
+        private static GameItem CachedCurrentItem()
+        {
+            try { return CurrentItem(_menuOwner); } catch { return null; }
         }
 
         /// <summary>
@@ -1018,9 +1033,13 @@ namespace TraitsProbablyFun
                 // owner 2026-12-11：**有选了才有选项，没选没有** ——
                 // 以前这里只把引用置 null，已经挂进网格的那一行会**留着旧文案继续显示**
                 // （玩家看到的「多出来一条 -／一条点不动的旧行」就是它）。现在先把它藏起来再置空。
+                // ⚠ 2026-12-14 深审 P1：藏完**还要从网格里摘下来**，否则它会一直占着一格，
+                //   下次 need=true 又 new 一份新的 ⇒ 同名隐藏行在网格里逐次累积、吃掉空位，
+                //   网格被迫反复 GrowGrid（玩家报的「右键菜单越来越大」根因之一）。
                 if (Alive(btn))
                 {
                     try { btn.handler.gameObject.SetActive(false); } catch { }
+                    try { if (grid != null && InGrid(grid, btn)) grid.Detach(btn); } catch { }
                 }
                 btn = null;
                 return;
@@ -1049,7 +1068,15 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    DiagSwitch.Warn(Plugin.LogTag + " 有烟同享：菜单没有空位，「" + name + "」这行挂不上（等下次菜单重建）");
+                    // ⚠ 2026-12-14：这条必须是**真警告**。以前走 DiagSwitch.Warn（默认静默），
+                    //   于是「倾倒行挂不上」这种玩家能直接看见的缺失，日志里一行都没有，
+                    //   只能靠玩家反复报「还是没有倾倒右键」。每个行名只报一次，不会刷屏。
+                    if (_noCellWarned.Add(name))
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 有烟同享：菜单没有空位，「" + name
+                                         + "」这行挂不上（当前 " + grid.gridWidth + "×" + grid.gridHeight
+                                         + "，等下次菜单重建；该行已排在本菜单最后，最容易被挤掉）");
+                    }
                 }
             }
             btn.handler.gameObject.SetActive(false);
@@ -1062,6 +1089,24 @@ namespace TraitsProbablyFun
         /// 到了上限就**只补挂、不再长高**，先把「越点越大」这个症状钉死。
         /// </summary>
         internal const int MaxMenuRows = 32;
+
+        /// <summary>
+        /// **我们自己最多会占几行右键菜单**（本文件里 `AttachOne(...)` 的条数）：
+        ///   有烟同享 1、零食成瘾 1、吸血鬼 1、哥斯拉 1、前地质学家 1、献血者 2（献血 + 兑换）、
+        ///   报亭 1、成龙 1、水培 1、垃圾管道「倾倒」1 ⇒ **共 11 行**。
+        ///
+        /// ⚠ 2026-12-14 玩家「垃圾管道还是没有提供倾倒右键」的根因就是这个数字：
+        ///   补挂路径 `ReattachMissing()` 调 `EnsureFreeCells(handler, grid, 10)` 时**硬编码了 10**，
+        ///   而实际最多需要 11 个空位 —— 少的那一个正好轮到**最后挂上来的「倾倒」行**
+        ///   （`needDump` 排在 `AttachOne` 系列的最后一条）⇒ `grid.Attach()` 返回 false，
+        ///   倾倒行就是这么没的。旧写法只打 `DiagSwitch.Warn`（默认关闭）⇒ 玩家侧完全静默。
+        /// 现在用这个常量算空位，并额外留 3 个余量给别的 mod 抢位。
+        /// </summary>
+        internal const int OwnRowMax = 11;
+
+        /// <summary>挂不上时每个行名只报一次（用真警告，不走 DiagSwitch，否则玩家永远看不到）。</summary>
+        private static readonly System.Collections.Generic.HashSet<string> _noCellWarned =
+            new System.Collections.Generic.HashSet<string>();
 
 
         /// <summary>过夜/关店的过渡态：这时 UI 正在拆建，任何「补挂 + 重建窗口」都不该跑（死循环根因）。</summary>
@@ -1166,7 +1211,7 @@ namespace TraitsProbablyFun
                 // 我们的行补挂不上（「菜单没有空位」）。这里先保证有足够空位，不够就扩容。
                 // ⚠ 2026-11-16：EnsureFreeCells 现在会返回 null —— 表示「这张网格根本不像菜单」
                 //   （别人的空壳），这时**什么都不做**，等下一次真菜单出现，别再往里塞行。
-                grid = EnsureFreeCells(__instance, grid, 10);
+                grid = EnsureFreeCells(__instance, grid, OwnRowMax + 3);
                 finalGrid = grid;                 // EnsureFreeCells 可能**换成新网格**（扩容），调用方必须拿这个
                 if (grid == null) return;
                 var color = RenderHandler.ColorPalette.LightGray;
@@ -1177,6 +1222,7 @@ namespace TraitsProbablyFun
                 bool sip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
                 bool donor = false;   // 献血/兑换已移到配给站窗口（owner 2026-11-22）
                 bool paper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
+                AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName, Txt.Get("dsp_trash_dump_menu"), TrashChute.Active && TrashChute.IsTrashcanItem(CurrentItem(__instance)), color);
                 AttachOne(grid, ref _shareButton, ButtonName, Txt.Get("dsp_share_cigarette_menu"), share, color);
                 AttachOne(grid, ref SnackAddiction.EatButton, SnackAddiction.EatButtonName, Txt.Get(SnackAddiction.ButtonTextKey), snack, color);
                 AttachOne(grid, ref Vampire.MeatButton, Vampire.MeatButtonName, Txt.Get(Vampire.MeatTextKey), vampire, color);
@@ -1197,8 +1243,6 @@ namespace TraitsProbablyFun
                 //   于是每次右键都会走补挂、补挂又建不出来 → 反复尝试 + 日志噪音。
                 //   水培行是历史遗留（同一坑），倾倒行是本次新增，一起补上。
                 AttachOne(grid, ref HydroButton, HydroButtonName, Txt.Get(HydroTextKey), NeedHydroRow(), color);
-                AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName,
-                          Txt.Get("dsp_trash_dump_menu"), TrashChute.Active, color);
                 try { grid.Validate(); } catch { }
                 try
                 {
@@ -1283,7 +1327,14 @@ namespace TraitsProbablyFun
                 if (StartingOptions.Has(StartingOptions.PerkNewspaperStand) && !InGrid(grid, NewspaperStand.SellButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkJackieChan) && !InGrid(grid, Jackie.MergeButton)) return true;
                 if (NeedHydroRow() && !InGrid(grid, HydroButton)) return true;
-                if (TrashChute.Active && !InGrid(grid, TrashChute.DumpButton)) return true;
+                // ⚠ 2026-12-14 深审 P1：dump 行的缺行判据必须与 `AttachOne` 的 need 口径一致 ——
+                //   补挂处只会在「当前物品是垃圾桶」时才挂这一行，这里如果无条件要求它必须在网格里，
+                //   右键任何**非垃圾桶**的东西时都会判「缺行」，而补挂又因为 need=false 不挂
+                //   ⇒ 永远缺行 ⇒ `_repairFailed` 被误封 ⇒ 之后真被别的 mod 顶掉也不修。
+                //   所以这里同样要求「当前物品是垃圾桶」（当前物品从缓存取，见 _lastDiagItem 一带）。
+                if (TrashChute.Active
+                    && TrashChute.IsTrashcanItem(CachedCurrentItem())
+                    && !InGrid(grid, TrashChute.DumpButton)) return true;
                 return false;
             }
             catch { return true; }
