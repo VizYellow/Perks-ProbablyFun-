@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -97,10 +97,23 @@ namespace TraitsProbablyFun
                 if (_depth > 0) return;
 
                 int n = ActiveEventCount();
-                if (n <= 0) return;
+                if (n <= 0)
+                {
+                    // ⚠ 2026-12-14 玩家「柠檬猪茶」：「每个正在发生的事件给予交易奖励好像并不生效」。
+                    //   这条是最可能的分支之一（生效事件数被读成 0）。以前是完全静默的，
+                    //   玩家只能笼统地说“不生效”。这里打一次真警告，把根因直接暴露出来。
+                    WarnOnce("no-event", Plugin.LogTag + " 敏锐嗅觉：有特质但**当前生效事件数读到 0**，"
+                             + "所以没有任何交易加成（如果你在界面上看到正在发生的事件，请把这一行发作者）");
+                    return;
+                }
 
                 bool? buys = PlayerBuys();
-                if (buys == null) return;               // 判不出买卖方向 → 不动
+                if (buys == null)
+                {
+                    WarnOnce("no-dir", Plugin.LogTag + " 敏锐嗅觉：生效事件 " + n
+                              + " 个，但**判不出这一笔是我方买还是卖**（clientIntent 为空/未知），本次不动价格");
+                    return;
+                }
 
                 double pct = PercentPerEvent * n * (buys.Value ? -1.0 : 1.0);
                 // 熔断：单次修正幅度封顶 ±50%（正常情况下 2%×事件数远低于此），
@@ -123,6 +136,30 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：价格修正失败 " + e.Message);
             }
+        }
+
+        /// <summary>「为什么没生效」的一次性真警告（每局每种原因只打一条，不刷屏）。</summary>
+        private static readonly System.Collections.Generic.HashSet<string> _warnedOnce =
+            new System.Collections.Generic.HashSet<string>();
+
+        /// <summary>
+        /// 换存档/读档复位（2026-12-16 深审 P2）：`_warnedOnce` 是进程级静态集合，换档后
+        /// 新档的同一条诊断就再也打不出来（「每局一条」变成「每进程一条」）。只影响日志、
+        /// 不影响功能，但会让下一份玩家日志缺证据。挂进 `Plugin` 的读档入口那一排。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            try { _warnedOnce.Clear(); } catch { }
+        }
+
+        private static void WarnOnce(string key, string message)
+        {
+            try
+            {
+                if (!_warnedOnce.Add(key)) return;
+                Debug.LogWarning(message);
+            }
+            catch { }
         }
 
         /// <summary>日志去重：同一「位置+事件数+方向」一局只打一次，别在超热路径刷屏。</summary>

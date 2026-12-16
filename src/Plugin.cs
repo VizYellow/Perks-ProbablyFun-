@@ -393,6 +393,8 @@ namespace TraitsProbablyFun
                 try { MutualChoice.ResetSession(); } catch { }
                 // 万能液体：`_attached` 是 HashSet<GameItem>（按引用比较），旧档实例跨档残留纯属泄漏
                 try { UniversalLiquid.ResetSession(); } catch { }
+                // 嗅觉敏锐：一次性诊断集合（每局每种原因一条）换档复位，否则第二份玩家日志没有证据
+                try { KeenNose.ResetSession(); } catch { }
                 // 厂商副业：换天/读档把还没轮到的第二次上门丢掉后，读档时补排（幂等，货到即清标记）
                 try { Byproduct.EnsurePendingSecondVisits("读档"); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 厂商副业：读档补排失败 " + e.Message); }
                 // 配给站分站：读档补排（队列不进存档，周一/周日的人会丢；幂等）

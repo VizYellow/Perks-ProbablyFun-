@@ -185,28 +185,38 @@ namespace TraitsProbablyFun
                     // 找出"接受矿石的那个投料格"，包一层让它也接受报纸
                     var probe = DirectoryMaster.Item("common_ore");
                     int wrapped = 0;
-                    foreach (var inv in GraphUtils.FindAllChildrenType<GameInventory>(__result))
+                    try
                     {
-                        var orig = inv?.mayInventoryAddItemFunc;
-                        if (orig == null) continue;
-
-                        bool acceptsOre;
-                        try { acceptsOre = orig(probe, inv); }
-                        catch { continue; }
-                        if (!acceptsOre) continue;
-
-                        var original = orig;
-                        inv.mayInventoryAddItemFunc = delegate (GameItem item, GameInventory parent)
+                        foreach (var inv in GraphUtils.FindAllChildrenType<GameInventory>(__result))
                         {
-                            if (item != null && item.identifier == NewspaperId)
+                            var orig = inv?.mayInventoryAddItemFunc;
+                            if (orig == null) continue;
+
+                            bool acceptsOre;
+                            try { acceptsOre = orig(probe, inv); }
+                            catch { continue; }
+                            if (!acceptsOre) continue;
+
+                            var original = orig;
+                            inv.mayInventoryAddItemFunc = delegate (GameItem item, GameInventory parent)
                             {
-                                return GeneralHelper.IsItemOwned(item);
-                            }
-                            return original(item, parent);
-                        };
-                        wrapped++;
+                                if (item != null && item.identifier == NewspaperId)
+                                {
+                                    return GeneralHelper.IsItemOwned(item);
+                                }
+                                return original(item, parent);
+                            };
+                            wrapped++;
+                        }
                     }
-                    probe?.Destroy();
+                    finally
+                    {
+                        // ⚠ 2026-12-16 深审：`probe` 是**真的**造出来的一个 `common_ore` 实例
+                        //   （`DirectoryMaster.Item` 每次调用都新建），原来只在 try 末尾 Destroy，
+                        //   一旦循环体抛异常就漏在内存里（同一文件里合成酵母那段刚修过同类泄漏）。
+                        //   放 finally 保证无论哪条路径都收掉。
+                        try { if (probe != null) probe.Destroy(); } catch { }
+                    }
                     DiagSwitch.Log(Plugin.LogTag + " 报纸指南：熔炉投料口已接受报纸（包装 " + wrapped + " 个格子）");
                 }
                 catch (Exception e)
