@@ -102,7 +102,7 @@ namespace TraitsProbablyFun
         public const string PerkHarshBargain = "dsp_harsh_bargain";
         public const string PerkSilvertongue = "dsp_silvertongue";          // 油嘴滑舌 -1（绿）
         public const string PerkMeetingRoom = "dsp_meeting_room";          // 碰头房 +1（红，主物品栏少两行）
-        /// <summary>巨大仓储 -2（绿）：主物品栏 24×10 → 26×12（owner 设计稿原文）。</summary>
+        /// <summary>细致收纳 -1（绿）：主物品栏 24×10 → 25×11（owner 设计稿原文，2026-12-14 调整）。</summary>
         public const string PerkHugeStorage = "dsp_huge_storage";
         public const string PerkRatInfestation = "dsp_rat_infestation";     // 鼠患 +1（红，每天垃圾桶里堆老鼠屎）
         public const string PerkColdShop = "dsp_cold_shop";                 // 冷品店 -2（破旧冰箱+冰镇啤酒冰淇淋）
@@ -207,7 +207,7 @@ namespace TraitsProbablyFun
         public const string PerkPaidTraining = "dsp_paid_training";       // 付费深造 2（绿：槽位 +3、648 债务按周还）            // 幸运补给 0（绿，乔治奥每周带幸运药水上门）
         public const string PerkSunday = "dsp_sunday";                     // 礼拜日 -1（绿：每天+1顾客、礼拜日无普通顾客、收到葡萄酒+蒙福幸运+7）
         public const string PerkCareerAdvice = "dsp_career_advice";        // 生涯咨询服务 +1（绿：初始特性槽位 -1，因赞助商广告显示为正面）
-        public const string PerkNoManSky = "dsp_no_man_sky";               // 无人深空 2（红：每天 -2 普通顾客）
+        public const string PerkNoManSky = "dsp_no_man_sky";               // 无人深空 3（红：每天 -2 普通顾客）
         public const string PerkPorcelainDoll = "dsp_porcelain_doll";      // 瓷娃娃 3（红：出门重伤、受伤时交易 -5%）
         public const string PerkMissionCovers = "dsp_mission_covers";      // 碟中谍 2（黄：收尾人/销毁罪证减价减效、调查进度保留）
         public const string PerkCivicDuty = "dsp_civic_duty";              // 公民义务 2（红：杀改造体无奖励、放走罚 100）
@@ -541,13 +541,15 @@ namespace TraitsProbablyFun
             // 油嘴滑舌是另一张牌，两者没有互斥理由；原 `new[] { PerkVampire }` 是「舌灿莲花误映射」的连带错误。
             AddPerk(PerkSilvertongue, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 碰头房（低檐矮筑）：+2 红（主物品栏减少两行）
+            // ⚠ owner 2026-12-16：再与原版两个「减格子」特质互斥（极简主义者 minimalist → 20×10、
+            //   苦修 ascetic → 16×10，EmporiumEntry.SetSmallInv 里写死）——都改主物品栏尺寸，不能同拿。
             AddPerk(PerkMeetingRoom, -2, StartingPerk.StartingPerkType.NEGATIVE,
-                new[] { PerkHugeStorage });
-            // 巨大仓储：-2（界面显示 -2 = 玩家付 2 点，绿框）。owner 设计稿原文：
-            //   「巨大仓储 -2 / 主物品栏的尺寸从24×10增大为26×12。」
-            // 与「碰头房」双向互斥：两者都改主物品栏尺寸，同时拿着就会互相覆盖。
-            AddPerk(PerkHugeStorage, 2, StartingPerk.StartingPerkType.POSITIVE,
-                new[] { PerkMeetingRoom });
+                new[] { PerkHugeStorage, "minimalist", "ascetic" });
+            // 细致收纳：-1（界面显示 -1 = 玩家付 1 点，绿框）。owner 设计稿原文（2026-12-14 调整）：
+            //   「细致收纳 -1 / 主物品栏的尺寸从24×10增大为25×11。」
+            // 与「碰头房」及原版减格子特质双向互斥：都改主物品栏尺寸，同时拿着就会互相覆盖。
+            AddPerk(PerkHugeStorage, 1, StartingPerk.StartingPerkType.POSITIVE,
+                new[] { PerkMeetingRoom, "minimalist", "ascetic" });
             // 鼠患：+1 红（每天垃圾桶里堆老鼠屎）
             AddPerk(PerkRatInfestation, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 冷品店：-2 绿（破旧冰箱 + 一箱啤酒 + 一盒冰淇淋，开局即冰镇）
@@ -662,8 +664,10 @@ namespace TraitsProbablyFun
             // 因赞助商广告而显示为正面。效果由 extraPerkSlots: -1 实现（2026-11-20 定稿，原为无效果纯玩笑）。
             AddPerk(PerkCareerAdvice, -1, StartingPerk.StartingPerkType.POSITIVE, extraPerkSlots: -1);
             // ── 以下 5 条：owner 2026-12-05 设计稿（点数符号已翻转，正负面维持原判）──
-            // 无人深空 -2（红）：每天减少 2 名普通顾客。
-            AddPerk(PerkNoManSky, -2, StartingPerk.StartingPerkType.NEGATIVE);
+            // 无人深空 -3（红）：每天减少 2 名普通顾客。
+            // ⚠ owner 2026-12-14：点数由 +2 上调为 **+3**（cost 从 -2 改成 -3；界面显示 = -cost = +3，框色仍 NEGATIVE 红）。
+            //   效果不变（仍是每天 -2 名普通顾客），CSV 文案不用改。
+            AddPerk(PerkNoManSky, -3, StartingPerk.StartingPerkType.NEGATIVE);
             // 瓷娃娃 -3（红）：出门时会受到重伤；受伤时交易价格 5% 不利。
             // ⚠ owner 2026-12-05：与「残疾」（maimed）、「退行性骨关节炎」（degenerative_osteoarthritis）互斥
             //   —— 三者都动伤口/行动力（瓷娃娃每次出门 +5 伤，另两个一个禁止拾荒、一个逐周扣次数）。
@@ -710,7 +714,7 @@ namespace TraitsProbablyFun
                 type,
                 name: () => Txt.Get(id + "_name"),
                 description: description ?? (() => Txt.Get(id + "_description")),
-                iconKey: IconKey(id),
+                iconKey: TraitIcons.UsesVanillaIcon(id) ? null : IconKey(id),
                 incompatiblePerks: incompatible,
                 extraPerkSlots: extraPerkSlots,
                 // 心灵重编程器：本 mod 的特质也要能在局内增删。
@@ -1067,33 +1071,127 @@ namespace TraitsProbablyFun
         /// → 「不再被清洁服务清理」由 `PerkPatches.NoTrashClearTrashPatch` 拦 `PlayerStore.ClearTrash()`
         ///   实现；清洁服务本身、索耶剧情、原版夜间地下交易都保持原样（不再自己开服务、不再改台词）。
         /// </summary>
+        /// <summary>
+        /// 幂等入口：把「垃圾桶 = 走私暗格」这套属性重新挂到**当前这一只**垃圾桶上。
+        /// 开门 / 读档各调一次（见 `Plugin.HandleShutterOpened` 与读档回调里的注释）。
+        ///
+        /// 为什么必须反复调：`ContainerHelper.InitSmugglerBay` 是把属性挂在**库存实例**上的，
+        /// 而垃圾桶物件在读档 / 换场景时会被重建（`EmporiumEntry.AddAlwayItems()`，`EmporiumEntry.cs:1126`），
+        /// 新库存是全新实例、没有任何暗格属性。原来只在开局与发牌时改造一次，
+        /// 结果就是「读档之后桶不再是暗格」。
+        ///
+        /// ⚠ 2026-12-14 更正一处我先前写错的判断：`InitSmugglerBay` 里确实有一次
+        ///   `Delegate.Combine(mayInventoryAddItemFunc, 新闭包)`，但我们在**紧接着的一行**
+        ///   就把该字段置空，所以委托链**不会**无限增长（不是泄漏）。
+        ///   真正该防的是「同一只桶被重复改造」这种无谓开销与重复日志，因此加实例守卫：
+        ///   当前库存和上次改造过的**是同一个实例**就直接返回；读档重建后实例不同，自然会重挂一次。
+        /// </summary>
+        private static GameInventory _convertedInv;
+
+        internal static void RestoreSmugglerBay(string reason)
+        {
+            try
+            {
+                if (!Has(PerkNoTrash)) return;
+
+                var entry = EmporiumEntry.Instance;
+                var live = TrashInv.Live(entry);
+                if (live != null && ReferenceEquals(live, _convertedInv))
+                {
+                    // 这一只桶已经改造过 —— 只补刷新一下过滤（原版可能把它顶掉），不必重跑改造
+                    NoTrashFilter.EnsureHook();
+                    return;
+                }
+
+                ConvertTrashcanToSmugglerBay();
+
+                var after = TrashInv.Live(entry);
+                if (after != null) _convertedInv = after;
+                NoTrashFilter.EnsureHook();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 没有垃圾：重挂走私暗格失败（" + reason + "）" + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 保证垃圾桶的**贴图刷新回调**仍在。
+        /// 原版 `MiscItemDirectory.Trashcan()` 把
+        /// `onSlotAddItemEndFunc` / `onSlotRemoveItemEndFunc` 赋成
+        /// `SpriteHelper.UpdateTrashcanSprite(gridInv, trashcan)`（按容量换 trashcan0/25/50/75/100）。
+        /// 这两个是 `GameInventoryFunc` 上的**属性（赋值型）**，一旦被清空，桶的外观就再也不更新。
+        /// 这里只在**确实为空**时补挂（不抢原版/别的 mod 已挂的回调），并且是赋值而非 Combine，不会叠加。
+        /// </summary>
+        private static void EnsureTrashSpriteRefresh(GameInventory inv, GameItem trashcan)
+        {
+            try
+            {
+                var grid = inv as GameGridInventory;
+                if (grid == null || trashcan == null) return;
+
+                if (inv.onSlotAddItemEndFunc == null)
+                {
+                    inv.onSlotAddItemEndFunc = delegate { SpriteHelper.UpdateTrashcanSprite(grid, trashcan); };
+                }
+                if (inv.onSlotRemoveItemEndFunc == null)
+                {
+                    inv.onSlotRemoveItemEndFunc = delegate { SpriteHelper.UpdateTrashcanSprite(grid, trashcan); };
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 没有垃圾：补挂垃圾桶贴图刷新失败 " + e.Message);
+            }
+        }
+
         private static void ConvertTrashcanToSmugglerBay()
         {
             var entry = EmporiumEntry.Instance;
-            if (entry == null || entry.trashcan == null || entry.trashcanInvElement == null)
+
+            // ⚠ 2026-12-14 玩家「無垢」排查结论（反编译已复核）：不要用 `entry.trashcanInvElement`。
+            //   它是**只在造桶那一刻写一次**的缓存（唯一写入点 `MiscItemDirectory.cs:997`），
+            //   而垃圾桶物件在读档 / 换场景时会被重建（`EmporiumEntry.AddAlwayItems()`，
+            //   `EmporiumEntry.cs:1126`）。缓存指向上一局的旧库存，
+            //   于是「改造走私暗格」会被挂到一个**已经没人用的旧库存**上 ——
+            //   新桶压根没被改造：不隐藏、照常被盘查、照常被清洁服务清空。
+            //   统一走 `TrashInv.Live`（活引用优先、缓存兜底），见 TrashInv.cs。
+            var liveInv = TrashInv.Live(entry);
+            if (entry == null || entry.trashcan == null || liveInv == null)
             {
                 DiagSwitch.Warn(Plugin.LogTag + " 没有垃圾：找不到垃圾桶，跳过改造");
                 return;
             }
             try
             {
-                ContainerHelper.InitSmugglerBay(entry.trashcanInvElement, entry.trashcan);
+                ContainerHelper.InitSmugglerBay(liveInv, entry.trashcan);
 
                 // ⚠ 玩家反馈（2026-11-11，233）：「选了没有垃圾之后，地下交易所的夜间交易失效了。」
                 // 原版地下交易是**按垃圾桶内容物**结算的（exchangeManager.HandleExchange →
-                // requiredItemId 对 trashcanInvElement 里的东西匹配），而 InitSmugglerBay 给这个格子挂的是
+                // requiredItemId 对垃圾桶里的东西匹配），而 InitSmugglerBay 给这个格子挂的是
                 // 「只收已拥有物品」的 add 过滤，并且通常还会收紧 take/move 行为 →
                 // 交易中间态（未拥有的货、被搬来搬去的件）就被挡在门外。
                 // 这里把这几个回调还原成「放行」，其它走私暗格属性（隐藏、不进盘查）保持不变。
                 try
                 {
-                    var inv = entry.trashcanInvElement;
-                    inv.mayInventoryAddItemFunc = null;        // 谁都能放（包括未拥有的交易货）
-                    inv.mayInventoryRemoveItemFunc = null;     // 谁都能拿（交易要能搬走）
-                    inv.maxSlotAddItemFunc = null;
-                    inv.onSlotAddItemEndFunc = null;
-                    inv.onSlotRemoveItemFunc = null;
-                    DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：垃圾桶保留地下交易所需的存取语义（放行 add/remove）");
+                    liveInv.mayInventoryAddItemFunc = null;        // 谁都能放（包括未拥有的交易货）
+                    liveInv.mayInventoryRemoveItemFunc = null;     // 谁都能拿（交易要能搬走）
+                    liveInv.maxSlotAddItemFunc = null;
+
+                    // ⚠ 2026-12-14 审计：**这里不能清贴图刷新回调**。
+                    //   原版 `MiscItemDirectory.Trashcan()` 给桶的库存挂了
+                    //     `onSlotAddItemEndFunc` / `onSlotRemoveItemEndFunc`
+                    //       = `SpriteHelper.UpdateTrashcanSprite(gridInv, trashcan)`
+                    //   （这两个是 `GameInventoryFunc` 上的**属性，赋值型**，见 GameInventoryFunc.cs:20/28），
+                    //   作用是把桶的贴图按容量换成 trashcan0/25/50/75/100。
+                    //   以前这里连坐把 `onSlotAddItemEndFunc` 一并置空了（2026-11-11 修地下交易时顺手写的），
+                    //   可它跟「交易要能搬走」毫无关系 —— 后果是**桶的外观从此不再随内容变化**，
+                    //   玩家看到的像是「扔进去没反应」，极端情况下被当成「垃圾桶没了」。
+                    //   现在只清判定类回调（add/remove/maxSlot），贴图回调原样保留；
+                    //   万一已经被旧版本清掉过，这里补挂回去。
+                    EnsureTrashSpriteRefresh(liveInv, entry.trashcan);
+
+                    DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：垃圾桶保留地下交易所需的存取语义（放行 add/remove，保留贴图刷新）");
                 }
                 catch (Exception e2)
                 {
