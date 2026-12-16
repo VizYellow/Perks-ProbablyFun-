@@ -154,6 +154,30 @@ namespace TraitsProbablyFun
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkShareCigarette);
 
         /// <summary>
+        /// 换存档/读档复位（2026-12-16 深审 B3）：这一组按顾客记账的集合/字典
+        /// （`_usedClients` / `_budgetBase` / `_budgetBoosted` / `_budgetFlat` / `_flatUsed` /
+        /// `_budgetPct` / `_tradePct` / `_repBonus` / `_inflationLogged` / `_shared`）
+        /// 都是**进程级静态**且没有上限、没有整体清理 —— 只会在真正发烟时逐个写入。
+        /// `StoreClient` / `StoreClientInstance` 换档后是另一批实例（旧的不再出现），
+        /// 所以旧档那些条目永远不会被访问，却一直被持有（连同实例引用）。
+        /// 挂进 `Plugin` 的读档入口那一排（与 WildRation / Vanessa / MutualChoice 同一位置）。
+        /// 注意：**不能**在换日时清 —— 这些账要跨天保持（同一位顾客昨天抽过的加成还在）。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            try { _usedClients.Clear(); } catch { }
+            try { _budgetBase.Clear(); } catch { }
+            try { _budgetBoosted.Clear(); } catch { }
+            try { _budgetFlat.Clear(); } catch { }
+            try { _flatUsed.Clear(); } catch { }
+            try { _budgetPct.Clear(); } catch { }
+            try { _tradePct.Clear(); } catch { }
+            try { _repBonus.Clear(); } catch { }
+            try { _inflationLogged.Clear(); } catch { }
+            _shared = null;
+        }
+
+        /// <summary>
         /// 「水管水培」独立菜单行（owner 2026-12-11：右键「打开」不动，另加一行**不同名**的选项）。
         ///
         /// 只在**水龙头已经被别的 mod 占了窗口**时才需要这一行 ——
@@ -394,6 +418,30 @@ namespace TraitsProbablyFun
                     bool needHydro = NeedHydroRow();                                         // 水培（选了水培特质才有这一行；显示时还
                     // 垃圾管道：倾倒 —— **只在右键垃圾桶这一个实体时出现**（owner 2026-12-14 指正：绑定到实体）
                     bool needDump = TrashChute.Active && TrashChute.IsTrashcanItem(CurrentItem(__instance));
+
+                    // ⚠ 2026-12-14 玩家「牢大」：「垃圾桶没有倾倒键」。这条是最常见的误判来源：
+                    //   特质在身、但**右键的对象不是垃圾桶本身**（例如右键箱子里的一件垃圾、或别的 mod
+                    //   换掉了垃圾桶实体），倾倒行就按设计不出现。打一条真警告把现场 id 记下来，
+                    //   这样“到底是没特质 / 右键错了东西 / 格子不够”能一眼分清（每会话只报一次）。
+                    if (TrashChute.Active && !needDump)
+                    {
+                        var cur = CurrentItem(__instance);
+                        if (_dumpTargetWarned.Add("dump-target"))
+                        {
+                            string trashId = "?";
+                            try
+                            {
+                                var ent = EmporiumEntry.Instance;
+                                if (ent != null && ent.trashcan != null) trashId = ent.trashcan.identifier;
+                            }
+                            catch { }
+                            Debug.LogWarning(Plugin.LogTag + " 垃圾管道：特质在身，但这次右键的物品不是垃圾桶实体（id="
+                                             + (cur != null && !string.IsNullOrEmpty(cur.identifier) ? cur.identifier : "null")
+                                             + "）；垃圾桶实体的 id 是 " + trashId
+                                             + " → 倾倒行不会出现（这是设计：只绑垃圾桶实体）");
+                        }
+                    }
+
                     int extraRows = 0;
                     if (needShare) extraRows++;
                     if (needSnack) extraRows++;
@@ -1106,6 +1154,10 @@ namespace TraitsProbablyFun
 
         /// <summary>挂不上时每个行名只报一次（用真警告，不走 DiagSwitch，否则玩家永远看不到）。</summary>
         private static readonly System.Collections.Generic.HashSet<string> _noCellWarned =
+            new System.Collections.Generic.HashSet<string>();
+
+        /// <summary>「倾倒行为什么没出现」的一次性警告集合（同样走真警告）。</summary>
+        private static readonly System.Collections.Generic.HashSet<string> _dumpTargetWarned =
             new System.Collections.Generic.HashSet<string>();
 
 
