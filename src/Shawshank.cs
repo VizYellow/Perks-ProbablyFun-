@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -64,12 +64,51 @@ namespace TraitsProbablyFun
         /// <summary>要不要算作展示柜（只有肖申克）。</summary>
         private static bool ShouldApply => Active || FlagSet;
 
-        /// <summary>新游戏时调用：打标记 + 立即改尺寸。</summary>
-        internal static void Setup()
+        /// <summary>
+        /// **无条件**按当前特质持有情况对账两个存档标记（清残留用）。
+        /// 与 `Setup()` 分开：`Setup()` 只会在「有这两个特质」时被调用，摘掉特质后就不会再跑，
+        /// 那样残留标记永远清不掉。本方法挂 `Plugin` 的读档入口，**无论有没有特质都调**，
+        /// 于是「摘掉特质 ⇒ 标记被清 ⇒ 墙洞不再当展示柜」这条链才成立。
+        /// </summary>
+        internal static void SyncFlags()
         {
             try
             {
-                ModData.SetBool(FlagKey, true);
+                bool shawshank = Active;
+                bool sizeOnly = SizeOnly;
+                bool hadShaw = ModData.GetBool(FlagKey, false);
+                bool hadSize = ModData.GetBool(FlagKeySize, false);
+                if (hadShaw == shawshank && hadSize == sizeOnly) return;   // 已一致，不写盘
+                ModData.SetBool(FlagKey, shawshank);
+                ModData.SetBool(FlagKeySize, sizeOnly);
+                if (!shawshank && hadShaw)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：特质已不在，清掉展示柜标记（墙洞恢复普通暗格语义）");
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 新游戏时调用：打标记 + 立即改尺寸。
+        ///
+        /// ⚠ 2026-12-16 可靠性深检修两处：
+        ///   ① `FlagKeySize` 以前**只被读、从来没被写**（全仓 `ModData.SetBool(FlagKeySize, …)` 为 0 处）
+        ///      ⇒ `SizeFlagSet` 恒为 false，那个「历史标记」分支是死代码。现在按当前持有的特质分别落账。
+        ///   ② 更重要的是**特质被移除后标记不复位**：`FlagKey` 只写不清，玩家用心灵重编程器摘掉
+        ///      「肖申克的救赎」之后 `FlagSet` 仍为 true ⇒ `ShouldApply` 仍为 true ⇒
+        ///      墙洞继续当展示柜、继续吸引顾客（同「赛博精神病移除不生效」那类缺陷）。
+        ///      所以这里在**没有对应特质时**把对应标记清掉（本方法每次开局/读档/发放都会调）。
+        /// </summary>
+        internal static void Setup()
+        {
+            bool shawshank = Active;
+            bool sizeOnly = SizeOnly;
+            try
+            {
+                // 有特质 ⇒ 落账；没有 ⇒ 清掉残留标记（摘除特质后必须失效）
+                ModData.SetBool(FlagKey, shawshank);
+                ModData.SetBool(FlagKeySize, sizeOnly);
             }
             catch (Exception e)
             {
@@ -159,9 +198,25 @@ namespace TraitsProbablyFun
                         bool isVanilla = w <= 2 && h <= 2;
                         bool isOurs = w == HoleSize && h == HoleSize;
                         LogOnceShape(w, h, fromWindow);
-                        // 从 `hiddenWindow.child` 拿到的就是原版墙洞窗口自己的格子 —— 权威来源，
-                        // 形状是多少都用它（老档可能是旧版本留下的 3×5 之类，不能因此整条链失效）。
-                        // 只有回退到 `hiddenElement` 字段时才按形状把关（那个对象可能已被别的 mod 换掉）。
+
+                        // ⚠ 2026-12-14 玩家：「肖申克的救赎貌似把仓库也视为展示柜了」。
+                        //   墙洞是 2×2（原版）/ 4×4（我们放大后），老档最多见过 3×5。
+                        //   而 `backInvinvElement`（仓库/后仓）是 18×4 这种大格子。
+                        //   以前 `fromWindow` 这条**完全跳过形状校验**（理由是「hiddenWindow.child 是权威来源」），
+                        //   可一旦某个 mod 把别的窗口接到 `hiddenWindow`（或重挂它），
+                        //   我们就会把仓库那种大格子当成墙洞去 SetShape / 当成陈列品统计 ——
+                        //   表现就是「仓库被当成展示柜」。这里加一条**尺寸上限**守住：
+                        //   超过墙洞可能出现的尺寸，一律不认。
+                        if (w > HoleSize + 2 || h > HoleSize + 2)
+                        {
+                            // 这条必须是真警告：玩家侧能看到、我们也能从日志定位是哪个格被误认
+                            Debug.LogWarning(Plugin.LogTag + " 肖申克：候选墙洞格子是 " + w + "×" + h
+                                             + "（来源=" + (fromWindow ? "hiddenWindow.child" : "hiddenElement 字段")
+                                             + "），比墙洞大太多，判定不是墙洞、本次不碰它");
+                            _warnedNotHole = true;
+                            return null;
+                        }
+                        // 只有回退到 `hiddenElement` 字段时才严格按形状把关（那个对象可能已被别的 mod 换掉）
                         if (!fromWindow && !isVanilla && !isOurs)
                         {
                             WarnNotHole("它的形状是 " + w + "×" + h + "，既不是原版 2×2 也不是我们的 "

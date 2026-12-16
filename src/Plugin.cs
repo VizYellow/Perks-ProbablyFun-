@@ -480,6 +480,11 @@ namespace TraitsProbablyFun
                 Cyberpsychosis.OnGameLoaded();
                 TrashcanText.Refresh();
                 if (StartingOptions.Has(StartingOptions.PerkShawshank) || StartingOptions.Has(StartingOptions.PerkWallExpansion)) Shawshank.OnGameLoaded();
+                // ⚠ 2026-12-16 可靠性深检：**无条件**对账一次肖申克标记。
+                //   玩家可能用心灵重编程器把「肖申克的救赎 / 墙洞扩建」摘掉，而 `FlagKey` 只写不清
+                //   ⇒ 墙洞会继续当展示柜、继续吸引顾客（特质没了但效果还在）。
+                //   `SyncFlags()` 按当前特质持有情况重写两个标记，无特质时就是清掉它们。
+                try { Shawshank.SyncFlags(); } catch { }
                 // 鼠患：读档后服务表是重建的，补挂「捕鼠人」+ 清洁费 +10（都有幂等标记）
                 // 哥斯拉：周一送货改在开店那一刻送（新游戏第一天的 BeginDay 早于特质注册，会漏）
             if (StartingOptions.Has(StartingOptions.PerkGodzilla)) Godzilla.OnGameLoaded();
