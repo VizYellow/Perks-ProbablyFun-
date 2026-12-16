@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -465,10 +465,68 @@ namespace TraitsProbablyFun
             return true;
         }
 
+        /// <summary>
+        /// 这个方法上有没有**别的 mod** 的补丁。有的话我们就不接管原版构建。
+        ///
+        /// ⚠ 2026-12-14 玩家：「Mod现在会和废料客扩展冲突」。
+        ///   我们的 `SetupPrefix` 会 return false **整段跳过**原版 `SetupAfterhourInv`，
+        ///   于是任何同样挂在这个方法上的第三方 mod（例如“废料客扩展”给夜间拾荒加格子/加槽）
+        ///   都会被我们连坐跳过 —— 表现就是“和某某扩展冲突”。
+        ///   现在只要检测到别人也补了这个方法就**让路**：原版 + 他们的补丁照跑，
+        ///   我们不动布局，只留一条真警告说明“本局让路、多口袋没加”。
+        /// </summary>
+        private static bool ForeignPatchOnSetup()
+        {
+            try
+            {
+                var m = AccessTools.Method(typeof(EmporiumEntry), nameof(EmporiumEntry.SetupAfterhourInv));
+                if (m == null) return false;
+                var info = Harmony.GetPatchInfo(m);
+                if (info == null) return false;
+                if (HasForeign(info.Prefixes) || HasForeign(info.Postfixes) || HasForeign(info.Transpilers)) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool HasForeign(System.Collections.Generic.IEnumerable<Patch> patches)
+        {
+            if (patches == null) return false;
+            System.Reflection.Assembly mine = null;
+            try { mine = typeof(Plugin).Assembly; } catch { }
+            foreach (var p in patches)
+            {
+                try
+                {
+                    if (p == null) continue;
+                    // ⚠ 2026-12-14 玩家「Alive.」：「这版更新完，拾荒无人机失效啦」——
+                    //   上一版我用 **Harmony owner 字符串前缀** 判断“是不是我们自己的补丁”：
+                    //   `owner.StartsWith(Plugin.ModId)`。但 PatchAll 由 ModLoader 调用，
+                    //   owner 不一定是 `Plugin.ModId`（可能带后缀、也可能是加载器自己的 id），
+                    //   于是**我们自己的补丁也被判成“第三方”** ⇒ 永远让路 ⇒ 多口袋永远不加。
+                    //   现在按**补丁方法所在程序集**判断：同一个 TraitsProbablyFun.dll 里的补丁算自己的，
+                    //   与 Harmony owner 怎么写完全无关。
+                    var method = p.PatchMethod;
+                    // ⚠ 2026-12-16 深审 P2：`mine == null`（取不到程序集）或 `DeclaringType == null`
+                    //   （动态方法/被改写的补丁）时，下面这行会让**我们自己的补丁**落到 `return true`
+                    //   ⇒ 整局判定「有第三方补丁」⇒ 永远让路、多口袋永远不加；而警告只打一次
+                    //   （`_loggedForeign` 已置位），玩家只能看到「多口袋又没有」。
+                    //   查不清就当「没有第三方」：宁可不接管布局，也不能把自己的补丁误判成别人。
+                    if (mine == null || method == null || method.DeclaringType == null) continue;
+                    if (method.DeclaringType.Assembly == mine) continue;
+                    return true;
+                }
+                // 异常同样按「查不清 ≠ 有第三方」处理（原先 return true 会让本特质整局永久失效）
+                catch { continue; }
+            }
+            return false;
+        }
+
         [HarmonyPatch(typeof(EmporiumEntry), nameof(EmporiumEntry.SetupAfterhourInv))]
         internal static class SetupPrefix
         {
             private static bool _loggedFirst;
+            private static bool _loggedForeign;
 
             private static bool Prefix(EmporiumEntry __instance)
             {
@@ -489,7 +547,14 @@ namespace TraitsProbablyFun
                 //   没有这个特质的玩家也一样跑我们的复制品（等于把 B9 又推回去了）。
                 //   现在判据只认「特质在身 / 存档说要」；「原版建得比判定更早」这个时序问题
                 //   改由 `RetryTakeover()` 在判定完成后补一刀（见 OnGameReady 末尾）。
-                bool takeOver = Active || _want;
+                // 有第三方 mod 也补了这个方法 → 让路，不接管（否则会连坐跳过他们的逻辑）
+                bool foreign = ForeignPatchOnSetup();
+                if (foreign && !_loggedForeign)
+                {
+                    _loggedForeign = true;
+                    Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：检测到别的 mod 也补了 SetupAfterhourInv，" + "本局让路不改布局（多口袋不加，避免冲突）");
+                }
+                bool takeOver = (Active || _want) && !foreign;
                 if (!_loggedFirst)
                 {
                     _loggedFirst = true;

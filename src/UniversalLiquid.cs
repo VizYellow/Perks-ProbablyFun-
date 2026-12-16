@@ -93,8 +93,16 @@ namespace TraitsProbablyFun
             _building = true;
             try
             {
-                Func<GameItem, GameItem, bool> may = null;
-                Func<GameItem, GameItem, bool> can = null;
+                // ⚠ 2026-12-14 玩家「忘记时间」：「万能液体不能对报废机器使用」。
+                //   根因：`mayThisTargetItemFunc` / `canThisTargetItemFunc` 是**多播委托**，
+                //   直接 `Delegate.Combine` 后**单次调用只会返回最后一个委托的结果**
+                //   （多播 Func 的返回值 = 最后一个订阅者）⇒ 四个工具里只有最后那个
+                //   （`module_extractor_advanced`）的判定真正生效，螺丝刀 / 等离子切割机 / 剪线钳的
+                //   目标判定全被吞掉。表现就是“有的目标能用、报废机器这类不能用”。
+                //   修法：逐个工具存进列表，自己做**OR 归约**（任一工具认这个目标即可）；
+                //   `onThisTargetItemFunc` 是 Action，本来就是全部执行，保持 Combine。
+                var mayList = new List<Func<GameItem, GameItem, bool>>();
+                var canList = new List<Func<GameItem, GameItem, bool>>();
                 Action<GameItem, GameItem> on = null;
                 var found = new List<string>();
 
@@ -115,23 +123,38 @@ namespace TraitsProbablyFun
                         continue;
                     }
 
-                    may = (Func<GameItem, GameItem, bool>)Delegate.Combine(may, tool.mayThisTargetItemFunc);
-                    can = (Func<GameItem, GameItem, bool>)Delegate.Combine(can, tool.canThisTargetItemFunc);
+                    if (tool.mayThisTargetItemFunc != null) mayList.Add(tool.mayThisTargetItemFunc);
+                    if (tool.canThisTargetItemFunc != null) canList.Add(tool.canThisTargetItemFunc);
                     on = (Action<GameItem, GameItem>)Delegate.Combine(on, tool.onThisTargetItemFunc);
                     found.Add(id);
                 }
 
-                if (may == null || can == null || on == null)
+                if (mayList.Count == 0 || canList.Count == 0 || on == null)
                 {
                     Debug.LogError(Plugin.LogTag + " 万能液体：一个工具的用法都没抓到，特质无效");
                     return;
                 }
 
-                _may = may;
-                _can = can;
+                _may = (s, t) =>
+                {
+                    for (int i = 0; i < mayList.Count; i++)
+                    {
+                        try { if (mayList[i] != null && mayList[i](s, t)) return true; } catch { }
+                    }
+                    return false;
+                };
+                _can = (s, t) =>
+                {
+                    for (int i = 0; i < canList.Count; i++)
+                    {
+                        try { if (canList[i] != null && canList[i](s, t)) return true; } catch { }
+                    }
+                    return false;
+                };
                 _on = on;
                 _built = true;
-                DiagSwitch.Log(Plugin.LogTag + " 万能液体：已并入用法 " + string.Join("/", found.ToArray()));
+                DiagSwitch.Log(Plugin.LogTag + " 万能液体：已并入用法 " + string.Join("/", found.ToArray())
+                          + "（may/can 按 OR 归约，" + canList.Count + " 条判定）");
             }
             catch (Exception e)
             {
@@ -151,6 +174,18 @@ namespace TraitsProbablyFun
         /// 所以按**实例**记录，挂过的实例直接跳过。
         /// </summary>
         private static readonly HashSet<GameItem> _attached = new HashSet<GameItem>();
+
+        /// <summary>
+        /// 换存档/读档复位（2026-12-16 深审 P2）：`_attached` 装的是 `GameItem`，而它没有覆写
+        /// Equals/GetHashCode ⇒ 按**引用**比较。换档后旧档那些实例被永久持有（连同委托闭包与旧档
+        /// 物品图），新档实例是新对象也不会误命中 —— 纯粹是持续泄漏。
+        /// 挂进 `Plugin` 的读档入口（与 WildRation / Vanessa / TheyreMillions / Byproduct /
+        /// MutualChoice 同一排）。真正的幂等靠物品上的 `Tag`（存档内持久），清集合不会导致重复 Combine。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            try { _attached.Clear(); } catch { }
+        }
 
         /// <summary>把四个工具的用法并到一瓶努特加上（幂等，靠 <see cref="Tag"/> + `_attached` 双保险）。</summary>
         internal static void Apply(GameItem item)

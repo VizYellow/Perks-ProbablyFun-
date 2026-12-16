@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -31,6 +31,52 @@ namespace TraitsProbablyFun
 
         /// <summary>「已把暗格解锁并清掉已搜刮标记」的一次性标记。</summary>
         private const string InitOnceKey = "dsp_trash_chute_stash_init";
+
+        /// <summary>
+        /// 右键菜单「倾倒」的**绑定判据**：点的这件东西是不是就是垃圾桶这**一个实体**。
+        ///
+        /// ⚠ 2026-12-14 owner：「不该是垃圾桶这个实体吗？倾倒绑定在哪了？」
+        ///   以前建行只看特质（`needDump = TrashChute.Active`），于是**任何物品**右键都会出现「倾倒」，
+        ///   点别的物品再靠 `DumpFromMenu` 里的 `ReferenceEquals` 静默返回 —— 行挂了但「点了没反应」，
+        ///   玩家反馈的「看不见倾倒 / 点了没用」大多源自这里。
+        ///   现在建行时就按「点的东西 == `EmporiumEntry.trashcan`」判定，只在垃圾桶上出现；
+        ///   而 `trashcan` 是 `AddAlwayItems()` 每次重建都会重赋的**活字段**。
+        /// </summary>
+        internal static bool IsTrashcanItem(GameItem item)
+        {
+            if (item == null) return false;
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return false;
+                if (entry.trashcan != null && ReferenceEquals(item, entry.trashcan)) return true;
+
+                // ⚠ 2026-12-14 玩家两次报「垃圾桶没有倾倒键」（多 mod 环境）。
+                //   身份比对用的是对 `EmporiumEntry.trashcan` 这个**活字段**的引用比较；
+                //   `AddAlwayItems()` 每次重建都会重赋这个字段，而右键菜单里拿到的可能是
+                //   **重建前的旧实例**（别的 mod 重建垃圾桶时尤其容易）。这时引用比较失败，
+                //   倾倒行就按设计不出现 —— 玩家看到的就是「没有倾倒键」。
+                //   兜底：同一局只有一只垃圾桶，标识相同就认它；并记一条真警告，
+                //   好区分「引用没对上」和「根本没这个特质 / 右键错了东西」。
+                if (entry.trashcan != null && !string.IsNullOrEmpty(item.identifier)
+                    && string.Equals(item.identifier, entry.trashcan.identifier, StringComparison.Ordinal))
+                {
+                    if (_fallbackWarned.Add(item.identifier))
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 垃圾管道：垃圾桶实例引用没对上（可能被别人重建过），"
+                                         + "按标识 \"" + item.identifier + "\" 兜底认作垃圾桶");
+                    }
+                    return true;
+                }
+                return false;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>「标识兜底」的一次性警告集合（真警告，不走 DiagSwitch）。</summary>
+        private static readonly System.Collections.Generic.HashSet<string> _fallbackWarned =
+            new System.Collections.Generic.HashSet<string>();
+
 
         internal static bool Active
         {
@@ -204,11 +250,12 @@ namespace TraitsProbablyFun
                 var entry = EmporiumEntry.Instance;
                 if (entry == null) return;
 
-                // 只认垃圾桶：点到别的物品时什么都不做（右键行按特质全局挂，这里做物品级判据）
-                if (trashcan == null || entry.trashcan == null || !ReferenceEquals(trashcan, entry.trashcan))
-                {
-                    return;
-                }
+                // 只认垃圾桶：点到别的物品时什么都不做。
+                // ⚠ 2026-12-16 深审 P1：这里以前只认 `ReferenceEquals(trashcan, entry.trashcan)`，
+                //   而**建行**判据（`IsTrashcanItem`）已有 identifier 兜底（认重建前的旧桶实例）。
+                //   两边口径不一致 ⇒ 行出现了、点下去静默 return —— 玩家报的「有倾倒键但点了没反应」。
+                //   现在统一走同一个判据（它内部本来就用 `TrashInv.Live`，收旧实例是安全的）。
+                if (!IsTrashcanItem(trashcan)) return;
 
                 EnsureStashRepaired("倾倒前");
 
@@ -231,7 +278,8 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                var trashInv = entry.trashcanInvElement;
+                // ⚠ 2026-12-14：改用活引用（`trashcanInvElement` 是写一次的旧缓存，读档后会指向上一局的库存）
+                var trashInv = TrashInv.Live(entry);
                 if (trashInv == null) return;
 
                 List<GameItem> items = null;

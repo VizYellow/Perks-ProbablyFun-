@@ -204,19 +204,22 @@ namespace TraitsProbablyFun
             try
             {
                 var entry = EmporiumEntry.Instance;
-                var inv = entry != null ? entry.trashcanInvElement : null;
-                if (inv == null)
-                {
-                    Debug.Log(Plugin.LogTag + " 走私垃圾桶：找不到垃圾桶库存，今晚没清");
-                    return 0;
-                }
 
-                System.Collections.Generic.List<GameItem> items = null;
-                try { items = GraphUtils.FindAllChildrenType<GameItem>(inv); }
-                catch { try { items = inv.childItems; } catch { } }
+                // ⚠ 2026-12-14 玩家「無垢」排查结论（反编译已复核）：不要用 `entry.trashcanInvElement`。
+                //   那是**只在造桶那一刻写一次**的缓存（唯一写入点 `MiscItemDirectory.cs:997`），
+                //   读档/换场景重建垃圾桶后它指向**上一局的旧实例**，枚举出来通常是空的
+                //   ⇒ 表现就是「清桶没反应」。原版 `PlayerStore.ClearTrash()`（:1996）自己也是
+                //   从 `EmporiumEntry.Instance.trashcan` **物品**往下遍历，而不是这个缓存。
+                //   统一走 `TrashInv`（活引用优先，且按原版口径从物品遍历）。
+                var items = TrashInv.Items(entry);
                 if (items == null)
                 {
                     Debug.Log(Plugin.LogTag + " 走私垃圾桶：取不到垃圾桶内容物列表，今晚没清");
+                    return 0;
+                }
+                if (items.Count == 0)
+                {
+                    Debug.Log(Plugin.LogTag + " 走私垃圾桶：垃圾桶本来就是空的，今晚没清");
                     return 0;
                 }
 
@@ -228,17 +231,26 @@ namespace TraitsProbablyFun
                     seen++;
                     try
                     {
-                        // ⚠ 判据**照抄原版** `PlayerStore.ClearTrash`（:2075）：
+                        // ⚠ 判据**照抄原版** `PlayerStore.ClearTrash`（:2004）：
                         //     if (!GeneralHelper.IsHazardousWaste(item) && !IsKeptInTrash(item)) { Destroy(); }
                         //   我第一版自己猜了 RADIOACTIVE 类型 + 暗格库存 id，两处都不对：
                         //   危险废料的真判据是 `GeneralHelper.IsHazardousWaste`；而「保留」判据
-                        //   `IsKeptInTrash`（:2083-2090）认的是 **`smuggler_bay_mod`**（走私暗格那个 mod
+                        //   `IsKeptInTrash`（:2012-2020）认的是 **`smuggler_bay_mod`**（走私暗格那个 mod
                         //   本体及其子物品），不是暗格库存 id。用错会把危险废料和暗格本体一起清掉。
                         if (GeneralHelper.IsHazardousWaste(it)) { hazard++; continue; }
-                        if (it.IsID("smuggler_bay_mod")) { kept++; continue; }
+                        // ⚠ 2026-12-16 深审补漏：原版「永不清理」白名单是**两条**，不是一条。
+                        //   反编译 `PlayerStore.IsNeverCleared`（PlayerStore.cs:2210-2216）：
+                        //       `if (!item.IsID("smuggler_bay_mod")) return HackedKeycardHelper.IsHackedKeycard(item); return true;`
+                        //   即：走私暗格本体 **或** 被黑钥匙卡（`HACKED_KEYCARD_TAG`）。
+                        //   而且 `IsKeptInTrash`（:2195-2208）还会**扫子项**：
+                        //       `foreach (child in FindAllChildrenType(item)) if (IsNeverCleared(child)) return true;`
+                        //   我们以前只认暗格本体 ⇒ 玩家丢进垃圾桶的**被黑钥匙卡会被直接销毁**（丢进度物品）。
+                        if (IsNeverCleared(it)) { kept++; continue; }
                         var keptParent = GraphUtils.FindParentType(it,
                             (GameItem parent) => parent.IsID("smuggler_bay_mod"));
                         if (keptParent != null) { kept++; continue; }
+                        // 子项里的「永不清理」物：整件都跳过（原版 IsKeptInTrash 同一口径）
+                        if (HasNeverClearedChild(it)) { kept++; continue; }
                         if (DestroyWithContents(it)) n++;
                         else failed++;
                     }
@@ -258,6 +270,37 @@ namespace TraitsProbablyFun
         /// 删掉一件物品**连同它的内含物**：容器（报废的箱子 / 背包 / 储藏格子）直接删会失败，
         /// 所以先把里面的东西递归删掉，再删容器本身。返回是否删除成功。
         /// </summary>
+        /// <summary>
+        /// 原版「永不清理」判据（`PlayerStore.IsNeverCleared`，PlayerStore.cs:2210-2216 反编译原件）：
+        ///   `!item.IsID("smuggler_bay_mod") ? HackedKeycardHelper.IsHackedKeycard(item) : true`
+        /// 即：走私暗格本体 **或** 被黑钥匙卡（`HACKED_KEYCARD_TAG`）。
+        /// </summary>
+        private static bool IsNeverCleared(GameItem it)
+        {
+            if (it == null) return false;
+            try { if (it.IsID("smuggler_bay_mod")) return true; } catch { }
+            try { if (HackedKeycardHelper.IsHackedKeycard(it)) return true; } catch { }
+            return false;
+        }
+
+        /// <summary>
+        /// 内部有没有「永不清理」物（原版 `IsKeptInTrash` 的第三段：扫子项，命中一件就整件保留）。
+        /// </summary>
+        private static bool HasNeverClearedChild(GameItem it)
+        {
+            if (it == null) return false;
+            System.Collections.Generic.List<GameItem> kids = null;
+            try { kids = GraphUtils.FindAllChildrenType<GameItem>(it); } catch { kids = null; }
+            if (kids == null || kids.Count == 0) return false;
+            for (int i = 0; i < kids.Count; i++)
+            {
+                var kid = kids[i];
+                if (kid == null || ReferenceEquals(kid, it)) continue;
+                if (IsNeverCleared(kid)) return true;
+            }
+            return false;
+        }
+
         private static bool DestroyWithContents(GameItem it)
         {
             if (it == null) return false;
@@ -280,6 +323,9 @@ namespace TraitsProbablyFun
                         //   顶层判据已经跳过它们，但容器一旦被销毁，容器里的暗格就没人保护了。
                         try { if (kid.IsID("smuggler_bay_mod")) continue; } catch { }
                         try { if (GeneralHelper.IsHazardousWaste(kid)) continue; } catch { }
+                        // 递归里同样要保住「永不清理」的第二类（被黑钥匙卡）；原版
+                        // `IsKeptInTrash` 扫子项时用的就是 `IsNeverCleared`，口径必须一致。
+                        try { if (IsNeverCleared(kid)) continue; } catch { }
                         try { kid.Destroy(); removed = true; } catch { }
                     }
                     if (!removed) break;
@@ -312,6 +358,27 @@ namespace TraitsProbablyFun
         internal static class RefreshUiAvailabilityPatch
         {
             private static void Postfix() { EnsureService("夜间面板刷新", false); }
+        }
+
+        /// <summary>
+        /// ⚠ 2026-12-14 玩家「無垢」二次反馈「垃圾桶清理好像并没有修复」的**真正根因**：
+        ///
+        /// `EndOfDayUIManager.RefreshUI()`（反编译 :102-137）**只更新金额与按钮状态，完全不重建服务行**；
+        /// 服务行是 `InitUI()`（:165-192）里一次性建的，而且建之前有一道
+        /// `if (!(!item.unlocked || flag)) BuildServiceRow(item);` —— **`unlocked == false` 的行直接不建**。
+        ///
+        /// 于是真实场景是：玩家晚上打开夜间面板时清洁服务还没勾 ⇒ 我们这一项 `unlocked=false`
+        /// ⇒ **那一行根本没被建出来**；玩家随后勾上清洁服务，`OnToggled → RefreshUI`
+        /// 只把 `unlocked` 改成 true，**行不会补建** ⇒ 玩家永远看不到「清除垃圾桶内物品」这个勾选框，
+        /// 自然「清理没生效」。换天再进来时才恢复正常（这也是它看起来"时好时坏"的原因）。
+        ///
+        /// 修法：在 `InitUI` 建行**之前**（Prefix）先把我们的服务与可用性同步好，
+        /// 这样每次打开面板，行都按当时的真实状态建出来。`EnsureService` 本身幂等。
+        /// </summary>
+        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.InitUI))]
+        internal static class InitUiSyncPatch
+        {
+            private static void Prefix() { EnsureService("夜间面板打开", false); }
         }
 
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.EndNight))]

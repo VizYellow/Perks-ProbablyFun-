@@ -74,6 +74,14 @@ namespace TraitsProbablyFun
             try { ItemLoadGuard.Install(); }
             catch (Exception e) { Debug.LogWarning(LogTag + " 物品加载兜底安装异常 " + e.Message); }
 
+            // ✅ 补丁自愈：框架是用 `Harmony.PatchAll(assembly)` 一次性挂的，**任何一个**补丁类
+            //   定不住目标（游戏版本变动 / 方法被删 / 重载变了）就会抛异常，**它之后的所有补丁全部不装**
+            //   —— 玩家看到的就是「好像挺多特性都失效了」「拾荒无人机又只有 2 格」这种成片失效。
+            //   这里扫一遍本程序集里所有 [HarmonyPatch] 类，把**还没挂上**的逐个单独补挂，
+            //   每个都独立 try/catch。已经挂上的跳过（避免重复叠加）。只补不改，最坏情况是多打几条日志。
+            try { PatchSelfHeal.Run(); }
+            catch (Exception e) { Debug.LogWarning(LogTag + " 补丁自愈扫描异常 " + e.Message); }
+
             // 设置页选项：界面放大开关（GameOptionRegistry 官方选项注册，显示在「显示」分区）
             try { ModOptions.Register(); }
             catch (Exception e) { Debug.LogWarning(LogTag + " 注册设置选项失败 " + e.Message); }
@@ -383,6 +391,8 @@ namespace TraitsProbablyFun
                 // 双向选择：读档后清掉「今天成交过的顾客实例 / 补进来的顾客」两个进程级静态集合
                 // （2026-12-14 深审 P2：旧实例引用跨档残留会误判成交/误清队列）
                 try { MutualChoice.ResetSession(); } catch { }
+                // 万能液体：`_attached` 是 HashSet<GameItem>（按引用比较），旧档实例跨档残留纯属泄漏
+                try { UniversalLiquid.ResetSession(); } catch { }
                 // 厂商副业：换天/读档把还没轮到的第二次上门丢掉后，读档时补排（幂等，货到即清标记）
                 try { Byproduct.EnsurePendingSecondVisits("读档"); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 厂商副业：读档补排失败 " + e.Message); }
                 // 配给站分站：读档补排（队列不进存档，周一/周日的人会丢；幂等）
