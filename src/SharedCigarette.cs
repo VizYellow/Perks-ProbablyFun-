@@ -1682,6 +1682,14 @@ namespace TraitsProbablyFun
             if (!ConsumeOne(pack)) return;
 
             _shared = client;
+            // ⚠ 2026-12-16 可靠性深检：`key` 是 `PlayerStore.currentClientInstance`，而反编译
+            //   `StoreClientInstance.CreateClientInstance()` 是 `new StoreClientInstance{...}`
+            //   —— **每位顾客都是新实例** ⇒ 这个集合在单局内**只增不减**（一局几百位顾客 = 几百条），
+            //   且每个条目都持有整条 `StoreClientInstance` 图（旧实例永远不会再被访问）。
+            //   加个上限：超过 600（远大于一局可能到场的顾客数）就整体清空。
+            //   清空的代价只是「极早期的顾客若又来了会被当成没抽过」—— 这种重访在原版里几乎不存在，
+            //   而且抽过烟本身有 `TemporaryBuying` 特征与 `_budgetBase` 兜着，不会双重给价。
+            if (_usedClients.Count >= 600) _usedClients.Clear();
             _usedClients.Add(key);
 
             try
