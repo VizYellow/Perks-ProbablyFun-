@@ -75,11 +75,55 @@ namespace TraitsProbablyFun
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkUniversalLiquid);
 
-        private static Func<GameItem, GameItem, bool> _may;
-        private static Func<GameItem, GameItem, bool> _can;
-        private static Action<GameItem, GameItem> _on;
         private static bool _built;
         private static bool _building;
+        private static int _tries;      // 补齐轮次（有上限，避免每件努特加都白跑四次目录工厂）
+
+        /// <summary>补齐尝试上限：超过就不再为「没进目录的工具」反复调目录工厂。</summary>
+        private const int MaxTries = 40;
+
+        // ⚠⚠ 2026-12-16（玩家 风染雨墨 / The Sheev 一类反馈「酒当工具的特性失效了」）：
+        //   原来的写法是「`EnsureDelegates()` 把四个工具的委托抓进**局部** mayList/canList/on，
+        //   拼成闭包存进 `_may/_can/_on`，然后 `_built = true`」，有两个致命点：
+        //     ① `_built = true` 只要**抓到任意一个**工具就会置位 —— 若那一刻其余工具还没进
+        //        `DirectoryMaster`（别的 mod 迟到注册 / 原版懒注册），这份**残缺**组合就被永久锁定，
+        //        之后任何 `Apply()` 都在 `if (!_built) return;` 直接返回，永远补不上；
+        //     ② 已经 Combine 到努特加身上的 `_may/_can/_on` 是**当时的闭包实例**，
+        //        即便日后重建出新的闭包，物品上那一份仍是旧的 → 补齐也不可能生效。
+        //   修法（结构性）：把实现放进**可变静态列表**，物品上挂的是**稳定包装器**
+        //   （`_mayStable/_canStable/_onStable`，只创建一次、永远同引用），包装器每次调用
+        //   现场遍历列表 ⇒ 后续补齐工具时，已挂好的努特加**自动**获得新用法，不需要重新 Combine，
+        //   也不会因为 `Delegate.Combine` 叠加而导致 `onThisTargetItemFunc` 触发两次。
+        private static readonly List<Func<GameItem, GameItem, bool>> _mayImpl = new List<Func<GameItem, GameItem, bool>>();
+        private static readonly List<Func<GameItem, GameItem, bool>> _canImpl = new List<Func<GameItem, GameItem, bool>>();
+        private static readonly List<Action<GameItem, GameItem>> _onImpl = new List<Action<GameItem, GameItem>>();
+        private static readonly HashSet<string> _sourced = new HashSet<string>();
+
+        private static readonly Func<GameItem, GameItem, bool> _mayStable = (s, t) =>
+        {
+            for (int i = 0; i < _mayImpl.Count; i++)
+            {
+                try { if (_mayImpl[i] != null && _mayImpl[i](s, t)) return true; } catch { }
+            }
+            return false;
+        };
+
+        private static readonly Func<GameItem, GameItem, bool> _canStable = (s, t) =>
+        {
+            for (int i = 0; i < _canImpl.Count; i++)
+            {
+                try { if (_canImpl[i] != null && _canImpl[i](s, t)) return true; } catch { }
+            }
+            return false;
+        };
+
+        private static readonly Action<GameItem, GameItem> _onStable = (s, t) =>
+        {
+            for (int i = 0; i < _onImpl.Count; i++)
+            {
+                try { if (_onImpl[i] != null) _onImpl[i](s, t); } catch { }
+            }
+        };
 
         /// <summary>
         /// 一次性把四个工具的「源物品侧」三个委托抓出来缓存。
@@ -89,8 +133,15 @@ namespace TraitsProbablyFun
         /// </summary>
         private static void EnsureDelegates()
         {
-            if (_built || _building) return;
+            // ⚠ 2026-12-16：守卫从 `if (_built || _building)` 改成「全齐了才彻底跳过」。
+            //   原因见字段区 `_mayImpl/_sourced` 的长注释：`_built` 原本只要抓到**一个**工具就置位，
+            //   一旦那一次只抓到部分（其它工具迟到注册），这一局就永远补不上，玩家看到的是
+            //   「酒当工具失效」。现在只要没凑齐就继续尝试，靠 `_sourced` 保证同一工具只并入一次。
+            if (_building) return;
+            if (_sourced.Count >= SourceToolIds.Length) return;
+            if (_tries >= MaxTries) return;
             _building = true;
+            _tries++;
             try
             {
                 // ⚠ 2026-12-14 玩家「忘记时间」：「万能液体不能对报废机器使用」。
@@ -99,15 +150,14 @@ namespace TraitsProbablyFun
                 //   （多播 Func 的返回值 = 最后一个订阅者）⇒ 四个工具里只有最后那个
                 //   （`module_extractor_advanced`）的判定真正生效，螺丝刀 / 等离子切割机 / 剪线钳的
                 //   目标判定全被吞掉。表现就是“有的目标能用、报废机器这类不能用”。
-                //   修法：逐个工具存进列表，自己做**OR 归约**（任一工具认这个目标即可）；
-                //   `onThisTargetItemFunc` 是 Action，本来就是全部执行，保持 Combine。
-                var mayList = new List<Func<GameItem, GameItem, bool>>();
-                var canList = new List<Func<GameItem, GameItem, bool>>();
-                Action<GameItem, GameItem> on = null;
+                //   修法：逐个工具存进**可变静态列表** `_mayImpl/_canImpl/_onImpl`，由稳定包装器
+                //   做 OR 归约（may/can）与顺序执行（on）。
                 var found = new List<string>();
+                var missing = new List<string>();
 
                 foreach (var id in SourceToolIds)
                 {
+                    if (_sourced.Contains(id)) continue;   // 已并入过：绝不重复 Combine 同一工具
                     GameItem tool = null;
                     try
                     {
@@ -119,42 +169,45 @@ namespace TraitsProbablyFun
                     }
                     if (tool == null)
                     {
-                        DiagSwitch.Warn(Plugin.LogTag + " 万能液体：工具 " + id + " 没造出来，这一条用法缺失");
+                        missing.Add(id);
                         continue;
                     }
 
-                    if (tool.mayThisTargetItemFunc != null) mayList.Add(tool.mayThisTargetItemFunc);
-                    if (tool.canThisTargetItemFunc != null) canList.Add(tool.canThisTargetItemFunc);
-                    on = (Action<GameItem, GameItem>)Delegate.Combine(on, tool.onThisTargetItemFunc);
+                    bool any = false;
+                    // 注意：`_mayImpl.Add` 必须让每件工具的委托**各占一格**，
+                    // 不能 Combine 成一个 —— 多播 Func 只会返回最后一个订阅者的结果。
+                    if (tool.mayThisTargetItemFunc != null) { _mayImpl.Add(tool.mayThisTargetItemFunc); any = true; }
+                    if (tool.canThisTargetItemFunc != null) { _canImpl.Add(tool.canThisTargetItemFunc); any = true; }
+                    if (tool.onThisTargetItemFunc != null) { _onImpl.Add(tool.onThisTargetItemFunc); any = true; }
+                    if (!any)
+                    {
+                        missing.Add(id);
+                        continue;
+                    }
+
+                    _sourced.Add(id);
                     found.Add(id);
                 }
 
-                if (mayList.Count == 0 || canList.Count == 0 || on == null)
+                if (_mayImpl.Count == 0 || _canImpl.Count == 0 || _onImpl.Count == 0)
                 {
-                    Debug.LogError(Plugin.LogTag + " 万能液体：一个工具的用法都没抓到，特质无效");
+                    Debug.LogError(Plugin.LogTag + " 万能液体：一个工具的用法都没抓到，特质无效"
+                                   + (missing.Count > 0 ? "（缺 " + string.Join("/", missing.ToArray()) + "）" : ""));
                     return;
                 }
 
-                _may = (s, t) =>
+                _built = true;   // 语义：至少并入了一个工具，`Apply` 可以挂稳定包装器了
+                if (found.Count > 0)
                 {
-                    for (int i = 0; i < mayList.Count; i++)
-                    {
-                        try { if (mayList[i] != null && mayList[i](s, t)) return true; } catch { }
-                    }
-                    return false;
-                };
-                _can = (s, t) =>
+                    DiagSwitch.Log(Plugin.LogTag + " 万能液体：已并入用法 " + string.Join("/", found.ToArray())
+                              + "（may/can 按 OR 归约，" + _canImpl.Count + " 条判定；累计 "
+                              + _sourced.Count + "/" + SourceToolIds.Length + "）");
+                }
+                if (missing.Count > 0)
                 {
-                    for (int i = 0; i < canList.Count; i++)
-                    {
-                        try { if (canList[i] != null && canList[i](s, t)) return true; } catch { }
-                    }
-                    return false;
-                };
-                _on = on;
-                _built = true;
-                DiagSwitch.Log(Plugin.LogTag + " 万能液体：已并入用法 " + string.Join("/", found.ToArray())
-                          + "（may/can 按 OR 归约，" + canList.Count + " 条判定）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 万能液体：这些工具这次还不在目录里（下次 Apply 再补）："
+                                    + string.Join("/", missing.ToArray()));
+                }
             }
             catch (Exception e)
             {
@@ -185,6 +238,9 @@ namespace TraitsProbablyFun
         internal static void ResetSession()
         {
             try { _attached.Clear(); } catch { }
+            // 补齐轮次也复位：换档/读档后允许重新尝试（`_sourced`/`_mayImpl` 等保持不清，
+            // 已并入的用法对所有实例通过稳定包装器继续生效）。
+            try { _tries = 0; } catch { }
         }
 
         /// <summary>把四个工具的用法并到一瓶努特加上（幂等，靠 <see cref="Tag"/> + `_attached` 双保险）。</summary>
@@ -206,9 +262,11 @@ namespace TraitsProbablyFun
                 //（原版 `AnimalMarkHelper.cs:147/164` 给「笔」也是同一手法）。EnableTag 幂等。
                 try { if (!item.IsTag("TOOLBOX_ITEM_TAG")) item.EnableTag("TOOLBOX_ITEM_TAG"); } catch { }
                 _attached.Add(item);
-                item.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.mayThisTargetItemFunc, _may);
-                item.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.canThisTargetItemFunc, _can);
-                item.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(item.onThisTargetItemFunc, _on);
+                // 挂的是**稳定包装器**（同引用、只创建一次），内部现场遍历 `_mayImpl/_canImpl/_onImpl`
+                // ⇒ 日后补齐工具时这瓶努特加自动获得新用法，不需要重新 Combine，也不会叠加触发。
+                item.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.mayThisTargetItemFunc, _mayStable);
+                item.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.canThisTargetItemFunc, _canStable);
+                item.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(item.onThisTargetItemFunc, _onStable);
                 DiagSwitch.Log(Plugin.LogTag + " 万能液体：这瓶努特加现在能当螺丝刀/等离子切割机/剪线钳/模组提取器用");
             }
             catch (Exception e)
