@@ -449,7 +449,7 @@ dsp_double_minded_bonus,Sesso corrispondente
 dsp_berserker_name,Berserker
 dsp_berserker_description,La polvere dei sogni ti fa sonnambulare di notte. Le ferite lievi non ostacolano le tue azioni.
 dsp_vampire_name,Vampiro
-dsp_vampire_description,"Devi bere periodicamente una sacca di sangue o mangiare carne cruda di mammifero, altrimenti subisci -8% di penalita sugli scambi. Il sangue blu ti concede il perk Bonus di apertura. Questa dipendenza non e curabile."
+dsp_vampire_description,"Se non bevi periodicamente una sacca di sangue o non mangi carne cruda di mammifero, subisci 8% di penalita sugli scambi. Il sangue blu ti concede il perk Bonus di apertura. Questa dipendenza si cura dopo 14 giorni consecutivi senza fare nottata."
 dsp_vampire_penalty,Sete
 dsp_vampire_bc_soon,Vampiro: sete tra {0} giorno/i
 dsp_vampire_bc_now,Vampiro: assetato

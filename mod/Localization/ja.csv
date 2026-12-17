@@ -449,7 +449,7 @@ dsp_double_minded_bonus,性別一致
 dsp_berserker_name,バーサーカー
 dsp_berserker_description,夢の粉を服用すると夜に夢遊する。軽傷は行動を妨げない。
 dsp_vampire_name,吸血鬼
-dsp_vampire_description,"定期的に血液バッグを飲むか、哺乳類の生肉を食べなければ、取引に-8%のペナルティを受ける。青い血を飲むと「開幕ボーナス」特性を獲得する。この依存症は治せない。"
+dsp_vampire_description,定期的に血液バッグを飲むか、哺乳類の生肉を食べないと、取引に8%のペナルティを受ける。青い血を飲むと「開幕ボーナス」特性を獲得する。この依存症は14日間連続で夜更かししなければ治癒する。
 dsp_vampire_penalty,渇き
 dsp_vampire_bc_soon,吸血鬼：{0}日後に渇き
 dsp_vampire_bc_now,吸血鬼：渇き中

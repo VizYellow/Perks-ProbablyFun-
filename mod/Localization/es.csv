@@ -449,7 +449,7 @@ dsp_double_minded_bonus,Genero coincidente
 dsp_berserker_name,Berserker
 dsp_berserker_description,El polvo de sueños te hace sonámbulo por la noche. Las heridas leves no obstaculizan tus acciones.
 dsp_vampire_name,Vampiro
-dsp_vampire_description,"Debes beber una bolsa de sangre o comer carne cruda de mamifero con regularidad; si no, sufres un -8% de penalizacion comercial. La sangre azul te concede el perk Bono de apertura. Esta adiccion no se puede curar."
+dsp_vampire_description,"Si no bebes una bolsa de sangre o comes carne cruda de mamifero con regularidad, sufres un 8% de penalizacion comercial. La sangre azul te concede el perk Bono de apertura. Esta adiccion se cura tras 14 dias consecutivos sin trasnochar."
 dsp_vampire_penalty,Sed
 dsp_vampire_bc_soon,Vampiro: sed en {0} día(s)
 dsp_vampire_bc_now,Vampiro: sediento

@@ -449,7 +449,7 @@ dsp_double_minded_bonus,Zgodna plec
 dsp_berserker_name,Berserker
 dsp_berserker_description,"Zażycie pyłu snów sprawia, że lunatykujesz nocą. Lekkie rany nie utrudniają twoich działań."
 dsp_vampire_name,Wampir
-dsp_vampire_description,"Musisz regularnie wypijac worek krwi albo jesc surowe mieso ssakow, inaczej ponosisz -8% kary handlowej. Niebieska krew daje ci perk Premia na otwarcie. Tego nalogu nie da sie wyleczyc."
+dsp_vampire_description,"Jesli nie pijesz regularnie worka krwi ani nie jesz surowego miesa ssakow, ponosisz 8% kary handlowej. Niebieska krew daje ci perk Premia na otwarcie. Ten nalog zostaje wyleczony po 14 kolejnych dniach bez zarwania nocy."
 dsp_vampire_penalty,Pragnienie
 dsp_vampire_bc_soon,Wampir: pragnienie za {0} dzień/dni
 dsp_vampire_bc_now,Wampir: spragniony

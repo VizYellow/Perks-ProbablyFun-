@@ -449,7 +449,7 @@ dsp_double_minded_bonus,Sexe correspondant
 dsp_berserker_name,Berserker
 dsp_berserker_description,La poussière de rêve vous fait somnambuler la nuit. Les blessures légères ne gênent pas vos actions.
 dsp_vampire_name,Vampire
-dsp_vampire_description,"Vous devez regulierement boire une poche de sang ou manger de la viande crue de mammifere, sinon vous subissez -8% de penalite d'echange. Le sang bleu vous accorde le perk Bonus d'ouverture. Cette addiction est incurable."
+dsp_vampire_description,"Si vous ne buvez pas regulierement une poche de sang ou ne mangez pas de la viande crue de mammifere, vous subissez 8% de penalite d'echange. Le sang bleu vous accorde le perk Bonus d'ouverture. Cette addiction est guerie apres 14 jours consecutifs sans nuit blanche."
 dsp_vampire_penalty,Soif
 dsp_vampire_bc_soon,Vampire : soif dans {0} jour(s)
 dsp_vampire_bc_now,Vampire : assoiffé

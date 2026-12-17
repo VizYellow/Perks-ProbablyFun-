@@ -38,6 +38,16 @@ namespace TraitsProbablyFun
         internal const int PenaltyPercent = 8;
         private const int ThirstDays = 3;
         private const string LastBloodDayKey = "dsp_vampire_last_blood_day";
+
+        /// <summary>
+        /// owner 2026-12-17 新稿：连续 14 天不熬夜（游戏里=夜里不外出，见 <see cref="AdvanceCureStreak"/>）
+        /// 后治愈吸血鬼成瘾。
+        /// </summary>
+        private const int CureDays = 14;
+        /// <summary>连续「不外出」的天数（存档键）。</summary>
+        private const string DryStreakKey = "dsp_vampire_dry_streak";
+        /// <summary>最近一次已计入连续天数的 dayCounter（防止同一天重复计数/读档重复计）。</summary>
+        private const string DryDayKey = "dsp_vampire_dry_day";
         /// <summary>
         /// 2026-11-30 owner 新稿：吸蓝血给的是「**开门红**」。
         /// （旧版给原版「舌灿莲花」`diplomatic` 并于饥渴时收回；新稿换掉，互斥也随之取消。）
@@ -483,6 +493,107 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 吸血鬼：加交易惩罚失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 连续 14 天不熬夜治愈（owner 2026-12-17）
+
+        /// <summary>
+        /// 「熬夜」在本游戏里的现成口径 = **夜里外出**（去 AfterhourLocation）。
+        /// 反编译依据（_global\MapUIManager.cs:276-277，`OnGoingOutside`）：
+        ///   `PlayerStore.Instance.healthData.wentToAfterhoursLastNight = true;`
+        ///   `PlayerStore.Instance.lastAfterhourOutingDay = StoreStation.Instance.dayCounter;`
+        /// 而 `StoreShutterButton.EndAndClose`（_global\StoreShutterButton.cs:221）在每天关店时把
+        /// `wentToAfterhoursLastNight = false` 清掉 —— 所以到睡觉那一刻（EndNight → healthData.OnSleep）
+        /// 这个 bool 就是「今晚有没有外出」。
+        ///
+        /// 计数时机与**原版成瘾治愈同款**：`HealthData.OnSleep()`（_global\HealthData.cs:249-299，
+        /// 原版 nicotine/alcohol/narcotic 的 20 天自愈就在这里做；由 EndNight 调，PlayerStore.cs:1750）。
+        /// 一晚一次；再用 `DryDayKey` 记下已计入的 dayCounter，重复调用/读档不会重复计数。
+        /// 中途外出一天 → 计数清零。
+        /// </summary>
+        [HarmonyPatch(typeof(HealthData), nameof(HealthData.OnSleep))]
+        internal static class SleepCurePatch
+        {
+            private static void Postfix()
+            {
+                try { AdvanceCureStreak(); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 吸血鬼：治愈计数失败 " + e.Message); }
+            }
+        }
+
+        private static void AdvanceCureStreak()
+        {
+            if (!Active) return;
+            var store = PlayerStore.Instance;
+            if (store == null) return;
+
+            int today = Today;
+            int lastCounted = ModData.GetInt(DryDayKey, int.MinValue);
+            if (lastCounted == today) return;      // 这一天已经计过（防重复）
+
+            bool wentOut = false;
+            try
+            {
+                wentOut = store.healthData != null && store.healthData.wentToAfterhoursLastNight;
+                if (!wentOut) wentOut = store.lastAfterhourOutingDay == today;
+            }
+            catch { }
+
+            int streak = ModData.GetInt(DryStreakKey, 0);
+            if (wentOut) streak = 0;
+            else streak++;
+
+            ModData.SetInt(DryStreakKey, streak);
+            ModData.SetInt(DryDayKey, today);
+            DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：连续不熬夜 " + streak + "/" + CureDays
+                       + " 天（第 " + today + " 天，今晚" + (wentOut ? "外出→清零" : "未外出") + "）");
+
+            if (streak >= CureDays) CureAddiction();
+        }
+
+        /// <summary>连续 14 天不熬夜 → 治愈：移除特质并清掉场上残留的惩罚特征。</summary>
+        private static void CureAddiction()
+        {
+            try
+            {
+                // 先清场上惩罚特征：特质一摘 Active 变 false，ApplyOne 会提前 return，不清就永久残留。
+                StripPenaltyFeatures();
+                StartingPerk.RemovePerk(StartingOptions.PerkVampire);
+                ModData.SetInt(DryStreakKey, 0);
+                DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：连续 " + CureDays + " 天不熬夜，成瘾已治愈（特质已移除）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 吸血鬼：治愈失败 " + e.Message);
+            }
+        }
+
+        /// <summary>把全店所有物品上的吸血鬼惩罚特征摘掉（治愈时用；与 ApplyOne 的清理同源）。</summary>
+        private static void StripPenaltyFeatures()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+                // isOwn:false —— 顾客柜台上未售出的货也可能挂着惩罚特征（ApplyOne 的 buying 分支）
+                var all = store.FindAllItem(false);
+                if (all == null) return;
+                for (int i = 0; i < all.Count; i++)
+                {
+                    var it = all[i];
+                    if (it == null) continue;
+                    try
+                    {
+                        it.RemoveItemFeatureByID(FeatureBuy);
+                        it.RemoveItemFeatureByID(FeatureSell);
+                    }
+                    catch { }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 吸血鬼：清理惩罚特征失败 " + e.Message);
             }
         }
 
