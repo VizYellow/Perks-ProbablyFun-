@@ -77,9 +77,18 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>房价翻倍：只在「基础价」分支翻，预付版内部会再调基础价，避免双重翻倍。</summary>
+        /// <remarks>
+        /// 2026-12-17（玩家：装了 TZ 特质合集后，点「泡沫经济」（售价每周 +5%）或「精装修」（房价 +30%）时，
+        /// 第三东京的 ×2 没生效/没乘到它们加高的房价上）：
+        /// 别的 mod（TZ Trait Pack 的 FurnishedPricePatch / SixSevenPropertyPatch）同样在
+        /// `GetStoreBuyPrice` 的 Postfix 里改 `__result`。同优先级时后挂载的后跑，我们的 ×2 可能先跑，
+        /// 被后续的加减价吞掉（TZ 的 67开局：__result + 676767 - base 是加法）或没乘到它们最终的价格上。
+        /// Harmony 约定：postfix 优先级越低越晚跑 ⇒ 用 Priority.Last，保证 ×2 乘在最终价上。
+        /// </remarks>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetStoreBuyPrice))]
         internal static class StoreBuyPricePatch
         {
+            [HarmonyPriority(Priority.Last)]
             private static void Postfix(ref int __result, bool applyDownPayment)
             {
                 if (!Active) return;
