@@ -161,12 +161,32 @@ namespace TraitsProbablyFun
                 var blueprint = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
                 if (blueprint == null) return;
 
-                bool buying = !GeneralHelper.IsItemOwned(item)
-                              && (blueprint.clientIntent == StoreClient.ClientIntent.SELL
-                                  || blueprint.clientIntent == StoreClient.ClientIntent.SELLNBUY);
+                // ⚠ 2026-12-17 与千千静听同源修复（玩家报千千静听「5% 奖励有时反过来变惩罚」）：
+                //   原版价格修正对买入/卖出同号累加，方向判错就会加价。照原版成瘾/不善议价惩罚的分支：
+                //     买入：!自有 && (SELL || SELLNBUY) → TemporaryBuying -5%；卖出：自有 && (BUY || SELLNBUY) → TemporarySelling +5%；
+                //     其余不进任何分支，不挂（有旧特征就摘）。
+                bool owned;
+                try { owned = GeneralHelper.IsItemOwned(item); } catch { owned = false; }
+                var intent = blueprint.clientIntent;
+                bool sellBranch = owned && (intent == StoreClient.ClientIntent.BUY
+                                            || intent == StoreClient.ClientIntent.SELLNBUY);
+                bool buyBranch = !owned && (intent == StoreClient.ClientIntent.SELL
+                                            || intent == StoreClient.ClientIntent.SELLNBUY);
+                if (!sellBranch && !buyBranch)
+                {
+                    try
+                    {
+                        item.RemoveItemFeatureByID(FeatureBuy);
+                        item.RemoveItemFeatureByID(FeatureSell);
+                    }
+                    catch { }
+                    return;
+                }
+                bool buying = buyBranch;
 
                 string id = buying ? FeatureBuy : FeatureSell;
-                item.RemoveItemFeatureByID(id);
+                item.RemoveItemFeatureByID(FeatureBuy);
+                item.RemoveItemFeatureByID(FeatureSell);
 
                 var feature = new ItemFeature(buying
                     ? ItemFeature.FeatureType.TemporaryBuying

@@ -367,12 +367,39 @@ namespace TraitsProbablyFun
                 var blueprint = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
                 if (blueprint == null) return;   // 顾客还没来 → 判不出买卖方向，等 ② / ③ 触发
 
-                bool buying = !GeneralHelper.IsItemOwned(item)
-                              && (blueprint.clientIntent == StoreClient.ClientIntent.SELL
-                                  || blueprint.clientIntent == StoreClient.ClientIntent.SELLNBUY);
+                // ⚠ 2026-12-17 玩家报「千千静听有时提供的 5% 交易奖励会反过来变成惩罚」。
+                //   旧写法把「不是买入分支」一律当卖出（+5%），但原版的价格修正对买入/卖出同号累加
+                //   （AccumulateFeatureStages：marketMult += GetCurrentValueMod()，不分 featureType），
+                //   所以只要 intent 与持有状态不匹配——BUY 顾客 + 非自有物品、SELL 顾客 + 自有物品、
+                //   或 DIALOGUE/BARTER 等其它 intent——就会给实际被买入的物品挂上 TemporarySelling +5%，
+                //   价格反而涨 5%（= 惩罚）。
+                //   现在照原版成瘾/不善议价惩罚的分支口径（GameItem.cs:2044-2052 / 2116-2120）：
+                //     · 买入（我方买）：!自有 && (SELL || SELLNBUY) → TemporaryBuying，-5%（更便宜）
+                //     · 卖出（我方卖）： 自有 && (BUY  || SELLNBUY) → TemporarySelling，+5%（卖更多）
+                //     · 其余不进任何分支：不挂（有旧特征就摘掉）。
+                bool owned;
+                try { owned = GeneralHelper.IsItemOwned(item); } catch { owned = false; }
+                var intent = blueprint.clientIntent;
+                bool sellBranch = owned && (intent == StoreClient.ClientIntent.BUY
+                                            || intent == StoreClient.ClientIntent.SELLNBUY);
+                bool buyBranch = !owned && (intent == StoreClient.ClientIntent.SELL
+                                            || intent == StoreClient.ClientIntent.SELLNBUY);
+                if (!sellBranch && !buyBranch)
+                {
+                    try
+                    {
+                        item.RemoveItemFeatureByID(FeatureBuy);
+                        item.RemoveItemFeatureByID(FeatureSell);
+                    }
+                    catch { }
+                    return;
+                }
+                bool buying = buyBranch;
 
                 string id = buying ? FeatureBuy : FeatureSell;
-                item.RemoveItemFeatureByID(id);
+                // 两个方向的特征都先摘掉，避免方向切换时旧特征残留（两个同号累加会变成 ±10%）。
+                item.RemoveItemFeatureByID(FeatureBuy);
+                item.RemoveItemFeatureByID(FeatureSell);
 
                 var feature = new ItemFeature(buying
                     ? ItemFeature.FeatureType.TemporaryBuying
