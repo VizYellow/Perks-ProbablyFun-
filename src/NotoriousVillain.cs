@@ -297,12 +297,34 @@ namespace TraitsProbablyFun
                         DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：一贫如洗开局，延迟到 HandleNewGamePerk 后发钱");
                         return;   // 不清账本不发钱，让 HandleNewGamePerkPostfix 全权处理
                     }
-                    // ⚠ 顺序不能反：先清账本，再发钱（#95）。清完 ReadPaidCash 返回 -1，
-                    //   本局必然补一次全额；补完立刻写账本，不会重复。
+                    // ⚠ 2026-12-17 玩家 SummersSirius：「知名恶棍对其他 mod 添加的开局无法起效」。
+                    //   原来在这里（StartNewGame 后置）就发钱；紧接着 AddStartingItem → NewGameData.HandleInitialItem
+                    //   会跑其它 mod 的 StartingScenario.onStart（NewGameData.cs:356-377）。若 onStart 重写
+                    //   playerCash（例如直接赋值成固定的开局现金），先发的钱会被覆盖；而金额账本已记为「已发」，
+                    //   之后 HandleNewGamePerk / 开门的补差都算出 diff=0，于是一分钱都拿不到。
+                    //   改法：这里只清账本、不发钱；等 onStart 跑完，由 OnNewGameStarted →
+                    //   StartingOptions.OnNewGame 的「OnNewGame 补差」发；HandleNewGamePerk 后置与
+                    //   InitialSave 后置（新增）各再兜一次差额（GrantAtStart 按金额账本幂等）。
                     ResetLedger("新局开始（StartNewGame 后置）");
-                    GrantAtStart("开局（StartNewGame 后置，早于 InitialSave）");
+                    DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：开局发放延迟到 OnNewGameStarted / HandleNewGamePerk / InitialSave（等其它 mod 的 onStart 先跑完）");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 知名恶棍：开局发放失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>
+        /// 第三道兜底（2026-12-17）：`InitialSave` 前最后对一次账。
+        /// 新局只有 `EmporiumEntry.cs:392` 这一处调 InitialSave，且它在 `HandleNewGamePerk()` 之后；
+        /// 若别的 mod 在 HandleNewGamePerk 的 postfix 里才加特质/改现金，到这里也跑完了。
+        /// `GrantAtStart` 按金额账本补差（幂等），diff=0 时什么都不做。
+        /// </summary>
+        [HarmonyLib.HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.InitialSave))]
+        internal static class InitialSavePostfix
+        {
+            private static void Postfix()
+            {
+                try { GrantAtStart("InitialSave 兜底（新局存档前）"); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 知名恶棍：InitialSave 兜底失败 " + e.Message); }
             }
         }
 
