@@ -35,7 +35,8 @@ namespace TraitsProbablyFun
         internal static bool Active => StartingOptions.Has(PerkId);
 
         // ---------------------------------------------------------------- 数值口径（owner 定稿）
-        private const int BaseQuota = 200;             // 初始食品配额
+        // 2026-12-17 owner：「配给站分站开局不应该额外获得配给券余额」——不再发放初始配额。
+        //   配额只来自周结算（WeeklyGrowth + 交易额 5% + 商人 10%）、捐赠、回收。
         private const int WeeklyGrowth = 20;           // 每周 +20
         private const float SalesShare = 0.05f;        // 总交易额的 5%
         private const int CapPerWeek = 40;             // 上面那 5% 封顶 = 周数 × 40
@@ -172,16 +173,18 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>开局把配额设到 200（一次性，存档标记幂等）。</summary>
+        /// <summary>
+        /// 开局初始化（一次性，存档标记幂等）。
+        /// 2026-12-17 owner：「配给站分站开局不应该额外获得配给券余额」——只落标记、不发配额。
+        /// </summary>
         internal static void EnsureInit()
         {
             try
             {
                 if (!Active) return;
                 if (ModData.GetBool(InitKey, false)) return;
-                AddBalance(BaseQuota);
                 ModData.SetBool(InitKey, true);
-                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额 → " + BaseQuota);
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局不发放配额（配额只来自周结算/捐赠/回收）");
             }
             catch { }
         }
@@ -373,6 +376,8 @@ namespace TraitsProbablyFun
         {
             try
             {
+                int beforeBalance = GetBalance();
+                int beforeCash = Cash();
                 int tookBalance = SpendBalance(amount);
                 int rest = amount - tookBalance;
                 if (rest > 0)
@@ -384,8 +389,11 @@ namespace TraitsProbablyFun
                 int targetValue = (int)Math.Round(amount / DeliveryPrice);   // = amount × 1.25
                 int given = GiveFood(targetValue);
 
-                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：购买 " + amount + "（余额 " + tookBalance
-                               + " + 现金 " + rest + "）→ 目标价值 " + targetValue + "，实给价值 " + given);
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：购买 amount=" + amount
+                               + " 配额 " + beforeBalance + "→" + GetBalance()
+                               + " 现金 " + beforeCash + "→" + Cash()
+                               + "（扣余额 " + tookBalance + " + 现金 " + rest + "）"
+                               + " 目标价值 " + targetValue + " 实给 " + given);
 
                 // 还有配额就再问一轮（owner：「还有需要吗」→ 回到同一组选项）。
                 // ⚠⚠ 2026-12-17 修：**不许在 choiceAction 里直接 StartDialogue**。
