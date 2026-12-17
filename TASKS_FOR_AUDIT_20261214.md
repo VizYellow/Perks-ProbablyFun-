@@ -319,7 +319,8 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 
 **改动说明语言修复 + 带上 19:52–20:02 的 5 个修复。**
 
-- 事故：0.9.932 发版时跑 `--note-lang` 逐语提交公告，Steam 更新公告**并不按语言分开存**，循环里最后一次 `SubmitItemUpdate` 把默认公告覆盖了（线上 0.9.932 的公告变成了 brazilian/葡语，玩家看到的是西班牙语/葡语）。**以后禁止用 `--note-lang` 提交公告**，只走 `workshop.json` 的 `changeNote`（English）。
+- 事故：0.9.932 发版时跑 `--note-lang` 逐语提交公告，默认公告被 brazilian（葡语）盖掉了（玩家看到的是西语/葡语）。排查结论：`--note-lang` 逐语公告可以用（上传器本来就有该渠道），但它会覆盖默认公告；**正确顺序：先 `--note-lang <changenotes> --note-only`，最后再跑一次主提交**（不带 --note-lang）恢复默认公告。
+- 0.9.933 的默认公告补成中英双语（`_tools/update-changenote-09933-zh.py`），12 语 `changenotes/*.txt` 顶部前置 0.9.933（`_tools/prepend-changenote-09933.py`），`--note-lang` 11 语全部 k_EResultOK，随后主提交重设默认公告 k_EResultOK。
 - 本次只跑主提交（`WorkshopUploader.exe --id 3834226532 -w …`），`workshop.json.changeNote` / `changeNote.txt` 顶部写入 0.9.933 English 条目（`_tools\bump-changenote-09933-workshop-json.py`）。
 - 版本 0.9.933；提交 `a4e2ea3`；`SubmitItemUpdate -> k_EResultOK`；线上 size **1870073** = 本地 content 总字节（122 文件）；vis=Public；线上 changelog 已确认 0.9.933 英文条目。
 - 门禁：277 唯一补丁目标 / 属性块 465 / 0 警告 0 错误；三处 manifest 一致（0.9.933）；DLL 哈希 mod\=content\=`1DF2F1F7D3FD3E9A`（游戏 Mods\ 副本因游戏进程占用未覆盖，仍为旧 DLL）。
