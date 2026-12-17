@@ -591,6 +591,10 @@ dsp_vampire_ate_meat,"Te comes un trozo de carne cruda."
 
 dsp_ration_branch_name,Sucursal de racionamiento
 dsp_ration_branch_description,Los lunes un repartidor de raciones vende comida y bebida al por mayor con un 20% de descuento fijo (primero se gasta el saldo de cupones). Los domingos un reciclador compra comida con un 30% de descuento fijo y paga en créditos.
+dsp_mysophobia_name,Misofobia
+dsp_mysophobia_description,"No puedes elegir rasgos negativos. Gracias a un curso de meditación, ya has purificado tu cuerpo y tu mente. Debido al anuncio de un patrocinador, este rasgo se muestra como un rasgo positivo."
+dsp_low_interest_loan_name,Préstamo de bajo interés
+dsp_low_interest_loan_description,El límite inferior de tus puntos de crédito es -500 en lugar de 0. Los saldos de puntos de crédito por debajo de 0 generan un 10 % de interés diario.
 dsp_ration_courier_hello,La ración de comida de esta semana ha llegado. Te quedan {0} de cuota. ¿Cuánto quieres comprar?
 dsp_ration_courier_again,¿Algo más? Aún te quedan {0} de cuota.
 dsp_ration_choice_none,"No, gracias"

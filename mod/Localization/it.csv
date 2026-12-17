@@ -584,6 +584,10 @@ dsp_vampire_ate_meat,"Mangi un pezzo di carne cruda."
 
 dsp_ration_branch_name,Filiale di razionamento
 dsp_ration_branch_description,"Il lunedì un corriere del razionamento vende cibo e bevande sfuse con uno sconto fisso del 20% (si consuma prima il saldo dei buoni). La domenica un riciclatore ricompra il cibo con uno sconto fisso del 30%, pagando in crediti."
+dsp_mysophobia_name,Misofobia
+dsp_mysophobia_description,"Non puoi scegliere tratti negativi. Grazie a un corso di meditazione, hai già purificato corpo e mente. A causa della pubblicità di uno sponsor, questo tratto viene mostrato come tratto positivo."
+dsp_low_interest_loan_name,Prestito a basso interesse
+dsp_low_interest_loan_description,Il limite inferiore dei tuoi punti credito è -500 invece di 0. I saldi di punti credito sotto lo 0 generano un interesse giornaliero del 10%.
 dsp_ration_courier_hello,La razione di cibo di questa settimana è arrivata. Ti restano {0} di quota. Quanto vuoi comprare?
 dsp_ration_courier_again,Altro? Ti restano ancora {0} di quota.
 dsp_ration_choice_none,"No, grazie"

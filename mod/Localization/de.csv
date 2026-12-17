@@ -591,6 +591,10 @@ dsp_vampire_ate_meat,"Du isst ein Stueck rohes Fleisch."
 
 dsp_ration_branch_name,Rationierungs-Nebenstelle
 dsp_ration_branch_description,"Montags kommt ein Rationierungsbote und verkauft Massenware an Essen und Getränken mit festen 20% Rabatt (Gutscheinguthaben wird zuerst verbraucht). Sonntags kommt ein Verwetter und kauft Essen mit festen 30% Abschlag zurück, bezahlt in Credits."
+dsp_mysophobia_name,Putzfimmel
+dsp_mysophobia_description,Du kannst keine negativen Merkmale wählen. Dank eines Meditationskurses hast du Körper und Geist bereits gereinigt. Aufgrund der Werbung eines Sponsors wird dieses Merkmal als positives Merkmal angezeigt.
+dsp_low_interest_loan_name,Niedrigzinsdarlehen
+dsp_low_interest_loan_description,Deine Untergrenze für Kreditpunkte beträgt -500 statt 0. Kreditpunktesalden unter 0 verursachen 10% Tageszinsen.
 dsp_ration_courier_hello,Die Essensration dieser Woche ist da. Du hast noch {0} Essensquote. Wie viel möchtest du kaufen?
 dsp_ration_courier_again,Noch etwas? Du hast noch {0} Essensquote.
 dsp_ration_choice_none,"Nein, danke"

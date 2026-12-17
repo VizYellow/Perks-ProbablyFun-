@@ -591,6 +591,10 @@ dsp_vampire_ate_meat,생고기를 먹었습니다.
 
 dsp_ration_branch_name,배급소 분소
 dsp_ration_branch_description,월요일에는 배급 배달원이 와서 식품과 음료를 대량으로 일률 20% 할인해 판매합니다(배급권 잔액에서 먼저 차감). 일요일에는 회수원이 와서 식품을 일률 30% 할인해 매입합니다(크레딧 지불).
+dsp_mysophobia_name,결벽증
+dsp_mysophobia_description,부정적인 특성을 선택할 수 없습니다. 명상 과정을 통해 이미 몸과 마음을 정화했습니다. 스폰서의 광고로 인해 이 특성은 긍정적인 특성으로 표시됩니다.
+dsp_low_interest_loan_name,저금리 대출
+dsp_low_interest_loan_description,크레딧 포인트 하한이 0이 아닌 -500이 됩니다. 0 미만의 크레딧 포인트 잔액에는 일일 10%의 이자가 발생합니다.
 dsp_ration_courier_hello,이번 주 식품 배급이 도착했습니다. 남은 식품 할당량은 {0}입니다. 얼마나 구매하시겠습니까?
 dsp_ration_courier_again,더 필요하신가요? 남은 식품 할당량은 {0}입니다.
 dsp_ration_choice_none,필요 없습니다

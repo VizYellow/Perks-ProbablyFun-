@@ -583,6 +583,10 @@ dsp_vampire_ate_meat,"You eat a piece of raw meat."
 
 dsp_ration_branch_name,Ration Station Branch
 dsp_ration_branch_description,"On Mondays a ration courier visits and sells bulk food and drinks at a flat 20% discount (coupon balance is spent first). On Sundays a recycler visits and buys food back at a flat 30% discount, paying in credits."
+dsp_mysophobia_name,Mysophobia
+dsp_mysophobia_description,"You cannot pick negative traits. Thanks to a meditation course, you have purified your body and mind. Due to a sponsor's advertisement, this trait is displayed as a positive trait."
+dsp_low_interest_loan_name,Low-interest loan
+dsp_low_interest_loan_description,Your credit point floor is -500 instead of 0. Credit point balances below 0 accrue 10% daily interest.
 dsp_ration_courier_hello,This week's food ration has arrived. You have {0} food quota left. How much would you like to buy?
 dsp_ration_courier_again,Anything else? You still have {0} food quota.
 dsp_ration_choice_none,"No, thanks"

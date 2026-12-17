@@ -591,6 +591,10 @@ dsp_vampire_ate_meat,生肉を食べた。
 
 dsp_ration_branch_name,配給所分所
 dsp_ration_branch_description,月曜に配給の配達員が来て、食料と飲料を大量に一律2割引で売る（先に配給券の残高から引かれる）。日曜に回収員が来て、食料を一律3割引で買い取る（クレジット払い）。
+dsp_mysophobia_name,潔癖症
+dsp_mysophobia_description,否定的な特性を選択できません。瞑想コースのおかげで、心身はすでに浄化されています。スポンサーの広告により、この特性は肯定的な特性として表示されます。
+dsp_low_interest_loan_name,低金利ローン
+dsp_low_interest_loan_description,クレジットポイントの下限が 0 ではなく -500 になります。0 未満のクレジットポイント残高には日利 10% が発生します。
 dsp_ration_courier_hello,今週の食料配給が届きました。残りの食品配额は{0}です。いくつ買いますか？
 dsp_ration_courier_again,まだ必要ですか？残りの食品配额は{0}です。
 dsp_ration_choice_none,要らない

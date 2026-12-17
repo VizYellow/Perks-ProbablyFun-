@@ -582,6 +582,10 @@ dsp_vampire_ate_meat,你吃下了一块生肉。
 
 dsp_ration_branch_name,配给站分站
 dsp_ration_branch_description,配给站送货员会在周一上门以固定八折出售大量食品饮料（优先以配给券余额支付）。配给站回收员会在周日以固定七折回收食品（以信用点支付）。
+dsp_mysophobia_name,洁癖
+dsp_mysophobia_description,无法选择负面特质。因为通过冥想课程，你已经净化了身心。由于赞助商的广告，本特质显示为正面特质。
+dsp_low_interest_loan_name,低息贷款
+dsp_low_interest_loan_description,你的信用点下限为 -500 而非 0 点。低于 0 点的信用点余额会产生 10% 的日利息。
 dsp_ration_courier_hello,这周的食品配给到了，您还有{0}食品配额。请问你要购买多少？
 dsp_ration_courier_again,还有需要吗？您还有{0}食品配额。
 dsp_ration_choice_none,不用了

@@ -215,6 +215,12 @@ namespace TraitsProbablyFun
         public const string PerkJacksonCollege = "dsp_jackson_college";
         public const string PerkRationBranch = "dsp_ration_branch";       // 配给站分站 -1（绿：送货员八折卖补给 / 回收员七折收食物）    // 杰克逊大专 -1（绿：杰克逊加价减半、电池/转换器免加价、劣质模组更多更便宜）
 
+        // ---- owner 2026-12-17 两条新特质 ----
+        /// <summary>洁癖：界面显示 +1（送 1 点）⇒ cost = -1，POSITIVE 绿框。与**所有** NEGATIVE 起始特质互斥（动态同步，见 Mysophobia.cs）。</summary>
+        public const string PerkMysophobia = "dsp_mysophobia";
+        /// <summary>低息贷款：界面显示 -1（花 1 点）⇒ cost = 1，POSITIVE 绿框。现金下限 -500 + 负余额 10% 日利息（见 LowInterestLoan.cs）。</summary>
+        public const string PerkLowInterestLoan = "dsp_low_interest_loan";
+
         public static readonly string[] PerkIds =
         {
             PerkHawaiiTraining, PerkPaidTraining,
@@ -253,6 +259,8 @@ namespace TraitsProbablyFun
             PerkLaggingMarket,
             PerkMoneyLaundering,
             PerkNoManSky, PerkPorcelainDoll, PerkMissionCovers, PerkCivicDuty, PerkBulkRecharge, PerkJacksonCollege, PerkRationBranch,
+            // owner 2026-12-17：洁癖（+1 送点，绿）/ 低息贷款（-1 花点，绿）
+            PerkMysophobia, PerkLowInterestLoan,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -688,6 +696,12 @@ namespace TraitsProbablyFun
             // 配给站分站 -1（绿，花 1 点）：周一送货员以八折卖出大量食品饮料（优先扣配给券余额），
             // 周日回收员以七折回收食物。
             AddPerk(PerkRationBranch, 1, StartingPerk.StartingPerkType.POSITIVE);
+            // 洁癖：owner 设计稿「+1」= 界面显示 +1（送 1 点）→ cost = -1（本模组 cost 取反）；
+            // type = POSITIVE 绿框。互斥不写死：负面特质是动态集合（含其它 mod 的），
+            // 由 Mysophobia.SyncIncompatibles 在特质界面重建时整表同步（见 Mysophobia.cs 头注释）。
+            AddPerk(PerkMysophobia, -1, StartingPerk.StartingPerkType.POSITIVE);
+            // 低息贷款：-1（花 1 点、绿框）→ cost = 1。现金下限 -500 + 负余额 10% 日利息（见 LowInterestLoan.cs）。
+            AddPerk(PerkLowInterestLoan, 1, StartingPerk.StartingPerkType.POSITIVE);
             Speculator.ResetSession();
             HarshBargain.ResetSession();
             Silvertongue.ResetSession();
@@ -701,6 +715,9 @@ namespace TraitsProbablyFun
             Addict.EnsureVanillaExclusion();
             // 随叫随到 ↔ 原版「供货商人脉(supplier_connection)」双向互斥（owner 2026-12-08）
             SpecPerkExclusion.EnsureSummonAnytimeExclusion("注册时");
+            // 洁癖 ↔ 所有 NEGATIVE 起始特质：注册时先同步一次（此时其它 mod 可能还没加载，
+            // 负面集合可能不全；界面重建的 Prefix 会再补一次完整同步，见 Mysophobia.cs）
+            Mysophobia.SyncIncompatibles("注册时");
             DiagSwitch.Log(Plugin.LogTag + " registered scenarios " + ScenarioId + " / " + CrackerScenario.ScenarioId + " + " + PerkIds.Length + " perks");
         }
 

@@ -584,6 +584,10 @@ dsp_vampire_ate_meat,"Vous mangez un morceau de viande crue."
 
 dsp_ration_branch_name,Succursale de ravitaillement
 dsp_ration_branch_description,"Le lundi, un coursier de ravitaillement vend de la nourriture et des boissons en gros avec 20% de remise fixe (le solde de coupons est dépensé en premier). Le dimanche, un recycleur rachète la nourriture avec 30% de décote fixe, payé en crédits."
+dsp_mysophobia_name,Manie de la propreté
+dsp_mysophobia_description,"Vous ne pouvez pas choisir des traits négatifs. Grâce à un cours de méditation, vous avez déjà purifié votre corps et votre esprit. En raison de la publicité d'un sponsor, ce trait s'affiche comme un trait positif."
+dsp_low_interest_loan_name,Prêt à taux réduit
+dsp_low_interest_loan_description,Votre plancher de points de crédit est de -500 au lieu de 0. Les soldes de points de crédit inférieurs à 0 génèrent 10 % d'intérêts quotidiens.
 dsp_ration_courier_hello,La ration de nourriture de cette semaine est arrivée. Il vous reste {0} de quota. Combien voulez-vous acheter ?
 dsp_ration_courier_again,Autre chose ? Il vous reste {0} de quota.
 dsp_ration_choice_none,Non merci
