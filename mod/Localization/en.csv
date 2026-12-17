@@ -635,3 +635,7 @@ dsp_jackie_create_failed,The weapon could not be created (another mod may have a
 dsp_jackie_merge_failed,This merge did not succeed.
 dsp_trash_chute_no_stash,The landfill stash is unavailable (missing or not repaired yet), so nothing was dumped.
 dsp_byproduct_tail_goods,Clearance
+dsp_supplier_hello,Hello?
+dsp_supplier_order,I'd like to order
+dsp_supplier_wrong_number,Wrong number
+dsp_perk_filter_reset,Reset

@@ -636,3 +636,7 @@ dsp_jackie_create_failed,Nao foi possivel criar a arma (outro mod pode ter alter
 dsp_jackie_merge_failed,Esta fusao nao teve sucesso.
 dsp_trash_chute_no_stash,O esconderijo do aterro nao esta disponivel (ausente ou ainda nao reparado), entao nada foi despejado.
 dsp_byproduct_tail_goods,Liquidação
+dsp_supplier_hello,Alô?
+dsp_supplier_order,Quero fazer um pedido
+dsp_supplier_wrong_number,Número errado
+dsp_perk_filter_reset,Redefinir

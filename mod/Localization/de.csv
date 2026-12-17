@@ -643,3 +643,7 @@ dsp_jackie_create_failed,Die Waffe konnte nicht erzeugt werden (moeglicherweise 
 dsp_jackie_merge_failed,Diese Zusammenfuehrung war nicht erfolgreich.
 dsp_trash_chute_no_stash,Das Versteck auf der Deponie ist nicht verfuegbar (fehlt oder ist noch nicht repariert), daher wurde nichts abgeladen.
 dsp_byproduct_tail_goods,Restposten
+dsp_supplier_hello,Hallo?
+dsp_supplier_order,Ich möchte bestellen
+dsp_supplier_wrong_number,Falsche Nummer
+dsp_perk_filter_reset,Zurücksetzen

@@ -636,3 +636,7 @@ dsp_jackie_create_failed,L arme n a pas pu etre creee (une autre mod l a peut-et
 dsp_jackie_merge_failed,Cette fusion n a pas reussi.
 dsp_trash_chute_no_stash,La cache de la decharge est indisponible (absente ou pas encore reparee), rien n a ete vide.
 dsp_byproduct_tail_goods,Déstockage
+dsp_supplier_hello,Allô ?
+dsp_supplier_order,Je voudrais commander
+dsp_supplier_wrong_number,Mauvais numéro
+dsp_perk_filter_reset,Réinitialiser

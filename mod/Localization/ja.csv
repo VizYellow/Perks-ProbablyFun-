@@ -643,3 +643,7 @@ dsp_jackie_create_failed,武器を生成できませんでした（別の MOD �
 dsp_jackie_merge_failed,今回の合成は成功しませんでした。
 dsp_trash_chute_no_stash,廃棄場の隠し収納が使えません（見つからない、または未修理）。今回の排出は行われませんでした。
 dsp_byproduct_tail_goods,在庫処分
+dsp_supplier_hello,もしもし？
+dsp_supplier_order,注文したい
+dsp_supplier_wrong_number,間違い電話
+dsp_perk_filter_reset,リセット

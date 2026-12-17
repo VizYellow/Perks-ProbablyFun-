@@ -635,3 +635,7 @@ dsp_jackie_create_failed,武器沒造出來（可能被別的模組改過），�
 dsp_jackie_merge_failed,這次拼合沒有成功。
 dsp_trash_chute_no_stash,垃圾場暗格不可用（找不到或還沒修好），這次傾倒沒能進行。
 dsp_byproduct_tail_goods,尾貨
+dsp_supplier_hello,喂？
+dsp_supplier_order,我要訂貨
+dsp_supplier_wrong_number,打錯了
+dsp_perk_filter_reset,重置

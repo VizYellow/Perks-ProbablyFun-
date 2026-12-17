@@ -636,3 +636,7 @@ dsp_jackie_create_failed,Non e stato possibile creare l arma (forse un altra mod
 dsp_jackie_merge_failed,Questa fusione non e riuscita.
 dsp_trash_chute_no_stash,La cache della discarica non e disponibile (assente o non ancora riparata), quindi non e stato scaricato nulla.
 dsp_byproduct_tail_goods,Saldi
+dsp_supplier_hello,Pronto?
+dsp_supplier_order,Vorrei ordinare
+dsp_supplier_wrong_number,Numero sbagliato
+dsp_perk_filter_reset,Reimposta

@@ -643,3 +643,7 @@ dsp_jackie_create_failed,무기를 생성하지 못했습니다(다른 모드가
 dsp_jackie_merge_failed,이번 합성이 성공하지 못했습니다.
 dsp_trash_chute_no_stash,매립지 비밀 보관함을 사용할 수 없습니다(없거나 아직 수리되지 않음). 이번 쏟기는 진행되지 않았습니다.
 dsp_byproduct_tail_goods,재고 정리
+dsp_supplier_hello,여보세요?
+dsp_supplier_order,주문할게요
+dsp_supplier_wrong_number,잘못 걸었어요
+dsp_perk_filter_reset,초기화

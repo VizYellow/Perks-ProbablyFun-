@@ -643,3 +643,7 @@ dsp_jackie_create_failed,No se pudo crear el arma (puede que otro mod la haya mo
 dsp_jackie_merge_failed,Esta fusion no ha tenido exito.
 dsp_trash_chute_no_stash,El escondite del vertedero no esta disponible (falta o aun no esta reparado), asi que no se volco nada.
 dsp_byproduct_tail_goods,Saldo
+dsp_supplier_hello,¿Dígame?
+dsp_supplier_order,Quiero hacer un pedido
+dsp_supplier_wrong_number,Número equivocado
+dsp_perk_filter_reset,Restablecer

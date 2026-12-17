@@ -643,3 +643,7 @@ dsp_jackie_create_failed,Оружие не удалось создать (воз
 dsp_jackie_merge_failed,Это слияние не удалось.
 dsp_trash_chute_no_stash,Тайник на свалке недоступен (отсутствует или ещё не отремонтирован), поэтому высыпать не удалось.
 dsp_byproduct_tail_goods,Остатки
+dsp_supplier_hello,Алло?
+dsp_supplier_order,Хочу сделать заказ
+dsp_supplier_wrong_number,Ошибся номером
+dsp_perk_filter_reset,Сбросить

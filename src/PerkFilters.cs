@@ -21,11 +21,40 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class PerkFilters
     {
-        /// <summary>来源筛选：null = 所有，"" = 原版，modId = 特定 mod。</summary>
-        private static string _sourceModId;
+        /// <summary>
+        /// 来源筛选（**多选**）：空集合 = 不筛；元素 `""` = 原版，其余 = modId。
+        ///
+        /// ⚠ 2026-12-16 玩家 Dino：「能不能把目前的特型搜索过滤从单选下拉菜单改多选？」
+        ///   「比如我这边有五个perk分类我想只过滤掉其中某一个」。原来 `_sourceModId` 是单值，
+        ///   一次只能看一个来源、想「排除某一个」得挨个切一遍。现在改成集合。
+        /// </summary>
+        private static readonly HashSet<string> _srcSel = new HashSet<string>();
 
-        private static int _typeIdx;      // 0=所有 1=正面 2=中性 3=负面
-        private static int _pointIdx;     // 0=所有 1..=_pointCosts[_pointIdx-1]
+        /// <summary>类型筛选（**多选**）：空集合 = 不筛；元素 1=正面 2=中性 3=负面。</summary>
+        private static readonly HashSet<int> _typeSel = new HashSet<int>();
+
+        /// <summary>点数档筛选（**多选**）：空集合 = 不筛；元素 = `perk.cost`（与下拉档位一一对应）。</summary>
+        private static readonly HashSet<int> _pointSel = new HashSet<int>();
+
+        /// <summary>点数「>= N」模式（N = 点数绝对值，0 = 关闭）。与 <see cref="_pointSel"/> 互斥。</summary>
+        private static int _pointMin;
+
+        /// <summary>「>=N」下拉档位对应的绝对值（从小到大）。</summary>
+        private static readonly List<int> _pointGeMags = new List<int>();
+
+        /// <summary>下拉回调重入保护：切换选中后要重开下拉，让玩家连续勾选。</summary>
+        private static bool _busyDrop;
+
+        /// <summary>三个维度的「所有」文案（用于 caption 复位）。</summary>
+        private static string _srcAllText = "所有";
+        private static string _typeAllText = "所有";
+        private static string _pointAllText = "所有";
+
+        /// <summary>来源下拉根节点（重置时复位展示用）。</summary>
+        private static GameObject _sourceRoot;
+
+        /// <summary>「重置筛选」按钮宽度。</summary>
+        private const float ResetWidth = 52f;
 
         private static GameObject _typeRoot;     // 类型下拉根节点（Open 时重置选择用）
         private static GameObject _pointRoot;    // 点数下拉根节点
@@ -96,6 +125,9 @@ namespace TraitsProbablyFun
         internal static float TypeX() { return PointX() - PointWidth - DropGap; }
         /// <summary>点数下拉右边缘。</summary>
         internal static float PointX() { return SearchX() - SearchWidth - DropGap; }
+
+        /// <summary>重置按钮的左边界：在来源下拉左边再让出一格。</summary>
+        internal static float ResetX() { return SourceX() - ResetWidth - DropGap; }
         /// <summary>搜索输入框右边缘（常驻，最右侧）。</summary>
         /// <remarks>
         /// ⚠ 用**筛选行专用**的 `RowRightOffset`，不是 `RightMargin`。
@@ -133,33 +165,39 @@ namespace TraitsProbablyFun
         {
             if (p == null) return false;
 
-            // 来源筛选
-            if (_sourceModId != null)
+            // 来源筛选（多选：命中集合里任意一个即可；空集合 = 不筛）
+            if (_srcSel.Count > 0)
             {
                 string perkSource = p.source ?? "";
-                if (_sourceModId == "" && !string.IsNullOrEmpty(perkSource)) return false;  // 要原版，但这条是 mod 的
-                if (_sourceModId != "" && perkSource != _sourceModId) return false;         // 要特定 mod，不匹配
+                if (!_srcSel.Contains(perkSource)) return false;
             }
 
-            // 类型筛选
-            if (_typeIdx > 0)
+            // 类型筛选（多选）
+            if (_typeSel.Count > 0)
             {
                 try
                 {
-                    var want = _typeIdx == 1 ? StartingPerk.StartingPerkType.POSITIVE
-                             : _typeIdx == 2 ? StartingPerk.StartingPerkType.NEUTRAL
-                             : StartingPerk.StartingPerkType.NEGATIVE;
-                    if (p.type != want) return false;
+                    int idx = p.type == StartingPerk.StartingPerkType.POSITIVE ? 1
+                              : p.type == StartingPerk.StartingPerkType.NEUTRAL ? 2 : 3;
+                    if (!_typeSel.Contains(idx)) return false;
                 }
                 catch { return false; }
             }
 
-            // 点数筛选：档位直接存 perk.cost（与界面 SignedNumber 的展示值一一对应，不必比字符串）
-            if (_pointIdx > 0)
+            // 点数筛选（多档 OR 与「>= N」两者互斥，界面上设一个会清另一个）
+            if (_pointSel.Count > 0 || _pointMin > 0)
             {
-                int idx = _pointIdx - 1;
-                if (idx >= _pointCosts.Count) return false;            // 选项已刷新、旧索引失效
-                try { if (p.cost != _pointCosts[idx]) return false; }
+                try
+                {
+                    int cost = p.cost;
+                    bool ok = _pointSel.Contains(cost);
+                    if (!ok && _pointMin > 0)
+                    {
+                        int mag = cost < 0 ? -cost : cost;
+                        if (mag >= _pointMin) ok = true;
+                    }
+                    if (!ok) return false;
+                }
                 catch { return false; }
             }
             return true;
@@ -187,14 +225,16 @@ namespace TraitsProbablyFun
             BuildSourceDropdown(host, mgr.dropdownPrefab);
             BuildTypeDropdown(host, mgr.dropdownPrefab);
             BuildPointDropdown(host, mgr.dropdownPrefab);
+            BuildResetButton(host, mgr);
 
-            _typeIdx = 0;
+            _typeSel.Clear();
             if (_typeRoot != null)
             {
                 var dd = _typeRoot.GetComponentInChildren<TMP_Dropdown>(true);
                 if (dd != null) { dd.SetValueWithoutNotify(0); dd.RefreshShownValue(); }
             }
-            _pointIdx = 0;
+            _pointSel.Clear();
+            _pointMin = 0;
             if (_pointRoot != null)
             {
                 var dd = _pointRoot.GetComponentInChildren<TMP_Dropdown>(true);
@@ -208,7 +248,7 @@ namespace TraitsProbablyFun
         private static void BuildSourceDropdown(Transform host, GameObject prefab)
         {
             const string name = "dsp_perk_filter_source";
-            _sourceModId = null;
+            _srcSel.Clear();
             _sourceModIds.Clear();
 
             try
@@ -282,6 +322,8 @@ namespace TraitsProbablyFun
                 var rt = go.GetComponent<RectTransform>();
                 // 右锚点：右边缘 = 内容框右边缘 -295，宽 150；顶边 = 标签栏下方独立一行（RowOffsetY）
                 ApplyRightAnchor(rt, SourceX(), SourceWidth, DropHeight);
+                _sourceRoot = go;
+                _srcAllText = Label("dsp_perk_filter_source_all", "所有");
 
                 var existing = go.GetComponentInChildren<TMP_Dropdown>(true);
                 if (existing == null)
@@ -302,11 +344,7 @@ namespace TraitsProbablyFun
                 existing.interactable = true;
 
                 existing.onValueChanged.RemoveAllListeners();
-                existing.onValueChanged.AddListener(delegate (int i)
-                {
-                    _sourceModId = i < _sourceModIds.Count ? _sourceModIds[i] : null;
-                    PerkTabs.ReapplyCurrent();
-                });
+            existing.onValueChanged.AddListener(delegate (int i) { OnSourcePicked(existing, i); });
 
                 DiagSwitch.Log(Plugin.LogTag + " 特质筛选：来源下拉已刷新（" + labels.Count + " 个选项，"
                           + orderedModIds.Count + " 个带特质的已启用 mod）");
@@ -451,6 +489,7 @@ namespace TraitsProbablyFun
                 // 右锚点：右边缘 = 内容框右边缘 -224（点数下拉左边 3px），宽 68
                 ApplyRightAnchor(go.GetComponent<RectTransform>(), TypeX(), TypeWidth, DropHeight);
                 _typeRoot = go;
+            _typeAllText = Label("dsp_perk_filter_type_all", "所有");
                 try { go.SetActive(true); } catch { }   // 下拉常驻可见（按名字复用的旧节点也重新点亮）
 
                 var element = CustomUIElement.Bind(go, name);
@@ -476,7 +515,7 @@ namespace TraitsProbablyFun
                 dd.interactable = true;
 
                 dd.onValueChanged.RemoveAllListeners();
-                dd.onValueChanged.AddListener(delegate (int i) { _typeIdx = i; PerkTabs.ReapplyCurrent(); });
+            dd.onValueChanged.AddListener(delegate (int i) { OnTypePicked(dd, i); });
 
             }
             catch (Exception e)
@@ -498,7 +537,9 @@ namespace TraitsProbablyFun
         private static void BuildPointDropdown(Transform host, GameObject prefab)
         {
             const string name = "dsp_perk_filter_point";
-            _pointIdx = 0;
+            _pointSel.Clear();
+            _pointMin = 0;
+            _pointGeMags.Clear();
             _pointCosts.Clear();
             try
             {
@@ -526,9 +567,27 @@ namespace TraitsProbablyFun
 
                 // ② 选项：[0] 所有，其余 = SignedNumber(cost)
                 var labels = new List<string>();
-                labels.Add(Label("dsp_perk_filter_point_all", "所有"));
+                _pointAllText = Label("dsp_perk_filter_point_all", "所有");
+                labels.Add(_pointAllText);
                 for (int i = 0; i < _pointCosts.Count; i++)
                     labels.Add(PerkPointSign.SignedNumber(_pointCosts[i]));
+
+                // 「>=N」档（N = 点数**绝对值**，去重后从小到大）。
+                // Dino 原话：「我如果想看所有特性点数大于3点的目前我至少还要筛两遍」
+                // —— 有了这一排，点一次就行了，不用挨个档位勾。
+                var mags = new List<int>();
+                for (int i = 0; i < _pointCosts.Count; i++)
+                {
+                    int c = _pointCosts[i];
+                    int mag = c < 0 ? -c : c;
+                    if (mag > 0 && !mags.Contains(mag)) mags.Add(mag);
+                }
+                mags.Sort();
+                for (int i = 0; i < mags.Count; i++)
+                {
+                    _pointGeMags.Add(mags[i]);
+                    labels.Add(">= " + mags[i]);
+                }
 
                 // ③ 建 / 复用节点
                 var found = FindNamed(host, name);
@@ -567,13 +626,224 @@ namespace TraitsProbablyFun
                 dd.interactable = true;
 
                 dd.onValueChanged.RemoveAllListeners();
-                dd.onValueChanged.AddListener(delegate (int i) { _pointIdx = i; PerkTabs.ReapplyCurrent(); });
+            dd.onValueChanged.AddListener(delegate (int i) { OnPointPicked(dd, i); });
 
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 特质筛选：挂 " + name + " 失败 " + e.Message);
             }
+        }
+
+
+        // ---------------------------------------------------------------- 多选回调（Dino 2026-12-16）
+        // 三处下拉原来是「选中即覆盖单值」，现在改成「**切换**该选项在集合里的有无」：
+        //   · 选「所有」（index 0）= 清空本维度（回到不筛）；
+        //   · 选其它项 = 在集合里 toggle；
+        //   · 切换完把下拉重新打开（`Show()`），让玩家连着勾，不用每次都点开；
+        //   · caption 显示「●N」表示当前勾了 N 项，点数「>=N」模式显示「>=N」。
+        // `_busyDrop` 防止「重开下拉 → 又触发回调」的自激。
+
+        private static void OnSourcePicked(TMP_Dropdown dd, int i)
+        {
+            if (_busyDrop) return;
+            _busyDrop = true;
+            try
+            {
+                if (i <= 0)
+                {
+                    _srcSel.Clear();
+                }
+                else
+                {
+                    int k = i - 1;
+                    if (k >= 0 && k < _sourceModIds.Count)
+                    {
+                        string id = _sourceModIds[k] ?? "";
+                        if (!_srcSel.Remove(id)) _srcSel.Add(id);
+                    }
+                }
+                PerkTabs.ReapplyCurrent();
+                Reopen(dd, i > 0);
+                SyncCaption(dd, _srcAllText, _srcSel.Count, null);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：来源多选失败 " + e.Message); }
+            finally { _busyDrop = false; }
+        }
+
+        private static void OnTypePicked(TMP_Dropdown dd, int i)
+        {
+            if (_busyDrop) return;
+            _busyDrop = true;
+            try
+            {
+                if (i <= 0)
+                {
+                    _typeSel.Clear();
+                }
+                else if (!_typeSel.Remove(i))
+                {
+                    _typeSel.Add(i);
+                }
+                PerkTabs.ReapplyCurrent();
+                Reopen(dd, i > 0);
+                SyncCaption(dd, _typeAllText, _typeSel.Count, null);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：类型多选失败 " + e.Message); }
+            finally { _busyDrop = false; }
+        }
+
+        private static void OnPointPicked(TMP_Dropdown dd, int i)
+        {
+            if (_busyDrop) return;
+            _busyDrop = true;
+            try
+            {
+                string summary = null;
+                if (i <= 0)
+                {
+                    _pointSel.Clear();
+                    _pointMin = 0;
+                }
+                else if (i <= _pointCosts.Count)
+                {
+                    // 精确档（多选）。与「>=」互斥：选了精确档就关掉 >= 模式。
+                    int cost = _pointCosts[i - 1];
+                    if (!_pointSel.Remove(cost)) _pointSel.Add(cost);
+                    _pointMin = 0;
+                }
+                else
+                {
+                    // 「>=N」档（单选式 toggle）。与精确档互斥：进这个模式就清空精确档。
+                    int k = i - _pointCosts.Count - 1;
+                    if (k >= 0 && k < _pointGeMags.Count)
+                    {
+                        int mag = _pointGeMags[k];
+                        _pointMin = (_pointMin == mag) ? 0 : mag;
+                        _pointSel.Clear();
+                        if (_pointMin > 0) summary = ">= " + _pointMin;
+                    }
+                }
+                PerkTabs.ReapplyCurrent();
+                Reopen(dd, i > 0);
+                SyncCaption(dd, _pointAllText, _pointSel.Count, summary);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特质筛选：点数多选失败 " + e.Message); }
+            finally { _busyDrop = false; }
+        }
+
+        /// <summary>把选中项复位到「所有」并刷新 caption；<paramref name="reopen"/> 时顺便重开下拉。</summary>
+        private static void Reopen(TMP_Dropdown dd, bool reopen)
+        {
+            try
+            {
+                if (dd == null) return;
+                dd.SetValueWithoutNotify(0);   // 不用 SetValue：那会再触发一次回调
+                dd.RefreshShownValue();
+                if (reopen) dd.Show();         // 让玩家连续勾选；失败也不影响功能（手动点开同样能用）
+            }
+            catch { }
+        }
+
+        /// <summary>caption 摘要：有筛选时显示「●N」/「>=N」，没有就恢复「所有」。</summary>
+        private static void SyncCaption(TMP_Dropdown dd, string allText, int count, string summary)
+        {
+            try
+            {
+                if (dd == null || dd.captionText == null) return;
+                dd.captionText.text = !string.IsNullOrEmpty(summary) ? summary
+                                    : (count > 0 ? "●" + count : allText);
+            }
+            catch { }
+        }
+
+        // ---------------------------------------------------------------- 重置按钮（Dino 2026-12-16）
+        /// <summary>
+        /// 「重置筛选」按钮：三个维度一起清空，回到无筛选。
+        /// 锚在筛选行里「组头小字 | ……空…… | 来源 | 类型 | 点数 | 搜索框」那段空白的中段
+        /// （`ResetX()` = 来源下拉左边再让出 `ResetWidth + DropGap`）。
+        /// </summary>
+        private static void BuildResetButton(Transform host, CustomUIManager mgr)
+        {
+            const string name = "dsp_perk_filter_reset";
+            try
+            {
+                var prefab = mgr != null ? mgr.buttonPrefab : null;
+                if (prefab == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：拿不到 buttonPrefab，重置按钮跳过（下拉里选「所有」等效）");
+                    return;
+                }
+                var found = FindNamed(host, name);
+                GameObject go = found != null ? found.gameObject : null;
+                if (go == null)
+                {
+                    go = UnityEngine.Object.Instantiate(prefab, host, false);
+                    go.name = name;
+                }
+                else if (go.transform.parent != host)
+                {
+                    go.transform.SetParent(host, false);
+                }
+                go.SetActive(true);
+                ApplyRightAnchor(go.GetComponent<RectTransform>(), ResetX(), ResetWidth, DropHeight);
+                CustomUIElement.Bind(go, name);
+
+                var btn = go.GetComponentInChildren<UnityEngine.UI.Button>(true);
+                if (btn == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 特质筛选：重置按钮 prefab 里没有 Button，跳过");
+                    return;
+                }
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(delegate { ResetAll(); });
+
+                try
+                {
+                    var txt = go.GetComponentInChildren<TMP_Text>(true);
+                    if (txt != null) txt.text = Label("dsp_perk_filter_reset", "重置");
+                }
+                catch { }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 特质筛选：挂重置按钮失败 " + e.Message);
+            }
+        }
+
+        /// <summary>把三个维度的筛选一起清空（重置按钮 / 外部调用都走这里）。</summary>
+        internal static void ResetAll()
+        {
+            try
+            {
+                _srcSel.Clear();
+                _typeSel.Clear();
+                _pointSel.Clear();
+                _pointMin = 0;
+                ResetDrop(_sourceRoot, _srcAllText);
+                ResetDrop(_typeRoot, _typeAllText);
+                ResetDrop(_pointRoot, _pointAllText);
+                PerkTabs.ReapplyCurrent();
+                DiagSwitch.Log(Plugin.LogTag + " 特质筛选：已重置（无筛选）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 特质筛选：重置失败 " + e.Message);
+            }
+        }
+
+        private static void ResetDrop(GameObject root, string allText)
+        {
+            try
+            {
+                if (root == null) return;
+                var dd = root.GetComponentInChildren<TMP_Dropdown>(true);
+                if (dd == null) return;
+                dd.SetValueWithoutNotify(0);
+                dd.RefreshShownValue();
+                SyncCaption(dd, allText, 0, null);
+            }
+            catch { }
         }
 
         private static string Label(string key, string fallback)

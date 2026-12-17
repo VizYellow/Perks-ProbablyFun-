@@ -643,3 +643,7 @@ dsp_jackie_create_failed,Nie udalo sie utworzyc broni (byc moze zmienil ja inny 
 dsp_jackie_merge_failed,To laczenie sie nie powiodło.
 dsp_trash_chute_no_stash,Kryjowka na wysypisku jest niedostepna (brak lub nie naprawiona), wiec nic nie wysypano.
 dsp_byproduct_tail_goods,Wyprzedaż
+dsp_supplier_hello,Słucham?
+dsp_supplier_order,Chcę zamówić
+dsp_supplier_wrong_number,Pomyłka
+dsp_perk_filter_reset,Resetuj
