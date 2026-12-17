@@ -294,3 +294,23 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 1. `git log` 核无并发 bump；2. manifest 升版；3. `.\\build.ps1` 必须 277 唯一目标 / 0 警告 0 错误；4. 复制到 `workshop\\DeepSpacePawnshop\\content\\`；5. 上传 `--id 3834226532`；6. `--info` 核 size/vis/12 语 descLen；7. 三处哈希 + 三处 `ModVersion` 一致，进游戏核 `trait icons registered: N` 必须 **104**。
 
 **本轮已完成并提交（HEAD `05ed987`）**：T1 拾荒无人机（`16987d3`+`5d0b682`）、T8 杰克逊大专双边折扣（`90de03c`）、T9 走私垃圾桶交易材料（`d12c6b6`）、T4 九处裸反射（7 文件）、T3 万能液体稳定包装器（`c5371a5`）、T2 特质筛选多选+点数>=N+重置按钮（`d3ec939`）、T7 八文件审查（`05ed987`）。全部通过 `build.ps1` 五道门禁。
+
+## 附：0.9.932 已发版（2026-12-17，标记 RELEASE-09932）
+
+**发版完成并已线上核实。**
+
+| 项 | 值 |
+|---|---|
+| 版本 | **0.9.932** |
+| 条目 | `3834226532`（Public） |
+| 线上 size | **1865973** = 本地 content 总字节（122 文件） |
+| 提交 | `release 0.9.932: manifest bump`（`338d87d`） |
+| 上传 | `SubmitItemUpdate -> k_EResultOK` |
+| 公告 | workshop.json changeNote + 11 语 `--note-lang` 全部 `k_EResultOK`（成功 11 / 失败 0） |
+| 门禁 | 277 唯一补丁目标 / 属性块 464 / **0 警告 0 错误** |
+| 三处 DLL 哈希 | `FBD791F58D7078F5`（mod\ = content\ = 游戏 Mods\） |
+| 三处 manifest | `0.9.932`（三处一致） |
+
+**本轮带上线的 10 项修复**：T1 拾荒无人机（含 Scavenging Tool Upgrades 兼容）、T8 杰克逊大专双边 20%、T9 走私垃圾桶交易材料、T4 九处裸反射、T3 万能液体稳定包装器、T2 筛选多选+>=N+重置、T7 NoTrashFilter 日志上限、话费矿业二档一次放完、乔治奥不卖压机原料、配给站分站重开对话+余额档去重。
+
+**入库说明**：为保证发版可复现，本轮把审计在飞的 12 个文件 462 行（含未跟踪但构建必需的 `src/TrashInv.cs`、`src/PatchSelfHeal.cs`）代为提交（提交信息「入库程序审计会话的在飞改动（发版可复现性）」），逻辑一行未动，照 `aa0290c` 先例。
