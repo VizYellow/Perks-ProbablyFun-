@@ -418,6 +418,8 @@ dsp_wild_ration_description,I buoni razionamento vengono convertiti nel favore d
 dsp_service_underground_trade,Mercato nero
 dsp_service_underground_trade_tooltip,Ogni notte avvia il mercato nero con gli oggetti del secchio. Disponibile solo con le pulizie attive.
 dsp_service_underground_trade_hint,Attiva prima le pulizie.
+dsp_service_clear_trash,Svuota spazzatura
+dsp_service_clear_trash_tooltip,Ogni notte il servizio di pulizia svuota il cestino. Se disattivato il contenuto resta intatto.
 dsp_service_stable_partnership,Partnership stabile
 dsp_sunday_name,Domenica
 dsp_sunday_description,Un cliente in piu ogni giorno, ma la domenica non arrivano clienti normali. La domenica ricevi una bottiglia di vino e il perk Fortunello.

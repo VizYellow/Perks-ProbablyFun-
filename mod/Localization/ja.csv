@@ -418,6 +418,8 @@ dsp_wild_ration_description,配給券はワイルドの恩恵に交換される�
 dsp_service_underground_trade,闇取引
 dsp_service_underground_trade_tooltip,毎晩ゴミ箱の中の品で闇取引を行う。清掃サービスをオンにしている時だけ使える。
 dsp_service_underground_trade_hint,先に清掃サービスをオンにしてください。
+dsp_service_clear_trash,ゴミ掃除
+dsp_service_clear_trash_tooltip,毎晩清掃サービスがゴミ箱の中身を空にする。オフのときは中身をそのまま残す。
 dsp_service_stable_partnership,安定した取引
 dsp_sunday_name,日曜日
 dsp_sunday_description,毎日お客が1人増えますが、日曜日は通常のお客が来ません。日曜日にはワインを1本受け取り、「幸運児」パークを獲得します。

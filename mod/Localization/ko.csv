@@ -418,6 +418,8 @@ dsp_wild_ration_description,배급권은 와일드의 은혜로 교환된다. �
 dsp_service_underground_trade,지하 거래
 dsp_service_underground_trade_tooltip,매일 밤 쓰레기통 안의 물건으로 지하 거래를 한다. 청소 서비스를 켜야만 쓸 수 있다.
 dsp_service_underground_trade_hint,먼저 청소 서비스를 켜야 합니다.
+dsp_service_clear_trash,쓰레기 정리
+dsp_service_clear_trash_tooltip,매일 밤 청소 서비스가 쓰레기통의 내용물을 비운다. 꺼 두면 내용물을 그대로 보존한다.
 dsp_service_stable_partnership,안정적인 거래
 dsp_sunday_name,일요일
 dsp_sunday_description,매일 손님이 한 명 더 오지만 일요일에는 일반 손님이 오지 않습니다. 일요일에는 와인 한 병을 받고 '행운아' 특성을 얻습니다.

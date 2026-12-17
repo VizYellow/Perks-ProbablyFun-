@@ -418,6 +418,8 @@ dsp_wild_ration_description,Cupons de ração são convertidos no favor do Wilde
 dsp_service_underground_trade,Mercado negro
 dsp_service_underground_trade_tooltip,Faz o mercado negro toda noite usando itens da lixeira. Só disponível com o serviço de limpeza ligado.
 dsp_service_underground_trade_hint,Ligue primeiro o serviço de limpeza.
+dsp_service_clear_trash,Limpar lixo
+dsp_service_clear_trash_tooltip,Toda noite o serviço de limpeza esvazia a lixeira. Se desativado o conteúdo é mantido.
 dsp_service_stable_partnership,Parceria estável
 dsp_sunday_name,Domingo
 dsp_sunday_description,Um cliente extra por dia, mas aos domingos nao vem clientes normais. Aos domingos voce recebe uma garrafa de vinho e o perk Sortudo.

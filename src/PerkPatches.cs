@@ -443,14 +443,17 @@ namespace TraitsProbablyFun
             private static bool Prefix(PlayerStore __instance)
             {
                 if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
+                // 2026-12-17 owner：夜间服务新增「清垃圾」开关（见 UndergroundTradeService）——
+                //   勾上后走原版 ClearTrash 正常清桶（危险废料与 smuggler_bay_mod 照旧保留）。
+                if (UndergroundTradeService.ClearTrashEnabledNow()) return true;
                 // 「没有垃圾」与「建在垃圾场上」互斥（StartingOptions 里两边都排了对方），正常不会同时为真。
                 // 万一同时为真：让清桶照常执行 —— 「建在垃圾场上」那一套（桶=垃圾场的入口、过夜清桶）
                 // 必须有出口，否则桶会永久塞满（2026-11-19 玩家实测的死锁）。
                 // ⚠ 2026-12-11：owner 定稿 D 解除了两者的互斥，于是「同时有垃圾管道」这条绕过**不能再无条件放行** ——
                 //   那会让走私暗格里的东西被清洁服务清掉（走私垃圾桶的核心效果直接失效）。
                 //   但也不能直接删：垃圾管道原本靠「清桶」当出口，删了会永久塞满（2026-11-19 实测死锁）。
-                //   暂定口径：**只要选了走私垃圾桶就保留桶内物品**（尊重它的效果）；垃圾管道的出口由
-                //   「倾倒」右键行负责（待实现），不靠原版清桶兜。
+                //   暂定口径：**只要选了走私垃圾桶就保留桶内物品**（尊重它的效果）；桶的出口由
+                //   「清垃圾」开关负责（2026-12-17 起），不靠原版清桶兜。
                 try
                 {
                     if (__instance != null) __instance.garbageLevel = 0;
@@ -458,6 +461,51 @@ namespace TraitsProbablyFun
                 }
                 catch { }
                 return false;
+            }
+        }
+
+        // ---------------------------------------------------------------- 没有垃圾：夜间「清垃圾」开关（独立于清洁服务）
+        // owner 2026-12-17（玩家林曦：「暗格垃圾桶不能倒垃圾是bug吗」「夜间服务有没有一个独立于清洁服务之外的，
+        // 是否清垃圾的选项？@Viz 选了还是没用」）：
+        //   · 勾了「清垃圾」且清洁服务**没开**时，原版 HandleJanitorial 会直接 return（只加肮脏度），
+        //     不会调 ClearTrash —— 所以这里在 Postfix 里补清桶内容（只清桶，不动 garbageLevel）。
+        //   · 清洁服务开着时由原版 HandleJanitorial → ClearTrash 清（上面 Prefix 已放行）。
+        // 销毁口径照原版 ClearTrash：跳过危险废料与 IsKeptInTrash（smuggler_bay_mod 及其子物品）。
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.HandleJanitorial))]
+        internal static class NoTrashNightClearPatch
+        {
+            private static void Postfix(PlayerStore __instance)
+            {
+                try
+                {
+                    if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return;
+                    if (!UndergroundTradeService.ClearTrashEnabledNow()) return;
+                    var jan = StoreService.GetJanitorialService();
+                    if (jan != null && jan.isUsing) return;      // 清洁服务开着：原版已经清过了
+                    var entry = EmporiumEntry.Instance;
+                    if (entry == null || entry.trashcan == null) return;
+                    var list = GraphUtils.FindAllChildrenType<GameItem>(entry.trashcan);
+                    int n = 0;
+                    for (int i = list.Count - 1; i >= 0; i--)
+                    {
+                        var it = list[i];
+                        if (it == null) continue;
+                        if (GeneralHelper.IsHazardousWaste(it) || IsKeptInTrash(it)) continue;
+                        try { it.CloseContentWindow(includeChildren: true); it.Destroy(); n++; } catch { }
+                    }
+                    if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 清垃圾：夜间独立清桶 " + n + " 件（清洁服务未开）");
+                }
+                catch (Exception e) { DiagSwitch.Warn(Plugin.LogTag + " 清垃圾：夜间清桶失败 " + e.Message); }
+            }
+
+            private static bool IsKeptInTrash(GameItem item)
+            {
+                try
+                {
+                    if (item.IsID("smuggler_bay_mod")) return true;
+                    return GraphUtils.FindParentType(item, (GameItem parent) => parent.IsID("smuggler_bay_mod")) != null;
+                }
+                catch { return false; }
             }
         }
 

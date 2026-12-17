@@ -418,6 +418,8 @@ dsp_wild_ration_description,Talony racji są wymieniane na przychylność Wilda.
 dsp_service_underground_trade,Czarny rynek
 dsp_service_underground_trade_tooltip,Co noc prowadzi czarny rynek z przedmiotów w koszu. Dostępne tylko przy włączonej usłudze sprzątania.
 dsp_service_underground_trade_hint,Najpierw włącz usługę sprzątania.
+dsp_service_clear_trash,Opróżnij śmieci
+dsp_service_clear_trash_tooltip,Każdej nocy służba sprzątająca opróżnia kosz na śmieci. Gdy wyłączone zawartość zostaje.
 dsp_service_stable_partnership,Stała współpraca
 dsp_sunday_name,Niedziela
 dsp_sunday_description,Codziennie o jednego klienta wiecej, ale w niedziele nie przychodza zwykli klienci. W niedziele otrzymujesz butelke wina i perka Szczesciarz.

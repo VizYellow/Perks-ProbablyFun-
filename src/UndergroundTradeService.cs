@@ -23,6 +23,13 @@ namespace TraitsProbablyFun
         // ⚠ 不能复用 `DSP_UNDERGROUND_TRADE`：那是 0.9.447 及以前的旧行 id，
         // `PerkPatches.RetireLegacyUndergroundService()` 每天都会把同 id 的行删掉。
         internal const string ServiceId = "DSP_UNDERGROUND_TRADE_TOGGLE";
+        /// <summary>
+        /// 「清垃圾」开关（owner 2026-12-17，玩家林曦：「暗格垃圾桶不能倒垃圾是bug吗」「夜间服务有没有一个
+        /// 独立于清洁服务之外的，是否清垃圾的选项？」）。与「地下交易」并列的另一条夜间服务行：
+        ///   · 只有带「没有垃圾」时出现；· 默认关（暗格安全）；· **不要求清洁服务开启**，单独生效。
+        /// 勾上后夜间会把垃圾桶里的普通物品清掉（销毁口径同原版 ClearTrash：危险废料与走私暗格系保留）。
+        /// </summary>
+        internal const string ClearTrashServiceId = "DSP_CLEAR_TRASH_TOGGLE";
         /// <summary>原版清洁服务的 id（`StoreService.GetJanitorialService()` 用的就是它）。</summary>
         internal const string JanitorialServiceId = "JANITORIAL_SERVICE";
 
@@ -30,15 +37,36 @@ namespace TraitsProbablyFun
 
         private static StoreService Find()
         {
+            return FindById(ServiceId);
+        }
+
+        private static StoreService FindById(string id)
+        {
             try
             {
                 var services = PlayerStore.Instance?.storeService;
                 if (services == null) return null;
                 foreach (var s in services)
-                    if (s != null && s.id == ServiceId) return s;
+                    if (s != null && s.id == id) return s;
             }
             catch { }
             return null;
+        }
+
+        private static StoreService FindClearTrash()
+        {
+            return FindById(ClearTrashServiceId);
+        }
+
+        /// <summary>
+        /// 「清垃圾」开关是否生效。没带「没有垃圾」= 原版行为（true，照常清）；
+        /// 带了这个特质 = 看夜间服务里「清垃圾」那条勾没勾。
+        /// </summary>
+        internal static bool ClearTrashEnabledNow()
+        {
+            if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
+            var svc = FindClearTrash();
+            return svc != null && svc.isUsing;
         }
 
         private static bool JanitorialOn()
@@ -88,12 +116,18 @@ namespace TraitsProbablyFun
                 if (services == null || services.Count == 0) return;
 
                 var existing = Find();
+                var clearExisting = FindClearTrash();
                 if (!Active)
                 {
                     if (existing != null)
                     {
                         services.Remove(existing);
                         DiagSwitch.Log(Plugin.LogTag + " 地下交易：特质已不在，收掉这条夜间服务（" + reason + "）");
+                    }
+                    if (clearExisting != null)
+                    {
+                        services.Remove(clearExisting);
+                        DiagSwitch.Log(Plugin.LogTag + " 清垃圾：特质已不在，收掉这条夜间服务（" + reason + "）");
                     }
                     return;
                 }
@@ -113,6 +147,22 @@ namespace TraitsProbablyFun
                     DiagSwitch.Log(Plugin.LogTag + " 地下交易：夜间服务里挂上「地下交易」开关（默认关，需开启清洁服务）"
                               + "（" + reason + "）");
                     existing = Find();
+                }
+
+                if (clearExisting == null)
+                {
+                    services.Add(new StoreService
+                    {
+                        id = ClearTrashServiceId,
+                        displayName = Txt.Get("dsp_service_clear_trash"),
+                        cost = 0,               // 只是开关，不收费
+                        unlocked = true,
+                        isUsing = false,        // 默认关：暗格里的东西原样保留；要倒垃圾再勾
+                        isMandatory = false,
+                        tooltip = "dsp_service_clear_trash_tooltip",
+                    });
+                    DiagSwitch.Log(Plugin.LogTag + " 清垃圾：夜间服务里挂上「清垃圾」开关（默认关，与清洁服务无关）"
+                              + "（" + reason + "）");
                 }
 
                 // 清洁服务没开 → 这个开关不许保留为开

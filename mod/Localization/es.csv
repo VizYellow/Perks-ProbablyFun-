@@ -418,6 +418,8 @@ dsp_wild_ration_description,Los cupones de raciones se convierten en el favor de
 dsp_service_underground_trade,Mercado negro
 dsp_service_underground_trade_tooltip,Cada noche realiza el mercado negro con objetos del cubo de basura. Solo disponible con el servicio de limpieza activo.
 dsp_service_underground_trade_hint,Activa primero el servicio de limpieza.
+dsp_service_clear_trash,Vaciar basura
+dsp_service_clear_trash_tooltip,Cada noche el servicio de limpieza vacía la papelera. Desactivado su contenido se conserva.
 dsp_service_stable_partnership,Asociación estable
 dsp_sunday_name,Domingo
 dsp_sunday_description,Un cliente extra cada dia, pero los domingos no vienen clientes normales. Los domingos recibes una botella de vino y el perk Suertudo.

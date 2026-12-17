@@ -417,6 +417,8 @@ dsp_wild_ration_description,配給券將被兌換為王爾德的恩惠。你會�
 dsp_service_underground_trade,地下交易
 dsp_service_underground_trade_tooltip,每晚用垃圾桶裡的物品進行地下交易。只有開啟清潔服務時才能開啟。
 dsp_service_underground_trade_hint,需要先開啟清潔服務。
+dsp_service_clear_trash,清垃圾
+dsp_service_clear_trash_tooltip,每晚讓清潔服務清空垃圾桶裡的物品。關閉時暗格裡的東西原樣保留。
 dsp_service_stable_partnership,穩定合作
 dsp_sunday_name,禮拜日
 dsp_sunday_description,每天會多一名顧客，但禮拜日不會有普通顧客上門。在禮拜日，你會收到一瓶葡萄酒並擁有幸運兒特質。

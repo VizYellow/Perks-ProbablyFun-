@@ -417,6 +417,8 @@ dsp_wild_ration_description,Ration stamps are converted into Wilde's favor. You 
 dsp_service_underground_trade,Underground Trade
 dsp_service_underground_trade_tooltip,Runs the underground trade each night using items left in the trash can. Only available while the janitorial service is on.
 dsp_service_underground_trade_hint,Turn on the janitorial service first.
+dsp_service_clear_trash,Clear Trash
+dsp_service_clear_trash_tooltip,Each night the janitorial service empties the trash can. When off its contents are left untouched.
 dsp_service_stable_partnership,Stable Partnership
 dsp_sunday_name,Sunday
 dsp_sunday_description,One extra customer every day, but no regular customers on Sunday. On Sunday you receive a bottle of wine and gain the Lucky perk.

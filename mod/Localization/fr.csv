@@ -418,6 +418,8 @@ dsp_wild_ration_description,Les coupons de ration sont convertis en la faveur de
 dsp_service_underground_trade,Marché noir
 dsp_service_underground_trade_tooltip,Lance chaque nuit le marché noir avec les objets de la poubelle. Disponible uniquement si le service de nettoyage est actif.
 dsp_service_underground_trade_hint,Activez d'abord le service de nettoyage.
+dsp_service_clear_trash,Vider la poubelle
+dsp_service_clear_trash_tooltip,Chaque nuit le service de nettoyage vide la poubelle. Désactivé son contenu est conservé.
 dsp_service_stable_partnership,Partenariat stable
 dsp_sunday_name,Dimanche
 dsp_sunday_description,Un client supplementaire chaque jour, mais aucun client ordinaire le dimanche. Le dimanche, vous recevez une bouteille de vin et le perk Chanceux.
