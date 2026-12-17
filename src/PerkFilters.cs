@@ -64,6 +64,10 @@ namespace TraitsProbablyFun
 
         /// <summary>来源下拉的选项列表（OnOpen 时动态填充）。</summary>
         private static readonly List<string> _sourceModIds = new List<string>();  // 索引 → modId（null=所有、""=原版）
+        // 三个下拉的「不带勾」原始文案（勾选后要在这上面追加 ✓，见 ApplyCheckMarks）。
+        private static readonly List<string> _srcBaseLabels = new List<string>();
+        private static readonly List<string> _typeBaseLabels = new List<string>();
+        private static readonly List<string> _pointBaseLabels = new List<string>();
         private static readonly List<string> _typeOptionKeys = new List<string>
         {
             "dsp_perk_filter_type_all", "dsp_perk_filter_type_positive",
@@ -113,10 +117,15 @@ namespace TraitsProbablyFun
         internal const float PresetButtonHeight = 26f;
         internal const float SourceWidth = 150f;     // 本体 150；太长的 mod 名靠展开列表放宽（SourceListWidth）
         internal const float TypeWidth = 68f;
-        internal const float PointWidth = 58f;
+        // owner 2026-12-17：「点数的下拉栏应当横向加长一点，来使其文字能够完全被显示」。
+        // 原 58：caption 文本区 = 58-35 = 23px，连「所有」（两个全角字 ≈28px）都放不下，
+        // 更别说「>= 3」/「●2」。加宽到 88：文本区 ≈53px，够「所有」和「>= N」。
+        internal const float PointWidth = 88f;
         internal const float DropGap = 3f;
         internal const float DropHeight = 26f;
         internal const float SearchWidth = 180f;     // 常驻搜索输入框宽（PerkSearch 用；保证可用文本区 ≥120px）
+        // 来源展开列表的最大宽度（SourceListWidth 的 clamp 上限）。重置按钮要放在它左侧，见 ResetX()。
+        internal const float MaxSourceListWidth = 350f;
 
         // 四个方法返回的都是**右锚点坐标**（0 = 父容器右边缘，负数 = 向左）。
         /// <summary>来源下拉右边缘。</summary>
@@ -126,8 +135,16 @@ namespace TraitsProbablyFun
         /// <summary>点数下拉右边缘。</summary>
         internal static float PointX() { return SearchX() - SearchWidth - DropGap; }
 
-        /// <summary>重置按钮的左边界：在来源下拉左边再让出一格。</summary>
-        internal static float ResetX() { return SourceX() - ResetWidth - DropGap; }
+        /// <summary>
+        /// 重置按钮的右边缘：放在**来源展开列表**（最宽 MaxSourceListWidth）的左侧再让一格。
+        ///
+        /// ⚠ 2026-12-17 修复：原写法 `SourceX() - ResetWidth - DropGap` 忘了减 `SourceWidth`，
+        ///   算出来的右边缘落在来源下拉**本体内部**（两者重叠 95px）—— 玩家看到的重置按钮其实压在
+        ///   来源下拉上。现在按「展开列表右边缘贴来源下拉右边缘、向左最多铺 MaxSourceListWidth」
+        ///   来让位：重置右边缘 = 来源右边缘 − 最大列表宽 − 间距，展开列表再宽也盖不住它。
+        ///   数值核对（panelW=1110）：SourceX=−595 → 来源右边缘 515 → 重置右边缘 162、左边缘 110 ≥ 0。
+        /// </summary>
+        internal static float ResetX() { return SourceX() - MaxSourceListWidth - DropGap; }
         /// <summary>搜索输入框右边缘（常驻，最右侧）。</summary>
         /// <remarks>
         /// ⚠ 用**筛选行专用**的 `RowRightOffset`，不是 `RightMargin`。
@@ -231,7 +248,14 @@ namespace TraitsProbablyFun
             if (_typeRoot != null)
             {
                 var dd = _typeRoot.GetComponentInChildren<TMP_Dropdown>(true);
-                if (dd != null) { dd.SetValueWithoutNotify(0); dd.RefreshShownValue(); }
+                if (dd != null)
+                {
+                    // 清掉上次打开留下的 ✓（选项可能复用，不重建会带着旧勾）
+                    ApplyCheckMarks(dd, _typeBaseLabels, null);
+                    dd.SetValueWithoutNotify(0);
+                    dd.RefreshShownValue();
+                    SyncCaption(dd, _typeAllText, 0, null);
+                }
             }
             _pointSel.Clear();
             _pointMin = 0;
@@ -303,6 +327,8 @@ namespace TraitsProbablyFun
                     _sourceModIds.Add(mid);
                     labels.Add(_modNames[mid]);
                 }
+                _srcBaseLabels.Clear();
+                _srcBaseLabels.AddRange(labels);
 
                 // ④ 建 / 刷新下拉（统一挂到右锚点容器 host）
                 var found = FindNamed(host, name);
@@ -338,7 +364,7 @@ namespace TraitsProbablyFun
                 FitDropdownTemplate(existing, SourceListWidth(existing, labels));
 
                 existing.ClearOptions();
-                existing.AddOptions(labels);
+                existing.AddOptions(MarkedLabels(_srcBaseLabels, SourceMarks()));
                 existing.SetValueWithoutNotify(0);
                 existing.RefreshShownValue();
                 existing.interactable = true;
@@ -397,7 +423,7 @@ namespace TraitsProbablyFun
                 }
             }
             catch { }
-            return Mathf.Clamp(needed, SourceWidth, 350f);
+            return Mathf.Clamp(needed, SourceWidth, MaxSourceListWidth);
         }
 
         /// <summary>
@@ -507,8 +533,10 @@ namespace TraitsProbablyFun
                 {
                     var options = new List<string>();
                     for (int i = 0; i < _typeOptionKeys.Count; i++) options.Add(Label(_typeOptionKeys[i], _typeFallbacks[i]));
+                    _typeBaseLabels.Clear();
+                    _typeBaseLabels.AddRange(options);
                     dd.ClearOptions();
-                    dd.AddOptions(options);
+                    dd.AddOptions(MarkedLabels(_typeBaseLabels, TypeMarks()));
                 }
                 dd.SetValueWithoutNotify(0);
                 dd.RefreshShownValue();
@@ -619,8 +647,10 @@ namespace TraitsProbablyFun
 
                 FitDropdownTemplate(dd, PointWidth);
 
+                _pointBaseLabels.Clear();
+                _pointBaseLabels.AddRange(labels);
                 dd.ClearOptions();
-                dd.AddOptions(labels);
+                dd.AddOptions(MarkedLabels(_pointBaseLabels, PointMarks()));
                 dd.SetValueWithoutNotify(0);
                 dd.RefreshShownValue();
                 dd.interactable = true;
@@ -643,6 +673,73 @@ namespace TraitsProbablyFun
         //   · 切换完把下拉重新打开（`Show()`），让玩家连着勾，不用每次都点开；
         //   · caption 显示「●N」表示当前勾了 N 项，点数「>=N」模式显示「>=N」。
         // `_busyDrop` 防止「重开下拉 → 又触发回调」的自激。
+        //
+        // owner 2026-12-17 四点调整（本段对应）：
+        //   ③ 已勾选的项在展开列表里文字右侧带一个小 ✓（`MarkedLabels` 按当前集合重建 options）。
+        //   ④ 点「所有」清空本维度集合（i<=0 分支）+ 勾选显示一并清掉 + caption 回「所有」。
+        //   ⚠ 另修一个真 bug：`OnSourcePicked` 原来用 `k = i - 1` 取 `_sourceModIds`，而选项表
+        //     与 `_sourceModIds` 是**同序**（[0]=所有 [1]=原版 [2+]=mod），多减 1 导致
+        //     「原版」和第一个 mod 都映射到 `""`（原版）—— 玩家看到「点原版和点更多特质都只筛到原版」。
+        //     现在直接用 `i` 下标。
+
+        private const string CheckMark = " ✓";
+
+        /// <summary>按勾选集合给原始文案追加 ✓（下标 0 是「所有」，永远不带勾）。</summary>
+        private static List<string> MarkedLabels(List<string> baseLabels, bool[] marks)
+        {
+            var outList = new List<string>(baseLabels.Count);
+            for (int i = 0; i < baseLabels.Count; i++)
+            {
+                bool on = marks != null && i < marks.Length && marks[i];
+                outList.Add(on ? baseLabels[i] + CheckMark : baseLabels[i]);
+            }
+            return outList;
+        }
+
+        private static bool[] SourceMarks()
+        {
+            var m = new bool[_sourceModIds.Count];
+            for (int i = 1; i < _sourceModIds.Count; i++)
+            {
+                string id = _sourceModIds[i] ?? "";
+                m[i] = _srcSel.Contains(id);
+            }
+            return m;
+        }
+
+        private static bool[] TypeMarks()
+        {
+            var m = new bool[_typeBaseLabels.Count];
+            for (int i = 1; i < m.Length; i++) m[i] = _typeSel.Contains(i);
+            return m;
+        }
+
+        private static bool[] PointMarks()
+        {
+            int total = _pointBaseLabels.Count;
+            var m = new bool[total];
+            for (int i = 1; i <= _pointCosts.Count && i < total; i++)
+                m[i] = _pointSel.Contains(_pointCosts[i - 1]);
+            // 「>=N」档在精确档之后：下标 = 1 + _pointCosts.Count + k
+            for (int k = 0; k < _pointGeMags.Count; k++)
+            {
+                int idx = 1 + _pointCosts.Count + k;
+                if (idx < total) m[idx] = _pointMin > 0 && _pointMin == _pointGeMags[k];
+            }
+            return m;
+        }
+
+        /// <summary>用当前勾选状态重建下拉选项（含 ✓）。必须在 Reopen 之前调用。</summary>
+        private static void ApplyCheckMarks(TMP_Dropdown dd, List<string> baseLabels, bool[] marks)
+        {
+            if (dd == null || baseLabels == null || baseLabels.Count == 0) return;
+            try
+            {
+                dd.ClearOptions();
+                dd.AddOptions(MarkedLabels(baseLabels, marks));
+            }
+            catch { }
+        }
 
         private static void OnSourcePicked(TMP_Dropdown dd, int i)
         {
@@ -656,13 +753,14 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    int k = i - 1;
-                    if (k >= 0 && k < _sourceModIds.Count)
+                    // 选项表与 _sourceModIds 同序：[0]=所有 [1]=原版("") [2+]=modId
+                    if (i < _sourceModIds.Count)
                     {
-                        string id = _sourceModIds[k] ?? "";
+                        string id = _sourceModIds[i] ?? "";
                         if (!_srcSel.Remove(id)) _srcSel.Add(id);
                     }
                 }
+                ApplyCheckMarks(dd, _srcBaseLabels, SourceMarks());
                 PerkTabs.ReapplyCurrent();
                 Reopen(dd, i > 0);
                 SyncCaption(dd, _srcAllText, _srcSel.Count, null);
@@ -685,6 +783,7 @@ namespace TraitsProbablyFun
                 {
                     _typeSel.Add(i);
                 }
+                ApplyCheckMarks(dd, _typeBaseLabels, TypeMarks());
                 PerkTabs.ReapplyCurrent();
                 Reopen(dd, i > 0);
                 SyncCaption(dd, _typeAllText, _typeSel.Count, null);
@@ -724,6 +823,7 @@ namespace TraitsProbablyFun
                         if (_pointMin > 0) summary = ">= " + _pointMin;
                     }
                 }
+                ApplyCheckMarks(dd, _pointBaseLabels, PointMarks());
                 PerkTabs.ReapplyCurrent();
                 Reopen(dd, i > 0);
                 SyncCaption(dd, _pointAllText, _pointSel.Count, summary);
@@ -839,6 +939,16 @@ namespace TraitsProbablyFun
                 if (root == null) return;
                 var dd = root.GetComponentInChildren<TMP_Dropdown>(true);
                 if (dd == null) return;
+                // 清掉选项上的 ✓（三个下拉各自的 base 列表与空 marks）
+                List<string> baseLabels = null;
+                if (ReferenceEquals(root, _sourceRoot)) baseLabels = _srcBaseLabels;
+                else if (ReferenceEquals(root, _typeRoot)) baseLabels = _typeBaseLabels;
+                else if (ReferenceEquals(root, _pointRoot)) baseLabels = _pointBaseLabels;
+                if (baseLabels != null && baseLabels.Count > 0)
+                {
+                    dd.ClearOptions();
+                    dd.AddOptions(baseLabels);
+                }
                 dd.SetValueWithoutNotify(0);
                 dd.RefreshShownValue();
                 SyncCaption(dd, allText, 0, null);
