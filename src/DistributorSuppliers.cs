@@ -1063,7 +1063,7 @@ namespace TraitsProbablyFun
                 //   乔治奥这趟去哪个地方拾荒**每趟随机**，不同区域带回来的货完全不同：
                 //     · 上城区 → 香水 / 奢侈品（**有概率是赃物**）
                 //     · 垃圾场 → 废料 / 模组编程器 / 打印机模组等工具（不带赃物，翻垃圾不算偷）
-                //     · 治安部 → 刀械 / 弹药（**有概率是赃物**）
+                //     · 治安部 → 刀械（**有概率是赃物**；不再带弹药压机原料，见下方 security 池注释）
                 //   赃物用原版 `StolenHelper.InitStolenItem` 标记（同万能液体/随叫随到的赃物口径）。
                 var upper = new List<string>
                 {
@@ -1076,10 +1076,18 @@ namespace TraitsProbablyFun
                     "scrap_metal", "system_module_corrupt", "system_module_ruined", "furnace_module_junk",
                     "module_programmer", "printer_module_metal", "printer_module_cnc", "printer_module_melee_batch",
                 };
+                // 🆕 2026-12-17 owner 反馈（玩家「牢大乔治奥供货商来能不能设置不卖弹壳，卖不出去呀」）：
+                //   **弹药压机的加工原料整类都不进这个池子**。
+                //   `casing_box_10` / `casing_box_22` 是弹药压机（Ammo Reloading Press）的原料 ——
+                //   反编译物品文案原文：「Empty .22 SR casings for the Ammo Reloading Press.
+                //   One use per handful.」/「Empty 10mm casings for the Ammo Reloading Press.」，
+                //   带的是 `RELOAD_COMPONENT_TAG` 这类**加工**标签，没有对应的收购方主类 ⇒ 顾客不收，
+                //   摆在柜台上卖不出去，只能玩家自己留着压弹，纯占格子。
+                //   `gun_powder` 同理（owner 2026-12-17：「不好卖，也不一定有用」）—— 一并删。
+                //   ⇒ 治安部这一档就只剩**刀械类**（都是能卖的军警器械），不再塞压机原料。
                 var security = new List<string>
                 {
                     "combat_knife", "combat_machete", "stun_baton", "crowbar", "hatchet",
-                    "gun_powder", "casing_box_10", "casing_box_22",
                 };
 
                 int area = RNG.GetRandomInt(0, 2);            // 0 上城区 / 1 垃圾场 / 2 治安部
