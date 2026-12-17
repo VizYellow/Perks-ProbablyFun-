@@ -335,7 +335,9 @@ namespace TraitsProbablyFun
                 }
 
                 // 「XX 点」= 剩余余额（仅在余额 < 500 时出现，owner 2026-12-07 口径）
-                if (balance > 0 && balance < 500)
+                // ⚠ 2026-12-17 修：**余额正好等于某一档时要跳过**，否则余额 100 会同时出现
+                //   「100」和「100 点」两条一模一样的选项（玩家会以为是 bug，也确实多余）。
+                if (balance > 0 && balance < 500 && !IsFixedAmount(balance))
                 {
                     AddAmountChoice(client, ask, balance);
                 }
@@ -351,15 +353,23 @@ namespace TraitsProbablyFun
             {
                 string label = Txt.Get("dsp_ration_choice_amount").Replace("{0}", amount.ToString());
                 var next = new Dialogue().SetText("PLAYER", label);
+                // ⚠ 2026-12-17 修（owner：「配给站分站有多余的配额就会无法继续购买」）：
+                //   **必须把 `next` 传进 `Buy`**，让 `Buy` 把「下一轮对话」挂成 `next.nextDialogue`。
+                //   以前的写法是 `Buy` 里直接 `StartDialogue(client.mainDialogue, true)` 重开，
+                //   但原版 `DialogUIManager.SelectChoice` 在跑完 `choiceAction` 之后还会做两步：
+                //       currentDialog = choices[index].Item2;        // 覆盖成这条 next
+                //       ScheduleFlow(0.5f, ContinueConversation);    // 0.5 秒后沿 next.nextDialogue(=null) → EndConversation
+                //   ⇒ 我们刚重开的「还有需要吗」0.5 秒内就被覆盖终结，玩家看到的就是
+                //     「配额还剩一大截，但再也买不了」「前三档一选对话框就不见了」。
                 ask.AddChoice(DirectoryMaster.Item("$"), "", "", next,
-                    delegate { Buy(client, amount); },
+                    delegate { Buy(client, amount, next); },
                     delegate { return CanAfford(amount); });
             }
             catch { }
         }
 
         /// <summary>买下 amount：扣余额 → 不足扣信用点 → 给价值 1.25× 的食物 → 还有配额就问「还有需要吗」。</summary>
-        private static void Buy(StoreClient client, int amount)
+        private static void Buy(StoreClient client, int amount, Dialogue clicked)
         {
             try
             {
@@ -377,16 +387,27 @@ namespace TraitsProbablyFun
                 DiagSwitch.Log(Plugin.LogTag + " 配给站分站：购买 " + amount + "（余额 " + tookBalance
                                + " + 现金 " + rest + "）→ 目标价值 " + targetValue + "，实给价值 " + given);
 
-                // 还有配额就再问一轮（owner：「还有需要吗」→ 回到同一组选项）
+                // 还有配额就再问一轮（owner：「还有需要吗」→ 回到同一组选项）。
+                // ⚠⚠ 2026-12-17 修：**不许在 choiceAction 里直接 StartDialogue**。
+                //   原版 `SelectChoice` 跑完 choiceAction 后还会 `currentDialog = choices[index].Item2` +
+                //   `ScheduleFlow(0.5f, ContinueConversation)`；`ContinueConversation` 里
+                //   `currentDialog = currentDialog.nextDialogue`，孤节点（nextDialogue 为 null）⇒ `EndConversation()`。
+                //   所以正确做法是把新一轮对话**挂成点击节点的 nextDialogue**，交给原版状态机自己走：
+                //     点档位 → Buy（扣钱发货 + 挂链）→ currentDialog = next → ContinueConversation → next.nextDialogue = 新 ask
+                //   ⇐ 这才是原版「一句接一句」的口径（同 `DistributorSuppliers` 的多轮下单对话）。
+                //   不可再买时**什么都不挂**，原版沿 null 走 EndConversation，自然收尾（不用手动 CurrentClientLeave）。
                 if (GetBalance() + Cash() > 0 && HasAnyAffordable())
                 {
-                    AttachDeliveryDialogue(client, false);
-                    try { DialogUIManager.Instance.StartDialogue(client.mainDialogue, true); }
-                    catch { try { DialogUIManager.Instance.CurrentClientLeave(); } catch { } }
+                    AttachDeliveryDialogue(client, false);      // 重建出一份新的 ask，赋到 client.mainDialogue
+                    try { clicked.SetNextDialogue(client.mainDialogue); }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 配给站分站：挂下一轮对话失败 " + e.Message);
+                    }
                 }
                 else
                 {
-                    try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：配额与现金都花完了，本次对话到此为止");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：结算失败 " + e.Message); }
@@ -397,6 +418,13 @@ namespace TraitsProbablyFun
             for (int i = 0; i < Amounts.Length; i++) if (CanAfford(Amounts[i])) return true;
             int b = GetBalance();
             return b > 0 && b < 500 && CanAfford(b);
+        }
+
+        /// <summary>amount 是不是固定档位之一（用来避开「余额档」与固定档重复）。</summary>
+        private static bool IsFixedAmount(int amount)
+        {
+            for (int i = 0; i < Amounts.Length; i++) if (Amounts[i] == amount) return true;
+            return false;
         }
 
         // ---------------------------------------------------------------- 食物池（按价值分档）
