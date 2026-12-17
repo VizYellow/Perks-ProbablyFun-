@@ -167,6 +167,11 @@ namespace TraitsProbablyFun
         // owner 定稿（2026-11-11）：「二档就是两趟，一趟 9 个」。
         //   矿业二档 = 原版 12 件、加成后 18 件 → 第一趟只放一半（9），第二趟补另外 9 件。
         //   一档（加成后放得下）不拆，一次送完。
+        //
+        // ⚠ 2026-12-17 owner 改（玩家「心疼的话费」反馈「18 块矿石不需要分两次放了，删除这个逻辑，一次放完」）：
+        //   **全部一次送完，不再拆两趟**。矿业二档 18 件 = 原版 12 件 + 补货 6 件，一趟放完。
+        //   这里只删「主动拆两趟」；柜台真放不下时 SettleVisit 仍会记差额、Session 结束前用第二趟补
+        //   （那是防丢货的兜底，不是拆单，见 ScheduleFollowUp）。
 
         private static int _deliveredThisVisit;   // 原版这一单已经调用了几次
         private static string _visitKey;          // 当前这一趟的键（day|clientId）
@@ -359,27 +364,15 @@ namespace TraitsProbablyFun
             _planActual = plan.actual;
             _totalThisVisit = plan.actual + plan.extra;
 
-            // owner 2026-11-12 定稿：**只有矿业的二档拆两趟**（化学 / 药商的二档改回一次送完）。
-            //   历史：0.9.x 一路从「只有矿 2 拆」扩到「化学二档、药商二档也拆」，现在收回到只有矿。
-            bool split = stockType != 0 && courierId == "courrierMining";
-
-            if (!split)
-            {
-                // 一次送完（原版全部 + 我们的 +50% 补货）；
-                // 柜台真放不下时，结算发现的差额会走第二趟补送。
-                _vanillaAllow = plan.actual;
-                _boostAllow = plan.extra;
-                DiagSwitch.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 一次送完 —— 原版 " + plan.actual
-                          + " 件 + 补货 " + plan.extra + " 件 = " + _totalThisVisit + " 件");
-                return;
-            }
-
-            // 拆两趟，第一趟只放一半（向上取整）
-            int first = (_totalThisVisit + 1) / 2;
-            _vanillaAllow = Math.Min(plan.actual, first);
-            _boostAllow = Math.Max(0, first - plan.actual);
-            DiagSwitch.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 二档拆两趟 —— 总共 " + _totalThisVisit
-                      + " 件，第一趟放 " + first + " 件（原版允许 " + _vanillaAllow + " 件 + 补货 " + _boostAllow + " 件）");
+            // ⚠ 2026-12-17 owner 定稿（玩家「心疼的话费」反馈「18 块矿石不需要分两次放了」）：
+            //   **不再拆两趟**，一律一次送完（原版全部 + 我们的 +50% 补货）。
+            //   历史：0.9.x 一路从「只有矿 2 拆」扩到「化学二档、药商二档也拆」，2026-11-12 收回到只有矿，
+            //   2026-12-17 连矿业也取消 —— 现在没有任何单会主动拆两趟。
+            //   柜台真放不下时，结算发现的差额仍会走第二趟补送（ScheduleFollowUp）兜底。
+            _vanillaAllow = plan.actual;
+            _boostAllow = plan.extra;
+            DiagSwitch.Log(Plugin.LogTag + " 高昂话费：" + courierId + " 一次送完 —— 原版 " + plan.actual
+                      + " 件 + 补货 " + plan.extra + " 件 = " + _totalThisVisit + " 件");
         }
 
         // ---------------------------------------------------------------- 第二趟（补送）
@@ -524,9 +517,10 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 欠货持久化 + 换天补送
         //
-        // 为什么需要：+50% 的「矿业二档 18 件」是拆两趟送的（owner 2026-11-11 定稿「一趟 9 个」）。
+        // 为什么需要：+50% 的「矿业二档 18 件」现在一次送完（2026-12-17 owner 取消拆两趟），
+        // 柜台放不下时多出来的会记差额、排第二趟补送（ScheduleFollowUp）。
         // 第二趟的调度状态全在静态字段里，而等待队列 `clientStack` 不进存档
-        // （StoreClientManager.cs:7-8）—— 所以玩家在两趟之间存档再读回来，第二趟必丢 9 件。
+        // （StoreClientManager.cs:7-8）—— 所以玩家在补送之前存档再读回来，第二趟必丢。
         // 现在把「欠几件、欠的是什么」写进存档（ModData 按存档分区），
         // 同一天 → 重新排第二趟；已经换天 → 直接塞进主物品栏，一件不少。
         private const string PendingKeyPrefix = "dsp_phone_pending_";
