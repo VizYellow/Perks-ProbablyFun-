@@ -513,6 +513,12 @@ namespace TraitsProbablyFun
                     }
                     if (GraphUtils.TryAcceptAll(floor, gameItem) != 0) return true;
                     if (gameItem.parentInventory == null) return true;
+                    // ⚠ 2026-12-14 玩家「雨卷云舒」：「随叫随到特质 return false 跳过了原版柜台逻辑，
+                    //   会导致玩家只能购买所有物品」。`return false` 确实会跳过原方法体后面的几步，
+                    //   其中**唯一有副作用**的是 :2571 的
+                    //   `StartingPerkContent.HandleGamblingAddictionItemAdded(gameItem)`（赌瘾相关的记账），
+                    //   这里照原版补上，把「跳过的原版逻辑」补平；归属/赃物两步上面已经补了。
+                    try { StartingPerkContent.HandleGamblingAddictionItemAdded(gameItem); } catch { }
                     __result = true;
                     DiagSwitch.Log("随叫随到：前柜满，" + gameItem.identifier + " 改放店内地面（没丢，已按 isOwend=" + isOwend + " 处理归属）");
                     return false;

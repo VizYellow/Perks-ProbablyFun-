@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -83,17 +83,41 @@ namespace TraitsProbablyFun
         ///   · 实价 `GameItem.GetNegociatedValue`（:1740-1755）**不读事件表**，只读贴在物品上的 ItemFeature
         ///     （特征由 `AddFeatureRelatedToEvent` 上柜台时贴 :2162、下柜台剥 :2212）。
         /// 所以「展示有加价、实收原价」可能是 A=特征没贴（读档 / 上柜台早于事件激活），
-        /// 也可能是 B=我们的 patch 判不出买卖方向。这两条早退以前**静默**，日志里分不出来，这里各补一条
-        /// （同「物品+原因」只打一次，别刷屏）。
+        /// 也可能是 B=我们的 patch 判不出买卖方向。这两条早退以前**静默**，日志里分不出来，这里各补一条。
+        ///
+        /// ⚠ 2026-12-14 玩家 lige：「囤货居奇这玩意在我的日志里出现了 10288 次，占了 60%，
+        ///   怀疑卡顿和它有关」。这条诊断挂在 `GameItem.GetCurrentValue` 上（一天调用上万次），
+        ///   而且是**未门控的 `Debug.Log`**，加上「去重表满 512 就清空」会把同一个物品反复记 →
+        ///   一天上万行、每行都在写盘，这就是卡顿来源。三个修法：
+        ///   ① 走 `DiagSwitch.Log`（跟本模组其它诊断一致，默认**完全静默**）；
+        ///   ② 开关关着时**连下面那段统计都不算**（每帧都在跑，省掉 GetActiveEvents 拿 List）；
+        ///   ③ 去重表不再「满 512 清空」，改成**每天重置 + 每天最多 N 条**，上限由常量决定。
         /// </summary>
+        private const int CornerDiagMaxPerDay = 12;
+
+        private static int _cornerDiagDay = int.MinValue;
+        private static int _cornerDiagCount;
+
         private static void LogCornerDiag(string why, GameItem item)
         {
+            if (!DiagSwitch.Enabled) return;          // 默认关：玩家侧零输出、也不算统计
             try
             {
+                // 换天就重置，避免旧一天把额度吃满；也避免清空表导致的反复记录
+                int day = -1;
+                try { day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1; } catch { }
+                if (day != _cornerDiagDay)
+                {
+                    _cornerDiagDay = day;
+                    _cornerDiagCount = 0;
+                    _cornerLogged.Clear();
+                }
+                if (_cornerDiagCount >= CornerDiagMaxPerDay) return;
+
                 string id = item != null ? (item.identifier ?? "?") : "?";
                 string key = "diag|" + id + "|" + why;
-                if (_cornerLogged.Count > 512) _cornerLogged.Clear();
                 if (!_cornerLogged.Add(key)) return;
+                _cornerDiagCount++;
 
                 int featTotal = 0, featEvent = 0, activeEvents = 0;
                 try
@@ -120,9 +144,9 @@ namespace TraitsProbablyFun
                 }
                 catch { }
 
-                Debug.Log(Plugin.LogTag + " 囤货居奇诊断：物品 " + id + " —— " + why
+                DiagSwitch.Log("囤货居奇诊断：物品 " + id + " —— " + why
                           + "；物品特征 " + featTotal + " 条（其中 Event 类 " + featEvent + " 条），当前激活事件 "
-                          + activeEvents + " 个");
+                          + activeEvents + " 个（第 " + _cornerDiagCount + "/" + CornerDiagMaxPerDay + " 条，当天" + day + "）");
             }
             catch { }
         }

@@ -92,8 +92,13 @@ namespace TraitsProbablyFun
             if (!Active) return;
             try
             {
+                // ⚠ 2026-12-14：这里原来用 `entry.trashcanInvElement`，而它是**只在造桶那一刻写一次**的缓存
+                //   （唯一写入点 `MiscItemDirectory.cs:997`）。读档 / 换场景重建垃圾桶后，
+                //   缓存指向上一局的旧库存 ⇒ `inv == null ? return` 直接返回，或者
+                //   把过滤挂到一个**已经没人用的旧库存**上 —— 表现就是「走私垃圾桶该拒收的东西照样能塞进去」。
+                //   改走 `TrashInv.Live`（活引用优先，缓存兜底），见 TrashInv.cs 注释。
                 var entry = EmporiumEntry.Instance;
-                var inv = entry != null ? entry.trashcanInvElement : null;
+                var inv = TrashInv.Live(entry);
                 if (inv == null) return;
 
                 var cur = inv.mayInventoryAddItemFunc;

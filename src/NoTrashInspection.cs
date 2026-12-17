@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -34,7 +34,11 @@ namespace TraitsProbablyFun
             if (entry == null) return false;
 
             var can = entry.trashcan;
-            var canInv = entry.trashcanInvElement;
+            // ⚠ 2026-12-14：这里原来用 `entry.trashcanInvElement`（只在造桶那一刻写一次的缓存，
+            //   唯一写入点 `MiscItemDirectory.cs:997`）。读档/重建垃圾桶后它指向上一局的旧库存，
+            //   于是 `ReferenceEquals(inv, canInv)` 永远不成立 ⇒ 走私暗格的盘查豁免在最需要它的
+            //   场合（读档后的存档）静默失效，玩家的桶会被搜、被没收。改走活引用。
+            var canInv = TrashInv.Live(entry);
             if (can != null && ReferenceEquals(item, can)) return true;
 
             var inv = item.parentInventory;

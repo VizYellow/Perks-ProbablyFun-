@@ -21,7 +21,7 @@ namespace TraitsProbablyFun
     ///   AQUACULTURE_II          水产养殖 II     → 不给（owner 明确）
     ///   RUINED_MACHINE_UNLOCK   废弃机器拆解    → machine_scrapper      废料拆解工
     ///   WINEMAKER               退休酿酒师      → retired_winemaker     退休酿酒师
-    ///   WATER_TRADER            水资源交易      → storyWaterVendor      下层区公民（卖水者）
+    ///   WATER_TRADER            水资源交易      → waterSeller           水商（"我是做水交易的，多买打折"）
     ///   HYPERTECH_SMUGGLER / PLANT_DNA          → 不给（owner：不是职业）
     ///
     /// 实现要点：
@@ -60,7 +60,14 @@ namespace TraitsProbablyFun
             NewRow("AQUACULTURE",           "name_retired_aquafarmer", "retired_aquafarmer", "退休水产养殖户"),
             NewRow("RUINED_MACHINE_UNLOCK", "name_scrapper",           "machine_scrapper",   "废料拆解工"),
             NewRow("WINEMAKER",             "name_retired_winemaker",  "retired_winemaker",  "退休酿酒师"),
-            NewRow("WATER_TRADER",          "name_lower_levels_citizen", "storyWaterVendor", "卖水者"),
+            // ⚠ 2026-12-14 owner 改口径：水资源交易解锁后上门的由「下层区公民（卖水者 / storyWaterVendor）」
+            //   改为「水商 / waterSeller」。两者差别是真的：
+            //     · storyWaterVendor：`SetWholesale(-12)`，只给 `AccurateBaseWater` + `GhostWaterAsBaseWater` 两瓶；
+            //     · waterSeller（`StoreClientList.CreateWaterSeller`，`StoreClientList.cs:2537` 起）：
+            //       `isOfferWholesale = true` + 折扣 -15~-20%，按天数叠加 2~4 瓶 `large_bottled_water`，
+            //       台词就是「我是做水交易的，多买打折」那一套 ⇒ 这才是 owner 要的「另一位出售更多水的客人」。
+            //   显示名取 `name_water_trader`（原版该客户自己的名字键），别沿用下层区公民的名字。
+            NewRow("WATER_TRADER",          "name_water_trader",        "waterSeller",        "水商"),
         };
 
         private static int _nextNumber = 0;
@@ -144,23 +151,36 @@ namespace TraitsProbablyFun
                     if (up.state != 2) continue;          // 原版 Unlock() 把 state 写成 2
 
                     // 解锁了 → 此刻才把这部电话写进电话簿（玩家要的是「解锁后出现」）
-                    if (!store.PhoneClientDict.ContainsKey(row.Number))
+                    // ⚠ 2026-12-14：`ContainsKey` 短路会让**老存档永远停在旧配置** ——
+                    //   水资源交易那部电话在 0.9.895 及以前注册的是「卖水者 / storyWaterVendor」，
+                    //   老档里这条记录已经存在，只判断"在不在"就再也不会被纠正，
+                    //   玩家改版后看到的还是旧名字、叫来的还是旧那位。
+                    //   所以改成「存在但内容对不上就覆盖」（赋值型，幂等）。
+                    var want = new StorePhoneClient
                     {
-                        store.PhoneClientDict[row.Number] = new StorePhoneClient
-                        {
-                            displayName = row.NameKey,
-                            locID = row.NameKey,
-                            cooldownDuration = CooldownDays,
-                            dialogFuncId = "dsp_job_" + row.ClientId,
-                            phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
-                            phoneState = StorePhoneClient.PhoneState.Regular,
-                            dialedBefore = true,   // 不置 true 电话簿里看不见
-                            // owner 2026-12-13：电话叫来的这些角色也要吃「电话相关特质」的效果。
-                            //   随叫随到（`SummonAnytime.IsPhoneAlias`）与电话省钱/高昂话费
-                            //   （`PhoneFrugal.IsPhoneClientAtStore`）都只认 `StorePhoneClient.alias` 里的客户 id，
-                            //   这里把「这通电话叫上门的那位」写进去（原版角色自己的 id，如 retired_farmer）。
-                            alias = new List<string> { row.ClientId },
-                        };
+                        displayName = row.NameKey,
+                        locID = row.NameKey,
+                        cooldownDuration = CooldownDays,
+                        dialogFuncId = "dsp_job_" + row.ClientId,
+                        phoneClientType = StorePhoneClient.PhoneClientType.Supplier,
+                        phoneState = StorePhoneClient.PhoneState.Regular,
+                        dialedBefore = true,   // 不置 true 电话簿里看不见
+                        // owner 2026-12-13：电话叫来的这些角色也要吃「电话相关特质」的效果。
+                        //   随叫随到（`SummonAnytime.IsPhoneAlias`）与电话省钱/高昂话费
+                        //   （`PhoneFrugal.IsPhoneClientAtStore`）都只认 `StorePhoneClient.alias` 里的客户 id，
+                        //   这里把「这通电话叫上门的那位」写进去（原版角色自己的 id，如 retired_farmer）。
+                        alias = new List<string> { row.ClientId },
+                    };
+
+                    StorePhoneClient existing = null;
+                    try { store.PhoneClientDict.TryGetValue(row.Number, out existing); } catch { }
+                    bool stale = existing == null
+                                 || existing.locID != row.NameKey
+                                 || existing.dialogFuncId != want.dialogFuncId
+                                 || !AliasMatches(existing, row.ClientId);
+                    if (stale)
+                    {
+                        store.PhoneClientDict[row.Number] = want;
                     }
 
                     string flag = "dsp_job_phone_" + row.UpgradeId;
@@ -179,6 +199,26 @@ namespace TraitsProbablyFun
         }
 
         // ---------------------------------------------------------------- 对话
+
+        /// <summary>
+        /// 这条电话记录的 `alias` 里是否已经含有期望的客户 id。
+        /// `alias` 是原版 `StorePhoneClient` 上的可空列表，用来让「电话相关特质」认出叫来的是谁
+        /// （见 `SummonAnytime.IsPhoneAlias` / `PhoneFrugal.IsPhoneClientAtStore`）。
+        /// 为空 / 不含目标 id 都算「陈旧」，需要重写。
+        /// </summary>
+        private static bool AliasMatches(StorePhoneClient client, string clientId)
+        {
+            try
+            {
+                if (client == null || client.alias == null) return false;
+                for (int i = 0; i < client.alias.Count; i++)
+                {
+                    if (string.Equals(client.alias[i], clientId, StringComparison.Ordinal)) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
 
         /// <summary>
         /// 电话对话：「叫我过去」→ 进冷却 + 次日排原版那个角色上门。

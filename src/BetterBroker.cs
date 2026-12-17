@@ -523,6 +523,12 @@ namespace TraitsProbablyFun
         /// <summary>
         /// 玩家手里「大宗货」最值钱的那一类（按该类物品的总价值排）。
         /// 只取最靠前的一两类，避免又变成随机买家。
+        ///
+        /// ⚠ 2026-12-14 owner 口径：「让工具和机器不被判定为目标」。
+        ///   工具（`TOOL` / `MEDICAL_TOOL`）和机器（`MACHINE`）是**自用设备**，不是拿来卖给顾客的货；
+        ///   以前只按「总价值最高」取样，玩家工具箱/机器一多，顾客就天天“冲着工具/机器来”，
+        ///   既不合语义、也让这类客人的交易很难成。这里把它们从候选里剔掉
+        ///   （剔除后如果一类都不剩，就当一个都不选，走原版客人）。
         /// </summary>
         private static List<string> OwnedTypes()
         {
@@ -537,6 +543,7 @@ namespace TraitsProbablyFun
                 foreach (var kv in typesByValue)
                 {
                     if (kv.Value <= 0) continue;
+                    if (IsEquipmentType(kv.Key)) continue;   // 工具 / 机器：不作为吸引目标
                     result.Add(kv.Key);
                     if (result.Count >= 2) break;     // 只看最值钱的两类
                 }
@@ -546,6 +553,15 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(Plugin.LogTag + " 更好的掮客：取自有类别失败 " + e.Message);
             }
             return result;
+        }
+
+        /// <summary>是不是「自用设备」类（工具 / 机器），不作为顾客的吸引目标。</summary>
+        private static bool IsEquipmentType(string type)
+        {
+            if (string.IsNullOrEmpty(type)) return true;
+            return type.Equals("TOOL", StringComparison.Ordinal)
+                || type.Equals("MEDICAL_TOOL", StringComparison.Ordinal)
+                || type.Equals("MACHINE", StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -569,39 +585,64 @@ namespace TraitsProbablyFun
             {
                 if (string.IsNullOrEmpty(type)) return null;
 
-                string best = null;
-                long bestValue = -1;
+                // ⚠ 2026-12-14 玩家：「负责的掮客有问题，五次全部显示吸引原因是水质扫描仪」。
+                //   旧实现是「同类里取**最贵**的那一件」—— 店里常年摆着同一件贵货时，
+                //   连着五个客人都被写成同一件物品，看起来就像坏了。
+                //   现在改成：先收集同类候选，再在「价值不低于最高价 70%」的那一档里**随机取一件**：
+                //   既保留「贵的东西更可能被点名」，又不会连着五次一模一样。
+                var ids = new List<string>();
+                var values = new List<long>();
 
-                // ① 展示柜（收藏格）
                 var showcase = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.showcaseElement : null;
-                if (showcase != null && showcase.childItems != null)
+                CollectCandidates(showcase, type, ids, values);
+                if (ids.Count == 0)
                 {
-                    foreach (var item in showcase.childItems)
+                    int filtered, containers;
+                    foreach (var item in Goods(out filtered, out containers))
                     {
                         if (item == null || string.IsNullOrEmpty(item.identifier)) continue;
                         var types = item.GetGameItemType();
                         if (types == null || !types.Contains(type)) continue;
-                        if (item.unitValue > bestValue) { bestValue = item.unitValue; best = item.identifier; }
+                        ids.Add(item.identifier);
+                        values.Add(item.unitValue);
                     }
                 }
-                if (!string.IsNullOrEmpty(best)) return best;
+                if (ids.Count == 0) return null;
 
-                // ② 兜底：自有货物
-                int filtered, containers;
-                foreach (var item in Goods(out filtered, out containers))
-                {
-                    if (item == null || string.IsNullOrEmpty(item.identifier)) continue;
-                    var types = item.GetGameItemType();
-                    if (types == null || !types.Contains(type)) continue;
-                    if (item.unitValue > bestValue) { bestValue = item.unitValue; best = item.identifier; }
-                }
-                return best;
+                long max = 0;
+                for (int i = 0; i < values.Count; i++) if (values[i] > max) max = values[i];
+                long floor = max > 0 ? max * 7 / 10 : 0;
+
+                var tierIdx = new List<int>();
+                for (int i = 0; i < ids.Count; i++) if (values[i] >= floor) tierIdx.Add(i);
+                if (tierIdx.Count == 0) for (int i = 0; i < ids.Count; i++) tierIdx.Add(i);
+
+                int pick = tierIdx.Count <= 1 ? 0 : RNG.GetRandomIntExculsive(0, tierIdx.Count);
+                return ids[tierIdx[pick]];
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 更好的掮客：取吸引物品失败 " + e.Message);
                 return null;
             }
+        }
+
+        /// <summary>把一个容器里属于该类别的物品都收进候选（穿过容器）。</summary>
+        private static void CollectCandidates(GameInventory inv, string type, List<string> ids, List<long> values)
+        {
+            if (inv == null || ids == null || values == null) return;
+            try
+            {
+                foreach (var item in GraphUtils.FindAllChildrenType<GameItem>(inv))
+                {
+                    if (item == null || string.IsNullOrEmpty(item.identifier)) continue;
+                    var types = item.GetGameItemType();
+                    if (types == null || !types.Contains(type)) continue;
+                    ids.Add(item.identifier);
+                    values.Add(item.unitValue);
+                }
+            }
+            catch { }
         }
 
         [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.PickClient))]

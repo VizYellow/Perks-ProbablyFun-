@@ -60,6 +60,25 @@ namespace TraitsProbablyFun
             return svc != null && svc.isUsing;
         }
 
+        /// <summary>
+        /// 夜间面板「建行之前」再挂一次服务（幂等）。
+        ///
+        /// ⚠ 2026-12-14 玩家：「这个特性也会使得没有地下交易的吗」。
+        ///   服务行是 `EndOfDayUIManager.InitUI()` **一次性**建出来的，而且建之前 `unlocked == false`
+        ///   的行会被直接跳过（EndOfDayUIManager.cs:165-192）。我们以前只在「开门 / 读档」挂服务；
+        ///   如果那一次没赶上面板打开（例如中途靠天赋商店 / 心灵重编程器拿到「没有垃圾」，
+        ///   或当天开局流程异常），当晚面板里就没有「地下交易」这一行，玩家看到的就是“没有地下交易”。
+        ///   在 `InitUI` 的 Prefix 里补挂一次，保证建行时这条服务一定在。
+        /// </summary>
+        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.InitUI))]
+        internal static class InitUiEnsurePatch
+        {
+            private static void Prefix()
+            {
+                EnsureSetup("夜间面板打开");
+            }
+        }
+
         /// <summary>开门 / 读档 / 开局时挂一次（幂等）。摘掉特质时顺手把它收掉。</summary>
         internal static void EnsureSetup(string reason)
         {

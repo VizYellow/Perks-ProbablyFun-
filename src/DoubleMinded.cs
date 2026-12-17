@@ -36,16 +36,29 @@ namespace TraitsProbablyFun
             get { try { return StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 0; } catch { return 0; } }
         }
 
-        /// <summary>奇数日 ↔ 女性、偶数日 ↔ 男性；Neutral / 无顾客一律不命中。</summary>
+        /// <summary>奇数日 ↔ 女性、偶数日 ↔ 男性；判不出性别时按顾客 id 稳定地“分派”一个。</summary>
         private static bool BonusMatches()
         {
             try
             {
-                var g = LocGenderHelper.GetCurrentClientGender();
-                if (g == LocGenderHelper.LocGender.Neutral) return false;
                 int day = Today;
-                if (day % 2 == 1) return g == LocGenderHelper.LocGender.Female;
-                return g == LocGenderHelper.LocGender.Male;
+                bool wantFemale = (day % 2 == 1);
+
+                var g = LocGenderHelper.GetCurrentClientGender();
+                if (g == LocGenderHelper.LocGender.Female) return wantFemale;
+                if (g == LocGenderHelper.LocGender.Male) return !wantFemale;
+
+                // ⚠ 2026-12-14 玩家：「摇摆的男女判定也很无效」。
+                //   `GetCurrentClientGender()` 是按**贴图名**判的（LocGender.cs:249-265）；
+                //   第三方 mod 的客人 / 送货员 / 剧情客贴图常常判不出 ⇒ 返回 Neutral ⇒
+                //   旧代码直接 return false ⇒ 这个特质对这类客人**永远不生效**。
+                //   现在 Neutral 时用顾客 identifier 的哈希当性别（同一客人在当天恒定），
+                //   保证「按天轮流照顾男女」这条设计真能落到每一位客人身上。
+                string id = null;
+                try { id = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint()?.identifier; } catch { }
+                if (string.IsNullOrEmpty(id)) return false;
+                bool pseudoFemale = (id.GetHashCode() & 1) == 0;
+                return pseudoFemale == wantFemale;
             }
             catch { return false; }
         }

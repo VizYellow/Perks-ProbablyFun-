@@ -274,3 +274,23 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
    `HasForeign` 用 owner 字符串前缀判自己人（改按程序集判）。
 
 —— 文件处理会话 2026-12-16
+
+## 附：文件处理会话的越界披露（2026-12-16）
+
+- `src/CivicDuty.cs`：该文件在 audit 未提交清单内，我在修 9 处裸反射时 `git add` 了整文件，把 audit 在该文件的在飞改动一并提交（提交 = `reflection 加固` 那一笔）。
+- `mod/Localization/*.csv`（12 份）：同上，`git add mod/Localization` 把 audit 的 `dsp_supplier_hello` / `dsp_supplier_order` / `dsp_supplier_wrong_number` 三个键一并提交（提交 = `d3ec939` 特质筛选多选）。
+- 后续规避：只 `git add` 我**独占**的文件；对 audit 有改动的文件，先 `git diff` 核对再决定是否分批提交。
+- 不重写历史：这两个提交已经成立，reset/rebase 的风险高于收益，交由 owner 决定是否处理。
+
+## 附：发版阻塞核查（2026-12-16 文件处理会话，标记 RELEASE-BLOCK-20261216）
+
+**结论：条件不满足，本轮不发版。**
+
+- 工作区未提交（audit 在飞）：11 个 `M`——`TASKS_FOR_AUDIT_20261214.md`、`mod/manifest.xml`、`src/{BetterBroker, DistributorJobPhones, DoubleMinded, HugeStorage, NoTrashFilter, NoTrashInspection, SummonAnytime, Trait34, TraitIcons, UndergroundTradeService}.cs`；3 个 `??`——`src/PatchSelfHeal.cs`、`src/TrashInv.cs`。
+- `manifest.xml`：工程 `<ModVersion>0.9.931</ModVersion>` / staging `0.9.931`（一致，已 bump 未提交；版本号归 audit 独占）。
+- 依据：handbook §70 第 3 条 —— 对方有大量在飞文件时不发版（`build.ps1` 编整个工作区，会把半成品编进 DLL）。
+
+**解阻后按以下七步（不得跳步）：**
+1. `git log` 核无并发 bump；2. manifest 升版；3. `.\\build.ps1` 必须 277 唯一目标 / 0 警告 0 错误；4. 复制到 `workshop\\DeepSpacePawnshop\\content\\`；5. 上传 `--id 3834226532`；6. `--info` 核 size/vis/12 语 descLen；7. 三处哈希 + 三处 `ModVersion` 一致，进游戏核 `trait icons registered: N` 必须 **104**。
+
+**本轮已完成并提交（HEAD `05ed987`）**：T1 拾荒无人机（`16987d3`+`5d0b682`）、T8 杰克逊大专双边折扣（`90de03c`）、T9 走私垃圾桶交易材料（`d12c6b6`）、T4 九处裸反射（7 文件）、T3 万能液体稳定包装器（`c5371a5`）、T2 特质筛选多选+点数>=N+重置按钮（`d3ec939`）、T7 八文件审查（`05ed987`）。全部通过 `build.ps1` 五道门禁。
