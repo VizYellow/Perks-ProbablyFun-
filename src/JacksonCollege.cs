@@ -241,13 +241,35 @@ namespace TraitsProbablyFun
                 var list = new List<GameItem>();
                 try
                 {
-                    var all = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.GetAllOwnedItems() : null;
-                    if (all == null) return list;
-                    foreach (var item in all)
-                        if (IsJunkModule(item)) list.Add(item);
+                    var entry = EmporiumEntry.Instance;
+                    if (entry == null) return list;
+                    // ⚠⚠ 2026-12-16 玩家 狗篮子：「大专变成我卖劣质和损坏模组降20%，**他卖的没有降价**」。
+                    //   根因：这里原先只扫 `GetAllOwnedItems()`（玩家自有），而「客户/供货商卖给我」的那批货
+                    //   是**非自有**（owned=false，进的在非自有侧库存），一件都不会进来
+                    //   ⇒ 折扣只落地在「我卖」一侧，等于半条特性。
+                    //   改法：自有 ∪ 非自有两边一起收（`GetAllNonOwnedItem` 就是玩家能买的那批）。
+                    //   `applyDiscount` 自身幂等（`IsAlreadyContainFeatureWithId`），重复进表不会叠加。
+                    var owned = entry.GetAllOwnedItems();
+                    var nonOwned = entry.GetAllNonOwnedItem();
+                    var seen = new HashSet<GameItem>();
+                    AppendJunk(list, seen, owned);
+                    AppendJunk(list, seen, nonOwned);
                 }
                 catch { }
                 return list;
+            }
+
+            private static void AppendJunk(List<GameItem> list, HashSet<GameItem> seen, List<GameItem> src)
+            {
+                if (src == null) return;
+                for (int i = 0; i < src.Count; i++)
+                {
+                    var item = src[i];
+                    if (item == null) continue;
+                    if (!IsJunkModule(item)) continue;
+                    if (!seen.Add(item)) continue;
+                    list.Add(item);
+                }
             }
         }
 
