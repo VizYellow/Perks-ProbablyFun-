@@ -53,7 +53,8 @@ namespace TraitsProbablyFun
                 }
 
                 var h = new Harmony(Plugin.ModId + ".civicduty");
-                h.Patch(m1, prefix: Har(nameof(GoodKillPrefix)), postfix: Har(nameof(GoodKillPostfix)));
+                h.Patch(m1, prefix: Har(nameof(GoodKillPrefix)), postfix: Har(nameof(GoodKillPostfix)),
+                        finalizer: Har(nameof(GoodKillFinalizer)));
                 h.Patch(m2, prefix: Har(nameof(SparePrefix)), postfix: Har(nameof(SparePostfix)));
                 h.Patch(mc, prefix: Har(nameof(CashPrefix)));
                 h.Patch(ms, prefix: Har(nameof(SecPrefix)));
@@ -70,8 +71,26 @@ namespace TraitsProbablyFun
 
         private static HarmonyMethod Har(string name)
         {
-            return new HarmonyMethod(typeof(CivicDuty).GetMethod(name,
-                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic));
+            // ⚠ 2026-12-16：`GetMethod` 取不到时是 **null**，而 `new HarmonyMethod(null)` 会在
+            //   Harmony 内部直接炸（不是我们能判空的形态）。方法改名/形参重构后就是这种下场。
+            //   现在取不到就记一条 Warn 并返回 null —— Harmony 的 `Patch(..., null, ...)`
+            //   语义就是「这一侧不挂补丁」，等于干净地跳过，不会连坐其它补丁。
+            try
+            {
+                var mi = typeof(CivicDuty).GetMethod(name,
+                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                if (mi == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 公民义务：找不到补丁方法 " + name + "（改名了？），本次跳过");
+                    return null;
+                }
+                return new HarmonyMethod(mi);
+            }
+            catch (Exception e)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 公民义务：取补丁方法 " + name + " 失败，本次跳过：" + e.Message);
+                return null;
+            }
         }
 
         // ---------------------------------------------------------------- 标记窗口
@@ -90,6 +109,20 @@ namespace TraitsProbablyFun
             {
                 DiagSwitch.Log(Plugin.LogTag + " 公民义务：击杀改造体 —— 信用点 / 治安部声望奖励已不发");
             }
+        }
+
+        /// <summary>
+        /// ⚠ 2026-12-14 审计补漏：`_inGoodKill` 原先只有正常跑完的 Postfix 会清位，
+        ///   `OnGoodKill` 一旦抛异常（我们自己的、或**别的 mod 挂的** Postfix 抛）就永久停在 true，
+        ///   于是 `ModCash` / `ModSecReputation` / `AddDirectSellingItemToTable` 三个入口**永久静默** ——
+        ///   玩家看到的是「玩到后面钱和声望都不涨了」，而且卸掉特质也解不开（这三个 Prefix 不看 Active）。
+        ///   兄弟模块 `TheyreMillions.RewardHalving` 早就加了 Finalizer（见 TheyreMillions.cs:736 注释），
+        ///   这里照同一口径补齐：Finalizer 无论正常返回还是抛异常都会执行。
+        /// </summary>
+        private static Exception GoodKillFinalizer(Exception __exception)
+        {
+            _inGoodKill = false;
+            return __exception;
         }
 
         private static bool CashPrefix()

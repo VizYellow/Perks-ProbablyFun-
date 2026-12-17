@@ -168,7 +168,7 @@ namespace TraitsProbablyFun
         /// <summary>由 PerkTabs.OpenPatch 在标签栏建好后调用（保证 Open 时序只有一条入口）。</summary>
         internal static void OnOpen()
         {
-            var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
+            var frame = ModReflectSafe.GetStaticAs<NewGamePerksFrame>(typeof(NewGamePerksUI), "frame", "特质筛选");
             var mgr = CustomUIManager.Instance;
             if (frame == null || mgr == null || mgr.dropdownPrefab == null)
             {

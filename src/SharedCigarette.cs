@@ -888,8 +888,24 @@ namespace TraitsProbablyFun
         internal static GameItem CurrentItem(ItemContextHandler handler)
         {
             if (handler == null) return null;
-            if (_currentItem == null) _currentItem = AccessTools.FieldRefAccess<ItemContextHandler, GameItem>("currentItem");
+            // ⚠ 2026-12-16：`FieldRefAccess` 取不到字段会抛/回 null，而这里原来赋值后直接调用 ——
+            //   字段改名后就是每帧 NullReferenceException。现在取不到就 Warn + 返回 null（调用方本就有兜底）。
+            if (_currentItem == null)
+            {
+                try { _currentItem = AccessTools.FieldRefAccess<ItemContextHandler, GameItem>("currentItem"); }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 共享香烟：取 ItemContextHandler.currentItem 失败（跳过）：" + e.Message);
+                    return null;
+                }
+                if (_currentItem == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 共享香烟：ItemContextHandler 没有 currentItem 字段（游戏版本变了，跳过）");
+                    return null;
+                }
+            }
             return _currentItem(handler);
+
         }
 
         /// <summary>用**缓存的菜单 handler**（`_menuOwner`）取当前右键的物品，供没有 handler 的调用点用。</summary>
@@ -1395,8 +1411,23 @@ namespace TraitsProbablyFun
         private static void SetContextButtons(ItemContextHandler handler, GridPixelElement grid)
         {
             if (handler == null) return;
-            if (_contextButtons == null) _contextButtons = AccessTools.FieldRefAccess<ItemContextHandler, GridPixelElement>("contextButtons");
+            // ⚠ 2026-12-16：同上，FieldRef 取不到字段时不能直接写。
+            if (_contextButtons == null)
+            {
+                try { _contextButtons = AccessTools.FieldRefAccess<ItemContextHandler, GridPixelElement>("contextButtons"); }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 共享香烟：取 ItemContextHandler.contextButtons 失败（跳过）：" + e.Message);
+                    return;
+                }
+                if (_contextButtons == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 共享香烟：ItemContextHandler 没有 contextButtons 字段（游戏版本变了，跳过）");
+                    return;
+                }
+            }
             _contextButtons(handler) = grid;
+
         }
 
         /// <summary>

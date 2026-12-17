@@ -81,8 +81,8 @@ namespace TraitsProbablyFun
 
         private static void AddSearchBox()
         {
-            var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
-            var sorted = ModReflect.GetStatic(typeof(NewGamePerksUI), "sorted") as List<StartingPerk>;
+            var frame = ModReflectSafe.GetStaticAs<NewGamePerksFrame>(typeof(NewGamePerksUI), "frame", "特质搜索");
+            var sorted = ModReflectSafe.GetStaticAs<List<StartingPerk>>(typeof(NewGamePerksUI), "sorted", "特质搜索");
             var mgr = CustomUIManager.Instance;
             if (frame == null || sorted == null || mgr == null || mgr.inputFieldPrefab == null)
             {

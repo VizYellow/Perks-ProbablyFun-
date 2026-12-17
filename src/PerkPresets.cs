@@ -76,7 +76,7 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static void AddButtons()
         {
-            var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
+            var frame = ModReflectSafe.GetStaticAs<NewGamePerksFrame>(typeof(NewGamePerksUI), "frame", "开局预设");
             if (frame == null) return;
             var btnTemplate = frame.continueButton != null ? frame.continueButton : frame.backButton;
             if (btnTemplate == null) return;
@@ -971,7 +971,7 @@ namespace TraitsProbablyFun
             {
                 try
                 {
-                    var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
+                    var frame = ModReflectSafe.GetStaticAs<NewGamePerksFrame>(typeof(NewGamePerksUI), "frame", "开局预设");
                     if (frame != null && frame.instruction != null) frame.instruction.text = msg;
                 }
                 catch { }

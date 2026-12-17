@@ -114,8 +114,8 @@ namespace TraitsProbablyFun
 
         private static void BuildTabBar()
         {
-            var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
-            var sorted = ModReflect.GetStatic(typeof(NewGamePerksUI), "sorted") as List<StartingPerk>;
+            var frame = ModReflectSafe.GetStaticAs<NewGamePerksFrame>(typeof(NewGamePerksUI), "frame", "特质页签");
+            var sorted = ModReflectSafe.GetStaticAs<List<StartingPerk>>(typeof(NewGamePerksUI), "sorted", "特质页签");
             if (frame == null || sorted == null) { DiagSwitch.Warn(Plugin.LogTag + " 特质页签：拿不到 frame/sorted，跳过"); return; }
             if (frame.availableSlots == null) { DiagSwitch.Warn(Plugin.LogTag + " 特质页签：REV16 找不到 availableSlots，跳过"); return; }
 
