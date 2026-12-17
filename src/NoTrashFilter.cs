@@ -66,6 +66,11 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // ⚠ 2026-12-16 审查：这里原来只 Add 不设上限，键是 `item.identifier`，
+                //   一局下来能积累上千条，且**跨存档也不清**（静态集合）→ 长期缓慢泄漏。
+                //   与 Trait34._cornerLogged 同一套写法：超过 512 条整体清空，
+                //   代价只是「重复日志再打一遍」，不影响任何判定。
+                if (_logged.Count > 512) _logged.Clear();
                 if (_logged.Contains(key)) return;
                 _logged.Add(key);
                 DiagSwitch.Log(Plugin.LogTag + " " + msg);
