@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
@@ -259,34 +260,63 @@ namespace TraitsProbablyFun
             //   `entry.afterhourPocketSlotInvLeft/Right/Backpack`，**原版那几个容器会被孤儿化**，
             //   里面的东西随之丢失。以前只查地面，等于默认「口袋是空的」——不成立。
             //   现在任一容器非空就不重建，等玩家自己腾空后由换天/开门重试接手。
-            int busy = -1;
-            string busyWhere = "";
+            // ⚠⚠ 2026-12-16 第二轮改（玩家 The Sheev：「拾荒无人机多口袋与『拾荒工具升级 /
+            //   Scavenging Tool Upgrades』冲突，改了特质之后就失效」）。
+            //   反编译该扩展（workshop `3854503694`，`ScavengerTools.dll`，128 个类型）核实：
+            //     · 55 个补丁目标**没有一条补 `EmporiumEntry`**，不改夜间面板布局；
+            //     · 它只**只读** `EmporiumEntry.Instance`，并通过 `PlayerBag.TryMove()` 在
+            //       `MapUIManager.isOutside` 时 `GraphUtils.TryAcceptAll(afterhourInventory, item)`
+            //       —— **把拾荒产出持续塞进垃圾场地面**。
+            //   ⇒ 地面因此长期非空，而上一版「任一容器非空就不重建（免得丢东西）」会**每次都放弃**，
+            //     换天/开门重试也永远等不到「腾空」那一刻 → 玩家整档停在原版两格。
+            //   修法：不再放弃，改成**先存下旧容器里的东西 → 重建 → 再放回去**；
+            //     只有「读旧容器就抛异常、连存都存不下来」时才退回旧的保守行为。
+            List<GameItem> savedGround, savedP1, savedP2, savedBag;
             try
             {
-                busy = 0;
-                var ground = GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourInventory);
-                int nGround = ground != null ? ground.Count : 0;
-                int nP1 = CountIn(entry.afterhourPocketSlotInvLeft);
-                int nP2 = CountIn(entry.afterhourPocketSlotInvRight);
-                int nBag = CountIn(entry.afterhourPocketSlotInvBackpack);
-                busy = nGround + nP1 + nP2 + nBag;
-                if (busy > 0)
-                {
-                    busyWhere = " 地面=" + nGround + " 口袋1=" + nP1 + " 口袋2=" + nP2 + " 背包=" + nBag;
-                }
+                savedGround = Snapshot(entry.afterhourInventory);
+                savedP1 = Snapshot(entry.afterhourPocketSlotInvLeft);
+                savedP2 = Snapshot(entry.afterhourPocketSlotInvRight);
+                savedBag = Snapshot(entry.afterhourPocketSlotInvBackpack);
             }
-            catch { busy = -1; }
-            if (busy > 0)
+            catch (Exception se)
             {
-                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（还有 " + busy + " 件没腾空："
-                          + busyWhere + "），这次不重建（免得丢东西），腾空后由换天/开门重试接管");
+                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：读旧容器失败（连存都存不下来），这次不重建：" + se.Message);
                 return;
+            }
+            int saved = savedGround.Count + savedP1.Count + savedP2.Count + savedBag.Count;
+            if (saved > 0)
+            {
+                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的，先存下 " + saved + " 件"
+                          + "（地面=" + savedGround.Count + " 口袋1=" + savedP1.Count
+                          + " 口袋2=" + savedP2.Count + " 背包=" + savedBag.Count + "）再重建");
             }
 
             DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：面板是原版建的（特质在身）→ 重新触发一次 SetupAfterhourInv 接管（"
                       + reason + "）");
             try { entry.SetupAfterhourInv(); }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：重触发夜间面板失败 " + e.Message); }
+
+            if (saved == 0) return;
+            // 重建成功（字段已经指到我们新建的容器）→ 把东西放回去
+            int lost = 0;
+            try
+            {
+                lost += RestoreInto(savedGround, entry.afterhourInventory);
+                lost += RestoreInto(savedP1, entry.afterhourPocketSlotInvLeft);
+                lost += RestoreInto(savedP2, entry.afterhourPocketSlotInvRight);
+                lost += RestoreInto(savedBag, entry.afterhourPocketSlotInvBackpack);
+            }
+            catch (Exception re) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：放回物品失败 " + re.Message); }
+            if (lost > 0)
+            {
+                Debug.LogError(Plugin.LogTag + " 拾荒无人机：重建后仍有 " + lost + " / " + saved
+                             + " 件没能放回容器（已尝试退回玩家背包），请让玩家检查是否少东西");
+            }
+            else
+            {
+                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：重建后 " + saved + " 件全部放回");
+            }
         }
 
 
@@ -691,6 +721,57 @@ namespace TraitsProbablyFun
                 return items != null ? items.Count : 0;
             }
             catch { return 0; }
+        }
+
+        /// <summary>取一个容器里所有物品的快照（重建前用）。失败抛异常，由调用方决定保守放弃。</summary>
+        private static List<GameItem> Snapshot(GameInventory inv)
+        {
+            var list = new List<GameItem>();
+            if (inv == null) return list;
+            var items = GraphUtils.FindAllChildrenType<GameItem>(inv);
+            if (items == null) return list;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i] != null) list.Add(items[i]);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 把快照里的物品放回（新）容器；放不进去的退回玩家背包。
+        /// 返回**彻底放不下**的件数（正常应为 0）。
+        /// </summary>
+        private static int RestoreInto(List<GameItem> items, GameInventory target)
+        {
+            if (items == null || items.Count == 0) return 0;
+            int lost = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                if (it == null) continue;
+                bool placed = false;
+                if (target != null)
+                {
+                    try
+                    {
+                        GraphUtils.TryAcceptAll(target, it);
+                        placed = ReferenceEquals(it.parentInventory, target);
+                    }
+                    catch { placed = false; }
+                }
+                if (!placed)
+                {
+                    // 兜底：退回玩家背包，宁可不在原处也不能凭空消失
+                    try
+                    {
+                        var entry = EmporiumEntry.Instance;
+                        if (entry != null) { entry.TryAddToPlayerInv(it); placed = it.parentInventory != null; }
+                    }
+                    catch { }
+                }
+                if (!placed) lost++;
+            }
+            return lost;
         }
 
         /// <summary>
