@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
@@ -16,6 +17,30 @@ namespace TraitsProbablyFun
     ///   · 通用卖货客户模板见 `StoreClientListWater.CreateDishonestWaterSellScav`：
     ///     SELL 意图 + `mainDialogue.SetEndAction(...)` 里 `AddDirectSellingItemToTable(item)` 摆货 + `AddBasicDialog()`；
     ///   · 液体好运 = `liquid_luck`（价值 100、幸运 +75、持续 3 天）。
+    ///
+    /// ⚠ 2026-12-18 修「每周该来却没来」（玩家线上反馈），根因是两处叠加，都不是「判据写错」：
+    ///
+    ///   ① **排队位置错了**：`Ensure` 挂在 `ModHook.OnShutterOpenedLate`，而那是
+    ///      `StoreShutterButton.OnShutterDoorOpenMorning` 的最后一行（StoreShutterButton.cs:191）；
+    ///      今天的客人队列早在它之前的 `PlayerStore.OnShutterOpened`（PlayerStore.cs:1289-1299）
+    ///      里 `storeClientManager.GenerateClient()` 就生成完了。旧代码用 `TryAddClient`
+    ///      —— 那是 `clientStack.Add(...)`，**追加到队尾**，乔治奥排在当天所有客人后面；
+    ///      而关店时 `DismissClientStack()`（StoreClientManager.cs:1545-1548）直接把队清空。
+    ///      所以一周里唯一安排他的那天，他只是「排在最后、没人轮到」→ 玩家看到的就是「根本没来」。
+    ///      （同一个坑「开箱狂人」踩过并把结论写在 CrackerBuddy.OnDayStart 里：
+    ///        「排队首：不然他一天都可能排不到（风林实测）」。）现在一律用 `AddNextClient` 插队首。
+    ///
+    ///   ② **失败也照样记账**：`TryAddClient` 是 `void`，命中 `IsClientOnCooldown`
+    ///      （StoreClientManager.cs:364）或 `noDuplicate` 时**静默跳过**；`AddClient`
+    ///      （:457）还会被 `IsClientBlockedByKnownSnitch / ByBannedCommissary / BySpecialist`
+    ///      拦掉，同样不报错。旧代码不管成没成都写 `dsp_lucky_visit_day = day`
+    ///      ⇒ 一次静默失败就把整整一周吞掉（手册 §65「先做可失败的事，后落防重复标记」）。
+    ///      现在只有确认真的进了队列才落标记。
+    ///
+    ///   顺带改掉旧判据的脆弱处：原来是 `(day - eventDay) % 7 == 0` 的硬对齐 —— 一周只有一天能命中，
+    ///   那天但凡关店早 / 中途读档 / `HandleShutterOpened` 里前面某行抛异常跳过这行，这一周就白等。
+    ///   改成和「开箱狂人」同口径的「下次上门日」（`dsp_lucky_next_day`）：`day >= next` 就补排，
+    ///   漏一天只是顺延一天，不会丢周。
     /// </summary>
     internal static class LuckySupply
     {
@@ -25,7 +50,8 @@ namespace TraitsProbablyFun
         internal const string TraderId = "dsp_lucky_trader";
 
         private const string EventKey = "dsp_lucky_event_day";     // 已提前播过「液体好运事件」
-        private const string VisitKey = "dsp_lucky_visit_day";     // 上一次定期上门是哪天
+        private const string VisitKey = "dsp_lucky_visit_day";     // 上一次定期上门是哪天（旧版判据；保留做老档迁移 + 诊断）
+        private const string NextKey = "dsp_lucky_next_day";       // 下一次定期上门「最早可以排到哪天」（新版判据）
 
         /// <summary>「完全随机的两件物品」：用原版掉落表滚（表名取自反编译 TableMaster 真实存在的表）。</summary>
         private static readonly string[] LootTables =
@@ -52,29 +78,48 @@ namespace TraitsProbablyFun
                 int start = StorylineSchedule.StartDay(StorylineSchedule.GEORGIO);
                 int eventDay = start + 1;      // 初次见面的第二天
 
-                // ① 液体好运「事件」：提前到 start+1（当天没开店就顺延，不丢）
+                // ① 液体好运「事件」：提前到 start+1（当天没排上就顺延，不丢）
                 if (day >= eventDay && GetFlag(EventKey) < 0)
                 {
                     var intro = StoreClientUniqueList.CreateGeorgioLuckIntro();
-                    if (intro != null)
+                    string why;
+                    if (QueueClient(intro, out why))
                     {
-                        manager.TryAddClient(intro, noDuplicate: true);
                         SetFlag(EventKey, day);
                         DiagSwitch.Log(Plugin.LogTag + " 幸运补给：液体好运事件提前到第 " + day
                                   + " 天（初次见面第 " + start + " 天的第二天，原版第 " + (start + 21) + " 天）");
                     }
+                    else
+                    {
+                        DiagSwitch.Warn(Plugin.LogTag + " 幸运补给：第 " + day + " 天液体好运事件没排上（" + why + "），明天继续试");
+                    }
                 }
 
                 // ② 之后像商人一样定期上门：每 7 天一次（事件当天不叠加）
-                if (day > eventDay && (day - eventDay) % VisitPeriodDays == 0 && GetFlag(VisitKey) != day)
+                int next = GetFlag(NextKey);
+                if (next < 0)
+                {
+                    // 老存档迁移：0.9.934 及以前只存了「上一次上门日」。读得到就按它顺延一周，
+                    // 读不到就从「初次见面第二天 + 7」起算 —— 别把已经等了一周的档再拖一周。
+                    int visited = GetFlag(VisitKey);
+                    next = visited >= 0 ? visited + VisitPeriodDays : eventDay + VisitPeriodDays;
+                }
+
+                if (day >= next)
                 {
                     var trader = CreateTrader();
-                    if (trader != null)
+                    string why;
+                    if (QueueClient(trader, out why))
                     {
-                        manager.TryAddClient(trader, noDuplicate: true);
+                        // 先排上、再记账：真的进了队列才推进下一次，失败时 next 不动，明天自动重试
+                        SetFlag(NextKey, day + VisitPeriodDays);
                         SetFlag(VisitKey, day);
                         DiagSwitch.Log(Plugin.LogTag + " 幸运补给：乔治奥定期上门（第 " + day + " 天）—— 1 瓶液体好运 + "
                                   + ExtraCount + " 件随机物品（" + reason + "）");
+                    }
+                    else
+                    {
+                        DiagSwitch.Warn(Plugin.LogTag + " 幸运补给：第 " + day + " 天乔治奥没排上（" + why + "），明天继续试");
                     }
                 }
             }
@@ -82,6 +127,40 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 幸运补给：排期失败 " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 把一位客户**真的**排进今天的队列，并回一句人话说明成功 / 为什么没成。
+        ///
+        /// 不用原版 `TryAddClient` 的两个理由（都有反编译出处，见类注释）：
+        ///   · 它返回 `void`，冷却 / 重复 / 挡板命中时静默丢弃，调用方无从判断；
+        ///   · 它是追加到队尾，而我们的调用点晚于当天队列生成 ⇒ 玩家轮不到他。
+        /// 这里改用 `AddNextClient`（插队首），并用「排完之后队首是不是他」当成功判据。
+        /// </summary>
+        private static bool QueueClient(StoreClient client, out string why)
+        {
+            why = null;
+            if (client == null) { why = "客户没造出来"; return false; }
+
+            var store = PlayerStore.Instance;
+            var manager = store != null ? store.storeClientManager : null;
+            if (manager == null || manager.clientStack == null) { why = "storeClientManager 还没就绪"; return false; }
+
+            // 已经在今天的队列里 = 本次目的已达成，不再放第二位（重复上门会很怪）
+            if (manager.clientStack.Any(c => c != null && c.identifier == client.identifier)) return true;
+
+            // 原版冷却（clientTracker 里还有余量）会让 AddClient 静默丢弃，先自己判掉好写日志
+            if (StoreClientManager.IsClientOnCooldown(client)) { why = "原版冷却里还有余量（clientTracker）"; return false; }
+
+            int before = manager.clientStack.Count;
+            manager.AddNextClient(client);
+            if (manager.clientStack.Count <= before || !ReferenceEquals(manager.clientStack[0], client))
+            {
+                // AddClient 内部会过 IsClientBlockedByKnownSnitch / ByBannedCommissary / BySpecialist
+                why = "被原版挡板丢掉了（专精 / 禁售 / 流行文化）";
+                return false;
+            }
+            return true;
         }
 
         // ---------------------------------------------------------------- 自己的「商人」客户
@@ -94,6 +173,11 @@ namespace TraitsProbablyFun
                 nonShootable = true,
                 displayName = LocHelper.GetLocalizedClientName("name_georgio"),
                 spriteName = "george",
+                // ⚠ `StoreClient.cooldown` 的默认值是 **1**（StoreClient.cs:21937 `public int cooldown = 1;`），
+                // 而 `AddClient` 会 `TrackClient` 把它写进 `clientTracker`（StoreClientManager.cs:1232-1240）。
+                // 我们自己的上门节奏由 `dsp_lucky_next_day` 控制，这里必须显式写 0，
+                // 否则下一次排他会被 `IsClientOnCooldown` 静默拦掉。
+                cooldown = 0,
             };
             try { StoreClientFactionSetup.InitScav(c); } catch { }
             c.clientIntent = StoreClient.ClientIntent.SELL;
