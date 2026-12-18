@@ -617,72 +617,7 @@ namespace TraitsProbablyFun
                     finally { _nightClearing = false; }
                 }
 
-                // ② 先把**非自有**物品救出桶外（地下交易的材料），否则原版 ClearTrash 会把它们销毁。
-                // ⚠⚠ 2026-12-16 玩家 Leeking247：
-                //   「The "Smuggling Trash Can" trait throws out your trade items when you turn both
-                //     empty trash and under ground trade on」
-                //   机制：走私垃圾桶（`PerkNoTrash`）把垃圾桶容器改成了暗格，**地下交易的材料
-                //   （非自有货）就放在这个容器里**；而 `ClearNightTrash` 走原版 `ClearTrash()`
-                //   销毁「桶里所有东西」⇒ 交易材料被当成垃圾清掉。
-                //   原版对「装在走私暗格里的东西」有豁免，但这些材料是**直接放在**暗格容器里，
-                //   不是套在暗格道具内部，豁免判据命中不了。
-                //   修法：清桶前把非自有物品搬进货架（`_stash`），搬不进去就退回玩家背包；
-                //   若仍有非自有物品留在桶里，**这一晚不清桶**（宁可垃圾多留一晚，也绝不销毁交易材料）。
-                int rescued = 0, rescuedFail = 0;
-                if (trash != null)
-                {
-                    var leaked = new List<GameItem>();
-                    try
-                    {
-                        var all = GraphUtils.FindAllChildrenType<GameItem>(trash);
-                        if (all != null)
-                        {
-                            for (int i = 0; i < all.Count; i++)
-                            {
-                                var it = all[i];
-                                if (it == null) continue;
-                                bool owned = true;
-                                try { owned = GeneralHelper.IsItemOwned(it); } catch { }
-                                if (!owned) leaked.Add(it);
-                            }
-                        }
-                    }
-                    catch { }
-
-                    for (int i = 0; i < leaked.Count; i++)
-                    {
-                        var it = leaked[i];
-                        bool saved = false;
-                        if (stash != null)
-                        {
-                            try { stash.Expel(it); saved = stash.UncheckedAccept(it); }
-                            catch { saved = false; }
-                        }
-                        if (!saved)
-                        {
-                            try
-                            {
-                                var em = EmporiumEntry.Instance;
-                                if (em != null) { em.TryAddToPlayerInv(it); saved = it.parentInventory != null; }
-                            }
-                            catch { saved = false; }
-                        }
-                        if (saved) rescued++; else rescuedFail++;
-                    }
-                }
-                if (rescued > 0 || rescuedFail > 0)
-                {
-                    DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：清桶前救出非自有物品（交易材料）" + rescued
-                              + " 件" + (rescuedFail > 0 ? "，救不出 " + rescuedFail + " 件" : ""));
-                }
-                if (rescuedFail > 0)
-                {
-                    DiagSwitch.Warn(Plugin.LogTag + " 建在垃圾场上：桶里还有 " + rescuedFail
-                              + " 件非自有物品搬不走 → **今晚不清桶**（宁可垃圾多留一晚，也不销毁交易材料）");
-                    return;
-                }
-
-                // ③ 原版清桶（销毁 + garbageLevel 归零）
+                // ② 原版清桶（销毁 + garbageLevel 归零）
                 int before = GraphUtils.FindAllChildrenType<GameItem>(entry.trashcan).Count;
                 if (before > 0 && PlayerStore.Instance != null) PlayerStore.Instance.ClearTrash();
                 int after = GraphUtils.FindAllChildrenType<GameItem>(entry.trashcan).Count;
