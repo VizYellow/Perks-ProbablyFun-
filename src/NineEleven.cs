@@ -7,9 +7,9 @@ namespace TraitsProbablyFun
     /// <summary>
     /// 9-ELEVEn（-2，绿，花 2 点）—— 2026-11-21 国家特质设计稿「中东」。
     ///
-    /// owner 原文（照抄）：
+    /// owner 最新原文（2026-12-18 照抄）：
     ///   9-ELEVEn -2
-    ///   初始获得自动售货机、售水机。你曾经举报过卢，她会在不久后回来。
+    ///   你用举报卢的资金购买了自动售货机、售水机。她会在不久后回来找你算账。
     ///
     /// 反编译核实：
     ///   · 自动售货机 = `VendingMachineHelper.UnlockVendingMachine()`（VendingMachineHelper.cs:50，解锁 +
@@ -21,7 +21,7 @@ namespace TraitsProbablyFun
     ///     `StoreClientListWanted.cs:563` 的做法），`StoreClientData.CanLouMorningVisit(day)`
     ///     （StoreClientData.cs:557-569）就会在 `day >= louArrestedDay + LouDelay(3)` 时放卢回来
     ///     （`SetupWaitingClient("lou")` → `CreateWanted5Morning()`，PlayerStore.cs:1281-1285）。
-    ///     同时把 `louFirstVisitDay/louMetDay` 补成 0，表示「早就认识卢」这个背景（设计稿说“曾经举报过”）。
+    ///     同时把 `louFirstVisitDay/louMetDay` 补成 0，表示「早就认识卢」这个背景（设计稿说“用举报她的钱买了机器”）。
     /// </summary>
     internal static class NineEleven
     {

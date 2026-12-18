@@ -160,7 +160,7 @@ namespace TraitsProbablyFun
         // 每周出现「治安部预算增加」事件 + 当天突击检查
         public const string PerkFifthRepublic = "dsp_fifth_republic";
         // 9-ELEVEn -2（绿，花 2 点，2026-11-21 国家特质设计稿「中东」）：
-        // 初始自动售货机+售水机；举报过卢，她不久后回来
+        // 用举报卢的资金买自动售货机+售水机；她不久后回来算账
         public const string PerkNineEleven = "dsp_nine_eleven";
         public const string PerkWatermelonMerge = "dsp_watermelon_merge"; // 合成大西瓜 0（绿，两个同级同类作物合成更大的）
         public const string PerkNewspaperStand = "dsp_newspaper_stand";   // 报亭 -1（绿，夜间服务送报纸 + 卖报纸）
@@ -525,7 +525,7 @@ namespace TraitsProbablyFun
             new[] { PerkAddict });   // 与瘾君子互斥（owner 2026-11-28 双向写）
         // 第五共和国 1（红，送 1 点）：每周「治安部预算增加」事件 + 当天突击检查
         AddPerk(PerkFifthRepublic, -1, StartingPerk.StartingPerkType.NEGATIVE);
-        // 9-ELEVEn -2（绿，花 2 点）：初始自动售货机+售水机；举报过卢，她不久后回来
+        // 9-ELEVEn -2（绿，花 2 点）：用举报卢的资金买自动售货机+售水机；她不久后回来算账
         AddPerk(PerkNineEleven, 2, StartingPerk.StartingPerkType.POSITIVE);
         // 成龙 0（中性）：垃圾拼合成近战武器
         AddPerk(PerkJackieChan, 0, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-11-26：应为**正面（绿）**，不是负面红
@@ -1700,7 +1700,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 

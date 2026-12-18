@@ -461,7 +461,7 @@ dsp_summon_anytime_line,別擋道。
 dsp_fifth_republic_name,第五共和國
 dsp_fifth_republic_description,每週都會出現「治安部預算增加」事件。出現「治安部預算增加」事件的當天一定會有突擊檢查。
 dsp_nine_eleven_name,9-ELEVEn
-dsp_nine_eleven_description,初始獲得自動售貨機、售水機。你曾經舉報過盧，她會在不久後回來。
+dsp_nine_eleven_description,"你用舉報盧的資金購買了自動售貨機、售水機。她會在不久後回來找你算賬。"
 dsp_new_world_name,美麗新世界
 
 dsp_new_world_description,治安部更名為仁愛部。仁愛部擁有和原版不同的聲望獎勵和懲罰而且不會「檢查」。
