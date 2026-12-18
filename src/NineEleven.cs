@@ -60,7 +60,10 @@ namespace TraitsProbablyFun
                 // 售货机每个容量升级 +1、售水机每两级吸引力升级 +1。
                 // owner 2026-12-18：「老存档不要补」「这俩耗电多少？多点电」——
                 //   · 只在**这次真正发放**时给电池，DoneKey 已 true 的老存档不再回头补；
-                //   · 电量给足：各 200 电（≈ 100 晚，正常一局用不完），不再用原版的 50/60。
+                //   · 电量给满：各 100 电（≈ 50 晚）。`energy_credit` 的容量上限就是 100
+                //     （MiscItemDirectory.EnergyCredit → InitPowerSourceItem(gameItem, 100, 10)），
+                //     `SetPowerSourceAt` 只改**当前电量**、不改 max —— 填 200 会造出「200/100」的非法电池
+                //     （owner 2026-12-18 指出）。原版 50/60 偏低，改成满电 100。
 
                 if (ModData.GetBool(DoneKey, false)) return;
 
@@ -75,8 +78,8 @@ namespace TraitsProbablyFun
                 {
                     if (!store.isVendingMachineUnlocked)
                     {
-                        VendingMachineHelper.UnlockVendingMachine(200);
-                        DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁（带 200 电电池）");
+                        VendingMachineHelper.UnlockVendingMachine(100);
+                        DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁（带 100 电满电电池）");
                     }
                     done++;
                 }
@@ -111,8 +114,8 @@ namespace TraitsProbablyFun
                 if (entry == null) return;
                 var vm = entry.vendingMachineElement != null ? entry.vendingMachineElement.childItem : null;
                 var vf = entry.vendingFountainElement != null ? entry.vendingFountainElement.childItem : null;
-                if (vm != null) EnsureBattery(vm, 200, "自动售货机", reason);
-                if (vf != null) EnsureBattery(vf, 200, "售水机", reason);
+                if (vm != null) EnsureBattery(vm, 100, "自动售货机", reason);
+                if (vf != null) EnsureBattery(vf, 100, "售水机", reason);
             }
             catch (Exception e)
             {
