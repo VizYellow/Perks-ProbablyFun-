@@ -11,7 +11,7 @@ dsp_smelting_description,开局自带1个带有高炉模组的破旧熔炉和6�
 dsp_ecommerce_name,电商
 dsp_ecommerce_description,初始解锁市场委托。每天会少来一位买家，但每两天多收到一个市场委托。额外的市场委托类型不会和已有的重复。
 dsp_built_on_dump_name,垃圾管道
-dsp_built_on_dump_description,初始解锁垃圾场暗格。垃圾桶新增一个右键选项「倾倒」，能使其中的物品立刻被移动到垃圾场的暗格中。
+dsp_built_on_dump_description,"初始解锁垃圾场暗格，并使其扩容为10×10。垃圾桶新增一个右键选项“倾倒”，能使其中的物品立刻被移动到垃圾场的暗格中。"
 dsp_tacit_understanding_name,心照不宣
 dsp_tacit_understanding_description,盘查更加频繁。但只要治安部声望大于0，进行盘查的总会是腐败的检查员。小偷、扒手和食物窃贼的造访频率略微提高。
 dsp_no_trash_name,走私垃圾桶

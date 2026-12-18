@@ -11,7 +11,7 @@ dsp_smelting_description,開局自帶1個帶有高爐模組的破舊熔爐和6�
 dsp_ecommerce_name,電商
 dsp_ecommerce_description,初始解鎖市場委託。每天會少來一位買家，但每兩天多收到一個市場委託。額外的市場委託類型不會和已有的重複。
 dsp_built_on_dump_name,垃圾管道
-dsp_built_on_dump_description,初始解鎖垃圾場暗格。垃圾桶新增一個右鍵選項「傾倒」，能使其中的物品立刻被移動到垃圾場的暗格中。
+dsp_built_on_dump_description,"初始解鎖垃圾場暗格，並使其擴容為10×10。垃圾桶新增一個右鍵選項「傾倒」，能使其中的物品立刻被移動到垃圾場的暗格中。"
 dsp_tacit_understanding_name,心照不宣
 dsp_tacit_understanding_description,盤查更加頻繁。但只要治安部聲望大於0，進行盤查的總會是腐敗的檢查員。小偷、扒手和食物竊賊的造訪頻率略微提高。
 dsp_no_trash_name,走私垃圾桶

@@ -12,7 +12,7 @@ dsp_smelting_description,"Zaczynasz ze zniszczonym Piecem wyposażonym w Moduł 
 dsp_ecommerce_name,Handel online
 dsp_ecommerce_description,Zlecenia rynkowe są odblokowane od początku. Codziennie o jednego kupca mniej, ale co dwa dni jedno dodatkowe zlecenie. Dodatkowe zlecenia nie powtarzają typu, który już masz.
 dsp_built_on_dump_name,Zsyp na smieci
-dsp_built_on_dump_description,Kryjowka na wysypisku jest odblokowana od poczatku. Kosz na smieci zyskuje opcje prawego przycisku "Wysyp", ktora natychmiast przenosi jego zawartosc do kryjowki na wysypisku.
+dsp_built_on_dump_description,"Kryjowka na wysypisku jest odblokowana od poczatku i powiekszona do 10×10. Kosz na smieci zyskuje opcje prawego przycisku ""Wysyp"", ktora natychmiast przenosi jego zawartosc do kryjowki na wysypisku."
 dsp_tacit_understanding_name,Milczące porozumienie
 dsp_tacit_understanding_description,"Kontrole są częstsze. Dopóki twoja reputacja u Bezpieki jest powyżej 0, kontrole zawsze przeprowadza skorumpowany inspektor. Złodzieje, kieszonkowcy i złodzieje jedzenia zaglądają nieco częściej."
 dsp_no_trash_name,Przemytniczy śmietnik

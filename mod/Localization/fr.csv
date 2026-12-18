@@ -12,7 +12,7 @@ dsp_smelting_description,"Vous commencez avec un four délabré, équipé d'un m
 dsp_ecommerce_name,E-commerce
 dsp_ecommerce_description,Les demandes du marché sont débloquées dès le début. Un acheteur en moins chaque jour, mais une demande supplémentaire tous les deux jours. Les demandes supplémentaires ne répètent jamais un type que vous avez déjà.
 dsp_built_on_dump_name,Vide-ordures
-dsp_built_on_dump_description,La cache de la decharge est debloquee des le depart. La poubelle gagne une option de clic droit "Vider" qui deplace immediatement son contenu dans la cache de la decharge.
+dsp_built_on_dump_description,"La cache de la decharge est debloquee des le depart et agrandie a 10×10. La poubelle gagne une option de clic droit ""Vider"" qui deplace immediatement son contenu dans la cache de la decharge."
 dsp_tacit_understanding_name,Entente tacite
 dsp_tacit_understanding_description,"Les inspections sont plus fréquentes. Tant que votre réputation auprès de la Sécurité est supérieure à 0, les inspections sont toujours menées par l'inspecteur corrompu. Les voleurs, les pickpockets et les voleurs de nourriture passent un peu plus souvent."
 dsp_no_trash_name,Poubelle de contrebande

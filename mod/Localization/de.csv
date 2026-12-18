@@ -12,7 +12,7 @@ dsp_smelting_description,"Du startest mit einem schäbigen Schmelzofen mit Hocho
 dsp_ecommerce_name,Onlinehandel
 dsp_ecommerce_description,Marktanfragen sind von Anfang an freigeschaltet. Jeden Tag kommt ein Käufer weniger, dafür alle zwei Tage eine zusätzliche Marktanfrage. Zusätzliche Anfragen wiederholen nie eine Art, die du schon hast.
 dsp_built_on_dump_name,Muellschacht
-dsp_built_on_dump_description,Das Versteck auf der Deponie ist von Anfang an freigeschaltet. Die Muelltonne erhaelt einen Rechtsklick-Eintrag "Abladen", der ihren Inhalt sofort in das Versteck auf der Deponie bewegt.
+dsp_built_on_dump_description,"Das Versteck auf der Deponie ist von Anfang an freigeschaltet und wird auf 10×10 erweitert. Die Muelltonne erhaelt einen Rechtsklick-Eintrag ""Abladen"", der ihren Inhalt sofort in das Versteck auf der Deponie bewegt."
 dsp_tacit_understanding_name,Ungeschriebenes Einverständnis
 dsp_tacit_understanding_description,"Kontrollen sind häufiger. Solange dein Ruf bei der Sicherheit über 0 liegt, führen immer die korrupten Inspektoren die Kontrolle durch. Diebe, Taschendiebe und Essensdiebe kommen etwas öfter."
 dsp_no_trash_name,Schmuggel-Mülltonne

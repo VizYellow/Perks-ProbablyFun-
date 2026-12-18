@@ -12,7 +12,7 @@ dsp_smelting_description,"Começa com um Forno precário equipado com um Módulo
 dsp_ecommerce_name,Comércio eletrônico
 dsp_ecommerce_description,Desbloqueia Solicitações do Mercado desde o início. Um comprador a menos por dia, mas uma solicitação extra a cada dois dias. Solicitações extras nunca repetem um tipo que você já tem.
 dsp_built_on_dump_name,Tubo de lixo
-dsp_built_on_dump_description,O esconderijo do aterro e desbloqueado desde o inicio. A lixeira ganha uma opcao de clique direito "Despejar" que move o conteudo imediatamente para o esconderijo do aterro.
+dsp_built_on_dump_description,"O esconderijo do aterro e desbloqueado desde o inicio e ampliado para 10×10. A lixeira ganha uma opcao de clique direito ""Despejar"" que move o conteudo imediatamente para o esconderijo do aterro."
 dsp_tacit_understanding_name,Entendimento Tácito
 dsp_tacit_understanding_description,"As inspeções são mais frequentes. Enquanto sua Reputação com a Segurança estiver acima de 0, as inspeções sempre serão feitas pelo inspetor corrupto. Ladrões, batedores de carteira e ladrões de comida aparecem com um pouco mais de frequência."
 dsp_no_trash_name,Lixeira de contrabando

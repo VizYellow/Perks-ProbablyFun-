@@ -12,7 +12,7 @@ dsp_smelting_description,"Parti con una Fornace malandata dotata di un Modulo al
 dsp_ecommerce_name,Commercio online
 dsp_ecommerce_description,Le richieste del mercato sono sbloccate fin dall inizio. Un acquirente in meno ogni giorno, ma una richiesta extra ogni due giorni. Le richieste extra non ripetono mai un tipo che hai già.
 dsp_built_on_dump_name,Condotto della spazzatura
-dsp_built_on_dump_description,La cache della discarica e sbloccata fin dall inizio. Il cestino ottiene una voce del menu contestuale "Scarica" che sposta subito il contenuto nella cache della discarica.
+dsp_built_on_dump_description,"La cache della discarica e sbloccata fin dall inizio e ampliata a 10×10. Il cestino ottiene una voce del menu contestuale ""Scarica"" che sposta subito il contenuto nella cache della discarica."
 dsp_tacit_understanding_name,Intesa tacita
 dsp_tacit_understanding_description,"Le ispezioni sono più frequenti. Finché la tua reputazione con la Sicurezza resta sopra 0, le ispezioni vengono sempre condotte dall'ispettore corrotto. Ladri, borseggiatori e ladri di cibo passano un po' più spesso."
 dsp_no_trash_name,Bidone di contrabbando

@@ -12,7 +12,7 @@ dsp_smelting_description,"高炉モジュールを取り付けた粗末な炉と
 dsp_ecommerce_name,ネット通販
 dsp_ecommerce_description,開始時から市場依頼が解禁される。毎日買い手が1人減るが、市場依頼は2日に1件多く届く。追加の依頼は既にある種類とは重複しない。
 dsp_built_on_dump_name,ゴミ投入口
-dsp_built_on_dump_description,最初から廃棄場の隠し収納が解放されます。ゴミ箱に右クリック項目「排出」が追加され、中の物を即座に廃棄場の隠し収納へ移せます。
+dsp_built_on_dump_description,"最初から廃棄場の隠し収納が解放され、10×10 に拡張されます。ゴミ箱に右クリック項目「排出」が追加され、中の物を即座に廃棄場の隠し収納へ移せます。"
 dsp_tacit_understanding_name,暗黙の了解
 dsp_tacit_understanding_description,"抜き打ち検査が増える。ただし治安部の評判が0より上である限り、検査は必ず腐敗した検査官が行う。泥棒、スリ、食料泥棒の来店がわずかに増える。"
 dsp_no_trash_name,密輸ゴミ箱

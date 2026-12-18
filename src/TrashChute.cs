@@ -11,7 +11,8 @@ namespace TraitsProbablyFun
     ///   ② 主区域垃圾桶多一个**右键选项「倾倒」**，把桶内物品立刻移进垃圾场的暗格。
     ///
     /// 暗格是**官方**设施（不是我们造的）：`HiddenStashHelper`（现装 DLL 反编译核实）
-    ///   · 物品/库存 id `dumping_ground_stash`、标签 `HIDDEN_STASH_TAG`、8×8；
+        ///   · 物品/库存 id `dumping_ground_stash`、标签 `HIDDEN_STASH_TAG`；原版 8×8，
+        ///     本特质 2026-12-18 起**扩容为 10×10**（owner 定稿）；
     ///   · `HIDDEN_STASH_REPAIR_COUNT_INT` 是维修进度，`IsRepaired(stash) = GetRepairs(stash) >= 4`
     ///     （`REPAIR_SCRAP_NEEDED = 4`，即描述里的「4 个废金属」）；
     ///   · 未修好时 `contentWindow.isLocked = true`，且库存的 `mayInventoryAddItemFunc`
@@ -19,7 +20,10 @@ namespace TraitsProbablyFun
     ///   · 暗格物品停在 `EmporiumEntry.Instance.stashHolderElement`（`HiddenStashHelper.Holder`）里，
     ///     桶内物品要进的是它 `contentWindow.child` 那个库存（`GetParentWithIdentifier("dumping_ground_stash")`）。
     ///
-    /// 设计上刻意**不重造**任何东西：维修门槛、8×8 容量、放不进去时的原版判定，全部沿用官方。
+        /// 设计上刻意**不重造**任何东西：维修门槛、容量（原版 8×8，本特质只把它扩容为 10×10）、
+        /// 放不进去时的原版判定，全部沿用官方。
+        ///
+        /// 2026-12-18 owner 定稿：暗格扩容为 **10×10**；文案同步为「初始解锁垃圾场暗格，并使其扩容为 10×10」。
     /// </summary>
     internal static class TrashChute
     {
@@ -28,6 +32,10 @@ namespace TraitsProbablyFun
         internal const string RepairInt = "HIDDEN_STASH_REPAIR_COUNT_INT";
         internal const string LootedTag = "HIDDEN_STASH_LOOTED_TAG";
         internal const int RepairsNeeded = 4;      // = HiddenStashHelper.REPAIR_SCRAP_NEEDED
+
+        /// <summary>垃圾场暗格的扩容尺寸（原版 8×8；owner 2026-12-18 定 10×10）。</summary>
+        internal const int StashWidth = 10;
+        internal const int StashHeight = 10;
 
         /// <summary>「已把暗格解锁并清掉已搜刮标记」的一次性标记。</summary>
         private const string InitOnceKey = "dsp_trash_chute_stash_init";
@@ -156,6 +164,29 @@ namespace TraitsProbablyFun
                     if (stash.contentWindow != null) stash.contentWindow.isLocked = false;
                 }
                 catch { }
+
+                // 2026-12-18 owner：「垃圾管道要扩大一下暗格」⇒ 扩容为 10×10（原版 8×8）。
+                // 幂等：已经是 10×10 就不碰；从 8×8 扩成 10×10 只是多出格子，已摆物品位置不变。
+                try
+                {
+                    var inv = stash.contentWindow != null
+                        ? stash.contentWindow.child as GameGridInventory
+                        : null;
+                    if (inv != null)
+                    {
+                        var shape = inv.inventoryShape;
+                        if (shape == null || shape.width != StashWidth || shape.height != StashHeight)
+                        {
+                            inv.SetShape(StashWidth, StashHeight);
+                            DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格已扩容为 "
+                                      + StashWidth + "×" + StashHeight + "（" + reason + "）");
+                        }
+                    }
+                }
+                catch (Exception ex2)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 垃圾管道：暗格扩容失败 " + ex2.Message);
+                }
 
                 if (!_loggedRepair)
                 {
