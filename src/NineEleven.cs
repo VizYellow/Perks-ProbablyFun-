@@ -55,8 +55,12 @@ namespace TraitsProbablyFun
                 // 原版「自动售货机」特质发放时是 `UnlockVendingMachine(50)`（StartingPerkContent.cs:99，
                 // 50 电的 EnergyCredit 塞进机器）；我们以前调的无参重载 charge=0 ⇒ 没电池。
                 // 售水机原版发放不给电池（WaterVending.cs 自己往 power 槽放一块 60 电的）。
-                // 这里：解锁后（以及旧存档 DoneKey 已经 true 的）都幂等补一次「power 槽空就放电池」。
-                EnsureBatteries(reason);
+                // 两台机器基础耗电都是 **2 电/晚**（VendingMachineHelper.UpdatePowerUsage /
+                // VendingFountainHelper.UpdatePowerUsage：`machinery_drawn_power = 2 + 升级数`），
+                // 售货机每个容量升级 +1、售水机每两级吸引力升级 +1。
+                // owner 2026-12-18：「老存档不要补」「这俩耗电多少？多点电」——
+                //   · 只在**这次真正发放**时给电池，DoneKey 已 true 的老存档不再回头补；
+                //   · 电量给足：各 200 电（≈ 100 晚，正常一局用不完），不再用原版的 50/60。
 
                 if (ModData.GetBool(DoneKey, false)) return;
 
@@ -71,8 +75,8 @@ namespace TraitsProbablyFun
                 {
                     if (!store.isVendingMachineUnlocked)
                     {
-                        VendingMachineHelper.UnlockVendingMachine(50);
-                        DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁（带 50 电电池）");
+                        VendingMachineHelper.UnlockVendingMachine(200);
+                        DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁（带 200 电电池）");
                     }
                     done++;
                 }
@@ -107,8 +111,8 @@ namespace TraitsProbablyFun
                 if (entry == null) return;
                 var vm = entry.vendingMachineElement != null ? entry.vendingMachineElement.childItem : null;
                 var vf = entry.vendingFountainElement != null ? entry.vendingFountainElement.childItem : null;
-                if (vm != null) EnsureBattery(vm, 50, "自动售货机", reason);
-                if (vf != null) EnsureBattery(vf, 60, "售水机", reason);
+                if (vm != null) EnsureBattery(vm, 200, "自动售货机", reason);
+                if (vf != null) EnsureBattery(vf, 200, "售水机", reason);
             }
             catch (Exception e)
             {
