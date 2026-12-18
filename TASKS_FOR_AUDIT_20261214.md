@@ -334,3 +334,16 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 做法：`workshop.json.changeNote` 前置 0.9.934 中英双语段（英文 + 中文相同 5 条），只跑主提交（不带 --note-lang）→ 新版本内容（manifest 0.9.934）触发新更新条目排在最顶。
 - 版本 0.9.934；线上 size 1877839 = 本地 content 122 文件；vis=Public；线上 changelog 顶部条目确认为 0.9.934 英文+中文（`重新发布 0.9.933` 中文段已在页面）。
 - 门禁 0 警告 0 错误；发版期间临时把 DSH 的 WIP（新特质/verify-all/whitelist）暂存，发完恢复。
+
+## 附：0.9.935 已发版（2026-12-18 深夜，标记 RELEASE-09935）
+
+**修「幸运补给」每周乔治奥不来（玩家线上反馈）+「到场才记账」二修。**
+
+- 根因（`DSP-audit` 提交 `4143140`，逐条反编译核实）：① `LuckySupply.Ensure` 挂在 `OnShutterOpenedLate`，晚于当天 `storeClientManager.GenerateClient()`，旧代码用 `TryAddClient` 把乔治奥追加到**队尾** ⇒ 一周里唯一安排他的那天永远轮不到，关店 `DismissClientStack()` 直接清空；② `TryAddClient` 是 `void`，冷却 / 去重 / 挡板命中时静默丢弃，旧代码照样写 `dsp_lucky_visit_day` ⇒ 一次失败吞掉一周。
+- 二修（本会话补）：原版 `clientStack` 是 `[ES3NonSerializable]`（`StoreClientManager.cs:7-8`），**开门后存档再读档**会清空队列、排期标记却还在 ⇒ 这一周仍会被吞。现在 `dsp_lucky_next_day` / `dsp_lucky_event_day` / `dsp_lucky_visit_day` 只在 `PlayerStore.GetNextClient` Postfix（客户真正走到柜台）推进；排上但没到场时下次开门自动补排；自建商人客户显式 `cooldown = 0`（默认值是 1）。
+- 版本 **0.9.935**；`manifest.xml` 版本号 0.9.935。
+- 上传：`SubmitItemUpdate -> k_EResultOK`；线上 `--info` size **1892479** = 本地 content 124 文件总字节；`descLen=7734` 未变；`vis=Public`。
+- 公告：`workshop.json` + `changeNote.txt` 前置 0.9.935 中英双语（`_tools\bump-changenote-09935-workshop-json.py`）；`changenotes\*.txt` 12 语全部前置（`_tools\prepend-changenote-09935.py`）；**未跑 `--note-lang`**（公告不按语言分开存，避免重演 0.9.932 被葡语盖掉）。
+- 门禁：287 唯一补丁目标 / 属性块 477 / **0 警告 0 错误**。
+- 三处 DLL：`mod\` = `content\` = `87A5DB6EC796E7A6…`；游戏 `Mods\` 因游戏进程占用未覆盖（已挂 `_tools\deploy-when-closed.ps1`，关游戏后自动 `build.ps1 -Deploy`）。
+- 复测口径：打开诊断开关后日志过滤 `[DSP] 幸运补给`，应看到「…已排入第 N 天队列」与「乔治奥到场（第 N 天），下一次上门日 N+7」；开门后存档再读档，同一天应能再看到他（队列不进存档的补排路径）。

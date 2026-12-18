@@ -41,6 +41,13 @@ namespace TraitsProbablyFun
     ///   那天但凡关店早 / 中途读档 / `HandleShutterOpened` 里前面某行抛异常跳过这行，这一周就白等。
     ///   改成和「开箱狂人」同口径的「下次上门日」（`dsp_lucky_next_day`）：`day >= next` 就补排，
     ///   漏一天只是顺延一天，不会丢周。
+    ///
+    ///   ③ **记账时机再往后挪到「真正到场」**（2026-12-18 二修）：原版 `clientStack` 是
+    ///      `[ES3NonSerializable]`（StoreClientManager.cs:7-8）—— 不进存档。玩家「开门后存档再读档」
+    ///      （本模组 `Vanessa.Schedule("读档")` 的注释里就记着这个真实场景）时，队列清空、我们排的客户没了，
+    ///      但「已排上」的标记还在 ⇒ 这一周照样被吞。所以 `dsp_lucky_next_day` / `dsp_lucky_event_day`
+    ///      只在客户**走到柜台前**（`PlayerStore.GetNextClient` Postfix，见 `LuckyArrivalPatch`）才推进；
+    ///      排上但没到场时标记不动，读档/第二天开门会再排一次（`QueueClient` 对队内同 id 去重，不会重复上门）。
     /// </summary>
     internal static class LuckySupply
     {
@@ -85,9 +92,10 @@ namespace TraitsProbablyFun
                     string why;
                     if (QueueClient(intro, out why))
                     {
-                        SetFlag(EventKey, day);
-                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：液体好运事件提前到第 " + day
-                                  + " 天（初次见面第 " + start + " 天的第二天，原版第 " + (start + 21) + " 天）");
+                        // 标记不在这里落：`dsp_lucky_event_day` 由 `LuckyArrivalPatch` 在他真正到场时写，
+                        // 这样排上之后存档/读档（队列不进存档）不会把这一趟吞掉。
+                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：液体好运事件已排入第 " + day
+                                  + " 天队列（初次见面第 " + start + " 天的第二天，原版第 " + (start + 21) + " 天）");
                     }
                     else
                     {
@@ -111,11 +119,11 @@ namespace TraitsProbablyFun
                     string why;
                     if (QueueClient(trader, out why))
                     {
-                        // 先排上、再记账：真的进了队列才推进下一次，失败时 next 不动，明天自动重试
-                        SetFlag(NextKey, day + VisitPeriodDays);
-                        SetFlag(VisitKey, day);
-                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：乔治奥定期上门（第 " + day + " 天）—— 1 瓶液体好运 + "
-                                  + ExtraCount + " 件随机物品（" + reason + "）");
+                        // 排上 ≠ 来过：`dsp_lucky_next_day` / `dsp_lucky_visit_day` 由 `LuckyArrivalPatch`
+                        // 在他真正到场时推进。排上但没到场（关店早 / 开门后存档再读档）时 next 不动，
+                        // 下一次开门会自动重排，不会像旧版那样把整整一周烧掉。
+                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：乔治奥已排入第 " + day + " 天队列（1 瓶液体好运 + "
+                                  + ExtraCount + " 件随机物品，等他一到场再记账）（" + reason + "）");
                     }
                     else
                     {
@@ -126,6 +134,53 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 幸运补给：排期失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 乔治奥「真正站到柜台前」的那一刻才记账（`PlayerStore.GetNextClient` Postfix，与原版取队首同一处，
+        /// 见 `PlayerStore.cs:1331-1345`；本模组其他读写客户到场的补丁也都挂在这里）。
+        ///
+        /// 为什么必须挂到场而不能挂在排期：`clientStack` 是 `[ES3NonSerializable]`，不进存档。
+        /// 玩家开门后存档、再读档回来时，队列清空、排上的客户消失，但排期标记还在 —— 旧写法就把
+        /// 「这一周已经来过」记成了既成事实。挪到场后：排上但没到场 ⇒ 标记不动 ⇒ 下次开门自动补排。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetNextClient))]
+        internal static class LuckyArrivalPatch
+        {
+            [HarmonyPostfix]
+            private static void Postfix()
+            {
+                try
+                {
+                    if (!Active) return;
+
+                    var inst = PlayerStore.Instance != null ? PlayerStore.Instance.currentClientInstance : null;
+                    var bp = inst != null ? inst.GetClientBlueprint() : null;
+                    if (bp == null || string.IsNullOrEmpty(bp.identifier)) return;
+
+                    int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
+                    if (day < 0) return;
+
+                    if (bp.identifier == TraderId)
+                    {
+                        SetFlag(VisitKey, day);
+                        SetFlag(NextKey, day + VisitPeriodDays);
+                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：乔治奥到场（第 " + day + " 天），下一次上门日 "
+                                     + (day + VisitPeriodDays));
+                    }
+                    else if (bp.identifier == "georgio_luck_intro")
+                    {
+                        // 原版 +21 天也会排同一个 identifier（送 1 瓶）——他到场同样说明这一趟已经兑现，
+                        // 写同一个键不影响原版事件（本模组的规则：原版事件照跑，不屏蔽）。
+                        SetFlag(EventKey, day);
+                        DiagSwitch.Log(Plugin.LogTag + " 幸运补给：液体好运事件到场（第 " + day + " 天）");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 幸运补给：到场记账失败 " + e.Message);
+                }
             }
         }
 
