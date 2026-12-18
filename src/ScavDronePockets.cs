@@ -19,18 +19,19 @@ namespace TraitsProbablyFun
     ///     之后再没有任何补挂、自我修复、每次打开切换。
     ///   · 回店结算：原版 `TransferAfterhourToInv`（:1852）只搬 背包/口袋2/口袋1，我们补搬 #3、#4。
     ///
-    /// ⚠ 2026-12-19 修「和别的补丁同开时多口袋不生效」：
+    /// ⚠ 2026-12-19 修「和别的补丁同开时多口袋不生效」（玩家线上反馈）：
     ///   旧判据只要 `EmporiumEntry.SetupAfterhourInv` 上挂着**任何**别的程序集的补丁（prefix/postfix/transpiler 任一）
-    ///   就整局「让路」，多口袋不加。实测是**误判**：例如 PerkPlus 的 `JunkerPlus` 只是在这方法上挂一条 postfix，
-    ///   改的是 `afterhourPocketSlotInvBackpack` 的 `stealUI` / `mayInventoryAddItemFunc` 两个字段，不碰布局。
-    ///   而且 Harmony 2 在 prefix 返回 false 时**仍然执行 postfix**（`0Harmony` 的
-    ///   `MethodCreator.cs:143-152`：skip 标签就放在 `AddPostfixes` 之前）——所以接管原版并不会吞掉对方。
-    ///   现在分两类处理：
-    ///     · 对方只是 **Postfix**（PerkPlus 这种）→ 直接从「冲突」里剔除，我们的接管照旧，
-    ///       对方的 postfix 会叠在我们回填的字段上（见 `ForeignPatchOnSetup`）；
-    ///     · 对方是 **Prefix / Transpiler**（可能自己接管构建或改方法体）→ 走**合并模式**：
-    ///       原版 + 对方照跑，我们在 `SetupPostfix` 里把原版建好的口袋面板就地改成 1×2 格
-    ///       （上=原口袋、下=#3/#4），地面/背包/口袋 1、2 沿用原对象。
+    ///   就整局「让路」，多口袋不加。实测分两类，都不是「布局被抢」：
+    ///     · **Postfix**（例：PerkPlus `3838252486` 的 `JunkerPlus`，只改 `afterhourPocketSlotInvBackpack`
+    ///       的 `stealUI` / `mayInventoryAddItemFunc`）—— Harmony 2 在 prefix 返回 false 时仍会执行 postfix
+    ///       （`0Harmony` 的 `MethodCreator.cs:143-152`：skip 标签就放在 `AddPostfixes` 之前），
+    ///       所以接管原版并不会吞掉对方 ⇒ 不该让路；
+    ///     · **Transpiler**（例：拾荒工具升级 `3829922293` v2.8.11 的 `FieldOptions.Transpiler`，
+    ///       把地面 `new GameGridInventory(12, 9)` 换成可配置的 12~24 × 9~10）—— 我们接管后原版方法体
+    ///       不执行，它的改写就丢了；但它只改**地面尺寸**，不碰口袋布局。
+    ///   现在：Postfix 直接不算冲突；Prefix / Transpiler 走**合并模式**——原版 + 对方照跑，
+    ///   我们在 `SetupPostfix` 里把原版建好的口袋面板就地改成 1×2 格（上=原口袋、下=#3/#4），
+    ///   地面/背包/口袋 1、2 沿用原对象。
     /// </summary>
     internal static class ScavDronePockets
     {
