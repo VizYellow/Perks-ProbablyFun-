@@ -18,6 +18,19 @@ namespace TraitsProbablyFun
     ///     没这个特质就把 #3/#4 两个面板从格子里摘掉 —— 布局与没有这个特质时一致。
     ///     之后再没有任何补挂、自我修复、每次打开切换。
     ///   · 回店结算：原版 `TransferAfterhourToInv`（:1852）只搬 背包/口袋2/口袋1，我们补搬 #3、#4。
+    ///
+    /// ⚠ 2026-12-19 修「和别的补丁同开时多口袋不生效」：
+    ///   旧判据只要 `EmporiumEntry.SetupAfterhourInv` 上挂着**任何**别的程序集的补丁（prefix/postfix/transpiler 任一）
+    ///   就整局「让路」，多口袋不加。实测是**误判**：例如 PerkPlus 的 `JunkerPlus` 只是在这方法上挂一条 postfix，
+    ///   改的是 `afterhourPocketSlotInvBackpack` 的 `stealUI` / `mayInventoryAddItemFunc` 两个字段，不碰布局。
+    ///   而且 Harmony 2 在 prefix 返回 false 时**仍然执行 postfix**（`0Harmony` 的
+    ///   `MethodCreator.cs:143-152`：skip 标签就放在 `AddPostfixes` 之前）——所以接管原版并不会吞掉对方。
+    ///   现在分两类处理：
+    ///     · 对方只是 **Postfix**（PerkPlus 这种）→ 直接从「冲突」里剔除，我们的接管照旧，
+    ///       对方的 postfix 会叠在我们回填的字段上（见 `ForeignPatchOnSetup`）；
+    ///     · 对方是 **Prefix / Transpiler**（可能自己接管构建或改方法体）→ 走**合并模式**：
+    ///       原版 + 对方照跑，我们在 `SetupPostfix` 里把原版建好的口袋面板就地改成 1×2 格
+    ///       （上=原口袋、下=#3/#4），地面/背包/口袋 1、2 沿用原对象。
     /// </summary>
     internal static class ScavDronePockets
     {
@@ -39,6 +52,8 @@ namespace TraitsProbablyFun
         private static GameGridInventory _ground;
         private static GameSlotInventory _bag;
         private static PixelWindow _window;
+        /// <summary>合并模式：已经并过口袋的那个窗口（同一窗口不重复并）。</summary>
+        private static PixelWindow _mergedWindow;
         /// <summary>本次会话接管构建的次数（诊断用）。</summary>
         private static int _builds;
         /// <summary>#3/#4 是否已挂进格子：1=挂 0=摘 -1=还没决定。</summary>
@@ -601,14 +616,23 @@ namespace TraitsProbablyFun
                 //   没有这个特质的玩家也一样跑我们的复制品（等于把 B9 又推回去了）。
                 //   现在判据只认「特质在身 / 存档说要」；「原版建得比判定更早」这个时序问题
                 //   改由 `RetryTakeover()` 在判定完成后补一刀（见 OnGameReady 末尾）。
-                // 有第三方 mod 也补了这个方法 → 让路，不接管（否则会连坐跳过他们的逻辑）
+                // 有第三方 mod 也补了这个方法 → 分两类（2026-12-19 修「误判」）：
+                //   · 对方只是 Postfix：`ForeignPatchOnSetup` 已把它剔出冲突判定（Harmony 在 prefix
+                //     跳过原版后仍会执行 postfix，0Harmony `MethodCreator.cs:143-152`）⇒ 照常接管，
+                //     对方的 postfix 会叠在我们回填的字段上。
+                //   · 对方是 Prefix / Transpiler：走**合并模式**——原版 + 对方照跑，我们的
+                //     `SetupPostfix` 在对方建好的窗口上把 #3/#4 并进两个口袋面板。
                 bool foreign = ForeignPatchOnSetup();
                 if (foreign && !_loggedForeign)
                 {
                     _loggedForeign = true;
-                    Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：检测到别的 mod 也补了 SetupAfterhourInv，" + "本局让路不改布局（多口袋不加，避免冲突）");
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：检测到别的 mod 也补了 SetupAfterhourInv → 改为合并模式"
+                              + "（原版 + 对方补丁照跑，我们只并入口袋 #3/#4）");
                 }
-                bool takeOver = (Active || _want) && !foreign;
+                bool want = Active || _want;
+                bool takeOver = want && !foreign;
+                // 合并模式：不接管原版构建，交给原版 + 对方补丁；我们的 Postfix 收尾并口袋
+                if (foreign && want) return true;
                 if (!_loggedFirst)
                 {
                     _loggedFirst = true;
@@ -631,6 +655,101 @@ namespace TraitsProbablyFun
                     return true;
                 }
             }
+        }
+
+        /// <summary>
+        /// 合并模式（2026-12-19）：当 `SetupAfterhourInv` 上有别人的 **Prefix / Transpiler** 时，
+        /// 我们不接管原版构建 —— 原版方法（含对方的改写）正常执行、对方的 postfix 也正常执行；
+        /// 我们在这之后把 **原版建好的两个口袋面板** 就地改造成 1×2 格（上=原口袋、下=#3/#4）。
+        /// 地面 / 背包 / 口袋 1、2 都沿用原对象，所以别的 mod 对它们的修改
+        /// （例如 PerkPlus 放宽背包槽准入）不会被覆盖。
+        /// </summary>
+        [HarmonyPatch(typeof(EmporiumEntry), nameof(EmporiumEntry.SetupAfterhourInv))]
+        internal static class SetupPostfix
+        {
+            [HarmonyPostfix]
+            private static void Postfix(EmporiumEntry __instance)
+            {
+                try
+                {
+                    if (!(Active || _want)) return;
+                    if (!ForeignPatchOnSetup()) return;   // 无第三方：Prefix 已接管，这里不做
+                    MergeIntoExisting(__instance);
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：合并口袋失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>把 #3/#4 并进原版（可能已被别的 mod 改过）的夜间窗口：只改两个口袋面板的内容。</summary>
+        private static void MergeIntoExisting(EmporiumEntry entry)
+        {
+            if (entry == null) entry = EmporiumEntry.Instance;
+            if (entry == null || entry.afterhourWindow == null) return;
+            if (ReferenceEquals(_mergedWindow, entry.afterhourWindow) && _col1 != null) return;  // 同一窗口不重复并
+
+            var row = entry.afterhourWindow.childElement as MachineryPanelRow;
+            if (row == null)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：合并模式下找不到夜间面板行（别的 mod 换掉了布局），本局多口袋不加");
+                return;
+            }
+
+            MachineryPanel panel1 = null, panel2 = null;
+            var panels = row.Panels;
+            for (int i = 0; i < panels.Count; i++)
+            {
+                var p = panels[i];
+                if (p == null) continue;
+                if (p.role == "pocket1") panel1 = p;
+                else if (p.role == "pocket2") panel2 = p;
+            }
+            if (panel1 == null || panel2 == null)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：合并模式下找不到 pocket1/pocket2 面板，本局多口袋不加");
+                return;
+            }
+
+            var old1 = panel1.content as GameSlotInventory;
+            var old2 = panel2.content as GameSlotInventory;
+            if (old1 == null || old2 == null)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：合并模式下口袋面板里不是槽格（别的 mod 换过布局），本局多口袋不加");
+                return;
+            }
+
+            var p3 = NewPocket(Txt.Get(Pocket3Key));
+            var p4 = NewPocket(Txt.Get(Pocket4Key));
+
+            var col1 = new GridPixelElement(1, 2);
+            var col2 = new GridPixelElement(1, 2);
+            bool okOld1 = col1.Attach(old1);
+            bool okP3 = okOld1 && col1.Attach(p3);
+            bool okOld2 = col2.Attach(old2);
+            bool okP4 = okOld2 && col2.Attach(p4);
+            if (!okOld1 || !okP3 || !okOld2 || !okP4)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：合并模式下口袋格子没挂上（#3=" + okP3 + " #4=" + okP4 + "）");
+                return;
+            }
+
+            panel1.SetContent(col1);
+            panel2.SetContent(col2);
+
+            _row = row;
+            _col1 = col1; _col2 = col2;
+            _pocket1 = old1; _pocket2 = old2;
+            _pocket3 = p3; _pocket4 = p4;
+            _ground = entry.afterhourInventory;
+            _bag = entry.afterhourPocketSlotInvBackpack;
+            _window = entry.afterhourWindow;
+            _mergedWindow = entry.afterhourWindow;
+            _state = -1;
+            HookPocketDistribution();
+            SetAttached(_want);
+            FitColumnHeights();
+            try { entry.afterhourWindow.Validate(); } catch { }
+            DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：与第三方补丁合并 —— 在对方建好的面板上并入口袋 #3/#4"
+                      + "（地面 / 背包 / 口袋1、2 均沿用原对象）");
         }
 
         /// <summary>官方生命周期点到了就直接落定；没到就等它。</summary>
