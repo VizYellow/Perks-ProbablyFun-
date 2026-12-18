@@ -345,5 +345,5 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 上传：`SubmitItemUpdate -> k_EResultOK`；线上 `--info` size **1892479** = 本地 content 124 文件总字节；`descLen=7734` 未变；`vis=Public`。
 - 公告：`workshop.json` + `changeNote.txt` 前置 0.9.935 中英双语（`_tools\bump-changenote-09935-workshop-json.py`）；`changenotes\*.txt` 12 语全部前置（`_tools\prepend-changenote-09935.py`）；**未跑 `--note-lang`**（公告不按语言分开存，避免重演 0.9.932 被葡语盖掉）。
 - 门禁：287 唯一补丁目标 / 属性块 477 / **0 警告 0 错误**。
-- 三处 DLL：`mod\` = `content\` = `87A5DB6EC796E7A6…`；游戏 `Mods\` 因游戏进程占用未覆盖（已挂 `_tools\deploy-when-closed.ps1`，关游戏后自动 `build.ps1 -Deploy`）。
+- 上传内容与 `content\` 均为 `87A5DB6EC796E7A6…`（22:31 构建，只含本修复）；`mod\` 在 22:45 用 `-Deploy` 重试时被重建为 `69041AAB…`（含同会话 22:35/22:38 两个**未发版**提交），**线上 0.9.935 不包含**那两个功能；游戏 `Mods\` 因进程占用仍为旧 DLL（未挂自动部署，避免把关机前的在飞改动铺进去）。
 - 复测口径：打开诊断开关后日志过滤 `[DSP] 幸运补给`，应看到「…已排入第 N 天队列」与「乔治奥到场（第 N 天），下一次上门日 N+7」；开门后存档再读档，同一天应能再看到他（队列不进存档的补排路径）。
