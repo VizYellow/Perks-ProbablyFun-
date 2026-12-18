@@ -37,9 +37,21 @@ namespace TraitsProbablyFun
         /// 把「所有 NEGATIVE 特质的 id」同步进洁癖自己的 incompatiblePerks。
         /// 幂等：每次都整表重建，mods 卸载/增删后列表自动跟上，不会残留过期 id。
         /// 只动洁癖这一条的定义，**不碰任何其它特质（包括别的 mod）的互斥项**。
+        ///
+        /// ⚠⚠ 2026-12-18 修「游戏启动即闪退」（ntdll 0xc0000005，日志停在
+        ///   `[ModLoader] Harmony: 297 method(s) patched`）：
+        ///   本方法会调 `StartingPerkList.AllPerkDefinitionsWithMods()`，而下面
+        ///   `SyncOnAllPerkDefinitionsWithModsPatch` 又是它的 **Postfix**，Postfix 里再调
+        ///   `SyncIncompatibles` ⇒ 无限递归 → 栈溢出 → 原生闪退。
+        ///   注册期 `StartingOptions.Register()` 里的第一次 `SyncIncompatibles` 就会踩中，
+        ///   所以整包一加载就崩。加一层**重入闸**：同步进行中再被调用直接返回。
         /// </summary>
+        private static bool _syncing;
+
         internal static void SyncIncompatibles(string reason)
         {
+            if (_syncing) return;
+            _syncing = true;
             try
             {
                 if (StartingPerkList.Perks == null) StartingPerkList.InitStartingPerk();
@@ -85,6 +97,7 @@ namespace TraitsProbablyFun
             {
                 DiagSwitch.Warn(Plugin.LogTag + " 洁癖：同步互斥失败 " + e.Message);
             }
+            finally { _syncing = false; }
         }
 
         /// <summary>
