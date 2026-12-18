@@ -220,12 +220,17 @@ namespace TraitsProbablyFun
                 SetFlag(NextKey, next);
             }
 
-            // 脏数据收敛：正常写法的 next 最多是「今天 + 7」（到场当天 +7、迁移最多 visited+7）。
-            // 老存档 / 手工改档 / 半途中断的写入都可能留下一个远在未来的值，那会让这个特质**永远不再触发**。
-            if (next > day + period)
+            // 脏数据收敛：正常写法的 next 只可能是两种来源 —— ①「到场当天 + 7」（=`dsp_lucky_visit_day + 7`）；
+            // ② 从没来过时的「初次见面第二天 + 7」（新档 = 14）。所以合法上界是
+            //   `max(今天 + 7, 初次见面第二天 + 7)`。老存档 / 手工改档 / 半途中断的写入可能留下一个
+            // 远在未来的值，那会让这个特质**永远不再触发**，这里收敛回「今天 + 7」并留一行 WARN。
+            // ⚠ 上界必须是 max 而不是「今天 + 7」：新档第 1~6 天时 next 就该是 14（> 今天 + 7），
+            //   只写「今天 + 7」会在开局前几天把节奏整体提前一周（0.9.936 首版就踩了这一下，状态机仿真抓到）。
+            int ceiling = Math.Max(day + period, eventDay + period);
+            if (next > ceiling)
             {
                 WarnAlways("幸运补给：存档里的下次上门日 " + next + " 超出合理上限（今天第 " + day
-                           + " 天），按脏数据收敛为 " + (day + period));
+                           + " 天，合法上界 " + ceiling + "），按脏数据收敛为 " + (day + period));
                 next = day + period;
                 SetFlag(NextKey, next);
             }
