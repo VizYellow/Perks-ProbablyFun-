@@ -357,78 +357,19 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ---------------------------------------------------------------- 夜间服务列表里隐藏"清洁服务"
-        // owner 2026-11-11 定稿：「没有垃圾」**不再**动清洁服务（文案只剩「垃圾桶=走私暗格 /
-        // 不被清洁服务清理 / 仍可把东西放柜台外被捡走」三句），所以隐藏服务只留给
-        // 「建在垃圾场上」——那个特质的文案才是「清洁服务无法生效、自己打扫」。
-        // 真正的列表是 EndOfDayUIManager.InitUI() 动态生成的：
-        //     foreach (StoreService item in PlayerStore.Instance.storeService)
-        //         if (!(!item.unlocked || flag)) BuildServiceRow(item);
-        // 所以只要在生成之前把 JANITORIAL_SERVICE 标记成未解锁，它就不会出现在列表里。
-        // （原版会在剧情/读档时把 unlocked 重新置 true，所以每次开面板前都要压一次。）
-        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.InitUI))]
-        internal static class HideJanitorialServicePatch
-        {
-            private static void Prefix()
-            {
-                bool noClean = StartingOptions.Has(StartingOptions.PerkOnDump);
-                if (!noClean) return;
-
-                try
-                {
-                    var service = StoreService.GetJanitorialService();
-                    if (service == null) return;
-                    service.unlocked = false;
-                    service.isUsing = false;
-                    DiagSwitch.Log(Plugin.LogTag + " 清洁服务：已从夜间服务列表隐藏（建在垃圾场上）");
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 清洁服务：隐藏失败 " + e.Message);
-                }
-            }
-        }
-        // ---------------------------------------------------------------- 清洁服务失效（只给「建在垃圾场上」）
-        // 「建在垃圾场上」的描述是「夜间清洁服务和任何相关内容无法生效。你会自行打扫卫生。」
-        // → 不但不清理，也不累积 garbageLevel（原版未使用清洁服务时是 +2/+晚）。
-        //
-        // ⚠「没有垃圾」以前共用这段（连带隐藏服务、改写索耶台词、另开一个 5 信用点的
-        //   地下交易服务）。owner 2026-11-11 把它的文案改成「垃圾桶被改造为走私暗格且
-        //   不再被清洁服务清理。你仍然可以将物品在闭店前放到柜台外以使其被捡走。」→
-        //   清洁服务、索耶剧情、原版清洁服务里那条地下交易全部回归原样，
-        //   我们只拦「清理垃圾桶」这一步（见下面的 NoTrashClearTrashPatch）。
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.HandleJanitorial))]
-        internal static class JanitorialDisabledPatch
-        {
-            private static bool Prefix()
-            {
-                bool onDump = StartingOptions.Has(StartingOptions.PerkOnDump);
-                if (!onDump) return true;
-                if (PlayerStore.Instance == null) return false;
-
-                // 明确要求：肮脏度一直为 0（不涨也不掉）
-                PlayerStore.Instance.garbageLevel = 0;
-
-                // 原版这段清理逻辑里还兼着「消掉店铺被砸的状态」（isVandalized）。
-                // 我们跳过了整个方法，就必须自己补这一句，否则被砸过一次就永远是"被砸"，
-                // 展示柜访客数等会一直吃惩罚。
-                if (PlayerStore.Instance.isVandalized)
-                {
-                    PlayerStore.Instance.isVandalized = false;
-                    PlayerStore.Instance.daySinceLastVandalism = 0;
-                    DiagSwitch.Log(Plugin.LogTag + " 清洁服务失效：顺手清掉被砸状态（自己打扫）");
-                }
-
-                // ⚠ 必须自己补一次「清桶」。原版全工程只有这里的 `HandleJanitorial()`（PlayerStore.cs:1979）
-                // 会调 `PlayerStore.ClearTrash()`（定义在 :1990），我们返回 false 跳过整段，
-                // 等于让垃圾桶永久不清 —— 2026-11-19 玩家实测：0.9.674 改成「只在垃圾场才铺到地面」之后，
-                // 桶里的剩货再没有出口，几天塞满 10×10 桶格，之后连「拿出来再放回去」也送不走。
-                BuiltOnDump.ClearNightTrash("建在垃圾场上：自己打扫");
-
-                DiagSwitch.Log(Plugin.LogTag + " 清洁服务失效（建在垃圾场上）：肮脏度固定为 0");
-                return false;   // 跳过原方法：不清理、也不累积垃圾
-            }
-        }
+        // ---------------------------------------------------------------- 垃圾管道 / 走私垃圾桶：不再屏蔽清洁服务
+        // owner 2026-12-18：「垃圾管道和走私垃圾桶现在都不应该屏蔽清洁服务了啊」「历史改动就有」。
+        // 以前「建在垃圾场上（现已改名垃圾管道）」会把 JANITORIAL_SERVICE 从夜间列表里藏掉
+        // （HideJanitorialServicePatch）并跳过整个 HandleJanitorial（JanitorialDisabledPatch），
+        // 还跳过索耶的推销（SkipJanitorIntroductionPatch）。后果：同时带垃圾管道 + 走私垃圾桶时
+        // 夜间根本没有清洁服务可勾 → 依赖清洁服务开启的「地下交易」也就做不了
+        // （玩家 Repulse 反馈）。
+        // 现在两个特质都**不**屏蔽清洁服务：这三个补丁整体删除，让原版：
+        //   · 列表里正常出现「清洁服务」并可勾选；
+        //   · HandleJanitorial 照常跑（肮脏度、清桶、地下交易都在它里面）；
+        //   · 索耶的清洁服务介绍照常第 10 天上门（否则 JANITORIAL_SERVICE 永远 introduced=false）。
+        // 垃圾管道的效果只剩 TrashChute：解锁垃圾场暗格 + 垃圾桶右键「倾倒」。
+        // 「走私垃圾桶是否让清洁服务清空桶内物品」仍由「清垃圾」开关决定（见 NoTrashClearTrashPatch）。
 
         // ---------------------------------------------------------------- 没有垃圾：垃圾桶不被清洁服务清理
         // 原版 `HandleJanitorial()` 用了清洁服务时会调 `ClearTrash()`，而 `ClearTrash()` 是：
@@ -544,28 +485,6 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ---------------------------------------------------------------- 别再让索耶上门推销清洁服务
-        // 原版第 10 天（StoreClientManager 里 dayCounter == 10 那段）会派 janitorIntroduction：
-        // 索耶上门说「不能自己打扫，必须花钱雇我，不然砸店」，并顺带把 JANITORIAL_SERVICE 置为
-        // introduced/unlocked。「建在垃圾场上」的文案就是「清洁服务无法生效、自己打扫」，
-        // 这段剧情和它的威胁对玩家纯属误导，所以直接不让他上门。
-        // （「没有垃圾」不再拦——它的清洁服务是正常可用的，索耶该来推销。）
-        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.AddClient))]
-        internal static class SkipJanitorIntroductionPatch
-        {
-            // 参数名必须和原方法一致（L: AddClient(StoreClient storeClient)），
-            // 写成 client 会在挂补丁时抛 "Parameter client not found"。
-            private static bool Prefix(StoreClient storeClient)
-            {
-                if (storeClient == null) return true;
-                if (storeClient.identifier != "janitorIntroduction") return true;
-
-                if (!StartingOptions.Has(StartingOptions.PerkOnDump)) return true;
-
-                DiagSwitch.Log(Plugin.LogTag + " 建在垃圾场上：跳过索耶的清洁服务介绍（第 10 天那段）");
-                return false;
-            }
-        }
     }
 }
 

@@ -30,6 +30,8 @@ namespace TraitsProbablyFun
         /// 勾上后夜间会把垃圾桶里的普通物品清掉（销毁口径同原版 ClearTrash：危险废料与走私暗格系保留）。
         /// </summary>
         internal const string ClearTrashServiceId = "DSP_CLEAR_TRASH_TOGGLE";
+        /// <summary>已退役的旧服务 id（TrashClearService 的「清除垃圾桶内物品」）；存档里的残留行随手清掉。</summary>
+        private const string LegacyTrashClearServiceId = "DSP_TRASH_CLEAR";
         /// <summary>原版清洁服务的 id（`StoreService.GetJanitorialService()` 用的就是它）。</summary>
         internal const string JanitorialServiceId = "JANITORIAL_SERVICE";
 
@@ -114,6 +116,20 @@ namespace TraitsProbablyFun
             {
                 var services = PlayerStore.Instance?.storeService;
                 if (services == null || services.Count == 0) return;
+
+                // 2026-12-18：退役旧「清除垃圾桶内物品」服务（TrashClearService，id=DSP_TRASH_CLEAR）——
+                // 它和新的「清垃圾」开关重复，玩家 Repulse 反馈「有时会同时出现『清垃圾』和
+                // 『清除垃圾桶内物品』两个服务，不知道有什么区别」。存档里的 storeService 列表
+                // 会把旧行带过来，所以这里无条件清掉（不管特质还在不在）。
+                try
+                {
+                    for (int i = services.Count - 1; i >= 0; i--)
+                    {
+                        var legacy = services[i];
+                        if (legacy != null && legacy.id == LegacyTrashClearServiceId) services.RemoveAt(i);
+                    }
+                }
+                catch { }
 
                 var existing = Find();
                 var clearExisting = FindClearTrash();

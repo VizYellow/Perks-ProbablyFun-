@@ -102,6 +102,29 @@ namespace TraitsProbablyFun
             if (!Active) return;
             try
             {
+                // 2026-12-18 玩家 Repulse：「开垃圾管道时进垃圾场没有暗格」。
+                // 根因：原版暗格要先被**随机发现**（拾荒后的 HiddenStashHelper.RollDiscovery → Discover），
+                // 没发现前 `PlayerStore.dumpingGroundStashFound == false`、Holder 里也没有暗格物品；
+                // 我们以前只 FindStash() 找「已经存在」的暗格并修它 → 找不到就直接 return ⇒
+                // 文案承诺的「初始解锁垃圾场暗格」从没真正发生过。
+                // 现在：带的特质且还没发现 → 调原版 Discover()（造暗格、放进 Holder 或垃圾场地面、
+                // 把 dumpingGroundStashFound 置 true）。之后进垃圾场时原版 OnArriveDumpingGround
+                // 会把它从 Holder 铺到地面（DumpingGroundLocation.Arrive 里调）。
+                try
+                {
+                    var store = PlayerStore.Instance;
+                    if (store != null && !store.dumpingGroundStashFound && FindStash() == null)
+                    {
+                        bool discovered = HiddenStashHelper.Discover();
+                        DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：初始化垃圾场暗格 Discover=" + discovered
+                                  + "（" + reason + "）");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 垃圾管道：发现暗格失败 " + ex.Message);
+                }
+
                 var stash = FindStash();
                 if (stash == null) return;
 
@@ -159,46 +182,55 @@ namespace TraitsProbablyFun
             catch { }
         }
 
-        /// <summary>在官方的「暗格停放处」里找出暗格物品（按 `HIDDEN_STASH_TAG` 认，不按名字）。</summary>
+        /// <summary>
+        /// 在官方的「暗格停放处」（Holder）或垃圾场地面（afterhourInventory）里找出暗格物品
+        /// （按 `HIDDEN_STASH_TAG` 认，不按名字）。
+        /// ⚠ 2026-12-18：`HiddenStashHelper.OnArriveDumpingGround()` 会在进垃圾场时把暗格从 Holder
+        ///   移到地面；以前这里只搜 Holder ⇒ 人在垃圾场时 FindStash 返回 null（倾倒/修复都会误判）。
+        /// </summary>
         private static GameItem FindStash()
         {
             try
             {
                 var entry = EmporiumEntry.Instance;
                 if (entry == null) return null;
-                var holder = entry.stashHolderElement;
-                if (holder == null) return null;
 
-                // 先看直接子项，再递归（暗格可能被摆进某个容器/地面网格里）
-                try
+                for (int pass = 0; pass < 2; pass++)
                 {
-                    var direct = holder.childItems;
-                    if (direct != null)
+                    var inv = pass == 0 ? entry.stashHolderElement : entry.afterhourInventory;
+                    if (inv == null) continue;
+
+                    // 先看直接子项，再递归（暗格可能被摆进某个容器/地面网格里）
+                    try
                     {
-                        for (int i = 0; i < direct.Count; i++)
+                        var direct = inv.childItems;
+                        if (direct != null)
                         {
-                            var it = direct[i];
-                            if (it == null) continue;
-                            try { if (it.IsTag(StashTag)) return it; } catch { }
+                            for (int i = 0; i < direct.Count; i++)
+                            {
+                                var it = direct[i];
+                                if (it == null) continue;
+                                try { if (it.IsTag(StashTag)) return it; } catch { }
+                            }
                         }
                     }
-                }
-                catch { }
+                    catch { }
 
-                try
-                {
-                    var all = GraphUtils.FindAllChildrenType<GameItem>(holder);
-                    if (all != null)
+                    try
                     {
-                        for (int i = 0; i < all.Count; i++)
+                        var all = GraphUtils.FindAllChildrenType<GameItem>(inv);
+                        if (all != null)
                         {
-                            var it = all[i];
-                            if (it == null) continue;
-                            try { if (it.IsTag(StashTag)) return it; } catch { }
+                            for (int i = 0; i < all.Count; i++)
+                            {
+                                var it = all[i];
+                                if (it == null) continue;
+                                try { if (it.IsTag(StashTag)) return it; } catch { }
+                            }
                         }
                     }
+                    catch { }
                 }
-                catch { }
             }
             catch { }
             return null;

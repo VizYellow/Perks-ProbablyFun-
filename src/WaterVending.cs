@@ -223,7 +223,7 @@ namespace TraitsProbablyFun
             }
         }
 
-        private static bool IsEmptySlot(GameInventory slot)
+        internal static bool IsEmptySlot(GameInventory slot)
         {
             try
             {
@@ -234,7 +234,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>放进槽里：被「可放入」回调拦住就临时放开重试一次，成功还原。返回是否成功。</summary>
-        private static bool Place(GameInventory slot, GameItem item, string label)
+        internal static bool Place(GameInventory slot, GameItem item, string label)
         {
             if (slot == null || item == null) return false;
             try
@@ -268,7 +268,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>按面板角色取机器上的格子（水源槽是 GameSlotInventory，对外按 GameInventory 用）。</summary>
-        private static GameInventory PanelSlot(GameItem machine, string role)
+        internal static GameInventory PanelSlot(GameItem machine, string role)
         {
             try
             {

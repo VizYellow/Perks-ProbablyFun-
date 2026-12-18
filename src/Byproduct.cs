@@ -1569,5 +1569,123 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(Plugin.LogTag + " 厂商副业：补排第二次上门失败 " + e.Message);
             }
         }
+
+        // ---------------------------------------------------------------- 第二次上门：可一次买多件
+        // owner 2026-12-18 玩家反馈（Lovers0145）：「廠商副業，在第二次進貨時，只能一個一個買。」
+        //
+        // 上一轮 ff59501 把 isMultiBuyDisabled 设为 true，修好了「全部商人被强制一键买下全部」；
+        // 但 NegociationUIManager.BuildSelling 在 true 时只把「选中的那一件（没选中就取第 1 件）」
+        // 放进待买列表 —— 想买多件只能一件一件点。
+        // 折中口径（不改 isMultiBuyDisabled 的语义，只补第二次上门的客户）：
+        //   · **没有点选任何一件**  → 主按钮变成「买下全部 N 件」，一次把本趟后仓里所有非自有货买下；
+        //   · **点选了某一件**      → 仍按原版只买那一件（再点一下取消选中即回到全部）。
+        private static readonly System.Reflection.FieldInfo _selectedItemField =
+            AccessTools.Field(typeof(NegociationUIManager), "selectedItem");
+        private static readonly System.Reflection.FieldInfo _primaryButtonField =
+            AccessTools.Field(typeof(NegociationUIManager), "primaryButton");
+        private static readonly System.Reflection.MethodInfo _getNonOwnedBackInvItemsMethod =
+            AccessTools.Method(typeof(NegociationUIManager), "GetNonOwnedBackInvItems");
+        private static readonly System.Reflection.MethodInfo _sumNegociatedValueMethod =
+            AccessTools.Method(typeof(NegociationUIManager), "SumNegociatedValue", new[] { typeof(List<GameItem>) });
+
+        private static bool IsOurSecondVisit(StoreClient c)
+        {
+            return c != null && !string.IsNullOrEmpty(c.identifier)
+                   && c.identifier.StartsWith(SecondVisitPrefix, StringComparison.Ordinal);
+        }
+
+        private static GameItem SelectedItem(NegociationUIManager ui)
+        {
+            try { return _selectedItemField != null ? _selectedItemField.GetValue(ui) as GameItem : null; }
+            catch { return null; }
+        }
+
+        private static TabletButton PrimaryButton(NegociationUIManager ui)
+        {
+            try { return _primaryButtonField != null ? _primaryButtonField.GetValue(ui) as TabletButton : null; }
+            catch { return null; }
+        }
+
+        private static List<GameItem> NonOwnedBackInv()
+        {
+            try { return _getNonOwnedBackInvItemsMethod != null ? _getNonOwnedBackInvItemsMethod.Invoke(null, null) as List<GameItem> : null; }
+            catch { return null; }
+        }
+
+        private static int SumValue(List<GameItem> items)
+        {
+            try
+            {
+                if (_sumNegociatedValueMethod == null || items == null) return 0;
+                object r = _sumNegociatedValueMethod.Invoke(null, new object[] { items });
+                return r is int n ? n : 0;
+            }
+            catch { return 0; }
+        }
+
+        [HarmonyPatch(typeof(NegociationUIManager), "BuildSelling")]
+        internal static class BulkSecondVisitBuildPatch
+        {
+            private static void Postfix(NegociationUIManager __instance, StoreClient storeClient, bool locked)
+            {
+                try
+                {
+                    if (__instance == null || storeClient == null) return;
+                    if (!IsOurSecondVisit(storeClient) || !storeClient.isMultiBuyDisabled) return;
+
+                    var nonOwned = NonOwnedBackInv();
+                    if (nonOwned == null || nonOwned.Count <= 1) return;
+                    var selected = SelectedItem(__instance);
+                    if (selected != null && nonOwned.Contains(selected)) return;   // 选中某件 → 原版单件
+
+                    var primary = PrimaryButton(__instance);
+                    if (primary == null) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null) return;
+                    int total = SumValue(nonOwned);
+                    primary.SetLabel(LocHelper.GetLocalizedUI("ui_nego_buy_items", nonOwned.Count));
+                    primary.SetInteractable(!storeClient.isRegularSellDisable
+                                            && total <= store.playerCash && !locked);
+                }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 厂商副业：批量买按钮刷新失败 " + e.Message);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(NegociationUIManager), nameof(NegociationUIManager.OnBuyAllClick))]
+        internal static class BulkSecondVisitBuyPatch
+        {
+            private static bool Prefix(NegociationUIManager __instance)
+            {
+                try
+                {
+                    if (__instance == null) return true;
+                    var store = PlayerStore.Instance;
+                    if (store == null || store.currentClientInstance == null) return true;
+                    if (NegociationUIManager.IsTradeLocked()) return true;
+                    var storeClient = store.currentClientInstance.GetClientBlueprint();
+                    if (!IsOurSecondVisit(storeClient) || !storeClient.isMultiBuyDisabled) return true;
+                    if (storeClient.isBusinessComplete || storeClient.isRegularSellDisable) return true;
+
+                    var nonOwned = NonOwnedBackInv();
+                    if (nonOwned == null || nonOwned.Count <= 1) return true;
+                    var selected = SelectedItem(__instance);
+                    if (selected != null && nonOwned.Contains(selected)) return true;   // 原版买选中的一件
+
+                    if (SumValue(nonOwned) > store.playerCash) return true;
+                    var tut = TutorialUIManager.Instance;
+                    if (tut != null) tut.BuyDealed();
+                    __instance.BuyMultipleItem(nonOwned);
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 厂商副业：批量买失败 " + e.Message);
+                    return true;
+                }
+            }
+        }
     }
 }

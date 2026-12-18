@@ -217,12 +217,31 @@ namespace TraitsProbablyFun
                     Shawshank.ApplyShowcaseSkin();
                 }
 
-                // 没有垃圾 / 建在垃圾场上：肮脏度恒为 0
-                if (StartingOptions.Has(StartingOptions.PerkNoTrash) || StartingOptions.Has(StartingOptions.PerkOnDump))
+                // 2026-12-18 owner：垃圾管道 / 走私垃圾桶都不再屏蔽清洁服务 —— 删掉了原来每天
+                // 把 garbageLevel 强制归零的「自己打扫」遗留（那等于清洁服务的除脏效果形同虚设）。
+                //
+                // 旧存档迁移：以前带垃圾管道时我们在第 10 天挡掉了索耶的清洁服务介绍
+                // （SkipJanitorIntroductionPatch），那份存档里 JANITORIAL_SERVICE 会永远
+                // introduced=false / unlocked=false。现在改成补解锁，否则玩家读老档仍然没有清洁服务。
+                // 新开档照常走第 10 天的介绍剧情，不会命中这里。
+                try
                 {
-                    if (PlayerStore.Instance != null) PlayerStore.Instance.garbageLevel = 0;
+                    if (StartingOptions.Has(StartingOptions.PerkOnDump))
+                    {
+                        var jan = StoreService.GetJanitorialService();
+                        var data = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientData : null;
+                        int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 0;
+                        bool sawyerDead = data != null && data.isSawyerDead;
+                        if (jan != null && !jan.introduced && !sawyerDead && today > 10 && !StartingPerk.IsSawyerCrew())
+                        {
+                            jan.introduced = true;
+                            jan.unlocked = true;
+                            DiagSwitch.Log(Plugin.LogTag + " 清洁服务：旧存档补解锁（第 " + today
+                                      + " 天，已过第 10 天介绍日）");
+                        }
+                    }
                 }
-
+                catch { }
                 // 碰头房：每天开门再确认一次主物品栏高度（幂等）
                 MeetingRoom.Apply();
                 HugeStorage.Apply();
@@ -281,7 +300,7 @@ namespace TraitsProbablyFun
                 // 水管水培：物品 id 可能比 mod 加载得晚，每次开门尝试注册 + 确保手上有一件水培槽（幂等）
                 // 开箱者：开局那个随机物资箱如果因为塞不下没发出去，每天开门补一次
                 CrackerScenario.RetryPendingCrate();
-            CrackerBuddy.OnDayStart();   // 开箱者剧情：开箱狂人每 3 天上门卖箱子
+            CrackerBuddy.OnDayStart();   // 开箱者剧情：开箱狂人每周（7 天）上门卖 1 个箱子
                 CrackerScenario.RepairEmptyCrates("开门");   // 补装满箱：只补还锁着的空箱子
                 WaterVending.Ensure("开门");        // 自动售水机：解锁售货机 + 每格装一颗 20L 水箱
                 LuckySupply.Ensure("开门");        // 幸运补给：每周乔治奥带幸运药水 + 杂货上门

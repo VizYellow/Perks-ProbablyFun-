@@ -51,6 +51,13 @@ namespace TraitsProbablyFun
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：设卢的状态失败 " + e.Message); }
 
+                // 2026-12-18 玩家 Repulse：「选 9-11 送的两台机器没有电池，导致开局没法用」。
+                // 原版「自动售货机」特质发放时是 `UnlockVendingMachine(50)`（StartingPerkContent.cs:99，
+                // 50 电的 EnergyCredit 塞进机器）；我们以前调的无参重载 charge=0 ⇒ 没电池。
+                // 售水机原版发放不给电池（WaterVending.cs 自己往 power 槽放一块 60 电的）。
+                // 这里：解锁后（以及旧存档 DoneKey 已经 true 的）都幂等补一次「power 槽空就放电池」。
+                EnsureBatteries(reason);
+
                 if (ModData.GetBool(DoneKey, false)) return;
 
                 // 两台机器都依赖场景物件，缺一个就下次开门再补
@@ -64,8 +71,8 @@ namespace TraitsProbablyFun
                 {
                     if (!store.isVendingMachineUnlocked)
                     {
-                        VendingMachineHelper.UnlockVendingMachine();
-                        DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁");
+                        VendingMachineHelper.UnlockVendingMachine(50);
+                        DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：自动售货机已解锁（带 50 电电池）");
                     }
                     done++;
                 }
@@ -83,10 +90,48 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：解锁售水机失败 " + e.Message); }
 
                 if (done >= 2) ModData.SetBool(DoneKey, true);
+                EnsureBatteries(reason + "·解锁后");
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：开局发放失败 " + e.Message);
+            }
+        }
+
+        /// <summary>给两台机器的 power 槽补电池（空槽才放；幂等）。</summary>
+        private static void EnsureBatteries(string reason)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                var vm = entry.vendingMachineElement != null ? entry.vendingMachineElement.childItem : null;
+                var vf = entry.vendingFountainElement != null ? entry.vendingFountainElement.childItem : null;
+                if (vm != null) EnsureBattery(vm, 50, "自动售货机", reason);
+                if (vf != null) EnsureBattery(vf, 60, "售水机", reason);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：补电池失败 " + e.Message);
+            }
+        }
+
+        private static void EnsureBattery(GameItem machine, int charge, string label, string reason)
+        {
+            try
+            {
+                var slot = WaterVending.PanelSlot(machine, "power");
+                if (slot == null) return;
+                if (!WaterVending.IsEmptySlot(slot)) return;
+                var cell = PreBuiltItemHelper.EnergyCredit(charge);
+                if (cell == null) return;
+                try { ModHelper.SetItemOwnerShip(cell, true); } catch { }
+                if (WaterVending.Place(slot, cell, label + " 电池"))
+                    DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：" + label + " 补上 " + charge + " 电电池（" + reason + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：" + label + " 补电池失败 " + e.Message);
             }
         }
     }

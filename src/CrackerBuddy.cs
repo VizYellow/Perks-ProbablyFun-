@@ -15,9 +15,9 @@ namespace TraitsProbablyFun{
     /// owner 的「开箱者专精」新剧情要求：**这两段原版剧情都不再发生**，改由本文件接管：
     ///   · day 3：一段自己的对白（选择框 + 「好吧，让我们拭目以待。」）→ 之后播**原版第二个事件**
     /// （直接放 `StoreClientUniqueList.CreateCaseEnjoyerReturning()`，动画原样）；
-    ///   · 此后**每 3 天**上门卖随机箱子，进门随机说 5 句话之一。
+    ///   · 此后**每周（7 天）**上门卖 1 个随机箱子，进门随机说 5 句话之一。
     ///
-    /// 目前实现的是第 1 段（压制原版）与第 3 段的「每 3 天卖箱子」；
+    /// 目前实现的是第 1 段（压制原版）与第 3 段的「每周（7 天）卖 1 个箱子」；
     /// day 3 的开场白/结尾白还差 owner 确认「选择框」怎么做（原版 `Dialogue.AddChoice` 需要一个
     /// 真物品当按钮，见 `OverlayHelper.TransformItemChoice`），所以先不塞半成品。
     /// </summary>
@@ -36,10 +36,10 @@ namespace TraitsProbablyFun{
         /// <summary>柜台放不下、还欠玩家几个箱子。</summary>
         private const string CrateOwedKey = "dsp_cracker_buddy_owed_crates";
         private const string LastDayKey = "dsp_cracker_buddy_last_day";
-        /// <summary>owner：第 50 天起固定卖 2 个箱子（之前 1~2 个随机）。</summary>
-        internal const int DoubleCrateDay = 50;
-        /// <summary>每隔几天上门一次（owner 2026-11-11：每 5 天）。</summary>
-        internal const int VisitEveryDays = 5;
+        /// <summary>owner 2026-12-18：每周来一次，一次只卖 1 个箱子（以前的 1~2 随机 / 第 50 天起 2 个作废）。</summary>
+        internal const int CratesPerVisit = 1;
+        /// <summary>每隔几天上门一次（owner 2026-12-18：「每周来一次」，原为每 5 天）。</summary>
+        internal const int VisitEveryDays = 7;
         /// <summary>第一次上门从第几天开始（owner 2026-11-11：第五天）。</summary>
         internal const int FirstVisitDay = 5;
         private static readonly string[] GreetKeys =
@@ -569,7 +569,7 @@ namespace TraitsProbablyFun{
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：调试重置失败 " + e.Message); }
         }
-        // ---------------------------------------------------------------- ③ 每 3 天上门卖箱子
+        // ---------------------------------------------------------------- ③ 每周上门卖箱子
         /// <summary>每天开门调一次（幂等）。</summary>
         internal static void OnDayStart()
         {
@@ -591,19 +591,19 @@ namespace TraitsProbablyFun{
                 {
                     // ⚠ 以前这里是「今天已经安排过就直接 return」。问题是那天如果中途读了档
                     // （存档里的他其实没跟过来），这一天就永远等不到开场戏，而且 IntroDoneKey
-                    // 一直是 0 —— 后面的「每 3 天卖箱子」也跟着永远不开始。所以改成：
+                    // 一直是 0 —— 后面的「每周卖箱子」也跟着永远不开始。所以改成：
                     // 排过、人也确实还在 → 不重复；排过但人没了 → 当场重排一次。
                     bool arrangedToday = ModData.GetInt(IntroDayKey, -1) == today;
                     if (arrangedToday && IntroActive()) return;
                     // ⚠ 再补一层（玩家 2026-11-11，蛋饼饼饼）：「开箱狂人一直来，什么都不干，
                     // 每天占一个位子」—— 开场戏如果玩家每次都直接把他呼掉/对白没走完，
                     // IntroDoneKey 永远不置 1，于是**每天都重排一次**、每天白占一个排队位。
-                    // 排满 IntroMaxTries 次还走不完就放弃开场戏，直接进「每 3 天卖箱子」。
+                    // 排满 IntroMaxTries 次还走不完就放弃开场戏，直接进「每周卖箱子」。
                     int tries = ModData.GetInt(IntroTriesKey, 0);
                     if (tries >= IntroMaxTries)
                     {
                         DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：开场戏排了 " + tries
-                                         + " 次都没走完，放弃开场戏，直接进入每 3 天卖箱子");
+                                         + " 次都没走完，放弃开场戏，直接进入每周卖箱子");
                         ModData.SetInt(IntroDoneKey, 1);
                         ModData.SetInt(NextDayKey, today + VisitEveryDays);
                         return;
@@ -751,17 +751,15 @@ namespace TraitsProbablyFun{
                 }
             }
         }
-        /// <summary>在柜台摆 1~2 个随机箱子（必须在他已经站在柜台前的时候调用）。</summary>
+        /// <summary>在柜台摆 1 个随机箱子（必须在他已经站在柜台前的时候调用）。</summary>
         private static void PlaceCrates()
         {
             // 这一趟已经摆过就别重复（startAction 与协程都会调到这里）
             if (_goodsPlacedForSeller) return;
             try
             {
-                // 货：1~2 个随机箱子（口径同原版偷货箱子）
-                int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : 0;
-                // owner：第 50 天起固定 2 个箱子
-                int n = today >= DoubleCrateDay ? 2 : (UnityEngine.Random.Range(0, 2) == 0 ? 1 : 2);
+                // 货：每周 1 个随机箱子（owner 2026-12-18：「每周来一次并卖一个箱子」；口径同原版偷货箱子）
+                int n = CratesPerVisit;
                 // ⚠ 玩家反馈（2026-11-11，猪皮）：「开箱狂人连来两天，但柜台什么都没有。」
                 // 原因：void 版 `AddDirectSellingItemToTable` 在柜台塞满时会把物品**静默销毁**
                 // （日志 `Destroyed unplaced items … front counter full`）。
