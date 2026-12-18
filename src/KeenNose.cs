@@ -62,9 +62,15 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 我方在这笔里是买方吗？判不出返回 null（调用方保守不动价格）。
-        /// 语义同 `Trait34.CornerPlayerBuys()`：client 的意图是 SELL / SELLNBUY ⇒ 对面在卖 ⇒ 我方在买。
+        /// 语义同 `Trait34.CornerPlayerBuys()`：client 的意图是 SELL ⇒ 对面在卖 ⇒ 我方在买；
+        /// BUY ⇒ 我方在卖。**SELLNBUY（双向客户，如杰克逊博士）按这件货的归属判** ——
+        /// 非自有 ⇒ 我方在买；自有 ⇒ 我方在卖。
+        ///
+        /// 2026-12-18 玩家反馈「敏锐嗅觉没有成功打折」：以前 SELLNBUY 一律当成「我方在买」，
+        /// 双向客户身上**卖出**的货也会被 −2N%（反向惩罚），而买/卖的判定口径也不一致；
+        /// 现在和原版 `OnAddedToClientArea / OnAddedToWeightedArea` 的 `!IsItemOwned` 分流完全对齐。
         /// </summary>
-        private static bool? PlayerBuys()
+        private static bool? PlayerBuys(GameItem item)
         {
             try
             {
@@ -75,15 +81,22 @@ namespace TraitsProbablyFun
                 var bp = inst.GetClientBlueprint();
                 if (bp == null) return null;
                 var intent = bp.clientIntent;
-                if (intent == StoreClient.ClientIntent.SELL || intent == StoreClient.ClientIntent.SELLNBUY) return true;
+                if (intent == StoreClient.ClientIntent.SELL) return true;
                 if (intent == StoreClient.ClientIntent.BUY) return false;
+                if (intent == StoreClient.ClientIntent.SELLNBUY)
+                {
+                    if (item == null) return null;
+                    bool ours;
+                    try { ours = GeneralHelper.IsItemOwned(item); } catch { return null; }
+                    return !ours;
+                }
                 return null;
             }
             catch { return null; }
         }
 
         /// <summary>把价格按「2% × 生效事件数」朝有利于玩家的方向缩放。</summary>
-        private static void Adjust(ref long value, string where)
+        private static void Adjust(GameItem item, ref long value, string where)
         {
             try
             {
@@ -107,11 +120,12 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                bool? buys = PlayerBuys();
+                bool? buys = PlayerBuys(item);
                 if (buys == null)
                 {
                     WarnOnce("no-dir", Plugin.LogTag + " 敏锐嗅觉：生效事件 " + n
-                              + " 个，但**判不出这一笔是我方买还是卖**（clientIntent 为空/未知），本次不动价格");
+                              + " 个，但**判不出这一笔是我方买还是卖**（clientIntent 为空/未知），本次不动价格"
+                              + "（物品 " + (item != null ? item.identifier : "?") + "）");
                     return;
                 }
 
@@ -191,9 +205,9 @@ namespace TraitsProbablyFun
         [HarmonyPriority(Priority.Last)]
         internal static class TradePricePatch
         {
-            private static void Postfix(ref long __result)
+            private static void Postfix(GameItem __instance, ref long __result)
             {
-                Adjust(ref __result, "成交价");
+                Adjust(__instance, ref __result, "成交价");
             }
         }
 
@@ -202,10 +216,10 @@ namespace TraitsProbablyFun
         [HarmonyPriority(Priority.Last)]
         internal static class DisplayPricePatch
         {
-            private static void Postfix(bool includeEvents, ref long __result)
+            private static void Postfix(GameItem __instance, bool includeEvents, ref long __result)
             {
                 if (!includeEvents) return;
-                Adjust(ref __result, "展示价");
+                Adjust(__instance, ref __result, "展示价");
             }
         }
 

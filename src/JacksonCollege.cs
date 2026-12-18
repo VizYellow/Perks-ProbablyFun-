@@ -47,7 +47,7 @@ namespace TraitsProbablyFun
         private const string JunkModuleTag = "MODULE";   // 兜底：模组类物品的类型
 
         /// <summary>折扣特征的标识（`ItemFeatureList.Discount()` 内部就是 "discount"，这里用它做幂等判重）。</summary>
-        internal const string DiscountFeatureId = "discount";
+        internal const string DiscountFeatureId = "dspJacksonCollegeDiscount";
 
         // ---------------------------------------------------------------- 判定
 
@@ -88,26 +88,30 @@ namespace TraitsProbablyFun
             try { return CurrentConverterHelper.GetJacksonStockCount(); } catch { return 1; }
         }
 
+        /// <summary>特质自带的基础额外件数（不受升级影响）。</summary>
+        private const int BaseExtraCount = 1;
+
         /// <summary>
-        /// 劣质模组「多出来」的量 = 原版两次 15% 判定各自额外获得的机会。
-        /// 口径（owner：多的量受杰克逊相关升级影响）：
-        ///   每级投资（JACKSON1/2 各算一级，投资值 30 视为两级）+ 每档库存 +1 次额外投骰。
-        /// 未升级时 = 0（与原版完全一致）。
+        /// 劣质模组「多出来」的件数。
+        /// 2026-12-18 玩家反馈：「出售的劣质模组也没有额外增加几件」——
+        /// 以前未解锁 JACKSON1/2 时这里返回 0，等于特质对绝大多数玩家**完全没有数量效果**。
+        /// 现在口径：基础 1 件 + 每级杰克逊投资 +1 件 + 每档库存 +1 件
+        /// （投资 JACKSON1/2 各一级，库存档位 1→2→3 各一级；最多 5 件）。
         /// </summary>
-        private static int ExtraRolls()
+        private static int ExtraCount()
         {
-            int levels = 0;
+            int count = BaseExtraCount;
             try
             {
                 int inv = JacksonInvestment();
-                if (inv >= 10) levels++;      // JACKSON1
-                if (inv >= 30) levels++;      // JACKSON2（累加到 30）
+                if (inv >= 10) count++;      // JACKSON1
+                if (inv >= 30) count++;      // JACKSON2（累加到 30）
             }
             catch { }
             int tier = JacksonStockTier();
-            if (tier >= 2) levels++;
-            if (tier >= 3) levels++;
-            return levels;
+            if (tier >= 2) count++;
+            if (tier >= 3) count++;
+            return count;
         }
 
         // ---------------------------------------------------------------- ① 加价减半 + ③ 打折
@@ -150,45 +154,42 @@ namespace TraitsProbablyFun
         /// 杰克逊库存生成前/后：补充劣质模组的额外判定 + 给上桌的劣质模组挂 -20% 折扣。
         /// 原版 `PlaceInventorInventory(bool isVisitingPlayerStore = false)` 是唯一入口
         /// （StoreClientList.cs:578；进店 / 上门两个分支都走它）。
-        /// Prefix 里补概率（在原版之前多塞几件），Postfix 里给桌面上的劣质模组挂折扣。
+        /// Postfix 里：① 先补几件劣质模组（放在原版库存之后，免得挤掉他的贵货）；② 再给桌面上的非自有劣质模组挂折扣。
         /// </summary>
         [HarmonyPatch(typeof(StoreClientList), nameof(StoreClientList.PlaceInventorInventory))]
         internal static class JunkModulePatch
         {
-            private static void Prefix()
+            /// <summary>补 N 件劣质模组（N = 基础 1 + 杰克逊升级档位）。只在原版库存摆完之后调用。</summary>
+            private static void AddExtraJunkModules()
             {
-                try
+                // 原版要求 day >= 10 才出模组，我们跟随同一门槛（不提前给）
+                var station = StoreStation.Instance;
+                if (station == null || station.dayCounter < 10) return;
+
+                int extra = ExtraCount();
+                if (extra <= 0) return;
+
+                // 2026-12-18：改成**确定性**每趟多摆 N 件（以前是 N 次 15% 投骰，
+                //   未升级时 N=0 ⇒ 数量效果整个不存在；升级后也经常一件都不出）。
+                int added = 0;
+                for (int i = 0; i < extra; i++)
                 {
-                    if (!Active) return;
-                    // 原版要求 day >= 10 才出模组，我们跟随同一门槛（不提前给）
-                    var station = StoreStation.Instance;
-                    if (station == null || station.dayCounter < 10) return;
-
-                    int rolls = ExtraRolls();
-                    if (rolls <= 0) return;
-
-                    // 每次额外判定：15%（与原版同概率），命中就给一件劣质模组
-                    int added = 0;
-                    for (int i = 0; i < rolls; i++)
+                    // 交替给两种劣质模组
+                    string id = JunkModuleIds[(i + station.dayCounter) % JunkModuleIds.Length];
+                    try
                     {
-                        if (!RNG.Roll(15)) continue;
-                        // 交替给两种劣质模组，命中一次只给一件（和原版同粒度）
-                        string id = JunkModuleIds[(i + station.dayCounter) % JunkModuleIds.Length];
-                        try
-                        {
-                            PlayerStore.Instance.AddDirectSellingItemToTable(id);
-                            added++;
-                        }
-                        catch { }
+                        if (PlayerStore.Instance.TryAddDirectSellingItemToTable(id)) added++;
+                        else DiagSwitch.Warn(Plugin.LogTag + " 杰克逊大专：劣质模组 " + id
+                                             + " 没摆上柜台（柜台满？第 " + (i + 1) + "/" + extra + " 件）");
                     }
-                    if (added > 0)
-                        DiagSwitch.Log(Plugin.LogTag + " 杰克逊大专：劣质模组额外 " + added + " 件（额外判定 "
-                                       + rolls + " 次，杰克逊投资 " + JacksonInvestment() + "，库存档 " + JacksonStockTier() + "）");
+                    catch (Exception e)
+                    {
+                        DiagSwitch.Warn(Plugin.LogTag + " 杰克逊大专：补劣质模组失败 " + id + " " + e.Message);
+                    }
                 }
-                catch (Exception e)
-                {
-                    DiagSwitch.Warn(Plugin.LogTag + " 杰克逊大专：补充劣质模组失败 " + e.Message);
-                }
+                DiagSwitch.Log(Plugin.LogTag + " 杰克逊大专：劣质模组额外 " + added + "/" + extra
+                               + " 件（基础 " + BaseExtraCount + " + 升级，杰克逊投资 "
+                               + JacksonInvestment() + "，库存档 " + JacksonStockTier() + "）");
             }
 
             private static void Postfix()
@@ -196,10 +197,14 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!Active) return;
-                    // 给桌上（客户区/柜台）已有的劣质模组挂 -20% 折扣特征
                     var store = PlayerStore.Instance;
                     if (store == null) return;
 
+                    // ① 补件（在 Postfix 里做，保证原版库存优先占位）
+                    try { AddExtraJunkModules(); }
+                    catch (Exception e) { DiagSwitch.Warn(Plugin.LogTag + " 杰克逊大专：补充劣质模组失败 " + e.Message); }
+
+                    // ② 给桌上（客户区/柜台）的非自有劣质模组挂 -20% 折扣特征
                     int n = 0;
                     foreach (var item in CollectJunkModules())
                     {
@@ -216,8 +221,15 @@ namespace TraitsProbablyFun
             }
 
             /// <summary>
-            /// 给一件劣质模组挂 -20% 折扣；已经是我们的结果就不重复挂（幂等）。
+            /// 给一件「杰克逊卖给我们」的劣质模组挂 -20% 折扣；已经挂过（用我们自己的 feature id 判）就跳过。
             /// 返回 true = 本次新挂上了。
+            ///
+            /// ⚠ 2026-12-18：不能再沿用原版 `Discount()` 的 identifier "discount" 做判重 ——
+            ///   `ItemFeatureList.Discount()` 的 identifier 固定是 "discount"，而 `GameItem.AddItemFeature`
+            ///   遇到同名 identifier 会**直接忽略**。只要这件货已经带任何 discount 特征
+            ///   （例如 `clientBlueprint.buyPriceModifier` 的 `Discount()` / 经销商友情价），我们的 -20%
+            ///   就会静默丢失。现在换成独立 identifier（category 也独立，避免干扰别人用
+            ///   `FindItemFeatureByCategory("discount")` 的判重），价格链照常按 Market 阶段相加。
             /// </summary>
             internal static bool applyDiscount(GameItem item)
             {
@@ -227,13 +239,20 @@ namespace TraitsProbablyFun
                     if (item.IsAlreadyContainFeatureWithId(DiscountFeatureId)) return false;
                     ItemFeature f = ItemFeatureList.Discount(-ModuleDiscount);
                     if (f == null) return false;
-                    // 同 Discount()：双设 pre/actual（项目铁律，单设 GetFakeValueModifier 会不生效）
+                    f.identifier = DiscountFeatureId;
+                    f.category = DiscountFeatureId;
+                    // 同 Discount()：双设 pre/actual（未暴露读 pre、暴露后读 actual）
                     f.SetPreExposedValueMod(-ModuleDiscount);
                     f.SetValueModifier(-ModuleDiscount);
                     item.AddItemFeature(f);
                     return true;
                 }
-                catch { return false; }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 杰克逊大专：挂折扣失败 "
+                                    + (item.identifier ?? "?") + " " + e.Message);
+                    return false;
+                }
             }
 
             private static List<GameItem> CollectJunkModules()
@@ -243,16 +262,13 @@ namespace TraitsProbablyFun
                 {
                     var entry = EmporiumEntry.Instance;
                     if (entry == null) return list;
-                    // ⚠⚠ 2026-12-16 玩家 狗篮子：「大专变成我卖劣质和损坏模组降20%，**他卖的没有降价**」。
-                    //   根因：这里原先只扫 `GetAllOwnedItems()`（玩家自有），而「客户/供货商卖给我」的那批货
-                    //   是**非自有**（owned=false，进的在非自有侧库存），一件都不会进来
-                    //   ⇒ 折扣只落地在「我卖」一侧，等于半条特性。
-                    //   改法：自有 ∪ 非自有两边一起收（`GetAllNonOwnedItem` 就是玩家能买的那批）。
-                    //   `applyDiscount` 自身幂等（`IsAlreadyContainFeatureWithId`），重复进表不会叠加。
-                    var owned = entry.GetAllOwnedItems();
+                    // ⚠⚠ 2026-12-18 玩家反馈（「敏锐嗅觉没有成功打折 / 杰克逊大专没有使…劣质模组打折」）：
+                    //   这里以前把**自有**的劣质模组也扫进来挂 -20% —— 那等于玩家卖给杰克逊的货也被打折，
+                    //   和特质文案「他卖的（出售的）劣质模组打折」相反。现在只收**非自有**（我方要买的那批）。
+                    //   （2026-12-16 狗篮子报「只给我这边降价」时，旧代码只扫自有；正确修法从来不是把自有
+                    //    也加进来，而是只保留非自有 —— 上一版两边都扫属于过度修正。）
                     var nonOwned = entry.GetAllNonOwnedItem();
                     var seen = new HashSet<GameItem>();
-                    AppendJunk(list, seen, owned);
                     AppendJunk(list, seen, nonOwned);
                 }
                 catch { }
@@ -296,6 +312,10 @@ namespace TraitsProbablyFun
                 {
                     if (!Active) return;
                     if (!IsJunkModule(gameItem)) return;
+                    // 只给「杰克逊卖给我们」的非自有货打折（自有货是我们卖出去的，打折只会让玩家吃亏）
+                    bool owned = true;
+                    try { owned = GeneralHelper.IsItemOwned(gameItem); } catch { }
+                    if (owned) return;
                     if (JunkModulePatch.applyDiscount(gameItem))
                     {
                         DiagSwitch.Log(Plugin.LogTag + " 杰克逊大专：劣质模组上柜台即贴 -" + ModuleDiscount
