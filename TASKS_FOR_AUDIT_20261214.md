@@ -347,3 +347,31 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 门禁：287 唯一补丁目标 / 属性块 477 / **0 警告 0 错误**。
 - 上传内容与 `content\` 均为 `87A5DB6EC796E7A6…`（22:31 构建，只含本修复）；`mod\` 在 22:45 用 `-Deploy` 重试时被重建为 `69041AAB…`（含同会话 22:35/22:38 两个**未发版**提交），**线上 0.9.935 不包含**那两个功能；游戏 `Mods\` 因进程占用仍为旧 DLL（未挂自动部署，避免把关机前的在飞改动铺进去）。
 - 复测口径：打开诊断开关后日志过滤 `[DSP] 幸运补给`，应看到「…已排入第 N 天队列」与「乔治奥到场（第 N 天），下一次上门日 N+7」；开门后存档再读档，同一天应能再看到他（队列不进存档的补排路径）。
+
+## 附：0.9.936 待发版（2026-12-18 深夜，标记 RELEASE-09936）
+
+**「幸运补给」第三次修：排期点被连带跳过 + 失败全静默（前两轮 0.9.934/0.9.935 没抓到的部分）。**
+
+- 根因 ①（本次主因）：`LuckySupply.Ensure` 是 `Plugin.HandleShutterOpened` 里**第 117 行**，
+  而那个方法是 40 多个功能共用的**同一个 try**（`Plugin.cs:192-359`）。前面任何一条当天抛异常，
+  幸运补给就是整天一次都不执行，日志里只有一句笼统的 `HandleShutterOpened failed`。
+- 根因 ②：`Ensure` 里「液体好运事件」与「每周商人」共用同一个 try —— 事件那支一抛，商人那支跟着不跑。
+- 根因 ③：排期失败全走 `DiagSwitch.Warn`，而它默认关（`DiagSwitch.cs:58-62` 直接 return）⇒
+  玩家日志里一行证据都没有，两次线上反馈都只能猜。
+- 改法：`src/LuckySupply.cs`
+  · 新增 `MorningSchedulePatch`（`PlayerStore.OnShutterOpened` Postfix，= GenerateClient 刚跑完、
+    早于所有后续功能；与 `DiagOneShot.cs` 同一注入点，已被实证可用），`OnShutterOpenedLate` 那次调用保留当兜底；
+  · `Ensure()` 拆成 `EnsureEvent` / `EnsureWeekly`，各自独立 try；
+  · 新增 `WarnAlways()`：排期失败一律 `Debug.LogWarning`（不随诊断开关静默）；
+  · 新增键 `dsp_lucky_trader_queued_day` / `dsp_lucky_trader_tries` / `dsp_lucky_event_queued_day` /
+    `dsp_lucky_event_tries`：记「哪天排上、连续几次没到场」并每天 WARN 一行；
+    **商人故意不设重试上限**（设了就等于「连着几天关店早 → 第四天反而不来」），一次性剧情设 3 次上限
+    （照抄 `CrackerBuddy.IntroMaxTries`，防止一段播不完的剧情每天占队首位）；
+  · 脏数据收敛：`dsp_lucky_next_day > 今天 + 7` 视为脏值，收敛为「今天 + 7」并告警（老档永不再触发的那类）；
+  · `CreateTrader()` 把 `AddBasicDialog()` 提到 `mainDialogue.SetText/SetEndAction` 之前
+    （本项目 CrackerBuddy 记过：它可能重建 `mainDialogue`，顺序反了货就摆不上柜台）。
+- 版本 **0.9.936**（`mod/manifest.xml`）；门禁：287 唯一补丁目标 / 属性块 478 / **0 警告 0 错误**；
+  `scan-moddata-keys.py` 只写不读 0 条（4 个新键读写成对）；`audit-newcode.py` 自查通过。
+- 产物只落仓库内 `build\out\TraitsProbablyFun`（124 文件，1895880 字节），
+  md5 清单 `build\out\md5.txt`；DLL md5 **CC4F5267E1150DB75BCF0070843BC0C6**。
+  **未部署**（本会话无权写游戏/工坊目录），由 owner 手动拷贝后自行上传。
