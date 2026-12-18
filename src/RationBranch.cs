@@ -56,10 +56,13 @@ namespace TraitsProbablyFun
         private const string WeekKey = "dsp_ration_week";           // 已结算到第几周
         private const string SalesKey = "dsp_ration_sales";         // 本周总交易额
         private const string MerchantKey = "dsp_ration_merchant";   // 本周与本特性商人的交易额
-        private const string MondayDayKey = "dsp_ration_monday_day"; // 上次派送货员的天
+        private const string MondayDayKey = "dsp_ration_monday_day"; // 上次派送货员的天（诊断/兼容老档；去重改看 Served）
+        /// <summary>送货员当天已经服务完/被送走的天（2026-12-18：读档后队列会丢，用它区分「还没服务」）。</summary>
+        private const string MondayServedKey = "dsp_ration_monday_served";
         /// <summary>上次做周结算的天（2026-12-16 深审 P0：`EnsureScheduled` 三处调用，必须防重复结算）。</summary>
         private const string TickWeekDayKey = "dsp_ration_tickweek_day";
-        private const string SundayDayKey = "dsp_ration_sunday_day"; // 上次派回收员的天
+        private const string SundayDayKey = "dsp_ration_sunday_day"; // 上次派回收员的天（诊断/兼容老档）
+        private const string SundayServedKey = "dsp_ration_sunday_served"; // 回收员当天已经服务完的天
         private const string RecyclerBudgetKey = "dsp_ration_recycler_budget"; // 本次回收员预算
 
         // ---------------------------------------------------------------- 余额读写
@@ -174,6 +177,43 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// 2026-12-18：送货员/回收员**被送走**（服务完或玩家呼走）时记下「当天已服务」。
+        /// 读档丢队列的补排逻辑（`MondayServedKey`）靠这个标记收口，
+        /// 否则他走后每次开门/读档又会把他排回来（无限重生）。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.DismissCurrentClient))]
+        internal static class ServedMarkPatch
+        {
+            private static void Prefix(PlayerStore __instance)
+            {
+                try
+                {
+                    if (!Active || __instance == null) return;
+                    var cur = __instance.currentClientInstance;
+                    if (cur == null) return;
+                    var bp = cur.GetClientBlueprint();
+                    string id = bp != null ? bp.identifier : null;
+                    var station = StoreStation.Instance;
+                    if (station == null) return;
+
+                    if (id == CourierId)
+                    {
+                        ModData.SetInt(MondayServedKey, station.dayCounter);
+                        DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周一送货员已服务/送走（第 "
+                                       + station.dayCounter + " 天）");
+                    }
+                    else if (id == RecyclerId)
+                    {
+                        ModData.SetInt(SundayServedKey, station.dayCounter);
+                        DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周日回收员已服务/送走（第 "
+                                       + station.dayCounter + " 天）");
+                    }
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>
         /// 开局初始化（一次性，存档标记幂等）。
         /// 2026-12-17 owner：「配给站分站开局不应该额外获得配给券余额」——只落标记、不发配额。
         /// </summary>
@@ -258,8 +298,18 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 var station = StoreStation.Instance;
                 if (store == null || station == null || store.storeClientManager == null) return;
-                if (ModData.GetInt(MondayDayKey, -1) == station.dayCounter) return;
-                if (AnyOurClientPresent()) return;
+                if (AnyOurClientPresent()) return;      // 已在队里 / 已在柜台 → 不重复
+                if (ModData.GetInt(MondayServedKey, -1) == station.dayCounter) return;   // 今天已经服务完
+                // ⚠ 2026-12-18 玩家「补给站分站提供的人在 SL 后消失」：
+                //   以前这里用 `MondayDayKey == 今天` 挡重复，而 `clientStack` 不进存档 ——
+                //   玩家在送货员到场前存档/读档，队列被清空、标记却还是「今天已派」，
+                //   于是这一天他再也不会出现。现在 `MondayDayKey` 只做诊断，
+                //   真正的「已完成」由上门的 `DismissCurrentClient` 前缀写 `MondayServedKey`；
+                //   没服务过、又不在队里 ⇒ 读档/开门时补排一次（幂等）。
+                if (ModData.GetInt(MondayDayKey, -1) == station.dayCounter)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周一送货员不在队里/柜台（读档后队列丢失？），重新补排");
+                }
 
                 var client = BuildCourier();
                 if (client == null) return;
@@ -274,8 +324,18 @@ namespace TraitsProbablyFun
         {
             try
             {
-                var mgr = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientManager : null;
+                var store = PlayerStore.Instance;
+                var mgr = store != null ? store.storeClientManager : null;
                 if (mgr == null) return false;
+
+                // 已经在柜台前（读档后 currentClientInstance 可能还在，但队列不存）
+                var cur = store.currentClientInstance;
+                if (cur != null)
+                {
+                    var bp = cur.GetClientBlueprint();
+                    if (bp != null && (bp.identifier == CourierId || bp.identifier == RecyclerId)) return true;
+                }
+
                 var stack = mgr.GetClientStack();
                 if (stack == null) return false;
                 foreach (var c in stack)
@@ -638,8 +698,13 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 var station = StoreStation.Instance;
                 if (store == null || station == null || store.storeClientManager == null) return;
-                if (ModData.GetInt(SundayDayKey, -1) == station.dayCounter) return;
-                if (AnyOurClientPresent()) return;
+                if (AnyOurClientPresent()) return;      // 已在队里 / 已在柜台 → 不重复
+                if (ModData.GetInt(SundayServedKey, -1) == station.dayCounter) return;   // 今天已经服务完
+                // 同 SpawnCourier：读档后队列会被清空，没服务过就补排（2026-12-18）
+                if (ModData.GetInt(SundayDayKey, -1) == station.dayCounter)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周日回收员不在队里/柜台（读档后队列丢失？），重新补排");
+                }
 
                 var client = BuildRecycler();
                 if (client == null) return;
