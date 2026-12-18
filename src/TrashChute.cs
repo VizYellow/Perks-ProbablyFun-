@@ -269,10 +269,20 @@ namespace TraitsProbablyFun
         /// 判据（都能在现装 DLL 里核到）：
         ///   · 暗格库存 = `stash.contentWindow.child as GameInventory`，其 `identifier` 是 `dumping_ground_stash`；
         ///   · 暗格只收「已维修」状态的东西（`mayInventoryAddItemFunc` 里卡 `IsRepaired`）——
-        ///     我们已经在 ① 里把它修好了；
-        ///   · 上货用 `GraphUtils.EmporiumTryAdd(库存, 物品)`（原版自己给柜台/容器上货用的就是这个入口）。
+        ///     我们已经在 ① 里把它修好了。
         ///
-        /// 安全边界：逐件搬，**搬不动的留在桶里**（不销毁、不凭空生成）；一次最多搬 64 件防死循环。
+        /// ⚠ 2026-12-18 owner 两条 bug：
+        ///   ① 「刮刮乐在被垃圾管道特性倾倒时会回到柜台而非消失」——根因是这里用
+        ///      `GraphUtils.EmporiumTryAdd`：它先试暗格，放不下就沿 `GetStoreSpillChain()`
+        ///      依次喷到后仓 / 主物品栏 / 展示柜 / 前柜，最后才销毁 ⇒ 暗格满时东西回了柜台。
+        ///      现在只调 `GraphUtils.TryAcceptAll(stashInv, it)`，**只进暗格**，不走上货回退链；
+        ///      进不去的按「倒进垃圾场」处理（连同内容一起销毁），不会再回柜台。
+        ///   ② 「垃圾管道的倾倒会使容器内容物到容器外暗格内」——根因是用
+        ///      `GraphUtils.FindAllChildrenType<GameItem>(trashInv)` 把**容器里的东西也逐件搬**，
+        ///      于是容器留在桶里、内容被拆进暗格。现在只搬垃圾桶的**直接子物品**（`childItems`），
+        ///      容器整体搬走、内容物留在容器里。
+        ///
+        /// 安全边界：逐件搬，一次最多 64 件防死循环；走私暗格及其内容照旧不搬。
         /// </summary>
         internal static void DumpFromMenu(GameItem trashcan)
         {
@@ -314,19 +324,22 @@ namespace TraitsProbablyFun
                 var trashInv = TrashInv.Live(entry);
                 if (trashInv == null) return;
 
+                // ⚠ 只取**直接子物品**：容器要整体搬（内容物跟着容器走），不能把内容拆出来。
                 List<GameItem> items = null;
-                try { items = GraphUtils.FindAllChildrenType<GameItem>(trashInv); }
-                catch { try { items = trashInv.childItems; } catch { } }
+                try { items = trashInv.childItems; } catch { }
                 if (items == null || items.Count == 0)
                 {
                     DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾桶是空的，无需倾倒");
                     return;
                 }
 
-                int moved = 0, failed = 0, skipped = 0;
-                for (int i = 0; i < items.Count && moved + failed < 64; i++)
+                // 先拷一份：搬/销毁过程中 childItems 会变，直接遍历原表会漏件或抛异常。
+                var snapshot = new List<GameItem>(items);
+
+                int moved = 0, dumped = 0, skipped = 0;
+                for (int i = 0; i < snapshot.Count && moved + dumped < 64; i++)
                 {
-                    var it = items[i];
+                    var it = snapshot[i];
                     if (it == null) continue;
                     try
                     {
@@ -347,12 +360,15 @@ namespace TraitsProbablyFun
                         }
                         if (kept) { skipped++; continue; }
 
-                        // EmporiumTryAdd 返回 void：只能靠「父库存是否变了」判断成没成
-                        GraphUtils.EmporiumTryAdd(stashInv, it);
-                        if (ReferenceEquals(it.parentInventory, stashInv)) moved++;
-                        else failed++;
+                        // 只进暗格，不走上货回退链（否则暗格满时会喷回柜台）
+                        try { GraphUtils.TryAcceptAll(stashInv, it); } catch { }
+                        if (ReferenceEquals(it.parentInventory, stashInv)) { moved++; continue; }
+
+                        // 暗格放不下：按「倒进垃圾场」处理 —— 连同内容一起销毁，不能再回柜台。
+                        DestroyDumped(it);
+                        dumped++;
                     }
-                    catch { failed++; }
+                    catch { }
                 }
 
                 if (skipped > 0)
@@ -360,12 +376,37 @@ namespace TraitsProbablyFun
                     DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：跳过走私暗格及其内容 " + skipped + " 件");
                 }
                 Debug.Log(Plugin.LogTag + " 垃圾管道：倾倒 → 垃圾场暗格 " + moved + " 件"
-                          + (failed > 0 ? "（" + failed + " 件放不进暗格，留在垃圾桶里）" : ""));
+                          + (dumped > 0 ? "（暗格已满，" + dumped + " 件倒掉）" : ""));
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 垃圾管道：倾倒失败 " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 暗格放不下的「倾倒」处理：先销毁容器里的内容，再销毁容器本身。
+        /// `GameItemElement.Destroy()` 只摘自己、不处理 contentWindow 里的子物品；
+        /// 直接 Destroy 容器会把子物品留成孤儿，所以这里先递归销毁再销毁本体。
+        /// </summary>
+        private static void DestroyDumped(GameItem item)
+        {
+            if (item == null) return;
+            try
+            {
+                var children = GraphUtils.FindAllChildrenType<GameItem>(item);
+                if (children != null)
+                {
+                    for (int i = 0; i < children.Count; i++)
+                    {
+                        var child = children[i];
+                        if (child == null || ReferenceEquals(child, item)) continue;
+                        try { child.Destroy(); } catch { }
+                    }
+                }
+            }
+            catch { }
+            try { item.Destroy(); } catch { }
         }
     }
 }
