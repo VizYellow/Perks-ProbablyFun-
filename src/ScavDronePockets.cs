@@ -519,6 +519,14 @@ namespace TraitsProbablyFun
         ///   都会被我们连坐跳过 —— 表现就是“和某某扩展冲突”。
         ///   现在只要检测到别人也补了这个方法就**让路**：原版 + 他们的补丁照跑，
         ///   我们不动布局，只留一条真警告说明“本局让路、多口袋没加”。
+        ///
+        /// ⚠ 2026-12-19 玩家：「更多特质（可能是进阶）+ 拾荒工具升级 会导致额外口袋无法添加」。
+        ///   该 mod（PerkPlus，工坊 3838252486）在 `SetupAfterhourInv` 上挂的是 **Postfix**
+        ///   （`JunkerPlus.SetupAfterhourInvPost`，只放宽背包槽准入、关 stealUI）。
+        ///   Postfix 在「我们 Prefix 返回 false、跳过原版」之后**照样会执行**，而且读的
+        ///   `afterhourPocketSlotInvBackpack` 我们 `BuildInstead` 已经回填 ⇒ 两套可以共存。
+        ///   所以判据改成：只有**别的 Prefix / Transpiler** 才让路（前者可能被我们跳过，
+        ///   后者只改原版方法体、被我们接管后等于丢效果）；别人的 Postfix 不算冲突。
         /// </summary>
         private static bool ForeignPatchOnSetup()
         {
@@ -528,7 +536,8 @@ namespace TraitsProbablyFun
                 if (m == null) return false;
                 var info = Harmony.GetPatchInfo(m);
                 if (info == null) return false;
-                if (HasForeign(info.Prefixes) || HasForeign(info.Postfixes) || HasForeign(info.Transpilers)) return true;
+                // 只认 Prefix / Transpiler：Postfix 在跳过原版后仍会执行，且读的是我们回填的字段。
+                if (HasForeign(info.Prefixes) || HasForeign(info.Transpilers)) return true;
             }
             catch { }
             return false;
