@@ -136,15 +136,14 @@ namespace TraitsProbablyFun
         internal static float PointX() { return SearchX() - SearchWidth - DropGap; }
 
         /// <summary>
-        /// 重置按钮的右边缘：放在**来源展开列表**（最宽 MaxSourceListWidth）的左侧再让一格。
+        /// 重置按钮的右边缘：**搜索框右侧、留一个 DropGap**（owner 2026-12-18：
+        /// 「重置的位置偏移了，应该是在搜索框的正右方一点点」）。
         ///
-        /// ⚠ 2026-12-17 修复：原写法 `SourceX() - ResetWidth - DropGap` 忘了减 `SourceWidth`，
-        ///   算出来的右边缘落在来源下拉**本体内部**（两者重叠 95px）—— 玩家看到的重置按钮其实压在
-        ///   来源下拉上。现在按「展开列表右边缘贴来源下拉右边缘、向左最多铺 MaxSourceListWidth」
-        ///   来让位：重置右边缘 = 来源右边缘 − 最大列表宽 − 间距，展开列表再宽也盖不住它。
-        ///   数值核对（panelW=1110）：SourceX=−595 → 来源右边缘 515 → 重置右边缘 162、左边缘 110 ≥ 0。
+        /// 数值核对（panelW=1110）：SearchX() = −RowRightOffset = −250（搜索框右边缘）
+        ///   ⇒ 重置右边缘 = −250 + 3 + 52 = −195，左边缘 = −247（距搜索框右边缘 3px）。
+        ///   右侧仍留 195px 到面板右边缘，不与「存读预设」按钮（在标签行）冲突。
         /// </summary>
-        internal static float ResetX() { return SourceX() - MaxSourceListWidth - DropGap; }
+        internal static float ResetX() { return SearchX() + DropGap + ResetWidth; }
         /// <summary>搜索输入框右边缘（常驻，最右侧）。</summary>
         /// <remarks>
         /// ⚠ 用**筛选行专用**的 `RowRightOffset`，不是 `RightMargin`。
@@ -838,7 +837,14 @@ namespace TraitsProbablyFun
             try
             {
                 if (dd == null) return;
-                dd.SetValueWithoutNotify(0);   // 不用 SetValue：那会再触发一次回调
+                // ⚠ 2026-12-18 owner：「点选下拉框的『所有』没能正确地重置这一个下拉框」。
+                //   根因：以前这里把 value 设成 0，而「所有」正好是 index 0。玩家再点「所有」时
+                //   TMP_Dropdown 认为 index 没变（仍为 0）⇒ `onValueChanged` 根本不触发 ⇒
+                //   勾选集合没有被清空、caption 也停在「●N」。
+                //   改成 -1（越界值）：`RefreshShownValue` 会跳过选项文本，caption 由下面的
+                //   `SyncCaption` 统一写；之后玩家点**任何**选项（包括「所有」）index 都不等于 -1，
+                //   回调一定触发。
+                dd.SetValueWithoutNotify(-1);   // 不用 SetValue：那会再触发一次回调
                 dd.RefreshShownValue();
                 if (reopen) dd.Show();         // 让玩家连续勾选；失败也不影响功能（手动点开同样能用）
             }
@@ -949,7 +955,7 @@ namespace TraitsProbablyFun
                     dd.ClearOptions();
                     dd.AddOptions(baseLabels);
                 }
-                dd.SetValueWithoutNotify(0);
+                dd.SetValueWithoutNotify(-1);   // 同 Reopen：让下一次点「所有」也能触发回调
                 dd.RefreshShownValue();
                 SyncCaption(dd, allText, 0, null);
             }
