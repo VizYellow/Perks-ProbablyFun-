@@ -309,8 +309,8 @@ namespace TraitsProbablyFun
                 try { Trait34.LogDiag("开门"); } catch { }
                 // 瘾君子（owner 2026-11-28 口径：只在开局生效一次）：开门只打诊断，不再补发
                 try { Addict.LogPointState("开门诊断"); } catch { }
-                // 经销商：四家的免费样品必须进储藏区；开局那一刻储藏区可能还没生成，这里补
-                StartingOptions.GrantDistributorSamples("开门");
+                // 经销商：额外设备「储藏区」；开局那一刻可能还没生成，这里补（只发储藏区，不再带四家样品）
+                StartingOptions.GrantDistributorStorageBay("开门");
                 HydroQuestion.CleanupLegacyRack();   // 清掉 0.9.314 遗留的「水培槽」物品（owner 不要这个物件）
                 HydroQuestion.CleanupDummyItems();   // 清掉 identifier 为空的「?」占位物品
                 // 水管水培：种子如果开局没塞进去（放不下），每天开门继续补
@@ -560,7 +560,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 

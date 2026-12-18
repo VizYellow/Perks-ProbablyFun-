@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,35 +15,25 @@ namespace TraitsProbablyFun
         // ---------------- 专精：经销商 ----------------
         public const string ScenarioId = "dsp_distributor_start";
 
-        // 每个厂家的样品
         // 经销商开局信用点 = 600（owner 2026-12-09 新稿：与原版新档基准 600 一致。
         // MODDED 开局不会走原版 startType 的现金逻辑，所以这里直接写最终值）
         private const int StartingCash = 600;
         /// <summary>原版开局现金（反编译 `PlayerStore.StartNewGame()` 里 `playerCash = 600`，PlayerStore.cs:821）。</summary>
         internal const int VanillaStartingCash = 600;
-        // 2026-11-29 冗余清查：BeerCases/BeersPerCase 已删（啤酒逻辑早搬 BeerHallOrator.CaseGivenKey）
-        private const int DreamDustCount = 8;     // 8 份梦尘（= 原版 courrierChemFree）
-        private const int OreCount = 8;           // 8 份铁矿石（common_ore，不是 metal_ingot）
-        private const string OreItemId = "common_ore";
         /// <summary>
         /// 王尔德恩惠 = 400（owner 2026-12-09 新稿恢复这一条；2026-11-29 曾按旧设计稿删掉）。
         /// </summary>
         internal const int StarterWildFavor = 400;
 
-        // 初始解锁的五家厂家
+        // 2026-12-18 owner：「专精自媒体不再提供四大供货商的解锁（啤酒、梦尘、粉针、矿石供货商）」。
+        //   ⇒ 只保留「展示柜扩建 I」；BREWER / CHEMIST / PHARMA / MINER 不再开局解锁。
+        //   历史：2026-12-09 旧稿曾是「初始解锁四家厂家 + 每家一份免费样品」，同天的新稿把
+        //   「初始拥有」改成现在这五项后、实现里仍留着那四家解锁与样品；这次连实现一起去掉。
+        //   老存档里已经解锁的四家不回收（state 保持 2），只影响新开局。
         private static readonly string[] UnlockedUpgrades =
         {
-            "BREWER",       // 红魔鬼酿酒厂
-            "CHEMIST",      // 下城区化学家
-            "PHARMA",       // 上层区药商
-            "MINER",        // GP 采矿合作社
             "SHOWCASE_I",   // 展示柜扩建 I
         };
-
-        // 药商样品 =「奥克希莫注射器 Oxymore Injector」，就是粉针（代码 id: pink_injector，UnitValue 50）。
-        // 原版「上层区药商」的首次通话免费样品是 6 支粉针（StoreClientListSupplier.CreateCourrierPharmaFree）。
-        private static readonly string OximolInjectorId = "pink_injector";
-        private const int OximolInjectorCount = 6;
 
         // 冶炼「一些废金属」的具体数量：6 份
         private static readonly int SmeltingScrapCount = 6;
@@ -51,15 +41,6 @@ namespace TraitsProbablyFun
         // ---------------- 特质 ----------------
         /// <summary>原版「索耶的伙计」——会接管垃圾桶/清洁相关的事，和「建在垃圾场」冲突（与「没有垃圾」已不互斥）。</summary>
         private const string SawyerCrewPerkId = "sawyer_crew";
-
-        /// <summary>原版 Unlock() 的副作用会往店里塞一张厂家名片；专精不要求名片，解锁后按 id 收掉。</summary>
-        private static readonly Dictionary<string, string> SupplierCardByUpgrade = new Dictionary<string, string>
-        {
-            { "BREWER", "card_brewer" },
-            { "CHEMIST", "card_chem" },
-            { "PHARMA", "card_pharma" },
-            { "MINER", "card_mining" },
-        };
 
         /// <summary>存档 mod data：本局是否选中了「经销商」专精。</summary>
         private const string ScenarioFlagKey = "dsp_scenario_active";
@@ -337,7 +318,7 @@ namespace TraitsProbablyFun
             return n;
         }
 
-        /// <summary>当前这一局是不是「经销商」开局（用于取消四家厂家首次通话的免费样品）。</summary>
+        /// <summary>当前这一局是不是「经销商」开局（额外四位供货商 / 职业电话 / 储藏区都用它判活）。</summary>
         public static bool IsDistributorScenario()
         {
             try
@@ -366,7 +347,7 @@ namespace TraitsProbablyFun
                 ScenarioId,
                 title: () => Txt.Get("dsp_distributor_name"),
                 description: () => Txt.Get("dsp_distributor_description"),
-                // 「初始拥有」列五行：四家厂商 / 展示柜扩建 I / 储藏区 / 免费样品 / 初始信用点
+                // 「初始拥有」列五行：额外四位供货商电话 / 职业电话 / 展示柜扩建 I / 储藏区 / 400 恩惠
                 startWith: new Func<string>[]
                 {
                     () => Txt.Get("dsp_distributor_supplies_1"),
@@ -814,10 +795,9 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商：发放王尔德恩惠失败 " + e.Message); }
-                // 2) 每个厂家的样品一份 —— 一起收进「储藏区」这件物品里（owner 定稿）
-                //    （玩家反馈：全塞主物品栏容易爆仓，把别的特质物品和初始道具挤掉）
+                // 2) 额外设备「储藏区」一件（owner 2026-12-18：不再附带四家样品）
                 //    开局这一刻场景可能还没建好 → 内部有守卫，没发成会在第一次开门时补发。
-                GrantDistributorSamples("开局");
+                GrantDistributorStorageBay("开局");
                 if (Has(PerkWaterVending)) WaterVending.Ensure("开局");   // 自动售水机
             }
             catch (Exception e)
@@ -1245,9 +1225,6 @@ namespace TraitsProbablyFun
                         if (up.state == 2) continue;
                         up.Unlock();
                         DiagSwitch.Log(Plugin.LogTag + " 解锁 " + id + " (state=" + up.state + ")");
-                        // UnlockAction 会把厂家名片塞进 backInvinvElement（= 储藏区）。
-                        // 要求：名片必须在储藏区 —— 检查一遍，没进去就补一张进去（不重复、不丢弃）。
-                        EnsureSupplierCardInStorage(id);
                     }
                     else
                     {
@@ -1255,10 +1232,6 @@ namespace TraitsProbablyFun
                     }
                 }
             }
-
-            // 四家供货商：直接把"第一次打电话"的状态标记为已完成（Regular + dialedBefore），
-            // 这样打电话时不会走 Intro 对话，也就不会再承诺/寄送免费样品。
-            if (ScenarioActive) MarkSuppliersAsAlreadyIntroduced();
 
             // 2026-12-09 新稿：经销商额外四位供货商（屠夫/李北文/13区卡特尔/乔治奥）。
             //   注册电话联系人 + 电话对话 + 送货客户；同时负责「开局两位随机冷却并排到队首」。
@@ -1283,116 +1256,6 @@ namespace TraitsProbablyFun
                     store.marketplaceUnlockedDay = StoreStation.Instance.dayCounter;
                     DiagSwitch.Log(Plugin.LogTag + " 电商：marketplaceUnlockedDay = " + store.marketplaceUnlockedDay);
                 }
-            }
-        }
-
-        /// <summary>
-        /// 把四家供货商的电话状态直接设为「已经打过第一次电话」：
-        ///   phoneState = Regular（跳过 Introduction 对话）、dialedBefore = true（出现在电话簿）、cooldown 清零。
-        /// 这样原版 Intro 里那句"明天寄一份免费样品"以及它的 QueueFuturClient 都不会再触发。
-        /// </summary>
-        private static void MarkSuppliersAsAlreadyIntroduced()
-        {
-            try
-            {
-                MarkOne(StorePhoneClient.GetBrewerPhoneClient(), "红魔鬼酿酒厂");
-                MarkOne(StorePhoneClient.GetChemPhoneClient(), "下城区化学家");
-                MarkOne(StorePhoneClient.GetPharmaPhoneClient(), "上层区药商");
-                MarkOne(StorePhoneClient.GetMiningPhoneClient(), "GP采矿合作社");
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 经销商：设置供货商电话状态失败 " + e.Message);
-            }
-        }
-
-        private static void MarkOne(StorePhoneClient client, string label)
-        {
-            if (client == null) return;
-            if (client.phoneState == StorePhoneClient.PhoneState.Introduction)
-            {
-                int before = client.currentCooldown;
-                client.phoneState = StorePhoneClient.PhoneState.Regular;
-                client.currentCooldown = 0;
-                // 诊断：before > 0 = 一个「正在冷却」的电话被这里清成 0（= re-unlock 触发，bug 证据）；
-                // before == 0 才是正常的「跳过首次通话」。玩家再报「CD 被刷新」时，日志能一眼看出。
-                DiagSwitch.Log(Plugin.LogTag + " 经销商：" + label + " 跳过首次通话，currentCooldown " + before + " → 0");
-            }
-            else if (client.phoneState == StorePhoneClient.PhoneState.Cooldown)
-            {
-                // 诊断：冷却还在不在（只在冷却期间打，不刷屏）。玩家再报「CD 被刷新」时，
-                // 若这里每天还能看到 currentCooldown 递减，说明冷却本身是好的、是他旧版/误判。
-                DiagSwitch.Log(Plugin.LogTag + " 经销商冷却诊断：" + label + " 冷却中 currentCooldown=" + client.currentCooldown);
-            }
-            client.dialedBefore = true;
-            // ⚠ 不能无条件 `currentCooldown = 0`：`EnsureUnlocks()` 每天开门/读档都会跑到这里，
-            // 玩家刚下的单会让供应商进入 Cooldown（currentCooldown = N），第二天被这里清零 →
-            // 冷却形同虚设，变成「过日就能叫」（玩家 2026-11-13 报）。现在只在「跳过 Intro」那一刻清零。
-        }
-
-        /// <summary>
-        /// 确保厂家名片落在「储藏区」（EmporiumEntry.backInvinvElement，backInvWindow）。
-        /// 原版 UnlockAction 是 AddDirectToWeightedTable → TryAcceptAllOrDestroy(backInvinvElement)，
-        /// 本来就去储藏区；但后仓满时会被销毁，所以这里兜一次底：没有就补一张，有就不动（不重复）。
-        /// </summary>
-        private static void EnsureSupplierCardInStorage(string upgradeId)
-        {
-            if (!SupplierCardByUpgrade.TryGetValue(upgradeId, out var cardId)) return;
-            try
-            {
-                var entry = EmporiumEntry.Instance;
-                if (entry == null) return;
-
-                // 目标：档案箱（EmporiumEntry.dossier，10×10 容器，只收 DOCUMENT 类）
-                var dossier = entry.dossier;
-                if (dossier == null)
-                {
-                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：档案箱不存在，名片留在后仓 " + cardId);
-                    return;
-                }
-
-                // 1) 已经在档案箱里 → 不动
-                if (GraphUtils.FindChildType<GameItem>(dossier, i => i != null && i.identifier == cardId) != null) return;
-
-                // 2) 后仓里有（原版 Unlock 放的）→ 搬进档案箱
-                var backInv = entry.backInvinvElement;
-                var inBack = backInv != null
-                    ? GraphUtils.FindChildType<GameItem>(backInv, i => i != null && i.identifier == cardId)
-                    : null;
-                if (inBack != null)
-                {
-                    backInv.Expel(inBack);
-                    if (GraphUtils.TryAcceptAll(dossier, inBack) == 0)   // 返回值是"没放进去的数量"，0 = 成功
-                    {
-                        DiagSwitch.Log(Plugin.LogTag + " 经销商：厂家名片已从后仓搬进档案箱 " + cardId);
-                        return;
-                    }
-                    GraphUtils.TryAcceptAll(backInv, inBack);            // 放不进就退回，别丢
-                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：档案箱放不进，名片留在后仓 " + cardId);
-                    return;
-                }
-
-                // 3) 都没有 → 生成一张放进档案箱
-                var card = DirectoryMaster.Item(cardId);
-                if (card == null)
-                {
-                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：拿不到名片 " + cardId);
-                    return;
-                }
-                GeneralHelper.SetItemOwned(card, true);
-                if (GraphUtils.TryAcceptAll(dossier, card) == 0)
-                {
-                    DiagSwitch.Log(Plugin.LogTag + " 经销商：厂家名片已放进档案箱 " + cardId);
-                }
-                else
-                {
-                    GraphUtils.TryAcceptAll(entry.backInvinvElement, card);
-                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：档案箱放不进，名片改放后仓 " + cardId);
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 经销商：放名片失败 " + e.Message);
             }
         }
 
@@ -1585,19 +1448,24 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>四家样品是否已经装进储藏区（mod data，1 = 已发）。</summary>
+        /// <summary>储藏区是否已经发放（mod data，1 = 已发）。沿用旧键名：老存档里它已被置 1，避免重复发第二件。</summary>
         private const string SamplesDoneKey = "dsp_dist_samples_done";
 
         /// <summary>「额外设备：储藏区」用的物品 id（原版 10×10 那种，双击打开的窗口标题就是「储藏区」）。</summary>
         private const string StorageBayId = "storage_bay";
 
         /// <summary>
-        /// 开局发四家的免费样品：**造一件储藏区，把样品直接装进去，再把储藏区放进主物品栏**。
+        /// 开局发「额外设备：储藏区」——只造一件储藏区放进主物品栏。
         ///
-        /// 就这么简单 —— 东西都是我们自己造的，装箱的时候箱子就在手上，不需要去场上找、
-        /// 也不需要塞不进再想办法（owner：「这只是一个开局专精，你生成的时候直接放进去不就行了」）。
+        /// 2026-12-18 owner：「专精自媒体不再提供四大供货商的解锁（啤酒、梦尘、粉针、矿石供货商）」。
+        /// 以前这里还会把四家的免费样品（红魔鬼啤酒箱 / 6 支粉针 / 8 份梦尘 / 8 块铁矿石）装进箱子；
+        /// 那批样品和「开局解锁四家厂家」是同一份 2026-12-09 旧稿，现随解锁一起去掉。
+        /// 储藏区本身仍是「初始拥有」第 4 项，这里只负责把它发到手。
+        ///
+        /// 开局那一刻场景可能还没建好 → 没发成会在第一次开门时补发
+        /// （Plugin.HandleShutterOpened 每次开门都会再调一次）。
         /// </summary>
-        internal static void GrantDistributorSamples(string reason)
+        internal static void GrantDistributorStorageBay(string reason)
         {
             try
             {
@@ -1612,70 +1480,19 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 经销商：造不出储藏区（" + StorageBayId + "）");
                     return;
                 }
-                var inv = bay.contentWindow != null ? bay.contentWindow.childElement as GameInventory : null;
-                if (inv == null)
-                {
-                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：储藏区没有内容格，样品发不出去");
-                    try { bay.Destroy(); } catch { }
-                    return;
-                }
-
-                int n = 0;
-                n += Pack(inv, PreBuiltItemHelper.FullBeer(), "红魔鬼啤酒箱");
-                n += PackMany(inv, OximolInjectorId, OximolInjectorCount, "粉针");
-                n += PackMany(inv, "dream_dust", DreamDustCount, "梦尘");
-                n += PackMany(inv, OreItemId, OreCount, "铁矿石");
-                // owner 2026-11-11（截图）：「经销商开局的储藏区内整理成这样」
-                // → 装完以后直接跑游戏自己的「整理」，让每局开局都是同一个排布（大件在前、小件垫底）。
-                try
-                {
-                    if (inv is GameGridInventory grid)
-                    {
-                        bool sorted = InventorySortHelper.Sort(grid, bigFirst: true, fromEnd: false);
-                        DiagSwitch.Log(Plugin.LogTag + " 经销商：储藏区已整理（大件在前）= " + sorted
-                                  + "，样品 " + n + " 件");
-                    }
-                }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商：储藏区整理失败 " + e.Message); }
 
                 Grant(bay);          // 储藏区本身进主物品栏，和其它开局物品同一套
                 if (bay.parentInventory == null)
                 {
-                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：储藏区放不进主物品栏，样品这次没发成（下次开门再试）");
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商：储藏区放不进主物品栏，这次没发成（下次开门再试）");
                     try { bay.Destroy(); } catch { }   // 别留一件没有归属的箱子
                     return;
                 }
 
                 try { ModData.SetInt(SamplesDoneKey, 1); } catch { }
-                DiagSwitch.Log(Plugin.LogTag + " 经销商：储藏区（" + StorageBayId + "）已放进主物品栏，"
-                          + "四家样品 " + n + " 件装在里面（" + reason + "）——双击储藏区就能看到");
+                DiagSwitch.Log(Plugin.LogTag + " 经销商：储藏区（" + StorageBayId + "）已放进主物品栏（" + reason + "）——双击就能打开");
             }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商：装样品失败 " + e.Message); }
-        }
-
-        /// <summary>把一件东西放进储藏区的内容格。</summary>
-        private static int Pack(GameInventory inv, GameItem item, string label)
-        {
-            if (inv == null || item == null) return 0;
-            try
-            {
-                if (GraphUtils.TryAcceptAll(inv, item) > 0) return 0;
-                return item.parentInventory != null ? 1 : 0;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 经销商：装「" + label + "」失败 " + e.Message);
-                try { item.Destroy(); } catch { }
-                return 0;
-            }
-        }
-
-        private static int PackMany(GameInventory inv, string itemId, int count, string label)
-        {
-            if (string.IsNullOrEmpty(itemId)) return 0;
-            int n = 0;
-            for (int i = 0; i < count; i++) n += Pack(inv, ModHelper.SpawnItem(itemId), label);
-            return n;
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商：发储藏区失败 " + e.Message); }
         }
 
         private static void Grant(string itemId, int count = 1)
@@ -1700,9 +1517,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
-
 
 
 
