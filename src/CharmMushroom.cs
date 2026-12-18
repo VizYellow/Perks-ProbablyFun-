@@ -72,18 +72,8 @@ namespace TraitsProbablyFun
                 catch { }
 
                 // 2026-12-07 owner：**咖啡豆拖到梦帽菇上**（不要右键菜单）。
-                // 照原版「玻璃碎片 + 绷带 → 玻璃刀」的写法（MiscItemDirectory.cs:243-252）：
-                //   · mayItemTargetThisFunc / canItemTargetThisFunc —— 决定拖过来时能不能放（写提示用）
-                //   · onItemTargetThisFunc                        —— **真正执行**的那一个
-                // ⚠ Jackie 当年只挂了前两个、没挂 onItemTargetThisFunc，于是「能显示但松手无效」
-                //   （Jackie.cs:15-18 的教训）。这里三个都挂。
-                // 挂在「梦帽菇」这一侧（别人拖到我身上），咖啡豆那侧不碰，避免干扰它原有的用途。
-                //
-                // ⚠⚠ 2026-12-07 审计（读档回归）：委托**不进存档**（都是运行时委托字段），
-                //   只在工厂创建时挂 ⇒ 读档回来的梦帽菇图标（存档重建、工厂不跑）会**没有拖拽能力**，
-                //   玩家看到的就是「这局第一次能拖、读档回来拖不动」。
-                //   所以这里抽成 AttachDragHooks()，`OnLoaded` 里也调一次（读档时原版会回调 onLoaded）。
-                AttachDragHooks(item);
+                // 2026-12-18：不再往梦帽菇身上挂委托（会否掉其它工具的拖拽判定），
+                //   改在 GameItem.MayTarget/CanTarget/Target 的总入口 Prefix 里特判「咖啡豆 → 梦帽菇」。
 
             }
             catch (Exception e)
@@ -93,94 +83,74 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 给梦帽菇挂三个拖拽委托（幂等：重复调用只会覆盖成同一套逻辑）。
+        /// 给梦帽菇补上咖啡豆 → 梦魇帽菇的拖拽**总入口**（`GameItem.MayTarget/CanTarget/Target` 的 Prefix）。
         ///
-        /// 委托全是运行时字段、**不进存档**，所以两处都要挂：
-        ///   · 工厂创建时（`DreamCapPatch` → `MakeFood`）—— 新买/新生成的梦帽菇；
-        ///   · 读档回填时（`OnLoaded`）—— 存档重建出来的梦帽菇（工厂不会重跑）；
-        ///   · **拖拽判定时**（`LazyAttachPatch`）—— 兜住所有漏网实例，见下。
+        /// ⚠⚠ 2026-12-18 玩家反馈「点了魅惑菇后，新长出来的麻醉品帽菇没法用成分光谱仪看成分了」。
+        ///   根因不是 FOOD/NARCOTIC 类型（那两样只是追加），而是旧实现在梦帽菇的
+        ///   `mayItemTargetThisFunc` / `canItemTargetThisFunc` / `onItemTargetThisFunc` 上**赋值**了
+        ///   我们自己的委托（只认咖啡豆）。`GameItem.MayTarget/CanTarget` 把物品两侧的委托做
+        ///   **AND** 归并（`flag = flag & obj & flag3`），所以这一份「只认咖啡豆」的委托会把
+        ///   **别的工具**（成分光谱仪、放大镜……）对梦帽菇/梦魇帽菇的拖拽判定整个否掉 ⇒
+        ///   光谱仪拖不上去、面板打不开。旧注释还写着「挂在梦帽菇这一侧、咖啡豆那侧不碰」，
+        ///   但原版 `ChemScanner.mayThisTargetItemFunc` 正是要求目标带 `CHEM_ITEM_TAG` 的。
         ///
-        /// ⚠⚠ 2026-12-07 玩家「对梦帽菇使用咖啡豆没能变梦魇」的**真根因**：
-        ///   梦帽菇有贴图变种（`dream_cap_l` 大 / `dream_cap_s` 小，见
-        ///   PreBuiltItemHelper.cs:1696/1720/1744 —— 都是 `DirectoryMaster.Item("dream_cap")`
-        ///   再 `SetSpriteAndShape(..., "dream_cap_l")`，所以 **identifier 一律还是 `dream_cap`**，
-        ///   变种本身不影响这里的判断）。问题在于**挂载点覆盖不全**：
-        ///   上面两个时机只覆盖「工厂建出来的」和「读档重建的」，
-        ///   而 `PreBuiltItemHelper` 那几处变种、以及任何在我们补丁装好之前就已经存在的实例，
-        ///   都不会经过这两个时机 ⇒ 那些梦帽菇身上根本没有委托 ⇒ 拖过去没有任何反应。
-        ///   所以再补一层：在 `MayTarget / CanTarget / Target` 的 Prefix 里**惰性补挂**（幂等）。
-        ///
-        /// 幂等做法（项目铁律 §54）：委托本体用**静态单例**，不每次 new 闭包；
-        /// 用 `ReferenceEquals` 判是否已挂，已挂就直接返回（拖拽期间每帧都会调判定，不能有分配）。
+        ///   修法照 `ForceOpen.cs` 的既定教训（§61：不要给物品挂会投反对票的委托）：
+        ///   **一个字段都不碰**，改在 `MayTarget` / `CanTarget` / `Target` 三个总入口上只对
+        ///   「咖啡豆 → 梦帽菇」这一对特判放行 / 执行，其它组合（光谱仪、放大镜……）原样交给原版。
+        ///   因此原版自带的拖拽能力（包括 `ChemScanner` 读 `CHEM_ITEM_TAG`）全部恢复。
         /// </summary>
-        private static void AttachDragHooks(GameItem item)
+        /// <summary>这一对是不是「咖啡豆（源）拖到梦帽菇（目标）上」。</summary>
+        private static bool IsBrewPair(GameItem source, GameItem target)
         {
-            if (item == null) return;
-            // ⚠ 顺序很重要：下面三个 Prefix 会被**所有**物品的拖拽判定调到（原版 MayTarget/CanTarget
-            //   是热点，悬停期间每帧都会调），所以先做便宜的 identifier 比较，确认是梦帽菇之后
-            //   才去查特质表 —— `Active` 走的是 `StartingOptions.Has`，要扫一遍已选特质列表。
-            if (!string.Equals(item.identifier, DreamCapId, StringComparison.Ordinal)) return;
-            if (!Active) return;
+            if (source == null || target == null) return false;
             try
             {
-                if (ReferenceEquals(item.mayItemTargetThisFunc, MayBrewHook)
-                    && ReferenceEquals(item.canItemTargetThisFunc, MayBrewHook)
-                    && ReferenceEquals(item.onItemTargetThisFunc, OnBrewHook))
-                {
-                    return;   // 已挂过，直接走人（避免每帧重新赋值）
-                }
-                item.mayItemTargetThisFunc = MayBrewHook;
-                item.canItemTargetThisFunc = MayBrewHook;
-                item.onItemTargetThisFunc = OnBrewHook;
+                if (!string.Equals(source.identifier, CoffeeBeanId, StringComparison.Ordinal)) return false;
+                return string.Equals(target.identifier, DreamCapId, StringComparison.Ordinal);
             }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 魅惑菇：挂拖拽委托失败 " + e.Message);
-            }
+            catch { return false; }
         }
 
-        // 静态单例委托（§54：不许每次 new 闭包 —— 拖拽判定每帧都会走到 AttachDragHooks）
-        private static readonly Func<GameItem, GameItem, bool> MayBrewHook = CanBrewWith;
-        private static readonly Action<GameItem, GameItem> OnBrewHook = TryBrewOnTarget;
-
-        /// <summary>
-        /// 惰性补挂：拖拽判定（`MayTarget` / `CanTarget` / `Target`）真的被调用时，顺手把
-        /// 双方的「梦帽菇拖拽委托」补齐。幂等、只读判据 + 一次委托赋值，不改变任何玩法状态。
-        ///
-        /// 原版这三个方法各自读哪一份委托（反编译核实 GameItem.cs）：
-        ///   · `MayTarget(targetItem)` :1017 → `targetItem.mayItemTargetThisFunc`
-        ///   · `CanTarget(targetItem)` :1060 → `targetItem.canItemTargetThisFunc`
-        ///   · `Target(targetItem)`    :1091 → `targetItem.onItemTargetThisFunc`
-        /// 正是我们挂的那三个字段，所以只要这两个实例身上挂上了，原版就会照常放行并执行。
-        /// 两个方向都挂（`__instance` 与 `targetItem`），不依赖「谁是被拖的那一方」。
-        /// </summary>
+        /// <summary>能不能拖上去：只对「咖啡豆 → 梦帽菇」这一对直接判 true，其它组合完全交给原版。</summary>
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayTarget))]
-        internal static class LazyAttachMayTargetPatch
+        internal static class BrewMayTargetPatch
         {
-            private static void Prefix(GameItem __instance, GameItem targetItem)
+            private static bool Prefix(GameItem __instance, GameItem targetItem, ref bool __result)
             {
-                AttachDragHooks(__instance);
-                AttachDragHooks(targetItem);
+                if (Active && IsBrewPair(__instance, targetItem))
+                {
+                    __result = true;
+                    return false;
+                }
+                return true;
             }
         }
 
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.CanTarget))]
-        internal static class LazyAttachCanTargetPatch
+        internal static class BrewCanTargetPatch
         {
-            private static void Prefix(GameItem __instance, GameItem targetItem)
+            private static bool Prefix(GameItem __instance, GameItem targetItem, ref bool __result)
             {
-                AttachDragHooks(__instance);
-                AttachDragHooks(targetItem);
+                if (Active && IsBrewPair(__instance, targetItem))
+                {
+                    __result = true;
+                    return false;
+                }
+                return true;
             }
         }
 
+        /// <summary>真的拖上去了：执行催熟，然后让原版继续跑（音效/UI 刷新照旧）。</summary>
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.Target))]
-        internal static class LazyAttachTargetPatch
+        internal static class BrewTargetPatch
         {
-            private static void Prefix(GameItem __instance, GameItem targetItem)
+            private static bool Prefix(GameItem __instance, GameItem targetItem)
             {
-                AttachDragHooks(__instance);
-                AttachDragHooks(targetItem);
+                if (Active && IsBrewPair(__instance, targetItem))
+                {
+                    TryBrewOnTarget(__instance, targetItem);
+                }
+                return true;
             }
         }
 
@@ -194,18 +164,15 @@ namespace TraitsProbablyFun
                 if (!item.IsGameItemType("NARCOTIC")) item.SetGameItemType("NARCOTIC");
             }
             catch { }
-            // 读档回来的梦帽菇要重新挂拖拽委托（委托不进存档）
-            AttachDragHooks(item);
+            // 读档回来的梦帽菇：委托不再挂身上，这里只保留占位（总入口 Prefix 自动覆盖读档实例）
         }
 
         // ---------------------------------------------------------------- 咖啡豆 → 梦魇帽菇（拖拽）
         //
         // 2026-11-30 owner 新稿：「对梦帽菇使用咖啡豆会使其变为梦魇帽菇。」
         // 2026-12-07 owner 更正：**用拖拽**（把咖啡豆拖到梦帽菇上），不要右键菜单。
-        // 原版 `coffee_bean` / `dream_cap` 之间没有任何交互，所以照原版「玻璃碎片 + 绷带」
-        // 那条现成写法（MiscItemDirectory.cs:243-252）给**梦帽菇**挂三个委托：
-        //   mayItemTargetThisFunc / canItemTargetThisFunc（能不能放）+ onItemTargetThisFunc（真执行）。
-        // ⚠ 只挂 may/can 不挂 onItemTarget 就是 Jackie 当年「能显示但松手无效」那个坑（Jackie.cs:15-18）。
+        // 2026-12-18 改法：不再给梦帽菇挂委托（会否掉其它工具），改在 GameItem 的
+        //   MayTarget / CanTarget / Target 总入口上只对这一对特判。
 
         private const string DreamCapId = "dream_cap";
         private const string NightmareCapId = "nightmare_cap";
