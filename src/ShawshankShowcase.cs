@@ -350,6 +350,55 @@ namespace TraitsProbablyFun
                 if (grid != null && grid.childItems != null) list.AddRange(grid.childItems);
             }
             catch { }
+            // 2026-12-18 玩家「盾斧猛爆之大解老贝榨」：开了肖申克后，靠「更合理的广告牌 / 灯牌」
+            // （工坊 3830874694，`PawnshopBillboards.HangingStorage`）挂门帘上的货没法正常识别价格、
+            // 只吸引来中档买家。owner 定：**挂件也算展示柜物品**（影响买家档次与收购商人）。
+            // 该 mod 把挂件原件收进自己的 `GameGridInventory`（HangingStorage.Inventory），
+            // 物品不在墙洞/展示柜格子里，原版和下面那套都扫不到；这里反射读取、追加进来。
+            // 只在该 mod 存在时生效，没有它时一次反射失败后就不再尝试。
+            try { list.AddRange(BillboardItems()); } catch { }
+            return list;
+        }
+
+        // ---------------------------------------------------------------- 灯牌 mod 的挂件（兼容读取）
+        // 反编译核实（`D:\psmod\_mods_src\billboards`）：`HangingStorage` 是 internal static，
+        // `Inventory` 是 internal static GameGridInventory 字段，`childItems` 就是所有挂在墙上的原件。
+        // 用反射而不是引用它的 DLL：没装该 mod 时不能因此让 PatchAll / 类型初始化失败。
+        private static Type _billboardStorageType;
+        private static FieldInfo _billboardStorageField;
+        private static bool _billboardTried;
+
+        private static List<GameItem> BillboardItems()
+        {
+            var list = new List<GameItem>();
+            try
+            {
+                if (!_billboardTried)
+                {
+                    _billboardTried = true;
+                    try
+                    {
+                        _billboardStorageType = AccessTools.TypeByName("PawnshopBillboards.HangingStorage");
+                        if (_billboardStorageType != null)
+                            _billboardStorageField = AccessTools.Field(_billboardStorageType, "Inventory");
+                    }
+                    catch { _billboardStorageType = null; _billboardStorageField = null; }
+                }
+                if (_billboardStorageField == null) return list;
+
+                var inv = _billboardStorageField.GetValue(null) as GameGridInventory;
+                if (inv != null && inv.childItems != null)
+                {
+                    foreach (var it in inv.childItems)
+                    {
+                        if (it != null) list.Add(it);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 肖申克：读取灯牌挂件失败 " + e.Message);
+            }
             return list;
         }
 
