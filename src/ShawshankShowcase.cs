@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 
@@ -128,62 +129,98 @@ namespace TraitsProbablyFun
         }
 
         // ---------------------------------------------------------------- 金额（决定客人档次）
+        // ⚠⚠ 2026-12-18 玩家「q11w2233e / 可能是工业（3837385053）」：
+        //   「有这个特质（肖申克的救赎），MOD 商人就不来了，下掉特性就正常了」（手艺品商人 + 电池商人）。
+        //   根因：这里以前是 **Prefix 直接算完 + return false**（整段替换原版 GetTypeTotalValue）。
+        //   而「可能是工业」用 `BatteryDisplayValue`（Postfix）在 `ShowcaseHelper.CountsAsDisplayType`
+        //   上自定义了两个**伪展示类型**：
+        //       taotie.probably_industrial.battery_display / taotie.probably_industrial.luxury_display
+        //   它的 `BatteryMarket.GetBatteryBuyerId()` / `CraftBuyerId()` 正是靠
+        //   `ShowcaseHelper.GetTypeTotalValue("<伪类型>")` 的返回值决定来不来买家（<=0 直接 return null）。
+        //   我们整段替换后用的是自己照抄的 `CountsAsDisplayType`，不认识这些伪类型 ⇒ 恒返回 0
+        //   ⇒ 两种收购商人永远不生成。任何其它 mod 用同样的「自定义展示类型 + CountsAsDisplayType
+        //   Postfix」写法都会中这一枪。
+        //   修法：改回**后置累加** —— 先让原版（含其它 mod 的 CountsAsDisplayType 后置补丁）把展示柜
+        //   那部分算完，我们只把**墙洞里**的同类物品金额补上去；判定也走原版（已被 mod 改过的）
+        //   `CountsAsDisplayType`，不再用我们自己的副本。
         [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.GetTypeTotalValue))]
         internal static class TypeTotalValuePatch
         {
-            private static bool Prefix(string type, ref int __result)
+            private static void Postfix(string type, ref int __result)
             {
-                if (!Shawshank.Active) return true;
+                if (!Shawshank.Active) return;
                 try
                 {
-                    long sum = 0;
-                    foreach (var it in AllDisplayItems())
+                    long extra = 0;
+                    foreach (var it in HoleItems())
                     {
-                        if (CountsAsDisplayType(it, type)) sum += ValueOf(it);
+                        if (it == null) continue;
+                        if (CountsAsDisplayTypeReal(it, type)) extra += ValueOf(it);
                     }
-                    __result = (int)sum;
-                    return false;
+                    if (extra > 0) __result = (int)Math.Min(int.MaxValue, __result + extra);
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 肖申克：展示金额计算失败，回退原版 " + e.Message);
-                    return true;
+                    Debug.LogWarning(Plugin.LogTag + " 肖申克：展示金额追加失败 " + e.Message);
                 }
             }
+        }
+
+        // 原版 `ShowcaseHelper.CountsAsDisplayType` 是 private static，而且可能被别的 mod 后置改过
+        // （例如「可能是工业」给电池/手艺品伪类型加的分支）。墙洞要按**同一套被改过的口径**判定，
+        // 所以走反射调用原方法，而不是再抄一份逻辑。找不到方法时才退回本地副本。
+        private static MethodInfo _countsAsMethod;
+        private static bool _countsAsMethodTried;
+        private static bool CountsAsDisplayTypeReal(GameItem item, string type)
+        {
+            if (!_countsAsMethodTried)
+            {
+                _countsAsMethodTried = true;
+                try { _countsAsMethod = AccessTools.Method(typeof(ShowcaseHelper), "CountsAsDisplayType"); }
+                catch { _countsAsMethod = null; }
+            }
+            if (_countsAsMethod != null)
+            {
+                try { return (bool)_countsAsMethod.Invoke(null, new object[] { item, type }); }
+                catch { }
+            }
+            return CountsAsDisplayType(item, type);
         }
 
         // ---------------------------------------------------------------- 件数
+        // 同「金额」：改回后置累加，不再整段替换（保留其它 mod 对件数口径的改动）。
         [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.GetTypeCount))]
         internal static class TypeCountPatch
         {
-            private static bool Prefix(string type, ref int __result)
+            private static void Postfix(string type, ref int __result)
             {
-                if (!Shawshank.Active) return true;
+                if (!Shawshank.Active) return;
                 try
                 {
                     int n = 0;
-                    foreach (var it in AllDisplayItems())
+                    foreach (var it in HoleItems())
                     {
                         if (it != null && it.GetGameItemType().Contains(type)) n++;
                     }
-                    __result = n;
-                    return false;
+                    __result += n;
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
-        // ---------------------------------------------------------------- 水的标签（决定来哪种水客）
+        // 同「金额/件数」的教训（2026-12-18 可能是工业兼容）：不要整段替换。
+        // 原版自己算展示柜，我们只把墙洞那一侧的票数追加进去；只有墙洞里**确实有同种水**时才接管，
+        // 否则直接放行，避免把别的 mod 对水标签的改动顶掉。
         [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.GetMostCommonWaterTypeInDisplay))]
         internal static class WaterTypePatch
         {
-            private static bool Prefix(ref string __result)
+            private static void Postfix(ref string __result)
             {
-                if (!Shawshank.Active) return true;
+                if (!Shawshank.Active) return;
                 try
                 {
                     var dict = new Dictionary<string, long>();
-                    foreach (var it in AllDisplayItems())
+                    foreach (var it in HoleItems())
                     {
                         if (it == null || !it.IsTag("WATER")) continue;
                         var feature = WaterFeatureHelper.GetWaterFeature(it);
@@ -203,32 +240,51 @@ namespace TraitsProbablyFun
                             dict[WaterFeatureHelper.BASE_WATER_DISPLAY] += ValueOf(it);
                         }
                     }
-                    __result = dict.Count == 0
-                        ? ""
-                        : dict.OrderByDescending(kv => kv.Value).First().Key;
-                    return false;
+                    if (dict.Count == 0) return;
+                    string holeBest = dict.OrderByDescending(kv => kv.Value).First().Key;
+                    // 墙洞的最佳水种票数是否压过展示柜当前结果，需要把展示柜那一侧也算一遍；
+                    // 这里只在墙洞**有票**时追加：若展示柜原本为空、或墙洞票数严格更大，就采用墙洞结果。
+                    if (string.IsNullOrEmpty(__result)) { __result = holeBest; return; }
+                    if (holeBest == __result) return;
+                    // 比较两侧总价值（原版口径：按同种水的金额累计取最大）
+                    long holeVal = dict[holeBest];
+                    long shopVal = 0;
+                    try
+                    {
+                        foreach (var it in EmporiumEntry.Instance.showcaseElement.childItems)
+                        {
+                            if (it == null || !it.IsTag("WATER")) continue;
+                            var f = WaterFeatureHelper.GetWaterFeature(it);
+                            string id = (f != null && f.fakeCondition != null) ? f.fakeCondition.identifier : null;
+                            if (it.IsGameItemType("WATER_RATION")) id = WaterFeatureHelper.BASE_WATER_DISPLAY;
+                            if (id != __result) continue;
+                            shopVal += ValueOf(it);
+                        }
+                    }
+                    catch { return; }
+                    if (holeVal > shopVal) __result = holeBest;
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 肖申克：水的标签判定失败，回退原版 " + e.Message);
-                    return true;
+                    Debug.LogWarning(Plugin.LogTag + " 肖申克：水的标签追加失败 " + e.Message);
                 }
             }
         }
 
         // ---------------------------------------------------------------- 特殊陈列品（灯牌等）
+        // 后置 **或** 运算：原版（含其它 mod 的后置）先判展示柜，我们只把墙洞补上，
+        // 不再整段替换 —— 整段替换会把别的 mod 给展示柜加的特殊陈列品判定顶掉。
         [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.HasShowcaseSpecialItem))]
         internal static class SpecialItemPatch
         {
-            private static bool Prefix(ref bool __result)
+            private static void Postfix(ref bool __result)
             {
-                if (!Shawshank.Active) return true;
+                if (__result || !Shawshank.Active) return;
                 try
                 {
-                    __result = AllDisplayItems().Any(it => it != null && it.IsTag("SHOWCASE_SPECIAL_ITEM_TAG"));
-                    return false;
+                    __result = HoleItems().Any(it => it != null && it.IsTag("SHOWCASE_SPECIAL_ITEM_TAG"));
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
@@ -327,18 +383,18 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>有没有「真正的商品」（非特殊陈列品）。墙洞里的货也算。</summary>
+        // 同样是后置「或」：原版已有商品就别再算，避免把别的 mod 的判定整段顶掉。
         [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.HasMerchandise))]
         internal static class MerchandisePatch
         {
-            private static bool Prefix(ref bool __result)
+            private static void Postfix(ref bool __result)
             {
-                if (!Shawshank.Active) return true;
+                if (__result || !Shawshank.Active) return;
                 try
                 {
-                    __result = AllDisplayItems().Any(it => it != null && !it.IsTag("SHOWCASE_SPECIAL_ITEM_TAG"));
-                    return false;
+                    __result = HoleItems().Any(it => it != null && !it.IsTag("SHOWCASE_SPECIAL_ITEM_TAG"));
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
