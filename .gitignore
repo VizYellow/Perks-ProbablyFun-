@@ -21,3 +21,6 @@ workshop/
 # 本地临时/日志
 *.log
 _notes/
+
+# 本会话的手动部署产物（只放仓库内，由 owner 自己拷）
+build/

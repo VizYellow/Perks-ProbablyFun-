@@ -1,4 +1,4 @@
-# 任务清单 · 深空当铺（2026-12-16 更新，来自文件处理会话）
+﻿# 任务清单 · 深空当铺（2026-12-16 更新，来自文件处理会话）
 
 > 本文档由「文件处理会话」维护，**审计会话轮询读它**。
 > 做完一条就在该条后面打勾写结果，不需要回复我。
@@ -367,11 +367,11 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
     `dsp_lucky_event_tries`：记「哪天排上、连续几次没到场」并每天 WARN 一行；
     **商人故意不设重试上限**（设了就等于「连着几天关店早 → 第四天反而不来」），一次性剧情设 3 次上限
     （照抄 `CrackerBuddy.IntroMaxTries`，防止一段播不完的剧情每天占队首位）；
-  · 脏数据收敛：`dsp_lucky_next_day > 今天 + 7` 视为脏值，收敛为「今天 + 7」并告警（老档永不再触发的那类）；
+  · 脏数据收敛：`dsp_lucky_next_day > max(今天 + 7, 初见次日 + 7)` 视为脏值，收敛为「今天 + 7」并告警（老档永不再触发的那类）；上界必须是 max —— 只写「今天 + 7」会在新档第 1~6 天把合法的 14 误收敛、整体提前一周（状态机仿真抓到，`3b66318` 修正）；
   · `CreateTrader()` 把 `AddBasicDialog()` 提到 `mainDialogue.SetText/SetEndAction` 之前
     （本项目 CrackerBuddy 记过：它可能重建 `mainDialogue`，顺序反了货就摆不上柜台）。
 - 版本 **0.9.936**（`mod/manifest.xml`）；门禁：287 唯一补丁目标 / 属性块 478 / **0 警告 0 错误**；
   `scan-moddata-keys.py` 只写不读 0 条（4 个新键读写成对）；`audit-newcode.py` 自查通过。
 - 产物只落仓库内 `build\out\TraitsProbablyFun`（124 文件，1895880 字节），
-  md5 清单 `build\out\md5.txt`；DLL md5 **CC4F5267E1150DB75BCF0070843BC0C6**。
+  md5 清单 `build\out\md5.txt`；DLL md5 **AF882E1953182E98959846E4758D5DD0**。
   **未部署**（本会话无权写游戏/工坊目录），由 owner 手动拷贝后自行上传。
