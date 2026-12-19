@@ -434,3 +434,39 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
   `mod` / `workshop\\content` / 游戏 `Mods` / `build\\out` 四处一致；`SubmitItemUpdate -> k_EResultOK`，
   `--info` size 1897931、Public、descLen 7734 不变。公告：`_tools\\bump-09938.py`（中英 + 12 语 changenotes，
   11 语 `--note-lang --note-only` 全 OK，再跑一次主提交恢复默认中英公告）。
+
+## 附：0.9.939 拾荒无人机「合并模式额外口袋仍不生效」修复已发版（2026-12-19 下午，标记 RELEASE-09939）
+
+**玩家「紫含雪」报：日志已打「检测到别的 mod 也补了 SetupAfterhourInv → 改为合并模式」，但游戏里仍只有 2 个口袋。**
+
+- 根因（反编译 `MachineHelper.Panel/WrapInIntake` + `MachineryIntake.cs` + `GameSlotInventory.cs:296`）：
+  原版口袋面板由 `MachineHelper.Panel(...)` 建，它先 `WrapInIntake(content)`，把 `GameSlotInventory` 包进一层
+  `MachineryIntake` 再 `new MachineryPanel(label, wrapped, role)`。所以 `panel1.content` 是 `MachineryIntake`，
+  旧代码 `panel1.content as GameSlotInventory` 恒为 null → `return`，#3/#4 永远没挂上；失败又只走
+  `DiagSwitch.Warn`（默认关），玩家日志里看不到任何报错。**合并路径从来没真正走到挂格那一步。**
+- 第二处时序：玩家日志 `SetupAfterhourInv 判据 Active=False _want=False _decided=False startingPerks=0 → 让原版建`。
+  那一刻 `SetupPostfix` 的 `if (!(Active || _want)) return;` 也直接放行；之后 `OnGameReady` 判 `_want=true` →
+  `RetryTakeover` → `Alive(_window)` 为 false（`_window` 只在合并成功时才赋值）→ 会再触发一次 `SetupAfterhourInv` 重建窗口。
+  重建本身能进合并路径，但平白换掉整套容器还要 snapshot/restore。
+- 修法（`src\\ScavDronePockets.cs`，提交 `f22d984`）：
+  ① `MergeIntoExisting` 先把 `MachineryIntake` 外壳拆开取原槽格：`intake != null ? intake.content : panel.content`
+  再 `as GameSlotInventory`；
+  ② 原槽格的 `parent` 是 `MachineryPanelRow`（不是那层 intake），`GameSlotInventory.AddParent` 要求 `parent == null`
+  → 新增 `DetachFromParents(slot)` 先摘旧父级，再 `col1.Attach(old1)`（落 (0,0)）→ `col1.Attach(p3)`（落 (0,1)），
+  失败则回滚（拆新格、`intake.SetContent(old)`、把 old 补回 `row.AddParent`）；
+  ③ 成功后把新的 1×2 列 `col1/col2` 装回**原 intake**（`intake.SetContent(col1)`，和一次性接管路径同构），
+  并补 `_panel1/_panel2 = panel1/panel2`；
+  ④ `RetryTakeover`：若 `ForeignPatchOnSetup()` 为真，直接 `MergeIntoExisting(entry)` 后 return，不再走「重建整套窗口」；
+  ⑤ 合并模式失败日志从 `DiagSwitch.Warn` 升级为可见的 `Debug.LogWarning`（`WarnMergeOnce`，只打一条，不刷屏）。
+- 构建：`build.ps1 -Deploy` 0 警告 0 错误（287 补丁目标 / 479 属性块，harmony-gate / 参数 / 文案 / parity / 白名单 / reflection 全过）。
+  `build.ps1` 的反射门禁检查 6 处 RefAccess，无新增反射。
+- 发版：manifest **0.9.939**（含上一提交 `3667480` 的两张正式图标：洁癖 `dsp_mysophobia.png`、低息贷款
+  `dsp_low_interest_loan.png`）；content 124 文件 / **1898947** 字节；
+  DLL SHA256 **63A3B53CB27928487592768DEAEE54CBC7DF1DD0306E3124C95CEF43D5BAF579**（981504 B），
+  `mod` / `workshop\\content` / 游戏 `Mods` / `build\\out` 四处一致；`SubmitItemUpdate -> k_EResultOK`，
+  `--info` 12 语种 size 全为 1898947、Public、descLen 7734 不变。
+- 公告：`_tools\\bump-09939.py`（默认渠道中英双语 + 12 语 changenotes 前置）；11 语 `--note-lang --note-only` 全
+  `k_EResultOK`（成功=11 失败=0），随后再跑一次主提交恢复默认中英公告（`SubmitItemUpdate -> k_EResultOK`）。
+- **未做本地实机验证**：本机 Mods 目录只有本模组，没装「拾荒工具升级 / Scavenging Tool Upgrades」等第三方 mod，
+  无法复现合并路径；需玩家装 0.9.939 后进游戏确认夜间面板出现 4 个口袋（口袋1/#3、口袋2/#4）。
+- 备份：`src\\ScavDronePockets.cs.bak-20261219-1350`（改前）；`_backup\\manifest.xml.bak-*`（bump 前，不进 mod\\）。
