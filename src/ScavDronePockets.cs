@@ -55,6 +55,8 @@ namespace TraitsProbablyFun
         private static PixelWindow _window;
         /// <summary>合并模式：已经并过口袋的那个窗口（同一窗口不重复并）。</summary>
         private static PixelWindow _mergedWindow;
+        /// <summary>合并模式的布局失败只打一条可见 WARN（默认关的诊断日志玩家看不到）。</summary>
+        private static bool _mergeWarned;
         /// <summary>本次会话接管构建的次数（诊断用）。</summary>
         private static int _builds;
         /// <summary>#3/#4 是否已挂进格子：1=挂 0=摘 -1=还没决定。</summary>
@@ -270,6 +272,17 @@ namespace TraitsProbablyFun
             var entry = EmporiumEntry.Instance;
             if (entry == null || entry.afterhourWindow == null) return;
             if (Alive(_window)) return;      // 我们的窗口还活着，不需要重建
+
+            // ⚠ 2026-12-19（玩家「紫含雪」日志：Setup 那一刻 `_decided=False _want=False`）：
+            //   判定晚于原版窗口建成时，窗口已经是「原版 + 第三方补丁」建好的 → 直接就地并入口袋，
+            //   不重建窗口（重建会换掉整套容器，还要 snapshot/restore，平白多一层丢东西的风险）。
+            if (ForeignPatchOnSetup())
+            {
+                MergeIntoExisting(entry);
+                // 合并模式就地在原窗口上改口袋面板；失败也不该再走下面「重建整套窗口」那条路
+                // （原版 + 对方补丁会建出同一个布局，重建只会白丢一次物品快照/放回）。
+                return;
+            }
 
             // ⚠⚠ 2026-12-16：判据从「只看地面」扩到「地面 + 原版三个容器全空」。
             //   原因：`BuildInstead` 会新建 `GameSlotInventory` 给口袋1/2/背包并覆写
@@ -693,7 +706,7 @@ namespace TraitsProbablyFun
             var row = entry.afterhourWindow.childElement as MachineryPanelRow;
             if (row == null)
             {
-                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：合并模式下找不到夜间面板行（别的 mod 换掉了布局），本局多口袋不加");
+                WarnMergeOnce("拾荒无人机：合并模式下找不到夜间面板行（别的 mod 换掉了布局），本局多口袋不加");
                 return;
             }
 
@@ -708,15 +721,25 @@ namespace TraitsProbablyFun
             }
             if (panel1 == null || panel2 == null)
             {
-                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：合并模式下找不到 pocket1/pocket2 面板，本局多口袋不加");
+                WarnMergeOnce("拾荒无人机：合并模式下找不到 pocket1/pocket2 面板，本局多口袋不加");
                 return;
             }
 
-            var old1 = panel1.content as GameSlotInventory;
-            var old2 = panel2.content as GameSlotInventory;
+            // ⚠ 2026-12-19 根因（玩家「紫含雪」：日志说已进合并模式，游戏里还是只有 2 个口袋）：
+            //   原版口袋面板是 `MachineHelper.Panel(...)` 建的，它会把 `GameSlotInventory` 先包进一层
+            //   `MachineryIntake`（MachineHelper.WrapInIntake）。所以 `panel.content` 是 `MachineryIntake`，
+            //   不是 `GameSlotInventory` —— 旧代码 `panel.content as GameSlotInventory` 恒为 null → 直接
+            //   return，#3/#4 永远没挂上；失败又只走 `DiagSwitch.Warn`（默认关），玩家日志里什么都看不到。
+            //   这里先把外壳拆开（`MachineryIntake.content` 才是槽格），再把它从旧父级上摘下来。
+            var raw1 = panel1.content;
+            var raw2 = panel2.content;
+            var intake1 = raw1 as MachineryIntake;
+            var intake2 = raw2 as MachineryIntake;
+            var old1 = (intake1 != null ? intake1.content : raw1) as GameSlotInventory;
+            var old2 = (intake2 != null ? intake2.content : raw2) as GameSlotInventory;
             if (old1 == null || old2 == null)
             {
-                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：合并模式下口袋面板里不是槽格（别的 mod 换过布局），本局多口袋不加");
+                WarnMergeOnce("拾荒无人机：合并模式下口袋面板里不是槽格（别的 mod 换过布局），本局多口袋不加");
                 return;
             }
 
@@ -725,20 +748,39 @@ namespace TraitsProbablyFun
 
             var col1 = new GridPixelElement(1, 2);
             var col2 = new GridPixelElement(1, 2);
+            // GameSlotInventory.AddParent 要求 parent == null（GameSlotInventory.cs:296）；原版槽格的
+            // parent 是 MachineryPanelRow（不是那层 intake）→ 不先摘下来，col.Attach(old) 恒为 false。
+            DetachFromParents(old1);
+            DetachFromParents(old2);
             bool okOld1 = col1.Attach(old1);
             bool okP3 = okOld1 && col1.Attach(p3);
             bool okOld2 = col2.Attach(old2);
             bool okP4 = okOld2 && col2.Attach(p4);
             if (!okOld1 || !okP3 || !okOld2 || !okP4)
             {
-                DiagSwitch.Warn(Plugin.LogTag + " 拾荒无人机：合并模式下口袋格子没挂上（#3=" + okP3 + " #4=" + okP4 + "）");
+                // 回滚：把已经拆下来的原口袋放回原处（旧外壳还在就放回旧外壳），不留半截布局
+                try { if (okP3) col1.Detach(p3); } catch { }
+                try { if (okP4) col2.Detach(p4); } catch { }
+                try { if (okOld1) col1.Detach(old1); } catch { }
+                try { if (okOld2) col2.Detach(old2); } catch { }
+                try { if (intake1 != null) intake1.SetContent(old1); else panel1.SetContent(old1); } catch { }
+                try { if (intake2 != null) intake2.SetContent(old2); else panel2.SetContent(old2); } catch { }
+                // 上面 DetachFromParents 直接改了 parent，row 的 linked 缓存里还留着旧条目，
+                // RelinkStorage 不会再把 parent 加回去 → 这里显式补回（成功路径 col.Attach 已接管）。
+                try { if (old1 != null && old1.parent == null) old1.AddParent(row); } catch { }
+                try { if (old2 != null && old2.parent == null) old2.AddParent(row); } catch { }
+                try { panel1.Validate(); } catch { }
+                try { panel2.Validate(); } catch { }
+                WarnMergeOnce("拾荒无人机：合并模式下口袋格子没挂上（#3=" + okP3 + " #4=" + okP4 + "）");
                 return;
             }
 
-            panel1.SetContent(col1);
-            panel2.SetContent(col2);
+            // 外壳还在就用外壳装新的 1×2 列（和一次性接管路径同构：面板 → intake → 列 → 槽格）
+            if (intake1 != null) intake1.SetContent(col1); else panel1.SetContent(col1);
+            if (intake2 != null) intake2.SetContent(col2); else panel2.SetContent(col2);
 
             _row = row;
+            _panel1 = panel1; _panel2 = panel2;
             _col1 = col1; _col2 = col2;
             _pocket1 = old1; _pocket2 = old2;
             _pocket3 = p3; _pocket4 = p4;
@@ -818,6 +860,37 @@ namespace TraitsProbablyFun
                        || ReferenceEquals(col.GetElement(0, 1), item);
             }
             catch { return false; }
+        }
+
+        /// <summary>把槽格从它当前的父级（原版是 MachineryPanelRow）上摘下来。AddParent 要求 parent==null。</summary>
+        private static void DetachFromParents(GameSlotInventory slot)
+        {
+            if (slot == null) return;
+            try
+            {
+                var parents = slot.parents;
+                if (parents == null) return;
+                for (int i = parents.Count - 1; i >= 0; i--)
+                {
+                    var p = parents[i];
+                    if (p != null) slot.RemoveParent(p);
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>合并布局失败只打一条可见 WARN（不刷屏）；默认关的诊断日志玩家看不到。</summary>
+        private static void WarnMergeOnce(string message)
+        {
+            if (!_mergeWarned)
+            {
+                _mergeWarned = true;
+                Debug.LogWarning(Plugin.LogTag + " " + message);
+            }
+            else
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " " + message);
+            }
         }
 
         /// <summary>
