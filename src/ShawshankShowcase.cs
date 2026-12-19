@@ -364,7 +364,6 @@ namespace TraitsProbablyFun
         // 反编译核实（`D:\psmod\_mods_src\billboards`）：`HangingStorage` 是 internal static，
         // `Inventory` 是 internal static GameGridInventory 字段，`childItems` 就是所有挂在墙上的原件。
         // 用反射而不是引用它的 DLL：没装该 mod 时不能因此让 PatchAll / 类型初始化失败。
-        private static Type _billboardStorageType;
         private static FieldInfo _billboardStorageField;
         private static bool _billboardTried;
 
@@ -376,13 +375,20 @@ namespace TraitsProbablyFun
                 if (!_billboardTried)
                 {
                     _billboardTried = true;
+                    // ⚠ 2026-12-19 线上事故（0.9.936 被扫描器整包拒载）：
+                    //   原来先把 `AccessTools.TypeByName("…")` 的**结果存进静态字段**，再把那个
+                    //   **变量**传给 `AccessTools.Field(变量, "Inventory")` —— 扫描器
+                    //   （`ModScanner.cs:1472-1512 TryResolveTypeSource`）只认「静态可解析」的类型：
+                    //   `typeof(X)`，或 `TypeByName("字面量")` / `Type.GetType("字面量")`，
+                    //   而后者要求字面量**就在参数表达式里**（存进变量后就变成 computed type）。
+                    //   代价是整份 mod 被拒绝激活（玩家连游戏都进不去），所以改成 "类型:字段" 字面量形态；
+                    //   TypeByName 只留着判断对方 mod 在不在，不再参与取值。
                     try
                     {
-                        _billboardStorageType = AccessTools.TypeByName("PawnshopBillboards.HangingStorage");
-                        if (_billboardStorageType != null)
-                            _billboardStorageField = AccessTools.Field(_billboardStorageType, "Inventory");
+                        if (AccessTools.TypeByName("PawnshopBillboards.HangingStorage") != null)
+                            _billboardStorageField = AccessTools.Field("PawnshopBillboards.HangingStorage:Inventory");
                     }
-                    catch { _billboardStorageType = null; _billboardStorageField = null; }
+                    catch { _billboardStorageField = null; }
                 }
                 if (_billboardStorageField == null) return list;
 
