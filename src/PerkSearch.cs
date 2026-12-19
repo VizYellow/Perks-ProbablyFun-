@@ -216,5 +216,25 @@ namespace TraitsProbablyFun
             if (string.IsNullOrEmpty(_lastQuery)) return;   // 没搜过就不用重放（子集本身就是结果）
             ApplyFilter(_lastQuery);
         }
+
+        /// <summary>
+        /// 清空搜索框（「重置」按钮用，2026-12-19 玩家反馈：重置没有重置搜索框）。
+        /// 只清文本与 `_lastQuery`，**不**在这里 Rebuild —— 调用方
+        /// （PerkFilters.ResetAll）随后会走 PerkTabs.ReapplyCurrent 重画一次全量列表。
+        /// 用 SetTextWithoutNotify 避免 onValueChanged 触发一次多余的 ApplyFilter。
+        /// </summary>
+        internal static void Clear()
+        {
+            _lastQuery = "";
+            try
+            {
+                if (_input != null)
+                {
+                    try { _input.SetTextWithoutNotify(""); }
+                    catch { try { _input.text = ""; } catch { } }
+                }
+            }
+            catch { }
+        }
     }
 }

@@ -262,7 +262,9 @@ namespace TraitsProbablyFun
             try
             {
                 client.UseService();                                   // 立刻进冷却
-                PlayerStore.Instance.QueueFuturClient(row.ClientId, 1); // 次日达（原版那个角色上门）
+                // ⚠ 2026-12-19 Repulse 反馈：职业电话供货商同属经销商专精，也要吃原版
+                //   「供货商人脉」的提前一天 —— 走原版统一入口（内部处理 -1 天）。
+                StartingPerkContent.QueueSupplierDelivery(row.ClientId, 1); // 次日达（原版那个角色上门）
                 DiagSwitch.Log(Plugin.LogTag + " 职业电话：叫来 " + row.Label
                            + "（冷却 " + client.currentCooldown + " 天）");
                 try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { }

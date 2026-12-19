@@ -212,6 +212,65 @@ namespace TraitsProbablyFun
             return n;
         }
 
+        /// <summary>
+        /// 读档后对账（2026-12-19，工坊反馈「报亭送的额外报纸，重进存档后不生效」）。
+        ///
+        /// 现象：当天的报纸（含肖申克墙洞 / 展示柜里那几份）读档后不再被认作「当日」：
+        /// `IsTodayPaper` 判 false → 价格 Postfix 不生效、顾客也不收（`PaperWantedPatch` 直接 return）。
+        ///
+        /// 根因方向：`IsTodayPaper` 认的是「物品 tag 里的批次号 == modData 里的当前批次号」，
+        /// 但这两个数是**两份互不相干的数据**（物品 tag 随 mainInvJSON/hiddenInvJSON/showcaseInvJSON
+        /// 存；批次号在 `PlayerStore.modData`）。读档时若两者对不上（旧档、换档、
+        /// 批次号没跟物品一起存回来、或读档流程又走了一遍换天把批次 +1），
+        /// 整批报纸就会被当成「旧批次」判死。
+        ///
+        /// 读档完成（`ModHook.OnGameLoadedLate` → `Plugin.HandleGameLoaded`）时对账一次：
+        ///   · 店里现存的所有报纸（`GetAllItems()` 覆盖主格/后仓/前柜/展示柜/垃圾桶/墙洞等）
+        ///     只要不是「待盖章」（-1，那是夜里刚送到、等明早开门才盖章的），
+        ///     一律盖成当前批次 `Epoch()` —— 读档那一刻还在店里的报纸就是这一档的报纸；
+        ///   · 顺手把 `dsp_paper_epoch_day` 对齐到今天，避免同一天里再触发一次换批把刚对好的报纸判死。
+        /// 只读/只改「店里还在的报纸」，过夜已被原版销毁的旧报纸不会被复活。
+        /// 幂等：全部已经对上的档只写 0 次（`Epoch()` 本身除外）。
+        /// </summary>
+        internal static void OnGameLoaded()
+        {
+            if (!Active) return;
+            try
+            {
+                int e = Epoch();
+                int today = Today();
+                int epochDay = ModData.GetInt(EpochDayKey, int.MinValue);
+                int total = 0, restamped = 0, pending = 0, already = 0;
+
+                var entry = EmporiumEntry.Instance;
+                if (entry != null)
+                {
+                    foreach (var item in entry.GetAllItems())
+                    {
+                        if (!IsPaper(item)) continue;
+                        total++;
+                        int state = 0;
+                        bool hasTag = false;
+                        try { hasTag = item.IsTag(DayTag); } catch { }
+                        try { if (hasTag) state = item.GetTagReadonly(DayTag).GetInt(); } catch { }
+                        if (hasTag && state == PendingDay) { pending++; continue; }   // 夜里刚送到，等开门盖章
+                        if (hasTag && state == e) { already++; continue; }            // 已经对上，不动
+                        SetState(item, e, "读档对账");
+                        restamped++;
+                    }
+                }
+
+                // 批次日对到今天：同一天里若再走一次 BeginDay（例如读档后又被调了一次），
+                // 「同日」分支只补盖章、不会把批次 +1 把刚对好的报纸判死。
+                if (today >= 0 && epochDay != today && total > 0) ModData.SetInt(EpochDayKey, today);
+
+                DiagSwitch.Log(Plugin.LogTag + " 报亭：读档对账 → 批次 " + e + "，日期 " + today
+                          + "（原 epoch_day=" + epochDay + "）；报纸 " + total + " 份：已对 " + already
+                          + "，重盖 " + restamped + "，待盖章 " + pending);
+            }
+            catch (Exception ex) { Debug.LogWarning(Plugin.LogTag + " 报亭：读档对账失败 " + ex.Message); }
+        }
+
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
         internal static class BeginDayEpochPatch
         {

@@ -972,6 +972,7 @@ namespace TraitsProbablyFun
                 ResetDrop(_sourceRoot, _srcAllText);
                 ResetDrop(_typeRoot, _typeAllText);
                 ResetDrop(_pointRoot, _pointAllText);
+                PerkSearch.Clear();   // 2026-12-19 玩家反馈：重置键没清搜索框（_lastQuery 还在 ⇒ 过滤被重放）
                 PerkTabs.ReapplyCurrent();
                 DiagSwitch.Log(Plugin.LogTag + " 特质筛选：已重置（无筛选）");
             }

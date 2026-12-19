@@ -452,7 +452,14 @@ namespace TraitsProbablyFun
                 }
 
                 client.UseService();                                   // 立刻进冷却（原版口径）
-                PlayerStore.Instance.QueueFuturClient(courierId, 1);    // 次日达
+                // ⚠ 2026-12-19 玩家反馈（Repulse）：额外供货商吃不到原版特质「供货商人脉」
+                //   （supplier_connection）的「所有订单提前一天送达」。
+                //   根因：原版 12 月更新把 8 处供货商下单统一改成了
+                //   `StartingPerkContent.QueueSupplierDelivery(courierId, days)`（内部在
+                //   IsSupplierConnection() 时 days-1；且「次日达」只在 MORNING 才当天到），
+                //   我们这里却直接调 QueueFuturClient，绕过了那个入口。
+                //   改走原版入口后，没有该特质时行为与原来完全一致。
+                StartingPerkContent.QueueSupplierDelivery(courierId, 1);
                 SetOrdered(courierId, true);                            // 标记「已下单、正在来」
                 DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：下单成功 " + courierId
                            + "（状态 → Cooldown " + client.currentCooldown + " 天）");
@@ -1292,6 +1299,133 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch { }
+            }
+        }
+
+        // ---------------------------------------------------------------- 额外供货商：一口气结算柜台上的货
+        // ⚠ 2026-12-19 玩家反馈（Repulse）：「额外供货商买东西的时候只能一件一件结算，
+        //   或者走批发全买下来，不能一口气结算柜台上的货」。
+        // 根因：2026-12-16 为修「强制任何商人一键买全部」把 MakeCourier 的
+        //   `isMultiBuyDisabled` 设成了 true；原版 `BuildSelling` / `OnBuyAllClick` 在
+        //   true 且后仓非自有货 > 1 时只把「选中的那件（没选就取第 1 件）」当待买列表
+        //   ⇒ 想多买只能逐件点，或者走批发把全店买下。
+        // 折中口径（与「厂商副业」第二次上门 Byproduct.BulkSecondVisit* 完全一致）：
+        //   · 没点选任何一件 → 主按钮变成「买下全部 N 件」，一次买下后仓全部非自有货；
+        //   · 点选了某一件   → 仍按原版只买那一件（再点一下取消选中即回到全部）。
+        // 不改 `isMultiBuyDisabled` 的语义，不影响其它商人。
+        private static readonly System.Reflection.FieldInfo _extraSupplierSelectedItemField =
+            AccessTools.Field(typeof(NegociationUIManager), "selectedItem");
+        private static readonly System.Reflection.FieldInfo _extraSupplierPrimaryButtonField =
+            AccessTools.Field(typeof(NegociationUIManager), "primaryButton");
+        private static readonly System.Reflection.MethodInfo _extraSupplierGetNonOwnedBackInvItemsMethod =
+            AccessTools.Method(typeof(NegociationUIManager), "GetNonOwnedBackInvItems");
+        private static readonly System.Reflection.MethodInfo _extraSupplierSumNegociatedValueMethod =
+            AccessTools.Method(typeof(NegociationUIManager), "SumNegociatedValue", new[] { typeof(List<GameItem>) });
+
+        internal static bool IsExtraSupplier(StoreClient c)
+        {
+            if (c == null || string.IsNullOrEmpty(c.identifier)) return false;
+            return string.Equals(c.identifier, ButcherClientId, StringComparison.Ordinal)
+                || string.Equals(c.identifier, LiClientId, StringComparison.Ordinal)
+                || string.Equals(c.identifier, CartelClientId, StringComparison.Ordinal)
+                || string.Equals(c.identifier, GeorgioClientId, StringComparison.Ordinal);
+        }
+
+        private static GameItem ExtraSupplierSelectedItem(NegociationUIManager ui)
+        {
+            try { return _extraSupplierSelectedItemField != null ? _extraSupplierSelectedItemField.GetValue(ui) as GameItem : null; }
+            catch { return null; }
+        }
+
+        private static TabletButton ExtraSupplierPrimaryButton(NegociationUIManager ui)
+        {
+            try { return _extraSupplierPrimaryButtonField != null ? _extraSupplierPrimaryButtonField.GetValue(ui) as TabletButton : null; }
+            catch { return null; }
+        }
+
+        private static List<GameItem> ExtraSupplierNonOwnedBackInv()
+        {
+            try { return _extraSupplierGetNonOwnedBackInvItemsMethod != null ? _extraSupplierGetNonOwnedBackInvItemsMethod.Invoke(null, null) as List<GameItem> : null; }
+            catch { return null; }
+        }
+
+        private static int ExtraSupplierSumValue(List<GameItem> items)
+        {
+            try
+            {
+                if (_extraSupplierSumNegociatedValueMethod == null || items == null) return 0;
+                object r = _extraSupplierSumNegociatedValueMethod.Invoke(null, new object[] { items });
+                return r is int n ? n : 0;
+            }
+            catch { return 0; }
+        }
+
+        [HarmonyPatch(typeof(NegociationUIManager), "BuildSelling")]
+        [HarmonyPriority(Priority.Low)]
+        internal static class BulkExtraSupplierBuildPatch
+        {
+            private static void Postfix(NegociationUIManager __instance, StoreClient storeClient, bool locked)
+            {
+                try
+                {
+                    if (__instance == null || storeClient == null) return;
+                    if (!IsExtraSupplier(storeClient) || !storeClient.isMultiBuyDisabled) return;
+
+                    var nonOwned = ExtraSupplierNonOwnedBackInv();
+                    if (nonOwned == null || nonOwned.Count <= 1) return;
+                    var selected = ExtraSupplierSelectedItem(__instance);
+                    if (selected != null && nonOwned.Contains(selected)) return;   // 选中某件 → 原版单件
+
+                    var primary = ExtraSupplierPrimaryButton(__instance);
+                    if (primary == null) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null) return;
+                    int funds = store.playerCash;
+                    try { if (LowInterestLoan.Active) funds += LowInterestLoan.Floor; } catch { }
+                    int total = ExtraSupplierSumValue(nonOwned);
+                    primary.SetLabel(LocHelper.GetLocalizedUI("ui_nego_buy_items", nonOwned.Count));
+                    primary.SetInteractable(!storeClient.isRegularSellDisable
+                                            && total <= funds && !locked);
+                }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商供货商：批量买按钮刷新失败 " + e.Message);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(NegociationUIManager), nameof(NegociationUIManager.OnBuyAllClick))]
+        [HarmonyPriority(Priority.Low)]
+        internal static class BulkExtraSupplierBuyPatch
+        {
+            private static bool Prefix(NegociationUIManager __instance)
+            {
+                try
+                {
+                    if (__instance == null) return true;
+                    var store = PlayerStore.Instance;
+                    if (store == null || store.currentClientInstance == null) return true;
+                    if (NegociationUIManager.IsTradeLocked()) return true;
+                    var storeClient = store.currentClientInstance.GetClientBlueprint();
+                    if (!IsExtraSupplier(storeClient) || !storeClient.isMultiBuyDisabled) return true;
+                    if (storeClient.isBusinessComplete || storeClient.isRegularSellDisable) return true;
+
+                    var nonOwned = ExtraSupplierNonOwnedBackInv();
+                    if (nonOwned == null || nonOwned.Count <= 1) return true;
+                    var selected = ExtraSupplierSelectedItem(__instance);
+                    if (selected != null && nonOwned.Contains(selected)) return true;   // 原版买选中的一件
+
+                    if (ExtraSupplierSumValue(nonOwned) > store.playerCash) return true;
+                    var tut = TutorialUIManager.Instance;
+                    if (tut != null) tut.BuyDealed();
+                    __instance.BuyMultipleItem(nonOwned);
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 经销商供货商：批量买失败 " + e.Message);
+                    return true;
+                }
             }
         }
     }

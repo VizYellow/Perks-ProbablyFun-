@@ -515,6 +515,8 @@ namespace TraitsProbablyFun
             if (StartingOptions.Has(StartingOptions.PerkVendetta)) Vendetta.EnsureSetup();
             // 报亭：读档后服务表重建，补挂「报纸配送」
             if (StartingOptions.Has(StartingOptions.PerkNewspaperStand)) NewspaperStand.EnsureSetup();
+            // 报亭：读档后对账报纸批次（工坊反馈：额外报纸重进存档后不生效）
+            if (StartingOptions.Has(StartingOptions.PerkNewspaperStand)) NewspaperStand.OnGameLoaded();
             // 禁酒令：读档后把存量酒水补成中级违禁品
             if (StartingOptions.Has(StartingOptions.PerkProhibition)) Prohibition.SweepOwned("读档");
             // 万能液体：读档后把存量努特加补上「当工具用」的那三个委托

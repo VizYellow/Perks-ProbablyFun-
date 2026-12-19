@@ -99,11 +99,43 @@ namespace TraitsProbablyFun
         private static readonly List<Action<GameItem, GameItem>> _onImpl = new List<Action<GameItem, GameItem>>();
         private static readonly HashSet<string> _sourced = new HashSet<string>();
 
+        /// <summary>
+        /// 对一个「工具判据」委托做 OR 归约。
+        /// ⚠ 2026-12-19 玩家反馈：「努特加好像只能用来提取卡住的模具，其他功能都失效了」。
+        ///   根因：`DirectoryMaster` 给每个工具设置的 `mayThisTargetItemFunc` /
+        ///   `canThisTargetItemFunc` 是 `Delegate.Combine` 串起来的**多播 Func**（screwdriver
+        ///   就串了 IsScrewdriverJob + ruined + 拆枪等多个谓词）。直接 `f(s,t)` 只会拿到
+        ///   **最后一个订阅者**的返回值 ⇒ 前几个工具的判据被吞，只剩单谓词的
+        ///   `module_extractor_advanced` 还工作。这里按 `GetInvocationList()` 逐个调用并 OR。
+        /// </summary>
+        private static bool AnyTrue(Func<GameItem, GameItem, bool> f, GameItem s, GameItem t)
+        {
+            if (f == null) return false;
+            try
+            {
+                var list = f.GetInvocationList();
+                for (int i = 0; i < list.Length; i++)
+                {
+                    try
+                    {
+                        var one = list[i] as Func<GameItem, GameItem, bool>;
+                        if (one != null && one(s, t)) return true;
+                    }
+                    catch { }
+                }
+                return false;
+            }
+            catch
+            {
+                try { return f(s, t); } catch { return false; }
+            }
+        }
+
         private static readonly Func<GameItem, GameItem, bool> _mayStable = (s, t) =>
         {
             for (int i = 0; i < _mayImpl.Count; i++)
             {
-                try { if (_mayImpl[i] != null && _mayImpl[i](s, t)) return true; } catch { }
+                try { if (_mayImpl[i] != null && AnyTrue(_mayImpl[i], s, t)) return true; } catch { }
             }
             return false;
         };
@@ -112,7 +144,7 @@ namespace TraitsProbablyFun
         {
             for (int i = 0; i < _canImpl.Count; i++)
             {
-                try { if (_canImpl[i] != null && _canImpl[i](s, t)) return true; } catch { }
+                try { if (_canImpl[i] != null && AnyTrue(_canImpl[i], s, t)) return true; } catch { }
             }
             return false;
         };
