@@ -415,3 +415,22 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 门禁补强：`_tools\audit-reflection-gate.py` 新增第二类检查（运行时类型变量喂 `AccessTools.Method/Field/Property/Constructor`），
   已在 `build.ps1` 的 reflection 钩子里生效；拿旧版 `ShawshankShowcase.cs` 验证能精确命中 `AccessTools.Field(_billboardStorageType`，
   当前源码 0 命中。判定口径写进脚本头注释（引 `ModScanner.cs:1472-1512`）。
+
+## 附：0.9.938 特质筛选「点所有不清筛选」修复已发版（2026-12-19 中午，标记 RELEASE-09938）
+
+**玩家报：特质选择界面，点下拉菜单的「所有」没能清除这一列的筛选。0.9.936 的修复（Reopen 里 SetValueWithoutNotify(-1)）无效。**
+
+- 根因（反编译 TMP_Dropdown + UnityPy 解 DropdownPrefab 实证）：TMP_Dropdown.SetValue 第一行是
+  `m_Value = Mathf.Clamp(value, m_Placeholder ? -1 : 0, options.Count - 1);`；游戏给的 DropdownPrefab
+  **没有绑 placeholder**（MonoBehaviour 1426 的 m_Placeholder 为 null），所以 -1 被夹成 0，而 `value != m_Value`
+  恒假 ⇒ RefreshShownValue 不跑、回调不触发。再点「所有」(index 0) 时 value==m_Value ⇒ onValueChanged 不触发
+  ⇒ 勾选集合没清、列表没重算。0.9.936 的 -1 方案在这个 prefab 上无效。
+- 修法：`src\\PerkFilters.cs` 新增 `ForceNoSelection(dd)`（`AccessTools.Field(typeof(TMP_Dropdown), "m_Value")`
+  直接写私有字段 = -1，绕开 Clamp；TMPro 在扫描器白名单内，静态 typeof 可解析）。`Reopen` 与 `ResetDrop`
+  两处由 `SetValueWithoutNotify(-1)+RefreshShownValue` 换成 `ForceNoSelection(dd)`。提交 `632516b`。
+- 门禁：build 0 警告 0 错误（harmony-gate / reflection 通过）。游戏实机启动：`audit: traits_probably_fun
+  v0.9.938 … running=True`，无 scan refused。**未做鼠标点选实测**（CUA 授权超时）。
+- 发版：manifest **0.9.938**；content 124 文件 / **1897931** 字节；DLL SHA256 **D51BD92AADF391F25B79E3B2FE26F6994987C7EAFA86E6E8B4E9F42C23FC6864**，
+  `mod` / `workshop\\content` / 游戏 `Mods` / `build\\out` 四处一致；`SubmitItemUpdate -> k_EResultOK`，
+  `--info` size 1897931、Public、descLen 7734 不变。公告：`_tools\\bump-09938.py`（中英 + 12 语 changenotes，
+  11 语 `--note-lang --note-only` 全 OK，再跑一次主提交恢复默认中英公告）。
