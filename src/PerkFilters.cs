@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
 using TMPro;
 using UnityEngine;
 
@@ -44,6 +46,50 @@ namespace TraitsProbablyFun
 
         /// <summary>下拉回调重入保护：切换选中后要重开下拉，让玩家连续勾选。</summary>
         private static bool _busyDrop;
+
+        /// <summary>
+        /// TMP_Dropdown 的私有 `m_Value`（TMP_Dropdown.cs:196）——「当前选中项」的**真值**。
+        ///
+        /// ⚠ 2026-12-19 玩家：「点击下拉菜单的『所有』没能清除这一列的筛选」。
+        ///   0.9.937 之前把 `dd.SetValueWithoutNotify(-1)` 当成「清空当前选中项」用（`Reopen` / `ResetDrop`）。
+        ///   但 TMP_Dropdown.SetValue（TMP_Dropdown.cs:361）第一行就是
+        ///     `m_Value = Mathf.Clamp(value, m_Placeholder ? -1 : 0, options.Count - 1);`
+        ///   —— 游戏给我们的 DropdownPrefab **没有接 placeholder**（用 UnityPy 解开 sharedassets0.assets
+        ///   的 DropdownPrefab 确认：TMP_Dropdown 的 m_Placeholder 是 null），所以下界是 **0**。
+        ///   `SetValueWithoutNotify(-1)` 实际写进去的是 **0**，而且 `value != m_Value` 恒假 ⇒ 连
+        ///   `RefreshShownValue()` 都不跑。于是玩家再点「所有」（index 0）时 `OnSelectItem` 里
+        ///   `value = num`（0）触发 SetValue，`0 != m_Value(0)` 为假 ⇒ **onValueChanged 不触发** ⇒
+        ///   `OnSourcePicked(…, 0)` 永远走不到 ⇒ 勾选集合没清、列表没重算。这正是玩家报的现象。
+        ///   现在 `ForceNoSelection` 直接写私有 `m_Value = -1`（绕开 Clamp），并在 ResetDrop 里同时清掉
+        ///   ✓ 勾选标记；之后点任何项（含「所有」）`value != -1` ⇒ 回调必定触发。
+        /// </summary>
+        private static FieldInfo _dropValueField;
+
+        private static FieldInfo DropValueField(TMP_Dropdown dd)
+        {
+            if (_dropValueField != null) return _dropValueField;
+            try
+            {
+                // Harmony 的反射对游戏/引擎自己的类型不算外部反射；TMPro 在扫描器白名单里。
+                _dropValueField = AccessTools.Field(typeof(TMP_Dropdown), "m_Value");
+            }
+            catch { }
+            return _dropValueField;
+        }
+
+        /// <summary>把下拉的「当前选中项」真正置成「没有选中」（m_Value = -1），不触发回调。</summary>
+        private static void ForceNoSelection(TMP_Dropdown dd)
+        {
+            if (dd == null) return;
+            try
+            {
+                var f = DropValueField(dd);
+                if (f != null) f.SetValue(dd, -1);
+                else dd.SetValueWithoutNotify(-1);   // 兜底：拿不到字段时退回旧写法
+            }
+            catch { }
+            try { dd.RefreshShownValue(); } catch { }
+        }
 
         /// <summary>三个维度的「所有」文案（用于 caption 复位）。</summary>
         private static string _srcAllText = "所有";
@@ -837,15 +883,12 @@ namespace TraitsProbablyFun
             try
             {
                 if (dd == null) return;
-                // ⚠ 2026-12-18 owner：「点选下拉框的『所有』没能正确地重置这一个下拉框」。
-                //   根因：以前这里把 value 设成 0，而「所有」正好是 index 0。玩家再点「所有」时
-                //   TMP_Dropdown 认为 index 没变（仍为 0）⇒ `onValueChanged` 根本不触发 ⇒
-                //   勾选集合没有被清空、caption 也停在「●N」。
-                //   改成 -1（越界值）：`RefreshShownValue` 会跳过选项文本，caption 由下面的
-                //   `SyncCaption` 统一写；之后玩家点**任何**选项（包括「所有」）index 都不等于 -1，
-                //   回调一定触发。
-                dd.SetValueWithoutNotify(-1);   // 不用 SetValue：那会再触发一次回调
-                dd.RefreshShownValue();
+                // ⚠ 2026-12-19 二次修（玩家复报「点所有没清筛选」）：原来写的是
+                //   `dd.SetValueWithoutNotify(-1)`，但 TMP_Dropdown.SetValue 会把 -1 Clamp 成 0
+                //   （本 prefab 没接 placeholder ⇒ 下界 0），于是 m_Value 还是 0 ⇒ 再点「所有」
+                //   时 `value != m_Value` 为假 ⇒ onValueChanged 根本不触发。
+                //   `ForceNoSelection` 直接写私有 m_Value = -1，绕开 Clamp。
+                ForceNoSelection(dd);
                 if (reopen) dd.Show();         // 让玩家连续勾选；失败也不影响功能（手动点开同样能用）
             }
             catch { }
@@ -955,8 +998,8 @@ namespace TraitsProbablyFun
                     dd.ClearOptions();
                     dd.AddOptions(baseLabels);
                 }
-                dd.SetValueWithoutNotify(-1);   // 同 Reopen：让下一次点「所有」也能触发回调
-                dd.RefreshShownValue();
+                // 同 Reopen：必须绕开 SetValue 的 Clamp，否则 m_Value 还是 0，点「所有」不触发回调。
+                ForceNoSelection(dd);
                 SyncCaption(dd, allText, 0, null);
             }
             catch { }
