@@ -1,4 +1,4 @@
-﻿# 任务清单 · 深空当铺（2026-12-16 更新，来自文件处理会话）
+# 任务清单 · 深空当铺（2026-12-16 更新，来自文件处理会话）
 
 > 本文档由「文件处理会话」维护，**审计会话轮询读它**。
 > 做完一条就在该条后面打勾写结果，不需要回复我。
@@ -348,7 +348,7 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 上传内容与 `content\` 均为 `87A5DB6EC796E7A6…`（22:31 构建，只含本修复）；`mod\` 在 22:45 用 `-Deploy` 重试时被重建为 `69041AAB…`（含同会话 22:35/22:38 两个**未发版**提交），**线上 0.9.935 不包含**那两个功能；游戏 `Mods\` 因进程占用仍为旧 DLL（未挂自动部署，避免把关机前的在飞改动铺进去）。
 - 复测口径：打开诊断开关后日志过滤 `[DSP] 幸运补给`，应看到「…已排入第 N 天队列」与「乔治奥到场（第 N 天），下一次上门日 N+7」；开门后存档再读档，同一天应能再看到他（队列不进存档的补排路径）。
 
-## 附：0.9.936 待发版（2026-12-18 深夜，标记 RELEASE-09936）
+## 附：0.9.936 已发版（2026-12-19 上午，标记 RELEASE-09936）
 
 **「幸运补给」第三次修：排期点被连带跳过 + 失败全静默（前两轮 0.9.934/0.9.935 没抓到的部分）。**
 
@@ -370,8 +370,17 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
   · 脏数据收敛：`dsp_lucky_next_day > max(今天 + 7, 初见次日 + 7)` 视为脏值，收敛为「今天 + 7」并告警（老档永不再触发的那类）；上界必须是 max —— 只写「今天 + 7」会在新档第 1~6 天把合法的 14 误收敛、整体提前一周（状态机仿真抓到，`3b66318` 修正）；
   · `CreateTrader()` 把 `AddBasicDialog()` 提到 `mainDialogue.SetText/SetEndAction` 之前
     （本项目 CrackerBuddy 记过：它可能重建 `mainDialogue`，顺序反了货就摆不上柜台）。
-- 版本 **0.9.936**（`mod/manifest.xml`）；门禁：287 唯一补丁目标 / 属性块 478 / **0 警告 0 错误**；
+- 版本 **0.9.936**（`mod/manifest.xml`，mod / content / 游戏 Mods 三处一致）；门禁：287 唯一补丁目标 / 477 属性块 / **0 警告 0 错误**；
   `scan-moddata-keys.py` 只写不读 0 条（4 个新键读写成对）；`audit-newcode.py` 自查通过。
-- 产物只落仓库内 `build\out\TraitsProbablyFun`（124 文件，1895880 字节），
-  md5 清单 `build\out\md5.txt`；DLL md5 **AF882E1953182E98959846E4758D5DD0**。
-  **未部署**（本会话无权写游戏/工坊目录），由 owner 手动拷贝后自行上传。
+- **已发版**：`SubmitItemUpdate -> k_EResultOK`；线上 `--info` size **1897928** = 本地 content 124 文件总字节，`descLen=7734` 未变，vis=Public。
+- DLL SHA256 **1E922C166EAAD30A7B649BEDD7C2076901032B684C2945E10C95847DECF696E4**（mod = content = 游戏 Mods）；DLL md5 **7CEEE6279151FA5E19A2A0469127AF55**。
+- 产物 `build\out` 已按 HEAD 重建（124 文件，1897928 字节，md5 清单 `build\out\md5.txt`）；
+  已 `build.ps1 -Deploy` 铺进游戏 `Mods\TraitsProbablyFun`。
+- 公告：`workshop.json` + `changeNote.txt` 前置 0.9.936 中英双语（`_tools\bump-changenote-09936-workshop-json.py`）；
+  `changenotes\*.txt` 12 语已前置（`_tools\prepend-changenote-09936.py`）；**未跑 --note-lang**。
+- 本版同时带上线的另外 4 项：
+  ① 拾荒无人机 × 改 `SetupAfterhourInv` 的 mod：Postfix 不算冲突，Prefix/Transpiler 走合并（口袋面板改 1×2 并 #3/#4），
+  修「拾荒工具升级 3829922293」同开时多口袋不出现（`42b72a5` / `2a7b8a5` / `230db01`）；
+  ② 建在垃圾场上：暗格扩容 10×10、倾倒容器整体搬、暗格满时销毁不回柜台（`630cd43` / `1becfe0`）；
+  ③ 肖申克 × 更合理的广告牌/灯牌：挂件计入展示柜价值与件数（`2e66a9f`）；
+  ④ 特质筛选：重置按钮移到搜索框右侧 3px、修「点所有不重置」（`3acab22`）。
