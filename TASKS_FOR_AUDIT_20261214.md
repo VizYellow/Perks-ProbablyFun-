@@ -408,3 +408,10 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 公告：`workshop.json` + `changeNote.txt` 前置 0.9.937 中英热修说明，12 语 `changenotes\*.txt` 已前置
   （脚本 `_tools\bump-09937-hotfix.py`）。
 - ⚠ 教训：`mod\manifest.xml.bak-*` 曾被 robocopy 带进 content（多 1 个文件），已清掉；以后 bump 备份别放 `mod\`。
+- 2026-12-19 10:15 复核：同一份源码再编译一次得到的 DLL 字节不同（PE 时间戳/MVID 不是位确定性，**大小都是 980480**），
+  于是以「最后一次构建」为准重新同步 content / 游戏 Mods / `build\out` 并**重新上传**：
+  最终线上 DLL SHA256 **6CA0CE6E6616FBB983AC974006BCE368D6829F3D7F14CD52B88020FBBFF93F7A**，
+  content 124 文件 / 1897931 字节，`--info` size 仍 1897931；上传前实机启动二次验证，mod 正常加载、无 `scan refused`。
+- 门禁补强：`_tools\audit-reflection-gate.py` 新增第二类检查（运行时类型变量喂 `AccessTools.Method/Field/Property/Constructor`），
+  已在 `build.ps1` 的 reflection 钩子里生效；拿旧版 `ShawshankShowcase.cs` 验证能精确命中 `AccessTools.Field(_billboardStorageType`，
+  当前源码 0 命中。判定口径写进脚本头注释（引 `ModScanner.cs:1472-1512`）。
