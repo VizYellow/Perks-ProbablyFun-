@@ -490,3 +490,11 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 李北文收购化学用品：`CreateLiCourier` 返回的客户加 `clientBuyingTagList.Add("CHEMICAL_SUPPLIES")`，仿原版阿希什 `CreateCourrierChem`（StoreClientListSupplier.cs:197）；他卖的是自制的化学药品。
 - 构建 0/0；发版 0.9.942：content 124 文件 / 1904067 字节；DLL SHA256 `9010C070F4D980FA7339E0F8CDD9D8A643FF44B5B895839558BA01EFF780A82E`；SubmitItemUpdate OK；11 语公告成功 11 失败 0；主提交恢复默认；`--info` Public size 1904067。未实机验证（需玩家在经销商档验收声望阵营与李北文收购）。
 - 备份：`_backup\DistributorSuppliers.cs.bak-20261219-faction`。
+
+
+## 附：2026-12-19 23:15 特性帖重排（按点数 → 正面/中性/负面 → 效果分类）+ 英文独立帖
+
+- 中文帖 `239417339073006278`：标题改成「MOD特性(按点数排序) 方便老玩家查找和新玩家入坑」；正文 v5 = 8 个点数档 `[h2]` → 每档内 `[h3]` 正面/中性/负面 → 按 `src\PerkCategories.cs` 的 8 个分类（旧世界/人脉网络/声名鹊起/精打细算/暗中交易/口袋工厂/夜勤人/未分类）用 `[b]` 分组，再 `[list][*][b]名[/b] — 描述`。8 h2 / 16 h3 / 52 个分类列表 / 106 条；页面验证 OK，仍置顶。
+- 分类口径：采用游戏内「特性分类 v2」的 PerkCategories（145 条映射）的第一个命中组；9 条未在映射里的新特质归「未分类」（无人深空、瓷娃娃、碟中谍、公民义务、多充多送、杰克逊大专、配给站分站、洁癖、低息贷款）。英文分类名：Old World / Networking / Rising Fame / Penny Pinching / Shady Deals / Yourscraft / Night Shift / Misc。
+- 英文独立帖 `239417339073016448`：https://steamcommunity.com/workshop/filedetails/discussion/3834226532/239417339073016448/ 。标题「MOD Perks (sorted by point value) — easy for new and veteran players to browse」。英文正文 16757 字，作为新主题被 Steam 以「error creating a new topic: 2」拒绝（过长）；改为 4 段：主帖 +3~+1 点（4083 字），3 条回复依次 0 点 / -1 点 / -2~-4 点 + footer。发完后置顶成功，讨论列表可见两条置顶。
+- 文本来源：英文名/描述来自 `mod\Localization\en.csv` 的 `<id>_name` / `<id>_description`，106 条无缺失。
