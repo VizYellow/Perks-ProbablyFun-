@@ -311,8 +311,14 @@ namespace TraitsProbablyFun
                 try { Addict.LogPointState("开门诊断"); } catch { }
                 // 经销商：额外设备「储藏区」；开局那一刻可能还没生成，这里补（只发储藏区，不再带四家样品）
                 StartingOptions.GrantDistributorStorageBay("开门");
-                HydroQuestion.CleanupLegacyRack();   // 清掉 0.9.314 遗留的「水培槽」物品（owner 不要这个物件）
-                HydroQuestion.CleanupDummyItems();   // 清掉 identifier 为空的「?」占位物品
+                // 2026-12-19 玩家「青青草原慢羊羊」报开门卡顿：这两个清理各做两次全店 BFS（合计 4 次），
+                // 原来无条件执行，没选水管水培 / 不是开箱者的档也跑。它们只处理旧水培槽和开箱者旧「?」占位，
+                // 与其它特质无关 → 只在相关档里执行，避免每次开门都对全店图做无谓遍历。
+                if (StartingOptions.Has(StartingOptions.PerkHydroQuestion) || CrackerScenario.IsCurrent())
+                {
+                    HydroQuestion.CleanupLegacyRack();   // 清掉 0.9.314 遗留的「水培槽」物品（owner 不要这个物件）
+                    HydroQuestion.CleanupDummyItems();   // 清掉 identifier 为空的「?」占位物品
+                }
                 // 水管水培：种子如果开局没塞进去（放不下），每天开门继续补
                 if (StartingOptions.Has(StartingOptions.PerkHydroQuestion))
                 {
@@ -444,8 +450,12 @@ namespace TraitsProbablyFun
                 try { PhoneFrugal.RecoverPending("读档"); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 高昂话费：读档补送失败 " + e.Message); }
                 if (StartingOptions.Has(StartingOptions.PerkFormerAssistant)) FormerAssistant.OnGameLoaded();
                 // 水管水培：读档补一次种子 + 补挂种子槽（都有幂等标记）
-                HydroQuestion.CleanupLegacyRack();   // 清掉 0.9.314 遗留的「水培槽」物品（owner 不要这个物件）
-                HydroQuestion.CleanupDummyItems();   // 清掉 identifier 为空的「?」占位物品
+                // 同上（开门处）：只给相关档跑，别让无关档读档 / 开门时白白扫 4 遍全店图。
+                if (StartingOptions.Has(StartingOptions.PerkHydroQuestion) || CrackerScenario.IsCurrent())
+                {
+                    HydroQuestion.CleanupLegacyRack();   // 清掉 0.9.314 遗留的「水培槽」物品（owner 不要这个物件）
+                    HydroQuestion.CleanupDummyItems();   // 清掉 identifier 为空的「?」占位物品
+                }
                 if (StartingOptions.Has(StartingOptions.PerkHydroQuestion))
                 {
                     HydroQuestion.OnSaveSessionStart("读档");   // 一局最多尝试建一张纸条
@@ -562,7 +572,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 

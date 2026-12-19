@@ -18,8 +18,9 @@ namespace TraitsProbablyFun
     ///   · 剩余次数 = 标签 `CURRENT_USE_COUNT_INT`（`UseCountHelper.cs:10`，`CanUse` `:131-138` 读它），
     ///     扣次数 = `UseCountHelper.Use(item, charge)`（`:107-129`）：`CURRENT -= charge`、
     ///     autoValue 重算 `unitValue`、`destroyOnEmpty && <=0` 时销毁；
-    ///   · 生效事件表 = `StoreStation.Instance.storeEventManager.GetActiveEvents()`
-    ///     （`StoreEventManager.cs:71-75`）；
+    ///   · 生效事件 = `StoreStation.Instance.storeEventManager.GetActiveEvents()`（`StoreEventManager.cs:79-83`）
+    ///     **再过滤**：只有 `negociationDatas` 里至少有一条 `value != 0` 的价格修正才算
+    ///     （原版算价也是只读这张表，`GameItem.cs:1906-1917`；见 `ActiveEventCount`）；
     ///   · 两条价格链：实价 `GameItem.GetNegociatedValue()`（`GameItem.cs:1740-1755`）、
     ///     展示价 `GameItem.GetCurrentValue(...)`（`:1771-1814`）。我们用 Postfix **乘算**，
     ///     不改特征表，所以和「囤货居奇」那套临时屏蔽事件特征（`Trait34.cs:171-237`）互不干扰。
@@ -30,6 +31,9 @@ namespace TraitsProbablyFun
 
         /// <summary>每个生效事件的交易奖励百分比（owner 定稿 2%）。</summary>
         internal const int PercentPerEvent = 2;
+
+        /// <summary>单次价格修正的封顶（±%，防止未预见的循环把价格推到离谱）。</summary>
+        private const double MaxPercent = 50.0;
 
         /// <summary>价格修正的重入深度：>0 表示本次求值已经在我们的 Adjust 里。</summary>
         private static int _depth;
@@ -47,7 +51,22 @@ namespace TraitsProbablyFun
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkKeenNose);
 
-        /// <summary>当前正在生效的事件数（取不到算 0）。</summary>
+        /// <summary>
+        /// 当前正在生效的**价格事件**数（取不到算 0）。
+        ///
+        /// ⚠ 2026-12-19 玩家「青青草原慢羊羊」：没有生效事件时敏锐嗅觉也在生效
+        /// （怀疑把交租日算成生效事件）。根因是 `GetActiveEvents()`（StoreEventManager.cs:79-83）
+        /// 直接返回整个 `activeEvents`，里面混着两类不碰价格的事件：
+        ///   · INNATE：交租日 `rent_day` / 还贷日 `mortgage_payment` / 卡特尔来访 `cartel_visit`
+        ///     （EventListInnate.cs:3-55；AdvCalendarUIManager.cs:161-213 用 `ActivateEvent` 塞进
+        ///     activeEvents，`negociationDatas` 为空）；
+        ///   · COSMETIC：风味新闻（EventListCosmetic.cs，没有一条 `negociationDatas`），而且
+        ///     `QueueEvent()` → `HandleNewEventComestic()`（StoreEventManager.cs:354-421）每天把
+        ///     activeEvents 补到至少 2 个 ⇒ 原实现几乎**永远**至少 +4%。
+        /// 原版算价只认 `event.negociationDatas`（GameItem.cs:1906-1917），所以这里也只数
+        /// 「至少有一条 value != 0 的价格修正」的事件（同 LaggingMarket.HasPriceModifier；
+        /// owner 2026-11-14 对「消息灵通」定的口径也是只看 negociationDatas，见 NewPerks2.cs:45-47）。
+        /// </summary>
         internal static int ActiveEventCount()
         {
             try
@@ -55,9 +74,44 @@ namespace TraitsProbablyFun
                 var station = StoreStation.Instance;
                 var mgr = station != null ? station.storeEventManager : null;
                 var events = mgr != null ? mgr.GetActiveEvents() : null;
-                return events != null ? events.Count : 0;
+                if (events == null) return 0;
+                int n = 0;
+                for (int i = 0; i < events.Count; i++)
+                {
+                    if (HasPriceEffect(events[i])) n++;
+                }
+                return n;
             }
             catch { return 0; }
+        }
+
+        /// <summary>
+        /// 这条事件是否对价格生效：`negociationDatas` 里至少有一条 `value != 0`。
+        /// 交租日等 INNATE、风味 COSMETIC 的列表为空 → 不计；纯加顾客/纯剧情的事件也不计。
+        /// </summary>
+        private static bool HasPriceEffect(StoreEvent ev)
+        {
+            try
+            {
+                var list = ev != null ? ev.negociationDatas : null;
+                if (list == null) return false;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var nd = list[i];
+                    if (nd != null && nd.value != 0) return true;
+                }
+                return false;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>按方向算出的百分比：我方买 −2N%、我方卖 +2N%，单次封顶 ±50%。</summary>
+        private static double BonusPercent(bool playerBuys, int eventCount)
+        {
+            double pct = PercentPerEvent * eventCount * (playerBuys ? -1.0 : 1.0);
+            if (pct > MaxPercent) pct = MaxPercent;
+            if (pct < -MaxPercent) pct = -MaxPercent;
+            return pct;
         }
 
         /// <summary>
@@ -115,8 +169,9 @@ namespace TraitsProbablyFun
                     // ⚠ 2026-12-14 玩家「柠檬猪茶」：「每个正在发生的事件给予交易奖励好像并不生效」。
                     //   这条是最可能的分支之一（生效事件数被读成 0）。以前是完全静默的，
                     //   玩家只能笼统地说“不生效”。这里打一次真警告，把根因直接暴露出来。
-                    WarnOnce("no-event", Plugin.LogTag + " 敏锐嗅觉：有特质但**当前生效事件数读到 0**，"
-                             + "所以没有任何交易加成（如果你在界面上看到正在发生的事件，请把这一行发作者）");
+                    WarnOnce("no-event", Plugin.LogTag + " 敏锐嗅觉：有特质但**当前没有任何价格事件生效**"
+                             + "（只数 negociationDatas 带 value != 0 的事件；交租日/风味 COSMETIC 等不算）"
+                             + "，所以没有任何交易加成（如果你在界面上看到带价格修正的事件，请把这一行发作者）");
                     return;
                 }
 
@@ -129,11 +184,8 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                double pct = PercentPerEvent * n * (buys.Value ? -1.0 : 1.0);
-                // 熔断：单次修正幅度封顶 ±50%（正常情况下 2%×事件数远低于此），
-                // 防止任何未预见的循环把价格推到离谱。
-                if (pct > 50.0) pct = 50.0;
-                if (pct < -50.0) pct = -50.0;
+                // 方向与封顶都收在 BonusPercent 里；界面行也调它，显示与实际不会判反。
+                double pct = BonusPercent(buys.Value, n);
 
                 _depth++;
                 try
@@ -220,6 +272,68 @@ namespace TraitsProbablyFun
             {
                 if (!includeEvents) return;
                 Adjust(__instance, ref __result, "展示价");
+            }
+        }
+
+        // ---------------------------------------------------------------- 议价界面显示
+
+        /// <summary>
+        /// 在议价面板的价格明细里显示「敏锐嗅觉 ×N (±N×2%)」。
+        ///
+        /// 原版 `NegociationUIManager.BuildExpandedRow`（:1314-1405）只渲染
+        /// `item.itemFeatures` 里登记过的因素（`AddFeatureSection`，:1407-1422），我们的乘算
+        /// 补丁没在那张表里，所以像「前助理」那样（FormerAssistant.cs:309-406）在
+        /// `AddFeatureSection` 的 Postfix 里往 sections 塞一个**纯显示**的 ItemFeature：
+        ///   · 这个对象只存在于此处的局部 list，**不进** `item.itemFeatures` → 不动任何价格；
+        ///   · `preExposeValueModifier` / `valueModifier` 只用于让 `GetPublicDisplay()`
+        ///     （ItemFeature.cs:190-209）自动拼出和原版因素行一致的「(±N%)」后缀；
+        ///   · 方向、事件数、封顶与 `Adjust` 共用 `PlayerBuys` / `ActiveEventCount` / `BonusPercent`；
+        ///   · 名称复用 `dsp_keen_nose_name`，再拼「 ×N」（数字全语言通用）→ 显示 N 与百分比，
+        ///     **不新增本地化 key**（新增会让工程 CSV 与工坊 content CSV 的键集不一致，build 门禁会拦）。
+        /// </summary>
+        [HarmonyPatch(typeof(NegociationUIManager), "AddFeatureSection")]
+        internal static class BargainDisplayPatch
+        {
+            private static void Postfix(GameItem item, ItemFeature.ValueStage stage, string title,
+                List<(string, List<ItemFeature>)> sections)
+            {
+                try
+                {
+                    if (stage != ItemFeature.ValueStage.Market) return;
+                    if (item == null || sections == null) return;
+                    if (!Active) return;
+
+                    bool? buys = PlayerBuys(item);
+                    if (buys == null) return;   // 判不出方向时实际也不会改价，界面就不写这一行
+
+                    int n = ActiveEventCount();
+                    int pct = (int)Math.Round(BonusPercent(buys.Value, n));
+
+                    string name = Txt.Get("dsp_keen_nose_name");
+                    if (string.IsNullOrEmpty(name) || name == "dsp_keen_nose_name") name = "Keen Nose";
+                    name = name + " ×" + n;
+
+                    var feature = new ItemFeature();
+                    feature.valueStage = ItemFeature.ValueStage.Market;
+                    feature.SetPublicDisplay(name);
+                    feature.SetActualDisplay(name);
+                    feature.SetPreExposedValueMod(pct);
+                    feature.SetValueModifier(pct);
+
+                    for (int i = sections.Count - 1; i >= 0; i--)
+                    {
+                        if (string.Equals(sections[i].Item1, title, StringComparison.Ordinal))
+                        {
+                            sections[i].Item2.Add(feature);
+                            return;
+                        }
+                    }
+                    sections.Add((title, new List<ItemFeature> { feature }));
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 敏锐嗅觉：议价界面显示失败 " + e.Message);
+                }
             }
         }
 

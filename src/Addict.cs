@@ -526,6 +526,84 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ============================ 复发兜底（2026-12-19，玩家 Flux Wildly）============================
+        // 现象：描述写「不低于 -3 可开始」，按钮仍是灰的。
+        // 静态核实（0.46D 的 Assembly-CSharp.dll，Cecil 读 IL）：
+        //   · `NewGamePerksUI.CanStart` 只有 31 字节 IL，全程序集只有两个调用点：
+        //       `Rebuild` IL_530（`continueButton.interactable = CanStart()`）与
+        //       `OnContinueClicked` IL_0（`if (CanStart() && ...)`）。
+        //   · 这两个调用点都是 JIT 内联的典型候选：一旦 Mono 把 CanStart 内联进去，上面挂在
+        //       CanStart 上的 Postfix 就不会跑，按钮/点击判定仍用内联副本（used<=3）⇒ 剩余 -1..-3 一律灰。
+        //     这是静态能查到的**唯一**剩余闸口（不含瘾君子时也一样能解释：原版本来就 used<=3）；
+        //     但本机 CUA 不可用、没能实机复现，是否真被内联还需要下一位玩家的诊断日志确认。
+        //   · `PerkUIController.CanStart` 是老选牌页；0.46D 的主流程走 NewGamePerksUI，不碰它。
+        // 修法（不碰原版、不改口径）：把同一判定挂到**不会被内联的大方法**上——
+        //   `Rebuild` Postfix：CanStart 若没被内联，interactable 已被抬成 true（这里不重复动）；
+        //                     若被内联（interactable 仍是 false），按同一口径补抬 true 并刷新按钮外观。
+        //   `OnContinueClicked` Prefix：允许时替原版走完续行（startingGame=true → HideTooltip →
+        //       Close → MainMenuUIController.OnPerksContinue），避免原方法拿内联的 CanStart=false 直接 return。
+        // 判定口径不变：已选含 dsp_addict，used = Σcost <= 6（剩余 >= -3），count <= 4 + ΣmaxSlot。
+        // 诊断：Rebuild Postfix 也会打「CanStart … used/count/剩余 → 放开/不放开」；若「不放开」但
+        //   used<=6，就是槽位 count 超了（原版槽位上限，不属于瘾君子描述）。
+        [HarmonyLib.HarmonyPatch(typeof(NewGamePerksUI), "Rebuild")]
+        internal static class AddictNewPerksRebuildPatch
+        {
+            private static void Postfix()
+            {
+                try
+                {
+                    if (!AddictPickedInMenu()) return;
+                    int used, count, cap;
+                    AddictMenuStats(out used, out count, out cap);
+                    bool can = used <= AddictMaxUsedPoints && count <= cap;
+                    if (!can)
+                    {
+                        LogCanStartDecision("新选牌页", false, used, count, cap);
+                        return;
+                    }
+                    var frame = ModReflect.GetStatic(typeof(NewGamePerksUI), "frame") as NewGamePerksFrame;
+                    var button = frame != null ? frame.continueButton : null;
+                    if (button == null || button.interactable) return;   // CanStart 的 Postfix 跑到了就不用补
+                    button.interactable = true;
+                    bool hovered = false;
+                    try { hovered = ModReflect.GetStatic<bool>(typeof(NewGamePerksUI), "continueHovered"); } catch { }
+                    NewGameUIElements.RefreshContinueLook(frame, hovered);
+                    LogCanStartDecision("新选牌页", true, used, count, cap);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 瘾君子：重建时放开开始按钮失败 " + e.Message);
+                }
+            }
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(NewGamePerksUI), "OnContinueClicked")]
+        internal static class AddictNewPerksContinuePatch
+        {
+            private static bool Prefix()
+            {
+                try
+                {
+                    if (!AddictPickedInMenu()) return true;
+                    int used, count, cap;
+                    AddictMenuStats(out used, out count, out cap);
+                    if (used > AddictMaxUsedPoints || count > cap) return true;   // 原版本来也就 false
+                    if (MainMenuUIController.Instance == null) return true;
+                    ModReflect.SetStatic(typeof(NewGamePerksUI), "startingGame", true);
+                    ModReflect.CallStatic(typeof(NewGamePerksUI), "HideTooltip");
+                    ModReflect.CallStatic(typeof(NewGamePerksUI), "Close");
+                    MainMenuUIController.Instance.OnPerksContinue();
+                    LogCanStartDecision("继续键", true, used, count, cap);
+                    return false;   // 已替原版走完，不让内联的 CanStart=false 把点击吃掉
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 瘾君子：继续键放开失败 " + e.Message);
+                    return true;
+                }
+            }
+        }
+
         /// <summary>老选牌页（`PerkUIController.CanStart`，public 实例方法）。</summary>
         [HarmonyLib.HarmonyPatch(typeof(PerkUIController), nameof(PerkUIController.CanStart))]
         internal static class AddictOldPerksCanStartPatch
