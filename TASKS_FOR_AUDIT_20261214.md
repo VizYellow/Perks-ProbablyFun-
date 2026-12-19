@@ -470,3 +470,15 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - **未做本地实机验证**：本机 Mods 目录只有本模组，没装「拾荒工具升级 / Scavenging Tool Upgrades」等第三方 mod，
   无法复现合并路径；需玩家装 0.9.939 后进游戏确认夜间面板出现 4 个口袋（口袋1/#3、口袋2/#4）。
 - 备份：`src\\ScavDronePockets.cs.bak-20261219-1350`（改前）；`_backup\\manifest.xml.bak-*`（bump 前，不进 mod\\）。
+
+
+## 附：0.9.941 已发版（2026-12-19 晚，RELEASE-09941）
+
+- 敏锐嗅觉：`ActiveEventCount()` 只数 `negociationDatas` 里有 `value != 0` 的事件（排除交租日 / 还贷日 / 卡特尔等 INNATE 与 COSMETIC 风味新闻；`GetActiveEvents()` 原样返回整个 activeEvents）。原「几乎永远至少 2 个 COSMETIC → +4%」是对「无事件也生效」的主因。新增 `BargainDisplayPatch`（NegociationUIManager.AddFeatureSection Postfix）在议价明细显示「敏锐嗅觉 ×N (±2N%)」：纯显示 ItemFeature（不进 itemFeatures，不改价），N/方向/封顶共用 ActiveEventCount / PlayerBuys / BonusPercent；不新增本地化 key。`src\KeenNose.cs`。
+- 瘾君子：CanStart Postfix 可能因 Mono JIT 内联不执行（CanStart IL 31 字节、全程序集只 2 个调用点）。新增 Rebuild Postfix（interactable 仍 false 时补设 true + RefreshContinueLook）与 OnContinueClicked Prefix（条件满足时走完续行）作兜底；原 CanStart Postfix 保留，口径 used<=6（点数最低 -3）不变。`src\Addict.cs`。未实机证实（需玩家开诊断看「瘾君子：CanStart …」）。
+- 成龙：`9d0f9a5` 把 frontInvinvElement / backInvinvElement 整层排除，误伤玩家自己摆在柜台上的垃圾；撤掉 `IsPlayerStorage` 层判据，只保留逐件 `IS_OWNED_TAG` 检查（未成交客人货仍挡住）。`src\Jackie.cs`。
+- 开门卡顿：`Plugin.cs` 两处（读档 / 开门）的 `HydroQuestion.CleanupLegacyRack()` + `CleanupDummyItems()` 原先无条件做 4 次全店 BFS（两种各 2 次）；改为仅当「水管水培」或 `CrackerScenario.IsCurrent()` 才执行。静态调查见 `_notes\shutter-lag-20261219.md`（未实机证实，若仍卡需玩家诊断日志）。
+- 拾荒无人机：eason9224 的留言早于 0.9.939 的修复（f22d984 / 1d9196f）；本轮未改代码，回复请升级 0.9.940+ 并开诊断看 `WarnMergeOnce` / 「拾荒无人机：合并模式下」。
+- 功能建议（顾客预算 / 已选特质全览）：只记录，未实现；见 `_notes\特性建议-20261219-顾客预算.md`、`_notes\特性建议-20261219-特质全览界面.md`。
+- 发版：manifest **0.9.941**；content 124 文件 / **1904067** 字节；DLL SHA256 **1C58B12E32202B174F791D2C2A45E77629F30B2BD93EE99B1D721F93C2F53B4E**（986624 B）；SubmitItemUpdate OK；11 语 `--note-lang --note-only` 成功 11 失败 0；随后主提交恢复默认中英公告；`--info` 12 语 size 1904067、Public。commit `c7a3c77`。
+- 特性展示讨论帖（已置顶，id `239417339073006278`）：先发 106 条原始列表，随后按用户要求改为**纯 BBCode** 版（先 h1 标题 → 8 个点数档各 h2 + [list][*][b]名[/b] — 描述 → hr）；按点数从 +3 到 -4 排序；按要求去掉了 emoji、阅读说明、每档的「送 3 点 · 4 个」重复注释。页面验证：`bb_h2`×8、`<li>`×117、无 emoji，仍置顶。
