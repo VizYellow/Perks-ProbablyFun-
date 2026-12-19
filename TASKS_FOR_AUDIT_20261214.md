@@ -482,3 +482,11 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 功能建议（顾客预算 / 已选特质全览）：只记录，未实现；见 `_notes\特性建议-20261219-顾客预算.md`、`_notes\特性建议-20261219-特质全览界面.md`。
 - 发版：manifest **0.9.941**；content 124 文件 / **1904067** 字节；DLL SHA256 **1C58B12E32202B174F791D2C2A45E77629F30B2BD93EE99B1D721F93C2F53B4E**（986624 B）；SubmitItemUpdate OK；11 语 `--note-lang --note-only` 成功 11 失败 0；随后主提交恢复默认中英公告；`--info` 12 语 size 1904067、Public。commit `c7a3c77`。
 - 特性展示讨论帖（已置顶，id `239417339073006278`）：先发 106 条原始列表，随后按用户要求改为**纯 BBCode** 版（先 h1 标题 → 8 个点数档各 h2 + [list][*][b]名[/b] — 描述 → hr）；按点数从 +3 到 -4 排序；按要求去掉了 emoji、阅读说明、每档的「送 3 点 · 4 个」重复注释。页面验证：`bb_h2`×8、`<li>`×117、无 emoji，仍置顶。
+
+
+## 附：0.9.942 已发版（2026-12-19 晚，owner 点名修改）
+
+- 经销商额外供货商声望阵营：`DistributorSuppliers.MakeCourier` 原来一律 `clientFaction = FACTION_BLACK_MARKET`；按 owner 要求改为 `isCartel ? FACTION_BLACK_MARKET : FACTION_LOWER_LEVEL`。原版依据：屠夫 wanted2（StoreClientListWanted.cs:139/201）、李北文 wanted6（:1092）、乔治奥（StoreClientUniqueList.cs:71/116/161/195/249 等）都是 FACTION_LOWER_LEVEL；13区卡特尔保留黑市。
+- 李北文收购化学用品：`CreateLiCourier` 返回的客户加 `clientBuyingTagList.Add("CHEMICAL_SUPPLIES")`，仿原版阿希什 `CreateCourrierChem`（StoreClientListSupplier.cs:197）；他卖的是自制的化学药品。
+- 构建 0/0；发版 0.9.942：content 124 文件 / 1904067 字节；DLL SHA256 `9010C070F4D980FA7339E0F8CDD9D8A643FF44B5B895839558BA01EFF780A82E`；SubmitItemUpdate OK；11 语公告成功 11 失败 0；主提交恢复默认；`--info` Public size 1904067。未实机验证（需玩家在经销商档验收声望阵营与李北文收购）。
+- 备份：`_backup\DistributorSuppliers.cs.bak-20261219-faction`。

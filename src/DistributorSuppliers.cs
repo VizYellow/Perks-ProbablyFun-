@@ -675,7 +675,11 @@ namespace TraitsProbablyFun
             c.identifier = identifier;
             c.displayName = LocHelper.GetLocalizedClientName(nameLocKey);
             c.spriteName = spriteName;
-            c.clientFaction = "FACTION_BLACK_MARKET";
+            // owner 2026-12-19：李北文 / 乔治奥 / 屠夫的声望阵营改用原版对应客户的交易声望类型
+            // （三人在原版都是 FACTION_LOWER_LEVEL：StoreClientListWanted.cs:139/201/1092、
+            //  StoreClientUniqueList.cs:71/116/161/195/249 等），不再一律按黑市；
+            //  13区卡特尔仍保留黑市。
+            c.clientFaction = isCartel ? "FACTION_BLACK_MARKET" : "FACTION_LOWER_LEVEL";
             c.isBargainAvailable = false;
             c.clientIntent = StoreClient.ClientIntent.SELLNBUY;
             c.wholesaleDiscount = WholesaleDiscount;   // -20%：owner 2026-12-14「批发-20%是对的，不用删」
@@ -865,9 +869,19 @@ namespace TraitsProbablyFun
 
         private static StoreClient CreateLiCourier()
         {
-            return MakeCourier(LiClientId, "name_li_bei_wen", "wanted6",
+            var c = MakeCourier(LiClientId, "name_li_bei_wen", "wanted6",
                 "dsp_li_deliver_1", "dsp_li_deliver_2", "dsp_li_done",
                 LiBeiWenNumber, DeliverLiStock);
+            // owner 2026-12-19：李北文卖的是自己制作的化学药品；像原版阿希什
+            // （CreateCourrierChem，StoreClientListSupplier.cs:197）一样，也收购化学用品。
+            try
+            {
+                if (c.clientBuyingTagList == null) c.clientBuyingTagList = new List<string>();
+                if (!c.clientBuyingTagList.Contains("CHEMICAL_SUPPLIES"))
+                    c.clientBuyingTagList.Add("CHEMICAL_SUPPLIES");
+            }
+            catch { }
+            return c;
         }
 
         private static StoreClient CreateCartelCourier()
