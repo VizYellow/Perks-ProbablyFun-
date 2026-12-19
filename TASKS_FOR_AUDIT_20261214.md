@@ -384,3 +384,27 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
   ② 建在垃圾场上：暗格扩容 10×10、倾倒容器整体搬、暗格满时销毁不回柜台（`630cd43` / `1becfe0`）；
   ③ 肖申克 × 更合理的广告牌/灯牌：挂件计入展示柜价值与件数（`2e66a9f`）；
   ④ 特质筛选：重置按钮移到搜索框右侧 3px、修「点所有不重置」（`3acab22`）。
+
+## 附：0.9.937 热修已发版（2026-12-19 上午，标记 RELEASE-09937）
+
+**0.9.936 被模组扫描器整包拒载 → 订阅者根本进不了游戏。**
+
+- 线上报错（玩家/owner 侧）：`更多特质：可能是神人未通过模组扫描检查：reflection-external:
+  TraitsProbablyFun.ShawshankShowcase.BillboardItems -> AccessTools.Field on a computed type`。
+  开发者模式日志是 `loaded although the scan refused it`，所以本地一直没暴露；订阅者是**直接拒绝激活**。
+- 根因（读游戏 `ModScanner.cs:1472-1512 TryResolveTypeSource` 确认）：扫描器要求
+  `AccessTools.Field/Method/Property` 的第一个参数是**静态可解析的类型** —— `typeof(X)`，
+  或 `TypeByName("字面量")` / `Type.GetType("字面量")` 且字面量**就写在参数表达式里**。
+  `BillboardItems()` 先把 `AccessTools.TypeByName("…")` 的结果存进静态字段 `_billboardStorageType`，
+  再把**变量**传给 `AccessTools.Field` ⇒ 判成 computed type ⇒ `allowCapability:false`（声明能力也没用）。
+- 改法（`src/ShawshankShowcase.cs`）：改成字面量 `AccessTools.Field("PawnshopBillboards.HangingStorage:Inventory")`；
+  `TypeByName("…")` 只留作「对方 mod 在不在」的存在性判断。删掉 `_billboardStorageType` 字段。功能等价。
+- 验证：`build.ps1` 0 警告 0 错误（287 目标 / 479 属性块）；**实机启动游戏**读 `Player.log`：
+  `[ModLoader] 更多特质：可能是神人: 108 item sprite(s) / 12 locale(s), 7332 entries / 1 sound(s) loaded`，
+  且全文不再有 `scan refused` / `reflection-external` 行（0.9.936 那行已消失）。
+- 发版：manifest **0.9.937**；`SubmitItemUpdate -> k_EResultOK`，线上 `--info` size **1897931**
+  = 本地 content 124 文件字节；DLL SHA256 **6B3F6088DABCDDFACC28737816D225A84DFFCAB6AD52A6C8AFB9500D36F6CF3B**；
+  已 `-Deploy` 进游戏 `Mods\TraitsProbablyFun`；`build\out` 同步（124 文件 / 1897931 字节 / md5 清单重算）。
+- 公告：`workshop.json` + `changeNote.txt` 前置 0.9.937 中英热修说明，12 语 `changenotes\*.txt` 已前置
+  （脚本 `_tools\bump-09937-hotfix.py`）。
+- ⚠ 教训：`mod\manifest.xml.bak-*` 曾被 robocopy 带进 content（多 1 个文件），已清掉；以后 bump 备份别放 `mod\`。
