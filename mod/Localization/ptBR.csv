@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Jornais agora contam como agente de fluxo, lev
 dsp_newspaper_recipe_taste,Pouco Apetitoso
 dsp_newspaper_recipe_tooltip_flux,"Agente de fluxo (Básico): um aditivo prático que aumenta a pureza do minério de metal quando usado durante a fundição. É consumido no processo."
 dsp_newspaper_recipe_tooltip_yeast,"Levedura sintética: uma substância ilegal que pode substituir a levedura para produzir vinho levemente cancerígeno a um custo muito baixo. Só precisa de água."
-dsp_mortgage_description,"Voce compra a loja no inicio com uma divida de 7000 creditos. Ela e paga em 14 semanas, 500 creditos por semana."
+dsp_mortgage_description,Voce compra a loja no inicio com uma divida de 7000 creditos.
 dsp_self_built_name,"Construção Própria"
 dsp_self_built_description,"Você já é dono do imóvel desde o início, mas o custo base de energia e limpeza passa a ser 10 créditos, mais 5 para cada nível de dificuldade acima da dificuldade base. Você precisa de 2000 créditos para resolver a disputa imobiliária e obter a escritura."
 dsp_selfbuilt_dispute_paid,Aqui estão 2000 créditos. A escritura é minha.
@@ -84,7 +84,7 @@ dsp_mortgage_name,Hipoteca
 dsp_no_questions_name,"Sem Perguntas"
 dsp_no_questions_description,"As etiquetas de roubado e contrabando são removidas de todos os itens. As inspeções são removidas. Este save não pode completar a conquista “Clean Hands”."
 dsp_share_cigarette_name,"Compartilhar o Cigarro"
-dsp_share_cigarette_description,Voce pode compartilhar um maco de cigarros com um cliente: +50+10% de orcamento, +0.6 de multiplicador de reputacao comercial e 5% de bonus comercial. Cigarros genuinos dao o dobro dos falsos.
+dsp_share_cigarette_description,Voce pode compartilhar um maco de cigarros com um cliente para ganhar 5% de bonus comercial e aumentar o orcamento dele em 30%. Cigarros genuinos dao o dobro dos falsos.
 dsp_share_cigarette_bonus_buy,Compartilhar cigarro
 dsp_share_cigarette_bonus_sell,Compartilhar cigarro
 dsp_share_cigarette_no_customer,Atenda um cliente primeiro, depois compartilhe um cigarro.
@@ -153,7 +153,7 @@ dsp_picky_customers_description,Os clientes fazem pedidos mais incomuns.
 dsp_harsh_bargain_name,Intimidar os Clientes
 dsp_harsh_bargain_description,Você perde 2 de Reputação quando chama um cliente e não fecha negócio.
 dsp_silvertongue_name,Lábia de Prata
-dsp_silvertongue_description,Maior chance de aumentar precos, e a perda de reputacao por aumento de precos e reduzida pela metade. A reputacao ganha com descontos aumenta pela metade.
+dsp_silvertongue_description,A chance de aumentar precos aumenta em 20%, e a perda de reputacao por aumento de precos e reduzida pela metade. A recompensa de reputacao e o aumento de orcamento por descontos aumentam pela metade.
 dsp_snack_addiction_menu,Comer
 # O informante de Wilde: falas do telefone (reconstruídas)
 # O informante de Wilde: falas do telefone (reconstruídas)
@@ -588,6 +588,12 @@ dsp_mysophobia_name,Misofobia
 dsp_mysophobia_description,"Você não pode escolher traços negativos. Graças a um curso de meditação, você já purificou corpo e mente. Por causa do anúncio de um patrocinador, este traço é exibido como um traço positivo."
 dsp_low_interest_loan_name,Empréstimo de juros baixos
 dsp_low_interest_loan_description,O limite inferior dos seus pontos de crédito é -500 em vez de 0. Saldos de pontos de crédito abaixo de 0 geram 10% de juros diários.
+dsp_quit_gambling_name,Parar de apostar
+dsp_quit_gambling_description,Remove o conteúdo de loteria. Você ganha 5 de sorte. Seu limite de espaços de vantagens iniciais aumenta em 1.
+dsp_curator_name,Curador
+dsp_curator_description,A vitrine ganha uma linha e uma coluna adicionais.\nOs clientes atraídos por placas e pela vitrine têm 25% mais orçamento e mercadorias.
+dsp_kick_the_monkey_name,Chutar o macaco
+dsp_kick_the_monkey_description,"Sempre que uma vantagem negativa for removida, você ganha 100 de Favor do Wild e 1% de bônus comercial (máximo de 5%)."
 dsp_ration_courier_hello,A ração de comida desta semana chegou. Você tem {0} de cota restante. Quanto quer comprar?
 dsp_ration_courier_again,Mais alguma coisa? Ainda restam {0} de cota.
 dsp_ration_choice_none,"Não, obrigado"

@@ -38,7 +38,7 @@ dsp_newspaper_recipe_description,报纸现在被视为助熔剂、合成酵母�
 dsp_newspaper_recipe_taste,难以下咽
 dsp_newspaper_recipe_tooltip_flux,助熔剂（基础）：实用的添加剂，在冶炼时使用可提高金属矿石的纯度。会在过程中被消耗。
 dsp_newspaper_recipe_tooltip_yeast,合成酵母：一种非法物质，可以用来代替酵母，以极其廉价的方式生产带有轻微致癌性的酒。只需加水即可。
-dsp_mortgage_description,开局以7000债务买下店铺。这笔债务分14周偿还，每周500信用点，直到还清。
+dsp_mortgage_description,开局以7000债务买下店铺。
 dsp_self_built_name,自建房
 dsp_self_built_description,初始拥有店铺，但是供电和清洁服务的基础费用变为10信用点，每比基础难度提高一个难度额外增加5信用点。你需要2000信用点处理房产纠纷以获得房产证。
 dsp_selfbuilt_dispute_paid,这是2000信用点，房产证归我了。
@@ -83,7 +83,7 @@ dsp_mortgage_name,房贷
 dsp_no_questions_name,莫问来路
 dsp_no_questions_description,移除所有物品的赃物和违禁品标签。移除搜查。本存档不能完成“干净的手”成就。
 dsp_share_cigarette_name,有烟同享
-dsp_share_cigarette_description,你可以和顾客分享一包烟来增加其50+10%预算和0.6交易声望倍率并获得5%交易奖励。正品烟会提供两倍于赝品的好处。
+dsp_share_cigarette_description,你可以和顾客分享一包烟来获得5%交易奖励并增加30%的顾客预算。正品烟会提供两倍于赝品的好处。
 dsp_share_cigarette_bonus_buy,有烟同享
 dsp_share_cigarette_bonus_sell,有烟同享
 dsp_share_cigarette_no_customer,先接待一位顾客，再分享香烟。
@@ -152,7 +152,7 @@ dsp_picky_customers_description,顾客会更多提出偏门要求。
 dsp_harsh_bargain_name,店大欺客
 dsp_harsh_bargain_description,呼叫顾客却未达成交易时，失去2声望。
 dsp_silvertongue_name,油嘴滑舌
-dsp_silvertongue_description,提高涨价成功率，减半涨价带来的声望损失。提高一半让价带来的声望奖励。
+dsp_silvertongue_description,涨价成功率增加20%，减半涨价带来的声望损失。提高一半让价带来的声望奖励和预算加成。
 dsp_snack_addiction_menu,吃掉
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
@@ -586,6 +586,12 @@ dsp_mysophobia_name,洁癖
 dsp_mysophobia_description,无法选择负面特质。因为通过冥想课程，你已经净化了身心。由于赞助商的广告，本特质显示为正面特质。
 dsp_low_interest_loan_name,低息贷款
 dsp_low_interest_loan_description,你的信用点下限为 -500 而非 0 点。低于 0 点的信用点余额会产生 10% 的日利息。
+dsp_quit_gambling_name,戒赌
+dsp_quit_gambling_description,移除彩票内容。获得5点幸运。初始特性槽位上限增加一个。
+dsp_curator_name,策展人
+dsp_curator_description,展示柜额外增加一行一列。\n灯牌和展示柜吸引的顾客预算和货物增加25%。
+dsp_kick_the_monkey_name,康复
+dsp_kick_the_monkey_description,每当一个负面特质被移除，获得100点王尔德的恩惠和1%交易奖励（最多5%）。
 dsp_ration_courier_hello,这周的食品配给到了，您还有{0}食品配额。请问你要购买多少？
 dsp_ration_courier_again,还有需要吗？您还有{0}食品配额。
 dsp_ration_choice_none,不用了

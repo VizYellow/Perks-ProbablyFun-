@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Les journaux comptent désormais comme fondant
 dsp_newspaper_recipe_taste,Fadeur
 dsp_newspaper_recipe_tooltip_flux,"Fondant (basique) : un additif pratique qui augmente la pureté du minerai métallique lorsqu'il est utilisé pendant la fonte. Il est consommé dans l'opération."
 dsp_newspaper_recipe_tooltip_yeast,"Levure synthétique : une substance illégale qui remplace la levure pour brasser à très bas prix un vin légèrement cancérigène. Il ne lui faut que de l'eau."
-dsp_mortgage_description,"Vous achetez le magasin au debut avec une dette de 7000 credits. Elle se rembourse sur 14 semaines a 500 credits par semaine jusqu'a extinction."
+dsp_mortgage_description,Vous achetez le magasin au debut avec une dette de 7000 credits.
 dsp_self_built_name,"Autoconstruit"
 dsp_self_built_description,"Vous êtes propriétaire des lieux dès le départ, mais le coût de base de l'électricité et de l'entretien passe à 10 crédits, plus 5 par niveau de difficulté au-dessus de la difficulté de base. Il vous faut 2000 crédits pour régler le litige immobilier et obtenir l'acte de propriété."
 dsp_selfbuilt_dispute_paid,Voici 2000 crédits. L'acte est à moi.
@@ -84,7 +84,7 @@ dsp_mortgage_name,Hypothèque
 dsp_no_questions_name,"Sans poser de questions"
 dsp_no_questions_description,"Les étiquettes « volé » et « contrebande » sont retirées de tous les objets. Les inspections sont supprimées. Cette partie ne peut pas débloquer le succès « Clean Hands »."
 dsp_share_cigarette_name,"Partage de clope"
-dsp_share_cigarette_description,Vous pouvez partager un paquet de cigarettes avec un client : +50+10% de budget, +0.6 de multiplicateur de reputation commerciale et 5% de bonus commercial. Les vraies cigarettes donnent le double des fausses.
+dsp_share_cigarette_description,Vous pouvez partager un paquet de cigarettes avec un client pour obtenir un bonus commercial de 5% et augmenter son budget de 30%. Les vraies cigarettes donnent le double des fausses.
 dsp_share_cigarette_bonus_buy,Partage de cigarette
 dsp_share_cigarette_bonus_sell,Partage de cigarette
 dsp_share_cigarette_no_customer,Servez d'abord un client, puis partagez une cigarette.
@@ -153,7 +153,7 @@ dsp_picky_customers_description,Les clients font plus souvent des demandes inhab
 dsp_harsh_bargain_name,Malmener les clients
 dsp_harsh_bargain_description,Vous perdez 2 points de réputation lorsque vous faites venir un client et ne parvenez pas à conclure la vente.
 dsp_silvertongue_name,Langue d'argent
-dsp_silvertongue_description,Meilleure chance d'augmenter les prix, et la perte de reputation due aux hausses de prix est reduite de moitie. Le gain de reputation des remises est augmente de moitie.
+dsp_silvertongue_description,La chance d'augmenter les prix augmente de 20%, et la perte de reputation due aux hausses de prix est reduite de moitie. Le gain de reputation et l'augmentation du budget accordes par les remises sont augmentes de moitie.
 dsp_snack_addiction_menu,Manger
 # L'informateur de Wilde : répliques téléphoniques (reconstruites)
 # L'informateur de Wilde : répliques téléphoniques (reconstruites)
@@ -588,6 +588,12 @@ dsp_mysophobia_name,Manie de la propreté
 dsp_mysophobia_description,"Vous ne pouvez pas choisir des traits négatifs. Grâce à un cours de méditation, vous avez déjà purifié votre corps et votre esprit. En raison de la publicité d'un sponsor, ce trait s'affiche comme un trait positif."
 dsp_low_interest_loan_name,Prêt à taux réduit
 dsp_low_interest_loan_description,Votre plancher de points de crédit est de -500 au lieu de 0. Les soldes de points de crédit inférieurs à 0 génèrent 10 % d'intérêts quotidiens.
+dsp_quit_gambling_name,Arrêter de jouer
+dsp_quit_gambling_description,Supprime le contenu de loterie. Vous gagnez 5 de chance. Votre limite d'emplacements d'avantages augmente de 1.
+dsp_curator_name,Conservateur
+dsp_curator_description,La vitrine gagne une ligne et une colonne supplémentaires.\nLes clients attirés par les enseignes et la vitrine ont 25 % de budget et de marchandises en plus.
+dsp_kick_the_monkey_name,Décrocher le singe
+dsp_kick_the_monkey_description,"Chaque fois qu'un avantage négatif est retiré, vous gagnez 100 faveurs de Wild et 1% de bonus commercial (maximum 5%)."
 dsp_ration_courier_hello,La ration de nourriture de cette semaine est arrivée. Il vous reste {0} de quota. Combien voulez-vous acheter ?
 dsp_ration_courier_again,Autre chose ? Il vous reste {0} de quota.
 dsp_ration_choice_none,Non merci

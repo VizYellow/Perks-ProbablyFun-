@@ -38,7 +38,7 @@ dsp_newspaper_recipe_description,"Newspapers now count as a flux agent, syntheti
 dsp_newspaper_recipe_taste,Unappetizing
 dsp_newspaper_recipe_tooltip_flux,"Flux agent (Basic): a practical additive that raises the purity of metal ore when used while smelting. It is consumed in the process."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetic yeast: an illegal substance that can replace yeast to brew slightly carcinogenic wine very cheaply. Water is all it needs."
-dsp_mortgage_description,"You buy the store at the start of the run with a 7000 credit debt. It is paid off over 14 weeks at 500 credits per week until it is cleared."
+dsp_mortgage_description,You buy the store at the start of the run with a 7000 credit debt.
 dsp_self_built_name,"Self-Built"
 dsp_self_built_description,"You own the property from the start, but the base cost of power and janitorial services becomes 10 credits, plus 5 more for each difficulty step above the base difficulty. You need 2000 credits to settle the property dispute and obtain the deed."
 dsp_selfbuilt_dispute_paid,Here are 2000 credits. The deed is mine.
@@ -83,7 +83,7 @@ dsp_mortgage_name,Mortgage
 dsp_no_questions_name,"No Questions Asked"
 dsp_no_questions_description,"Stolen and contraband tags are removed from every item. Inspections are removed. This save cannot complete the ""Clean Hands"" achievement."
 dsp_share_cigarette_name,"Share the Smoke"
-dsp_share_cigarette_description,You can share a pack of cigarettes with a customer to raise their budget by 50+10% and their trade reputation multiplier by 0.6, and gain a 5% trade bonus. Genuine cigarettes give twice the benefit of fakes.
+dsp_share_cigarette_description,You can share a pack of cigarettes with a customer to gain a 5% trade bonus and increase their budget by 30%. Genuine cigarettes give twice the benefit of fakes.
 dsp_share_cigarette_bonus_buy,Share the Smoke
 dsp_share_cigarette_bonus_sell,Share the Smoke
 dsp_share_cigarette_no_customer,Serve a customer first, then share a cigarette.
@@ -152,7 +152,7 @@ dsp_picky_customers_description,Customers make more unusual demands.
 dsp_harsh_bargain_name,Bully the Customers
 dsp_harsh_bargain_description,Lose 2 reputation when you call a customer over and fail to close a deal.
 dsp_silvertongue_name,Silver Tongue
-dsp_silvertongue_description,Higher chance to raise prices, and the reputation loss from raising prices is halved. The reputation gain from giving discounts is increased by half.
+dsp_silvertongue_description,The chance to raise prices is increased by 20%, and the reputation loss from raising prices is halved. The reputation gain and budget increase from giving discounts are increased by half.
 dsp_snack_addiction_menu,Eat
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
@@ -587,6 +587,12 @@ dsp_mysophobia_name,Mysophobia
 dsp_mysophobia_description,"You cannot pick negative traits. Thanks to a meditation course, you have purified your body and mind. Due to a sponsor's advertisement, this trait is displayed as a positive trait."
 dsp_low_interest_loan_name,Low-interest loan
 dsp_low_interest_loan_description,Your credit point floor is -500 instead of 0. Credit point balances below 0 accrue 10% daily interest.
+dsp_quit_gambling_name,Quit Gambling
+dsp_quit_gambling_description,Removes lottery content. Gain 5 luck. Your starting perk slot limit increases by 1.
+dsp_curator_name,Curator
+dsp_curator_description,The display case gains an extra row and column.\nCustomers attracted by signs and the display case have 25% more budget and goods.
+dsp_kick_the_monkey_name,Kick the Monkey
+dsp_kick_the_monkey_description,"Whenever a negative trait is removed, gain 100 Wilde's Favor and a 1% trade bonus (up to 5%)."
 dsp_ration_courier_hello,This week's food ration has arrived. You have {0} food quota left. How much would you like to buy?
 dsp_ration_courier_again,Anything else? You still have {0} food quota.
 dsp_ration_choice_none,"No, thanks"

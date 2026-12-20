@@ -498,3 +498,45 @@ content 差额已用 content-only 上传推齐（线上 `size` == 本地）；0.
 - 分类口径：采用游戏内「特性分类 v2」的 PerkCategories（145 条映射）的第一个命中组；9 条未在映射里的新特质归「未分类」（无人深空、瓷娃娃、碟中谍、公民义务、多充多送、杰克逊大专、配给站分站、洁癖、低息贷款）。英文分类名：Old World / Networking / Rising Fame / Penny Pinching / Shady Deals / Yourscraft / Night Shift / Misc。
 - 英文独立帖 `239417339073016448`：https://steamcommunity.com/workshop/filedetails/discussion/3834226532/239417339073016448/ 。标题「MOD Perks (sorted by point value) — easy for new and veteran players to browse」。英文正文 16757 字，作为新主题被 Steam 以「error creating a new topic: 2」拒绝（过长）；改为 4 段：主帖 +3~+1 点（4083 字），3 条回复依次 0 点 / -1 点 / -2~-4 点 + footer。发完后置顶成功，讨论列表可见两条置顶。
 - 文本来源：英文名/描述来自 `mod\Localization\en.csv` 的 `<id>_name` / `<id>_description`，106 条无缺失。
+
+## 附：2026-12-20 候选（未发版，manifest 仍 0.9.942）：三条新特质 + 五条反馈 + 特性帖恢复 [*]
+
+- **三条新特质**（owner 2026-12-20 设计稿，12 语 CSV + 图标已补齐；`id 105 个 / 每份 617 键 / 图标 105 张`）：
+  - 戒赌 `dsp_quit_gambling` 0 中性（`cost=0, NEUTRAL, extraPerkSlots:1`）：移除彩票内容（彩票/过期彩票/刮刮乐/刮刮乐叠/彩票说明/赌徒硬币 6 类物品 + 每周开奖总闸，`QuitGambling.cs`）；幸运 +5（ModData 账本防重复）；`extraPerkSlots` +1。
+  - 策展人 `dsp_curator` -1 绿（`cost=1, POSITIVE`）：展示柜 7×5 → 8×6，升级后各 +1 行 1 列（8×6→9×7、9×7→10×8）；展示柜/灯牌顾客预算 +25%，灯牌供应商上架货物 ceil(×25%)（`Curator.cs`）。
+  - 康复 Kick the Monkey `dsp_kick_the_monkey` -1 绿（`cost=1, POSITIVE`）：原版 `StartingPerk.RemovePerk` 移除 NEGATIVE 时 +100 王尔德恩惠、+1% 交易奖励，封顶 5%（`RehabKickMonkey.cs`）。
+  - 注册：`StartingOptions.cs` 常量 + PerkIds + AddPerk；`StarCrossed.AmbitionWhitelist` 加了三个 id（门禁要求）；`Plugin.cs` 加 Curator.Ensure(开门/读档) 与 RehabKickMonkey.RefreshAfterLoad(读档)。12 份本地化在 `dsp_low_interest_loan_description` 后各 +6 行；图标 `mod\Textures\Items\dsp_{quit_gambling,curator,kick_the_monkey}.png`（32×32，白字形，24×24 安全框）。
+- **水果电池**：`src\FruitBattery.cs` 新增隐藏效果 —— 电池取电实际消耗每满 40 千卡 → `unitValue` -1（累计/向下取整/由物品标签 `DSP_FRUIT_BATTERY_CONSUMED_KCAL_INT` 持久化）；可见描述/CSV 未改。
+- **反馈修复**：
+  - 装修首周派送：`StablePartnership.WeekdayOf` 负模 → 正模 `((d%7)+7)%7`（-6 开局时周二 -5、周五 -2 可命中）。
+  - 配给站分站：`RationBranch` 改按周记账 + 当周补排（WeekIndex/WeekMonday），按 id 判在场，Served 写周键，TickWeek 按周去重并兼容老档（防多结算）。
+  - 随叫随到：`SummonAnytime` 的 QueuePrefix 从「仅 OPEN 接管」改为「仅 CLOSED 放行」，MORNING 拨号先挂起，`OpenShutter` Postfix 清；新存档在挂起后自动存档不丢。
+  - 额外供货商总计：`DistributorSuppliers` 的 `BulkExtraSupplierBuildPatch` 后新增 `ExtraSupplierRefreshTotalDisplay`，把总计重写为整柜合计（原版 0.9.940 bug 只改按钮没改总计行）；批发档第一数字同改。
+  - 报亭：`NewspaperStand.GrantPapers` 改回前柜优先（主格兜底），`NewspaperStandPlacement` 加 `GraphUtils.CanAccept` 防满柜销毁。**owner 2026-12-20 否决旧档迁移**：`OnGameLoaded` 把旧档主格报纸搬前柜的实现已整段撤销；不再搬动存档里的既有报纸。
+- 构建：`build.ps1 -Deploy` + 再跑 `build.ps1` → **0 警告 0 错误**，全部门禁通过（harmony 297 目标 / 506 属性块、496 方法、白名单 109 个 AddPerk、reflection 6 处、设计稿/CSV/图标对齐）；mod / content / build\out / 游戏 Mods 四处 DLL 一致，SHA256 `EE5165900ADC71BC88CB2D35A6F220E1470328622338BDA04195B29A24A6921B`（1005568 B）；content 1930856 字节。
+- **未做**：未 bump manifest（仍 0.9.942）、未上传工坊、未 commit；特性帖仍是 106 条 v0.9.942（未加 3 个新特质）；旧「简介删特质 → 链接」仍未做。其它 raw `%7` 周常（Godzilla/TrustFund/Vanessa/StarCrossed…）在装修第一周同样落空，未动。
+- 子代理报告：`_tmp\agent_quit_gambling.md`、`agent_curator.md`、`agent_kick_monkey.md`、`agent_fruitbattery.md`、`agent_feedback_newsstand.md`、`agent_feedback_summon.md`、`agent_feedback_total.md`、`agent_feedbackA.md`。
+
+### 2026-12-20 下午追加（owner 纠正）
+
+- **房贷文案**：owner 指出「这笔债务分14周偿还，每周500信用点，直到还清。」不是原文 → 删除（这句来自 commit cee1368 为解释玩家误解补的），12 语 CSV 全删（只留「开局以7000债务买下店铺。」及译文）；`_tmp/perk_thread_rows2.json`、中/英 v7 帖子正文同步删句并已重发布；两帖匿名回读确认已无该句（英文 oldExtra=False, 106 条）。
+- **报亭**：按 owner 要求撤掉 `OnGameLoaded` 的「旧存档主格当日报纸搬回前柜」整段与新增长日志计数，回归只重盖日期章；`GrantPapers` 仍前柜优先（前柜满了落主格兜底，`GraphUtils.CanAccept` 防销毁）。
+- 重建：`build.ps1 -Deploy` + `build.ps1`，0 警告 0 错误，四处 DLL 哈希一致；最终 SHA256 `EE5165900ADC71BC88CB2D35A6F220E1470328622338BDA04195B29A24A6921B`（1005056 B），content 1930856 字节。
+
+## 附：0.9.943 已发版（2026-12-20 晚）
+
+- 打包 0.9.942 之后的全部候选：三条新特质（戒赌 / 策展人 / 康复 Kick the Monkey，文件与接线见上一节）、水果电池隐藏效果、五条反馈修复（装修首周派送员、配给站按周、随叫随到开店前挂起、额外供货商总计、报亭新配送前柜优先且不迁移旧档）、房贷描述 12 语删句。
+- owner 2026-12-20 下午最新文案/数值：
+  - **油嘴滑舌**：涨价成功率 +20%（原效果保留）、涨价声望损失减半、让价声望奖励 +50%；新增让价预算加成 +50%（`Silvertongue.DiscountBudgetBoostPatch`，在 `BargainUIManager.OfferDiscount` 成功后按本次 `GetBudget()` 实际增量的 50% 再 `ModBudget`，不走 `ApplyBudgetModifier` 倍数链）。12 语描述同步。
+  - **有烟同享**：赝品预算 +30%、交易奖励 +5%，正品翻倍（+60% / +10%）。旧固定 +50/+100 预算、+0.6/+1.2 交易声望倍率已清零；另停用旧 `TradeRepBonusPatch`（它还会用同一个 `_tradePct` 把声望结算值再放大，与新描述不符）；交易奖励仅由 Market 段 ItemFeature 提供。12 语描述同步。
+  - **敏锐嗅觉**：议价明细只显示特质名，不再自己拼「×N」；百分比由游戏 `ItemFeature.GetPublicDisplay()` 自动写（实际为 `-敏锐嗅觉 (+N%)`）。
+  - **囤货居奇**：cost 3 → 4（显示 -4），正面不变。
+  - 12 语 CSV 的油嘴滑舌 / 有烟同享描述用**逐行整行替换**重做（上次 csv 模块回写导致全文引号变动已回滚；备份 `_backup\loc-20261220-traitspec-retry`）。每份 CSV 只改这 2 行；相对 HEAD 每份 +9/-3 行（3 条新特质的 6 行 + 两条新描述 + 房贷、旧描述删除）。
+- owner 新需求（本轮）：经销商专精在**王尔德的人脉网络**解锁「酿酒」（`WINEMAKER`）或「枪匠」（`RETIRED_GUNSMITH`）行业升级项后，应立即得到退休酿酒师 / 退休枪匠电话。
+  - 根因：两行映射纲早已在 `DistributorJobPhones.Rows`，但 `EnsureRegistered` 只由开局 / 读档 / 每日开门时的 `EnsureUnlocks` 调用，没订阅 `ModHook.OnNetworkUpgradeUnlocked` — 白天解锁要等下次开门/读档才出现电话。
+  - 修复：`DistributorJobPhones.OnNetworkUpgradeUnlocked(string)` 幂等调 `EnsureRegistered`；`Plugin` 订阅 / `OnDisable` 取消订阅。`WINEMAKER` 是「退休酿酒师」、`BREWER` 是「红魔鬼酿酒厂 Introduction」两者不同（已核实本地化 `resc\loc-zh.tsv`），未改 Rows。备份 `_backup\*.bak-20261220-phone`。
+- 特性帖 v10：中文主帖 + 英文主帖及 3 条回复都更新为 **109 条 / v0.9.943**（-4→+3 8 档，每档条数 3/3/9/38/31/14/7/4），三条新特质入表、囤货居奇移入 -4、油嘴滑舌/有烟同享新描述上线，`[*]`、h3 正/中/负、无分类标题结构保持；两帖仍置顶。脚本/数据 `_tmp\gen_thread_body_v10.py`、`perk_thread_rows3.json`、`perk_thread_body_v10_{zh,en}.txt`、`perk_thread_en_v10_part1..4.txt`；顺手修复 v9 英文生成器读 CSV 被未加引号的逗号截断的 12 条描述（v10 改首逗号切分）。报告 `_tmp\trait_thread_v10_report.md`。
+- 工坊简介 12 语改版：删掉特质全表，开头与特质段写 **109**，简繁→中文帖、其余 10 语→英文帖的置顶帖链接；默认 `workshop.json.description` 同步为英文版（7734 → 1441 字符）。改动的是 `workshop\DeepSpacePawnshop\desc-lang\*.txt` 与 `workshop.json.description`，`.title.txt` 未动；备份 `_backup\desc-lang-20261220\`。已上传 `--desc-lang`（13 成功）。
+- 构建 / 发版：manifest **0.9.943**；`build.ps1 -Deploy` **0 警告 0 错误**（harmony 298 目标 / 506 属性块、496 方法、id 105 / CSV 每份 617 键 / 图标 105、whitelist 109 AddPerk、reflection 6 处）；mod / content / build\out / 游戏 Mods 四处一致：**127 文件 / 1931021 字节**，DLL SHA256 `855DEF7386E7F4F9117B826B51F5A1834F3534C7B0D9581BC6C03B8E5B4B0823`（1005056 B）。修复后重新 `audit-release-parity.py` OK（警告是编译前旧副本，同步后已清）。未实机测试。
+- 上传：`--id 3834226532 -w ...` 主提交 k_EResultOK；`--note-lang ... --note-only` 成功 11 失败 0；`--desc-lang ...` 成功 13 失败 0；再跑主提交恢复默认中英公告 k_EResultOK。`--info`：Public，size **1931021**；english descLen 1441，schinese 734，其余 10 语均降到 ~700–1900。自述 `TASKS` 用 `git commit` 归档。
+- 注：改动包含 `SharedCigarette.cs` 的 TradeRepBonusPatch 删除（code-verifier 复核发现）、`Silvertongue` 预算补丁（复核过 OfferDiscount 路径、GetBudget/ModBudget public、无重复乘）；尚未在游戏里点验。

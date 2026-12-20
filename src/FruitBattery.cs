@@ -34,6 +34,14 @@ namespace TraitsProbablyFun
         /// <summary>1 千焦电力 = 10 千卡营养。</summary>
         internal const int NutritionPerKj = 10;
 
+        /// <summary>
+        /// 隐藏效果（owner 2026-12-20）：每累计消耗 40 千卡营养 → 这件物品的价值（unitValue）-1 信用点。
+        /// 不显示给玩家：只改数值，不加本地化/UI 文案。
+        /// 累计值存在物品自身的 `state` 标签里，随存档的 SaveItemNode.itemState 一起持久化。
+        /// </summary>
+        internal const int KcalPerValuePoint = 40;
+        internal const string ConsumedKcalTag = "DSP_FRUIT_BATTERY_CONSUMED_KCAL_INT";
+
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkFruitBattery);
 
@@ -51,6 +59,58 @@ namespace TraitsProbablyFun
         {
             FoodItemHelper.SetCalories(item, value < 0 ? 0 : value);
         }
+
+        /// <summary>
+        /// 电池取电专用的写热量入口：记下取电前后的热量，只把这次真实减少的千卡计入隐藏效果的累计值。
+        /// 被吃、腐烂、合成等改热量的路径不走这里，不会误算成「作为电池消耗」。
+        /// </summary>
+        private static void SetCaloriesFromPower(GameItem item, int newCalories)
+        {
+            int before = GetCalories(item);
+            SetCalories(item, newCalories);
+            int consumed = before - GetCalories(item);
+            if (consumed > 0) AccountConsumedKcal(item, consumed);
+        }
+
+        private static int GetConsumedKcal(GameItem item)
+        {
+            try
+            {
+                if (item == null || !item.IsTag(ConsumedKcalTag)) return 0;
+                return item.GetTagReadonly(ConsumedKcalTag).GetInt();
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>
+        /// 隐藏效果记账：累计千卡 += 本次实际消耗；累计值每跨过 40 的倍数，unitValue 就减 1。
+        /// 用「跨度」而不是「本次单独取整」，所以余数会带到下一次（累计、向下取整）；
+        /// 标签随物品存读档，读档后不会再扣一次；价值最低到 0（原版 CheckValueSafe 也按 0 兜底）。
+        /// </summary>
+        private static void AccountConsumedKcal(GameItem item, int consumedKcal)
+        {
+            try
+            {
+                int before = GetConsumedKcal(item);
+                int after = before + consumedKcal;
+                item.ModifyTag(ConsumedKcalTag, delegate (TagState s) { s.Enable().SetInt(after); });
+
+                int drop = after / KcalPerValuePoint - before / KcalPerValuePoint;
+                if (drop <= 0) return;
+
+                long oldValue = item.unitValue;
+                long newValue = oldValue - drop;
+                if (newValue < 0) newValue = 0;
+                if (newValue != oldValue) item.SetValue(newValue);
+                DiagSwitch.Log(Plugin.LogTag + " 水果电池：累计消耗 " + after + " 千卡营养，价值 "
+                          + oldValue + " → " + newValue + "（-" + drop + " 信用点）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 水果电池：隐藏价值扣减记账失败 " + e.Message);
+            }
+        }
+
         /// <summary>
         /// owner 定稿：营养果**身上不带任何电量标签**（没有 energy / max_energy），
         /// 机器要电时按「热量 ÷ 10」现场折算。这个补丁只做两件事：
@@ -643,14 +703,14 @@ namespace TraitsProbablyFun
                 // ⚠ 营养见底时**不销毁**：这段代码是在原版取电 / 电池槽逻辑里被调用的，
                 // 槽内 Destroy 会破坏原版对槽位的假设；而且 0 千卡的食物会被原版当坏掉直接清掉。
                 // 让它停在「最后 1 点电」（= NutritionPerKj 千卡），玩家能看到一颗快空了的果子。
-                SetCalories(item, NutritionPerKj);
+                SetCaloriesFromPower(item, NutritionPerKj);
                 if (_emptyLogCount++ < 3)
                 {
                     DiagSwitch.Log(Plugin.LogTag + " 水果电池：营养见底，只够再供 1 点电（" + item.identifier + "）");
                 }
                 return;
             }
-            SetCalories(item, energy * NutritionPerKj);
+            SetCaloriesFromPower(item, energy * NutritionPerKj);
         }
         /// <summary>
         /// owner 定稿：**营养果身上没有任何"电"**——没有 energy / max_energy 标签，
@@ -845,7 +905,7 @@ namespace TraitsProbablyFun
                     __result = true;
                     return false;
                 }
-                SetCalories(gameItem, have - need);
+                SetCaloriesFromPower(gameItem, have - need);
                 __result = true;
                 DiagSwitch.Log(Plugin.LogTag + " 水果电池：供 " + amount + " 电量，营养 " + have + " → "
                           + GetCalories(gameItem) + " 千卡");
@@ -854,7 +914,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 

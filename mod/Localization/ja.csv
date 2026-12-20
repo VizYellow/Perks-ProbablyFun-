@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"新聞は融剤、合成イースト、そし�
 dsp_newspaper_recipe_taste,飲み込みにくい
 dsp_newspaper_recipe_tooltip_flux,"融剤（ベーシック）：精錬時に使うと金属鉱石の純度を高める実用的な添加物。使用すると消費される。"
 dsp_newspaper_recipe_tooltip_yeast,"合成イースト：イーストの代わりに使える違法物質。ごく安価に、わずかに発がん性のある酒を造れる。必要なのは水だけ。"
-dsp_mortgage_description,"開始時に7000クレジットの借金で店を買い取る。借金は14週かけて毎週500クレジットずつ返済する。"
+dsp_mortgage_description,開始時に7000クレジットの借金で店を買い取る。
 dsp_self_built_name,"自前物件"
 dsp_self_built_description,最初から店舗の所有権を持つが、電力と清掃サービスの基本費用は10クレジットになり、基本難易度より1段階ごとに5クレジット加算される。不動産紛争を解決して権利書を得るには2000クレジットが必要。
 dsp_selfbuilt_dispute_paid,ここに2000クレジット。権利書はもらった。
@@ -84,7 +84,7 @@ dsp_mortgage_name,担保ローン
 dsp_no_questions_name,"詮索無用"
 dsp_no_questions_description,"すべての物品から盗品・密輸品のタグが取り除かれる。検査もなくなる。このセーブでは「クリーンハンズ」実績を達成できない。"
 dsp_share_cigarette_name,"煙草のお裾分け"
-dsp_share_cigarette_description,お客とタバコを一箱分け合うと、その予算が50+10%、取引声望倍率が0.6増え、5%の取引ボーナスを得ます。正規品は偽物の2倍の効果があります。
+dsp_share_cigarette_description,お客とタバコを一箱分け合うと、5%の取引ボーナスを得て、その予算が30%増えます。正規品は偽物の2倍の効果があります。
 dsp_share_cigarette_bonus_buy,タバコの共有
 dsp_share_cigarette_bonus_sell,タバコの共有
 dsp_share_cigarette_no_customer,先に客を1人接客してから、煙草を差し出そう。
@@ -153,7 +153,7 @@ dsp_picky_customers_description,客はより珍しい要求を出してくる。
 dsp_harsh_bargain_name,客を泣かせる
 dsp_harsh_bargain_description,客を呼びつけて取引をまとめられなかったとき、評判を2失う。
 dsp_silvertongue_name,弁舌巧み
-dsp_silvertongue_description,値上げの成功率が上がり、値上げによる声望の損失が半分になります。値下げによる声望の獲得が半分増えます。
+dsp_silvertongue_description,値上げの成功率が20%上がり、値上げによる声望の損失が半分になります。値下げによる声望の獲得と予算の増加が半分増えます。
 dsp_snack_addiction_menu,食べる
 # ワイルドの情報屋：電話のセリフ（再構築）
 # ワイルドの情報屋：電話のセリフ（再構築）
@@ -595,6 +595,12 @@ dsp_mysophobia_name,潔癖症
 dsp_mysophobia_description,否定的な特性を選択できません。瞑想コースのおかげで、心身はすでに浄化されています。スポンサーの広告により、この特性は肯定的な特性として表示されます。
 dsp_low_interest_loan_name,低金利ローン
 dsp_low_interest_loan_description,クレジットポイントの下限が 0 ではなく -500 になります。0 未満のクレジットポイント残高には日利 10% が発生します。
+dsp_quit_gambling_name,ギャンブル断ち
+dsp_quit_gambling_description,くじの内容を削除する。幸運を5獲得。開始時のパーク枠上限が1つ増える。
+dsp_curator_name,キュレーター
+dsp_curator_description,陳列ケースが1行1列増える。\n看板と陳列ケースに引き寄せられた客の予算と商品が25%増える。
+dsp_kick_the_monkey_name,猿を蹴る
+dsp_kick_the_monkey_description,ネガティブなパークが1つ外れるたびに、ワイルドの恩寵100と取引ボーナス1%（最大5%）を獲得する。
 dsp_ration_courier_hello,今週の食料配給が届きました。残りの食品配额は{0}です。いくつ買いますか？
 dsp_ration_courier_again,まだ必要ですか？残りの食品配额は{0}です。
 dsp_ration_choice_none,要らない

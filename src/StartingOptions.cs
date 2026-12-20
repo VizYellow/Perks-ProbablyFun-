@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -165,7 +165,7 @@ namespace TraitsProbablyFun
         public const string PerkSummonAnytime = "dsp_summon_anytime";
 
         // ---- #34（owner 2026-11-28）----
-        /// <summary>囤货居奇：事件的价格修正只在对你有利时生效（cost=3，绿/花点）。</summary>
+        /// <summary>囤货居奇：事件的价格修正只在对你有利时生效（cost=4，绿/花点；owner 2026-12-20 削弱为 -4）。</summary>
         public const string PerkCornerMarket = "dsp_corner_market";
         /// <summary>人力成本：人脉网络 + 夜间服务要付的钱 +35%（cost=3，花 3 点，绿）。</summary>
         public const string PerkLaborCost = "dsp_labor_cost";
@@ -201,6 +201,14 @@ namespace TraitsProbablyFun
         public const string PerkMysophobia = "dsp_mysophobia";
         /// <summary>低息贷款：界面显示 -1（花 1 点）⇒ cost = 1，POSITIVE 绿框。现金下限 -500 + 负余额 10% 日利息（见 LowInterestLoan.cs）。</summary>
         public const string PerkLowInterestLoan = "dsp_low_interest_loan";
+
+        // ---- owner 2026-12-20 三条新特质 ----
+        /// <summary>戒赌：0 点（NEUTRAL 黄框）。移除彩票内容，幸运 +5，初始特性槽位上限 +1（见 QuitGambling.cs）。</summary>
+        public const string PerkQuitGambling = "dsp_quit_gambling";
+        /// <summary>策展人：-1（花 1 点，POSITIVE 绿框）。展示柜 +1 行 1 列；灯牌/展示柜顾客预算与货物 +25%（见 Curator.cs）。</summary>
+        public const string PerkCurator = "dsp_curator";
+        /// <summary>康复 Kick the Monkey：-1（花 1 点，POSITIVE 绿框）。每移除一个负面特质 +100 王尔德恩惠 +1% 交易奖励，最多 5%（见 RehabKickMonkey.cs）。</summary>
+        public const string PerkKickTheMonkey = "dsp_kick_the_monkey";
 
         public static readonly string[] PerkIds =
         {
@@ -242,6 +250,8 @@ namespace TraitsProbablyFun
             PerkNoManSky, PerkPorcelainDoll, PerkMissionCovers, PerkCivicDuty, PerkBulkRecharge, PerkJacksonCollege, PerkRationBranch,
             // owner 2026-12-17：洁癖（+1 送点，绿）/ 低息贷款（-1 花点，绿）
             PerkMysophobia, PerkLowInterestLoan,
+            // owner 2026-12-20：戒赌（0）/ 策展人（-1）/ 康复 Kick the Monkey（-1）
+            PerkQuitGambling, PerkCurator, PerkKickTheMonkey,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -623,8 +633,8 @@ namespace TraitsProbablyFun
                 new[] { SpecPerkExclusion.SupplierConnectionId });   // owner 2026-11-26：应为**正面（绿）**，不是负面红
 
             // ---- #34（owner 2026-11-28）----
-            // 囤货居奇：cost=3（花 3 点）→ 界面显示 -3，绿（本质是「不吃对我们不利的事件修正」= 好处）
-            AddPerk(PerkCornerMarket, 3, StartingPerk.StartingPerkType.POSITIVE);
+            // 囤货居奇：cost=4（花 4 点）→ 界面显示 -4，绿（owner 2026-12-20：削弱为 -4）
+            AddPerk(PerkCornerMarket, 4, StartingPerk.StartingPerkType.POSITIVE);
             // 人力成本：负面特质、给 3 点 ⇒ cost=-3 + NEGATIVE → 界面显示 +3，红（owner 2026-12-05：-2 → +3；2026-12-07 纠偏：是「送 3 点的负面特质」，不是「花 3 点的正面特质」，绝对值别反）
             AddPerk(PerkLaborCost, -3, StartingPerk.StartingPerkType.NEGATIVE);
             // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
@@ -683,6 +693,12 @@ namespace TraitsProbablyFun
             AddPerk(PerkMysophobia, -1, StartingPerk.StartingPerkType.POSITIVE);
             // 低息贷款：-1（花 1 点、绿框）→ cost = 1。现金下限 -500 + 负余额 10% 日利息（见 LowInterestLoan.cs）。
             AddPerk(PerkLowInterestLoan, 1, StartingPerk.StartingPerkType.POSITIVE);
+            // 戒赌：0 点（中性黄框），extraPerkSlots=1；幸运 +5 / 移除彩票内容见 QuitGambling.cs。
+            AddPerk(PerkQuitGambling, 0, StartingPerk.StartingPerkType.NEUTRAL, extraPerkSlots: 1);
+            // 策展人：-1（花 1 点、绿框）→ cost = 1。展示柜 +1×1 格；灯牌/展示柜顾客预算与货物 +25%（见 Curator.cs）。
+            AddPerk(PerkCurator, 1, StartingPerk.StartingPerkType.POSITIVE);
+            // 康复 Kick the Monkey：-1（花 1 点、绿框）→ cost = 1。每移除一个负面特质 +100 王尔德恩惠 +1% 交易奖励（最多 5%）。
+            AddPerk(PerkKickTheMonkey, 1, StartingPerk.StartingPerkType.POSITIVE);
             Speculator.ResetSession();
             HarshBargain.ResetSession();
             Silvertongue.ResetSession();
@@ -903,6 +919,8 @@ namespace TraitsProbablyFun
                 WildRation.ResetSession();   // 2026-11-29 P1：静态对账快照换档必须清零，否则跨档虚假 delta 污染恩惠
             if (Has(PerkMeetingRoom)) MeetingRoom.Apply();
                 if (Has(PerkHugeStorage)) HugeStorage.Apply();
+                if (Has(PerkQuitGambling)) QuitGambling.OnNewGame("开局");
+                if (Has(PerkCurator)) Curator.OnNewGame();
                 TrashcanText.Refresh();
 
                 DiagSwitch.Log(Plugin.LogTag + " OnNewGame scenario=" + scenarioId
@@ -992,6 +1010,9 @@ namespace TraitsProbablyFun
                     case PerkSpeculator: Speculator.ApplyLateScale("单发派发"); break;
                     case PerkMeetingRoom: MeetingRoom.Apply(); break;
                     case PerkHugeStorage: HugeStorage.Apply(); break;
+                    case PerkQuitGambling: QuitGambling.OnNewGame(reason); break;
+                    case PerkCurator: Curator.Ensure("单发派发"); break;
+                    case PerkKickTheMonkey: RehabKickMonkey.RefreshAfterLoad("局中获得"); break;
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
                     // 礼拜日：钩子已生效（顾客数），这里补一次「当天是不是礼拜日」的对账 ——
                     // 心灵重编程器若在礼拜日当天拿到它，能立刻补上蒙福与葡萄酒（幂等）。
@@ -1517,8 +1538,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
 
 
 

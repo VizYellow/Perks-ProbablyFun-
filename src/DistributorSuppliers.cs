@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using TMPro;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -1335,6 +1336,8 @@ namespace TraitsProbablyFun
             AccessTools.Method(typeof(NegociationUIManager), "GetNonOwnedBackInvItems");
         private static readonly System.Reflection.MethodInfo _extraSupplierSumNegociatedValueMethod =
             AccessTools.Method(typeof(NegociationUIManager), "SumNegociatedValue", new[] { typeof(List<GameItem>) });
+        private static readonly System.Reflection.FieldInfo _extraSupplierFrameField =
+            AccessTools.Field(typeof(NegociationUIManager), "frame");
 
         internal static bool IsExtraSupplier(StoreClient c)
         {
@@ -1374,6 +1377,88 @@ namespace TraitsProbablyFun
             catch { return 0; }
         }
 
+        /// <summary>
+        /// 2026-12-20 玩家反馈（Repulse）：「额外供货商的交易界面……购买柜台上放多件商品时
+        ///   ‘总计’价格只显示第一件的价格，实际交易的价格和件数没有问题」。
+        /// 根因（反编译 `NegociationUIManager.BuildSelling`，`_dump\game_20261219\_global`）：
+        ///   `bool flag = storeClient.isOfferWholesale && …;`
+        ///   `List<GameItem> list = nonOwnedBackInvItems;`
+        ///   `if (storeClient.isMultiBuyDisabled && nonOwnedBackInvItems.Count > 1)`
+        ///       `list = new List<GameItem> { selectedItem 或 nonOwnedBackInvItems[0] };`
+        ///   `int num = SumNegociatedValue(list);`                 // ← 总计读的是这个被收窄的 list
+        ///   `int num2 = flag ? PlayerStore.Instance.GetWholesalePrice() : 0;`
+        ///   `… FooterLine(… ui_nego_total, Credits(num) …)`（批发档是 `Credits(num) + " / " + Credits(num2) + " (折扣%)"`）
+        /// 0.9.940 的补丁只把主按钮文案/可点状态和 `OnBuyAllClick` 改成了整柜结算，没有动这条
+        /// FooterRow 的文本 ⇒ 没选中任何一件时 `num` 永远是第 1 件的价，而实际扣款
+        /// `BuyMultipleItem(nonOwned)` → 逐件 `BuyItem` → 累加 `GetNegociatedValue()` 是整柜的价。
+        /// 这里只改显示：把原版那一条「总计」的 Value 重新写成整柜合计（口径与
+        /// `ExtraSupplierSumValue(nonOwned)`、`BuyMultipleItem(nonOwned)` 完全一致）。
+        /// **不碰 `isMultiBuyDisabled`、不碰 `OnBuyAllClick` / `BuyMultipleItem` 的结算逻辑。**
+        ///
+        /// 注意：`TabletUI.ClearChildren` 用 `Object.Destroy`（帧末才真正删），同一帧内 Refresh 重建时
+        ///   footer 里会同时留着上一轮的旧 FooterRow 和本轮新建的；新建的永远在后面，
+        ///   所以从后往前找第一条 Label 等于「总计」的 FooterRow。找不到就原样不动（总比乱改文本安全）。
+        /// </summary>
+        private static void ExtraSupplierRefreshTotalDisplay(NegociationUIManager ui, StoreClient storeClient,
+                                                             List<GameItem> nonOwned, int total)
+        {
+            if (ui == null || storeClient == null || nonOwned == null) return;
+            var frame = _extraSupplierFrameField != null
+                ? _extraSupplierFrameField.GetValue(ui) as TabletFrame
+                : null;
+            if (frame == null || frame.footer == null) return;
+
+            string totalLabel;
+            string wholesaleLabel;
+            try
+            {
+                totalLabel = LocHelper.GetLocalizedUI("ui_nego_total");
+                wholesaleLabel = LocHelper.GetLocalizedUI("ui_nego_total_wholesale");
+            }
+            catch { return; }
+
+            TextMeshProUGUI rowLabel = null;
+            TextMeshProUGUI rowValue = null;
+            for (int i = frame.footer.childCount - 1; i >= 0; i--)
+            {
+                var row = frame.footer.GetChild(i);
+                if (row == null || row.name != "FooterRow") continue;
+                var labelT = row.Find("Label");
+                var valueT = row.Find("Value");
+                if (labelT == null || valueT == null) continue;
+                var labelTmp = labelT.GetComponent<TextMeshProUGUI>();
+                var valueTmp = valueT.GetComponent<TextMeshProUGUI>();
+                if (labelTmp == null || valueTmp == null) continue;
+                string lt = labelTmp.text ?? "";
+                if (lt != totalLabel && lt != wholesaleLabel) continue;
+                rowLabel = labelTmp;
+                rowValue = valueTmp;
+                break;
+            }
+            if (rowValue == null) return;
+
+            bool wholesale = storeClient.isOfferWholesale
+                             && EmporiumEntry.Instance.GetAllNonOwendItemCount() != 0;
+            int wholesalePrice = wholesale ? PlayerStore.Instance.GetWholesalePrice() : 0;
+            string text = TabletUI.Credits(total);
+            if (wholesale)
+            {
+                // 与原版 BuildSelling 批发档的 Value 格式逐字一致（第 932 行 num、第 938 行拼接）
+                text += " / " + TabletUI.Credits(wholesalePrice)
+                        + " <color=#" + ColorUtility.ToHtmlStringRGB(TabletStyle.GREEN) + ">("
+                        + storeClient.wholesaleDiscount + "%)</color>";
+            }
+            rowValue.text = text;
+
+            // 原版是在建行时用 `num` 判红；num 现在改成整柜合计后可能跨过阈值，颜色要跟着重判。
+            int cash = PlayerStore.Instance.playerCash;
+            bool red = wholesale ? (total > cash && wholesalePrice > cash) : (total > cash);
+            Color color = red ? TabletStyle.RED : TabletStyle.INK;
+            rowValue.color = color;
+            if (rowLabel != null) rowLabel.color = color;
+            try { TabletUI.AutoSize(rowValue); } catch { }
+        }
+
         [HarmonyPatch(typeof(NegociationUIManager), "BuildSelling")]
         [HarmonyPriority(Priority.Low)]
         internal static class BulkExtraSupplierBuildPatch
@@ -1400,6 +1485,9 @@ namespace TraitsProbablyFun
                     primary.SetLabel(LocHelper.GetLocalizedUI("ui_nego_buy_items", nonOwned.Count));
                     primary.SetInteractable(!storeClient.isRegularSellDisable
                                             && total <= funds && !locked);
+                    // 2026-12-20 修复：原版「总计」是拿被 `isMultiBuyDisabled` 收窄成 1 件的 list 算的，
+                    // 这里改回整柜合计，与实际 `BuyMultipleItem(nonOwned)` 的扣款口径一致。
+                    ExtraSupplierRefreshTotalDisplay(__instance, storeClient, nonOwned, total);
                 }
                 catch (Exception e)
                 {

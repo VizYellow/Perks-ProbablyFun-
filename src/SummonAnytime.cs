@@ -137,6 +137,8 @@ namespace TraitsProbablyFun
         internal static void ResetSummonState()
         {
             try { _inPhoneCall = false; } catch { }    // 跨局静态字段口径（同 §54）
+            // 2026-12-20：新局清掉上一局可能还挂着的补造 id（挂着的是上一局的对象 id，不属于这一局）
+            try { _pendingSummonIds.Clear(); } catch { }
         }
 
         /// <summary>
@@ -145,10 +147,14 @@ namespace TraitsProbablyFun
         /// 原来这里还有一整套「在途商人」对账（#41：读档后 clientStack 不落盘、引用失效要重认人），
         /// 但那只服务于「第二通电话顺延」。2026-11-30 owner 新稿为准删掉顺延后，
         /// 没有任何状态需要跨读档保留，这里只把 `_inPhoneCall` 复位即可。
+        /// 2026-12-20：挂起的召唤 id 以**存档里的 ModData** 为准（QueuePrefix 每次挂起都同步写
+        /// `dsp_summon_pending`）；内存列表可能是上一份存档/上一局残留 → 读档时清空，
+        /// 下次 FlushPendingSummon 会从 ModData 重新读出来（开店前拨号的挂起就靠这个跨读档活下来）。
         /// </summary>
         internal static void OnGameLoaded()
         {
             try { _inPhoneCall = false; } catch { }
+            try { _pendingSummonIds.Clear(); } catch { }
         }
  [HarmonyPatch(typeof(PhoneUIManager), nameof(PhoneUIManager.StartPhoneDialog), new[] { typeof(long) })]
  internal static class PhoneStartPatch
@@ -236,17 +242,23 @@ namespace TraitsProbablyFun
             }
  _inPhoneCall = false;
 
-            // ⚠ 中危修复（程序审计 2026-11-26）：`clientStack` 是 [ES3NonSerializable]
-            //   （StoreClientManager.cs:7-8）→ 只在内存里，夜里/早晨召唤后**过夜或读档就丢**；
-            //   而原版 `QueueFuturClient` 写的是 `futurStoreClientIdQueue/DayQueue`，那两个是
-            //   [ES3Serializable]（PlayerStore.cs:155-159）会落盘。
-            //   所以只在「店里营业中(OPEN)」时才就地招；其它状态一律 return true 交还原版持久队列。
+            // ⚠ 2026-12-20 玩家反馈（关注猫Arc / Repulse）：「开店前拨号，联系人只会继续按照约定时间上门，
+            //   无法立刻上门；开店后再拨号能正常在队列中生成联系人」。根因就在下面这段旧门控：
+            //   · 以前只有营业中(OPEN)才走「立刻上门」；早晨(MORNING，当天尚未开门)直接 return true
+            //     交还原版 QueueFuturClient；
+            //   · 原版对 MORNING 还会把 day 再 +1（PlayerStore.cs:1717-1721），正好抵消当天开门时的那次递减
+            //     → 联系人仍是「明天」到，也就是「继续按约定时间上门」，特质的立刻上门没生效。
+            //   现在 MORNING 也接管：id 先挂进 ModData，等「开门」那一刻再插队首
+            //   （见 OpenShutterFlushPatch；不能在 MORNING 的电话关闭里直接插 clientStack 的原因见
+            //   FlushPendingSummon 里的「MORNING 自动存档 + clientStack 不落盘」注释）。
+            //   只有 CLOSED（按下结束营业后到入睡前）仍交还原版：那一刻 EndDay 刚 DismissClientStack
+            //   （PlayerStore.cs:1939-1946），就地插的队会被清掉；原版按 day 次日开门递补，不丢人。
             try
             {
-                if (__instance.storeState != PlayerStore.StoreState.OPEN)
+                if (__instance.storeState == PlayerStore.StoreState.CLOSED)
                 {
-                    DiagSwitch.Log("随叫随到：当前不是营业中（" + __instance.storeState
-                              + "），改回原版排队（会落盘）");
+                    DiagSwitch.Log("随叫随到：当前已打烊（" + __instance.storeState
+                              + "），改回原版排队（次日开门到，会落盘）");
                     return true;
                 }
             }
@@ -360,7 +372,7 @@ namespace TraitsProbablyFun
 
         private static bool _phoneCloseHooked = true;
 
-        /// <summary>把挂起的召唤真正造出来并插到队首（电话关界面 / 换天时调，幂等）。</summary>
+        /// <summary>把挂起的召唤真正造出来并插到队首（电话关界面 / 换天 / 开门时调，幂等；只有 OPEN 才真正补造）。</summary>
         private static void FlushPendingSummon()
         {
             try
@@ -390,15 +402,32 @@ namespace TraitsProbablyFun
                     return;
                 }
 
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+
+                // ⚠ 2026-12-20：只有营业中(OPEN)才补造并插 clientStack 队首。
+                //   MORNING（开店前拨号）必须把挂起留在 ModData 里等开门：
+                //   AutosaveHelper.GetUnsettledReason 允许 MORNING 自动存档，而 clientStack 是
+                //   [ES3NonSerializable]（StoreClientManager.cs:7-8）不落盘 —— 若电话一关就在
+                //   MORNING 插队，自动存档后再读档：冷却已扣（StorePhoneClient 字段会存），人却没了。
+                //   所以这里不满足 OPEN 就原样保留 _pendingSummonIds 与 ModData 键，等 OpenShutter。
+                bool open = false;
+                try { open = store.storeState == PlayerStore.StoreState.OPEN; } catch { }
+                if (!open)
+                {
+                    DiagOnce("flush-wait|" + store.storeState,
+                             "随叫随到：有挂起召唤，但当前不是营业中（" + store.storeState
+                             + "），留在 ModData 里，等到开门（OpenShutter）再补造并插队首");
+                    return;
+                }
+
+                var mgr = store.storeClientManager;
+                if (mgr == null) return;
+
                 // 先取快照并清空，避免补造过程中再入队导致重复
                 var ids = new System.Collections.Generic.List<string>(_pendingSummonIds);
                 _pendingSummonIds.Clear();
                 try { ModData.Set(PendingKey, ""); } catch { }   // 先清键：失败也不无限重试
-
-                var store = PlayerStore.Instance;
-                if (store == null) return;
-                var mgr = store.storeClientManager;
-                if (mgr == null) return;
 
                 int ok = 0;
                 for (int k = 0; k < ids.Count; k++)
@@ -436,6 +465,30 @@ namespace TraitsProbablyFun
                 try { _inPhoneCall = false; } catch { }
                 // 2026-12-07 兜底：万一电话界面没按正常路径关闭（睡觉 / 切场景 / 抛异常），
                 // 挂起的召唤在这里补造，避免那单被吞掉（`FlushPendingSummon` 幂等）。
+                // 2026-12-20 起 BeginDay 时 storeState 是 MORNING → 这里不会抢先插 clientStack，
+                // 挂起留在 ModData，等当天开门由 OpenShutterFlushPatch 补造并插队首。
+                FlushPendingSummon();
+            }
+        }
+
+        /// <summary>
+        /// 2026-12-20（关注猫Arc / Repulse 的「开店前拨号不立刻上门」）：开门那一刻把开店前拨号
+        /// 挂起的联系人补造出来、插到队首。
+        ///
+        /// 为什么挂在 `PlayerStore.OpenShutter()` 的 Postfix：
+        ///   · `StoreShutterButton.OpenShutter()`（:93-94）先跑 `PlayerStore.OnShutterOpened()`
+        ///     （GenerateClient + HandleFutureClientQueue + 其它 mod 的 OnShutterOpened Postfix，
+        ///      例如 LuckySupply 也会 AddNextClient 插队首），再跑 `PlayerStore.OpenShutter()`；
+        ///   · `PlayerStore.OpenShutter()` 第一行就是 `storeState = StoreState.OPEN`（PlayerStore.cs:1478-1482），
+        ///     所以这里 FlushPendingSummon 的 OPEN 判据天然成立；且比 OnShutterOpened 的所有 Postfix 都晚，
+        ///     我们 AddNextClient 插的队首不会被别家的插队挤到第二。
+        ///   · 入夜/读档时如果还有挂起（开了自动存档后读档），这个钩子会在下一次开门把它们补回来。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.OpenShutter))]
+        internal static class OpenShutterFlushPatch
+        {
+            private static void Postfix()
+            {
                 FlushPendingSummon();
             }
         }

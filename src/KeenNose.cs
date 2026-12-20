@@ -278,7 +278,7 @@ namespace TraitsProbablyFun
         // ---------------------------------------------------------------- 议价界面显示
 
         /// <summary>
-        /// 在议价面板的价格明细里显示「敏锐嗅觉 ×N (±N×2%)」。
+        /// 在议价面板的价格明细里显示「敏锐嗅觉」；百分比由游戏系统按 ItemFeature 的数值自己写。
         ///
         /// 原版 `NegociationUIManager.BuildExpandedRow`（:1314-1405）只渲染
         /// `item.itemFeatures` 里登记过的因素（`AddFeatureSection`，:1407-1422），我们的乘算
@@ -288,7 +288,7 @@ namespace TraitsProbablyFun
         ///   · `preExposeValueModifier` / `valueModifier` 只用于让 `GetPublicDisplay()`
         ///     （ItemFeature.cs:190-209）自动拼出和原版因素行一致的「(±N%)」后缀；
         ///   · 方向、事件数、封顶与 `Adjust` 共用 `PlayerBuys` / `ActiveEventCount` / `BonusPercent`；
-        ///   · 名称复用 `dsp_keen_nose_name`，再拼「 ×N」（数字全语言通用）→ 显示 N 与百分比，
+        ///   · 名称只用 `dsp_keen_nose_name`（owner 2026-12-20：不要自己拼「×N」，游戏系统会写 ×n%），
         ///     **不新增本地化 key**（新增会让工程 CSV 与工坊 content CSV 的键集不一致，build 门禁会拦）。
         /// </summary>
         [HarmonyPatch(typeof(NegociationUIManager), "AddFeatureSection")]
@@ -311,7 +311,6 @@ namespace TraitsProbablyFun
 
                     string name = Txt.Get("dsp_keen_nose_name");
                     if (string.IsNullOrEmpty(name) || name == "dsp_keen_nose_name") name = "Keen Nose";
-                    name = name + " ×" + n;
 
                     var feature = new ItemFeature();
                     feature.valueStage = ItemFeature.ValueStage.Market;

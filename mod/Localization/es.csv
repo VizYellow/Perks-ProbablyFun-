@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Los periódicos ahora cuentan como agente de f
 dsp_newspaper_recipe_taste,Poco apetecible
 dsp_newspaper_recipe_tooltip_flux,"Agente de flujo (básico): un aditivo práctico que aumenta la pureza del mineral metálico al usarlo mientras fundes. Se consume en el proceso."
 dsp_newspaper_recipe_tooltip_yeast,"Levadura sintética: una sustancia ilegal que puede sustituir a la levadura para fermentar vino ligeramente cancerígeno a muy bajo coste. Solo necesita agua."
-dsp_mortgage_description,"Compras la tienda al empezar con una deuda de 7000 creditos. Se paga en 14 semanas a 500 creditos por semana hasta liquidarla."
+dsp_mortgage_description,Compras la tienda al empezar con una deuda de 7000 creditos.
 dsp_self_built_name,"Autoconstruida"
 dsp_self_built_description,"La propiedad es tuya desde el principio, pero el coste base de la electricidad y la limpieza pasa a ser de 10 créditos, más 5 por cada nivel de dificultad por encima de la dificultad base. Necesitas 2000 créditos para resolver la disputa inmobiliaria y obtener la escritura."
 dsp_selfbuilt_dispute_paid,Aquí tienes 2000 créditos. La escritura es mía.
@@ -84,7 +84,7 @@ dsp_mortgage_name,Hipoteca
 dsp_no_questions_name,"Sin preguntas"
 dsp_no_questions_description,"Se eliminan las etiquetas de robado y de contrabando de todos los objetos. Se eliminan las inspecciones. Esta partida no puede completar el logro ""Manos limpias""."
 dsp_share_cigarette_name,"Invita a fumar"
-dsp_share_cigarette_description,Puedes compartir un paquete de cigarrillos con un cliente: +50+10% de presupuesto, +0.6 de multiplicador de reputacion comercial y 5% de bonificacion comercial. Los cigarrillos genuinos dan el doble que los falsos.
+dsp_share_cigarette_description,Puedes compartir un paquete de cigarrillos con un cliente para obtener un 5% de bonificacion comercial y aumentar su presupuesto en un 30%. Los cigarrillos genuinos dan el doble que los falsos.
 dsp_share_cigarette_bonus_buy,Compartir cigarrillo
 dsp_share_cigarette_bonus_sell,Compartir cigarrillo
 dsp_share_cigarette_no_customer,Atiende primero a un cliente y luego invita a fumar.
@@ -153,7 +153,7 @@ dsp_picky_customers_description,Los clientes hacen peticiones más inusuales.
 dsp_harsh_bargain_name,Intimidar a los clientes
 dsp_harsh_bargain_description,Pierdes 2 de reputación cuando llamas a un cliente y no cierras el trato.
 dsp_silvertongue_name,Pico de oro
-dsp_silvertongue_description,Mayor probabilidad de subir precios, y la perdida de reputacion por subir precios se reduce a la mitad. La reputacion ganada por dar descuentos aumenta a la mitad.
+dsp_silvertongue_description,La probabilidad de subir precios aumenta un 20%, y la perdida de reputacion por subir precios se reduce a la mitad. La recompensa de reputacion y el aumento de presupuesto por dar descuentos aumentan a la mitad.
 dsp_snack_addiction_menu,Comer
 # Informante de Wilde: líneas de teléfono (reconstruidas)
 # Informante de Wilde: líneas de teléfono (reconstruidas)
@@ -595,6 +595,12 @@ dsp_mysophobia_name,Misofobia
 dsp_mysophobia_description,"No puedes elegir rasgos negativos. Gracias a un curso de meditación, ya has purificado tu cuerpo y tu mente. Debido al anuncio de un patrocinador, este rasgo se muestra como un rasgo positivo."
 dsp_low_interest_loan_name,Préstamo de bajo interés
 dsp_low_interest_loan_description,El límite inferior de tus puntos de crédito es -500 en lugar de 0. Los saldos de puntos de crédito por debajo de 0 generan un 10 % de interés diario.
+dsp_quit_gambling_name,Dejar de apostar
+dsp_quit_gambling_description,Elimina el contenido de lotería. Ganas 5 de suerte. Tu límite de ranuras de ventajas iniciales aumenta en 1.
+dsp_curator_name,Curador
+dsp_curator_description,La vitrina gana una fila y una columna adicionales.\nLos clientes atraídos por letreros y por la vitrina tienen un 25% más de presupuesto y mercancías.
+dsp_kick_the_monkey_name,Dejar el mono
+dsp_kick_the_monkey_description,"Siempre que se elimine una ventaja negativa, ganas 100 de Favor de Wild y un 1% de bonificación comercial (máximo 5%)."
 dsp_ration_courier_hello,La ración de comida de esta semana ha llegado. Te quedan {0} de cuota. ¿Cuánto quieres comprar?
 dsp_ration_courier_again,¿Algo más? Aún te quedan {0} de cuota.
 dsp_ration_choice_none,"No, gracias"

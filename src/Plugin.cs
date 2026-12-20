@@ -118,6 +118,8 @@ namespace TraitsProbablyFun
             ModHook.OnNewGameStarted += StartingOptions.OnNewGame;
         // 水管水培：水管一旦解锁（不管是谁解锁的）就立刻补纸条，不等开门/结算
         ModHook.OnNetworkUpgradeUnlocked += HydroQuestion.OnNetworkUpgradeUnlocked;
+        // 经销商职业电话：人脉网络买下酿酒/枪匠等行业项的那一刻就进电话簿，不等下次开门
+        ModHook.OnNetworkUpgradeUnlocked += DistributorJobPhones.OnNetworkUpgradeUnlocked;
             ModHook.OnModItemDirectoryInit += HydroQuestion.OnItemDirectoryInit;
             ModHook.OnModItemDirectoryInit += NewPerks.OnItemDirectoryInit;   // 自建房纠纷选项图标（dsp_selfbuilt_dispute）
                         ModHook.OnModAssetsLoaded += HandleAssetsLoaded;
@@ -137,6 +139,7 @@ namespace TraitsProbablyFun
         {
             ModHook.OnNewGameStarted -= StartingOptions.OnNewGame;
         try { ModHook.OnNetworkUpgradeUnlocked -= HydroQuestion.OnNetworkUpgradeUnlocked; } catch { }
+        try { ModHook.OnNetworkUpgradeUnlocked -= DistributorJobPhones.OnNetworkUpgradeUnlocked; } catch { }
             ModHook.OnModItemDirectoryInit -= HydroQuestion.OnItemDirectoryInit;
             try { ModHook.OnModItemDirectoryInit -= NewPerks.OnItemDirectoryInit; } catch { }
                         ModHook.OnModAssetsLoaded -= HandleAssetsLoaded;
@@ -245,6 +248,7 @@ namespace TraitsProbablyFun
                 // 碰头房：每天开门再确认一次主物品栏高度（幂等）
                 MeetingRoom.Apply();
                 HugeStorage.Apply();
+                Curator.Ensure("开门");
 
                 // 自建房：每天开门再复算一次夜间服务价格（幂等、廉价）
                 // 建在垃圾场上：垃圾桶物件可能比读档晚生成，每天开门再确认一次（幂等，顺带重挂被覆盖的回调）
@@ -508,6 +512,8 @@ namespace TraitsProbablyFun
                 // 碰头房：读档后主物品栏可能被原版重建成 24×10，再压一次（幂等；只动行数，兼容减少列数的特质）
                 MeetingRoom.Apply();
                 HugeStorage.Apply();
+                Curator.Ensure("读档");
+                try { if (StartingOptions.Has(StartingOptions.PerkKickTheMonkey)) RehabKickMonkey.RefreshAfterLoad("读档"); } catch { }
                 // 赛博精神病：老存档可能把「赛博精神病」原样带进了局内（旧版替换没生效），读档时洗掉
                 Cyberpsychosis.OnGameLoaded();
                 TrashcanText.Refresh();
@@ -572,8 +578,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
 
 
 

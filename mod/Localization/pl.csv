@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Gazety liczą się teraz jako topnik oraz dro�
 dsp_newspaper_recipe_taste,Niesmaczne
 dsp_newspaper_recipe_tooltip_flux,"Topnik (podstawowy): praktyczny dodatek, który podnosi czystość rudy metalu użyty podczas wytopu. Zużywa się w tym procesie."
 dsp_newspaper_recipe_tooltip_yeast,"Drożdże syntetyczne: nielegalna substancja, która zastępuje drożdże i pozwala bardzo tanio warzyć lekko rakotwórcze wino. Potrzebuje tylko wody."
-dsp_mortgage_description,"Kupujesz sklep na starcie z dlugiem 7000 kredytow. Splacasz go przez 14 tygodni po 500 kredytow tygodniowo."
+dsp_mortgage_description,Kupujesz sklep na starcie z dlugiem 7000 kredytow.
 dsp_self_built_name,"Własna budowa"
 dsp_self_built_description,"Od początku jesteś właścicielem lokalu, ale podstawowy koszt prądu i sprzątania wynosi 10 kredytów plus 5 za każdy poziom trudności powyżej trudności podstawowej. Potrzebujesz 2000 kredytów, aby rozstrzygnąć spór o nieruchomość i otrzymać akt własności."
 dsp_selfbuilt_dispute_paid,Masz 2000 kredytów. Akt własności jest mój.
@@ -84,7 +84,7 @@ dsp_mortgage_name,Hipoteka
 dsp_no_questions_name,"Bez zbędnych pytań"
 dsp_no_questions_description,"Znaczniki „kradzione” i „kontrabanda” znikają z każdego przedmiotu. Kontrole zostają wyłączone. W tym zapisie nie zdobędziesz osiągnięcia „Czyste ręce”."
 dsp_share_cigarette_name,"Postaw papierosa"
-dsp_share_cigarette_description,Mozesz podzielic sie paczka papierosow z klientem: +50+10% budzetu, +0.6 mnoznika reputacji handlowej i 5% bonusu handlowego. Prawdziwe papierosy daja dwa razy tyle co podrobki.
+dsp_share_cigarette_description,Mozesz podzielic sie paczka papierosow z klientem, aby zyskac 5% bonusu handlowego i zwiekszyc jego budzet o 30%. Prawdziwe papierosy daja dwa razy tyle co podrobki.
 dsp_share_cigarette_bonus_buy,Dzielenie sie papierosem
 dsp_share_cigarette_bonus_sell,Dzielenie sie papierosem
 dsp_share_cigarette_no_customer,Najpierw obsłuż klienta — dopiero potem postaw papierosa.
@@ -153,7 +153,7 @@ dsp_picky_customers_description,Klienci częściej mają nietypowe wymagania.
 dsp_harsh_bargain_name,Zastraszanie klientów
 dsp_harsh_bargain_description,Tracisz 2 reputacji po przywołaniu klienta i nieudanej transakcji.
 dsp_silvertongue_name,Srebrny język
-dsp_silvertongue_description,Wieksza szansa na podniesienie cen, a utrata reputacji z tego tytulu jest o polowe mniejsza. Reputacja z obnizek rosnie o polowe.
+dsp_silvertongue_description,Szansa na podniesienie ceny rosnie o 20%, a utrata reputacji z tego tytulu jest o polowe mniejsza. Nagroda w reputacji i wzrost budzetu z obnizek rosna o polowe.
 dsp_snack_addiction_menu,Zjedz
 # Informator Wilde'a: kwestie telefoniczne (odbudowa)
 # Informator Wilde'a: kwestie telefoniczne (odbudowa)
@@ -595,6 +595,12 @@ dsp_mysophobia_name,Mysofobia
 dsp_mysophobia_description,Nie możesz wybierać negatywnych cech. Dzięki kursowi medytacji już oczyszczone zostało twoje ciało i umysł. Z powodu reklamy sponsora ta cecha wyświetla się jako cecha pozytywna.
 dsp_low_interest_loan_name,Pożyczka niskoprocentowa
 dsp_low_interest_loan_description,Dolna granica twoich punktów kredytowych to -500 zamiast 0. Salda punktów kredytowych poniżej 0 generują 10% dziennych odsetek.
+dsp_quit_gambling_name,Rzucenie hazardu
+dsp_quit_gambling_description,Usuwa treści loterii. Zyskujesz 5 szczęścia. Limit slotów atutów na starcie rośnie o 1.
+dsp_curator_name,Kurator
+dsp_curator_description,Witryna ekspozycyjna zyskuje dodatkowy wiersz i kolumnę.\nKlienci przyciągnięci przez szyldy i witrynę mają o 25% większy budżet i zapas towarów.
+dsp_kick_the_monkey_name,Kopnij małpę
+dsp_kick_the_monkey_description,"Za każdym razem, gdy usunięty zostanie negatywny atut, zyskujesz 100 Przychylności Wilda i 1% bonusu handlowego (maksymalnie 5%)."
 dsp_ration_courier_hello,Przydzial jedzenia na ten tydzien dotarl. Masz jeszcze {0} kwoty. Ile chcesz kupic?
 dsp_ration_courier_again,Cos jeszcze? Masz jeszcze {0} kwoty.
 dsp_ration_choice_none,"Nie, dziekuje"

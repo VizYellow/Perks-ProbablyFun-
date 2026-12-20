@@ -137,6 +137,27 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 王尔德人脉网络里买下升级项的那一刻（`NetworkUpgrade.Unlock()` 末尾会
+        /// `ModHook.FireOnNetworkUpgradeUnlocked(id)`，NetworkUpgrade.cs:963）。
+        /// 以前职业电话只在开局 / 读档 / 每天开门补（EnsureUnlocks），玩家白天解锁酿酒、
+        /// 枪匠后要等到下一次开门才在电话簿里看到，跟「没解锁」一样。这里立刻补一次。
+        /// 幂等：EnsureRegistered 自己判经销商 / 判空，只给 state==2 的 Rows 写电话，
+        /// 不会把其他未解锁职业的电话提前发出来；事件早于字典就绪时直接返回，由开门/读档兜底。
+        /// </summary>
+        internal static void OnNetworkUpgradeUnlocked(string upgradeId)
+        {
+            try
+            {
+                if (!Active || string.IsNullOrEmpty(upgradeId)) return;
+                EnsureRegistered("OnNetworkUpgradeUnlocked:" + upgradeId);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 职业电话：解锁回执失败 " + e.Message);
+            }
+        }
+
         /// <summary>解锁校验：某一项行业升级已解锁且还没发过它的电话 → 标记（电话本来就一直在簿里）。</summary>
         private static void GrantUnlocked(string reason)
         {

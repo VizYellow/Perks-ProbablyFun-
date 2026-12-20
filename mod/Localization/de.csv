@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"Zeitungen zählen jetzt als Flussmittel, als s
 dsp_newspaper_recipe_taste,Unappetitlich
 dsp_newspaper_recipe_tooltip_flux,"Flussmittel (Basis): ein praktisches Zusatzmittel, das die Reinheit von Metallerz erhöht, wenn man es beim Schmelzen verwendet. Es wird dabei verbraucht."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetische Hefe: eine illegale Substanz, die Hefe ersetzen kann, um sehr billig leicht krebserregenden Wein zu brauen. Sie braucht nur Wasser."
-dsp_mortgage_description,"Du kaufst den Laden zu Beginn mit 7000 Kredit Schulden. Die Schuld wird ueber 14 Wochen mit 500 Krediten pro Woche abbezahlt, bis sie getilgt ist."
+dsp_mortgage_description,Du kaufst den Laden zu Beginn mit 7000 Kredit Schulden.
 dsp_self_built_name,"Selbst gebaut"
 dsp_self_built_description,"Du besitzt das Grundstück von Anfang an, aber die Grundkosten für Strom und Reinigung betragen 10 Credits, plus 5 weitere für jede Schwierigkeitsstufe über der Basisschwierigkeit. Du brauchst 2000 Credits, um den Immobilienstreit zu klären und die Urkunde zu erhalten."
 dsp_selfbuilt_dispute_paid,Hier sind 2000 Credits. Die Urkunde gehört mir.
@@ -84,7 +84,7 @@ dsp_mortgage_name,Hypothek
 dsp_no_questions_name,"Keine Fragen"
 dsp_no_questions_description,"Gestohlen- und Schmuggelware-Markierungen werden von allen Gegenständen entfernt. Kontrollen entfallen. Dieser Spielstand kann die Errungenschaft ""Saubere Hände"" nicht abschließen."
 dsp_share_cigarette_name,"Eine rauchen"
-dsp_share_cigarette_description,Du kannst eine Packung Zigaretten mit einem Kunden teilen: +50+10% Budget, +0.6 Handelsruf-Multiplikator und 5% Handelsbonus. Echte Zigaretten geben doppelt so viel wie gefaelschte.
+dsp_share_cigarette_description,Du kannst eine Packung Zigaretten mit einem Kunden teilen, um einen Handelsbonus von 5% zu erhalten und sein Budget um 30% zu erhoehen. Echte Zigaretten geben doppelt so viel wie gefaelschte.
 dsp_share_cigarette_bonus_buy,Zigaretten teilen
 dsp_share_cigarette_bonus_sell,Zigaretten teilen
 dsp_share_cigarette_no_customer,"Bediene zuerst einen Kunden, dann rauchst du eine mit ihm."
@@ -153,7 +153,7 @@ dsp_picky_customers_description,Kunden stellen häufiger ungewöhnliche Forderun
 dsp_harsh_bargain_name,Kunden unter Druck setzen
 dsp_harsh_bargain_description,"Du verlierst 2 Ruf, wenn du einen Kunden herbeirufst und keinen Abschluss schaffst."
 dsp_silvertongue_name,Silberne Zunge
-dsp_silvertongue_description,Hoehere Chance auf Preiserhoehungen, und der Rufverlust durch Preiserhoehungen wird halbiert. Der Rufgewinn durch Rabatte wird um die Haelfte erhoeht.
+dsp_silvertongue_description,Die Chance auf Preiserhoehungen steigt um 20%, und der Rufverlust durch Preiserhoehungen wird halbiert. Der Rufgewinn und die Budgeterhoehung durch Rabatte werden um die Haelfte erhoeht.
 dsp_snack_addiction_menu,Essen
 # Wildes Informant: Telefon-Texte (neu aufgebaut)
 # Wildes Informant: Telefon-Texte (neu aufgebaut)
@@ -595,6 +595,12 @@ dsp_mysophobia_name,Putzfimmel
 dsp_mysophobia_description,Du kannst keine negativen Merkmale wählen. Dank eines Meditationskurses hast du Körper und Geist bereits gereinigt. Aufgrund der Werbung eines Sponsors wird dieses Merkmal als positives Merkmal angezeigt.
 dsp_low_interest_loan_name,Niedrigzinsdarlehen
 dsp_low_interest_loan_description,Deine Untergrenze für Kreditpunkte beträgt -500 statt 0. Kreditpunktesalden unter 0 verursachen 10% Tageszinsen.
+dsp_quit_gambling_name,Glücksspiel aufgeben
+dsp_quit_gambling_description,Entfernt Lotterieinhalte. Du erhältst 5 Glück. Dein Startlimit für Perkplätze steigt um 1.
+dsp_curator_name,Kurator
+dsp_curator_description,Die Vitrine erhält eine zusätzliche Zeile und Spalte.\nVon Schildern und der Vitrine angelockte Kunden haben 25% mehr Budget und Waren.
+dsp_kick_the_monkey_name,Den Affen kicken
+dsp_kick_the_monkey_description,"Immer wenn ein negativer Perk entfernt wird, erhältst du 100 Wilds Gunst und 1% Handelsbonus (maximal 5%)."
 dsp_ration_courier_hello,Die Essensration dieser Woche ist da. Du hast noch {0} Essensquote. Wie viel möchtest du kaufen?
 dsp_ration_courier_again,Noch etwas? Du hast noch {0} Essensquote.
 dsp_ration_choice_none,"Nein, danke"

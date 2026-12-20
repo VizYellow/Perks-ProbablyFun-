@@ -29,8 +29,19 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class StablePartnership
     {
-        /// <summary>周的换算是游戏自己的口径：(AfterhourWeekday)(dayCounter % 7)，Sunday = 0。</summary>
-        private static AfterhourWeekday WeekdayOf(int dayCounter) => (AfterhourWeekday)(dayCounter % 7);
+        /// <summary>
+        /// 周的换算是游戏自己的口径：(AfterhourWeekday)(dayCounter % 7)，Sunday = 0。
+        ///
+        /// ⚠ 2026-12-20（装修首周派送员不出现）：「装修」把开局日压到 **-6**（第一周 = -6..0）。
+        ///   旧实现直接写 `(AfterhourWeekday)(dayCounter % 7)`。C# 的 `%` 对负数**向零截断**
+        ///   （-6 % 7 == -6、-1 % 7 == -1），第一周得到的是 -6..0 这组负数枚举值 ——
+        ///   Tuesday(2) / Friday(5) 一次都命中不了 ⇒ 「稳定合作」的四家经销商送货员
+        ///   （红魔鬼 / 化学家 / 药商 / 采矿）在装修第一周永远不上门。
+        ///   原版 dayCounter 恒 >= 1，所以游戏自己写 `(AfterhourWeekday)(dayCounter % 7)` 没问题；
+        ///   是装修这个「负天数开局」把前提打破了。
+        ///   这里按 7 取正模：-6 → 1（周一）、0 → 0（周日）、1 → 1（周一）。
+        /// </summary>
+        private static AfterhourWeekday WeekdayOf(int dayCounter) => (AfterhourWeekday)(((dayCounter % 7) + 7) % 7);
 
         internal sealed class Supplier
         {

@@ -59,11 +59,33 @@ namespace TraitsProbablyFun
         private const string MondayDayKey = "dsp_ration_monday_day"; // 上次派送货员的天（诊断/兼容老档；去重改看 Served）
         /// <summary>送货员当天已经服务完/被送走的天（2026-12-18：读档后队列会丢，用它区分「还没服务」）。</summary>
         private const string MondayServedKey = "dsp_ration_monday_served";
+        /// <summary>本周的送货员是否已经服务/送走（2026-12-20：按「第几周」记账，跨天/跨周都能判断）。</summary>
+        private const string MondayDoneWeekKey = "dsp_ration_monday_done_week";
         /// <summary>上次做周结算的天（2026-12-16 深审 P0：`EnsureScheduled` 三处调用，必须防重复结算）。</summary>
         private const string TickWeekDayKey = "dsp_ration_tickweek_day";
+        /// <summary>上次做周结算的周（2026-12-20：改成按周，周一那次钩子被漏掉也能在当周补结算）。</summary>
+        private const string TickWeekWeekKey = "dsp_ration_tickweek_week";
         private const string SundayDayKey = "dsp_ration_sunday_day"; // 上次派回收员的天（诊断/兼容老档）
         private const string SundayServedKey = "dsp_ration_sunday_served"; // 回收员当天已经服务完的天
+        /// <summary>本周的回收员是否已上门过（2026-12-20：按周记账，周日当天补排防止重复）。</summary>
+        private const string SundayDoneWeekKey = "dsp_ration_sunday_done_week";
         private const string RecyclerBudgetKey = "dsp_ration_recycler_budget"; // 本次回收员预算
+
+        /// <summary>
+        /// 当前天数是「第几周」：week 0 = 第 1..7 天（周一..周日），week -1 = 装修第一周（第 -6..0 天）。
+        /// 装修改回 -6 开局后，不能再用「dayCounter 等于几」来给一周编号（负数周也必须有稳定编号）。
+        /// </summary>
+        internal static int WeekIndex(int day)
+        {
+            int a = day - 1;
+            return a >= 0 ? a / 7 : (a - 6) / 7;   // C# 负数除向零截断，这里手动向下取整
+        }
+
+        /// <summary>这一周的周一（week 0 → 1；week -1 → -6，与装修第 -6 天开局对齐）。</summary>
+        internal static int WeekMonday(int week)
+        {
+            return week * 7 + 1;
+        }
 
         // ---------------------------------------------------------------- 余额读写
 
@@ -146,19 +168,43 @@ namespace TraitsProbablyFun
                 var station = StoreStation.Instance;
                 if (station == null) return;
 
-                int mod = ((station.dayCounter % 7) + 7) % 7;
-                if (mod == MondayMod)
+                int day = station.dayCounter;
+                int week = WeekIndex(day);
+                int monday = WeekMonday(week);
+
+                // ⚠ 2026-12-20 重做（玩家「配给站人员上门除了第一天会来，其他时候都没法生效」）：
+                //   旧实现只在「正好周一 / 正好周日」的那一次 `EnsureScheduled` 里派人。这个门太窄：
+                //     · `EnsureScheduled("开门")` 是在 `Plugin.HandleShutterOpened` 那一个巨大的 try 里、
+                //       靠后位置调用的（前面任何功能抛异常，都会跳到 catch，后面的调用整段跳过）；
+                //       `BeginDay` 的 Postfix 虽然也调一次，但只要这次也没排上（例如当天没开门、
+                //       读档丢了队列、又或者被异常打断），就要整整再等 7 天，看起来就是「只来第一天」。
+                //     · 旧去重 `AnyOurClientPresent()` 还把**两种**员工当成同一个「在场」：
+                //       回收员还在队里/柜台（跨天残留、没送走）时，周一的送货员也会被一起挡掉。
+                //   现在改成「按周记账 + 当周补排」：
+                //     · 每周第一次 `EnsureScheduled` 做一次周结算（TickWeek 按周去重）；
+                //     · 周一到周日之间，只要本周送货员还没服务过、又不在场，就补排（幂等）；
+                //     · 周日（本周最后一天）当天，若本周回收员还没上门过、又不在场，就补排；
+                //     · 「已服务」在 `DismissCurrentClient` 时按**周**记账（ServedKey 仍写，兼容老档）。
+                //   这样无论漏了周几的那次钩子/当天没开门/读档丢队列，都还能在本周内补上，也不会重复派。
+                TickWeek(week);
+
+                if (!IsOurClientPresent(CourierId) &&
+                    ModData.GetInt(MondayDoneWeekKey, int.MinValue) != week &&
+                    ModData.GetInt(MondayServedKey, int.MinValue) != day)
                 {
-                    TickWeek();
-                    SpawnCourier();
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：[" + reason + "] 第 " + station.dayCounter
-                              + " 天是周一，已补排送货员（配额 " + GetBalance() + "）");
+                    SpawnCourier(week);
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：[" + reason + "] 第 " + day
+                              + " 天（本周一 " + monday + "）已补排送货员（配额 " + GetBalance() + "）");
                 }
-                else if (mod == SundayMod)
+
+                bool sundayDue = day >= monday + 6;
+                if (sundayDue && !IsOurClientPresent(RecyclerId) &&
+                    ModData.GetInt(SundayDoneWeekKey, int.MinValue) != week &&
+                    ModData.GetInt(SundayServedKey, int.MinValue) != day)
                 {
-                    SpawnRecycler();
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：[" + reason + "] 第 " + station.dayCounter
-                              + " 天是周日，已补排回收员");
+                    SpawnRecycler(week);
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：[" + reason + "] 第 " + day
+                              + " 天（本周日 " + (monday + 6) + "）已补排回收员");
                 }
             }
             catch (Exception e)
@@ -199,14 +245,17 @@ namespace TraitsProbablyFun
                     if (id == CourierId)
                     {
                         ModData.SetInt(MondayServedKey, station.dayCounter);
+                        // 2026-12-20：按周记账 —— 当周之内（哪怕跨天补排出来的）服务/送走都算本周已处理
+                        ModData.SetInt(MondayDoneWeekKey, WeekIndex(station.dayCounter));
                         DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周一送货员已服务/送走（第 "
-                                       + station.dayCounter + " 天）");
+                                       + station.dayCounter + " 天，本周 " + WeekIndex(station.dayCounter) + "）");
                     }
                     else if (id == RecyclerId)
                     {
                         ModData.SetInt(SundayServedKey, station.dayCounter);
+                        ModData.SetInt(SundayDoneWeekKey, WeekIndex(station.dayCounter));
                         DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周日回收员已服务/送走（第 "
-                                       + station.dayCounter + " 天）");
+                                       + station.dayCounter + " 天，本周 " + WeekIndex(station.dayCounter) + "）");
                     }
                 }
                 catch { }
@@ -230,28 +279,36 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>周一结算：+20 + min(本周总交易额 5%, 周数×40) + 上周商人交易额 10%。</summary>
-        internal static void TickWeek()
+        internal static void TickWeek(int weekIndex)
         {
             try
             {
-                // ⚠ 2026-12-16 深审 P0：**必须有日标记**。
-                //   `EnsureScheduled` 现在被「开门 / 读档 / 换日」三处调用（`Plugin.cs` 两处 +
-                //   `DailyPatch`），而这三个时机在**同一个周一**完全可能都触发（开门一次、读档一次、
-                //   晚上换天一次）。`SpawnCourier` 自己有 `MondayDayKey` 挡重复，`TickWeek` 以前没有 ——
+                // ⚠ 2026-12-16 深审 P0：**必须有标记**。
+                //   `EnsureScheduled` 被「开门 / 读档 / 换日」三处调用（`Plugin.cs` 两处 +
+                //   `DailyPatch`），而这三个时机在**同一个周一**完全可能都触发。`TickWeek` 以前没有标记 ——
                 //   于是同一个周一每多跑一次就：`WeekKey` +1（周数虚高）、余额重复 +gain、
                 //   本周 `SalesKey` / `MerchantKey` 被清零（玩家当天后续的交易额不再计入下周结算）。
-                //   给 `TickWeek` 补上同款日标记，与 `SpawnCourier` 的口径一致。
+                //   2026-12-20：门槛再放宽成**每周一次**（旧日标记只挡「同一天」；现在补排也可能在周中触发，
+                //   所以按「第几周」记账）；旧存档里写过的 TickWeekDayKey 仍然读，避免升级当天重复结算。
                 var station = StoreStation.Instance;
-                if (station != null && ModData.GetInt(TickWeekDayKey, -1) == station.dayCounter)
+                if (station != null)
                 {
-                    return;   // 这个周一已经结算过
+                    int storedWeek = ModData.GetInt(TickWeekWeekKey, int.MinValue);
+                    if (storedWeek == int.MinValue)
+                    {
+                        // 老存档没有按周的记账：从旧的「上次结算日」反推它属于哪一周，
+                        // 否则升级后周中第一次调用会把这一周再结算一遍（多 +20）。
+                        int oldDay = ModData.GetInt(TickWeekDayKey, int.MinValue);
+                        if (oldDay != int.MinValue) storedWeek = WeekIndex(oldDay);
+                    }
+                    if (storedWeek == weekIndex) return;   // 这一周已经结算过
                 }
 
-                int week = ModData.GetInt(WeekKey, 0);
+                int settledWeek = ModData.GetInt(WeekKey, 0);
                 int sales = ModData.GetInt(SalesKey, 0);
                 int merchant = ModData.GetInt(MerchantKey, 0);
 
-                int newWeek = week + 1;
+                int newWeek = settledWeek + 1;
                 int cap = newWeek * CapPerWeek;
                 int salesBonus = Math.Min((int)Math.Round(sales * SalesShare), cap);
                 int merchantBonus = (int)Math.Round(merchant * MerchantShare);
@@ -263,7 +320,11 @@ namespace TraitsProbablyFun
                 ModData.SetInt(WeekKey, newWeek);
                 ModData.SetInt(SalesKey, 0);
                 ModData.SetInt(MerchantKey, 0);
-                if (station != null) ModData.SetInt(TickWeekDayKey, station.dayCounter);
+                if (station != null)
+                {
+                    ModData.SetInt(TickWeekDayKey, station.dayCounter);
+                    ModData.SetInt(TickWeekWeekKey, weekIndex);
+                }
 
                 DiagSwitch.Log(Plugin.LogTag + " 配给站分站：第 " + newWeek + " 周结算 → 配额 +" + gain
                                + "（固定 " + WeeklyGrowth + " + 交易额5% " + salesBonus + "（封顶 " + cap
@@ -291,14 +352,15 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 送货员（周一）
 
-        private static void SpawnCourier()
+        private static void SpawnCourier(int weekIndex)
         {
             try
             {
                 var store = PlayerStore.Instance;
                 var station = StoreStation.Instance;
                 if (store == null || station == null || store.storeClientManager == null) return;
-                if (AnyOurClientPresent()) return;      // 已在队里 / 已在柜台 → 不重复
+                if (IsOurClientPresent(CourierId)) return;      // 本周这位已在队里 / 已在柜台 → 不重复
+                if (ModData.GetInt(MondayDoneWeekKey, int.MinValue) == weekIndex) return;   // 本周已经服务完
                 if (ModData.GetInt(MondayServedKey, -1) == station.dayCounter) return;   // 今天已经服务完
                 // ⚠ 2026-12-18 玩家「补给站分站提供的人在 SL 后消失」：
                 //   以前这里用 `MondayDayKey == 今天` 挡重复，而 `clientStack` 不进存档 ——
@@ -306,6 +368,7 @@ namespace TraitsProbablyFun
                 //   于是这一天他再也不会出现。现在 `MondayDayKey` 只做诊断，
                 //   真正的「已完成」由上门的 `DismissCurrentClient` 前缀写 `MondayServedKey`；
                 //   没服务过、又不在队里 ⇒ 读档/开门时补排一次（幂等）。
+                //   2026-12-20：完成标记升级为**按周**（MondayDoneWeekKey），当周内漏排都能补。
                 if (ModData.GetInt(MondayDayKey, -1) == station.dayCounter)
                 {
                     DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周一送货员不在队里/柜台（读档后队列丢失？），重新补排");
@@ -320,7 +383,8 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：派送货员失败 " + e.Message); }
         }
 
-        private static bool AnyOurClientPresent()
+        /// <summary>这一位（送货员 / 回收员，按 id 分开判断）是不是已经在队里或站在柜台前。</summary>
+        private static bool IsOurClientPresent(string id)
         {
             try
             {
@@ -333,7 +397,7 @@ namespace TraitsProbablyFun
                 if (cur != null)
                 {
                     var bp = cur.GetClientBlueprint();
-                    if (bp != null && (bp.identifier == CourierId || bp.identifier == RecyclerId)) return true;
+                    if (bp != null && bp.identifier == id) return true;
                 }
 
                 var stack = mgr.GetClientStack();
@@ -341,7 +405,7 @@ namespace TraitsProbablyFun
                 foreach (var c in stack)
                 {
                     if (c == null) continue;
-                    if (c.identifier == CourierId || c.identifier == RecyclerId) return true;
+                    if (c.identifier == id) return true;
                 }
             }
             catch { }
@@ -691,14 +755,15 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 回收员（周日）
 
-        private static void SpawnRecycler()
+        private static void SpawnRecycler(int weekIndex)
         {
             try
             {
                 var store = PlayerStore.Instance;
                 var station = StoreStation.Instance;
                 if (store == null || station == null || store.storeClientManager == null) return;
-                if (AnyOurClientPresent()) return;      // 已在队里 / 已在柜台 → 不重复
+                if (IsOurClientPresent(RecyclerId)) return;      // 已在队里 / 已在柜台 → 不重复
+                if (ModData.GetInt(SundayDoneWeekKey, int.MinValue) == weekIndex) return;   // 本周已经来过
                 if (ModData.GetInt(SundayServedKey, -1) == station.dayCounter) return;   // 今天已经服务完
                 // 同 SpawnCourier：读档后队列会被清空，没服务过就补排（2026-12-18）
                 if (ModData.GetInt(SundayDayKey, -1) == station.dayCounter)

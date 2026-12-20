@@ -15,28 +15,28 @@ namespace TraitsProbablyFun
     ///   - 原版右键走 InputActionManager 的 KeyCode 通道、不经过 EventSystem，
     ///     所以挂 TreeNodeRender.OnPointerClick 收不到右键（旧版就是这么失效的）。
     ///
-    /// 效果：正品 预算 +10% / 交易 ±2%；赝品 预算 +4% / 交易 ±1%（判定同原版鉴定条件）。
+    /// 效果（owner 2026-12-20 新稿）：赝品 预算 +30% / 交易奖励 +5%；正品好处翻倍 → +60% / +10%。
     /// </summary>
     internal static class SharedCigarette
     {
-        // 赝品：预算【先加 50 固定值】再 +5%，交易奖励 5%，声望倍率 +0.6
-        // 正品：好处翻倍 → 先加 100 固定值再 +10%，交易奖励 10%，声望倍率 +1.2
-        // ⚠ 2026-11-17 owner 定：「交易奖励提高到 5%、10%」（原 2% / 4%）。
+        // owner 2026-12-20 新稿：赝品 预算 +30%、交易奖励 +5%；正品好处翻倍 → +60%、+10%。
+        // 旧稿的固定 +50/+100 与声望倍率 +0.6/+1.2 已删除（常量清零，不再给这两项）。
+        // ⚠ 2026-11-17 owner 定过交易奖励 5% / 10%，新稿沿用这一档，只换了预算和删掉声望倍率。
         // ⚠ 2026-11-30 预算口径（数值未动）：固定值与百分比都加在**原版已经算好的顾客预算之上**，
         //    并且**只加一次**；写回走 `OverrideBudget`，绝不重跑 `StoreClient.ApplyBudgetModifier()`。
         //    旧写法走 `SetBudget`，而它体内会再跑一次 `ApplyBudgetModifier` ⇒ 店吸引力(≥900 时 ×2)/
         //    背书等级/马屁精这些倍率会在**整份预算**上叠第二次，玩家看到的就是「分一包烟预算直接翻倍」。
-        internal const int FakeBudgetFlat = 50;
-        internal const int FakeBudgetPercent = 5;
+        internal const int FakeBudgetFlat = 0;          // 2026-12-20 新稿：不再加固定值
+        internal const int FakeBudgetPercent = 30;
         internal const int FakeTradeBonusPercent = 5;
-        internal const int BudgetFlat = 100;            // 赝品 ×2
-        internal const int BudgetPercent = 10;          // 赝品 ×2
-        internal const int TradeBonusPercent = 10;      // 赝品 ×2（owner 2026-11-17：2% → 5%，4% → 10%）
+        internal const int BudgetFlat = 0;              // 2026-12-20 新稿：不再加固定值
+        internal const int BudgetPercent = 60;          // 赝品 30% ×2
+        internal const int TradeBonusPercent = 10;      // 赝品 5% ×2
         // 声望倍率：叠加到 StoreClient.tradeReputationMultiplier（原版基准 1.0），
         // 原版结算时 StoreReputation.OnItemTraded 会 value = MultiplyAndRound(value, GetTradeRepMultiplier())。
-        // 这里用「额外 +0.6 / +1.2」，即赝品 ×1.6、正品 ×2.2（正品两倍于赝品的加成）。
-        internal const double FakeRepBonus = 0.6;
-        internal const double RepBonus = 1.2;
+        // 2026-12-20 新稿不再给声望倍率：旧 +0.6 / +1.2 清零（补丁会因 bonus <= 0 直接跳过）。
+        internal const double FakeRepBonus = 0.0;
+        internal const double RepBonus = 0.0;
         private static readonly Dictionary<StoreClient, int> _budgetFlat = new Dictionary<StoreClient, int>();
         // 固定值只加一次（后续预算刷新只按百分比走，避免每次刷新都再 +50）
         private static readonly HashSet<StoreClient> _flatUsed = new HashSet<StoreClient>();
@@ -48,7 +48,7 @@ namespace TraitsProbablyFun
 
         private static readonly Dictionary<StoreClient, int> _budgetPct = new Dictionary<StoreClient, int>();
         private static readonly Dictionary<StoreClient, int> _tradePct = new Dictionary<StoreClient, int>();
-        // 该客户已拿到的声望加成（赝品 0.6 / 正品 1.2），供 `RepBonusMultiplierPatch` 相乘用。
+        // 该客户已拿到的声望加成（2026-12-20 新稿后恒为 0；保留字段只为让旧清理/审计路径不报错）。
         private static readonly Dictionary<StoreClient, double> _repBonus = new Dictionary<StoreClient, double>();
         /// <summary>已打过「找不到奖励记录」miss 日志的客户 id（每客户只打一次，2026-11-29 #66）。</summary>
         private static readonly HashSet<string> _missLogged = new HashSet<string>();
@@ -258,7 +258,7 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        /// <summary>这位顾客这一趟的百分比加成（正品 10% / 赝品 5%）。</summary>
+        /// <summary>这位顾客这一趟的百分比预算加成（正品 60% / 赝品 30%）。</summary>
         private static int PctFor(StoreClient client)
         {
             int pct;
@@ -266,7 +266,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 这位顾客这一次的固定加成（正品 100 / 赝品 50）。
+        /// 这位顾客这一次的固定预算加成（owner 2026-12-20 新稿已取消固定值，当前恒为 0）。
         /// `_flatUsed` 保证固定值**只加一次**：同一份蓝图后续的预算刷新只按百分比走。
         /// </summary>
         private static int FlatFor(StoreClient client)
@@ -1767,8 +1767,7 @@ namespace TraitsProbablyFun
 
             DiagSwitch.Log(Plugin.LogTag + " 有烟同享：递给 " + key + " 一包烟（"
                       + (genuine ? "正品" : "赝品") + "，预算 +" + _budgetFlat[client] + " 再 +" + _budgetPct[client]
-                      + "%，交易 +" + _tradePct[client] + "%，声望倍率 +" + (genuine ? RepBonus : FakeRepBonus)
-                      + "（累计 ×" + client.tradeReputationMultiplier + "））");
+                      + "%，交易奖励(价格特征) +" + _tradePct[client] + "%）");
         }
 
         /// <summary>顾客身份键：优先用标识，退化用实例 id。</summary>
@@ -2152,50 +2151,12 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>
-        /// **bug 修复 2026-11-27（有烟同享 5% 交易奖励没生效）**：
-        /// 原来那 5% 是靠 `GameItem.OnAddedToClientArea` 给物品贴一个 Market 段特征
-        /// （本文件 :1432-1475），只要那件货没被重新加进顾客区就永远贴不上（`_tradePct` 只被 tooltip 读）。
-        /// 改成在结算入口 `StoreReputation.OnItemTraded`（StoreReputation.cs:216-255）的 Prefix 里
-        /// 直接把成交价按该客户的百分比放大 —— 声望 = `value/400`（:253），所以等价于「交易奖励 +N%」，
-        /// 且与原版/其它模组的任何倍率都自然叠乘（我们只改 `value`，不碰 `originalValue`）。
-        /// </summary>
-        [HarmonyPatch(typeof(StoreReputation), nameof(StoreReputation.OnItemTraded))]
-        internal static class TradeRepBonusPatch
-        {
-            private static void Prefix(ref int value, StoreClient storeClient)
-            {
-                try
-                {
-                    if (!Active || storeClient == null) return;
-                    int pct;
-                    if (!_tradePct.TryGetValue(storeClient, out pct) || pct <= 0)
-                    {
-                        // 2026-11-29 #66 补 miss 日志：静默 miss 分不清「生效但玩家看成交价」vs「真没记录」。
-                        // 不走 DiagSwitch（玩家不开开关也要能排障），同 client 只打一次。
-                        try
-                        {
-                            string cid = storeClient.identifier ?? storeClient.GetHashCode().ToString();
-                            if (_missLogged.Add(cid))
-                            {
-                                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：成交结算时找不到该顾客的奖励记录（"
-                                          + cid + "，可能换日/读档后过期）——本次不加交易奖励");
-                            }
-                        }
-                        catch { }
-                        return;
-                    }
-                    int before = value;
-                    value = UnityEngine.Mathf.RoundToInt(value * (1f + pct / 100f));
-                    if (DiagSwitch.Enabled)
-                    {
-                        DiagSwitch.Log(Plugin.LogTag + " 有烟同享：交易奖励 +" + pct + "%（结算值 " + before
-                                  + " → " + value + "）");
-                    }
-                }
-                catch { }
-            }
-        }
+        // 2026-12-20（owner 新稿）停用：有烟同享只给「交易奖励」（价格 ItemFeature）与预算，
+        // 不再额外放大声望结算值。旧的 TradeRepBonusPatch 会在 StoreReputation.OnItemTraded
+        // 的 Prefix 里把同一个 _tradePct 再乘到声望结算 value 上，导致成交价已被价格特征放大后
+        // 声望又被放大一次（正品 1.10P → 1.21P、赝品 1.05P → 1.1025P），与其它特质
+        // 「交易奖励 = 市场段 ItemFeature」的口径不一致。整类删除、不再补挂；
+        // 交易奖励只由 ApplySellBonusFeature / ApplyBuyBonusFeature 挂的 Market 特征生效。
 
         private static bool ConsumeOne(GameItem item)
         {
@@ -2214,5 +2175,3 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-

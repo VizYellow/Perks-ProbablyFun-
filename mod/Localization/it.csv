@@ -39,7 +39,7 @@ dsp_newspaper_recipe_description,"I giornali ora contano come agente flussante, 
 dsp_newspaper_recipe_taste,Poco appetitoso
 dsp_newspaper_recipe_tooltip_flux,"Agente flussante (base): un additivo pratico che aumenta la purezza del minerale metallico se usato durante la fusione. Viene consumato nel processo."
 dsp_newspaper_recipe_tooltip_yeast,"Lievito sintetico: una sostanza illegale che può sostituire il lievito per produrre a pochissimo prezzo un vino leggermente cancerogeno. Basta solo acqua."
-dsp_mortgage_description,"Compri il negozio all'inizio con un debito di 7000 crediti. Si estingue in 14 settimane a 500 crediti a settimana."
+dsp_mortgage_description,Compri il negozio all'inizio con un debito di 7000 crediti.
 dsp_self_built_name,"Costruito da sé"
 dsp_self_built_description,"Sei proprietario dell'immobile fin dall'inizio, ma il costo base di elettricità e pulizia diventa di 10 crediti, più 5 per ogni livello di difficoltà superiore a quello base. Ti servono 2000 crediti per risolvere la disputa immobiliare e ottenere l'atto."
 dsp_selfbuilt_dispute_paid,Ecco 2000 crediti. L'atto è mio.
@@ -84,7 +84,7 @@ dsp_mortgage_name,Mutuo
 dsp_no_questions_name,"Nessuna domanda"
 dsp_no_questions_description,"I tag rubato e contrabbando vengono rimossi da ogni oggetto. Le ispezioni vengono rimosse. Con questo salvataggio non puoi completare l'obiettivo ""Mani pulite""."
 dsp_share_cigarette_name,"Offri da fumare"
-dsp_share_cigarette_description,Puo condividere un pacchetto di sigarette con un cliente: +50+10% di budget, +0.6 di moltiplicatore di reputazione commerciale e 5% di bonus commerciale. Le sigarette autentiche danno il doppio delle false.
+dsp_share_cigarette_description,Puo condividere un pacchetto di sigarette con un cliente per ottenere un 5% di bonus commerciale e aumentare il suo budget del 30%. Le sigarette autentiche danno il doppio delle false.
 dsp_share_cigarette_bonus_buy,Condivisione della sigaretta
 dsp_share_cigarette_bonus_sell,Condivisione della sigaretta
 dsp_share_cigarette_no_customer,Prima servi un cliente, poi offri una sigaretta.
@@ -153,7 +153,7 @@ dsp_picky_customers_description,I clienti fanno più spesso richieste insolite.
 dsp_harsh_bargain_name,Spadroneggia con i clienti
 dsp_harsh_bargain_description,Perdi 2 di reputazione quando fai avvicinare un cliente e non chiudi l'affare.
 dsp_silvertongue_name,Parlantina
-dsp_silvertongue_description,Maggiore probabilita di alzare i prezzi, e la perdita di reputazione dovuta agli aumenti e dimezzata. La reputazione guadagnata con gli sconti aumenta della meta.
+dsp_silvertongue_description,La probabilita di alzare i prezzi aumenta del 20%, e la perdita di reputazione dovuta agli aumenti e dimezzata. La ricompensa di reputazione e l'aumento del budget dagli sconti aumentano della meta.
 dsp_snack_addiction_menu,Mangia
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
@@ -588,6 +588,12 @@ dsp_mysophobia_name,Misofobia
 dsp_mysophobia_description,"Non puoi scegliere tratti negativi. Grazie a un corso di meditazione, hai già purificato corpo e mente. A causa della pubblicità di uno sponsor, questo tratto viene mostrato come tratto positivo."
 dsp_low_interest_loan_name,Prestito a basso interesse
 dsp_low_interest_loan_description,Il limite inferiore dei tuoi punti credito è -500 invece di 0. I saldi di punti credito sotto lo 0 generano un interesse giornaliero del 10%.
+dsp_quit_gambling_name,Smettere di giocare d'azzardo
+dsp_quit_gambling_description,Rimuove il contenuto della lotteria. Ottieni 5 fortuna. Il limite degli slot dei vantaggi iniziali aumenta di 1.
+dsp_curator_name,Curatore
+dsp_curator_description,La vetrina guadagna una riga e una colonna in più.\nI clienti attratti da insegne e dalla vetrina hanno il 25% in più di budget e merci.
+dsp_kick_the_monkey_name,Scacciare la scimmia
+dsp_kick_the_monkey_description,"Ogni volta che un vantaggio negativo viene rimosso, ottieni 100 di favore di Wilde e un 1% di bonus commerciale (massimo 5%)."
 dsp_ration_courier_hello,La razione di cibo di questa settimana è arrivata. Ti restano {0} di quota. Quanto vuoi comprare?
 dsp_ration_courier_again,Altro? Ti restano ancora {0} di quota.
 dsp_ration_choice_none,"No, grazie"

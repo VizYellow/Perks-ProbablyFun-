@@ -31,7 +31,13 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class NewspaperStandPlacement
     {
-        /// <summary>把一份报纸放到「顾客卖货」那个位置（前柜）。返回是否真的放下了。</summary>
+        /// <summary>
+        /// 把一份报纸放到「顾客卖货」那个位置（前柜）。返回是否真的放下了。
+        /// ⚠ 2026-12-20：先 `GraphUtils.CanAccept` 确认前柜有这个物品的合法槽位，再调原版
+        /// `TryAddDirectSellingItemToTable(GameItem)` —— 那个重载走 `TryAcceptAllOrDestroy`，
+        /// 前柜放不下时会把报纸**销毁**（返回 false 也没法再兜底）。这里没槽位就直接 false，
+        /// 让调用方把报纸转放店内主格，绝不吞。
+        /// </summary>
         internal static bool PlaceOnFrontCounter(GameItem paper)
         {
             if (paper == null) return false;
@@ -40,7 +46,13 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null) return false;
 
-                // 复用原版入口：自带「前柜满了就跳过」、自带归属/热值等设置。
+                // 「自带前柜满了就跳过」只对 string 重载成立；GameItem 重载没有这个检查。
+                // 先确认有合法槽位（含堆叠），避免原版在塞不下时销毁物品。
+                var entry = EmporiumEntry.Instance;
+                var front = entry != null ? entry.frontInvinvElement : null;
+                if (front == null || !GraphUtils.CanAccept(front, paper)) return false;
+
+                // 复用原版入口：自带归属 / 热值等设置。
                 bool ok = store.TryAddDirectSellingItemToTable(paper, isOwend: true);
                 if (!ok && paper.parentInventory == null) return false;
 

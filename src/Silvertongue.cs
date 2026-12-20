@@ -5,7 +5,8 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 油嘴滑舌（-1，绿）：提高讲价成功率，减少讲价带来的声望损失。
+    /// 油嘴滑舌（-1，绿）：涨价成功率 +20%；涨价带来的声望损失减半；
+    /// 让价带来的声望奖励和预算加成提高一半（owner 2026-12-20 新稿）。
     ///
     /// 原版讲价在 BargainUIManager（以下行号以 0.46D 反编译结果为准）：
     ///   · 成功率：`GetBargainSuccessChance(type, percent)`（:1258）→ 加价/砍价是
@@ -33,6 +34,9 @@ namespace TraitsProbablyFun
     ///   4) 提高讲价成功率（BargainRollShiftPatch，2026-11-20 起真正生效）：
     ///      把讲价掷骰的随机数往下压 20（等效成功率 +20），抬价 / 压价 / 敲诈三个会掷骰的入口都覆盖；
     ///      另外 `GetBargainSuccessChance` 的 Postfix 也 +20（上限 95），让 tooltip 显示的数和真实掷骰一致。
+    ///   5) 让价带来的预算加成也提高一半（DiscountBudgetBoostPatch，owner 2026-12-20 新稿）：
+    ///      原版 `OfferDiscount` 成功后按 `percent × 2%` 给顾客 `ModBudget`（BargainUIManager.cs:776-780）；
+    ///      Postfix 按这次实际增加的预算再补 50%，不动 `ApplyBudgetModifier` 的倍率链。
     /// </summary>
     internal static class Silvertongue
     {
@@ -178,6 +182,51 @@ namespace TraitsProbablyFun
                 // 诊断用：报「折扣的声望没见涨」时能对上账
                 DiagSwitch.Log(Plugin.LogTag + " 油嘴滑舌：让利倍率 " + before.ToString("0.00")
                           + " → " + __result.ToString("0.00") + "（让利档 " + nicePercent + "%）");
+            }
+        }
+
+        /// <summary>
+        /// 让价带来的预算加成也「提高一半」（owner 2026-12-20）。
+        /// 原版 `OfferDiscount` 成功后按 `percent × 2%` 给顾客涨预算
+        /// （`BargainUIManager.cs:776-780`）。这里只比较这次调用前后的实际预算，
+        /// 把增加量的 50% 补回去；`ModBudget` 只做加法，不会重跑 `ApplyBudgetModifier`。
+        /// </summary>
+        [HarmonyPatch(typeof(BargainUIManager), nameof(BargainUIManager.OfferDiscount))]
+        internal static class DiscountBudgetBoostPatch
+        {
+            private static void Prefix(ref int __state)
+            {
+                __state = -1;
+                try
+                {
+                    if (!Active) return;
+                    var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
+                    if (client == null || !client.useClientBudget) return;
+                    __state = client.GetBudget();
+                }
+                catch { __state = -1; }
+            }
+
+            private static void Postfix(int __state)
+            {
+                if (!Active || __state < 0) return;
+                try
+                {
+                    var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
+                    if (client == null || !client.useClientBudget) return;
+                    int after = client.GetBudget();
+                    int delta = after - __state;
+                    if (delta <= 0) return;
+                    int extra = Mathf.RoundToInt(delta * 0.5f);
+                    if (extra <= 0) return;
+                    client.ModBudget(extra);
+                    DiagSwitch.Log(Plugin.LogTag + " 油嘴滑舌：让价预算加成 " + __state + " → " + after
+                              + "，再 +" + extra + " → " + client.GetBudget());
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 油嘴滑舌：让价预算加成失败 " + e.Message);
+                }
             }
         }
 
