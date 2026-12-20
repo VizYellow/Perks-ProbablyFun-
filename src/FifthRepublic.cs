@@ -70,8 +70,9 @@ namespace TraitsProbablyFun
             if (!Active) return DayMode.None;
             int today = Today;
             if (today <= 0) return DayMode.None;
-            bool monday = today % 7 == 1;      // 周日是 %7==0
-            bool sunday = today % 7 == 0;
+            int weekday = DayMath.WeekdayOf(today);
+            bool monday = weekday == 1;      // 周日是 %7==0（负天数归一见 DayMath）
+            bool sunday = weekday == 0;
 
             bool ministryOfLove = false;
             try { ministryOfLove = NewWorld.Active; } catch { }

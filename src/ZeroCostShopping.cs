@@ -33,9 +33,14 @@ namespace TraitsProbablyFun
             ("galaxy_blend", 1),          // 食物：银河拼配咖啡 25
         };
 
+        /// <summary>开局/局中「一次性发放」标记（2026-12-21 审查 P2-4：旧实现无幂等键，心灵重编程器移除再装可重复拿）。</summary>
+        private const string GrantedKey = "dsp_zero_cost_granted";
+
         internal static void Setup()
         {
-            // ① 200 点犯罪嫌疑度
+            // 幂等：新开局 / 雄星壮志 / 心灵重编程器都会走到这里 —— 同一存档只发一次。
+            if (ModData.GetBool(GrantedKey, false)) return;
+            // ① 150 点犯罪嫌疑度
             try
             {
                 var sec = PlayerStore.Instance?.secData;
@@ -60,6 +65,7 @@ namespace TraitsProbablyFun
             {
                 GrantStolen(id, count);
             }
+            ModData.SetBool(GrantedKey, true);
         }
 
         private static void GrantStolen(string itemId, int count)

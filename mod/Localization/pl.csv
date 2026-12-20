@@ -1,47 +1,47 @@
 ﻿# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Handlarz social mediow
-dsp_distributor_description,"Podczas szkolenia u Mentora pracowałeś już z przedstawicielami dostawców. Kontrola łańcucha dostaw daje ci przewagę."
+dsp_distributor_description,"Podczas szkolenia u Mentora skupiłeś się na rozwijaniu własnej sieci mediów społecznościowych. Władanie prywatnymi kanałami dostaw daje ci wyjątkowe możliwości biznesowe."
 dsp_distributor_tag,Więcej cech: prawdopodobnie dziwak
 
 # Cechy startowe
 dsp_wanderlust_name,Żądza wędrówki
-dsp_wanderlust_description,"Jeśli w chwili zamykania sklepu w kolejce stoi choć jeden klient, dostajesz jedną dodatkową nocną akcję. Dopóki zostają ci nocne akcje, nie tracisz klientów."
+dsp_wanderlust_description,"Jeśli w chwili zamykania sklepu w kolejce stoi choć jeden klient, dostajesz jedną dodatkową nocną akcję.\nDopóki zostają ci nocne akcje, nie tracisz klientów."
 dsp_smelting_name,Wytop
 dsp_smelting_description,"Zaczynasz ze zniszczonym Piecem wyposażonym w Moduł wielkiego pieca i 6 złomu."
 dsp_ecommerce_name,Handel online
-dsp_ecommerce_description,Zlecenia rynkowe są odblokowane od początku. Codziennie o jednego kupca mniej, ale co dwa dni jedno dodatkowe zlecenie. Dodatkowe zlecenia nie powtarzają typu, który już masz.
+dsp_ecommerce_description,"Zlecenia rynkowe są odblokowane od początku. Codziennie o jednego kupca mniej, ale co dwa dni otrzymujesz jedno dodatkowe zlecenie rynkowe.\nOtrzymane zlecenia rynkowe nie powtarzają typu, który już masz."
 dsp_built_on_dump_name,Zsyp na smieci
-dsp_built_on_dump_description,"Kryjowka na wysypisku jest odblokowana od poczatku i powiekszona do 10×10. Kosz na smieci zyskuje opcje prawego przycisku ""Wysyp"", ktora natychmiast przenosi jego zawartosc do kryjowki na wysypisku."
+dsp_built_on_dump_description,"Kryjówka na wysypisku jest odblokowana od początku i powiększona do 10×10.\nKosz na śmieci zyskuje opcję prawego przycisku „Wysyp”, która natychmiast przenosi jego zawartość do kryjówki na wysypisku."
 dsp_tacit_understanding_name,Milczące porozumienie
-dsp_tacit_understanding_description,"Kontrole są częstsze. Dopóki twoja reputacja u Bezpieki jest powyżej 0, kontrole zawsze przeprowadza skorumpowany inspektor. Złodzieje, kieszonkowcy i złodzieje jedzenia zaglądają nieco częściej."
+dsp_tacit_understanding_description,"Odstęp między kontrolami zmniejsza się o jeden dzień. Dopóki twoja reputacja u Bezpieki jest powyżej 0, kontrole zawsze przeprowadza skorumpowany inspektor.\nZłodzieje, kieszonkowcy i złodzieje jedzenia zaglądają o połowę częściej."
 dsp_no_trash_name,Przemytniczy śmietnik
 dsp_no_trash_description,Kosz na smieci zostaje przerobiony na skrytke przemytnicza. Mozesz wybrac, czy usluga sprzatania ma usuwac przedmioty z jego wnetrza.
 dsp_former_assistant_name,Były asystent
 dsp_former_assistant_discount_name,Były asystent
-dsp_former_assistant_description,Od początku odblokowuje Inwestycję Jacksona I. Handel z dr. Jacksonem daje ci 10% premii do handlu. Raz na 3 dni możesz zadzwonić po niego — przyjdzie i będzie handlował w twoim sklepie.
+dsp_former_assistant_description,Od początku odblokowuje Inwestycję Jacksona I. Handel z dr. Jacksonem daje ci 10% premii do handlu.\nRaz na 3 dni możesz zadzwonić po niego — przyjdzie i będzie handlował w twoim sklepie.
 dsp_former_assistant_contact,Dr Jackson
 dsp_former_assistant_bonus_buy,Byly asystent
 dsp_former_assistant_bonus_sell,Byly asystent
 dsp_former_assistant_call_1,"To ja. Doktorze, możesz wpaść do sklepu jutro? Chciałbym, żebyś na coś spojrzał."
 dsp_former_assistant_call_2,Umowa. Do jutra.
 dsp_phone_frugal_name,Bolesny rachunek za telefon
-dsp_phone_frugal_description,Telefony kosztuja 10 kredytow. Wszystkie uslugi dostaw telefonicznych przywoza o 50% wiecej towaru i o 25% wiekszy budzet, zaokraglane w gore.
+dsp_phone_frugal_description,"Telefony kosztują 10 kredytów.\nWszystkie usługi dostaw telefonicznych przywożą o 50% więcej towaru i o 25% większy budżet, zaokrąglane w górę."
 dsp_presbyopia_name,Astygmatyzm
 dsp_presbyopia_description,Przez lupę trudno cokolwiek zobaczyć.
 dsp_zero_cost_name,Zniżka na pięć palców
 dsp_zero_cost_description,Zaczynasz ze 150 punktami podejrzeń o przestępstwo. Zaczynasz z kradzionym towarem o wartości 300 kredytów.
 dsp_shawshank_name,Skazani na Shawshank
-dsp_shawshank_description,Podczas powiększania dziury w ścianie przekopałeś się na wylot. Dziura w ścianie staje się 4×4 i liczy się jako witryna ekspozycyjna zamiast skrytki. Witryna przyciąga jednego dodatkowego kupca.
+dsp_shawshank_description,Podczas powiększania dziury w ścianie przekopałeś się na wylot.\nDziura w ścianie staje się 4×4 i liczy się jako witryna ekspozycyjna zamiast skrytki. Witryna przyciąga jednego dodatkowego kupca.
 dsp_wanderlust_nightlog,"Po nocnej wyprawie otworzyłeś dziś później. Dzięki Żądzy wędrówki nie straciłeś z tego powodu żadnych klientów."
 dsp_newspaper_recipe_name,Poradnik z gazety
 dsp_newspaper_recipe_description,"Gazety liczą się teraz jako topnik oraz drożdże syntetyczne i ciężkostrawne jedzenie X (75 kcal)."
 dsp_newspaper_recipe_taste,Niesmaczne
 dsp_newspaper_recipe_tooltip_flux,"Topnik (podstawowy): praktyczny dodatek, który podnosi czystość rudy metalu użyty podczas wytopu. Zużywa się w tym procesie."
 dsp_newspaper_recipe_tooltip_yeast,"Drożdże syntetyczne: nielegalna substancja, która zastępuje drożdże i pozwala bardzo tanio warzyć lekko rakotwórcze wino. Potrzebuje tylko wody."
-dsp_mortgage_description,Kupujesz sklep na starcie z dlugiem 7000 kredytow.
+dsp_mortgage_description,Kupujesz sklep na starcie z długiem 7000 kredytów.\nOstrzeżenie: niezwykle trudny start
 dsp_self_built_name,"Własna budowa"
-dsp_self_built_description,"Od początku jesteś właścicielem lokalu, ale podstawowy koszt prądu i sprzątania wynosi 10 kredytów plus 5 za każdy poziom trudności powyżej trudności podstawowej. Potrzebujesz 2000 kredytów, aby rozstrzygnąć spór o nieruchomość i otrzymać akt własności."
+dsp_self_built_description,"Od początku jesteś właścicielem lokalu, ale podstawowy koszt prądu i sprzątania wynosi 20 kredytów. Potrzebujesz 2000 kredytów, aby rozstrzygnąć spór o nieruchomość i otrzymać akt własności. (Koszty są zależne od trudności.)"
 dsp_selfbuilt_dispute_paid,Masz 2000 kredytów. Akt własności jest mój.
 dsp_selfbuilt_dispute_choice,Rozstrzygnij spór o nieruchomość (2000)
 dsp_selfbuilt_dispute_poor,Za mało gotówki, by rozstrzygnąć spór o nieruchomość (2000).
@@ -82,9 +82,9 @@ dsp_sp_dale_ask_on,Dalej?
 dsp_sp_dale_on_done,Dostaniesz towar.
 dsp_mortgage_name,Hipoteka
 dsp_no_questions_name,"Bez zbędnych pytań"
-dsp_no_questions_description,"Znaczniki „kradzione” i „kontrabanda” znikają z każdego przedmiotu. Kontrole zostają wyłączone. W tym zapisie nie zdobędziesz osiągnięcia „Czyste ręce”."
+dsp_no_questions_description,"Znaczniki „kradzione” i „kontrabanda” znikają z każdego przedmiotu. Kontrole zostają wyłączone.\nW tym zapisie nie zdobędziesz osiągnięcia „Czyste ręce”."
 dsp_share_cigarette_name,"Postaw papierosa"
-dsp_share_cigarette_description,Mozesz podzielic sie paczka papierosow z klientem, aby zyskac 5% bonusu handlowego i zwiekszyc jego budzet o 30%. Prawdziwe papierosy daja dwa razy tyle co podrobki.
+dsp_share_cigarette_description,"Możesz podzielić się paczką papierosów z klientem, aby zyskać 5% premii do handlu i zwiększyć jego budżet o 20%.\nPrawdziwe papierosy dają dwa razy tyle co podróbki."
 dsp_share_cigarette_bonus_buy,Dzielenie sie papierosem
 dsp_share_cigarette_bonus_sell,Dzielenie sie papierosem
 dsp_share_cigarette_no_customer,Najpierw obsłuż klienta — dopiero potem postaw papierosa.
@@ -98,15 +98,14 @@ dsp_share_cigarette_line_fake_3,"To coś... dobra. Ujdzie."
 dsp_share_cigarette_menu,Poczęstuj papierosem
 dsp_distributor_supplies_1,"Dodatkowo czterech wyjątkowych dostawców na telefon"
 dsp_distributor_supplies_2,"Odblokowanie głównego zawodu daje telefon odpowiedniego dostawcy"
-dsp_distributor_supplies_3,"\"Rozbudowa witryny I\" odblokowana"
 dsp_distributor_supplies_5,"400 przychylności Wilde'a"
 dsp_distributor_supplies_4,"Dodatkowe wyposażenie (strefa magazynowa)"
 dsp_better_broker_name,Sumienny pośrednik
 dsp_better_broker_description,"Zlecenia rynkowe i klienci częściej proszą o gabarytowe towary, które już masz, zwłaszcza w dniu czynszu. Zlecenia rynkowe nigdy nie proszą dwa razy o ten sam przedmiot."
 dsp_notorious_villain_name,Notoryczny złoczyńca
-dsp_notorious_villain_description,"Każda wybrana neutralna lub negatywna cecha daje ci na starcie 35 dodatkowych kredytów. Ta cecha liczy się jako negatywna."
+dsp_notorious_villain_description,"Na starcie każda negatywna cecha daje ci 60 dodatkowych kredytów.\nTa cecha liczy się jako negatywna."
 dsp_cyberpsychosis_name,Cyberpsychoza
-dsp_cyberpsychosis_description,"Limit slotów cech na start rośnie o 3. Na początku rozgrywki ta cecha zostaje zastąpiona losową negatywną cechą za 1 punkt."
+dsp_cyberpsychosis_description,"Limit slotów cech na start rośnie o 3.\nNa początku rozgrywki ta cecha zostaje usunięta, a ty otrzymujesz losową negatywną cechę za 1 punkt."
 dsp_no_trash_janitor_1,Wiem o tym: coś zrobiłeś ze swoim koszem na śmieci.
 dsp_no_trash_janitor_2,Ściśle mówiąc: kosz na śmieci służący do trzymania towaru przestaje być koszem na śmieci.
 dsp_no_trash_janitor_3,"Interes to interes, więc nie będziemy sprzątać twojego „kosza na śmieci” — możesz sprzątać sam."
@@ -123,11 +122,11 @@ dsp_trashcan_name_notrash,"„Kosz na śmieci”"
 dsp_trashcan_desc_notrash,"To właściwie skrytka, a nie kosz na śmieci. Gliniarze nie widzą, co jest w środku."
 dsp_trashcan_desc_ondump,"Ten kosz nie ma dna — cokolwiek do niego włożysz, spada prosto na podłogę wysypiska. Możesz to odzyskać przed końcem nocy."
 dsp_opening_bonus_name,Premia na otwarcie
-dsp_opening_bonus_description,Otrzymujesz 7% bonusu handlowego, ktory spada o 1% dziennie, az zniknie. Przy zerze perk zostaje usuniety.
+dsp_opening_bonus_description,"Otrzymujesz 7% premii do handlu, która spada o 1% dziennie.\nTa cecha zostaje usunięta, gdy daje 0 premii do handlu."
 dsp_opening_bonus_bonus_buy,Bonus otwarcia
 dsp_opening_bonus_bonus_sell,Bonus otwarcia
 dsp_byproduct_name,Dodatkowy biznes dostawców
-dsp_byproduct_description,Po udanej transakcji każdy dostawca przychodzi jeszcze raz z towarem podobnym do swojej głównej oferty. Łączna wartość tych towarów rośnie z upływem dni i zawsze jest to cena hurtowa.
+dsp_byproduct_description,Po udanej transakcji każdy dostawca przychodzi jeszcze raz z towarem podobnym do swojej głównej oferty.\nŁączna wartość tych towarów rośnie z upływem dni i zawsze jest to cena hurtowa.
 dsp_byproduct_wholesale,Cena hurtowa
 dsp_byproduct_return_brewer,Przedstawiciel kazał mi przywieźć też resztę towaru. Niech pan spojrzy.
 dsp_byproduct_return_chemist,Zrobione przy okazji. Chcesz?
@@ -136,7 +135,7 @@ dsp_byproduct_return_miner,"Końcówka partii z kopalni. Bierz, co chcesz, co?"
 dsp_byproduct_return_done,To wszystko. Zmykam.
 dsp_pharma_courier_name,Kurier apteki
 dsp_wild_lover_name,Informator Wilde'a
-dsp_wild_lover_description,"Za kazdym razem, gdy wydarzy sie zdarzenie, zyskujesz 10 Przychylnosci Wilda."
+dsp_wild_lover_description,"Za każdym razem, gdy wydarzy się zdarzenie, zyskujesz 10 Przychylności Wilda."
 dsp_wall_expansion_name,Rozbudowa ściany
 dsp_wall_expansion_description,Dziura w ścianie staje się 4×4.
 dsp_built_on_dump_serpico,Nazbierałem sporo jedzenia na wysypisku. Jak ty to zwiozłeś na dół?
@@ -149,9 +148,9 @@ dsp_foreknowledge_none,"Brak zaplanowanych wydarzeń. Dobrze poinformowany: na j
 dsp_speculator_name,Mentalność stada
 dsp_speculator_description,Wszystkie wydarzenia wpływające na ceny mają efekty zwiększone o 50%.
 dsp_picky_customers_name,Oszałamiający wybór
-dsp_picky_customers_description,Klienci częściej mają nietypowe wymagania.
+dsp_picky_customers_description,Klienci mają więcej nietypowych wymagań.
 dsp_harsh_bargain_name,Zastraszanie klientów
-dsp_harsh_bargain_description,Tracisz 2 reputacji po przywołaniu klienta i nieudanej transakcji.
+dsp_harsh_bargain_description,Tracisz 1 punkt reputacji po przywołaniu klienta i nieudanej transakcji.
 dsp_silvertongue_name,Srebrny język
 dsp_silvertongue_description,Szansa na podniesienie ceny rosnie o 20%, a utrata reputacji z tego tytulu jest o polowe mniejsza. Nagroda w reputacji i wzrost budzetu z obnizek rosna o polowe.
 dsp_snack_addiction_menu,Zjedz
@@ -161,13 +160,15 @@ dsp_snack_addiction_menu,Zjedz
 dsp_meeting_room_name,Niski sufit
 dsp_meeting_room_description,Twój główny ekwipunek traci dwa rzędy.
 dsp_huge_storage_name,Ogromny magazyn
-dsp_huge_storage_description,Twoj glowny ekwipunek rosnie z 24x10 do 25x11.
+dsp_huge_storage_description,Rozmiar twojego głównego ekwipunku rośnie z 24×10 do 25×11.
 dsp_rat_infestation_name,Plaga szczurów
-dsp_rat_infestation_description,Sprzątanie kosztuje 10 kredytów więcej. Codziennie główny ekwipunek zapełnia się... szczurzymi odchodami. Deratyzatora wynajmiesz w nocnych usługach — usunie tę cechę.
+dsp_rat_infestation_description,Sprzątanie kosztuje 10 kredytów więcej. Codziennie główny ekwipunek zapełnia się... szczurzymi odchodami.\nDeratyzatora wynajmiesz w nocnych usługach — usunie tę cechę.
 dsp_cold_shop_name,Sklep z chłodnią
-dsp_cold_shop_description,Zaczynasz ze zniszczona lodowka i 5 butelkami piwa Red Imp.
+dsp_cold_shop_description,"Zaczynasz ze zniszczoną lodówką, 5 butelkami piwa Red Imp i 1 opakowaniem lodów waniliowych Beis."
+dsp_fresh_produce_name,Świeże produkty
+dsp_fresh_produce_description,"Wszystkie jedzenie można włożyć do lodówki. Nieprzetworzone ryby, mięso, owoce i warzywa mają 15% narzutu za chłodzenie."
 dsp_godzilla_name,Godzilla
-dsp_godzilla_description,Raz dziennie zjedzenie odpadów jądrowych daje ci 3 dodatkowe nocne akcje. W każdy poniedziałek Kierownik od Odpadów Korporacyjnych przynosi ci pod drzwi jedną puszkę odpadów jądrowych.
+dsp_godzilla_description,Raz dziennie zjedzenie odpadów jądrowych daje ci 3 dodatkowe nocne akcje.\nW każdy poniedziałek Kierownik Odpadów Korporacyjnych przynosi ci pod drzwi jedną puszkę odpadów jądrowych.
 dsp_godzilla_menu,Zjedz
 dsp_godzilla_eaten,Połykasz puszkę odpadów jądrowych. Tej nocy czujesz się nie do zatrzymania.
 dsp_godzilla_already,Dziś już zjadłeś odpady jądrowe.
@@ -188,14 +189,14 @@ dsp_patience_limit_timeout,Klientowi skończyła się cierpliwość.
 dsp_hero_history_name,Teoria wielkiego człowieka
 dsp_hero_history_description,Handel ze znanymi osobami daje podwójną reputację.
 dsp_gathering_storm_name,Nadciągająca burza
-dsp_gathering_storm_description,"Znacznie zwiększa szansę na pojawienie się poszukiwanych przestępców, dopóki nie spotkasz ich wszystkich albo nie doniesiesz o którymś lub go nie zastrzelisz."
+dsp_gathering_storm_description,"Znacznie zwiększa szansę na pojawienie się poszukiwanych przestępców.\nTa cecha zostaje usunięta, gdy zgłosisz lub zastrzelisz dowolnego poszukiwanego przestępcę."
 dsp_gathering_done,Nadciągająca burza: poszukiwani przestępcy przycichli.
 dsp_former_geologist_name,Były geolog
 dsp_former_geologist_description,"Możesz spróbować dowolnej substancji, aby ustalić, czym jest."
 dsp_former_geologist_menu,Weź łyk
 dsp_former_geologist_too_little,Za mało w środku na jeden łyk.
 dsp_fruit_battery_name,Owocowa bateria
-dsp_fruit_battery_description,Pożywnowoc może służyć jako bateria: każdy 1 kJ prądu zużywa 10 kcal jego wartości odżywczej. Nadal nie można go sprzedać jako baterii.
+dsp_fruit_battery_description,Pożywnowoc można też używać jako baterii: każdy 1 kJ zużytego prądu zużywa zamiast tego 10 kcal jego wartości odżywczej. Mimo to Pożywnowoc nie może być sprzedawany jako bateria.
 dsp_godzilla_visit_line,Miesięczna norma odpadów znów przyszła. Zrób mi przysługę i weź tę puszkę z moich rąk.
 dsp_godzilla_visit_offer,Jedna puszka odpadów jądrowych. Weź ją — zapłacę ci 100 kredytów.
 dsp_godzilla_visit_buy,Umowa. Puszka moja.
@@ -205,15 +206,15 @@ dsp_foreknowledge_when_after, dni
 dsp_foreknowledge_price_tag,cena
 dsp_foreknowledge_price_name,Zmiana ceny
 dsp_prohibition_name,Prohibicja
-dsp_prohibition_description,Każdy alkohol to kontrabanda niskiego stopnia. Fermentujące wino sprzedaje się za 50 i liczy jako wyroby alkoholowe i tytoniowe.
+dsp_prohibition_description,Każdy alkohol to kontrabanda niskiego stopnia.\nFermentujące wino sprzedaje się za 50 kredytów i liczy jako wyroby alkoholowe i tytoniowe. (Fermentujące wino nie jest kontrabandą.)
 dsp_tobacco_tax_name,Podatek od tytoniu
-dsp_tobacco_tax_description,Papierosy mają 50% narzutu detalicznego. Ale dostajesz tylko 20% tego narzutu.
+dsp_tobacco_tax_description,"Papierosy mają 50% narzutu, ale za każdą sprzedaną paczkę potrąca się 20 kredytów podatku tytoniowego."
 dsp_blood_donor_name,Stacja krwiodawstwa
-dsp_blood_donor_description,"Możesz oddać krew w stacji racji i otrzymać torbę na krew, ale ominie cię przez to jeden klient. Torbę na krew można wymienić na saldo 40 kartek żywnościowych."
+dsp_blood_donor_description,"Możesz oddać krew w stacji racji i otrzymać torbę na krew, ale ominie cię przez to jeden klient.\nTorbę na krew można wymienić na saldo 40 kartek żywnościowych."
 dsp_force_open_name,Brutalna siła
-dsp_force_open_description,"Możesz otworzyć skrzynie z zapasami przecinakiem plazmowym albo łomem. Łom przy tym pęknie, ale zniszczy mniej zawartości."
+dsp_force_open_description,"Możesz otworzyć skrzynie z zapasami przecinakiem plazmowym albo łomem.\nUżycie łomu niszczy łom, ale niszczy mniej zawartości."
 dsp_vendetta_name,Wendeta
-dsp_vendetta_description,"Bez broni nie możesz wykonywać nocnych akcji. Możesz wynająć „profesjonalistę” w nocnych usługach, żeby usunąć tę cechę."
+dsp_vendetta_description,"Bez broni nie możesz wykonywać nocnych akcji.\nMożesz wynająć „profesjonalistę” w nocnych usługach, żeby usunąć tę cechę."
 dsp_service_professional,Profesjonalista
 dsp_vendetta_no_weapon,"Wendeta: w plecaku, który bierzesz, nie ma broni - dziś wieczorem nie wyjdziesz."
 dsp_vendetta_removed,Wendeta: profesjonalista to załatwił. Ta cecha zniknęła.
@@ -223,7 +224,7 @@ dsp_blood_donor_done,"Krew oddana: jedna torba na krew więcej, a jutro ominie c
 dsp_blood_donor_already,Dziś już oddałeś krew.
 dsp_blood_donor_no_space,Nie ma miejsca na kolejną torbę na krew.
 dsp_revolutionary_influence_name,Wpływ Rewolucji
-dsp_revolutionary_influence_description,"Jeśli twoja reputacja u Rewolucji przekracza 20, Odin po transakcji zaplanuje wydarzenie, które nastąpi trzy dni później, i ci o nim powie."
+dsp_revolutionary_influence_description,"Jeśli twoja reputacja u Rewolucji przekracza 10, Odin po transakcji zaplanuje wydarzenie, które nastąpi trzy dni później, i ci o nim powie."
 dsp_cracker_name,Otwieracz skrzyń
 dsp_cracker_description,Podczas szkolenia u Mentora nabrałeś nawyku otwierania skrzyń. Przeważnie się to opłaca — o ile masz czym je otworzyć.
 dsp_cracker_tag,Więcej cech: prawdopodobnie dziwak
@@ -232,18 +233,18 @@ dsp_cracker_supplies_2,Zużyty sekwenser kodów.
 dsp_cracker_supplies_3,3 puste karty dostępu i 1 karta dostępu dowodzenia.
 dsp_cracker_supplies_4,2 różne skrzynie zaopatrzenia i pasujący chip karty dostępu do każdej.
 dsp_cracker_supplies_5,Twój przyjaciel i inni sprzedawcy oferują ci skrzynie zaopatrzenia.
-dsp_cracker_supplies_6,Podstawowa atrakcyjność sklepu spada o 50.
+dsp_cracker_supplies_6,Podstawowa atrakcyjność sklepu spada o 100.
 dsp_revolutionary_influence_slip_title,Informacje Rewolucji
 dsp_revolutionary_influence_slip_body,Odin ściszył głos przed wyjściem: w ciągu trzech dni Rewolucja uderzy — „{0}”. To już jest zaznaczone w kalendarzu.
 dsp_service_professional_tooltip,Wendeta nie będzie ci już przeszkadzać.
 dsp_scav_drone_name,Dron złomiarz
-dsp_scav_drone_description,Masz dwie dodatkowe kieszenie. Rzadziej znajdujesz śmieci.
+dsp_scav_drone_description,Masz dwie dodatkowe kieszenie.\nSzansa na znalezienie śmieci podczas poszukiwań spada o połowę.
 dsp_trust_fund_name,Fundacja charytatywna Keystone
 dsp_trust_fund_description,W każdy czwartek otrzymujesz 50 kredytów.
 dsp_snake_oil_name,Olej wężowy
-dsp_snake_oil_description,Zaczynasz z 20 butelkami skrobiowego Proszku Snów; nie liczą się jako kontrabanda.
+dsp_snake_oil_description,Zaczynasz z 20 butelkami skrobiowego Proszku Snów; nie liczą się jako kontrabanda. (Proszek Snów zostaje od razu przemianowany na Olej wężowy.)
 dsp_charm_mushroom_name,Czarujący grzyb
-dsp_charm_mushroom_description,Czapki snu i czapki koszmaru licza sie jako jedzenie i jako narkotyki. Uzycie ziarna kawy na czapce snu zmienia ja w czapke koszmaru.
+dsp_charm_mushroom_description,Czapki snu i czapki koszmaru liczą się jako jedzenie i jako narkotyki.\nUżycie ziarna kawy na czapce snu zmienia ją w czapkę koszmaru.
 dsp_jane_smith_male_name,Jan Kowalski
 dsp_jane_smith_name,Anna Kowalska
 dsp_jane_smith_description,Wszystkie imiona wyświetlają się jako Jan Kowalski / Anna Kowalska.
@@ -252,10 +253,10 @@ dsp_trust_fund_paid,Fundacja charytatywna Keystone: przyszło {0} kredytów za c
 dsp_share_cigarette_not_cig,Ta opcja działa tylko na papierosy.
 dsp_share_cigarette_not_owned,Tej paczki nie masz w rękach.
 dsp_mutual_choice_name,Wzajemny wybór
-dsp_mutual_choice_description,"Dwa razy dziennie: klient, który wyjdzie bez transakcji, dodaje 1 klienta do kolejki."
+dsp_mutual_choice_description,"Dwa razy dziennie: gdy klient wyjdzie bez transakcji, do kolejki zostaje dodany nowy klient."
 dsp_snake_oil_item_name,Olej wężowy
 dsp_newspaper_stand_name,Kiosk z gazetami
-dsp_newspaper_stand_description,Zaplac 10 kredytow w usludze nocnej za 4 dodatkowe gazety. Zawsze mozesz sprzedac kazdemu klientowi jedna gazete z danego dnia za 8 kredytow i zyskac 0.1 reputacji.
+dsp_newspaper_stand_description,Zapłać 10 kredytów w nocnych usługach za 4 dodatkowe gazety. Możesz sprzedać każdemu klientowi gazetę po 8 kredytów i zyskać 0.1 reputacji.
 dsp_newspaper_stand_menu,Sprzedaj
 dsp_service_paper_delivery,Dostawa gazet
 dsp_service_paper_delivery_tooltip,10 kredytów: 4 dodatkowe egzemplarze dzisiejszej gazety dotrą nocą
@@ -264,15 +265,15 @@ dsp_newspaper_stand_already,Kupiłem już dziś gazetę.
 dsp_newspaper_stand_lou_line,Nie czytam gazet. Zwykle to ludzie czytają o mnie w gazetach.
 dsp_newspaper_stand_delivered,Dotarły {0} egzemplarze dzisiejszej gazety
 dsp_watermelon_merge_name,Fuzja owoców
-dsp_watermelon_merge_description,"Możesz połączyć dwa owoce tego samego rodzaju w jeden większy. KwiatoGody stają się mniejsze. Ich wartość, kalorie i skład są sumowane."
+dsp_watermelon_merge_description,"Możesz połączyć dwa owoce tego samego rodzaju i rozmiaru w jeden większy tego samego rodzaju. (KwiatoGody stają się za to mniejsze.) Ich wartość, kalorie i skład są sumowane."
 dsp_watermelon_merge_menu,Połącz (zużywa jeden taki sam)
 dsp_watermelon_merge_done,"Połączono w większy {0}, wartość {1} kredytów."
 dsp_watermelon_merge_max,Większy już nie będzie.
 dsp_hydro_question_name,Hydroponika w rurach
-dsp_hydro_question_description,"Możesz uprawiać 2 rośliny w kranie wodnym, a rośliny te ignorują stężenie minerałów. Ulepszając rurę, możesz uprawiać do 6 roślin. Na start dostajesz 2 nasiona Zapchwastu."
+dsp_hydro_question_description,"Możesz uprawiać 2 rośliny w rurze wodnej, a rośliny te ignorują stężenie minerałów. Ulepszając rurę, możesz uprawiać do 6 roślin.\nNa start dostajesz 2 nasiona Zapchwastu."
 dsp_hydro_need_tap,"Hydroponika w rurze: rośliny są w slotach, ale kran nie jest jeszcze podłączony, więc nie rosną. Odblokuj ulepszenie kranu (woda z rynny lub rdzawa) i natychmiast zaczną rosnąć."
 dsp_poet_admirer_name,Poetycki wielbiciel
-dsp_poet_admirer_description,Liściki wielbiciela są przedmiotami luksusowymi o wartości 50 kredytów.
+dsp_poet_admirer_description,Liściki wielbiciela są przedmiotami luksusowymi o wartości 99 kredytów.
 dsp_admirer_poem_1,"Kwa-kwa wołają rybołowy na rzecznej wysepce. Skromna, cnotliwa dziewczyna to dobra towarzyszka dla księcia. — Księga Pieśni, Guan Ju"
 dsp_admirer_poem_2,"Trzciny i sitowie są głęboko zielone, biała rosa stała się szronem. Ten, o kim myślę, jest gdzieś nad wodą. — Księga Pieśni, Jian Jia"
 dsp_admirer_poem_3,"Za życia czy po śmierci, choć rozdzieleni, daliśmy słowo naszym żonom. Trzymaliśmy ich ręce; zestarzejemy się razem. — Księga Pieśni, Ji Gu"
@@ -316,7 +317,7 @@ dsp_admirer_poem_40,"Chciałbym być potokiem, górskim strumieniem, płynącym 
 dsp_magician_piper_name,Szczurołap
 dsp_magician_piper_description,Za każdego szczura zabranego na wysypisko możesz przeszukać je jeszcze raz. (maksymalnie 10 razy)
 dsp_careless_tutor_name,Roztargniony mentor
-dsp_careless_tutor_description,"Mentor nie kupił gazety, choć jest pewien, że kupił. Gazeta nie przychodzi, wydarzenia trwają, ale nie ma ich w kalendarzu. Prenumerata w usługach nocnych usuwa tę cechę."
+dsp_careless_tutor_description,"Mentor zapomniał kupić ci gazetę, choć jest pewien, że to zrobił. Gazeta nie przychodzi, wydarzenia nadal mają miejsce, ale nie ma ich w kalendarzu.\nMożesz zamówić gazetę w nocnych usługach, aby usunąć tę cechę."
 dsp_service_newspaper_subscription,Prenumerata gazety
 dsp_scav_drone_pocket3,Kieszeń nr 3
 dsp_scav_drone_pocket4,Kieszeń nr 4
@@ -326,7 +327,7 @@ dsp_hydro_open_menu,Otwórz
 dsp_hydro_manual_name,Sekret hydroponiki w rurze
 dsp_hydro_manual_desc,"Bez niego nie uprawiasz roślin w kranie.\nDwukrotne kliknięcie tego dokumentu otwiera też hydroponikę w rurze.\nMusisz odblokować wodociąg, aby uprawiać rośliny."
 dsp_unlicensed_name,Działalność bez licencji
-dsp_unlicensed_description,Urzednik Komisji Handlowej pojawia sie juz 5. dnia.
+dsp_unlicensed_description,Urzędnik Komisji Handlowej pojawia się już 3. dnia.
 dsp_water_vending_name,Automat z wodą
 dsp_water_vending_description,Zaczynasz z automatem z wodą przed sklepem. Klienci mogą sami kupować wodę pitną poza godzinami otwarcia.
 dsp_lucky_supply_name,Zapas szczęścia
@@ -357,10 +358,10 @@ dsp_phone_bill_half_2,A to druga połowa.
 dsp_buddy_end_choice_yes,No dobra, ja to otworzę.
 dsp_buddy_end_choice_no,Czemu niby ja?
 dsp_hawaii_training_name,Czego nauczyłem się na Hawajach
-dsp_hawaii_training_description,Zaczynasz z 3 losowymi perkami o lacznej wartosci -2 punktow. Preferowane sa perki spoza Traits: Probably Fun.
+dsp_hawaii_training_description,Zaczynasz z 3 losowymi cechami o łącznej wartości -2 punktów.\nPreferowane są cechy spoza Traits: Probably Fun.
 dsp_hawaii_announce,Czego nauczyłem się na Hawajach: zdobywasz {0}
 dsp_paid_training_name,Płatne szkolenie
-dsp_paid_training_description,Limit slotów atutów na starcie rośnie o 3. Zaczynasz z pożyczką przedstudyjną w wysokości 648 kredytów. Dzięki reklamie sponsora ten atut jest pokazywany jako pozytywny.
+dsp_paid_training_description,Limit slotów cech na starcie rośnie o 3. Zaczynasz z pożyczką przedstudyjną w wysokości 648 kredytów.\nDzięki reklamie sponsora ta cecha jest pokazywana jako pozytywna.
 dsp_startrak_name,Startrak
 dsp_startrak_description,3 mniej slotów na perki. Na starcie otrzymujesz losowy zestaw mocnych perków. Wyklucza się ze wszystkimi innymi perkami.
 dsp_startrak_announce,Startrak: otrzymano {0}
@@ -414,7 +415,7 @@ dsp_hydro_tt_upgrade,Ulepszenia:
 dsp_hydro_tt_up_output,Wyjście ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,Sloty nasion ({0}): {1}/{2}
 dsp_wild_ration_name,Stacja racji Wilda
-dsp_wild_ration_description,Talony racji są wymieniane na przychylność Wilda. W stacji racji kupujesz za przychylność Wilda.
+dsp_wild_ration_description,"Talony racji są wymieniane na Przychylność Wilda.\nW stacji racji zakupy opłacasz Przychylnością Wilda, a nie saldem talonów racji."
 dsp_service_underground_trade,Czarny rynek
 dsp_service_underground_trade_tooltip,Co noc prowadzi czarny rynek z przedmiotów w koszu. Dostępne tylko przy włączonej usłudze sprzątania.
 dsp_service_underground_trade_hint,Najpierw włącz usługę sprzątania.
@@ -422,15 +423,15 @@ dsp_service_clear_trash,Opróżnij śmieci
 dsp_service_clear_trash_tooltip,Każdej nocy służba sprzątająca opróżnia kosz na śmieci. Gdy wyłączone zawartość zostaje.
 dsp_service_stable_partnership,Stała współpraca
 dsp_sunday_name,Niedziela
-dsp_sunday_description,Codziennie o jednego klienta wiecej, ale w niedziele nie przychodza zwykli klienci. W niedziele otrzymujesz butelke wina i perka Szczesciarz.
+dsp_sunday_description,"Codziennie o jednego klienta więcej, ale w niedziele nie przychodzą zwykli klienci.\nW niedziele otrzymujesz butelkę wina i cechę Szczęściarz."
 dsp_career_advice_name,Poradnictwo zawodowe
-dsp_career_advice_description,"Limit slotów atutów na starcie spada o 1, bo profesjonalny doradca odsunął cię od każdej złej ścieżki w karierze. Dzięki reklamie sponsora ten atut jest pokazywany jako pozytywny."
+dsp_career_advice_description,"Limit slotów cech na starcie spada o 1, bo profesjonalny doradca odsunął cię od każdej złej ścieżki w karierze.\nDzięki reklamie sponsora ta cecha jest pokazywana jako pozytywna."
 dsp_millions_event_name,Gorączka augmentowanych
 dsp_millions_event_desc,"Augmentowani napływają; broń, amunicja i pancerz +25%, moduły +50%."
 
 dsp_vanessa_1_4,"Tego nie potrzebujemy, weź to."
 dsp_hydro_alcohol_smooth_name,Przepływ alkoholu
-dsp_hydro_alcohol_smooth_description,Dzieki popularnosci hydrauliki hydroponicznej zaopatrzenie w wode zostalo opanowane przez trzcine wodna, nutrifruit i fermentowane swiecace jagody. Wiekszosc zanieczyszczen w wodzie z kranu zostala zastapiona skrobia i alkoholem.
+dsp_hydro_alcohol_smooth_description,"Dzięki popularności instalacji hydroponicznych zaopatrzenie w wodę zostało opanowane przez trzcinę wodną, Pożywnowoc i fermentowane świecące jagody.\nWiększość zanieczyszczeń w wodzie z kranu została zastąpiona skrobią i alkoholem."
 dsp_blood_donor_redeem,Wymień
 dsp_blood_donor_redeem_done,Wymieniono: torba na krew stała się saldem 40 kartek żywnościowych.
 dsp_around_world_80_name,W 80 dni dookoła świata
@@ -457,7 +458,7 @@ dsp_vampire_bc_bags,worki z krwią {0}
 dsp_tainted_witness_name,Skorumpowany świadek
 dsp_tainted_witness_description,Po zabiciu augmentowanego lub złożeniu ważnego doniesienia: postęp śledztwa -10
 dsp_summon_anytime_name,Zawsze pod telefonem
-dsp_summon_anytime_description,"Wszystkie kontakty przychodza od razu do twojego sklepu. Czasy odnowienia kontaktow sa krotsze o dzien."
+dsp_summon_anytime_description,"Wszystkie kontakty przychodzą od razu do twojego sklepu.\nCzasy odnowienia kontaktów są krótsze o jeden dzień."
 dsp_summon_anytime_line,Zejdź z drogi.
 dsp_fifth_republic_name,V Republika
 dsp_fifth_republic_description,"Co tydzień pojawia się wydarzenie „Zwiększenie budżetu ochrony“. W dniu, w którym się pojawia, zawsze odbywa się niezapowiedziana inspekcja."
@@ -540,17 +541,17 @@ dsp_hydro_bottle_empty,Butelka jest pusta.
 dsp_corner_market_name,Spekulacja
 dsp_corner_market_description,"Modyfikacje cen z wydarzeń działają tylko wtedy, gdy są dla ciebie korzystne."
 dsp_labor_cost_name,Koszty pracy
-dsp_labor_cost_description,Kontakty Wilda i nocne usługi kosztują o 35% więcej.
+dsp_labor_cost_description,Nocne usługi i kontakty Wilda kosztują o 35% więcej.
 dsp_renovation_name,Remont
-dsp_renovation_description,"Renowacja sklepu I jest odblokowana od początku. W pierwszym tygodniu nie przychodzą zwykli klienci, a właściciel nie pobiera czynszu."
+dsp_renovation_description,"Renowacja sklepu I jest odblokowana od początku.\nW pierwszym tygodniu nie przychodzą zwykli klienci, a właściciel nie pobiera czynszu."
 dsp_addict_name,Uzależniony
-dsp_addict_description,"Dopóki punkty cech nie spadną poniżej -3, możesz rozpocząć grę. Za każdy brakujący punkt cechy otrzymujesz losową cechę uzależnienia."
+dsp_addict_description,"Dopóki punkty cech nie spadną poniżej -3, możesz rozpocząć grę.\nNa starcie za każdy brakujący punkt cechy otrzymujesz losową cechę uzależnienia."
 dsp_lagging_market_name,Opóźniony rynek
-dsp_lagging_market_description,"Wydarzenia rynkowe trwają o jeden dzień dłużej, a pierwszego dnia działają tylko w połowie."
+dsp_lagging_market_description,"Wydarzenia trwają o jeden dzień dłużej.\nWydarzenia pierwszego dnia działają tylko w połowie."
 dsp_keen_nose_name,Węch
 dsp_keen_nose_description,Każde aktywne wydarzenie daje 2% bonusu handlowego. Zaczynasz z na wpół zużytym flakonem neuroaktywnych perfum SYNC.
 dsp_money_laundering_name,Pranie pieniędzy
-dsp_money_laundering_description,Kredyty wydane na uslugi nocne usuwaja tyle samo podejrzen kryminalnych. Jako usluge nocna mozesz wydac 15 kredytow (kwota rosnie z czasem), aby otrzymac dwukrotnie wiecej wzgledow Wilde a.
+dsp_money_laundering_description,"Kredyty wydane na nocne usługi usuwają tyle samo podejrzeń kryminalnych.\nJako nocna usługa możesz wydać 15 kredytów (kwota rośnie z czasem), aby otrzymać dwukrotnie więcej Przychylności Wilda."
 dsp_perk_tab_all,Wszystkie
 dsp_perk_tab_uncategorized,Bez kategorii
 dsp_perk_filter_point_all,Wszystkie
@@ -564,13 +565,13 @@ dsp_charm_mushroom_no_coffee,Czarujacy grzyb: nie masz ziaren kawy.
 dsp_no_man_sky_name,No Man's Sky
 dsp_no_man_sky_description,Codziennie o 2 stałych klientów mniej.
 dsp_porcelain_doll_name,Porcelanowa lalka
-dsp_porcelain_doll_description,"Wychodząc ze sklepu, odnosisz poważną ranę. Dopóki jesteś ranny, wszystkie ceny handlu przesuwają się o 5% na twoją niekorzyść."
+dsp_porcelain_doll_description,"Wychodząc ze sklepu, odnosisz poważną ranę.\nDopóki jesteś ranny, wszystkie ceny handlu przesuwają się o 5% na twoją niekorzyść."
 dsp_mission_covers_name,Spec od zatuszowania
-dsp_mission_covers_description,Uslugi naprawcze i niszczenie dowodow kosztuja polowe i dzialaja polowe slabiej. W trakcie sledztwa postep dochodzenia rosnie codziennie o dodatkowy 1 punkt.
+dsp_mission_covers_description,Usługi naprawcze i niszczenia dowodów kosztują połowę i działają o połowę słabiej.\nW trakcie śledztwa postęp dochodzenia rośnie codziennie o dodatkowy 1 punkt.
 dsp_civic_duty_name,Obowiązek obywatelski
 dsp_civic_duty_description,"Zabicie cyborga nie daje kredytow ani reputacji bezpieki, a puszczenie go kosztuje grzywnę 100 kredytow."
 dsp_bulk_recharge_name,Zakup hurtem
-dsp_bulk_recharge_description,"Kredyty wydane w sieci Wilde'a daja ci polowe tej kwoty w Przychylnosci Wilda."
+dsp_bulk_recharge_description,"Kredyty wydane w sieci Wilde'a dają ci połowę tej kwoty w Przychylności Wilda."
 dsp_civic_duty_spare_fine,"Obywatelski obowiazek: wypuszczono ulepszca, kara 100."
 dsp_fa_call_come,Zapraszam.
 dsp_fa_call_quit,"Przepraszam, zly numer."
@@ -578,7 +579,7 @@ dsp_fa_call_quit_reply,"Ach, to dobrze."
 
 dsp_prohibition_crime_alcohol,Nielegalny przemyt (alkohol)
 dsp_jackson_college_name,Jackson (Szkoła Policealna)
-dsp_jackson_college_description,"Marza dostawcy Jacksona jest o polowe nizsza. Jackson sprzedaje wiecej modulow niskiej jakosci z 20% rabatem."
+dsp_jackson_college_description,"Marża dostawcy Jacksona jest o połowę niższa. Jackson\nsprzedaje więcej modułów niskiej jakości i daje na nie 20% rabatu."
 dsp_star_crossed_pick_title,Sięgać gwiazd: tydzien {0} — wybierz atut
 dsp_perk_chooser_title,Sięgać gwiazd: wybierz atut
 dsp_perk_chooser_confirm,Potwierdz
@@ -590,13 +591,13 @@ dsp_vampire_eat_meat,Zjedz surowe mieso
 dsp_vampire_ate_meat,"Zjesz kawalek surowego miesa."
 
 dsp_ration_branch_name,Filia punktu racjonowania
-dsp_ration_branch_description,"W poniedzialki kurier racjonowania sprzedaje hurtowo jedzenie i napoje z stalym 20% rabatem (najpierw zuzywane jest saldo kuponow). W niedziele recykler odkupuje jedzenie z stalym 30% upustem, placac kredytami."
+dsp_ration_branch_description,"W poniedziałki kurier racjonowania sprzedaje jedzenie i napoje z 20% rabatem (najpierw zużywane jest saldo kuponów). W niedziele recykler odkupuje towary ze stałym 30% upustem, płacąc kredytami."
 dsp_mysophobia_name,Mysofobia
-dsp_mysophobia_description,Nie możesz wybierać negatywnych cech. Dzięki kursowi medytacji już oczyszczone zostało twoje ciało i umysł. Z powodu reklamy sponsora ta cecha wyświetla się jako cecha pozytywna.
+dsp_mysophobia_description,"Nie możesz wybierać negatywnych cech, bo dzięki kursowi medytacji oczyściłeś już ciało i umysł.\nZ powodu reklamy sponsora ta cecha wyświetla się jako cecha pozytywna."
 dsp_low_interest_loan_name,Pożyczka niskoprocentowa
 dsp_low_interest_loan_description,Dolna granica twoich punktów kredytowych to -500 zamiast 0. Salda punktów kredytowych poniżej 0 generują 10% dziennych odsetek.
 dsp_quit_gambling_name,Rzucenie hazardu
-dsp_quit_gambling_description,Usuwa treści loterii. Zyskujesz 5 szczęścia. Limit slotów atutów na starcie rośnie o 1.
+dsp_quit_gambling_description,Usuwa treści loterii.\nZyskujesz 5 szczęścia.
 dsp_curator_name,Kurator
 dsp_curator_description,Witryna ekspozycyjna zyskuje dodatkowy wiersz i kolumnę.\nKlienci przyciągnięci przez szyldy i witrynę mają o 25% większy budżet i zapas towarów.
 dsp_kick_the_monkey_name,Kopnij małpę

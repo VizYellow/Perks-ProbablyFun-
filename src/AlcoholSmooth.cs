@@ -351,7 +351,7 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 酒精畅通：找不到 AddWaterPatch 的 Prefix/Postfix，临时换表补丁跳过");
                     return;
                 }
-                var harmony = new Harmony(Plugin.ModId + ".alcoholsmooth");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 harmony.Patch(target,
                     prefix: new HarmonyMethod(prefix),
                     postfix: new HarmonyMethod(postfix));

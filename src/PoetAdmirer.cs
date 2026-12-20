@@ -5,7 +5,7 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 诗人仰慕者（0，绿）：秘密仰慕者送来的纸条变成**价值 50 信用点的奢侈品**，
+    /// 诗人仰慕者（0，绿）：秘密仰慕者送来的纸条变成**价值 99 信用点的奢侈品**，
     /// 纸条正文换成知名爱情诗选句（40 句，随机）。
     ///
     /// 前置：原版《秘密仰慕者》（`StartingPerkList.SECRET_ADMIRER` = "secret_admirer"）。
@@ -21,7 +21,7 @@ namespace TraitsProbablyFun
     internal static class PoetAdmirer
     {
         internal const int PoemCount = 40;
-        internal const int NoteValue = 50;
+        internal const int NoteValue = 99;   // 清单 L193（2026-12-20 最终权威）：纸条价值 99
         internal const string LuxuryType = "LUXURY_ITEM";
 
         /// <summary>前置：原版《秘密仰慕者》的特质 id。</summary>
@@ -75,7 +75,7 @@ namespace TraitsProbablyFun
                         DiagSwitch.Warn(Plugin.LogTag + " 诗人仰慕者：找不到 CreateSecretAdmirerNote，下次再试");
                         return;
                     }
-                    var harmony = new Harmony(Plugin.ModId + ".poetnote");
+                    var harmony = new Harmony(Plugin.HarmonyId);
                     harmony.Patch(target, postfix: new HarmonyMethod(
                         typeof(CreateNotePatch).GetMethod(nameof(Postfix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));

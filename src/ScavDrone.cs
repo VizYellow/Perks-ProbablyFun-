@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 拾荒无人机（-1，绿）：夜间行动时额外「多两只手」；拾荒时获得垃圾的概率下降。
+    /// 拾荒无人机（-1，绿）：夜间行动时额外「多两只手」；拾荒时获得垃圾的概率减半。
     ///
     /// 原版口径（反编译核实）：
     ///   · 游戏里**没有**"携带容量/手数"这个数值概念；夜间出门能带走的东西 = 回店结算时
@@ -21,8 +21,8 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class ScavDrone
     {
-        /// <summary>垃圾权重修正：-40 → 垃圾表权重 ×0.6。</summary>
-        internal const int JunkWeightMod = -40;
+        /// <summary>垃圾权重修正：-50 → 垃圾表权重 ×0.5（清单 L99「概率减半」）。</summary>
+        internal const int JunkWeightMod = -50;
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkScavDrone);
 

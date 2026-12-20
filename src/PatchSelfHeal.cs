@@ -47,7 +47,17 @@ namespace TraitsProbablyFun
         {
             if (_ran) return;
             _ran = true;
+            try { RunOnce(); }
+            catch (Exception e)
+            {
+                // 2026-12-21 审查 P3-1：未预期的异常别把 _ran 锁死（否则本进程再也不会重试自检）
+                _ran = false;
+                Debug.LogWarning(Plugin.LogTag + " 补丁自检：异常 " + e.Message);
+            }
+        }
 
+        private static void RunOnce()
+        {
             Assembly asm;
             try { asm = typeof(PatchSelfHeal).Assembly; }
             catch { return; }
@@ -56,6 +66,7 @@ namespace TraitsProbablyFun
             try { applied = CollectAppliedPatchTypes(); }
             catch (Exception e)
             {
+                _ran = false;
                 Debug.LogWarning(Plugin.LogTag + " 补丁自检：读取已装补丁表失败 " + e.Message);
                 return;
             }
@@ -86,7 +97,7 @@ namespace TraitsProbablyFun
 
                 try
                 {
-                    if (harmony == null) harmony = new Harmony(Plugin.ModId + ".selfheal");
+                    if (harmony == null) harmony = new Harmony(Plugin.HarmonyId);
                     harmony.CreateClassProcessor(t).Patch();
                     healed++;
                     Debug.LogWarning(Plugin.LogTag + " 补丁自检：补挂了 " + t.FullName

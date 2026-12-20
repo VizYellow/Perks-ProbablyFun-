@@ -51,8 +51,11 @@ namespace TraitsProbablyFun
         {
             try
             {
-                bool v = ModHelper.GetModDataBool(Plugin.ModId, key, false);
-                if (v) return true;
+                // ⚠ 2026-12-21 审查 P2-1：必须先区分「新 ID 没写过这个键」和「新 ID 明确写了 false」。
+                //   旧写法新 ID 读到 false 就回落旧 ID，旧 ID 为 true 时会把 false 翻回 true →
+                //   SetBool(false) 永远清不掉（如 Tokyo3 的 rent_scaled）。新 ID 存在这个键就以新值为准。
+                if (ModHelper.HasModData(Plugin.ModId, key))
+                    return ModHelper.GetModDataBool(Plugin.ModId, key, false);
 
                 bool legacy = ModHelper.GetModDataBool(Plugin.LegacyModId, key, false);
                 if (legacy)

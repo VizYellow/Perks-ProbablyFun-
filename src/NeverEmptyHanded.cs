@@ -31,6 +31,12 @@ namespace TraitsProbablyFun
         /// </summary>
         private static bool _traveled;
 
+        /// <summary>读档 / 换局时清掉「本趟出过门」标记（2026-12-21 审查 P2-2：静态标记跨档残留会白给 +15）。</summary>
+        internal static void ResetSession() { _traveled = false; }
+
+        /// <summary>新开局也清一次（OnNewGameStarted 回调，签名 Action&lt;string&gt;）。</summary>
+        internal static void ResetOnNewGame(string scenarioId) { _traveled = false; }
+
         /// <summary>
         /// 到达夜间地点：**只置位 `_traveled`**（这趟算「出过门」）。
         /// 2026-11-27 起不再记件数快照（旧行为的「收获判定」已整体删除）。

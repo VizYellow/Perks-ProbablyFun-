@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -6,9 +6,9 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 冷品店（-1，绿）：开局获得 1 个破旧的冰箱和 5 瓶红魔鬼啤酒。
-    /// owner 2026-12-07 改稿：冰箱内容物改为 5 瓶啤酒（冰镇的）；电池电量改为 56 kJ；特性点下调一费。
-    /// 原稿（作废）：一箱红魔鬼啤酒 + 一盒贝氏优质香草冰淇淋（冰淇淋段已整段删除）。
+    /// 冷品店（-1，绿）：清单 L38-40 —— 开局获得 1 个破旧的冰箱、5 瓶红魔鬼啤酒和 1 盒贝氏香草冰淇淋
+    /// （开局给冰淇淋挂上冷冻标签并放进冰箱冷冻格）。
+    /// 电池电量仍为 56 kJ；特性点 -1。
     ///
     /// 原版口径（已反编译核实）：
     ///   · 冰箱 = `fridge`（`MachineFridge.Fridge()`，价值 100，FRIDGE_TAG，自带电池槽 + 冷藏 5×2 / 冷冻 3×2）。
@@ -28,9 +28,13 @@ namespace TraitsProbablyFun
         private const string FridgeId = "fridge";
         private const string BatteryId = "energy_credit";
         private const string BeerId = "red_beer";
+        private const string IceCreamId = "beis_icecream";
 
         /// <summary>开局给 5 瓶啤酒（owner 2026-12-07：不再给整箱，也不再给冰淇淋）。</summary>
         private const int BeerCount = 5;
+
+        /// <summary>清单 L39-40：1 盒贝氏香草冰淇淋，开局即冷冻（frozen 标签）并放入冷冻格。</summary>
+        private const int IceCreamCount = 1;
 
         /// <summary>电池电量（owner 2026-12-07：56 kJ；原版 energy_credit 是 100 kJ）。</summary>
         private const int BatteryEnergyKj = 56;
@@ -117,7 +121,10 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 冷品店：装电池失败 " + e.Message);
                 }
 
-                // owner 2026-12-07：不再给啤酒箱，直接在冰箱里放 5 瓶啤酒
+                int chilled = 0;
+                int frozen = 0;
+
+                // 清单 L39：5 瓶红魔鬼啤酒（冰镇，放冷藏区）
                 try
                 {
                     var chillZone = MachineFridge.GetChillZone(fridge);
@@ -130,6 +137,7 @@ namespace TraitsProbablyFun
                         {
                             MachineFridge.ChillItem(beer);   // 冰镇词条（chilled，+20）
                             beers++;
+                            chilled++;
                         }
                         else if (GraphUtils.TryAcceptAll(inv, beer) == 0)
                         {
@@ -144,8 +152,32 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 冷品店：放啤酒失败 " + e.Message);
                 }
 
-                int chilled = 0;
-                int frozen = 0;
+                // 清单 L39-40：1 盒贝氏香草冰淇淋，开局挂冷冻标签（frozen）并放进冰箱冷冻格
+                try
+                {
+                    var freezeZone = MachineFridge.GetFreezeZone(fridge);
+                    int iceCreams = 0;
+                    for (int i = 0; i < IceCreamCount; i++)
+                    {
+                        var iceCream = DirectoryMaster.Item(IceCreamId);
+                        if (iceCream == null) break;
+                        if (freezeZone != null && GraphUtils.TryAcceptAll(freezeZone, iceCream) == 0)
+                        {
+                            MachineFridge.FreezeItem(iceCream);   // 冷冻词条（frozen，+25）
+                            frozen++;
+                            iceCreams++;
+                        }
+                        else if (GraphUtils.TryAcceptAll(inv, iceCream) == 0)
+                        {
+                            DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冷冻区放不下贝氏香草冰淇淋，已放到主物品栏");
+                        }
+                    }
+                    DiagSwitch.Log(Plugin.LogTag + " 冷品店：开局 " + iceCreams + " 盒冷冻贝氏香草冰淇淋");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 冷品店：放冰淇淋失败 " + e.Message);
+                }
 
                 // 返回值是「没放进去的数量」：0 = 成功放进去
                 // ⚠ 玩家「小米智能收割机」2026-11-13：「雄星壮志中途给的给物品的天赋不会给予物品，比如说冷饮商」。
@@ -219,6 +251,4 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
 

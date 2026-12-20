@@ -649,8 +649,8 @@ namespace TraitsProbablyFun
         //   · mod 自己加的服务（地下交易）在创建处按特质状态 ×2。
         //   · 存档 mod data 打一次性标记，防止 OnNewGame 意外重入时叠乘。
         /// <summary>
-        /// 自建房（owner 定稿）：**只有供电与清洁**这两项夜间服务变成 10 信用点
-        /// （标准难度基础价 10，难度加成按原版规则叠：供电乘 powerCostMultiplier、清洁加 startJanitorialCostBonus）；
+        /// 自建房（清单 L8-9，2026-12-20 最终权威）：**只有供电与清洁**这两项夜间服务基础价 20 信用点，
+        /// 并按难度加成（舒适/标准 1、困难 1.5、挑战 2 → 20/20/30/40）；
         /// 其它夜间服务的价格保持原版不动。
         /// 做法是「按 id 绝对赋值」，所以可重复调用、也能把老存档里被上一版
         /// （×2 所有服务）改坏的价格改回来。
@@ -666,7 +666,7 @@ namespace TraitsProbablyFun
         //   只要他选了自建房或鼠患，我们的 `UpdateCost` 后置就会把保险价改回 4。
         //   现在只碰供电与清洁两项，其它服务一律交还原版（见 ApplyCost）。
 
-        private const int SelfBuiltServiceCost = 10;
+        private const int SelfBuiltServiceCost = 20;
         private const int RatJanitorialBump = 10;
 
         /// <summary>原版清洁费：`StoreStation.Instance.dayCounter / 10 + 3`（StoreService.cs:247）。</summary>
@@ -677,13 +677,13 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 自建房的 10 是「**舒适/标准难度**下的基础价」，难度系数按 owner 定稿取 1 / 1 / 1.5 / 2
-        /// → 供电与清洁都是 **10 / 10 / 15 / 20**；鼠患的 +10 再叠加在上面。
+        /// 自建房的 20 是「**舒适/标准难度**下的基础价」，难度系数取 1 / 1 / 1.5 / 2
+        /// → 供电与清洁都是 **20 / 20 / 30 / 40**；鼠患的 +10 再叠加在上面。
         /// 难度读不到就按 1 倍算，绝不把价格算没。
         /// </summary>
         /// <summary>
         /// 自建房的难度系数：**舒适 1 / 标准 1 / 困难 1.5 / 挑战 2**
-        /// → 供电与清洁都变成 10 / 10 / 15 / 20（owner 2026-11-11 定稿）。
+        /// → 供电与清洁都变成 20 / 20 / 30 / 40（清单 L8 基础 20 + 难度加成）。
         ///
         /// 以前是「直接吃原版难度字段」：供电 10×`powerCostMultiplier`（=10/10/20/20）、
         /// 清洁 10+`startJanitorialCostBonus`（=10/10/13/13），两栏对不上 owner 要的数字。
@@ -1045,7 +1045,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 

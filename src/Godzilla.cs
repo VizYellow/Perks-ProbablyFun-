@@ -297,7 +297,7 @@ namespace TraitsProbablyFun
             {
                 if (!Active) return;
                 var station = StoreStation.Instance;
-                if (station == null || station.dayCounter % 7 != MondayMod) return;
+                if (station == null || DayMath.WeekdayOf(station.dayCounter) != MondayMod) return;
                 TryDeliverIfMonday();
                 EnsureMondayCourier("每日确认");
             }
@@ -310,7 +310,7 @@ namespace TraitsProbablyFun
             {
                 if (!Active) return;
                 var station = StoreStation.Instance;
-                if (station == null || station.dayCounter % 7 != MondayMod) return;
+                if (station == null || DayMath.WeekdayOf(station.dayCounter) != MondayMod) return;
 
                 if (GetInt(DeliveredDayKey, _deliveredDay) == station.dayCounter) return;
                 if (!TryDeliver()) return;
@@ -415,7 +415,7 @@ namespace TraitsProbablyFun
             try
             {
                 var station = StoreStation.Instance;
-                if (station == null || station.dayCounter % 7 != MondayMod) return;
+                if (station == null || DayMath.WeekdayOf(station.dayCounter) != MondayMod) return;
                 if (GetInt(BoughtDayKey, -1) == station.dayCounter) return;   // 今天已经拿过货了
                 if (CourierPresent()) return;                                  // 他还在，别重复派
 

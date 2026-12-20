@@ -352,7 +352,7 @@ namespace TraitsProbablyFun
                         }
                         return;
                     }
-                    var harmony = new Harmony(Plugin.ModId + ".millions");
+                    var harmony = new Harmony(Plugin.HarmonyId);
                     harmony.Patch(left, prefix: new HarmonyMethod(typeof(AugLeftAliveHook)
                         .GetMethod(nameof(Prefix), BindingFlags.Static | BindingFlags.NonPublic)));
 

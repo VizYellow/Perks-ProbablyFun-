@@ -51,7 +51,7 @@ namespace TraitsProbablyFun
             _attempted = true;
             try
             {
-                var harmony = new Harmony(Plugin.ModId + ".taintedwitness");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 bool any = false;
 
                 // ① 击杀改造体

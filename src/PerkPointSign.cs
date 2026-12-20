@@ -87,7 +87,7 @@ namespace TraitsProbablyFun
 
                 var postfix = new HarmonyMethod(typeof(PerkPointSign)
                     .GetMethod(nameof(ReprogrammerHoverPostfix), BindingFlags.Static | BindingFlags.NonPublic));
-                new Harmony(Plugin.ModId + ".perksign").Patch(target, postfix: postfix);
+                new Harmony(Plugin.HarmonyId).Patch(target, postfix: postfix);
                 _installed = true;         // 只有真的挂上才算完成，失败下次还能重试
                 DiagSwitch.Log(Plugin.LogTag + " 点数显示统一：记忆重编器 tooltip 已接管");
             }

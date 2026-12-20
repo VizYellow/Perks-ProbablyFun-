@@ -459,7 +459,7 @@ namespace TraitsProbablyFun
             if (_requestPatchesAttempted) return;
             try
             {
-                var harmony = new Harmony(Plugin.ModId + ".brokerrequest");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
                 int n = 0;
 

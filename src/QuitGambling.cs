@@ -8,8 +8,10 @@ namespace TraitsProbablyFun
     /// <summary>
     /// 戒赌（0 点，中性黄框）—— owner 2026-12-20 设计稿。
     ///
-    /// owner 原文（逐字照抄）：
-    ///   移除彩票内容。获得5点幸运。初始特性槽位上限增加一个。
+    /// 权威清单（`_notes\特质清单-20261220.txt` L242-244，owner 2026-12-20 最终版）：
+    ///   移除彩票内容。
+    ///   获得5点幸运。
+    ///   ⚠ 初稿中的「初始特性槽位上限增加一个」已被最终版清单删除 —— 注册处不再给 extraPerkSlots（清见下）。
     ///
     /// 反编译核实（D:\psmod\_dump\game_20261219\_global）：
     ///   · 「彩票内容」= LotteryHelper + ScratcherHelper 这一整套，物品 id 共 6 个（见 LotteryItemIds）：
@@ -41,8 +43,8 @@ namespace TraitsProbablyFun
     ///   换天（PlayerStore.BeginDay 后置）对账一次，重复调用/读档不会叠加；
     ///   特质被移除（心灵重编程器 / 负面事件）时把已加的 5 点扣回（与昭昭天命、礼拜日同口径）。
     ///
-    /// 初始特性槽位上限 +1：**不在本文件实现**，由注册时 `extraPerkSlots: 1` 交给原版
-    ///   StartingPerk.maxSlot（手册 vol-01 §3；参考 dsp_cyberpsychosis 的 extraPerkSlots: 3）。
+    /// 初始特性槽位上限 +1：**最终权威清单已删除此句 → 不实现**（StartingOptions 注册里也不再传
+    ///   `extraPerkSlots`；2026-12-21 审查 P3-3 时把两处旧注释改到与实际一致）。
     ///
     /// 运行期开关只读 `StartingOptions.Has("dsp_quit_gambling")`（本文件自带 PerkId，
     /// 所以在 lead 还没加注册常量时也能独立编译）。
@@ -53,6 +55,43 @@ namespace TraitsProbablyFun
 
         /// <summary>设计稿「获得5点幸运」。</summary>
         internal const int LuckBonus = 5;
+
+        /// <summary>原版「赌博成瘾」特质 id（StartingPerkList.GamblingAddiction）。</summary>
+        private const string VanillaGamblingAddictionId = "gambling_addiction";
+
+        /// <summary>
+        /// 戒赌 ↔ 原版「赌博成瘾」双向互斥（owner 2026-12-20）。
+        /// 本模组这一侧的 dsp_quit_gambling 定义在 StartingOptions 注册时已用 incompatiblePerks 声明；
+        /// 这里照 Addict.EnsureVanillaExclusion 的写法，运行期给原版 gambling_addiction 的
+        /// incompatiblePerks 补上 dsp_quit_gambling，供只查原版定义 / 候选自身的界面也能挡住。
+        /// 幂等：原版定义已包含、或 List 为 null 都能安全处理。
+        /// </summary>
+        internal static void EnsureVanillaExclusion()
+        {
+            try
+            {
+                if (StartingPerkList.Perks == null) StartingPerkList.InitStartingPerk();
+                var perks = StartingPerkList.Perks;
+                if (perks == null) return;
+                for (int i = 0; i < perks.Count; i++)
+                {
+                    var p = perks[i];
+                    if (p == null || p.id != VanillaGamblingAddictionId) continue;
+                    if (p.incompatiblePerks == null) p.incompatiblePerks = new List<string>();
+                    if (!p.incompatiblePerks.Contains(StartingOptions.PerkQuitGambling))
+                    {
+                        p.incompatiblePerks.Add(StartingOptions.PerkQuitGambling);
+                        DiagSwitch.Log(Plugin.LogTag + " 戒赌：已在原版「" + VanillaGamblingAddictionId
+                                       + "」上补互斥 " + StartingOptions.PerkQuitGambling);
+                    }
+                    break;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 戒赌：补原版赌博成瘾互斥失败 " + e.Message);
+            }
+        }
 
         /// <summary>ModData 账本：本特质已经加到 healthData.luck 上的点数。</summary>
         private const string LuckAppliedKey = "dsp_quit_gambling_luck";

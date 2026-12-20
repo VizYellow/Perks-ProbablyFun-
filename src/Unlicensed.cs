@@ -53,13 +53,13 @@ namespace TraitsProbablyFun
         /// <summary>导师的警告：**第 2 天**（owner 定稿）。</summary>
         internal const int MentorDay = 2;
         /// <summary>
-        /// 贸易委员会官员首访日 —— **第 5 天**（owner 2026-11-30 定稿）。
+        /// 贸易委员会官员首访日 —— **第 3 天**（清单 L281，2026-12-20 最终权威）。
         ///
-        /// 历史：早先按「原版第 38 天整条挪前 35 天」口径取第 3 天（注释写 owner 2026-11-24 定稿）；
-        /// 2026-11-30 owner 重新拍板为**第五天**，所以这里改成 5，`ShiftDays` 随之变成 33。
-        /// 后续相位跟着变：首访 5 起每 7 天（5、12、19、26…）。
+        /// 历史：2026-11-30 owner 曾改成第五天；2026-12-20 清单恢复为「第三天就会上门」，
+        /// 所以这里回到 3，`ShiftDays` 随之变成 35。
+        /// 后续相位跟着变：首访 3 起每 7 天（3、10、17、24、31…）。
         /// </summary>
-        internal const int OfficialDay = 5;
+        internal const int OfficialDay = 3;
         /// <summary>导师警告的最晚日期（首周内补放，防止玩家第 2 天没开店）。</summary>
         internal const int LatestDay = 7;
 

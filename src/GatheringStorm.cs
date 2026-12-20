@@ -7,7 +7,7 @@ namespace TraitsProbablyFun
 {
     /// <summary>
     /// 风云际会（0，中性）：大大提升通缉犯出现的概率（翻倍），
-    /// 直到你遇见过所有通缉犯，或者举报、射击任意一名通缉犯。
+    /// 直到你举报或射击任意一名通缉犯（清单 L199-201：见过全部不再移除）。
     ///
     /// 原版口径（已反编译核实）：
     ///   · 通缉犯生成在 `StoreClientManager.HandleWantedClient()`：
@@ -30,8 +30,8 @@ namespace TraitsProbablyFun
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkGatheringStorm);
 
-        private const string MetKey = "dsp_gathering_met";     // 见过的通缉犯 poster id，逗号分隔
-        private const string DoneKey = "dsp_gathering_done";   // 已经结束（见过全部 / 举报 / 射击）
+        private const string MetKey = "dsp_gathering_met";     // 见过的通缉犯 poster id，逗号分隔（仅诊断/计数）
+        private const string DoneKey = "dsp_gathering_done";   // 已经结束（仅举报 / 射击）
 
         internal static void ResetSession() { }
 
@@ -84,7 +84,7 @@ namespace TraitsProbablyFun
             catch { }
         }
 
-        /// <summary>记一个见过的通缉犯；凑齐「可随机通缉犯」全部 id 就收尾。</summary>
+        /// <summary>记一个见过的通缉犯（仅日志/计数）；清单 L199-201 规定只有举报/射击才移除本特质。</summary>
         private static void RecordMet(string posterId)
         {
             if (string.IsNullOrEmpty(posterId)) return;
@@ -96,13 +96,9 @@ namespace TraitsProbablyFun
             var all = manager?.possibleRandomWantedClient;
             if (all == null || all.Count == 0) return;
 
-            bool complete = true;
-            foreach (var id in all)
-            {
-                if (!met.Contains(id)) { complete = false; break; }
-            }
             DiagSwitch.Log(Plugin.LogTag + " 风云际会：见过通缉犯 " + posterId + "（" + met.Count + "/" + all.Count + "）");
-            if (complete) SetDone("见过全部通缉犯");
+            // 清单 L199-201（2026-12-20 最终权威）：见过全部通缉犯**不再**移除本特质。
+            // 只有「举报或射击任意一名通缉犯」才收尾（见 ReportPatch / WantedShotPatch / ShotPatch）。
         }
 
         // ---------------------------------------------------------------- 概率翻倍
@@ -191,7 +187,7 @@ namespace TraitsProbablyFun
                 {
                     var target = AccessTools.Method(typeof(AugHelper), "CleanupKill");
                     if (target == null) return;
-                    var harmony = new Harmony(Plugin.ModId + ".augshot");
+                    var harmony = new Harmony(Plugin.HarmonyId);
                     harmony.Patch(target,
                         prefix: new HarmonyMethod(typeof(ShotPatch).GetMethod(nameof(Prefix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)),
@@ -257,4 +253,3 @@ namespace TraitsProbablyFun
         }
     }
 }
-

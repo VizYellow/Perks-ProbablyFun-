@@ -54,7 +54,7 @@ namespace TraitsProbablyFun
             _attempted = true;
             try
             {
-                var harmony = new Harmony(Plugin.ModId + ".summonanytime");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 bool any = false;
 
                 // ① 冷却 -1 天

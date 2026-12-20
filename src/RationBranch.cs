@@ -138,10 +138,17 @@ namespace TraitsProbablyFun
             catch { return 0; }
         }
 
-        /// <summary>这一档能不能买：余额 + 现金 ≥ 金额，且配额（余额）本身也要够一部分？</summary>
+        /// <summary>
+        /// 这一档在对话里能不能买：**只看配给配额，配额 ≥ 金额才显示/可选**。
+        /// ⚠ 2026-12-20 owner：「配给站分站在配额不足的情况下仍然显示50/100信用点选项」——
+        ///   旧口径 `GetBalance() + Cash() >= amount` 让配额只有 20、现金很多的玩家也看到 50/100/200/500，
+        ///   等于把「用信用点补差」当成了默认卖法。现在改成只认配额，配额不足就不出现大额档。
+        ///   实际扣款仍走 `SpendBalance`（先扣配额）；正常路径下这里保证余额 ≥ 金额，所以
+        ///   `Buy` 里「配额不够的部分扣现金」只剩显示后余额被别的东西改动的兜底，正常不会走到。
+        /// </summary>
         internal static bool CanAfford(int amount)
         {
-            try { return amount > 0 && GetBalance() + Cash() >= amount; }
+            try { return amount > 0 && GetBalance() >= amount; }
             catch { return false; }
         }
 
@@ -435,19 +442,47 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>造一轮送货对话（第一次的问候语不同；买完再问「还有需要吗」时就传 false）。</summary>
+        /// <summary>
+        /// 造一轮送货对话（第一次的问候语不同；买完再问「还有需要吗」时就传 false）。
+        ///
+        /// ⚠ 2026-12-20 修（owner：「配给站分站第一次对话会显示配给站配额为20而非实际值」）：
+        ///   旧实现在 BuildCourier / 补排**那一刻**就把配额写死进 `plainText`、把可买档位按当时余额 Add 死。
+        ///   `EnsureScheduled` 里 TickWeek 在 SpawnCourier 之前，**不是时序倒置**；问题是缓存：
+        ///   从 Build 到玩家真正点开这段对话，配额还会变（开门后排队期间继续做生意：王尔德配给站读
+        ///   wildFavor、交易即涨；献血 +40、回收/其它加成等）。而原版 `DisplayClientText` 直接读缓存的
+        ///   `plainText`（DialogUIManager.cs:556），所以第一次问候会停在建对象时那笔（如 20）。
+        ///   现在给 `ask` 挂 `startAction`：原版 `StartDialogue`（DialogUIManager.cs:275-290）与
+        ///   `ContinueConversation`（:427-446）都在读 `plainText` 之前执行它，我们就在这里按**此刻**的
+        ///   `GetBalance()` 重写问候语并按当前余额重建档位 —— 第一次对话和后续每一轮都不会再是旧数。
+        /// </summary>
         private static void AttachDeliveryDialogue(StoreClient client, bool firstRound)
         {
             try
             {
+                var ask = new Dialogue();
+                ask.SetStartAction(delegate { RefreshDeliveryDialogue(client, ask, firstRound); });
+                // 先填一份：万一有路径不走 startAction 就取 mainDialogue 文本，也不至于空着。
+                RefreshDeliveryDialogue(client, ask, firstRound);
+                client.mainDialogue = ask;
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：造送货对话失败 " + e.Message); }
+        }
+
+        /// <summary>按「此刻」的配额重写一轮送货对话的问候语、重建可买档位（startAction 每次进入这句都调）。</summary>
+        private static void RefreshDeliveryDialogue(StoreClient client, Dialogue ask, bool firstRound)
+        {
+            try
+            {
+                if (client == null || ask == null) return;
                 int balance = GetBalance();
                 string head = Txt.Get(firstRound ? "dsp_ration_courier_hello" : "dsp_ration_courier_again")
                                    .Replace("{0}", balance.ToString());
-
-                var ask = new Dialogue();
                 ask.SetText(client.displayName, head);
 
-                // 选项：不用了 + 各档（放不下的档整条不显示 —— 用 isHiddenFunc + 不 Add 双重保险）
+                // 档位必须每次按当前余额重算：旧的一批是建造时按旧余额筛出来的，直接清掉。
+                ask.choices.Clear();
+
+                // 选项：不用了 + 各档（配额不够的档整条不显示，之后每档的 isDisabledFunc 也会再按 CanAfford 复核）
                 var bye = new Dialogue().SetText("PLAYER", Txt.Get("dsp_ration_choice_none"));
                 ask.AddChoice(DirectoryMaster.Item("x"), "", "", bye, delegate
                 {
@@ -457,7 +492,7 @@ namespace TraitsProbablyFun
                 for (int i = 0; i < Amounts.Length; i++)
                 {
                     int amount = Amounts[i];
-                    if (!CanAfford(amount)) continue;   // owner：组合不够就不可选「也不显示」
+                    if (!CanAfford(amount)) continue;   // owner：配额不够就不可选「也不显示」
                     AddAmountChoice(client, ask, amount);
                 }
 
@@ -468,10 +503,8 @@ namespace TraitsProbablyFun
                 {
                     AddAmountChoice(client, ask, balance);
                 }
-
-                client.mainDialogue = ask;
             }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：造送货对话失败 " + e.Message); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：刷新送货对话失败 " + e.Message); }
         }
 
         private static void AddAmountChoice(StoreClient client, Dialogue ask, int amount)
@@ -495,7 +528,7 @@ namespace TraitsProbablyFun
             catch { }
         }
 
-        /// <summary>买下 amount：扣余额 → 不足扣信用点 → 给价值 1.25× 的食物 → 还有配额就问「还有需要吗」。</summary>
+        /// <summary>买下 amount：扣配额（不足部分兜底从信用点补）→ 给价值 1.25× 的食物 → 还有配额就问「还有需要吗」。</summary>
         private static void Buy(StoreClient client, int amount, Dialogue clicked)
         {
             try
@@ -528,7 +561,8 @@ namespace TraitsProbablyFun
                 //     点档位 → Buy（扣钱发货 + 挂链）→ currentDialog = next → ContinueConversation → next.nextDialogue = 新 ask
                 //   ⇐ 这才是原版「一句接一句」的口径（同 `DistributorSuppliers` 的多轮下单对话）。
                 //   不可再买时**什么都不挂**，原版沿 null 走 EndConversation，自然收尾（不用手动 CurrentClientLeave）。
-                if (GetBalance() + Cash() > 0 && HasAnyAffordable())
+                // 下一轮是否挂出：只看还有没有买得起的档（CanAfford 现在只认配额）。没有就让它自然收尾。
+                if (HasAnyAffordable())
                 {
                     AttachDeliveryDialogue(client, false);      // 重建出一份新的 ask，赋到 client.mainDialogue
                     try { clicked.SetNextDialogue(client.mainDialogue); }
@@ -539,7 +573,7 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：配额与现金都花完了，本次对话到此为止");
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：配额已不足以再买任何一档，本次对话到此为止");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：结算失败 " + e.Message); }

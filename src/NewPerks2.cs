@@ -727,12 +727,12 @@ namespace TraitsProbablyFun
         }
     }
 
-    /// <summary>店大欺客（+2，红）：呼叫顾客却未达成交易时，失去 2 声望。</summary>
+    /// <summary>店大欺客（+2，红）：呼叫顾客却未达成交易时，失去 1 声望（清单 L312）。</summary>
     internal static class HarshBargain
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkHarshBargain);
 
-        private const int Penalty = 2;
+        private const int Penalty = 1;   // 清单 L312（2026-12-20 最终权威）：未成交叫走扣 1 声望
 
         /// <summary>最近一次真正成交过的顾客（原版 OnItemTraded 只在买卖成交时调用）。</summary>
         private static StoreClient _traded;
@@ -838,5 +838,4 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 

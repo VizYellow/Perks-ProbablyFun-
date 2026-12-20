@@ -634,7 +634,7 @@ namespace TraitsProbablyFun
                     if (!Unlocked("NW_SCHEDULED")) return true;         // 没取得「计划内」→ 原版节奏
                     int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
                     if (today < 0) return true;
-                    if (today % 7 == 1) return true;                    // 周一放一名来「友好谈话」
+                    if (DayMath.WeekdayOf(today) == 1) return true;                    // 周一放一名来「友好谈话」
                     if (_suppressedDay != today)
                     {
                         _suppressedDay = today;
@@ -675,7 +675,7 @@ namespace TraitsProbablyFun
                     if (!Unlocked("NW_SCHEDULED")) return;            // 没取得「计划内」→ 原版节奏，不动
                     int today = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
                     if (today < 0) return;
-                    bool monday = today % 7 == 1;
+                    bool monday = DayMath.WeekdayOf(today) == 1;
                     if (monday) return;                                // 周一放人 → 预告照打
                     __result = false;
                     if (_warnSuppressedDay != today)

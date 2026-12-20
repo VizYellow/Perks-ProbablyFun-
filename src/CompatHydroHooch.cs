@@ -96,7 +96,7 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                var harmony = new Harmony(Plugin.ModId + ".hydrohooch");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 var barrelStart = FindBarrelStart();
                 var barrelTick = FindBarrelTick();
 

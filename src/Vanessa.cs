@@ -234,7 +234,7 @@ namespace TraitsProbablyFun
 
                 if (merchant == 1)
                 {
-                    if (today % 7 != MerchantWeekdayMod) return;
+                    if (DayMath.WeekdayOf(today) != MerchantWeekdayMod) return;
                     int last = -999;
                     try { last = ModData.GetInt(LastShopKey, -999); } catch { }
                     // 今天排过、且本会话确实排过 → 不重复；否则（读档后队列丢了）补排一次
@@ -820,7 +820,7 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                var harmony = new Harmony(Plugin.ModId + ".vanessa");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 harmony.Patch(left, prefix: new HarmonyMethod(typeof(Vanessa)
                     .GetMethod(nameof(OnAugLeftAlivePrefix), BindingFlags.Static | BindingFlags.NonPublic)));
                 harmony.Patch(kill, prefix: new HarmonyMethod(typeof(Vanessa)

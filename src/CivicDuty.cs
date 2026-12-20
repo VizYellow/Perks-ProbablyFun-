@@ -52,7 +52,7 @@ namespace TraitsProbablyFun
                     return false;
                 }
 
-                var h = new Harmony(Plugin.ModId + ".civicduty");
+                var h = new Harmony(Plugin.HarmonyId);
                 h.Patch(m1, prefix: Har(nameof(GoodKillPrefix)), postfix: Har(nameof(GoodKillPostfix)),
                         finalizer: Har(nameof(GoodKillFinalizer)));
                 h.Patch(m2, prefix: Har(nameof(SparePrefix)), postfix: Har(nameof(SparePostfix)));

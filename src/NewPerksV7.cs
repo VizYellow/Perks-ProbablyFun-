@@ -470,7 +470,7 @@ namespace TraitsProbablyFun
 
                 int paid, pay = CurrentInstallment(out paid);
                 bool done = paid >= DebtTotal;
-                bool monday = station.dayCounter % 7 == MondayMod;
+                bool monday = DayMath.WeekdayOf(station.dayCounter) == MondayMod;
                 int left = Math.Max(0, DebtTotal - paid);
 
                 // 名字后面直接挂「还剩多少」：owner 2026-11-12 定稿显示成「学前贷:648」

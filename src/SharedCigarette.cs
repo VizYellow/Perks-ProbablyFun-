@@ -15,11 +15,11 @@ namespace TraitsProbablyFun
     ///   - 原版右键走 InputActionManager 的 KeyCode 通道、不经过 EventSystem，
     ///     所以挂 TreeNodeRender.OnPointerClick 收不到右键（旧版就是这么失效的）。
     ///
-    /// 效果（owner 2026-12-20 新稿）：赝品 预算 +30% / 交易奖励 +5%；正品好处翻倍 → +60% / +10%。
+    /// 效果（清单 L226，2026-12-20 最终权威）：赝品 预算 +20% / 交易奖励 +5%；正品好处翻倍 → +40% / +10%。
     /// </summary>
     internal static class SharedCigarette
     {
-        // owner 2026-12-20 新稿：赝品 预算 +30%、交易奖励 +5%；正品好处翻倍 → +60%、+10%。
+        // 清单 L226（最终权威）：赝品 预算 +20%、交易奖励 +5%；正品好处翻倍 → +40%、+10%。
         // 旧稿的固定 +50/+100 与声望倍率 +0.6/+1.2 已删除（常量清零，不再给这两项）。
         // ⚠ 2026-11-17 owner 定过交易奖励 5% / 10%，新稿沿用这一档，只换了预算和删掉声望倍率。
         // ⚠ 2026-11-30 预算口径（数值未动）：固定值与百分比都加在**原版已经算好的顾客预算之上**，
@@ -27,10 +27,10 @@ namespace TraitsProbablyFun
         //    旧写法走 `SetBudget`，而它体内会再跑一次 `ApplyBudgetModifier` ⇒ 店吸引力(≥900 时 ×2)/
         //    背书等级/马屁精这些倍率会在**整份预算**上叠第二次，玩家看到的就是「分一包烟预算直接翻倍」。
         internal const int FakeBudgetFlat = 0;          // 2026-12-20 新稿：不再加固定值
-        internal const int FakeBudgetPercent = 30;
+        internal const int FakeBudgetPercent = 20;
         internal const int FakeTradeBonusPercent = 5;
         internal const int BudgetFlat = 0;              // 2026-12-20 新稿：不再加固定值
-        internal const int BudgetPercent = 60;          // 赝品 30% ×2
+        internal const int BudgetPercent = 40;          // 赝品 20% ×2
         internal const int TradeBonusPercent = 10;      // 赝品 5% ×2
         // 声望倍率：叠加到 StoreClient.tradeReputationMultiplier（原版基准 1.0），
         // 原版结算时 StoreReputation.OnItemTraded 会 value = MultiplyAndRound(value, GetTradeRepMultiplier())。

@@ -6,7 +6,8 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 禁酒令（0，中性）：所有酒水都被视为初级违禁品。
+    /// 禁酒令（0，中性）：所有酒水都被视为初级违禁品；
+    /// **发酵中的酒不是违禁品**（清单 L184-187），售价 50 且视为烟酒类。
     ///
     /// 原版口径（已反编译核实 ContrabandHelper.cs）：
     ///   · 违禁品 = `CONTRABAND_ITEM_TAG` 标签 + `CONTRABAND_LEVEL` 标签（字符串 LOW/MID/HIGH/CRITICAL，
@@ -50,6 +51,28 @@ namespace TraitsProbablyFun
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkProhibition);
 
+        /// <summary>「发酵中」= WINE_CONTAINER_TAG 且 WINE_CONTAINER_STATE == 1（同 ApplyFermenting）。</summary>
+        private static bool IsFermentingWine(GameItem item)
+        {
+            try
+            {
+                return item != null
+                    && item.IsTag("WINE_CONTAINER_TAG")
+                    && item.GetTagReadonly("WINE_CONTAINER_STATE").GetInt() == 1;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>清单 L187：发酵中的酒不是违禁品（清掉旧版本/其它路径打上的初级违禁标记）。</summary>
+        private static void ClearFermentingContraband(GameItem item)
+        {
+            try
+            {
+                if (ContrabandHelper.IsContraband(item)) ContrabandHelper.RemoveContrabandStatus(item);
+            }
+            catch { }
+        }
+
         /// <summary>把一件物品按「酒 → 初级违禁品」处理（已经是违禁品的跳过，不降级也不升级）。</summary>
         internal static void Apply(GameItem item)
         {
@@ -57,6 +80,13 @@ namespace TraitsProbablyFun
             try
             {
                 if (!item.IsGameItemType("ALCOHOL")) return;
+                // 清单 L187：发酵中的酒虽被标成烟酒类（ALCOHOL），但**不是违禁品**。
+                // 不加入 _done：等它发酵完成（state 2）后再获得 ALCOHOL 时仍要被接住。
+                if (IsFermentingWine(item))
+                {
+                    ClearFermentingContraband(item);
+                    return;
+                }
 
                 string id = null;
                 try { id = item.identifier; } catch { }
@@ -125,7 +155,7 @@ namespace TraitsProbablyFun
         /// 2026-11-18 按设计稿：以前写成「麻醉品」（`SetGameItemType("NARCOTIC")`），稿里是「视为烟酒类」。
         /// 游戏里没有 TOBACCO 这个物品类型（反编译里 `SetGameItemType(...)` 用到的类型共 52 种，
         /// 只有 ALCOHOL / NARCOTIC / SUBSTANCE 等，没有「烟」），所以「烟酒类」按 **ALCOHOL（酒类）**
-        /// 落地：它同时会被本特质自己的「所有酒水都是初级违禁品」那条接住 —— 这正是稿子的意思。
+        /// 落地。清单 L187 明确「发酵中的酒不是违禁品」→ Apply 对发酵中的酒跳过并清掉违禁标记。
         /// 「发酵中」= `WINE_CONTAINER_TAG` 且 `WINE_CONTAINER_STATE == 1`
         /// （`WineHelper.StartFermentation` 置 1；`FinishFermentation` 置 2 并把它变回 100 块的成品酒）。
         /// </summary>
@@ -144,7 +174,9 @@ namespace TraitsProbablyFun
                 // 也是 SUBSTANCE + ALCOHOL 两个都打。
                 try { item.SetGameItemType("SUBSTANCE"); } catch { }
                 try { item.SetGameItemType("ALCOHOL"); } catch { }
-                DiagSwitch.Log(Plugin.LogTag + " 禁酒令：发酵中的酒售价 " + FermentingValue + "、视为烟酒类（" + item.identifier + "）");
+                ClearFermentingContraband(item);
+                DiagSwitch.Log(Plugin.LogTag + " 禁酒令：发酵中的酒售价 " + FermentingValue
+                          + "、视为烟酒类、非违禁品（" + item.identifier + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 禁酒令：发酵酒处理失败 " + e.Message); }
         }

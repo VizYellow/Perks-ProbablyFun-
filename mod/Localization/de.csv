@@ -1,47 +1,47 @@
 ﻿# Start-Spezialisierung: Distributor
 # Begriffe laut offizieller englischer Fassung: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,Social-Media-Haendler
-dsp_distributor_description,"Während deiner Ausbildung unter dem Mentor hast du bereits mit den Lieferantenvertretern gearbeitet. Wer die Lieferkette kontrolliert, ist einen Schritt voraus."
+dsp_distributor_description,"Während deiner Ausbildung unter dem Mentor hast du dich auf den Aufbau deines eigenen Social-Media-Netzwerks konzentriert. Private Lieferkanäle zu beherrschen verschafft dir einzigartige Geschäftschancen."
 dsp_distributor_tag,Mehr Eigenschaften: wahrscheinlich ein Spinner
 
 # Start-Perks
 dsp_wanderlust_name,Fernweh
-dsp_wanderlust_description,"Wenn beim Schließen des Ladens noch mindestens ein Kunde ansteht, bekommst du eine zusätzliche Nachtaktion. Solange dir Nachtaktionen übrig bleiben, verlierst du keine Kunden."
+dsp_wanderlust_description,"Wenn beim Schließen des Ladens noch mindestens ein Kunde ansteht, bekommst du eine zusätzliche Nachtaktion.\nSolange dir noch Nachtaktionen übrig bleiben, verlierst du keine Kunden."
 dsp_smelting_name,Schmelzen
 dsp_smelting_description,"Du startest mit einem schäbigen Schmelzofen mit Hochofenmodul und 6 Altmetall."
 dsp_ecommerce_name,Onlinehandel
-dsp_ecommerce_description,Marktanfragen sind von Anfang an freigeschaltet. Jeden Tag kommt ein Käufer weniger, dafür alle zwei Tage eine zusätzliche Marktanfrage. Zusätzliche Anfragen wiederholen nie eine Art, die du schon hast.
+dsp_ecommerce_description,"Marktanfragen sind von Anfang an freigeschaltet. Jeden Tag kommt ein Käufer weniger, dafür erhältst du alle zwei Tage eine zusätzliche Marktanfrage.\nErhaltene Marktanfragen wiederholen keine Art, die du bereits hast."
 dsp_built_on_dump_name,Muellschacht
-dsp_built_on_dump_description,"Das Versteck auf der Deponie ist von Anfang an freigeschaltet und wird auf 10×10 erweitert. Die Muelltonne erhaelt einen Rechtsklick-Eintrag ""Abladen"", der ihren Inhalt sofort in das Versteck auf der Deponie bewegt."
+dsp_built_on_dump_description,"Das Versteck auf der Deponie ist von Anfang an freigeschaltet und wird auf 10×10 erweitert.\nDie Mülltonne erhält einen Rechtsklick-Eintrag „Abladen“, der ihren Inhalt sofort in das Versteck auf der Deponie bewegt."
 dsp_tacit_understanding_name,Ungeschriebenes Einverständnis
-dsp_tacit_understanding_description,"Kontrollen sind häufiger. Solange dein Ruf bei der Sicherheit über 0 liegt, führen immer die korrupten Inspektoren die Kontrolle durch. Diebe, Taschendiebe und Essensdiebe kommen etwas öfter."
+dsp_tacit_understanding_description,"Das Kontrollintervall wird um einen Tag verringert. Solange dein Ruf bei der Sicherheit über 0 liegt, führen immer die korrupten Inspektoren die Kontrolle durch.\nDiebe, Taschendiebe und Essensdiebe kommen um 50% häufiger."
 dsp_no_trash_name,Schmuggel-Mülltonne
 dsp_no_trash_description,Die Muelltonne wird zu einem Schmugglerfaecher umgebaut. Du kannst waehlen, ob der Reinigungsdienst die Gegenstaende darin entsorgt.
 dsp_former_assistant_name,Ehemaliger Assistent
 dsp_former_assistant_discount_name,Ehemaliger Assistent
-dsp_former_assistant_description,"Schaltet Jackson-Investition I von Anfang an frei. Beim Handel mit Dr. Jackson bekommst du 10% Handelsbonus. Alle 3 Tage kannst du ihn anrufen, damit er kommt und mit deinem Laden handelt."
+dsp_former_assistant_description,"Schaltet Jackson-Investition I von Anfang an frei. Beim Handel mit Dr. Jackson bekommst du 10% Handelsbonus.\nAlle 3 Tage kannst du ihn anrufen, damit er kommt und mit deinem Laden handelt."
 dsp_former_assistant_contact,Dr. Jackson
 dsp_former_assistant_bonus_buy,Ehem. Assistent
 dsp_former_assistant_bonus_sell,Ehem. Assistent
 dsp_former_assistant_call_1,"Ich bin's. Doktor, kannst du morgen im Laden vorbeikommen? Ich habe da etwas, das du dir ansehen solltest."
 dsp_former_assistant_call_2,Abgemacht. Bis morgen.
 dsp_phone_frugal_name,Schmerzhafte Telefonrechnung
-dsp_phone_frugal_description,Anrufe kosten 10 Credits. Alle Telefon-Lieferdienste bringen 50% mehr Ware und 25% mehr Budget, aufgerundet.
+dsp_phone_frugal_description,"Anrufe kosten 10 Credits.\nAlle Telefon-Lieferdienste bringen 50% mehr Ware und 25% mehr Budget, aufgerundet."
 dsp_presbyopia_name,Hornhautverkrümmung
 dsp_presbyopia_description,Die Lupe macht das Sehen schwer.
 dsp_zero_cost_name,Fünf-Finger-Rabatt
 dsp_zero_cost_description,Du startest mit 150 Punkten Kriminalitätsverdacht. Du startest mit Diebesware im Wert von 300 Credits.
 dsp_shawshank_name,Die Verurteilten
-dsp_shawshank_description,Du hast dich beim Erweitern des Mauerlochs einfach durchgegraben. Das Mauerloch wird 4×4 groß und zählt als Vitrine statt als Geheimfach. Die Vitrine zieht einen zusätzlichen Käufer an.
+dsp_shawshank_description,Du hast dich beim Erweitern des Mauerlochs einfach durchgegraben.\nDas Mauerloch wird 4×4 groß und zählt als Vitrine statt als Geheimfach. Die Vitrine zieht einen zusätzlichen Käufer an.
 dsp_wanderlust_nightlog,"Der Ausflug letzte Nacht hat dazu geführt, dass du heute später geöffnet hast. Dank Fernweh hast du dabei keine Kunden verloren."
 dsp_newspaper_recipe_name,Zeitungsratgeber
 dsp_newspaper_recipe_description,"Zeitungen zählen jetzt als Flussmittel, als synthetische Hefe und als schwer zu schluckende X-Nahrung (75 kcal)."
 dsp_newspaper_recipe_taste,Unappetitlich
 dsp_newspaper_recipe_tooltip_flux,"Flussmittel (Basis): ein praktisches Zusatzmittel, das die Reinheit von Metallerz erhöht, wenn man es beim Schmelzen verwendet. Es wird dabei verbraucht."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetische Hefe: eine illegale Substanz, die Hefe ersetzen kann, um sehr billig leicht krebserregenden Wein zu brauen. Sie braucht nur Wasser."
-dsp_mortgage_description,Du kaufst den Laden zu Beginn mit 7000 Kredit Schulden.
+dsp_mortgage_description,Du kaufst den Laden zu Beginn mit 7000 Kredit Schulden.\nWarnung: ein extrem schwieriger Start
 dsp_self_built_name,"Selbst gebaut"
-dsp_self_built_description,"Du besitzt das Grundstück von Anfang an, aber die Grundkosten für Strom und Reinigung betragen 10 Credits, plus 5 weitere für jede Schwierigkeitsstufe über der Basisschwierigkeit. Du brauchst 2000 Credits, um den Immobilienstreit zu klären und die Urkunde zu erhalten."
+dsp_self_built_description,"Du besitzt das Grundstück von Anfang an, aber die Grundkosten für Strom und Reinigung betragen 20 Credits. Du brauchst 2000 Credits, um den Immobilienstreit zu klären und die Urkunde zu erhalten. (Die Kosten werden durch die Schwierigkeit beeinflusst.)"
 dsp_selfbuilt_dispute_paid,Hier sind 2000 Credits. Die Urkunde gehört mir.
 dsp_selfbuilt_dispute_choice,Immobilienstreit klären (2000)
 dsp_selfbuilt_dispute_poor,Nicht genug Bargeld, um den Immobilienstreit (2000) zu klären.
@@ -82,9 +82,9 @@ dsp_sp_dale_ask_on,Weiter?
 dsp_sp_dale_on_done,Du bekommst deine Ware.
 dsp_mortgage_name,Hypothek
 dsp_no_questions_name,"Keine Fragen"
-dsp_no_questions_description,"Gestohlen- und Schmuggelware-Markierungen werden von allen Gegenständen entfernt. Kontrollen entfallen. Dieser Spielstand kann die Errungenschaft ""Saubere Hände"" nicht abschließen."
+dsp_no_questions_description,"Gestohlen- und Schmuggelware-Markierungen werden von allen Gegenständen entfernt. Kontrollen entfallen.\nDieser Spielstand kann die Errungenschaft „Saubere Hände“ nicht abschließen."
 dsp_share_cigarette_name,"Eine rauchen"
-dsp_share_cigarette_description,Du kannst eine Packung Zigaretten mit einem Kunden teilen, um einen Handelsbonus von 5% zu erhalten und sein Budget um 30% zu erhoehen. Echte Zigaretten geben doppelt so viel wie gefaelschte.
+dsp_share_cigarette_description,"Du kannst eine Packung Zigaretten mit einem Kunden teilen, um einen Handelsbonus von 5% zu erhalten und sein Budget um 20% zu erhöhen.\nEchte Zigaretten geben doppelt so viel wie gefälschte."
 dsp_share_cigarette_bonus_buy,Zigaretten teilen
 dsp_share_cigarette_bonus_sell,Zigaretten teilen
 dsp_share_cigarette_no_customer,"Bediene zuerst einen Kunden, dann rauchst du eine mit ihm."
@@ -98,15 +98,14 @@ dsp_share_cigarette_line_fake_3,"Das Ding… na gut, es tut's."
 dsp_share_cigarette_menu,Eine Zigarette anbieten
 dsp_distributor_supplies_1,"Zusätzlich vier einzigartige Lieferanten-Telefonnummern"
 dsp_distributor_supplies_2,"Beim Freischalten eines Hauptberufs erhaeltst du die passende Lieferanten-Nummer"
-dsp_distributor_supplies_3,"\"Vitrinenausbau I\" freigeschaltet"
 dsp_distributor_supplies_5,"400 Wildes Gunst"
 dsp_distributor_supplies_4,"Zusatzausstattung (Lagerbereich)"
 dsp_better_broker_name,Pflichtbewusster Makler
 dsp_better_broker_description,"Marktaufträge und Kunden fragen eher nach sperriger Ware, die du schon hast, besonders am Zahltag. Marktaufträge verlangen nie zweimal denselben Gegenstand."
 dsp_notorious_villain_name,Berüchtigter Schurke
-dsp_notorious_villain_description,"Jeder neutrale oder negative Perk, den du wählst, gibt dir am Start 35 zusätzliche Credits. Dieser Perk gilt als negativer Perk."
+dsp_notorious_villain_description,"Am Start gibt dir jeder negative Perk 60 zusätzliche Credits.\nDieser Perk gilt als negativer Perk."
 dsp_cyberpsychosis_name,Cyberpsychose
-dsp_cyberpsychosis_description,"Dein Startlimit für Perk-Plätze steigt um 3. Zu Beginn des Durchlaufs wird dieser Perk durch einen zufälligen negativen 1-Punkt-Perk ersetzt."
+dsp_cyberpsychosis_description,"Dein Startlimit für Perk-Plätze steigt um 3.\nZu Beginn des Durchlaufs wird dieser Perk entfernt und du erhältst einen zufälligen negativen 1-Punkt-Perk."
 dsp_no_trash_janitor_1,Ich weiß, dass du an deinem Mülleimer was gedreht hast.
 dsp_no_trash_janitor_2,"Streng genommen hört ein Mülleimer auf, ein Mülleimer zu sein, sobald man Ware darin lagert."
 dsp_no_trash_janitor_3,"Geschäft ist Geschäft, also räumen wir deinen ""Mülleimer"" nicht auf – du darfst selbst aufräumen."
@@ -123,11 +122,11 @@ dsp_trashcan_name_notrash,"""Mülleimer"""
 dsp_trashcan_desc_notrash,"Er ist eigentlich ein Geheimfach, kein Mülleimer. Die Bullen sehen nicht, was drin ist."
 dsp_trashcan_desc_ondump,"Dieser Mülleimer hat keinen Boden – alles, was du hineinlegst, fällt direkt auf den Boden der Deponie. Du kannst es vor Tagesende zurückholen."
 dsp_opening_bonus_name,Eröffnungsbonus
-dsp_opening_bonus_description,Du erhaeltst 7% Handelsbonus, der taeglich um 1% sinkt, bis er weg ist. Bei null wird der Perk entfernt.
+dsp_opening_bonus_description,"Du erhältst 7% Handelsbonus, der täglich um 1% sinkt.\nDieser Perk wird entfernt, wenn der gewährte Handelsbonus 0 erreicht."
 dsp_opening_bonus_bonus_buy,Eroeffnungsbonus
 dsp_opening_bonus_bonus_sell,Eroeffnungsbonus
 dsp_byproduct_name,Nebengeschäft der Lieferanten
-dsp_byproduct_description,"Nach einem erfolgreichen Geschäft kommen alle Lieferanten noch einmal mit Waren vorbei, die ihrem Hauptsortiment ähneln. Der Gesamtwert dieser Waren steigt mit den Tagen, und sie gehen immer zum Großhandelspreis."
+dsp_byproduct_description,"Nach einem erfolgreichen Geschäft kommen alle Lieferanten noch einmal mit Waren vorbei, die ihrem Hauptsortiment ähneln.\nDer Gesamtwert dieser Waren steigt mit den Tagen, und sie gehen immer zum Großhandelspreis."
 dsp_byproduct_wholesale,Grosshandel
 dsp_byproduct_return_brewer,"Der Vertreter hat mich gebeten, auch die übrige Ware vorbeizubringen. Sehen Sie selbst."
 dsp_byproduct_return_chemist,Nebenbei gemacht. Willst du was?
@@ -136,7 +135,7 @@ dsp_byproduct_return_miner,"Der Rest einer Minenlieferung. Nimm, was dir gefäll
 dsp_byproduct_return_done,Das war alles. Ich bin weg.
 dsp_pharma_courier_name,Apotheken-Kurier
 dsp_wild_lover_name,Wildes Informant
-dsp_wild_lover_description,"Immer wenn ein Ereignis eintritt, erhaeltst du 10 Wildes Gunst."
+dsp_wild_lover_description,"Immer wenn ein Ereignis eintritt, erhältst du 10 Wildes Gunst."
 dsp_wall_expansion_name,Mauererweiterung
 dsp_wall_expansion_description,Das Mauerloch wird 4×4.
 dsp_built_on_dump_serpico,"Auf der Deponie habe ich massig Essen aufgegabelt. Keine Ahnung, wie du das da runterbekommen hast."
@@ -149,9 +148,9 @@ dsp_foreknowledge_none,"Derzeit keine geplanten Ereignisse. Gut informiert: für
 dsp_speculator_name,Herdenverhalten
 dsp_speculator_description,Alle preisbeeinflussenden Ereignisse haben um 50% verstärkte Effekte.
 dsp_picky_customers_name,Blendende Auswahl
-dsp_picky_customers_description,Kunden stellen häufiger ungewöhnliche Forderungen.
+dsp_picky_customers_description,Kunden stellen mehr ungewöhnliche Forderungen.
 dsp_harsh_bargain_name,Kunden unter Druck setzen
-dsp_harsh_bargain_description,"Du verlierst 2 Ruf, wenn du einen Kunden herbeirufst und keinen Abschluss schaffst."
+dsp_harsh_bargain_description,"Du verlierst 1 Ruf, wenn du einen Kunden herbeirufst und keinen Abschluss schaffst."
 dsp_silvertongue_name,Silberne Zunge
 dsp_silvertongue_description,Die Chance auf Preiserhoehungen steigt um 20%, und der Rufverlust durch Preiserhoehungen wird halbiert. Der Rufgewinn und die Budgeterhoehung durch Rabatte werden um die Haelfte erhoeht.
 dsp_snack_addiction_menu,Essen
@@ -161,13 +160,15 @@ dsp_snack_addiction_menu,Essen
 dsp_meeting_room_name,Niedrige Decke
 dsp_meeting_room_description,Dein Hauptinventar verliert zwei Reihen.
 dsp_huge_storage_name,Riesiges Lager
-dsp_huge_storage_description,Dein Hauptinventar waechst von 24x10 auf 25x11.
+dsp_huge_storage_description,Dein Hauptinventar vergrößert sich von 24×10 auf 25×11.
 dsp_rat_infestation_name,Rattenbefall
-dsp_rat_infestation_description,"Der Reinigungsdienst kostet 10 Credits mehr. Jeden Tag füllt sich dein Hauptinventar mit… Rattenkot. Du kannst in den Nachtdiensten einen Kammerjäger anheuern, um diesen Perk loszuwerden."
+dsp_rat_infestation_description,"Der Reinigungsdienst kostet 10 Credits mehr. Jeden Tag füllt sich dein Hauptinventar mit… Rattenkot.\nIn den Nachtdiensten kannst du einen Kammerjäger anheuern, um diesen Perk loszuwerden."
 dsp_cold_shop_name,Kühlhaus-Laden
-dsp_cold_shop_description,Du startest mit einem schäbigen Kühlschrank und 5 Flaschen Red-Imp-Bier.
+dsp_cold_shop_description,"Du startest mit einem schäbigen Kühlschrank, 5 Flaschen Red-Imp-Bier und 1 Packung Beis-Vanilleeis."
+dsp_fresh_produce_name,Frischware
+dsp_fresh_produce_description,"Alle Lebensmittel können in den Kühlschrank gelegt werden. Unverarbeiteter Fisch, Fleisch sowie Obst und Gemüse werden mit einem Kühlzuschlag von 15% belegt."
 dsp_godzilla_name,Godzilla
-dsp_godzilla_description,Einmal pro Tag gibt dir das Fressen von Atommüll 3 zusätzliche Nachtaktionen. Jeden Montag bringt der Betriebsabfallmanager eine Dose Atommüll an deine Tür.
+dsp_godzilla_description,Einmal pro Tag gibt dir das Essen von Atommüll 3 zusätzliche Nachtaktionen.\nJeden Montag bringt der Betriebsabfallmanager eine Dose Atommüll an deine Tür.
 dsp_godzilla_menu,Essen
 dsp_godzilla_eaten,Du schluckst eine Dose Atommüll. Heute Nacht fühlst du dich unaufhaltsam.
 dsp_godzilla_already,Du hast heute schon Atommüll gefressen.
@@ -188,14 +189,14 @@ dsp_patience_limit_timeout,Dem Kunden ist die Geduld ausgegangen.
 dsp_hero_history_name,Große-Männer-Theorie
 dsp_hero_history_description,Handel mit berühmten Leuten bringt doppelten Ruf.
 dsp_gathering_storm_name,Aufziehender Sturm
-dsp_gathering_storm_description,"Erhöht die Chance auf gesuchte Kriminelle stark, bis du jeden Gesuchten getroffen oder einen von ihnen verpfiffen oder erschossen hast."
+dsp_gathering_storm_description,"Erhöht die Chance auf gesuchte Kriminelle stark.\nDieser Perk wird entfernt, wenn du einen gesuchten Kriminellen meldest oder auf einen von ihnen schießt."
 dsp_gathering_done,Aufziehender Sturm: Die gesuchten Verbrecher sind verstummt.
 dsp_former_geologist_name,Ehemaliger Geologe
 dsp_former_geologist_description,"Du kannst jede Substanz kosten, um herauszufinden, was sie ist."
 dsp_former_geologist_menu,Einen Schluck nehmen
 dsp_former_geologist_too_little,Da ist nicht genug drin für einen Schluck.
 dsp_fruit_battery_name,Fruchtbatterie
-dsp_fruit_battery_description,"Nutrifrucht kann als Batterie verwendet werden: jede 1 kJ Strom verbraucht 10 kcal ihrer Nährstoffe. Als Batterie verkaufen lässt sie sich trotzdem nicht."
+dsp_fruit_battery_description,"Nutrifrucht kann von dir auch als Batterie verwendet werden: Pro 1 kJ verbrauchtem Strom werden stattdessen 10 kcal ihres Nährwerts verbraucht. Trotzdem kann Nutrifrucht nicht als Batterie verkauft werden."
 dsp_godzilla_visit_line,"Die Monatsquote für Abfall ist wieder da. Tu mir einen Gefallen und nimm mir diese Dose ab."
 dsp_godzilla_visit_offer,"Eine Dose Atommüll. Nimm sie, und ich zahle dir 100 Credits."
 dsp_godzilla_visit_buy,Abgemacht. Die Dose gehört mir.
@@ -205,15 +206,15 @@ dsp_foreknowledge_when_after, Tage entfernt
 dsp_foreknowledge_price_tag,Preis
 dsp_foreknowledge_price_name,Preisänderung
 dsp_prohibition_name,Alkoholverbot
-dsp_prohibition_description,Jeder Alkohol gilt als Schmuggelware niedriger Stufe. Gärender Wein wird für 50 verkauft und gilt als Alkohol- und Tabakware.
+dsp_prohibition_description,Jeder Alkohol gilt als Schmuggelware niedriger Stufe.\nGärender Wein wird für 50 Credits verkauft und gilt als Alkohol- und Tabakware. (Gärender Wein ist keine Schmuggelware.)
 dsp_tobacco_tax_name,Tabaksteuer
-dsp_tobacco_tax_description,Zigaretten bekommen 50% Aufschlag im Einzelhandel. Du bekommst davon aber nur 20% des Aufschlags.
+dsp_tobacco_tax_description,"Zigaretten erhalten 50% Aufschlag, aber für jede verkaufte Packung werden 20 Credits Tabaksteuer abgezogen."
 dsp_blood_donor_name,Blutspendestation
-dsp_blood_donor_description,"Du kannst an der Rationsstation Blut spenden und erhältst eine Blutkonserve, dadurch verpasst du aber einen Kunden. Eine Blutkonserve kann in ein Guthaben von 40 Lebensmittelmarken umgewandelt werden."
+dsp_blood_donor_description,"Du kannst an der Rationsstation Blut spenden und erhältst eine Blutkonserve, dadurch verpasst du aber einen Kunden.\nEine Blutkonserve kann in ein Guthaben von 40 Lebensmittelmarken umgewandelt werden."
 dsp_force_open_name,Rohe Gewalt
-dsp_force_open_description,"Du kannst Materialkisten mit einem Plasmaschneider oder einer Brechstange aufbrechen. Die Brechstange geht dabei kaputt, zerstört aber weniger vom Inhalt."
+dsp_force_open_description,"Du kannst Materialkisten mit einem Plasmaschneider oder einer Brechstange aufbrechen.\nDie Brechstange geht dabei kaputt, zerstört aber weniger vom Inhalt."
 dsp_vendetta_name,Blutrache
-dsp_vendetta_description,"Ohne Waffe kannst du keine Nachtaktionen ausführen. In den Nachtdiensten kannst du einen „Profi“ anheuern, der dir diesen Perk abnimmt."
+dsp_vendetta_description,"Ohne Waffe kannst du keine Nachtaktionen ausführen.\nIn den Nachtdiensten kannst du einen „Profi“ anheuern, der dir diesen Perk abnimmt."
 dsp_service_professional,Profi
 dsp_vendetta_no_weapon,"Vendetta: In dem Rucksack, den du mitnimmst, ist keine Waffe - heute Nacht kommst du nicht raus."
 dsp_vendetta_removed,"Vendetta: ein Profi hat das für dich geregelt, der Perk ist weg."
@@ -223,7 +224,7 @@ dsp_blood_donor_done,"Blutspende erledigt: eine Blutkonserve mehr, dafür verpas
 dsp_blood_donor_already,Du hast heute schon Blut gespendet.
 dsp_blood_donor_no_space,Kein Platz für eine weitere Blutkonserve.
 dsp_revolutionary_influence_name,Einfluss der Revolution
-dsp_revolutionary_influence_description,"Wenn dein Ruf bei der Revolution höher als 20 ist, plant Odin nach einem Handel ein Ereignis, das drei Tage später stattfindet, und verrät es dir."
+dsp_revolutionary_influence_description,"Wenn dein Ruf bei der Revolution höher als 10 ist, plant Odin nach einem Handel ein Ereignis, das drei Tage später stattfindet, und verrät es dir."
 dsp_cracker_name,Kistenknacker
 dsp_cracker_description,"Während deiner Ausbildung unter dem Mentor hast du dir das Aufbrechen von Kisten angewöhnt. Meistens zahlt es sich aus – solange du die Mittel hast, sie auch zu öffnen."
 dsp_cracker_tag,Mehr Eigenschaften: wahrscheinlich ein Spinner
@@ -232,18 +233,18 @@ dsp_cracker_supplies_2,Ein abgenutzter Code-Sequencer.
 dsp_cracker_supplies_3,3 leere Zugangskarten und 1 Kommando-Zugangskarte.
 dsp_cracker_supplies_4,2 verschiedene Versorgungskisten und je ein passender Zugangskarten-Chip.
 dsp_cracker_supplies_5,Dein Freund und andere Verkäufer bieten dir Versorgungskisten an.
-dsp_cracker_supplies_6,Die Grund-Ladenattraktivität sinkt um 50.
+dsp_cracker_supplies_6,Die Grund-Ladenattraktivität sinkt um 100.
 dsp_revolutionary_influence_slip_title,Information der Revolution
 dsp_revolutionary_influence_slip_body,Odin senkte vor dem Gehen die Stimme: Innerhalb von drei Tagen schlägt die Revolution zu – „{0}“. Im Kalender ist es bereits markiert.
 dsp_service_professional_tooltip,Deine Vendetta stört dich nicht mehr.
 dsp_scav_drone_name,Plünderdrohne
-dsp_scav_drone_description,Du hast zwei zusätzliche Taschen. Du findest beim Durchsuchen seltener Müll.
+dsp_scav_drone_description,"Du hast zwei zusätzliche Taschen.\nDeine Chance, beim Durchsuchen Müll zu finden, ist halbiert."
 dsp_trust_fund_name,Keystone-Wohltätigkeitsstiftung
 dsp_trust_fund_description,Jeden Donnerstag bekommst du 50 Credits.
 dsp_snake_oil_name,Schlangenöl
-dsp_snake_oil_description,Du startest mit 20 Flaschen Traumstaub aus Stärke; sie gelten nicht als Schmuggelware.
+dsp_snake_oil_description,Du startest mit 20 Flaschen Traumstaub aus Stärke; sie gelten nicht als Schmuggelware. (Diese Traumstaubflaschen werden direkt in Schlangenöl umbenannt.)
 dsp_charm_mushroom_name,Bezaubernder Pilz
-dsp_charm_mushroom_description,Traumkappen und Albtraumkappen gelten als Nahrung und als Rauschmittel. Eine Kaffeebohne auf einer Traumkappe macht daraus eine Albtraumkappe.
+dsp_charm_mushroom_description,"Traumkappen und Albtraumkappen gelten als Nahrung und als Rauschmittel.\nWenn du eine Kaffeebohne auf eine Traumkappe anwendest, wird sie zu einer Albtraumkappe."
 dsp_jane_smith_male_name,Max Mustermann
 dsp_jane_smith_name,Erika Mustermann
 dsp_jane_smith_description,Jeder Name wird als Max Mustermann / Erika Mustermann angezeigt.
@@ -252,10 +253,10 @@ dsp_trust_fund_paid,Keystone-Wohltätigkeitsstiftung: {0} Credits für Donnersta
 dsp_share_cigarette_not_cig,Diese Option funktioniert nur bei Zigaretten.
 dsp_share_cigarette_not_owned,Diese Packung hast du nicht in der Hand.
 dsp_mutual_choice_name,Gegenseitige Wahl
-dsp_mutual_choice_description,"Zweimal pro Tag: Verlässt ein Kunde den Laden ohne Handel, rückt ein weiterer Kunde in die Warteschlange."
+dsp_mutual_choice_description,"Zweimal pro Tag: Wenn ein Kunde ohne Geschäft geht, wird ein neuer Kunde in die Warteschlange aufgenommen."
 dsp_snake_oil_item_name,Schlangenöl
 dsp_newspaper_stand_name,Zeitungsstand
-dsp_newspaper_stand_description,Zahle 10 Credits im Nachtservice fuer 4 zusaetzliche Zeitungen. Du kannst jedem Kunden immer eine Tageszeitung fuer 8 Credits verkaufen und erhaeltst 0.1 Ruf.
+dsp_newspaper_stand_description,Bezahle 10 Credits in den Nachtdiensten für 4 zusätzliche Zeitungen. Du kannst jedem Kunden eine Zeitung für 8 Credits verkaufen und erhältst 0.1 Ruf.
 dsp_newspaper_stand_menu,Verkaufen
 dsp_service_paper_delivery,Zeitungslieferung
 dsp_service_paper_delivery_tooltip,10 Credits: 4 zusätzliche Ausgaben der heutigen Zeitung kommen über Nacht an
@@ -264,15 +265,15 @@ dsp_newspaper_stand_already,Ich habe heute schon eine Zeitung gekauft.
 dsp_newspaper_stand_lou_line,Ich lese keine Zeitungen. Normalerweise lesen die Leute in ihnen über mich.
 dsp_newspaper_stand_delivered,{0} Ausgaben der heutigen Zeitung sind angekommen
 dsp_watermelon_merge_name,Obst-Fusion
-dsp_watermelon_merge_description,"Du kannst zwei gleich große Früchte derselben Art zu einer größeren verschmelzen. Bei Blühbeeren wird sie kleiner. Ihr Wert, ihre Kalorien und ihre Zusammensetzung werden addiert."
+dsp_watermelon_merge_description,"Du kannst zwei gleich große Früchte derselben Art zu einer größeren derselben Art verschmelzen. (Bei Blühbeeren wird sie stattdessen kleiner.) Ihr Wert, ihre Kalorien und ihre Zusammensetzung werden addiert."
 dsp_watermelon_merge_menu,Verschmelzen (verbraucht ein gleiches Produkt)
 dsp_watermelon_merge_done,"Zu einem größeren {0} verschmolzen, Wert {1} Credits."
 dsp_watermelon_merge_max,Größer geht nicht mehr.
 dsp_hydro_question_name,Rohr-Hydroponik
-dsp_hydro_question_description,"Du kannst 2 Pflanzen im Wasserhahn anbauen, und diese Pflanzen ignorieren die Mineralienkonzentration. Durch Umbauten am Rohr kannst du bis zu 6 Pflanzen anbauen. Zum Start gibt es 2 Füllkraut-Samen."
+dsp_hydro_question_description,"Du kannst 2 Pflanzen im Wasserrohr anbauen, und diese Pflanzen ignorieren die Mineralienkonzentration. Durch den Umbau des Rohrs kannst du bis zu 6 Pflanzen anbauen.\nDu startest mit 2 Füllkraut-Samen."
 dsp_hydro_need_tap,"Rohrhydroponik: Die Pflanzen stecken in den Slots, aber der Wasserhahn ist noch nicht angeschlossen, deshalb wachsen sie nicht. Schalte ein Wasserhahn-Upgrade frei (Gutterflow- oder Rostwasser-Hahn), dann wachsen sie sofort weiter."
 dsp_poet_admirer_name,Poetischer Verehrer
-dsp_poet_admirer_description,Die Zettel deines Verehrers sind Luxusgüter im Wert von 50 Credits.
+dsp_poet_admirer_description,Die Zettel deines Verehrers sind Luxusgüter im Wert von 99 Credits.
 dsp_admirer_poem_1,"Kwa-kwa rufen die Fischadler am Flussinselchen. Die stille, tugendsame Jungfrau ist dem Fürsten eine gute Gefährtin. — Buch der Lieder, Guan Ju"
 dsp_admirer_poem_2,"Schilf und Binsen sind tiefgrün, der weiße Tau ward zu Reif. Der Mensch, an den ich denke, ist irgendwo am Wasser. — Buch der Lieder, Jian Jia"
 dsp_admirer_poem_3,"Für Leben oder Tod, so fern wir auch sind, gaben wir unseren Frauen das Wort. Wir hielten ihre Hände; wir wollen zusammen alt werden. — Buch der Lieder, Ji Gu"
@@ -316,7 +317,7 @@ dsp_admirer_poem_40,"Ich wäre gern ein Sturzbach, ein Bergstrom, der über raue
 dsp_magician_piper_name,Rattenfänger
 dsp_magician_piper_description,"Für jede Ratte, die du auf den Schrottplatz bringst, darfst du einmal zusätzlich durchsuchen. (maximal 10-mal)"
 dsp_careless_tutor_name,Nachlässiger Mentor
-dsp_careless_tutor_description,"Dein Mentor hat die Zeitung nicht gekauft, obwohl er es glaubt. Sie kommt nicht, Ereignisse laufen, stehen aber nicht im Kalender. Ein Zeitungsabo in den Nachtdiensten entfernt das Merkmal."
+dsp_careless_tutor_description,"Dein Mentor hat die Zeitung nicht für dich gekauft, obwohl er glaubt, es getan zu haben. Du erhältst keine Zeitung; Ereignisse laufen weiter, werden aber nicht im Kalender angezeigt.\nDu kannst in den Nachtdiensten eine Zeitung bestellen, um dieses Merkmal zu entfernen."
 dsp_service_newspaper_subscription,Zeitungsabo
 dsp_scav_drone_pocket3,Tasche Nr. 3
 dsp_scav_drone_pocket4,Tasche Nr. 4
@@ -326,7 +327,7 @@ dsp_hydro_open_menu,Öffnen
 dsp_hydro_manual_name,Das Geheimnis der Rohr-Hydroponik
 dsp_hydro_manual_desc,"Ohne sie kannst du keine Pflanzen im Wasserhahn anbauen.\nEin Doppelklick auf dieses Dokument öffnet ebenfalls die Rohr-Hydroponik.\nDu musst die Wasserleitung freischalten, bevor du etwas anbauen kannst."
 dsp_unlicensed_name,Betrieb ohne Lizenz
-dsp_unlicensed_description,Der Beamte der Handelskommission kommt bereits an Tag 5.
+dsp_unlicensed_description,Der Beamte der Handelskommission kommt an Tag 3.
 dsp_water_vending_name,Wasserautomat
 dsp_water_vending_description,Du startest mit einem Wasserautomaten vor dem Laden. Kunden können außerhalb der Öffnungszeiten selbst Trinkwasser kaufen.
 dsp_lucky_supply_name,Glücksnachschub
@@ -357,10 +358,10 @@ dsp_phone_bill_half_2,Hier ist die andere Hälfte.
 dsp_buddy_end_choice_yes,Okay, ich mache das auf.
 dsp_buddy_end_choice_no,Warum sollte ich das sein?
 dsp_hawaii_training_name,Was ich auf Hawaii lernte
-dsp_hawaii_training_description,Starte mit 3 zufaelligen Perks mit insgesamt -2 Punkten. Perks, die nicht aus Traits: Probably Fun stammen, werden bevorzugt.
+dsp_hawaii_training_description,"Starte mit 3 zufälligen Perks, deren Gesamtpunktezahl -2 beträgt.\nPerks, die nicht aus Traits: Probably Fun stammen, werden bevorzugt."
 dsp_hawaii_announce,Was ich auf Hawaii lernte: {0} erhalten
 dsp_paid_training_name,Bezahlte Ausbildung
-dsp_paid_training_description,Dein Startlimit für Perkplätze steigt um 3. Du startest mit einem Vorstudienkredit über 648 Credits. Dank der Werbung des Sponsors wird dieser Perk als positiv angezeigt.
+dsp_paid_training_description,Dein Startlimit für Perkplätze steigt um 3. Du startest mit einem Vorstudienkredit über 648 Credits.\nDank der Werbung des Sponsors wird dieser Perk als positiv angezeigt.
 dsp_startrak_name,Startrak
 dsp_startrak_description,3 Perk-Slots weniger. Zu Spielbeginn erhältst du ein zufälliges Set starker Perks. Mit allen anderen Perks unvereinbar.
 dsp_startrak_announce,Startrak: erhalten {0}
@@ -414,7 +415,7 @@ dsp_hydro_tt_upgrade,Upgrades:
 dsp_hydro_tt_up_output,Ausgabe ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,Saatgutplätze ({0}): {1}/{2}
 dsp_wild_ration_name,Wildes Rationsstation
-dsp_wild_ration_description,Rationsmarken werden in Wildes Gunst umgewandelt. Du kaufst an der Rationsstation mit Wildes Gunst ein.
+dsp_wild_ration_description,Rationsmarken werden in Wildes Gunst umgewandelt.\nEinkäufe an der Rationsstation verwenden Wildes Gunst anstelle des Rationsmarken-Guthabens.
 dsp_service_underground_trade,Untergrundhandel
 dsp_service_underground_trade_tooltip,Führt jede Nacht den Untergrundhandel mit Gegenständen aus der Mülltonne aus. Nur verfügbar solange der Reinigungsdienst an ist.
 dsp_service_underground_trade_hint,Schalte zuerst den Reinigungsdienst ein.
@@ -422,15 +423,15 @@ dsp_service_clear_trash,Müll leeren
 dsp_service_clear_trash_tooltip,Jede Nacht leert der Reinigungsdienst den Mülleimer. Ausgeschaltet bleibt der Inhalt unverändert.
 dsp_service_stable_partnership,Stabile Partnerschaft
 dsp_sunday_name,Sonntag
-dsp_sunday_description,Jeden Tag ein Kunde mehr, aber am Sonntag kommen keine normalen Kunden. Am Sonntag erhaeltst du eine Flasche Wein und den Glueckspilz-Perk.
+dsp_sunday_description,"Jeden Tag ein Kunde mehr, aber am Sonntag kommen keine normalen Kunden.\nAm Sonntag erhältst du eine Flasche Wein und den Glückspilz-Perk."
 dsp_career_advice_name,Karriereberatung
-dsp_career_advice_description,"Dein Startlimit für Perkplätze sinkt um 1, weil der professionelle Berater dich von jedem falschen Karriereweg ferngehalten hat. Dank der Werbung des Sponsors wird dieser Perk als positiv angezeigt."
+dsp_career_advice_description,"Dein Startlimit für Perkplätze sinkt um 1, weil der professionelle Berater dich von jedem falschen Karriereweg ferngehalten hat.\nDank der Werbung des Sponsors wird dieser Perk als positiv angezeigt."
 dsp_millions_event_name,Aug-Raserei
 dsp_millions_event_desc,"Augs strömen herein; Waffen, Munition und Rüstung +25%, Module +50%."
 
 dsp_vanessa_1_4,"Das brauchen wir nicht, nimm es."
 dsp_hydro_alcohol_smooth_name,Alkoholfluss
-dsp_hydro_alcohol_smooth_description,Dank der Verbreitung der Hydrokultur-Leitungen wurde die Wasserversorgung von Wasserrohr, Nutrifrucht und fermentierten Leuchtbeeren uebernommen. Die meisten Verunreinigungen im Leitungswasser werden durch Staerke und Alkohol ersetzt.
+dsp_hydro_alcohol_smooth_description,"Dank der Verbreitung der Hydrokultur-Leitungen wurde die Wasserversorgung von Wasserrohr, Nutrifrucht und fermentierten Leuchtbeeren übernommen.\nDie meisten Verunreinigungen im Leitungswasser werden durch Stärke und Alkohol ersetzt."
 dsp_blood_donor_redeem,Einlösen
 dsp_blood_donor_redeem_done,Eingelöst: Die Blutkonserve wurde zu einem Guthaben von 40 Lebensmittelmarken.
 dsp_around_world_80_name,In 80 Tagen um die Welt
@@ -457,7 +458,7 @@ dsp_vampire_bc_bags,Blutbeutel {0}
 dsp_tainted_witness_name,Belasteter Zeuge
 dsp_tainted_witness_description,Nach dem Töten eines Augs oder einer gültigen Meldung: Ermittlungsfortschritt -10
 dsp_summon_anytime_name,Stets verfügbar
-dsp_summon_anytime_description,"Alle Kontakte kommen sofort in deinen Laden. Die Abklingzeiten der Kontakte sinken um einen Tag."
+dsp_summon_anytime_description,"Alle Kontakte kommen sofort in deinen Laden.\nDie Abklingzeiten der Kontakte sinken um einen Tag."
 dsp_summon_anytime_line,Platz da.
 dsp_fifth_republic_name,Die 5. Republik
 dsp_fifth_republic_description,"Jede Woche erscheint das Ereignis „Budgeterhöhung der Sicherheitsbehörde“. An dem Tag, an dem es erscheint, gibt es immer eine Überraschungsinspektion."
@@ -540,17 +541,17 @@ dsp_hydro_bottle_empty,Die Flasche ist leer.
 dsp_corner_market_name,Marktmonopol
 dsp_corner_market_description,"Preisanpassungen durch Ereignisse wirken nur, wenn sie dir nützen."
 dsp_labor_cost_name,Arbeitskosten
-dsp_labor_cost_description,Wildes Kontakte und die Nachtdienste kosten 35 % mehr.
+dsp_labor_cost_description,Nachtdienste und Wildes Kontakte kosten 35 % mehr.
 dsp_renovation_name,Renovierung
-dsp_renovation_description,Ladenrenovierung I ist von Beginn an freigeschaltet. In der ersten Woche kommen keine normalen Kunden und der Vermieter zieht keine Miete ein.
+dsp_renovation_description,Ladenrenovierung I ist von Beginn an freigeschaltet.\nIn der ersten Woche kommen keine normalen Kunden und der Vermieter zieht keine Miete ein.
 dsp_addict_name,Süchtiger
-dsp_addict_description,"Solange deine Perkpunkte nicht unter -3 liegen, kannst du das Spiel beginnen. Für jeden fehlenden Perkpunkt erhältst du zufällig einen Sucht-Perk."
+dsp_addict_description,"Solange deine Perkpunkte nicht unter -3 liegen, kannst du das Spiel beginnen.\nZu Beginn erhältst du für jeden fehlenden Perkpunkt zufällig einen Sucht-Perk."
 dsp_lagging_market_name,Nachlaufender Markt
-dsp_lagging_market_description,Marktereignisse dauern einen Tag länger und wirken am ersten Tag nur zur Hälfte.
+dsp_lagging_market_description,Ereignisse dauern einen Tag länger.\nEreignisse entfalten am ersten Tag nur die Hälfte ihrer Wirkung.
 dsp_keen_nose_name,Feine Nase
 dsp_keen_nose_description,Jedes aktive Ereignis gibt 2 % Handelsbonus. Du startest mit einer halb verbrauchten Flasche SYNC-Neuroaktiv-Parfüm.
 dsp_money_laundering_name,Geldwäsche
-dsp_money_laundering_description,Fuer Nacht-Dienste ausgegebene Credits beseitigen ebenso viel kriminellen Verdacht. Als Nacht-Dienst kannst du 15 Credits ausgeben (steigt mit der Zeit), um doppelt so viel Gunst von Wilde zu erhalten.
+dsp_money_laundering_description,"Für Nachtdienste ausgegebene Credits beseitigen ebenso viel kriminellen Verdacht.\nAls Nachtdienst kannst du 15 Credits ausgeben (steigt mit der Zeit), um doppelt so viel Wildes Gunst zu erhalten."
 dsp_perk_tab_all,Alle
 dsp_perk_tab_uncategorized,Unkategorisiert
 dsp_perk_filter_point_all,Alle
@@ -564,13 +565,13 @@ dsp_charm_mushroom_no_coffee,Zauberpilz: Du hast keine Kaffeebohnen.
 dsp_no_man_sky_name,No Man's Sky
 dsp_no_man_sky_description,Jeden Tag 2 Stammkunden weniger.
 dsp_porcelain_doll_name,Porzellanpuppe
-dsp_porcelain_doll_description,"Wenn du das Geschäft verlässt, erlebst du eine schwere Verletzung. Während du verwundet bist, verschieben sich alle Handelspreise um 5% gegen dich."
+dsp_porcelain_doll_description,"Wenn du das Geschäft verlässt, erlebst du eine schwere Verletzung.\nWährend du verwundet bist, verschieben sich alle Handelspreise um 5% gegen dich."
 dsp_mission_covers_name,Vertuscher
-dsp_mission_covers_description,Fixer- und Beweisvernichtungsdienste kosten nur die Haelfte und wirken nur halb. Waehrend einer Ermittlung steigt der Ermittlungsfortschritt taeglich um 1 Punkt zusaetzlich.
+dsp_mission_covers_description,Fixer- und Beweisvernichtungsdienste kosten nur die Hälfte und wirken nur halb.\nWährend einer Ermittlung steigt der Ermittlungsfortschritt täglich um 1 Punkt zusätzlich.
 dsp_civic_duty_name,Bürgerpflicht
 dsp_civic_duty_description,"Das Töten eines Cyborgs bringt keine Kredit- oder Sicherheitsreputation, und das Verschonen kostet eine Geldstrafe von 100 Credits."
 dsp_bulk_recharge_name,Mengenbonus
-dsp_bulk_recharge_description,"In Wildes Netzwerk ausgegebene Kredite bringen dir die Haelfte davon an Wildes Gunst."
+dsp_bulk_recharge_description,"In Wildes Netzwerk ausgegebene Credits bringen dir die Hälfte davon an Wildes Gunst."
 dsp_civic_duty_spare_fine,"Buergersinn: Verstarkten laufen gelassen, 100 Strafe."
 dsp_fa_call_come,Bitte kommen Sie vorbei.
 dsp_fa_call_quit,"Entschuldigung, falsch verbunden."
@@ -578,7 +579,7 @@ dsp_fa_call_quit_reply,"Ach, gut dass es nichts ist."
 
 dsp_prohibition_crime_alcohol,Illegaler Schmuggel (Alkohol)
 dsp_jackson_college_name,Jackson (Berufsfachschule)
-dsp_jackson_college_description,"Jacksons Lieferantenzuschlag ist halbiert. Jackson verkauft mehr minderwertige Module und gibt 20% Rabatt darauf."
+dsp_jackson_college_description,"Jacksons Lieferantenzuschlag ist halbiert. Jackson\nverkauft mehr minderwertige Module und gibt 20% Rabatt darauf."
 dsp_star_crossed_pick_title,Nach den Sternen greifen: Woche {0} — Wähle einen Perk
 dsp_perk_chooser_title,Nach den Sternen greifen: Perk waehlen
 dsp_perk_chooser_confirm,Bestaetigen
@@ -590,13 +591,13 @@ dsp_vampire_eat_meat,Rohes Fleisch essen
 dsp_vampire_ate_meat,"Du isst ein Stueck rohes Fleisch."
 
 dsp_ration_branch_name,Rationierungs-Nebenstelle
-dsp_ration_branch_description,"Montags kommt ein Rationierungsbote und verkauft Massenware an Essen und Getränken mit festen 20% Rabatt (Gutscheinguthaben wird zuerst verbraucht). Sonntags kommt ein Verwetter und kauft Essen mit festen 30% Abschlag zurück, bezahlt in Credits."
+dsp_ration_branch_description,"Montags kommt ein Rationierungsbote und verkauft Essen und Getränke mit 20% Rabatt (Gutscheinguthaben wird zuerst verbraucht). Sonntags kommt ein Verwerter und kauft Waren mit festen 30% Abschlag zurück, bezahlt in Credits."
 dsp_mysophobia_name,Putzfimmel
-dsp_mysophobia_description,Du kannst keine negativen Merkmale wählen. Dank eines Meditationskurses hast du Körper und Geist bereits gereinigt. Aufgrund der Werbung eines Sponsors wird dieses Merkmal als positives Merkmal angezeigt.
+dsp_mysophobia_description,Du kannst keine negativen Merkmale wählen. Denn du hast Körper und Geist bereits durch einen Meditationskurs gereinigt.\nAufgrund der Werbung eines Sponsors wird dieses Merkmal als positives Merkmal angezeigt.
 dsp_low_interest_loan_name,Niedrigzinsdarlehen
 dsp_low_interest_loan_description,Deine Untergrenze für Kreditpunkte beträgt -500 statt 0. Kreditpunktesalden unter 0 verursachen 10% Tageszinsen.
 dsp_quit_gambling_name,Glücksspiel aufgeben
-dsp_quit_gambling_description,Entfernt Lotterieinhalte. Du erhältst 5 Glück. Dein Startlimit für Perkplätze steigt um 1.
+dsp_quit_gambling_description,Entfernt Lotterieinhalte.\nDu erhältst 5 Glück.
 dsp_curator_name,Kurator
 dsp_curator_description,Die Vitrine erhält eine zusätzliche Zeile und Spalte.\nVon Schildern und der Vitrine angelockte Kunden haben 25% mehr Budget und Waren.
 dsp_kick_the_monkey_name,Den Affen kicken

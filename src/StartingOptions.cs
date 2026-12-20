@@ -25,14 +25,13 @@ namespace TraitsProbablyFun
         /// </summary>
         internal const int StarterWildFavor = 400;
 
-        // 2026-12-18 owner：「专精自媒体不再提供四大供货商的解锁（啤酒、梦尘、粉针、矿石供货商）」。
-        //   ⇒ 只保留「展示柜扩建 I」；BREWER / CHEMIST / PHARMA / MINER 不再开局解锁。
-        //   历史：2026-12-09 旧稿曾是「初始解锁四家厂家 + 每家一份免费样品」，同天的新稿把
-        //   「初始拥有」改成现在这五项后、实现里仍留着那四家解锁与样品；这次连实现一起去掉。
-        //   老存档里已经解锁的四家不回收（state 保持 2），只影响新开局。
+        // 2026-12-20 清单（最终权威）：自媒体商家只保留「额外四位独特供货商电话 / 职业解锁给电话 /
+        //   储藏区 / 400 王尔德恩惠」。转盘里原有的「展示柜扩建 I」不在清单内 → 删掉；
+        //   2026-12-18 已删四大供货商解锁（BREWER / CHEMIST / PHARMA / MINER）。
+        //   老存档里已经解锁的升级不回收（state 保持 2），只影响新开局。
         private static readonly string[] UnlockedUpgrades =
         {
-            "SHOWCASE_I",   // 展示柜扩建 I
+            // 空：清单未列的「展示柜扩建 I」已于 2026-12-20 移除。
         };
 
         // 冶炼「一些废金属」的具体数量：6 份
@@ -67,7 +66,7 @@ namespace TraitsProbablyFun
         public const string PerkNoQuestions = "dsp_no_questions";         // 莫问来路 0
         public const string PerkMortgage = "dsp_mortgage";                // 房贷 0
         public const string PerkWildFavor = "dsp_wild_favor";              // 王尔德的人情 1
-        public const string PerkSelfBuilt = "dsp_self_built";              // 自建房 -5（中性）
+        public const string PerkSelfBuilt = "dsp_self_built";              // 自建房 -3（中性）
         public const string PerkCellar = "dsp_cellar";                     // 窖藏 1
         public const string PerkStablePartnership = "dsp_stable_partnership"; // 稳定合作 0（中性）
         public const string PerkBetterBroker = "dsp_better_broker";        // 负责的掮客 -1（绿）
@@ -87,6 +86,8 @@ namespace TraitsProbablyFun
         public const string PerkHugeStorage = "dsp_huge_storage";
         public const string PerkRatInfestation = "dsp_rat_infestation";     // 鼠患 +1（红，每天垃圾桶里堆老鼠屎）
         public const string PerkColdShop = "dsp_cold_shop";                 // 冷品店 -2（破旧冰箱+冰镇啤酒冰淇淋）
+        /// <summary>生鲜（-1，POSITIVE 绿框；清单 L42-43，2026-12-20 新增）：所有食物可入冰箱；非加工鱼/肉/蔬果冷藏 +15%。</summary>
+        public const string PerkFreshProduce = "dsp_fresh_produce";
         public const string PerkGodzilla = "dsp_godzilla";                  // 哥斯拉 -4（吃核废料换夜间行动）
         public const string PerkStrictCrackdown = "dsp_strict_crackdown";    // 严厉追查 +2（红，无腐败警+热度减半；owner 2026-11-26 由 +1 调为 +2）
         public const string PerkNeverEmptyHanded = "dsp_never_empty_handed"; // 贼不走空 -1（绿，空手而归 +15）
@@ -220,7 +221,7 @@ namespace TraitsProbablyFun
             PerkStablePartnership, PerkBetterBroker, PerkNotoriousVillain, PerkCyberpsychosis, PerkSnackAddiction,
             PerkOpeningBonus, PerkByproduct, PerkWildLover,
             PerkForeKnowledge, PerkSpeculator, PerkPickyCustomers, PerkHarshBargain,
-            PerkSilvertongue, PerkMeetingRoom, PerkHugeStorage, PerkRatInfestation, PerkColdShop, PerkGodzilla,
+            PerkSilvertongue, PerkMeetingRoom, PerkHugeStorage, PerkRatInfestation, PerkColdShop, PerkFreshProduce, PerkGodzilla,
             PerkStrictCrackdown, PerkNeverEmptyHanded, PerkPatienceLimit,
             PerkHeroHistory, PerkGatheringStorm, PerkFormerGeologist, PerkFruitBattery,
             PerkProhibition, PerkTobaccoTax, PerkBloodDonor, PerkForceOpen, PerkVendetta,
@@ -357,12 +358,11 @@ namespace TraitsProbablyFun
                 ScenarioId,
                 title: () => Txt.Get("dsp_distributor_name"),
                 description: () => Txt.Get("dsp_distributor_description"),
-                // 「初始拥有」列五行：额外四位供货商电话 / 职业电话 / 展示柜扩建 I / 储藏区 / 400 恩惠
+                // 「初始拥有」列四行（清单 L330-336）：额外四位供货商电话 / 职业电话 / 储藏区 / 400 恩惠
                 startWith: new Func<string>[]
                 {
                     () => Txt.Get("dsp_distributor_supplies_1"),
                     () => Txt.Get("dsp_distributor_supplies_2"),
-                    () => Txt.Get("dsp_distributor_supplies_3"),
                     () => Txt.Get("dsp_distributor_supplies_4"),
                     () => Txt.Get("dsp_distributor_supplies_5"),
                 },
@@ -441,11 +441,11 @@ namespace TraitsProbablyFun
             AddPerk(PerkMortgage, -3, StartingPerk.StartingPerkType.NEUTRAL,
                 new[] { PerkSelfBuilt, "prime_real_estate", "bad_lease" });   // owner 2026-11-26：房贷 ↔ 自建房 / 高昂房租(bad_lease) / 黄金地段(prime_real_estate)
             AddPerk(PerkWildFavor, 1, StartingPerk.StartingPerkType.POSITIVE);   // 显示 -1（花 1 点，绿框）
-            // 自建房：设计稿 -4，但 owner 定成中性（橙框、仍花 4 点）
+            // 自建房：清单 L8「自建房 -3（黄）」→ 中性框（橙/黄）、花 3 点（cost = 3）。
             // owner 2026-12-05：自建房 ↔ 房贷 / 第三新东京市 互斥
             //   —— 自建房本来就不交房租，第三新东京市的效果是「按难度缩放租金」，
             //   两者同时选等于让租金缩放落空。
-            AddPerk(PerkSelfBuilt, 4, StartingPerk.StartingPerkType.NEUTRAL,
+            AddPerk(PerkSelfBuilt, 3, StartingPerk.StartingPerkType.NEUTRAL,
                 new[] { PerkMortgage, PerkTokyo3 });
             AddPerk(PerkCellar, 1, StartingPerk.StartingPerkType.POSITIVE);   // 显示 -1（花 1 点，绿框）
             // 报纸指南：报纸当助熔剂/酵母/食物。无订阅会让报纸根本不上门、报亭会把报纸卖掉 → 三者互斥
@@ -551,8 +551,10 @@ namespace TraitsProbablyFun
                 new[] { PerkMeetingRoom, "minimalist", "ascetic" });
             // 鼠患：+1 红（每天垃圾桶里堆老鼠屎）
             AddPerk(PerkRatInfestation, -1, StartingPerk.StartingPerkType.NEGATIVE);
-            // 冷品店：-2 绿（破旧冰箱 + 一箱啤酒 + 一盒冰淇淋，开局即冰镇）
+            // 冷品店：-1 绿（破旧冰箱 + 5 瓶冰镇红魔鬼啤酒 + 1 盒冷冻贝氏香草冰淇淋）
             AddPerk(PerkColdShop, 1, StartingPerk.StartingPerkType.POSITIVE);
+            // 生鲜：-1 绿（清单 L42-43）：所有食物可入冰箱；非加工鱼/肉/蔬果冷藏 +15%（见 FreshProduce.cs）
+            AddPerk(PerkFreshProduce, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 哥斯拉：-3 绿（吃核废料 → 额外 3 次夜间行动，等同短眠者不流失顾客）
             AddPerk(PerkGodzilla, 3, StartingPerk.StartingPerkType.POSITIVE);
             // 严厉追查：+2 红（不再出现腐败警察 + 赃物热度消退减半；与心照不宣互斥）
@@ -693,8 +695,11 @@ namespace TraitsProbablyFun
             AddPerk(PerkMysophobia, -1, StartingPerk.StartingPerkType.POSITIVE);
             // 低息贷款：-1（花 1 点、绿框）→ cost = 1。现金下限 -500 + 负余额 10% 日利息（见 LowInterestLoan.cs）。
             AddPerk(PerkLowInterestLoan, 1, StartingPerk.StartingPerkType.POSITIVE);
-            // 戒赌：0 点（中性黄框），extraPerkSlots=1；幸运 +5 / 移除彩票内容见 QuitGambling.cs。
-            AddPerk(PerkQuitGambling, 0, StartingPerk.StartingPerkType.NEUTRAL, extraPerkSlots: 1);
+            // 戒赌：0 点（中性黄框）；清单 L242 只写「移除彩票内容 / 幸运 +5」→ 不再加槽位。
+            // 与「赌博成瘾」（原版 gambling_addiction）互斥（owner 2026-12-20）：本侧先声明，
+            // 原版定义那侧在注册末尾由 QuitGambling.EnsureVanillaExclusion() 运行期补上（照 Addict 的写法）。
+            AddPerk(PerkQuitGambling, 0, StartingPerk.StartingPerkType.NEUTRAL,
+                incompatible: new[] { "gambling_addiction" });
             // 策展人：-1（花 1 点、绿框）→ cost = 1。展示柜 +1×1 格；灯牌/展示柜顾客预算与货物 +25%（见 Curator.cs）。
             AddPerk(PerkCurator, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 康复 Kick the Monkey：-1（花 1 点、绿框）→ cost = 1。每移除一个负面特质 +100 王尔德恩惠 +1% 交易奖励（最多 5%）。
@@ -710,6 +715,8 @@ namespace TraitsProbablyFun
             SundayBlessing.EnsureVanillaExclusion();
             // 瘾君子 ↔ 原版四种成瘾的双向互斥（owner 2026-11-28 口径 a）：原版注册表运行期补 incompatiblePerks
             Addict.EnsureVanillaExclusion();
+            // 戒赌 ↔ 原版「赌博成瘾(gambling_addiction)」双向互斥（owner 2026-12-20）：原版定义那侧运行期补 incompatiblePerks
+            QuitGambling.EnsureVanillaExclusion();
             // 随叫随到 ↔ 原版「供货商人脉(supplier_connection)」双向互斥（owner 2026-12-08）
             SpecPerkExclusion.EnsureSummonAnytimeExclusion("注册时");
             // 洁癖 ↔ 所有 NEGATIVE 起始特质：注册时先同步一次（此时其它 mod 可能还没加载，
@@ -1538,9 +1545,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
-
 
 
 

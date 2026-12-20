@@ -171,7 +171,7 @@ namespace TraitsProbablyFun
                 {
                     var target = AccessTools.Method(typeof(StoreClientDialogList), "SecurityDialogInspectionLastLine");
                     if (target == null) return;
-                    var harmony = new Harmony(Plugin.ModId + ".bribeprobe");
+                    var harmony = new Harmony(Plugin.HarmonyId);
                     harmony.Patch(target,
                         prefix: new HarmonyMethod(
                             typeof(InspectionBribeProbe).GetMethod(nameof(Prefix),
@@ -293,67 +293,88 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ---------------------------------------------------------------- 心照不宣（盘查频率）
-        // "盘查更加频繁" —— 只在「计算盘查频率」时把犯罪值当多 100 点（不改真实的犯罪记录）。
-        // 原版 ComputeInspectionCooldownRange 一开头就读 GetTotalTraffickingCrimes()，没有可注入的入口，
-        // 所以这里 Prefix 直接接管整段分档计算（逻辑与 StoreClientManager.cs:590-641 一致，仅 crimes +100）。
+        // ---------------------------------------------------------------- 心照不宣（盘查间隔 -1 天）
+        // 清单 L222-224（2026-12-20 最终权威）：「盘查间隔减少一天。」
+        // 原版 ComputeInspectionCooldownRange 算出的 min/max 就是盘查间隔的天数区间；
+        // 这里用 Postfix 把它整体减 1（保底 min>=1 / max>=2，与原版钳制一致），不改犯罪值。
         [HarmonyPatch(typeof(StoreClientManager), "ComputeInspectionCooldownRange")]
         internal static class TacitInspectionRatePatch
         {
-            private const int VIRTUAL_CRIMES = 100;
-
-            private static bool Prefix(ref int min, ref int max)
+            private static void Postfix(ref int min, ref int max)
             {
-                if (!StartingOptions.Has(StartingOptions.PerkTacit)) return true;
-                if (PlayerStore.Instance == null || PlayerStore.Instance.secData == null) return true;
-
-                int crimes = PlayerStore.Instance.secData.GetTotalTraffickingCrimes() + VIRTUAL_CRIMES;
-                if (crimes >= 750)      { min = 1; max = 2; }
-                else if (crimes >= 600) { min = 2; max = 2; }
-                else if (crimes >= 450) { min = 2; max = 3; }
-                else if (crimes >= 300) { min = 3; max = 3; }
-                else if (crimes >= 150) { min = 3; max = 4; }
-                else                    { min = 3; max = 5; }
-
-                if (StoreReputation.IsPerkUnlocked("SEC_TRUSTED"))            { min += 2; max += 4; }
-                if (StoreReputation.IsPerkUnlocked("SEC_THOROUGH_INSPECTION")) { min--;    max--;    }
-                if (min < 1) min = 1;
-                if (max < 2) max = 2;
-                return false;   // 用我们的结果，跳过原方法
-            }
-        }
-
-        // "小偷、扒手和食物窃贼的造访频率提高" → owner 改口径：每个普通客人有 5% 概率直接生成为这三类之一
-        //   （原来是借黑灯那套「展示柜邀请」把三条概率 ×1.5，配合销赃开局会变成一夜全是黑市的人，
-        //     观众反馈过强，所以改成固定 5% 的逐客判定，且只影响普通客人，不动展示柜/黑灯）。
-        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.PickClient))]
-        internal static class TacitThiefPatch
-        {
-            private const int ThiefChancePercent = 5;
-
-            private static readonly string[] ThiefIds = { "thief", "pettyThief", "foodThief" };
-
-            private static void Postfix(ref StoreClient __result)
-            {
-                if (!StartingOptions.Has(StartingOptions.PerkTacit)) return;
-
                 try
                 {
-                    if (!RNG.Roll(ThiefChancePercent)) return;
-
-                    var id = ThiefIds[RNG.GetRandomIntExculsive(0, ThiefIds.Length)];
-                    var client = StoreClientListDict.CreateStoreClient(id);
-                    if (client == null) return;
-
-                    DiagSwitch.Log(Plugin.LogTag + " 心照不宣：这位客人被生成为 " + id
-                              + "（" + ThiefChancePercent + "% 判定命中，原为 "
-                              + (__result != null ? __result.identifier : "null") + "）");
-                    __result = client;
+                    if (!StartingOptions.Has(StartingOptions.PerkTacit)) return;
+                    min -= 1;
+                    max -= 1;
+                    if (min < 1) min = 1;
+                    if (max < 2) max = 2;
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 心照不宣：生成窃贼失败 " + e.Message);
+                    Debug.LogWarning(Plugin.LogTag + " 心照不宣：盘查间隔 -1 天失败 " + e.Message);
                 }
+            }
+        }
+
+        // "小偷、扒手和食物窃贼的造访概率提高一半"（清单 L224）
+        // 原版这三类只在黑市池 `StoreClientList.blackMarketPool` 里，权重分别是
+        //   thief 50；pettyThief / foodThief 75/50/25（按吸引力档位）。
+        // 这里在池子的 Pick 前缀里**临时**把这三个条目的本轮权重 ×1.5（四舍五入），
+        // 不改静态权重表（不会污染没选本特质的存档），其它池/其它客户一律走原版。
+        [HarmonyPatch(typeof(RandomClientPool), nameof(RandomClientPool.Pick))]
+        internal static class TacitThiefPatch
+        {
+            private const float ThiefWeightMultiplier = 1.5f;
+            private static readonly string[] ThiefCreatorNames = { "CreateThief", "CreatePettyThief", "CreateFoodThief" };
+
+            private static bool Prefix(RandomClientPool __instance, int tier, ref StoreClient __result)
+            {
+                try
+                {
+                    if (!StartingOptions.Has(StartingOptions.PerkTacit)) return true;
+                    if (__instance == null || !ReferenceEquals(__instance, StoreClientList.blackMarketPool)) return true;
+                    var entries = __instance.entries;
+                    if (entries == null || entries.Count == 0) return true;
+                    if (tier < 0 || tier > 2) return true;
+
+                    var weights = new List<int>(entries.Count);
+                    for (int i = 0; i < entries.Count; i++)
+                    {
+                        var entry = entries[i];
+                        if (entry == null || entry.tierWeights == null || tier >= entry.tierWeights.Length)
+                        {
+                            weights.Add(0);
+                            continue;
+                        }
+                        int w = entry.tierWeights[tier];
+                        if (IsThiefCreator(entry.create))
+                            w = (int)Math.Round(w * ThiefWeightMultiplier, MidpointRounding.AwayFromZero);
+                        weights.Add(w);
+                    }
+
+                    int index = RNG.GetOdd(weights);
+                    if (index < 0 || index >= entries.Count) return true;
+                    var selected = entries[index];
+                    if (selected == null || selected.create == null) return true;
+                    __result = selected.create();
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 心照不宣：窃贼权重 ×1.5 失败（退回原版）" + e.Message);
+                    return true;
+                }
+            }
+
+            private static bool IsThiefCreator(Func<StoreClient> create)
+            {
+                try
+                {
+                    if (create == null || create.Method == null) return false;
+                    return Array.IndexOf(ThiefCreatorNames, create.Method.Name) >= 0;
+                }
+                catch { return false; }
             }
         }
 
@@ -487,7 +508,6 @@ namespace TraitsProbablyFun
 
     }
 }
-
 
 
 

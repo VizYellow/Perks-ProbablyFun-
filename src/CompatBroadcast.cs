@@ -58,7 +58,7 @@ namespace TraitsProbablyFun
                 var target = AccessTools.Method(NightReportType + ":AddAddiction",
                     new[] { typeof(List<string>), typeof(HealthData) });
 
-                var harmony = new Harmony(Plugin.ModId + ".broadcast");
+                var harmony = new Harmony(Plugin.HarmonyId);
 
                 if (target != null)
                 {

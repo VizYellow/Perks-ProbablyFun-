@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -37,18 +37,14 @@ namespace TraitsProbablyFun
         internal const int SecurityRep = -25;
 
 
-        /// <summary>开箱者开局基础店铺吸引力惩罚（owner 2026-11-27：降低 50）。</summary>
-        internal const int AttractPenalty = -50;
+        /// <summary>开箱者开局基础店铺吸引力惩罚（清单 L346，2026-12-20 最终权威：降低 100）。</summary>
+        internal const int AttractPenalty = -100;
 
         internal const string MachineId = "desequencer";
         /// <summary>owner 新稿：额外设备改成**走私者暗格（改进）**（`smuggler_bay_mod`，8×8、64 格）。</summary>
         internal const string SmugglerBayId = "smuggler_bay_mod";
         internal const string BlankCardId = "blank_keycard";
         internal const int BlankCardCount = 3;
-
-        // ---- #38（owner 2026-11-27）：开箱者初始资金 300 + 「箱子越差补得越多」----
-        /// <summary>开箱者开局基础资金（原版 600；我们只对经销商改成过 200）。</summary>
-        internal const int BaseCash = 300;
 
         /// <summary>owner 新稿：再给 1 张**一次性钥匙卡（指挥）**（`cmd_keycard`，万能钥匙）。</summary>
         internal const string CommandCardId = "cmd_keycard";
@@ -114,7 +110,7 @@ namespace TraitsProbablyFun
             DiagSwitch.Log(Plugin.LogTag + " 开箱者：开局发货");
             try
             {
-                // 0) 基础店铺吸引力 -50（owner 2026-11-27 规格，2026-11-28 恢复：acf3dd6 误删）。
+                // 0) 基础店铺吸引力 -100（清单 L346，2026-12-20 最终权威）。
                 //    字段就是原版那个：PlayerStore.baseStoreAttractiveness（PlayerStore.cs:117 = 250；
                 //    GetCurrentStoreAttractiveness()（:2374）直接拿它减垃圾惩罚再加投影加成；
                 //    装修 RENOVATION1 的官方加成也是 baseStoreAttractiveness += 150，同一套写法）。
@@ -158,31 +154,8 @@ namespace TraitsProbablyFun
                 ModData.Set(CrateIdKey, string.Join(",", crateIds.ToArray()));
                 foreach (var id in crateIds) AddOwed(id);
 
-                // #38（owner 2026-11-27）：开局资金 = 300 + 「箱子越差补得越多」的补偿。
-                // ⚠ 必须在**抽完两箱（且硬去重完成）之后**结算，才有确定的箱子组合。
-                try
-                {
-                    // 逐箱补偿相加（治安 60 / 医疗 80 / 后勤 120 / 物证 180 / 工程 0）
-                    int bonus = 0;
-                    var parts = new List<string>();
-                    foreach (var id in crateIds)
-                    {
-                        int b = CashBonusForCrate(id);
-                        bonus += b;
-                        parts.Add(id + "=" + b);
-                    }
-                    int total = BaseCash + bonus;
-                    var cashStore = PlayerStore.Instance;
-                    if (cashStore != null)
-                    {
-                        // ⚠ 2026-11-28：加减法（原版基准 600）。绝对值会把知名恶棍提前发的钱抹掉。
-                        cashStore.playerCash += total - StartingOptions.VanillaStartingCash;
-                        DiagSwitch.Log(Plugin.LogTag + " 开箱者：开局资金 " + BaseCash + " + 补偿 " + bonus
-                                  + "（箱子 " + string.Join("/", crateIds.ToArray()) + "，逐箱 "
-                                  + string.Join(" + ", parts.ToArray()) + "）= " + total);
-                    }
-                }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 开箱者：设置开局资金失败 " + e.Message); }
+                // 清单 L338-346（2026-12-20 最终权威）：只保留列出的初始内容。
+                // 旧的「BaseCash 300 + 箱型补偿 60/80/120/180」不在清单内 → 已移除，不再改动开局资金。
 
                 // 1) 先发箱子：它是最大的一件（evidence_box 7×5），放最后会被前面一堆卡挤掉
                 //    （玩家反馈过「开箱者开始的箱子有可能不出现」）。
@@ -254,32 +227,13 @@ namespace TraitsProbablyFun
 
 
 
-        /// <summary>
-        /// 逐箱资金补偿（owner 2026-11-27 直接给的数值，不再算评分档）：
-        ///   治安 60 / 医疗 80 / 后勤 120 / 物证 180；**工程 0（最好，不补）**——owner 没报，按 0 做。
-        /// 依据：`_art\ref-crate-values-20261127.jpg` 实测平均每箱价值
-        ///   工程 912 > 治安 792 > 医疗 769 > 后勤 693 > 物证 598（普通难度，每箱 2 万次，按基础价值不含零售加价）。
-        /// </summary>
-        private static int CashBonusForCrate(string id)
-        {
-            switch (id)
-            {
-                case "loot_crate_security": return 60;
-                case "loot_crate_medical": return 80;
-                case "loot_crate_service": return 120;
-                case "loot_crate_evidence": return 180;
-                case "loot_crate_engineering": return 0;   // 最好的一档：不补
-                default: return 0;
-            }
-        }
-
         private const string CratePendingKey = "dsp_cracker_crate_pending";   // 老存档遗留（0/1），只用来兼容
         /// <summary>这一局发的是哪几种箱子（补发时要发同一种，芯片才对得上）。逗号分隔。</summary>
         private const string CrateIdKey = "dsp_cracker_crate_id";
         /// <summary>还欠着的箱子（逗号分隔）。发成功就从这里划掉，开门时按这个清单补。</summary>
         private const string CrateOwedKey = "dsp_cracker_crates_owed";
 
-        /// <summary>「基础店铺吸引力 -50」是否已经扣过（幂等：开局/读档/开门都只扣一次）。</summary>
+        /// <summary>「基础店铺吸引力 -100」是否已经扣过（幂等：开局/读档/开门都只扣一次）。</summary>
         private const string AttractKey = "dsp_cracker_attract_done";
 
         private static List<string> ReadOwed()

@@ -73,7 +73,9 @@ namespace TraitsProbablyFun
             {
                 var station = StoreStation.Instance;
                 var mgr = station != null ? station.storeEventManager : null;
-                var events = mgr != null ? mgr.GetActiveEvents() : null;
+                // 2026-12-21 审查 P3-2：价格求值热路径 —— 原版 GetActiveEvents() 每次排序 + new List；
+                // GetActiveEventsForPricing() 同帧同版本只算一次（IReadOnlyList，别改它）。
+                var events = mgr != null ? mgr.GetActiveEventsForPricing() : null;
                 if (events == null) return 0;
                 int n = 0;
                 for (int i = 0; i < events.Count; i++)

@@ -5,9 +5,8 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 烟草税（0，中性，owner 0.9.153 定稿口径）：
-    /// 香烟获得 50% 零售加价，但玩家「只能获得这一部分额外加价的 20%」——
-    /// 也就是加价部分里 80% 是烟草税，进不了你腰包（净收 = 1 + 50%×20% = 原价的 1.10 倍）。
+    /// 烟草税（0，中性，清单 L189-190，2026-12-20 最终权威）：
+    /// 香烟获得 50% 零售加价，但每售出一包香烟固定扣 20 信用点（烟草税）。
     ///
     /// 原版口径（反编译核实）：
     ///   · 香烟 = `CIGARETTE_TAG` 标签（ConstHelper.cs:31 / AmenitiesItemDirectory.cs:101）；
@@ -22,19 +21,15 @@ namespace TraitsProbablyFun
     ///     PlayerStore.cs:2754，第二个参数就是实付额）。不要 Prefix 改 cost：那会连带顾客预算回补、
     ///     `RunStats.totalSales` 一起错账。
     ///
-    /// 口径：税基 = 「这一笔的加价部分」= 成交额 × 50/150；对它抽 90%。
-    /// 所以玩家净收 = 成交额 − 0.3 × 成交额 = 0.7 × 成交额 = 原价的 1.05 倍。
+    /// 口径：按**成交的香烟包数**固定计税，每包 20 信用点；不再按加价比例抽税。
     /// </summary>
     internal static class TobaccoTax
     {
-        /// <summary>烟草税税率（%）：对**加价部分**抽 80%，玩家拿加价的 20%（owner 表述）。</summary>
-        internal const int TaxPercent = 80;
+        /// <summary>每售出一包香烟固定扣除的烟草税（清单 L190）。</summary>
+        internal const int TaxPerPack = 20;
 
         /// <summary>零售加价（%）。</summary>
         internal const int MarkUpPercent = 50;
-
-        /// <summary>false = 只对「加价的那一部分」抽税（owner 定稿口径）。</summary>
-        internal const bool TaxOnFullPrice = false;
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkTobaccoTax);
 
@@ -225,24 +220,48 @@ namespace TraitsProbablyFun
         {
             private static void Postfix(GameItem item, int cost)
             {
-                if (!IsCigarette(item)) return;
                 if (!Active) return;
                 try
                 {
-                    int taxable = TaxOnFullPrice
-                        ? cost
-                        : Mathf.RoundToInt(cost * MarkUpPercent / (100f + MarkUpPercent));
-                    int tax = Mathf.RoundToInt(taxable * TaxPercent / 100f);
+                    int packs = CountCigarettePacks(item);
+                    if (packs <= 0) return;
+                    int tax = TaxPerPack * packs;
                     if (tax <= 0) return;
 
                     PlayerStore.Instance.ModCash(-tax, false);
-                    DiagSwitch.Log(Plugin.LogTag + " 烟草税：香烟成交 " + cost + "，上缴烟草税 " + tax
-                              + "，实收 " + (cost - tax));
+                    DiagSwitch.Log(Plugin.LogTag + " 烟草税：香烟成交 " + cost + "（" + packs
+                              + " 包），上缴烟草税 " + tax + "（" + TaxPerPack + "/包），实收 " + (cost - tax));
                 }
                 catch (Exception e)
                 {
                     Debug.LogWarning(Plugin.LogTag + " 烟草税：抽税失败 " + e.Message);
                 }
+            }
+
+            /// <summary>
+            /// 本次成交的香烟**包数**：原版一包烟就是一个带 CIGARETTE_TAG 的物品；
+            /// 第三方整条装（carton，自身与里面的包都带 CIGARETTE_TAG）按里面实际包数计，每包 20。
+            /// 找不到子包时按 1 包计。
+            /// </summary>
+            private static int CountCigarettePacks(GameItem item)
+            {
+                try
+                {
+                    if (!IsCigarette(item)) return 0;
+                    int packs = 0;
+                    var children = item.FindAllChildItems();
+                    if (children != null)
+                    {
+                        for (int i = 0; i < children.Count; i++)
+                        {
+                            var child = children[i];
+                            if (child == null) continue;
+                            try { if (child.IsTag("CIGARETTE_TAG")) packs++; } catch { }
+                        }
+                    }
+                    return packs > 0 ? packs : 1;
+                }
+                catch { return IsCigarette(item) ? 1 : 0; }
             }
         }
     }

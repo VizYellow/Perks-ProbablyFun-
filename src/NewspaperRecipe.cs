@@ -254,7 +254,7 @@ namespace TraitsProbablyFun
                         DiagSwitch.Warn(Plugin.LogTag + " 报纸指南：找不到 IngotPurityHelper.SetPurityFromInput，下次再试");
                         return;
                     }
-                    var harmony = new Harmony(Plugin.ModId + ".newspaperflux");
+                    var harmony = new Harmony(Plugin.HarmonyId);
                     harmony.Patch(target, prefix: new HarmonyMethod(
                         typeof(FurnaceFluxPatch).GetMethod(nameof(Prefix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));

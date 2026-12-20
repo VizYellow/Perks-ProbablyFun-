@@ -69,7 +69,7 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 物品加载兜底：找不到 Directory<GameItem>.Create(string)，跳过");
                     return;
                 }
-                var harmony = new Harmony(Plugin.ModId + ".itemloadguard");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 harmony.Patch(target, finalizer: new HarmonyMethod(
                     typeof(ItemLoadGuard).GetMethod(nameof(Finalizer),
                         BindingFlags.Static | BindingFlags.NonPublic)));

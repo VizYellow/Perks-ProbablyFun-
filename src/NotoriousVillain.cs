@@ -7,9 +7,9 @@ namespace TraitsProbablyFun
     /// <summary>
     /// 知名恶棍（owner 定稿：界面显示 **-1**（花 1 点），但必须是**红特质**）：
     ///   注册口径 cost = 1 + type = NEGATIVE —— 显示 -1，框是红的，且它自己算进「中性/负面」。
-    ///   「开局时每个中性或负面特质使你额外获得 30 信用点。本特质被视为负面特质。」
+    ///   「开局时每个负面特质使你额外获得 60 信用点。本特质被视为负面特质。」（清单 L128-130，最终权威）
     ///
-    /// 统计口径：新游戏里选中的所有特质（原版 + 本模组），凡 type 不是 POSITIVE 的，每个 +30。
+    /// 统计口径：新游戏里选中的所有特质（原版 + 本模组），只数 type == NEGATIVE 的，每个 +60。
     /// 本特质自身是 NEGATIVE，所以它自己也算一份。
     ///
     /// ⚠ 2026-11-15 修（玩家 伊尔果）：「伪人：机械飞升」的预设带「治安部声望 -15」这类负面特质，
@@ -22,14 +22,14 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class NotoriousVillain
     {
-        internal const int CreditPerPerk = 35;   // owner 2026-11-27 加强：30 → 35（历史：40 → 30 → 35）
+        internal const int CreditPerPerk = 60;   // 清单 L129（2026-12-20 最终权威）：每个负面特质 60
 
         private const string GrantedKey = "dsp_villain_granted_n";
         /// <summary>
         /// 累计**已发金额**（owner 2026-11-28 / SL 丢钱）：
         /// 只记「发过几个特质」不够——特质数会被别的 mod / 赛博精神病替换改动，而且 `_grantedN` 是静态的，
         /// 读档后仍留着上一局的值，会把 `n <= granted` 抬成真、静默跳过补发（钱就永久消失）。
-        /// 改成按金额对账：`应发 = n × 35`、`已发 = 本键`，只补差额；新档没有本键时按旧计数迁移。
+        /// 改成按金额对账：`应发 = n × CreditPerPerk`、`已发 = 本键`，只补差额；新档没有本键时按旧计数迁移。
         /// </summary>
         private const string PaidCashKey = "dsp_villain_paid_cash";
         private static int _grantedN = -1;   // 仅会话内缓存（只用于日志/兼容），读档与新局都复位
@@ -65,7 +65,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 数一下这一局选中的中性/负面特质有几个（含本特质）。
+        /// 数一下这一局选中的负面特质有几个（含本特质）。清单 L129：只数负面，不含中性。
         ///
         /// ⚠ 2026-11-16 修（玩家 648324476：「开局选了 74 个天赋，11 中立 7 负面（含知名恶棍），
         /// 一分钱没收到，应该 18×30 = 540」）：以前**只取一个列表** ——
@@ -75,7 +75,7 @@ namespace TraitsProbablyFun
         /// 打一条「没数到中性/负面特质，跳过」→ 一分不给。
         /// 现在改成**两个列表取并集**（按 id 去重，任一处判为非 POSITIVE 就算），并打出明细便于排查。
         /// </summary>
-        internal static int CountNeutralOrNegative()
+        internal static int CountNegative()
         {
             try
             {
@@ -86,7 +86,7 @@ namespace TraitsProbablyFun
 
                 if (counted.Count > 0)
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：中性/负面特质 " + counted.Count + " 个 ["
+                    DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：负面特质 " + counted.Count + " 个 ["
                               + string.Join(",", counted.ToArray()) + "]");
                 }
                 return counted.Count;
@@ -98,14 +98,14 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>从一份列表里收集「非 POSITIVE」的特质 id（POSITIVE 不收；已收过的跳过）。</summary>
+        /// <summary>从一份列表里收集 NEGATIVE 的特质 id（中性、正面不收；已收过的跳过）。</summary>
         private static void CountFrom(List<StartingPerk> src, HashSet<string> seen, List<string> into)
         {
             if (src == null) return;
             foreach (var perk in src)
             {
                 if (perk == null || string.IsNullOrEmpty(perk.id)) continue;
-                if (perk.type == StartingPerk.StartingPerkType.POSITIVE) continue;
+                if (perk.type != StartingPerk.StartingPerkType.NEGATIVE) continue;
                 if (!seen.Add(perk.id)) continue;
                 into.Add(perk.id);
             }
@@ -174,10 +174,10 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null) return;
 
-                int n = CountNeutralOrNegative();
+                int n = CountNegative();
                 if (n <= 0)
                 {
-                    DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：没数到中性/负面特质，跳过（" + reason + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：没数到负面特质，跳过（" + reason + "）");
                     return;
                 }
 
@@ -196,7 +196,7 @@ namespace TraitsProbablyFun
                 _grantedN = n;
                 try { ModData.SetInt(PaidCashKey, due); } catch { }
                 try { ModData.SetInt(GrantedKey, n); } catch { }   // 旧键继续维护，便于回退/排查
-                DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：中性/负面特质 " + n + " 个（应发 " + due + " / 已发 " + paid
+                DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：负面特质 " + n + " 个（应发 " + due + " / 已发 " + paid
                           + "）→ 补发 " + diff + " 信用点，现在 " + store.playerCash + "（" + reason + "）");
             }
             catch (Exception e)

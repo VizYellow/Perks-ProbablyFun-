@@ -1,46 +1,46 @@
 ﻿# Starting specialization: Distributor
 # 术语按官方英文：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
 dsp_distributor_name,自媒體商家
-dsp_distributor_description,在跟隨導師訓練期間，你提前打點好了和各個廠家代表之間的關係。把握供貨渠道足以讓你快人一步。
+dsp_distributor_description,在跟隨導師訓練期間，你深耕於經營自己的社交媒體網絡。把握私人供貨渠道能讓你獲得獨特的商機。
 dsp_distributor_tag,更多特質：可能是怪咖
 # Starting perks
 dsp_wanderlust_name,漫遊癖
-dsp_wanderlust_description,如果閉店時還有至少一名顧客在排隊，你可以在夜間活動額外行動一次。只要有剩餘的夜間行動次數，你就不會流失顧客。
+dsp_wanderlust_description,如果閉店時還有至少一名顧客在排隊，你可以在夜間活動額外行動一次。\n只要有剩餘的夜間行動次數，你就不會流失顧客。
 dsp_smelting_name,冶煉
 dsp_smelting_description,開局自帶1個帶有高爐模組的破舊熔爐和6份廢金屬。
 dsp_ecommerce_name,電商
-dsp_ecommerce_description,初始解鎖市場委託。每天會少來一位買家，但每兩天多收到一個市場委託。額外的市場委託類型不會和已有的重複。
+dsp_ecommerce_description,初始解鎖市場委託。每天會少來一位買家但每兩天多收到一個市場委託。\n收到的市場委託類型不會和已有的重複。
 dsp_built_on_dump_name,垃圾管道
-dsp_built_on_dump_description,"初始解鎖垃圾場暗格，並使其擴容為10×10。垃圾桶新增一個右鍵選項「傾倒」，能使其中的物品立刻被移動到垃圾場的暗格中。"
+dsp_built_on_dump_description,"初始解鎖垃圾場暗格，並使其擴容為10×10。\n垃圾桶新增一個右鍵選項「傾倒」，能使其中的物品立刻被移動到垃圾場的暗格中。"
 dsp_tacit_understanding_name,心照不宣
-dsp_tacit_understanding_description,盤查更加頻繁。但只要治安部聲望大於0，進行盤查的總會是腐敗的檢查員。小偷、扒手和食物竊賊的造訪頻率略微提高。
+dsp_tacit_understanding_description,盤查間隔減少一天。只要治安部聲望大於0，進行盤查的總會是腐敗的檢查員。\n小偷、扒手和食物竊賊的造訪機率提高一半。
 dsp_no_trash_name,走私垃圾桶
 dsp_no_trash_description,垃圾桶被改造為走私暗格。你可以選擇是否讓清潔服務清除垃圾桶中的物品。
 dsp_former_assistant_name,前助理
 dsp_former_assistant_discount_name,前助理
-dsp_former_assistant_description,初始解鎖傑克遜投資I。你在和傑克遜博士交易時獲得10%的交易獎勵。每3天一次，你可以通過電話聯繫博士上門交易。
+dsp_former_assistant_description,初始解鎖傑克遜投資I。你在和傑克遜博士交易時獲得10%的交易獎勵。\n每3天一次，你可以通過電話聯繫博士上門交易。
 dsp_former_assistant_contact,傑克遜博士
 dsp_former_assistant_bonus_buy,前助理
 dsp_former_assistant_bonus_sell,前助理
 dsp_former_assistant_call_1,是我。博士，明天有空來店裡一趟嗎？有些東西想請你看看。
 dsp_former_assistant_call_2,成交。明天見。
 dsp_phone_frugal_name,令人心疼的話費
-dsp_phone_frugal_description,撥打電話需要花費10信用點。所有電話上門服務的商品增加50%、預算增加25%，向上取整。
+dsp_phone_frugal_description,撥打電話需要花費10信用點。\n所有電話上門服務的商品增加50%、預算增加25%，向上取整。
 dsp_presbyopia_name,散光
 dsp_presbyopia_description,放大鏡會讓你看不清楚東西。
 dsp_zero_cost_name,零元購
 dsp_zero_cost_description,開局獲得150點犯罪嫌疑度。初始擁有價值300信用點的贓物。
 dsp_shawshank_name,肖申克的救贖
-dsp_shawshank_description,你在擴建牆洞的時候不小心挖穿了。牆洞的大小變為4×4並視為展示櫃而非暗格。展示櫃額外吸引一個買家。
+dsp_shawshank_description,你在擴建牆洞的時候不小心挖穿了。\n牆洞的大小變為4×4並視為展示櫃而非暗格。展示櫃額外吸引一個買家。
 dsp_wanderlust_nightlog,由於昨晚的夜間活動，你今天開店遲到了。不過漫遊癖讓你沒有因此流失顧客。
 dsp_newspaper_recipe_name,報紙指南
 dsp_newspaper_recipe_description,報紙現在被視為助熔劑、合成酵母、難以下咽X的食物（75千卡）。
 dsp_newspaper_recipe_taste,難以下咽
 dsp_newspaper_recipe_tooltip_flux,助熔劑（基礎）：實用的添加劑，在冶煉時使用可提高金屬礦石的純度。會在過程中被消耗。
 dsp_newspaper_recipe_tooltip_yeast,合成酵母：一種非法物質，可以用來代替酵母，以極其廉價的方式生產帶有輕微致癌性的酒。只需加水即可。
-dsp_mortgage_description,開局以7000債務買下店鋪。
+dsp_mortgage_description,開局以7000債務買下店鋪。\n警告：極其困難的開局
 dsp_self_built_name,自建房
-dsp_self_built_description,初始擁有店鋪，但是供電和清潔服務的基礎費用變為10信用點，每比基礎難度提高一個難度額外增加5信用點。你需要2000信用點處理房產糾紛以獲得房產證。
+dsp_self_built_description,初始擁有店鋪，但是供電和清潔服務的基礎費用變為20信用點。你需要2000信用點處理房產糾紛以獲得房產證。（費用受到難度加成）
 dsp_selfbuilt_dispute_paid,這是2000信用點，房產證歸我了。
 dsp_selfbuilt_dispute_choice,處理房產糾紛（2000）
 dsp_selfbuilt_dispute_poor,現金不足 2000，未能處理房產糾紛。
@@ -81,9 +81,9 @@ dsp_sp_dale_ask_on,繼續？
 dsp_sp_dale_on_done,你會收到貨的。
 dsp_mortgage_name,房貸
 dsp_no_questions_name,莫問來路
-dsp_no_questions_description,移除所有物品的贓物和違禁品標籤。移除搜查。本存檔不能完成「乾淨的手」成就。
+dsp_no_questions_description,移除所有物品的贓物和違禁品標籤。移除搜查。\n本存檔不能完成「乾淨的手」成就。
 dsp_share_cigarette_name,有煙同享
-dsp_share_cigarette_description,你可以和顧客分享一包菸來獲得5%交易獎勵並增加30%的顧客預算。正品菸會提供兩倍於贗品的好處。
+dsp_share_cigarette_description,你可以和顧客分享一包菸來獲得5%交易獎勵並增加20%的顧客預算。\n正品菸會提供兩倍於贗品的好處。
 dsp_share_cigarette_bonus_buy,有菸同享
 dsp_share_cigarette_bonus_sell,有菸同享
 dsp_share_cigarette_no_customer,先接待一位顧客，再分享香菸。
@@ -97,15 +97,14 @@ dsp_share_cigarette_line_fake_3,這煙……行吧，湊合。
 dsp_share_cigarette_menu,散煙
 dsp_distributor_supplies_1,額外四位獨特供貨商的電話
 dsp_distributor_supplies_2,解鎖每個主要職業時，會獲得對應供貨商電話
-dsp_distributor_supplies_3,解鎖「展示櫃擴建I」
 dsp_distributor_supplies_5,400點王爾德的恩惠
 dsp_distributor_supplies_4,額外設備（儲藏區）
 dsp_better_broker_name,負責的掮客
 dsp_better_broker_description,市場委託和顧客更傾向於購買你擁有的大宗物品，尤其是在交租日。市場委託的物品要求不會重複。
 dsp_notorious_villain_name,知名惡棍
-dsp_notorious_villain_description,"開局時每個中性或負面特質使你額外獲得35信用點。本特質被視為負面特質。"
+dsp_notorious_villain_description,"開局時每個負面特質使你額外獲得60信用點。\n本特質被視為負面特質。"
 dsp_cyberpsychosis_name,賽博精神病
-dsp_cyberpsychosis_description,初始特性槽位上限增加3個。開局時，這一特質會被替換為隨機點數為1點的負面特質。
+dsp_cyberpsychosis_description,初始特性槽位上限增加3個。\n開局時，移除本特質並獲得隨機點數為1點的負面特質。
 dsp_no_trash_janitor_1,我知道你對垃圾桶做了點手腳。
 dsp_no_trash_janitor_2,嚴格來說，當垃圾桶用來裝貨的時候，它就不再是垃圾桶了。
 dsp_no_trash_janitor_3,一碼歸一碼，所以我們不會清理你的"垃圾桶"，你被準許自行打掃衛生。
@@ -122,11 +121,11 @@ dsp_trashcan_name_notrash,「垃圾桶」
 dsp_trashcan_desc_notrash,這其實是個暗格而非垃圾桶，條子看不到裡面的東西。
 dsp_trashcan_desc_ondump,這個垃圾桶根本沒有底，放進去的物品會立刻掉到垃圾傾倒場的地面。但你可以在過夜前取回。
 dsp_opening_bonus_name,開門紅
-dsp_opening_bonus_description,獲得7%的交易獎勵，每天減少1%，直到這個效果消失。效果歸零後本特質會消失。
+dsp_opening_bonus_description,獲得7%的交易獎勵，每天減少1%。\n本特質在提供的交易獎勵為0時移除。
 dsp_opening_bonus_bonus_buy,開門紅
 dsp_opening_bonus_bonus_sell,開門紅
 dsp_byproduct_name,廠商副業
-dsp_byproduct_description,在成功交易後，所有廠商會攜帶和主營業務相似的物品再來一次。這些物品的總價值會隨天數提升且總是批發價。
+dsp_byproduct_description,在成功交易後，所有廠商會攜帶和主營業務相似的物品再來一次。\n這些物品的總價值會隨天數提升且總是批發價。
 dsp_byproduct_wholesale,批發價
 dsp_byproduct_return_brewer,代表讓我連餘貨也送過來，您看看吧。
 dsp_byproduct_return_chemist,順手做的，來點？
@@ -135,7 +134,7 @@ dsp_byproduct_return_miner,這是礦裡的一批貨尾，揀點想要的huh？
 dsp_byproduct_return_done,就這些，我走了。
 dsp_pharma_courier_name,藥商快遞員
 dsp_wild_lover_name,王爾德的線人
-dsp_wild_lover_description,每當一個事件發生時，你會獲得10點王爾德的恩惠。
+dsp_wild_lover_description,每當事件發生時，獲得10點王爾德的恩惠。
 dsp_wall_expansion_name,牆洞擴建
 dsp_wall_expansion_description,牆洞的大小變為4×4。
 dsp_built_on_dump_serpico,我在垃圾場撿到了很多食物，不知道你是通過什麼手段送下來的。
@@ -148,9 +147,9 @@ dsp_foreknowledge_none,"消息靈通：目前沒有排期事件。"
 dsp_speculator_name,羊群效應
 dsp_speculator_description,所有價格影響事件的效果增加50%。
 dsp_picky_customers_name,琳琅滿目
-dsp_picky_customers_description,顧客會更多提出偏門要求。
+dsp_picky_customers_description,顧客會提出更多偏門要求。
 dsp_harsh_bargain_name,店大欺客
-dsp_harsh_bargain_description,呼叫顧客卻未達成交易時，失去2聲望。
+dsp_harsh_bargain_description,呼叫顧客卻未達成交易時，失去1聲望。
 dsp_silvertongue_name,油嘴滑舌
 dsp_silvertongue_description,漲價成功率增加20%，減半漲價帶來的聲望損失。提高一半讓價帶來的聲望獎勵和預算加成。
 dsp_snack_addiction_menu,吃掉
@@ -159,14 +158,16 @@ dsp_snack_addiction_menu,吃掉
 # 王尔德的线人：电话台词（重建）
 dsp_meeting_room_name,低簷矮築
 dsp_meeting_room_description,你的主物品欄減少兩行。
-dsp_huge_storage_name,細緻收納
-dsp_huge_storage_description,你的主物品欄尺寸從 24×10 增大為 25×11。
+dsp_huge_storage_name,巨大倉庫
+dsp_huge_storage_description,主物品欄的尺寸從24×10增大為25×11。
 dsp_rat_infestation_name,鼠患
-dsp_rat_infestation_description,清潔服務的費用提高10信用點。每天你的主物品欄中會出現大量的……老鼠屎。你可以在夜間服務中聘請捕鼠人來移除這一特質。
+dsp_rat_infestation_description,清潔服務的費用提高10信用點。每天你的主物品欄中會出現大量的……老鼠屎。\n你可以在夜間服務中聘請捕鼠人來移除這一特質。
 dsp_cold_shop_name,冷品店
-dsp_cold_shop_description,開局獲得1個破舊的冰箱和5瓶紅魔鬼啤酒。
+dsp_cold_shop_description,開局獲得1個破舊的冰箱、5瓶紅魔鬼啤酒和1盒貝氏香草冰淇淋。
+dsp_fresh_produce_name,生鮮
+dsp_fresh_produce_description,所有食物可以被放入冰箱。非加工的魚、肉和蔬果類食物會受到15%冷藏加價。
 dsp_godzilla_name,哥斯拉
-dsp_godzilla_description,每天一次，食用核廢料令你可以執行額外3次夜間行動。每週一，企業廢棄物管理員會攜帶1罐核廢料上門。
+dsp_godzilla_description,每天一次，食用核廢料令你可以執行額外3次夜間行動。\n每週一，企業廢棄物管理員會攜帶1罐核廢料上門。
 dsp_godzilla_menu,食用
 dsp_godzilla_eaten,你咽下一罐核廢料，今晚格外亢奮
 dsp_godzilla_already,今天已經吃過核廢料了
@@ -187,14 +188,14 @@ dsp_patience_limit_timeout,顧客等得不耐煩了
 dsp_hero_history_name,英雄史觀
 dsp_hero_history_description,和知名人物交易會獲得雙倍聲望。
 dsp_gathering_storm_name,風雲際會
-dsp_gathering_storm_description,大大提升通緝犯出現的機率，直到你遇見過所有通緝犯或者舉報、射擊任意一名通緝犯。
+dsp_gathering_storm_description,大大提升通緝犯出現的機率。\n本特質在舉報或射擊任意一名通緝犯時移除。
 dsp_gathering_done,風雲際會：通緝犯的動靜漸漸平息了
 dsp_former_geologist_name,前地質學家
 dsp_former_geologist_description,你可以嘗一口任意物質來判斷其成分。
 dsp_former_geologist_menu,嘗一口
 dsp_former_geologist_too_little,這點量不夠嘗一口
 dsp_fruit_battery_name,水果電池
-dsp_fruit_battery_description,營養果也能被你作為電池使用，每消耗1千焦電力就會消耗其10千卡營養。儘管如此，營養果不能被當作電池販賣。
+dsp_fruit_battery_description,營養果也能被你作為電池使用，每消耗1千焦電力就會改為消耗其10千卡營養。儘管如此，營養果不能被當作電池販賣。
 dsp_godzilla_visit_line,這個月的廢料配額又下來了，這罐你幫我處理掉。
 dsp_godzilla_visit_offer,一罐核廢料，收下的話我倒貼你100信用點。
 dsp_godzilla_visit_buy,成交，罐子歸我。
@@ -204,15 +205,15 @@ dsp_foreknowledge_when_after, 天後
 dsp_foreknowledge_price_tag,價格
 dsp_foreknowledge_price_name,價格變動
 dsp_prohibition_name,禁酒令
-dsp_prohibition_description,所有酒水都被視為初級違禁品。發酵中的酒售價為50信用點且視為菸酒類。
+dsp_prohibition_description,所有酒水都被視為初級違禁品。\n發酵中的酒售價為50信用點且視為菸酒類。（發酵中的酒不是違禁品）
 dsp_tobacco_tax_name,菸草稅
-dsp_tobacco_tax_description,香菸獲得50%零售加價。但你只能獲得這一部分額外加價的20%。
+dsp_tobacco_tax_description,香菸獲得50%加價，但每售出一包香菸會扣除20信用點的菸草稅。
 dsp_blood_donor_name,捐血站
-dsp_blood_donor_description,你可以在配給站獻血來獲得一個血袋，但這會使你錯過一個顧客。血袋可以被兌換為40食品券額度。
+dsp_blood_donor_description,你可以在配給站獻血來獲得一個血袋，但這會使你錯過一個顧客。\n血袋可以被兌換為40食品券額度。
 dsp_force_open_name,暴力破拆
-dsp_force_open_description,你可以用等離子切割機或撬棍強行打開物資箱。使用撬棍會將撬棍損毀，但破壞的內部物品更少。
+dsp_force_open_description,你可以用等離子切割機或撬棍強行打開物資箱。\n使用撬棍會將撬棍損毀，但破壞的內部物品更少。
 dsp_vendetta_name,仇家
-dsp_vendetta_description,如果不攜帶武器，你無法進行夜間行動。你可以在夜間服務中聘請「專業人士」來移除這一特質。
+dsp_vendetta_description,如果不攜帶武器，你無法進行夜間行動。\n你可以在夜間服務中聘請「專業人士」來移除這一特質。
 dsp_service_professional,專業人士
 dsp_vendetta_no_weapon,仇家：出門帶的背包裡沒有武器，今晚出不了門。
 dsp_vendetta_removed,仇家：專業人士替你打點好了，這個特質被移除。
@@ -222,7 +223,7 @@ dsp_blood_donor_done,獻血完成：多了一個血袋，明天會少一個顧�
 dsp_blood_donor_already,今天已經獻過血了。
 dsp_blood_donor_no_space,血袋沒地方放了。
 dsp_revolutionary_influence_name,革命軍的影響
-dsp_revolutionary_influence_description,如果革命軍聲望高於20，奧丁會在交易後策劃一起三天後發生的事件並告知你。
+dsp_revolutionary_influence_description,如果革命軍聲望高於10，奧丁會在交易後策劃一起三天後發生的事件並告知你。
 dsp_cracker_name,開箱者
 dsp_cracker_description,在跟隨導師訓練期間，你染上了開箱的癖好。多數時候，開箱收益頗豐——只要你有把物資箱打開的本事。
 dsp_cracker_tag,更多特質：可能是怪咖
@@ -231,18 +232,18 @@ dsp_cracker_supplies_2,一台破舊的密碼解序器
 dsp_cracker_supplies_3,3張空白鑰匙卡和1張鑰匙卡（指揮）
 dsp_cracker_supplies_4,2個不同物資箱和對應類型的密碼解序器晶片
 dsp_cracker_supplies_5,你的朋友和其他賣家向你出手箱子
-dsp_cracker_supplies_6,基礎店鋪吸引力降低50
+dsp_cracker_supplies_6,基礎店鋪吸引力降低100
 dsp_revolutionary_influence_slip_title,革命軍的情報
 dsp_revolutionary_influence_slip_body,奧丁臨走前壓低了聲音：三天之內，革命軍會動手——「{0}」。日曆上已經標好了。
 dsp_service_professional_tooltip,讓你的仇家不再打擾你。
 dsp_scav_drone_name,拾荒無人機
-dsp_scav_drone_description,你擁有額外兩個口袋。拾荒時獲得垃圾的機率下降。
+dsp_scav_drone_description,你擁有額外兩個口袋。\n拾荒時獲得垃圾的機率減半。
 dsp_trust_fund_name,信託基金
 dsp_trust_fund_description,每周四獲得50信用點。
 dsp_snake_oil_name,蛇油
-dsp_snake_oil_description,開局獲得20瓶澱粉夢塵，它們不算作違禁品。
+dsp_snake_oil_description,開局獲得20瓶澱粉夢塵，它們不算作違禁品。（這些夢塵被直接改名為蛇油）
 dsp_charm_mushroom_name,魅惑菇
-dsp_charm_mushroom_description,夢帽菇和夢魘帽菇具有食物和麻醉品標籤。對夢帽菇使用咖啡豆會使其變為夢魘帽菇。
+dsp_charm_mushroom_description,夢帽菇和夢魘帽菇具有食物和麻醉品標籤。\n對夢帽菇使用咖啡豆會使其變為夢魘帽菇。
 dsp_jane_smith_male_name,陳志明
 dsp_jane_smith_name,陳淑芬
 dsp_jane_smith_description,所有人的名字都顯示為陳志明/陳淑芬。
@@ -251,10 +252,10 @@ dsp_trust_fund_paid,信託：周四入帳{0}信用點。
 dsp_share_cigarette_not_cig,這個選項只對香菸有效。
 dsp_share_cigarette_not_owned,這包煙不在你手上。
 dsp_mutual_choice_name,雙向選擇
-dsp_mutual_choice_description,每天2次，顧客未交易就離開時，隊列會新增1名顧客。
+dsp_mutual_choice_description,每天兩次，顧客未交易就離開時，隊列會新增一名顧客。
 dsp_snake_oil_item_name,蛇油
 dsp_newspaper_stand_name,報亭
-dsp_newspaper_stand_description,在夜間服務支付10信用點來獲得額外4份報紙。你總是可以按每份8信用點的價格對每名顧客出售一份當日的報紙並獲得0.1聲望。
+dsp_newspaper_stand_description,在夜間服務支付10信用點來獲得額外4份報紙。你可以按每份8信用點的價格對每名顧客出售一份報紙並獲得0.1聲望。
 dsp_newspaper_stand_menu,出售
 dsp_service_paper_delivery,報紙配送
 dsp_service_paper_delivery_tooltip,花10信用點，明早多送4份當日報紙
@@ -263,15 +264,15 @@ dsp_newspaper_stand_already,我今天已經買過一份報紙了。
 dsp_newspaper_stand_lou_line,我不看報紙，一般是人們從報紙上看我。
 dsp_newspaper_stand_delivered,配送了 {0} 份當日報紙
 dsp_watermelon_merge_name,合成大西瓜
-dsp_watermelon_merge_description,你可以將兩個同等大小的同類作物合成一個更大的同類作物。如果是螢光莓，反而會變小。它們的價值、熱量與成分會相加。
+dsp_watermelon_merge_description,你可以將兩個同等大小的同類作物合成一個更大的同類作物。（如果是螢光莓，反而會更小）它們的價值、熱量與成分會相加。
 dsp_watermelon_merge_menu,合成（消耗同類一份）
 dsp_watermelon_merge_done,合成了更大的{0}，價值 {1} 信用點
 dsp_watermelon_merge_max,這已經是最大了，合成不了。
 dsp_hydro_question_name,水管水培
-dsp_hydro_question_description,你可以在水管裡種植2株植物，這些植物忽略礦物質濃度影響。透過改造水管，最多可以種植6株植物。初始獲得2顆填料草種子。
+dsp_hydro_question_description,你可以在水管裡種植2株植物，這些植物忽略礦物質濃度影響。透過改造水管，最多可以種植6株植物。\n初始獲得2顆填料草種子。
 dsp_hydro_need_tap,水管水培：植物已經在槽裡，但水管還沒接通，它們不會生長。先解鎖水管升級（溝渠水直供或鐵鏽水直供），接上就會繼續長。
 dsp_poet_admirer_name,詩人仰慕者
-dsp_poet_admirer_description,仰慕者的紙條是價值50信用點的奢侈品。
+dsp_poet_admirer_description,仰慕者的紙條是價值99信用點的奢侈品。
 dsp_admirer_poem_1,關關雎鳩，在河之洲。窈窕淑女，君子好逑。——《詩經·周南·關雎》
 dsp_admirer_poem_2,蒹葭蒼蒼，白露為霜。所謂伊人，在水一方。——《詩經·秦風·蒹葭》
 dsp_admirer_poem_3,死生契闊，與子成說。執子之手，與子偕老。——《詩經·邶風·擊鼓》
@@ -315,7 +316,7 @@ dsp_admirer_poem_40,我願意是急流，山裡的小河，在崎嶇的路上、
 dsp_magician_piper_name,魔笛手
 dsp_magician_piper_description,每攜帶一隻老鼠進入垃圾場，你都可以額外進行一次拾荒。（最多10次）
 dsp_careless_tutor_name,粗心的導師
-dsp_careless_tutor_description,導師忘了給你買報紙，儘管他以為自己買了。你不會收到報紙，事件仍然生效，但不在日曆中顯示。你可以在夜間服務中訂購報紙來移除這一特質。
+dsp_careless_tutor_description,導師忘了給你買報紙，儘管他以為自己買了。你不會收到報紙，事件仍然生效但不在日曆中顯示。\n你可以在夜間服務中訂購報紙來移除這一特質。
 dsp_service_newspaper_subscription,訂購報紙
 dsp_scav_drone_pocket3,口袋#3
 dsp_scav_drone_pocket4,口袋#4
@@ -325,7 +326,7 @@ dsp_hydro_open_menu,打開
 dsp_hydro_manual_name,水管水培之秘訣
 dsp_hydro_manual_desc,沒了它你就沒法在水管裡種植物了。\n雙擊此文件也可以打開水管水培介面。\n你需要開通水管才能進行水培。
 dsp_unlicensed_name,無證經營
-dsp_unlicensed_description,貿易委員會官員在第五天就會上門。
+dsp_unlicensed_description,貿易委員會官員在第三天就會上門。
 dsp_water_vending_name,自動售水機
 dsp_water_vending_description,初始自帶一台安置於店外的自動售水機。允許顧客在非營業時間自助購買飲用水。
 dsp_lucky_supply_name,幸運補給
@@ -356,10 +357,10 @@ dsp_phone_bill_half_2,這是剩下的一半。
 dsp_buddy_end_choice_yes,行啊，我來開。
 dsp_buddy_end_choice_no,憑什麼是我開？
 dsp_hawaii_training_name,在夏威夷學的
-dsp_hawaii_training_description,開局時獲得3個隨機特質，它們的特性點數總和為-2。優先獲得不屬於更多特質：可能是神人的特質。
+dsp_hawaii_training_description,開局時獲得3個隨機特質，它們的特性點數總和為-2。\n優先獲得不屬於更多特質：可能是神人的特質。
 dsp_hawaii_announce,在夏威夷學的：獲得 {0}
 dsp_paid_training_name,付費深造
-dsp_paid_training_description,初始特性槽位上限增加3個。開局獲得648信用點學前貸。由於贊助商的廣告，本特質顯示為正面特質。
+dsp_paid_training_description,初始特性槽位上限增加3個。開局獲得648信用點學前貸。\n由於贊助商的廣告，本特質顯示為正面特質。
 dsp_startrak_name,「星」際迷航
 dsp_startrak_description,減少3個特性槽位。開局時，將獲得一套隨機強力特質。與其他所有特質互斥。
 dsp_startrak_announce,星際迷航：開局獲得 {0}
@@ -413,7 +414,7 @@ dsp_hydro_tt_upgrade,升級：
 dsp_hydro_tt_up_output,輸出區（{0}）：{1}/{2}
 dsp_hydro_tt_up_seeds,種子槽（{0}）：{1}/{2}
 dsp_wild_ration_name,王爾德的配給站
-dsp_wild_ration_description,配給券將被兌換為王爾德的恩惠。你會使用王爾德的恩惠在配給站購物。
+dsp_wild_ration_description,配給券將被兌換為王爾德的恩惠。\n配給站購物使用王爾德的恩惠而非配給券額度。
 dsp_service_underground_trade,地下交易
 dsp_service_underground_trade_tooltip,每晚用垃圾桶裡的物品進行地下交易。只有開啟清潔服務時才能開啟。
 dsp_service_underground_trade_hint,需要先開啟清潔服務。
@@ -421,15 +422,15 @@ dsp_service_clear_trash,清垃圾
 dsp_service_clear_trash_tooltip,每晚讓清潔服務清空垃圾桶裡的物品。關閉時暗格裡的東西原樣保留。
 dsp_service_stable_partnership,穩定合作
 dsp_sunday_name,禮拜日
-dsp_sunday_description,每天會多一名顧客，但禮拜日不會有普通顧客上門。在禮拜日，你會收到一瓶葡萄酒並擁有幸運兒特質。
+dsp_sunday_description,每天會多一名顧客但禮拜日不會有普通顧客上門。\n在禮拜日，你會收到一瓶葡萄酒並擁有幸運兒特質。
 dsp_career_advice_name,生涯諮詢服務
-dsp_career_advice_description,初始特性槽位上限減少1個，因為專業的諮詢師為您排除了職業生涯的一切岔路。由於贊助商的廣告，本特質顯示為正面特質。
+dsp_career_advice_description,初始特性槽位上限減少1個，因為專業的諮詢師為您排除了職業生涯的一切岔路。\n由於贊助商的廣告，本特質顯示為正面特質。
 dsp_millions_event_name,改造體狂潮
 dsp_millions_event_desc,改造體大量上門；武器、彈藥、護甲 +25%，模組 +50%。
 
 dsp_vanessa_1_4,這個我們不需要，給你。
 dsp_hydro_alcohol_smooth_name,酒精暢通
-dsp_hydro_alcohol_smooth_description,由於水管水培的盛行，供水系統已經被淨水蘆葦、營養果和發酵的螢光莓佔領了。水管供水中大部分的雜質被澱粉和酒精取代。
+dsp_hydro_alcohol_smooth_description,由於水管水培的盛行，供水系統已經被淨水蘆葦、營養果和發酵的螢光莓佔領了。\n水管供水中大部分的雜質被澱粉和酒精取代。
 dsp_blood_donor_redeem,兌換
 dsp_blood_donor_redeem_done,兌換完成：血袋換成了 40 食品券額度。
 dsp_around_world_80_name,80天環遊地球
@@ -456,7 +457,7 @@ dsp_vampire_bc_bags,血袋 {0}
 dsp_tainted_witness_name,污點證人
 dsp_tainted_witness_description,擊殺改造體或有效舉報後，調查進度-10
 dsp_summon_anytime_name,隨叫隨到
-dsp_summon_anytime_description,所有聯絡人會立刻上門。聯絡人的冷卻減少一天。
+dsp_summon_anytime_description,所有聯絡人會立刻上門。\n聯絡人的冷卻減少一天。
 dsp_summon_anytime_line,別擋道。
 dsp_fifth_republic_name,第五共和國
 dsp_fifth_republic_description,每週都會出現「治安部預算增加」事件。出現「治安部預算增加」事件的當天一定會有突擊檢查。
@@ -532,17 +533,17 @@ dsp_hydro_bottle_empty,瓶子是空的。
 dsp_corner_market_name,囤貨居奇
 dsp_corner_market_description,事件帶來的價格修正只在對你有利時生效。
 dsp_labor_cost_name,人力成本
-dsp_labor_cost_description,王爾德的人脈網絡和夜間服務加價35%。
+dsp_labor_cost_description,夜間服務和王爾德的人脈網絡加價35%。
 dsp_renovation_name,裝修
-dsp_renovation_description,開局解鎖店鋪翻新I。第一週不會有普通顧客，房東也不會收租。
+dsp_renovation_description,開局解鎖店鋪翻新I。\n第一週不會有普通顧客，房東也不會收租。
 dsp_addict_name,癮君子
-dsp_addict_description,只要特質點數不低於 -3，你就可以開始遊戲。每缺失一個特質點數，隨機獲得一個成癮特質。
+dsp_addict_description,只要特質點數不低於-3，你就可以開始遊戲。\n開局時每缺失一個特質點數，隨機獲得一個成癮特質。
 dsp_lagging_market_name,遲滯市場
-dsp_lagging_market_description,市場事件多持續一天，且在首日只會產生一半效果。
+dsp_lagging_market_description,事件多持續一天。\n事件在首日只會產生一半效果。
 dsp_keen_nose_name,敏銳嗅覺
 dsp_keen_nose_description,正在生效的每個事件提供2%交易獎勵。開局獲得半瓶「同步」神經活性香水。
 dsp_money_laundering_name,洗錢
-dsp_money_laundering_description,在夜間服務中花費信用點會消除等額犯罪嫌疑度。作為一項夜間服務，你可以花費15信用點（隨時間增加）來獲得兩倍的性質王爾德的恩惠。
+dsp_money_laundering_description,在夜間服務中花費信用點會消除等額犯罪嫌疑度。\n作為一項夜間服務，你可以花費15信用點（隨時間增加）來獲得兩倍的王爾德的恩惠。
 dsp_perk_tab_all,全部
 dsp_perk_tab_uncategorized,未分類
 dsp_perk_filter_point_all,所有
@@ -556,13 +557,13 @@ dsp_charm_mushroom_no_coffee,魅惑菇：身上沒有咖啡豆。
 dsp_no_man_sky_name,無人深空
 dsp_no_man_sky_description,每天減少2名普通顧客。
 dsp_porcelain_doll_name,瓷娃娃
-dsp_porcelain_doll_description,出門時會受到重傷。在受傷時受到5%交易懲罰。
+dsp_porcelain_doll_description,出門時會受到重傷。\n在受傷時受到5%交易懲罰。
 dsp_mission_covers_name,碟中諜
-dsp_mission_covers_description,收尾人、銷毀罪證的價格和效果減半。受調查時每天調查進度額外增加1點。
+dsp_mission_covers_description,收尾人、銷毀罪證的價格和效果減半。\n受調查時每天調查進度額外增加1點。
 dsp_civic_duty_name,公民義務
 dsp_civic_duty_description,殺死改造體不會給予信用點和治安部聲望獎勵，放過改造體會罰款100信用點。
 dsp_bulk_recharge_name,多充多送
-dsp_bulk_recharge_description,在王爾德的人脈網絡中花費信用點，會獲得一半的王爾德的恩惠。
+dsp_bulk_recharge_description,在王爾德的人脈網絡中花費信用點會獲得一半的王爾德的恩惠。
 dsp_civic_duty_spare_fine,公民義務：放過改造體，罰款 100 信用點。
 dsp_fa_call_come,請過來。
 dsp_fa_call_quit,打錯了。
@@ -570,7 +571,7 @@ dsp_fa_call_quit_reply,好，沒事就行。
 
 dsp_prohibition_crime_alcohol,非法走私（酒水）
 dsp_jackson_college_name,傑克遜專科
-dsp_jackson_college_description,傑克遜的供貨商加價減半，出售的劣質模組更多且為其打折20%。
+dsp_jackson_college_description,傑克遜的供貨商加價減半。傑克遜\n出售的劣質模組更多且為其打折20%。
 dsp_star_crossed_pick_title,雄星壯志：第 {0} 週 —— 選擇一個特質
 dsp_perk_chooser_title,雄星壯志：選擇一個特質
 dsp_perk_chooser_confirm,確認選擇
@@ -582,13 +583,13 @@ dsp_vampire_eat_meat,食用生肉
 dsp_vampire_ate_meat,你吃下了一塊生肉。
 
 dsp_ration_branch_name,配給站分站
-dsp_ration_branch_description,配給站送貨員會在週一上門以固定八折出售大量食品飲料（優先以配給券餘額支付）。配給站回收員會在週日以固定七折回收食品（以信用點支付）。
+dsp_ration_branch_description,配給站送貨員會在週一上門以八折出售食品飲料（優先以配給券餘額支付）。配給站回收員會在週日以固定七折回收（以信用點支付）。
 dsp_mysophobia_name,潔癖
-dsp_mysophobia_description,無法選擇負面特質。因為透過冥想課程，你已經淨化了身心。由於贊助商的廣告，本特質顯示為正面特質。
+dsp_mysophobia_description,無法選擇負面特質。因為你已經透過冥想課程淨化了身心。\n由於贊助商的廣告，本特質顯示為正面特質。
 dsp_low_interest_loan_name,低息貸款
-dsp_low_interest_loan_description,你的信用點下限為 -500 而非 0 點。低於 0 點的信用點餘額會產生 10% 的日利息。
+dsp_low_interest_loan_description,你的信用點下限為-500而非0點。低於0點的信用點餘額會產生10%的日利息。
 dsp_quit_gambling_name,戒賭
-dsp_quit_gambling_description,移除彩票內容。獲得5點幸運。初始特性槽位上限增加一個。
+dsp_quit_gambling_description,移除彩票內容。\n獲得5點幸運。
 dsp_curator_name,策展人
 dsp_curator_description,展示櫃額外增加一行一列。\n燈牌和展示櫃吸引的顧客預算和貨物增加25%。
 dsp_kick_the_monkey_name,康復

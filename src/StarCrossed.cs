@@ -62,7 +62,7 @@ namespace TraitsProbablyFun
                 if (store == null || station == null) return;
 
                 int day = station.dayCounter;
-                if (day % 7 != MondayMod) return;         // 只在周一（每周开始）触发
+                if (DayMath.WeekdayOf(day) != MondayMod) return;         // 只在周一（每周开始）触发
 
                 int week = 0;
                 try { week = ModData.GetInt(WeekKey, 0); } catch { }
@@ -197,7 +197,7 @@ namespace TraitsProbablyFun
             "dsp_careless_tutor", "dsp_cellar", "dsp_charm_mushroom", "dsp_cold_shop", "dsp_corner_market", "dsp_curator", "dsp_double_minded",
             "dsp_ecommerce",
             "dsp_fifth_republic", "dsp_force_open", "dsp_foreknowledge", "dsp_former_assistant", "dsp_former_geologist", "dsp_fruit_battery",
-            "dsp_gathering_storm", "dsp_godzilla", "dsp_harsh_bargain", "dsp_hawaii_training", "dsp_hero_history",
+            "dsp_fresh_produce", "dsp_gathering_storm", "dsp_godzilla", "dsp_harsh_bargain", "dsp_hawaii_training", "dsp_hero_history",
             "dsp_huge_storage", "dsp_hydro_alcohol_smooth",
             "dsp_hydro_question", "dsp_jackson_college", "dsp_jackie_chan", "dsp_jane_smith", "dsp_keen_nose", "dsp_kick_the_monkey", "dsp_labor_cost", "dsp_lagging_market", "dsp_low_interest_loan", "dsp_lucky_supply",
             "dsp_magician_piper", "dsp_manifest_destiny", "dsp_meeting_room", "dsp_money_laundering", "dsp_mortgage", "dsp_mutual_choice",

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 革命军的影响（0，绿）：如果革命军声望高于 20，奥丁会在交易后告知
+    /// 革命军的影响（0，绿）：如果革命军声望高于 10，奥丁会在交易后告知
     /// 三天内革命军策划的一起事件——形式是一张纸条，事件同时排进日历。
     ///
     /// 原版口径（反编译核实）：
@@ -25,8 +25,8 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class RevolutionaryInfluence
     {
-        /// <summary>设计稿：革命军声望「高于 20」才触发。</summary>
-        internal const int MinReputation = 20;
+        /// <summary>清单 L176（2026-12-20 最终权威）：革命军声望「高于 10」才触发。</summary>
+        internal const int MinReputation = 10;
 
         /// <summary>告知的是「三天内」的事件。</summary>
         internal const int DaysAhead = 3;
@@ -106,8 +106,7 @@ namespace TraitsProbablyFun
                 if (ModData.GetInt(DayKey, 0) == today) return;   // 一天只给一次
 
                 int rep = StoreReputation.GetRevReputation();
-                // owner 设计稿 v6（2026-11-11）：「如果革命军声望**高于** 20」——不是「达到」，
-                // 所以 20 本身不触发，21 起才触发。
+                // 清单 L176：「如果革命军声望**高于** 10」——不是「达到」，所以 10 本身不触发，11 起才触发。
                 if (rep <= MinReputation)
                 {
                     DiagSwitch.Log(Plugin.LogTag + " 革命军的影响：革命军声望 " + rep + " <= " + MinReputation

@@ -71,6 +71,20 @@ namespace TraitsProbablyFun
         /// <summary>异常堆栈只在第一次打全（连续点击会重复抛，避免刷满日志）。</summary>
         private static bool _loggedStack;
 
+        /// <summary>
+        /// 读档保护窗：读档完成后的短时间内不执行早报 Prefix 的提前兜底。
+        /// 2026-12-20：AutoSave 读档回放时 ShowMorningReport 的 Prefix 会把存档刚恢复的
+        /// storeState=CLOSED 强改成 MORNING，紧接着原版读档流程又把存档状态恢复成 OPEN。
+        /// 窗口内直接跳过，原版 ShowMorningReport 末尾的兜底以及 OnClick/BeginDay/Finalizer 不受影响。
+        /// </summary>
+        private static float _skipEarlyStateFixUntil;
+
+        /// <summary>读档完成后调用：打开约 2.5 秒的早报提前自愈保护窗。</summary>
+        internal static void NoteGameLoaded()
+        {
+            _skipEarlyStateFixUntil = Time.realtimeSinceStartup + 2.5f;
+        }
+
         /// <summary>把 flag 复位，并在真的非 0 时留一行可 grep 的证据。</summary>
         internal static void ResetFlag(string reason)
         {
@@ -301,10 +315,13 @@ namespace TraitsProbablyFun
             {
                 try
                 {
-                    ResetFlag("早报（提前复位）");
-
                     var store = PlayerStore.Instance;
                     if (store == null) return;
+                    if (store.IsLoadingSave) return;
+                    if (Time.realtimeSinceStartup < _skipEarlyStateFixUntil) return;
+
+                    ResetFlag("早报（提前复位）");
+
                     if (store.storeState != PlayerStore.StoreState.CLOSED) return;
 
                     store.storeState = PlayerStore.StoreState.MORNING;

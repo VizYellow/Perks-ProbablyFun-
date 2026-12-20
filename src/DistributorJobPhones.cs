@@ -21,7 +21,7 @@ namespace TraitsProbablyFun
     ///   AQUACULTURE_II          水产养殖 II     → 不给（owner 明确）
     ///   RUINED_MACHINE_UNLOCK   废弃机器拆解    → machine_scrapper      废料拆解工
     ///   WINEMAKER               退休酿酒师      → retired_winemaker     退休酿酒师
-    ///   WATER_TRADER            水资源交易      → waterSeller           水商（"我是做水交易的，多买打折"）
+    ///   WATER_TRADER            水资源交易      → retired_water_merchant 退休水商（2026-12-21 owner 改回）
     ///   HYPERTECH_SMUGGLER / PLANT_DNA          → 不给（owner：不是职业）
     ///
     /// 实现要点：
@@ -60,14 +60,11 @@ namespace TraitsProbablyFun
             NewRow("AQUACULTURE",           "name_retired_aquafarmer", "retired_aquafarmer", "退休水产养殖户"),
             NewRow("RUINED_MACHINE_UNLOCK", "name_scrapper",           "machine_scrapper",   "废料拆解工"),
             NewRow("WINEMAKER",             "name_retired_winemaker",  "retired_winemaker",  "退休酿酒师"),
-            // ⚠ 2026-12-14 owner 改口径：水资源交易解锁后上门的由「下层区公民（卖水者 / storyWaterVendor）」
-            //   改为「水商 / waterSeller」。两者差别是真的：
-            //     · storyWaterVendor：`SetWholesale(-12)`，只给 `AccurateBaseWater` + `GhostWaterAsBaseWater` 两瓶；
-            //     · waterSeller（`StoreClientList.CreateWaterSeller`，`StoreClientList.cs:2537` 起）：
-            //       `isOfferWholesale = true` + 折扣 -15~-20%，按天数叠加 2~4 瓶 `large_bottled_water`，
-            //       台词就是「我是做水交易的，多买打折」那一套 ⇒ 这才是 owner 要的「另一位出售更多水的客人」。
-            //   显示名取 `name_water_trader`（原版该客户自己的名字键），别沿用下层区公民的名字。
-            NewRow("WATER_TRADER",          "name_water_trader",        "waterSeller",        "水商"),
+            // 2026-12-21 owner 改回「退休水商」：原版 `StoreClientListSpec.CreateRetiredWaterMerchant`
+            //   的 identifier 是 retired_water_merchant，显示名键 name_retired_water_merchant，
+            //   `StoreClientListDict` 有该键；其货单是净水器/滤芯等水处理设备。
+            //   （2026-12-14 曾一度改成 waterSeller，现按 owner 最新口径改回。）
+            NewRow("WATER_TRADER",          "name_retired_water_merchant", "retired_water_merchant", "退休水商"),
         };
 
         private static int _nextNumber = 0;

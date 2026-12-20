@@ -73,6 +73,7 @@ namespace TraitsProbablyFun
         {
             try
             {
+                if (!DiagSwitch.Enabled) return;   // 2026-12-21 审查 P3-4：调试热键只在诊断模式开着时生效
                 if (!Input.GetKey(KeyCode.LeftControl) || !Input.GetKey(KeyCode.LeftAlt)) return;
                 if (Input.GetKeyDown(KeyCode.R)) { CrackerBuddy.DebugResetIntro(); return; }
             }

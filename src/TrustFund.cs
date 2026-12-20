@@ -37,7 +37,7 @@ namespace TraitsProbablyFun
                     if (station == null || store == null) return;
 
                     int today = station.dayCounter;
-                    if (today % 7 != 4) return;      // 4 = 周四（owner 定稿：周四发钱）
+                    if (DayMath.WeekdayOf(today) != 4) return;      // 4 = 周四（owner 定稿：周四发钱）
 
                     int last = ModData.GetInt(LastPaidDayKey, -1);
                     if (last == today) return;       // 今天已经发过（幂等）

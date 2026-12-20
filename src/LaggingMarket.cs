@@ -7,9 +7,11 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 迟滞市场（`dsp_lagging_market`，-1 点绿，owner 2026-11-28）：
-    ///   ① 事件**多持续一天**；
-    ///   ② 事件在**首日**只产生**一半**效果（次日恢复全额）。
+    /// 迟滞市场（`dsp_lagging_market`，-1 点绿；清单 L117-119，2026-12-20 最终权威）：
+    ///   ① 事件**多持续一天**——2026-12-21 lead 决定按清单字面扩到**全部非 permanent 事件**；
+    ///   ② 事件在**首日**只产生**一半**效果（次日恢复全额）——只对带 `negociationDatas`
+    ///      数值/价格修正的事件生效；非数值事件（布尔、刷新客户、阵营修正、Action 回调）无法安全减半，
+    ///      首日保持全额（清单字面局限，已在交付说明中告知 owner）。
     ///
     /// 反编译依据（0.46D）：
     ///   · `StoreEvent.duration`（StoreEvent.cs:44）、`totalDuration`（:47）、`startDay`（:50）、
@@ -55,7 +57,11 @@ namespace TraitsProbablyFun
             catch { return "?"; }
         }
 
-        /// <summary>事件是不是「市场事件」：negociationDatas 里至少有一条 value != 0 的价格修正。</summary>
+        /// <summary>
+        /// 事件是不是「市场事件」：negociationDatas 里至少有一条 value != 0 的价格修正。
+        /// 2026-12-21：DeactivatePatch 仍用它决定是否做事件结束后的全店特征重算（只有真正改过
+        /// 价格的事件才值得重扫，避免替第三方 mod 清特征）；Halve/OnEventStart 已不再用它对事件筛选。
+        /// </summary>
         private static bool HasPriceModifier(StoreEvent ev)
         {
             try
@@ -179,15 +185,12 @@ namespace TraitsProbablyFun
                 {
                     if (!Active || storeEvent == null) return;
                     if (storeEvent.isPermanent) return;          // 永久事件没有 duration 语义
-                    // 系统日程（INNATE：交租/房贷/卡特尔来访，EventListInnate.cs，全游戏就 3 个）不加时长 ——
-                    // 它们 isHiddenFromNewsPaper、negociationDatas 为空，文案「事件多持续一天」指报纸市场事件。
-                    // 枚举默认 NORMALE=0，市场事件不会误用 INNATE，过滤天然精确（StoreEventManager.cs:572 原版也这么分）。
-                    if (storeEvent.eventType == StoreEvent.EventType.INNATE) return;
-                    // owner 2026-11-28 终稿：只作用于「市场事件（带价格修正的事件）」，其它一律排除。
-                    // 判定不用 id 白名单，直接看事件自己有没有价格修正（negociationDatas 里 value != 0 的项）。
-                    // 已核：COSMETIC(18)/INNATE(3)/THREAT(3,空id) 都不带 negociationDatas；
-                    //      NORMALE 里只有 cruiseShipDocked/lottery_draw/evidenceLockerBreakIn 3 个不带价格，也一并排除。
-                    if (!HasPriceModifier(storeEvent)) return;
+                    // 清单 L118「事件多持续一天」按字面扩到全部非 permanent 事件（2026-12-21 lead 决定方案 A）：
+                    // 不再排除 INNATE / COSMETIC / THREAT，也不再要求带价格修正。
+                    // ⚠ 已知副作用（未在游戏内实测）：INNATE 的 rent_day / mortgage_payment / cartel_visit 是
+                    //   一次性「加客户」事件（addClientFromEventActionId），duration+1 会让原版
+                    //   HandleClientFromEvent 在第二天再调一次加客户；如 owner 不接受，可在此处单独排除 INNATE。
+                    // 「首日一半」仍只在 Halve 里改 negociationDatas 数值；没有价格修正的事件自然保持全额。
 
                     // ① 多持续一天（必须在 ApplyCooldown(duration + cooldown) 之前改）
                     if (_extended.Count > MaxTracked) _extended.Clear();
@@ -257,7 +260,7 @@ namespace TraitsProbablyFun
                     try { ModData.SetBool(key, true); } catch { }
                 }
                 DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」首日减半 "
-                          + changed + " 条谈判修正（次日恢复，键=" + key + "）");
+                          + changed + " 条谈判修正（仅 negociationDatas 数值；次日恢复，键=" + key + "）");
             }
             catch (Exception e)
             {

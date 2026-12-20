@@ -536,7 +536,7 @@ namespace TraitsProbablyFun
                         DiagSwitch.Warn(Plugin.LogTag + " 水质文案：找不到 WaterFeatureHelper 的入口方法，下次再试");
                         return;
                     }
-                    var harmony = new Harmony(Plugin.ModId + ".waterlocale");
+                    var harmony = new Harmony(Plugin.HarmonyId);
                     harmony.Patch(m1, postfix: new HarmonyMethod(
                         typeof(GetWaterFeaturePatch).GetMethod(nameof(Postfix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));

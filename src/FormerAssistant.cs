@@ -288,7 +288,7 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 前助理：找不到 GameItem.GetNegociatedValue，跳过交易奖励补丁");
                     return;
                 }
-                var harmony = new Harmony(Plugin.ModId + ".jacksonvalue");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 harmony.Patch(target, postfix: new HarmonyMethod(
                     typeof(JacksonNegociatedValuePatch).GetMethod("Postfix",
                         System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
@@ -338,7 +338,7 @@ namespace TraitsProbablyFun
                     DiagSwitch.Warn(Plugin.LogTag + " 前助理：找不到 NegociationUIManager.AddFeatureSection，跳过折扣显示补丁");
                     return;
                 }
-                var harmony = new Harmony(Plugin.ModId + ".jacksondisplay");
+                var harmony = new Harmony(Plugin.HarmonyId);
                 harmony.Patch(target, postfix: new HarmonyMethod(
                     typeof(JacksonDisplayPatch).GetMethod("Postfix",
                         System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
