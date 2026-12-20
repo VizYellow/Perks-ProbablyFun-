@@ -611,14 +611,14 @@ dsp_ration_week_log,"배급소 분소: 이번 주 할당량 +{0}, 현재 {1}."
 dsp_supplier_order_line,"좋아, 내일 보자."
 dsp_supplier_cooldown,아직 바쁘다. {0}일 뒤에 다시 전화해.
 dsp_supplier_no_answer,(상대가 받지 않는다.)
-dsp_butcher_greet,"좋은 물건 있어. 필요한가?"
-dsp_butcher_ready,"내일 배달하지."
+dsp_butcher_greet,"여보세요, 나는 정육점 주인이다."
+dsp_butcher_ready,알았어. 네 고기를 금방 준비해서 가져다줄게.
 dsp_butcher_refuse,"네 배의 기름을 잘라 네 고기를 그 위에 구워 먹겠다."
 dsp_butcher_deliver_1,"물건 가져왔어."
 dsp_butcher_deliver_2,"골라."
 dsp_butcher_done,"또 전화해."
-dsp_li_greet,"뭐가 필요한가?"
-dsp_li_ready,"내일 전달하지."
+dsp_li_greet,"안녕, 나는 리베이원이다."
+dsp_li_ready,좋아. 이 약이 많은 사람을 구할 수 있길 바란다.
 dsp_li_deliver_1,"물건 왔어."
 dsp_li_deliver_2,"천천히 봐."
 dsp_li_done,"거래해서 기쁘군."
@@ -634,8 +634,8 @@ dsp_cartel_done,"아무도 못 보게 해."
 dsp_cartel_report_line,"그래? 교훈을 새겨 두는 게 좋을 거야."
 dsp_officer_line_1,"무슨 일이야?"
 dsp_officer_line_2,"서로 한잔하고 가자고."
-dsp_georgio_greet,"안녕, 친구! 오늘 운이 좋네!"
-dsp_georgio_ready,"조르지오가 내일 가져다줄게!"
+dsp_georgio_greet,"안녕, 친구! 나는 조르지오다."
+dsp_georgio_ready,"훌륭해, 친구! 조르지오가 좋은 물건을 바로 가져다줄게."
 dsp_georgio_deliver_1,"조르지오 왔다!"
 dsp_georgio_deliver_2,"이 보물들 좀 봐!"
 dsp_georgio_done,"또 보자고, 친구!"
@@ -659,3 +659,20 @@ dsp_supplier_hello,여보세요?
 dsp_supplier_order,주문할게요
 dsp_supplier_wrong_number,잘못 걸었어요
 dsp_perk_filter_reset,초기화
+dsp_supplier_end_call,통화 종료
+dsp_supplier_goodbye,잘 가.
+dsp_butcher_greet2,고기 살 거니?
+dsp_butcher_order_option,고기 주문(다음 날 배달)
+dsp_butcher_cooldown1,"여보세요, 나는 정육점 주인이다."
+dsp_butcher_cooldown2,지금은 너한테 팔 고기가 없어. 새 고기를 준비하려면 시간이 좀 걸린다.
+dsp_butcher_cooldown3,그래도 고기가 필요하면 {0}일 뒤에 다시 전화해. 그때쯤이면 너한테 팔 고기가 충분할 거다.
+dsp_li_greet2,약이 필요한가?
+dsp_li_order_option,약 주문(다음 날 배달)
+dsp_li_cooldown1,"안녕, 나는 리베이원이다."
+dsp_li_cooldown2,원료를 모으고 약을 만드는 데는 시간이 좀 걸린다. 지금은 약이 없다.
+dsp_li_cooldown3,약이 필요하면 {0}일 후에 다시 찾아와라. 그때쯤이면 충분한 약을 준비해 두겠다.
+dsp_georgio_greet2,조르지오가 최근에 모은 좋은 물건에 관심 있나? 손해 보는 일은 없을 거라고 장담하지!
+dsp_georgio_order_option,좋은 물건 주문(다음 날 배달)
+dsp_georgio_cooldown1,"안녕, 친구! 나는 조르지오다."
+dsp_georgio_cooldown2,"조르지오의 창고에는 너한테 팔 만한 좋은 물건이 더는 없어, 친구."
+dsp_georgio_cooldown3,{0}일 후면 조르지오가 새로운 좋은 물건을 준비해 둘 거야. 그때 다시 전화해.

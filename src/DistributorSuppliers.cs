@@ -343,65 +343,70 @@ namespace TraitsProbablyFun
         // ---------------------------------------------------------------- 电话对话
 
         /// <summary>
-        /// 四位共用的「下单 → 次日达」骨架。
-        ///   · 无分档（原版那种 stockType 0/1/2 我们不要）；
-        ///   · 不强制全买（送货客户那边 `isRegularSellDisable = true` 已经是原版「不必全买」的口径）；
-        ///   · 冷却由 `UseService()` 负责（它会把 `currentCooldown = cooldownDuration`）。
+        /// 三位额外供货商各自独立的三段式电话对话（owner 2026-12-20 新稿：屠夫 / 李北文 /
+        /// 乔治奥，台词逐句照 owner 提供的群聊转发）。键前缀为 `dsp_butcher` / `dsp_li` /
+        /// `dsp_georgio`，后缀 `_greet` `_greet2` `_order_option` `_ready` `_cooldown1..3`；
+        /// 「结束通话」与「再见」共用 `dsp_supplier_end_call` / `dsp_supplier_goodbye`。
+        ///
+        /// 正常：两句开场 → 选项「订购…（次日送达）」/「结束通话」；点订购 → 玩家选项句 +
+        ///   对方下单回应，点结束 → 玩家选项句 + 对方「再见」（最后一句挂 OnPhoneDialogEnd）。
+        /// 冷却：三句固定台词，最后一句带剩余天数 `{0}`，**没有下单选项**；NotResponding 照旧。
+        ///
+        /// ⚠ 电话 UI 的选项气泡显示的是**下一句 Dialogue 的 plainText**
+        ///   （`DialoguePhoneUIManager.DisplayChoice`：`choices[i].Item2.plainText`），
+        ///   不是 `AddChoice` 的 name —— 所以选项 Dialogue 的文本要写成「订购… / 结束通话」，
+        ///   不能像旧统一版那样写成「好的，明天见。」。玩家点完选项后先看到该玩家句，
+        ///   再看到 `nextDialogue` 的对方回应，与原版 `PhoneDialogList.ChemistRegular` 同构。
         /// </summary>
-        private static Dialogue MakeOrderDialog(StorePhoneClient client, string helloKey,
-                                                string readyKey, Func<StoreClient> unused,
+        private static Dialogue MakeOrderDialog(StorePhoneClient client, string keyPrefix,
                                                 string courierId)
         {
-            var d = new Dialogue();
             string who = client != null ? client.GetLocalizedDisplayName() : "???";
-
-            // ⚠⚠ 2026-12-14 深审 P0：**冷却闸**。原版每个电话对话工厂都按 `phoneState` 分支
-            //   （`PhoneClientList.cs`："RedImp" → Introduction/Regular/Cooldown 三档台词），
-            //   而原版 `PhoneUIManager.HandleCall / AutoCall / WillAnswerCall` **都不拦 Cooldown**
-            //   （反编译核实：全 dump 只有 ContactElement 的显示文案与 PhoneDialogList 的台词分支
-            //   区分冷却，没有其它闸）—— 也就是说「冷却期打不通」必须由**对话工厂自己**表达。
-            //   我们四个供货商的对话函数此前完全不看 `phoneState` ⇒ 冷却期照样接通、照样能点下单，
-            //   3 天冷却形同虚设，可以连着多天反复下单（还伴随 UseService 反复刷新冷却、话费反复扣 10）。
-            //   修法：与原版同一口径 —— Cooldown 状态只给一句「还在忙，过 X 天再打」，
-            //   **不挂任何下单选项**；NotResponding 同理（被举报后）。
             var state = client != null ? client.phoneState : StorePhoneClient.PhoneState.Regular;
+
+            // 冷却闸（2026-12-14 深审 P0）：原版 PhoneUIManager 不拦 Cooldown，必须由对话工厂
+            // 自己表达；Cooldown 状态绝不挂下单选项，否则 3 天冷却形同虚设。
             if (state == StorePhoneClient.PhoneState.Cooldown)
             {
                 int left = 0;
                 try { left = Math.Max(0, client.currentCooldown); } catch { }
-                d.SetText(who, Txt.Fmt(Txt.Get("dsp_supplier_cooldown"), left));
-                return d;
+                var cool1 = new Dialogue().SetText(who, Txt.Get(keyPrefix + "_cooldown1"));
+                var cool2 = new Dialogue().SetText(who, Txt.Get(keyPrefix + "_cooldown2"));
+                var cool3 = new Dialogue().SetText(who, Txt.Fmt(Txt.Get(keyPrefix + "_cooldown3"), left));
+                cool1.SetNextDialogue(cool2);
+                cool2.SetNextDialogue(cool3);
+                cool3.SetEndAction(EndCall);
+                return cool1;
             }
             if (state == StorePhoneClient.PhoneState.NotResponding)
             {
-                d.SetText(who, Txt.Get("dsp_supplier_no_answer"));
-                return d;
+                return new Dialogue().SetText(who, Txt.Get("dsp_supplier_no_answer"));
             }
 
-            // ✅ 2026-12-14 owner 定稿（玩家建议：参考原版厂家电话、重做对话、要能「打错了」挂断）：
-            //   四位供货商**统一**成同一段结构 ——
-            //     接通：「喂？」
-            //     选项：「我要订货」 / 「打错了」
-            //   「打错了」= 直接结束通话（走 `PhoneUIManager.OnPhoneDialogEnd()`，与原版挂断同一入口），
-            //   **不进冷却、不扣话费、不下单**。
-            string hello = Txt.Get("dsp_supplier_hello");
-            if (string.IsNullOrEmpty(hello) || hello == "dsp_supplier_hello") hello = Txt.Get(helloKey);
-            d.SetText(who, hello);
+            var greet1 = new Dialogue().SetText(who, Txt.Get(keyPrefix + "_greet"));
+            var greet2 = new Dialogue().SetText(who, Txt.Get(keyPrefix + "_greet2"));
+            greet1.SetNextDialogue(greet2);
 
-            string order = Txt.Get("dsp_supplier_order");
-            if (string.IsNullOrEmpty(order) || order == "dsp_supplier_order") order = "$";
-            d.AddChoice(DirectoryMaster.Item("$"), order, "",
-                        BuildOrder(client, who, readyKey, courierId),
-                        delegate { DoOrder(client, courierId); });
+            string orderLabel = Txt.Get(keyPrefix + "_order_option");
+            var order = new Dialogue().SetText("PLAYER", orderLabel);
+            var ready = new Dialogue().SetText(who, Txt.Get(keyPrefix + "_ready"));
+            order.SetNextDialogue(ready);
+            ready.SetEndAction(EndCall);
+            greet2.AddChoice(DirectoryMaster.Item("$"), orderLabel, "", order,
+                             delegate { DoOrder(client, courierId); });
 
-            string wrong = Txt.Get("dsp_supplier_wrong_number");
-            if (string.IsNullOrEmpty(wrong) || wrong == "dsp_supplier_wrong_number") wrong = "…";
-            var hangUp = new Dialogue().SetText(who, wrong).SetEndAction(delegate
-            {
-                try { PhoneUIManager.Instance?.OnPhoneDialogEnd(); } catch { }
-            });
-            d.AddChoice(DirectoryMaster.Item("$"), wrong, "", hangUp, null);
-            return d;
+            string endLabel = Txt.Get("dsp_supplier_end_call");
+            var end = new Dialogue().SetText("PLAYER", endLabel);
+            var bye = new Dialogue().SetText(who, Txt.Get("dsp_supplier_goodbye"));
+            end.SetNextDialogue(bye);
+            bye.SetEndAction(EndCall);
+            greet2.AddChoice(DirectoryMaster.Item("$"), endLabel, "", end, null);
+            return greet1;
+        }
+
+        private static void EndCall()
+        {
+            try { PhoneUIManager.Instance?.OnPhoneDialogEnd(); } catch { }
         }
 
         /// <summary>
@@ -541,7 +546,7 @@ namespace TraitsProbablyFun
                           Txt.Get("dsp_butcher_refuse"));
                 return d;
             }
-            return MakeOrderDialog(client, "dsp_butcher_greet", "dsp_butcher_ready", null, ButcherClientId);
+            return MakeOrderDialog(client, "dsp_butcher", ButcherClientId);
         }
 
         private static Dialogue LiPhoneDialog(StorePhoneClient client)
@@ -556,7 +561,7 @@ namespace TraitsProbablyFun
                           Txt.Get("dsp_ashish_takeover_2"));
                 return d;
             }
-            return MakeOrderDialog(client, "dsp_li_greet", "dsp_li_ready", null, LiClientId);
+            return MakeOrderDialog(client, "dsp_li", LiClientId);
         }
 
         private static Dialogue CartelPhoneDialog(StorePhoneClient client)
@@ -601,7 +606,7 @@ namespace TraitsProbablyFun
 
         private static Dialogue GeorgioPhoneDialog(StorePhoneClient client)
         {
-            return MakeOrderDialog(client, "dsp_georgio_greet", "dsp_georgio_ready", null, GeorgioClientId);
+            return MakeOrderDialog(client, "dsp_georgio", GeorgioClientId);
         }
 
         // ---------------------------------------------------------------- 剧情分支判据

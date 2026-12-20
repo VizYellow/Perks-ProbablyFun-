@@ -604,14 +604,14 @@ dsp_ration_week_log,"Succursale de ravitaillement : quota +{0} cette semaine, d�
 dsp_supplier_order_line,"Bien, a demain."
 dsp_supplier_cooldown,Toujours occupe. Rappelle dans {0} jour(s).
 dsp_supplier_no_answer,(Pas de reponse.)
-dsp_butcher_greet,"J'ai de la bonne marchandise. Tu en veux ?"
-dsp_butcher_ready,"Livre demain."
+dsp_butcher_greet,"Bonjour, c'est le Boucher."
+dsp_butcher_ready,Compris. Je prépare ta viande et je te l'apporte très bientôt.
 dsp_butcher_refuse,"Je te decouperai la graisse du ventre et j'y ferai frire ta propre viande."
 dsp_butcher_deliver_1,"J'ai apporte la marchandise."
 dsp_butcher_deliver_2,"Choisis."
 dsp_butcher_done,"Rappelle-moi."
-dsp_li_greet,"De quoi as-tu besoin ?"
-dsp_li_ready,"Je te livre demain."
+dsp_li_greet,"Bonjour, c'est Li Bei Wen."
+dsp_li_ready,Bien. J'espère que ces médicaments sauveront pas mal de monde.
 dsp_li_deliver_1,"La marchandise est la."
 dsp_li_deliver_2,"Prends ton temps."
 dsp_li_done,"Content de faire affaire."
@@ -627,8 +627,8 @@ dsp_cartel_done,"Ne laisse personne voir."
 dsp_cartel_report_line,"Oh ? Tu ferais bien de retenir la lecon."
 dsp_officer_line_1,"Que se passe-t-il ?"
 dsp_officer_line_2,"Viens boire un verre au poste."
-dsp_georgio_greet,"Salut, l'ami ! Aujourd'hui c'est ton jour de chance !"
-dsp_georgio_ready,"Georgio te l'apporte demain !"
+dsp_georgio_greet,"Salut, l'ami ! Ici Georgio."
+dsp_georgio_ready,"Formidable, mon ami ! Georgio t'apporte ça tout de suite."
 dsp_georgio_deliver_1,"Georgio est la !"
 dsp_georgio_deliver_2,"Regarde ces tresors !"
 dsp_georgio_done,"A bientot, mon ami !"
@@ -652,3 +652,20 @@ dsp_supplier_hello,Allô ?
 dsp_supplier_order,Je voudrais commander
 dsp_supplier_wrong_number,Mauvais numéro
 dsp_perk_filter_reset,Réinitialiser
+dsp_supplier_end_call,Raccrocher
+dsp_supplier_goodbye,Au revoir.
+dsp_butcher_greet2,Tu veux acheter de la viande ?
+dsp_butcher_order_option,Commander de la viande (livraison le lendemain)
+dsp_butcher_cooldown1,"Bonjour, c'est le Boucher."
+dsp_butcher_cooldown2,Je n'ai plus de viande à te vendre pour le moment. Préparer une nouvelle cargaison prend du temps.
+dsp_butcher_cooldown3,"Si tu veux encore de la viande, rappelle-moi dans {0} jour(s). J'aurai normalement assez de viande pour toi d'ici là."
+dsp_li_greet2,Tu as besoin de médicaments ?
+dsp_li_order_option,Commander des médicaments (livraison le lendemain)
+dsp_li_cooldown1,"Bonjour, c'est Li Bei Wen."
+dsp_li_cooldown2,Rassembler les ingrédients et fabriquer les médicaments prend du temps. Je n'ai plus de médicaments pour le moment.
+dsp_li_cooldown3,"Si tu en as besoin, reviens me voir dans {0} jour(s). J'aurai alors assez de médicaments prêts."
+dsp_georgio_greet2,"Ça t'intéresse, les bonnes affaires que Georgio a ramassées récemment ? Promis, tu ne seras pas perdant !"
+dsp_georgio_order_option,Commander de bonnes affaires (livraison le lendemain)
+dsp_georgio_cooldown1,"Salut, l'ami ! Ici Georgio."
+dsp_georgio_cooldown2,"Le stock de Georgio n'a plus rien de bon à te vendre, l'ami."
+dsp_georgio_cooldown3,"Dans {0} jour(s), Georgio aura préparé une nouvelle fournée de bonnes affaires. Rappelle-le à ce moment-là."

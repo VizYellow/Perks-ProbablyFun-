@@ -611,14 +611,14 @@ dsp_ration_week_log,"Rationierungs-Nebenstelle: Quote +{0} diese Woche, jetzt {1
 dsp_supplier_order_line,"Gut, bis morgen."
 dsp_supplier_cooldown,Noch beschaedigt. Ruf in {0} Tag(en) wieder an.
 dsp_supplier_no_answer,(Keine Antwort.)
-dsp_butcher_greet,"Ich habe gute Ware. Willst du was?"
-dsp_butcher_ready,"Morgen geliefert."
+dsp_butcher_greet,"Hallo, ich bin der Metzger."
+dsp_butcher_ready,Verstanden. Ich mache dein Fleisch fertig und bringe es dir bald vorbei.
 dsp_butcher_refuse,"Ich schneide dir das Fett vom Bauch und brate dein eigenes Fleisch darin."
 dsp_butcher_deliver_1,"Ich habe die Ware gebracht."
 dsp_butcher_deliver_2,"Such dir was aus."
 dsp_butcher_done,"Ruf mich wieder an."
-dsp_li_greet,"Was brauchst du?"
-dsp_li_ready,"Ich liefere es dir morgen."
+dsp_li_greet,"Hallo, ich bin Li Bei Wen."
+dsp_li_ready,Gut. Hoffentlich rettet dieses Medikament noch so manchen.
 dsp_li_deliver_1,"Die Ware ist da."
 dsp_li_deliver_2,"Nimm dir Zeit."
 dsp_li_done,"Schoen, mit dir zu handeln."
@@ -634,8 +634,8 @@ dsp_cartel_done,"Lass es niemanden sehen."
 dsp_cartel_report_line,"Oh? Du solltest dir eine Lektion merken."
 dsp_officer_line_1,"Was ist hier los?"
 dsp_officer_line_2,"Komm, trink einen bei uns auf der Wache."
-dsp_georgio_greet,"Hallo, Freund! Heute hast du Glueck!"
-dsp_georgio_ready,"Georgio bringt es dir morgen!"
+dsp_georgio_greet,"Hallo, mein Freund! Hier ist Georgio."
+dsp_georgio_ready,"Wunderbar, mein Freund! Georgio bringt die guten Sachen gleich vorbei."
 dsp_georgio_deliver_1,"Georgio ist da!"
 dsp_georgio_deliver_2,"Sieh dir diese Schaetze an!"
 dsp_georgio_done,"Bis bald, mein Freund!"
@@ -659,3 +659,20 @@ dsp_supplier_hello,Hallo?
 dsp_supplier_order,Ich möchte bestellen
 dsp_supplier_wrong_number,Falsche Nummer
 dsp_perk_filter_reset,Zurücksetzen
+dsp_supplier_end_call,Anruf beenden
+dsp_supplier_goodbye,Auf Wiedersehen.
+dsp_butcher_greet2,Möchtest du Fleisch kaufen?
+dsp_butcher_order_option,Fleisch bestellen (Lieferung am nächsten Tag)
+dsp_butcher_cooldown1,"Hallo, ich bin der Metzger."
+dsp_butcher_cooldown2,Ich habe dir im Moment kein Fleisch zu verkaufen. Neues Fleisch braucht Zeit.
+dsp_butcher_cooldown3,"Wenn du noch Fleisch willst, ruf mich in {0} Tag(en) wieder an. Dann sollte ich genug Fleisch für dich haben."
+dsp_li_greet2,Brauchst du Medikamente?
+dsp_li_order_option,Medikamente bestellen (Lieferung am nächsten Tag)
+dsp_li_cooldown1,"Hallo, ich bin Li Bei Wen."
+dsp_li_cooldown2,Rohstoffe zu sammeln und Medikamente herzustellen braucht etwas Zeit. Ich habe gerade keine Medikamente mehr.
+dsp_li_cooldown3,"Wenn du was brauchst, melde dich in {0} Tag(en) wieder. Dann habe ich genug Medikamente vorrätig."
+dsp_georgio_greet2,"Hast du Lust auf die guten Sachen, die Georgio in letzter Zeit gesammelt hat? Versprochen, du machst kein schlechtes Geschäft!"
+dsp_georgio_order_option,Gute Sachen bestellen (Lieferung am nächsten Tag)
+dsp_georgio_cooldown1,"Hallo, mein Freund! Hier ist Georgio."
+dsp_georgio_cooldown2,"Georgios Lager hat keine gute Ware mehr, die er dir verkaufen könnte, mein Freund."
+dsp_georgio_cooldown3,In {0} Tag(en) hat Georgio eine neue Ladung guter Sachen parat. Ruf ihn dann wieder an.

@@ -611,14 +611,14 @@ dsp_ration_week_log,配給所分所：今週の配额 +{0}、現在 {1}。
 dsp_supplier_order_line,"わかった。また明日。"
 dsp_supplier_cooldown,まだ忙しい。{0} 日後にかけ直してくれ。
 dsp_supplier_no_answer,（相手は出ない。）
-dsp_butcher_greet,"いい品がある。いるか？"
-dsp_butcher_ready,"明日届ける。"
+dsp_butcher_greet,もしもし、肉屋だ。
+dsp_butcher_ready,わかった。すぐに肉を用意して届ける。
 dsp_butcher_refuse,"腹の脂を切り落として、お前の肉をそこで焼いてやる。"
 dsp_butcher_deliver_1,"品を持ってきた。"
 dsp_butcher_deliver_2,"選べ。"
 dsp_butcher_done,"また電話しろ。"
-dsp_li_greet,"何が必要だ？"
-dsp_li_ready,"明日届ける。"
+dsp_li_greet,こんにちは、リー・ベイウェンです。
+dsp_li_ready,いいでしょう。この薬が多くの人を救えるといいですね。
 dsp_li_deliver_1,"品が届いた。"
 dsp_li_deliver_2,"ゆっくり見てくれ。"
 dsp_li_done,"取引できてよかった。"
@@ -634,8 +634,8 @@ dsp_cartel_done,"誰にも見せるな。"
 dsp_cartel_report_line,"おや？ 教訓を覚えたほうがいいぞ。"
 dsp_officer_line_1,"どうした？"
 dsp_officer_line_2,"署で一杯やってから帰ろう。"
-dsp_georgio_greet,"やあ、友よ！今日はツイてるな！"
-dsp_georgio_ready,"ジョルジオが明日届けてやる！"
+dsp_georgio_greet,やあ、友よ！ジョルジオだ。
+dsp_georgio_ready,最高だ、友よ！ジョルジオがすぐにいい品を持っていく。
 dsp_georgio_deliver_1,"ジョルジオが来たぞ！"
 dsp_georgio_deliver_2,"この宝を見ろ！"
 dsp_georgio_done,"またな、友よ！"
@@ -659,3 +659,20 @@ dsp_supplier_hello,もしもし？
 dsp_supplier_order,注文したい
 dsp_supplier_wrong_number,間違い電話
 dsp_perk_filter_reset,リセット
+dsp_supplier_end_call,通話終了
+dsp_supplier_goodbye,じゃあな。
+dsp_butcher_greet2,肉を買うか？
+dsp_butcher_order_option,肉を注文する（翌日配送）
+dsp_butcher_cooldown1,もしもし、肉屋だ。
+dsp_butcher_cooldown2,今は売れる肉がない。新しい肉を用意するには時間がかかるんだ。
+dsp_butcher_cooldown3,まだ肉が欲しければ、{0}日後にまた電話してくれ。その頃には十分な肉を用意しておく。
+dsp_li_greet2,薬はいりますか？
+dsp_li_order_option,薬を注文する（翌日配送）
+dsp_li_cooldown1,こんにちは、リー・ベイウェンです。
+dsp_li_cooldown2,原料を集めて薬を作るには時間がかかります。今は手持ちの薬がありません。
+dsp_li_cooldown3,必要なら、{0}日後にまた声をかけてください。その頃には十分な薬を用意しておきます。
+dsp_georgio_greet2,ジョルジオが最近集めた良い品に興味はないか？損はさせないと保証するぞ！
+dsp_georgio_order_option,いい品を注文する（翌日配送）
+dsp_georgio_cooldown1,やあ、友よ！ジョルジオだ。
+dsp_georgio_cooldown2,ジョルジオの在庫には、もうお前に売れるいい品が残ってないんだ、友よ。
+dsp_georgio_cooldown3,{0}日経ったら、ジョルジオが新しいいい品を用意しておく。その頃にまた電話してくれ。

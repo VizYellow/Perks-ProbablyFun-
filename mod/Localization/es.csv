@@ -611,14 +611,14 @@ dsp_ration_week_log,"Sucursal de racionamiento: cuota +{0} esta semana, ahora {1
 dsp_supplier_order_line,"Bien, hasta manana."
 dsp_supplier_cooldown,Aun ocupado. Llama en {0} dia(s).
 dsp_supplier_no_answer,(No contesta.)
-dsp_butcher_greet,"Tengo buena mercancia. Quieres algo?"
-dsp_butcher_ready,"Llega manana."
+dsp_butcher_greet,"Hola, soy el Carnicero."
+dsp_butcher_ready,Entendido. Prepararé tu carne y te la traigo en seguida.
 dsp_butcher_refuse,"Te cortare la grasa de la barriga y freire tu propia carne en ella."
 dsp_butcher_deliver_1,"Traje la mercancia."
 dsp_butcher_deliver_2,"Elige."
 dsp_butcher_done,"Vuelveme a llamar."
-dsp_li_greet,"Que necesitas?"
-dsp_li_ready,"Te lo entrego manana."
+dsp_li_greet,"Hola, soy Li Bei Wen."
+dsp_li_ready,Bien. Espero que esta medicina salve a mucha gente.
 dsp_li_deliver_1,"La mercancia esta aqui."
 dsp_li_deliver_2,"Tomate tu tiempo."
 dsp_li_done,"Un placer hacer negocios."
@@ -634,8 +634,8 @@ dsp_cartel_done,"Que nadie lo vea."
 dsp_cartel_report_line,"Oh? Mas te vale aprender la leccion."
 dsp_officer_line_1,"Que pasa aqui?"
 dsp_officer_line_2,"Ven a tomar algo en la comisaria."
-dsp_georgio_greet,"Hola, amigo! Hoy tienes suerte!"
-dsp_georgio_ready,"Georgio te lo lleva manana!"
+dsp_georgio_greet,"¡Hola, amigo! Soy Georgio."
+dsp_georgio_ready,"¡Genial, amigo mío! Georgio te traerá las cosas buenas ahora mismo."
 dsp_georgio_deliver_1,"Georgio ha llegado!"
 dsp_georgio_deliver_2,"Mira estos tesoros!"
 dsp_georgio_done,"Hasta luego, amigo mio!"
@@ -659,3 +659,20 @@ dsp_supplier_hello,¿Dígame?
 dsp_supplier_order,Quiero hacer un pedido
 dsp_supplier_wrong_number,Número equivocado
 dsp_perk_filter_reset,Restablecer
+dsp_supplier_end_call,Finalizar llamada
+dsp_supplier_goodbye,Adiós.
+dsp_butcher_greet2,¿Quieres comprar carne?
+dsp_butcher_order_option,Pedir carne (entrega al día siguiente)
+dsp_butcher_cooldown1,"Hola, soy el Carnicero."
+dsp_butcher_cooldown2,Por ahora no tengo carne que venderte. Preparar carne nueva lleva tiempo.
+dsp_butcher_cooldown3,"Si todavía quieres carne, vuelve a llamarme dentro de {0} día(s). Para entonces debería tener carne suficiente para ti."
+dsp_li_greet2,¿Necesitas medicinas?
+dsp_li_order_option,Pedir medicinas (entrega al día siguiente)
+dsp_li_cooldown1,"Hola, soy Li Bei Wen."
+dsp_li_cooldown2,Recolectar ingredientes y preparar medicinas lleva algo de tiempo. Por ahora no tengo medicinas.
+dsp_li_cooldown3,"Si necesitas algo, búscame dentro de {0} día(s). Para entonces tendré medicinas suficientes."
+dsp_georgio_greet2,¿Te interesan las cosas buenas que Georgio ha estado recolectando últimamente? ¡Te prometo que no saldrás perdiendo!
+dsp_georgio_order_option,Pedir cosas buenas (entrega al día siguiente)
+dsp_georgio_cooldown1,"¡Hola, amigo! Soy Georgio."
+dsp_georgio_cooldown2,"En el almacén de Georgio ya no queda nada bueno que venderte, amigo."
+dsp_georgio_cooldown3,"Dentro de {0} día(s), Georgio tendrá lista una nueva remesa de cosas buenas. Vuelve a llamar entonces."

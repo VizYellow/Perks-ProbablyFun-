@@ -611,14 +611,14 @@ dsp_ration_week_log,"Отделение пайкового пункта: кво�
 dsp_supplier_order_line,"Хорошо, до завтра."
 dsp_supplier_cooldown,Ещё занят. Перезвони через {0} дн.
 dsp_supplier_no_answer,(Не отвечает.)
-dsp_butcher_greet,"У меня хороший товар. Нужен?"
-dsp_butcher_ready,"Доставлю завтра."
+dsp_butcher_greet,"Алло, это Мясник."
+dsp_butcher_ready,Понял. Сейчас подготовлю твоё мясо и скоро принесу.
 dsp_butcher_refuse,"Я вырежу сало с твоего живота и поджарю на нём твоё же мясо."
 dsp_butcher_deliver_1,"Я привёз товар."
 dsp_butcher_deliver_2,"Выбирай."
 dsp_butcher_done,"Звони ещё."
-dsp_li_greet,"Что тебе нужно?"
-dsp_li_ready,"Доставлю завтра."
+dsp_li_greet,"Здравствуйте, это Ли Бэйвэнь."
+dsp_li_ready,"Хорошо. Надеюсь, эти лекарства спасут немало людей."
 dsp_li_deliver_1,"Товар здесь."
 dsp_li_deliver_2,"Не спеши."
 dsp_li_done,"Приятно иметь дело."
@@ -634,8 +634,8 @@ dsp_cartel_done,"Пусть никто не видит."
 dsp_cartel_report_line,"А? Тебе стоит запомнить этот урок."
 dsp_officer_line_1,"Что происходит?"
 dsp_officer_line_2,"Пошли посидим в участке."
-dsp_georgio_greet,"Привет, друг! Сегодня тебе везёт!"
-dsp_georgio_ready,"Джорджио привезёт завтра!"
+dsp_georgio_greet,"Привет, друг! Это Джорджио."
+dsp_georgio_ready,"Отлично, друг мой! Джорджио уже идёт с товаром."
 dsp_georgio_deliver_1,"Джорджио здесь!"
 dsp_georgio_deliver_2,"Глянь на эти сокровища!"
 dsp_georgio_done,"До встречи, друг мой!"
@@ -659,3 +659,20 @@ dsp_supplier_hello,Алло?
 dsp_supplier_order,Хочу сделать заказ
 dsp_supplier_wrong_number,Ошибся номером
 dsp_perk_filter_reset,Сбросить
+dsp_supplier_end_call,Завершить звонок
+dsp_supplier_goodbye,До свидания.
+dsp_butcher_greet2,Хочешь купить мяса?
+dsp_butcher_order_option,Заказать мясо (доставка на следующий день)
+dsp_butcher_cooldown1,"Алло, это Мясник."
+dsp_butcher_cooldown2,Продавать тебе мясо пока нечем. На подготовку нового мяса нужно время.
+dsp_butcher_cooldown3,"Если всё ещё хочешь мясо, позвони мне через {0} дн. К тому времени у меня должно быть для тебя достаточно мяса."
+dsp_li_greet2,Вам нужны лекарства?
+dsp_li_order_option,Заказать лекарства (доставка на следующий день)
+dsp_li_cooldown1,"Здравствуйте, это Ли Бэйвэнь."
+dsp_li_cooldown2,Сбор ингредиентов и изготовление лекарств занимают некоторое время. Сейчас лекарств у меня нет.
+dsp_li_cooldown3,"Если понадобятся, обращайтесь ко мне через {0} дн. К тому времени у меня будет достаточно лекарств."
+dsp_georgio_greet2,"Интересуешься хорошими товарами, которые Джорджио недавно собрал? Обещаю, не прогадаешь!"
+dsp_georgio_order_option,Заказать хорошие товары (доставка на следующий день)
+dsp_georgio_cooldown1,"Привет, друг! Это Джорджио."
+dsp_georgio_cooldown2,"У Джорджио в запасах больше нет хороших товаров на продажу, друг."
+dsp_georgio_cooldown3,Через {0} дн. у Джорджио будет готова новая партия хороших товаров. Тогда и позвони.
