@@ -166,7 +166,7 @@ namespace TraitsProbablyFun
         public const string PerkSummonAnytime = "dsp_summon_anytime";
 
         // ---- #34（owner 2026-11-28）----
-        /// <summary>囤货居奇：事件的价格修正只在对你有利时生效（cost=4，绿/花点；owner 2026-12-20 削弱为 -4）。</summary>
+        /// <summary>囤货居奇：事件的价格修正只在对你有利时生效（cost=3，绿/花点；owner 2026-12-20 削弱为 -4，2026-12-21 中午再调为 -3）。</summary>
         public const string PerkCornerMarket = "dsp_corner_market";
         /// <summary>人力成本：人脉网络 + 夜间服务要付的钱 +35%（cost=3，花 3 点，绿）。</summary>
         public const string PerkLaborCost = "dsp_labor_cost";
@@ -211,6 +211,10 @@ namespace TraitsProbablyFun
         /// <summary>康复 Kick the Monkey：-1（花 1 点，POSITIVE 绿框）。每移除一个负面特质 +100 王尔德恩惠 +1% 交易奖励，最多 5%（见 RehabKickMonkey.cs）。</summary>
         public const string PerkKickTheMonkey = "dsp_kick_the_monkey";
 
+        // ---- owner 2026-12-21 中午定稿：新特质「特权」 ----
+        /// <summary>特权：-3（花 3 点，POSITIVE 绿框）。开局 +30 上层区/治安部声望；每点上层区声望房租/购房费用 -0.5%，每点治安部声望证据/调查进度获得 -0.5%（见 Privilege.cs）。</summary>
+        public const string PerkPrivilege = "dsp_privilege";
+
         public static readonly string[] PerkIds =
         {
             PerkHawaiiTraining, PerkPaidTraining,
@@ -253,6 +257,8 @@ namespace TraitsProbablyFun
             PerkMysophobia, PerkLowInterestLoan,
             // owner 2026-12-20：戒赌（0）/ 策展人（-1）/ 康复 Kick the Monkey（-1）
             PerkQuitGambling, PerkCurator, PerkKickTheMonkey,
+            // owner 2026-12-21：特权（-3，绿）
+            PerkPrivilege,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -476,7 +482,8 @@ namespace TraitsProbablyFun
             AddPerk(PerkWildLover, 0, StartingPerk.StartingPerkType.POSITIVE);
 
             AddPerk(PerkForeKnowledge, 1, StartingPerk.StartingPerkType.POSITIVE);
-            AddPerk(PerkSpeculator, 1, StartingPerk.StartingPerkType.NEUTRAL);
+            // 羊群效应（原「投机者」）：0 点，中性黄；owner 2026-12-21 中午定稿由 -1 降为 0。
+            AddPerk(PerkSpeculator, 0, StartingPerk.StartingPerkType.NEUTRAL);
         // 报亭：卖报纸。无订阅 → 没有报纸可卖；报纸指南 → 报纸另有用途（互斥，两边都写）
         AddPerk(PerkNewspaperStand, 1, StartingPerk.StartingPerkType.POSITIVE,
             new[] { VanillaUnsubscribedId, PerkCarelessTutor });   // 设计稿 v5：-1（黄）；2026-11-16 起不再与「报纸指南」互斥
@@ -635,8 +642,8 @@ namespace TraitsProbablyFun
                 new[] { SpecPerkExclusion.SupplierConnectionId });   // owner 2026-11-26：应为**正面（绿）**，不是负面红
 
             // ---- #34（owner 2026-11-28）----
-            // 囤货居奇：cost=4（花 4 点）→ 界面显示 -4，绿（owner 2026-12-20：削弱为 -4）
-            AddPerk(PerkCornerMarket, 4, StartingPerk.StartingPerkType.POSITIVE);
+            // 囤货居奇：cost=3（花 3 点）→ 界面显示 -3，绿（owner 2026-12-20：削弱为 -4；2026-12-21 中午：再调为 -3）
+            AddPerk(PerkCornerMarket, 3, StartingPerk.StartingPerkType.POSITIVE);
             // 人力成本：负面特质、给 3 点 ⇒ cost=-3 + NEGATIVE → 界面显示 +3，红（owner 2026-12-05：-2 → +3；2026-12-07 纠偏：是「送 3 点的负面特质」，不是「花 3 点的正面特质」，绝对值别反）
             AddPerk(PerkLaborCost, -3, StartingPerk.StartingPerkType.NEGATIVE);
             // 装修：cost=2（花 2 点）→ 界面显示 -2，绿
@@ -704,6 +711,9 @@ namespace TraitsProbablyFun
             AddPerk(PerkCurator, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 康复 Kick the Monkey：-1（花 1 点、绿框）→ cost = 1。每移除一个负面特质 +100 王尔德恩惠 +1% 交易奖励（最多 5%）。
             AddPerk(PerkKickTheMonkey, 1, StartingPerk.StartingPerkType.POSITIVE);
+            // 特权：-3（花 3 点、绿框）→ cost = 3。开局 +30 上层区 / +30 治安部声望；声望按每点 -0.5% 折房租/购房费
+            // 与证据/调查进度获得（见 Privilege.cs；只用运行时读取口，没有持久改 rentValue）。
+            AddPerk(PerkPrivilege, 3, StartingPerk.StartingPerkType.POSITIVE);
             Speculator.ResetSession();
             HarshBargain.ResetSession();
             Silvertongue.ResetSession();
@@ -848,6 +858,10 @@ namespace TraitsProbablyFun
                 // 这样抽到我们自己的特质时它们的开局效果会照常跑；抽到原版特质时由原版
                 // StartingPerkContent.HandleNewGamePerk* 接住（也在这之后）。
                 Startrak.InjectIfNeeded("OnNewGameStarted");
+                // 特权：开局 +30 上层区 / +30 治安部声望（Raw；ModData 幂等，只发一次）。
+                // 放在随机注入之后（它们可能把我们自己的特质加进列表），此时 Has() 已能正确判活；
+                // 越早越好，避免后面别的特征抛异常时漏发。
+                Privilege.OnNewGame("开局");
                 if (Has(PerkSmelting)) GrantSmeltingKit();
                 EnsureUnlocks();          // 含电商的市场委托解锁
                 Ecommerce.SetupAtStart(); // 电商：开局就在委托板上放一个
@@ -1020,6 +1034,9 @@ namespace TraitsProbablyFun
                     case PerkQuitGambling: QuitGambling.OnNewGame(reason); break;
                     case PerkCurator: Curator.Ensure("单发派发"); break;
                     case PerkKickTheMonkey: RehabKickMonkey.RefreshAfterLoad("局中获得"); break;
+                    // 特权：局中经雄星壮志/心灵重编程器拿到时同样补发 +30/+30（ModData 幂等；房租/房价/证据等
+                    // 被动折扣是读取时按当前声望实时算的，无需额外切换）。
+                    case PerkPrivilege: Privilege.OnNewGame(reason); break;
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
                     // 礼拜日：钩子已生效（顾客数），这里补一次「当天是不是礼拜日」的对账 ——
                     // 心灵重编程器若在礼拜日当天拿到它，能立刻补上蒙福与葡萄酒（幂等）。
@@ -1545,9 +1562,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
-
 
 
 

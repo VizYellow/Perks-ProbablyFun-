@@ -416,12 +416,26 @@ namespace TraitsProbablyFun
 
     }
 
-    /// <summary>投机者（0，中性）：所有价格影响事件的效果增加 50%。</summary>
+    /// <summary>
+    /// 羊群效应（0，中性；代码里沿用旧名 Speculator）：事件带来的每条价格修正值**直接 +5 个百分点**
+    /// （owner 2026-12-21 中午定稿；不是 ×1.05，也不是原来的 ×1.5）。
+    /// `NegociationData.value` 是含符号的百分比整数（-20% 表示压价 20 个百分点）：
+    ///   · 每条 value != 0 的修正做 `value += 5`（带符号直接加：-20 → -15，+20 → +25）；
+    ///   · value == 0 的条目本来就不是「价格修正」（原版事件也不产生 0 值条目），保持 0，不能凭空造出 +5%。
+    /// 与迟滞市场的联动见 `LaggingMarket.Restore`（那里按 halved+5 / full+5 的口径还原）。
+    /// </summary>
     internal static class Speculator
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkSpeculator);
 
-        internal const float Scale = 1.5f;
+        /// <summary>每条价格修正直接增加的百分点数（含符号，直接加）。</summary>
+        internal const int StepPercent = 5;
+
+        /// <summary>给一条价格修正 +5 个百分点；value==0（本来就没有修正）保持 0。</summary>
+        internal static int AddStep(int value)
+        {
+            return value == 0 ? 0 : value + StepPercent;
+        }
 
         /// <summary>已经放大过的事件实例（同一实例只放大一次，防止重复激活越翻越大）。</summary>
         private static readonly HashSet<StoreEvent> _scaled = new HashSet<StoreEvent>();
@@ -431,7 +445,7 @@ namespace TraitsProbablyFun
             _scaled.Clear();
         }
 
-        /// <summary>局中获得投机者时，对当前还在跑、且从未被放大过的事件补一次放大（幂等靠 _scaled）。</summary>
+        /// <summary>局中获得羊群效应时，对当前还在跑、且从未加过 +5 的事件补一次（幂等靠 _scaled）。</summary>
         internal static void ApplyLateScale(string reason)
         {
             try
@@ -449,19 +463,19 @@ namespace TraitsProbablyFun
                     {
                         var d = datas[i];
                         if (d == null || d.value == 0) continue;
-                        d.value = Mathf.RoundToInt(d.value * Scale);
+                        d.value = AddStep(d.value);
                     }
                     n++;
                 }
-                if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 投机者：迟到补放大 " + n + " 个在跑事件（" + reason + "）");
+                if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 羊群效应：迟到补 +" + StepPercent + " 个百分点 " + n + " 个在跑事件（" + reason + "）");
             }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 投机者：迟到补放大失败 " + e.Message); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 羊群效应：迟到补加失败 " + e.Message); }
         }
 
         /// <summary>
-        /// 事件激活时把价格影响数值（NegociationData.value，单位是百分比）放大 1.5 倍。
+        /// 事件激活时把价格影响数值（NegociationData.value，单位是百分点、含符号）直接 +5。
         /// 该数值是事件价格修正的唯一来源（CommissaryData / GetEventPriceEffect 都实时读它），
-        /// 所以这里放大后，结算与报纸显示会一起变。
+        /// 所以这里加完后，结算与报纸显示会一起变。
         /// </summary>
         [HarmonyPatch(typeof(StoreEventManager), nameof(StoreEventManager.ActivateEvent))]
         internal static class ActivateEventPatch
@@ -480,19 +494,19 @@ namespace TraitsProbablyFun
                     for (int i = 0; i < datas.Count; i++)
                     {
                         var data = datas[i];
-                        if (data == null || data.value == 0) continue;   // 0 放大还是 0，跳过
-                        data.value = Mathf.RoundToInt(data.value * Scale);
+                        if (data == null || data.value == 0) continue;   // 0 不是价格修正：不把「没修正」变成 +5%
+                        data.value = AddStep(data.value);
                         changed++;
                     }
                     if (changed > 0)
                     {
-                        DiagSwitch.Log(Plugin.LogTag + " 投机者：" + storeEvent.identifier + " 的 " + changed
-                                  + " 条价格影响放大 1.5 倍");
+                        DiagSwitch.Log(Plugin.LogTag + " 羊群效应：" + storeEvent.identifier + " 的 " + changed
+                                  + " 条价格影响各 +" + StepPercent + " 个百分点");
                     }
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 投机者：放大事件效果失败 " + e.Message);
+                    Debug.LogWarning(Plugin.LogTag + " 羊群效应：给事件价格修正 +" + StepPercent + " 失败 " + e.Message);
                 }
             }
         }
@@ -838,4 +852,3 @@ namespace TraitsProbablyFun
         }
     }
 }
-

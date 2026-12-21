@@ -40,10 +40,12 @@ dsp_newspaper_recipe_tooltip_flux,"Flux agent (Basic): a practical additive that
 dsp_newspaper_recipe_tooltip_yeast,"Synthetic yeast: an illegal substance that can replace yeast to brew slightly carcinogenic wine very cheaply. Water is all it needs."
 dsp_mortgage_description,You buy the store at the start of the run with a 7000 credit debt.\nWarning: an extremely difficult start
 dsp_self_built_name,"Self-Built"
-dsp_self_built_description,"You own the property from the start, but the base cost of power and janitorial services becomes 20 credits. You need 2000 credits to settle the property dispute and obtain the deed. (Costs are affected by difficulty.)"
-dsp_selfbuilt_dispute_paid,Here are 2000 credits. The deed is mine.
-dsp_selfbuilt_dispute_choice,Settle the property dispute (2000)
-dsp_selfbuilt_dispute_poor,Not enough cash to settle the property dispute (2000).
+dsp_self_built_description,"You own the property from the start, but the base cost of power and janitorial services becomes 20 credits. You need 2000 credits to settle the property dispute and obtain the deed. Costs are affected by difficulty."
+dsp_privilege_name,Privilege
+dsp_privilege_description,Start with 30 extra Upper Level reputation and 30 extra Security Department reputation.\nEach point of Upper Level reputation reduces rent and property purchase costs by 0.5%.\nEach point of Security Department reputation reduces the evidence and investigation progress you gain by 0.5%.
+dsp_selfbuilt_dispute_paid,Here are {0} credits. The deed is mine.
+dsp_selfbuilt_dispute_choice,Settle the property dispute ({0})
+dsp_selfbuilt_dispute_poor,Not enough cash to settle the property dispute ({0}).
 dsp_cellar_name,Natural Wine Cellar
 dsp_wild_favor_description,"Wild's phone is unlocked from the start and you gain 300 Wild's Favor."
 dsp_wild_favor_name,"Wild's Favor"
@@ -145,7 +147,7 @@ dsp_foreknowledge_log,Scheduled events: Well Informed: tomorrow's events: X
 dsp_foreknowledge_odds,Ordinary event: X% chance one happens tomorrow
 dsp_foreknowledge_none,"No scheduled events right now. Well Informed: nothing scheduled for tomorrow."
 dsp_speculator_name,Herd Mentality
-dsp_speculator_description,All price-affecting events have their effects increased by 50%.
+dsp_speculator_description,Each price modifier from events is increased by 5%.
 dsp_picky_customers_name,Dazzling Array
 dsp_picky_customers_description,Customers make more unusual demands.
 dsp_harsh_bargain_name,Bully the Customers

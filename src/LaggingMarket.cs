@@ -384,21 +384,25 @@ namespace TraitsProbablyFun
                     int v;
                     if (!int.TryParse(parts[i], out v)) continue;
                     int halved = HalfValue(v);
-                    // 2026-12-11 修复（玩家 Cioe：羊群效应 + 囤货居奇时，供水危机给红魔鬼啤酒的加价
-                    //   没被正确忽略）：下面「放大值」那两支必须**以 Speculator.Active 为前提**。
-                    //   否则取整巧合会误命中：v=2 → halved=1 → Round(1*1.5)=2 == v，于是走放大分支、
-                    //   把值写成 Round(2*1.5)=3 —— 事件的 negociationDatas 停在错值（既非原值也非减半），
-                    //   囤货居奇随后按「>0 即抬价不利」抹除/还原的就是这个错值，表现出来就是加价没被忽略。
+                    // 2026-12-21：羊群效应（Speculator）从「×1.5」改成「每条非 0 价格修正直接 +5 个百分点」。
+                    //   首日：本文件的 Prefix 先把 v 减半 → Speculator 的 Postfix 再 +5（减半后为 0 的不加）。
+                    //   次日：应还原成「原值 v + 5」（v==0 时保持 0）。
+                    //   同时保留「不带羊群效应时的裸原值/半值」分支，处理：
+                    //     · 局中才拿到羊群效应（ApplyLateScale 之后的值已经含 +5）；
+                    //     · 读档时 Speculator 的 _scaled 已清空、但存档记录是含 +5 的口径。
+                    //   ⚠ 「+5 后」的两支必须以 Speculator.Active 为前提（旧版同理）：否则取整/加减巧合
+                    //   会把不相关的旧值误认成放大值，把 negociationDatas 写成错值；囤货居奇随后按错值判定。
                     bool spec = Speculator.Active;
-                    int amplifiedFromHalved = spec ? Mathf.RoundToInt(halved * Speculator.Scale) : int.MinValue;
-                    int amplifiedFromFull = spec ? Mathf.RoundToInt(v * Speculator.Scale) : int.MinValue;
-                    if (nd.value == halved) { nd.value = v; restored++; }
-                    else if (spec && nd.value == amplifiedFromHalved) { nd.value = amplifiedFromFull; restored++; }
+                    int specDay1 = (spec && halved != 0) ? halved + Speculator.StepPercent : int.MinValue;
+                    int specFull = (spec && v != 0) ? v + Speculator.StepPercent : int.MinValue;
+                    if (spec && nd.value == specDay1) { nd.value = specFull; restored++; }
                     // ⚠ 2026-12-02 审计 P2：case C 原来不计数 ⇒ 若某轮全部命中 case C，
                     //   `restored == 0` 使下面的 `if (restored > 0 && reattach)` 不成立、不重贴，
                     //   实价就停在旧特征上（展示价已经对了，成交价没跟上）。
                     //   这里单独记「已确认对齐」的条数，两种情况都触发重贴。
-                    else if (spec && nd.value == amplifiedFromFull) { aligned++; }
+                    else if (spec && nd.value == specFull) { aligned++; }
+                    else if (nd.value == halved) { nd.value = spec ? (v == 0 ? 0 : v + Speculator.StepPercent) : v; restored++; }
+                    else if (nd.value == v) { aligned++; }
                     else { DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：" + Name(ev) + " 还原跳过一条（当前 " + nd.value + " / saved " + v + "，两种口径都不匹配）"); continue; }
                 }
 

@@ -41,10 +41,12 @@ dsp_newspaper_recipe_tooltip_flux,"Agente de flujo (básico): un aditivo prácti
 dsp_newspaper_recipe_tooltip_yeast,"Levadura sintética: una sustancia ilegal que puede sustituir a la levadura para fermentar vino ligeramente cancerígeno a muy bajo coste. Solo necesita agua."
 dsp_mortgage_description,Compras la tienda al empezar con una deuda de 7000 créditos.\nAdvertencia: un inicio extremadamente difícil
 dsp_self_built_name,"Autoconstruida"
-dsp_self_built_description,"La propiedad es tuya desde el principio, pero el coste base de la electricidad y la limpieza pasa a ser de 20 créditos. Necesitas 2000 créditos para resolver la disputa inmobiliaria y obtener la escritura. (El coste se ve afectado por la dificultad.)"
-dsp_selfbuilt_dispute_paid,Aquí tienes 2000 créditos. La escritura es mía.
-dsp_selfbuilt_dispute_choice,Resolver la disputa inmobiliaria (2000)
-dsp_selfbuilt_dispute_poor,No tienes suficiente efectivo para resolver la disputa inmobiliaria (2000).
+dsp_self_built_description,"La propiedad es tuya desde el principio, pero el coste base de la electricidad y la limpieza pasa a ser de 20 créditos. Necesitas 2000 créditos para resolver la disputa inmobiliaria y obtener la escritura. El coste se ve afectado por la dificultad."
+dsp_privilege_name,Privilegio
+dsp_privilege_description,"Empiezas con 30 puntos extra de reputación de la Zona Alta y 30 del Departamento de Seguridad.\nCada punto de reputación de la Zona Alta reduce el alquiler y el coste de compra del inmueble un 0,5%.\nCada punto de reputación del Departamento de Seguridad reduce un 0,5% las pruebas y el progreso de investigación que obtienes."
+dsp_selfbuilt_dispute_paid,Aquí tienes {0} créditos. La escritura es mía.
+dsp_selfbuilt_dispute_choice,Resolver la disputa inmobiliaria ({0})
+dsp_selfbuilt_dispute_poor,No tienes suficiente efectivo para resolver la disputa inmobiliaria ({0}).
 dsp_cellar_name,Bodega natural
 dsp_wild_favor_description,"El teléfono de Wild está desbloqueado desde el principio y ganas 300 de Favor de Wild."
 dsp_wild_favor_name,"Favor de Wild"
@@ -146,7 +148,7 @@ dsp_foreknowledge_log,Eventos programados: Bien informado: eventos de mañana: X
 dsp_foreknowledge_odds,Evento común: X% de probabilidad de que ocurra uno mañana
 dsp_foreknowledge_none,"Ahora mismo no hay eventos programados. Bien informado: mañana no hay nada programado."
 dsp_speculator_name,Mentalidad de rebaño
-dsp_speculator_description,Todos los eventos que afectan al precio aumentan sus efectos un 50%.
+dsp_speculator_description,Cada modificación de precio de los eventos aumenta un 5%.
 dsp_picky_customers_name,Surtido deslumbrante
 dsp_picky_customers_description,Los clientes hacen más peticiones inusuales.
 dsp_harsh_bargain_name,Intimidar a los clientes

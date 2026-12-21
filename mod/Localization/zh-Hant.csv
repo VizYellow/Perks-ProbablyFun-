@@ -40,10 +40,12 @@ dsp_newspaper_recipe_tooltip_flux,助熔劑（基礎）：實用的添加劑，�
 dsp_newspaper_recipe_tooltip_yeast,合成酵母：一種非法物質，可以用來代替酵母，以極其廉價的方式生產帶有輕微致癌性的酒。只需加水即可。
 dsp_mortgage_description,開局以7000債務買下店鋪。\n警告：極其困難的開局
 dsp_self_built_name,自建房
-dsp_self_built_description,初始擁有店鋪，但是供電和清潔服務的基礎費用變為20信用點。你需要2000信用點處理房產糾紛以獲得房產證。（費用受到難度加成）
-dsp_selfbuilt_dispute_paid,這是2000信用點，房產證歸我了。
-dsp_selfbuilt_dispute_choice,處理房產糾紛（2000）
-dsp_selfbuilt_dispute_poor,現金不足 2000，未能處理房產糾紛。
+dsp_self_built_description,初始擁有店鋪，但是供電和清潔服務的基礎費用變為20信用點。你需要2000信用點處理房產糾紛以獲得房產證。費用受到難度影響。
+dsp_privilege_name,特權
+dsp_privilege_description,開局額外獲得30點上層區聲望和治安部聲望。\n每點上層區聲望降低0.5%房租和購房費用。\n每點治安部聲望降低0.5%證據和調查進度獲得。
+dsp_selfbuilt_dispute_paid,這是{0}信用點，房產證歸我了。
+dsp_selfbuilt_dispute_choice,處理房產糾紛（{0}）
+dsp_selfbuilt_dispute_poor,現金不足 {0}，未能處理房產糾紛。
 dsp_cellar_name,天然酒窖
 dsp_wild_favor_description,"開局解鎖王爾德的電話並獲得300點王爾德的恩惠。"
 dsp_wild_favor_name,王爾德的人情
@@ -145,7 +147,7 @@ dsp_foreknowledge_log,消息靈通：已知的排期事件：X
 dsp_foreknowledge_odds,普通事件：明天有 X% 的機率出現一件
 dsp_foreknowledge_none,"消息靈通：目前沒有排期事件。"
 dsp_speculator_name,羊群效應
-dsp_speculator_description,所有價格影響事件的效果增加50%。
+dsp_speculator_description,事件帶來的每條價格修正提高5%。
 dsp_picky_customers_name,琳琅滿目
 dsp_picky_customers_description,顧客會提出更多偏門要求。
 dsp_harsh_bargain_name,店大欺客

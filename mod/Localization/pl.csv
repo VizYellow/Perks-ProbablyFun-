@@ -41,10 +41,12 @@ dsp_newspaper_recipe_tooltip_flux,"Topnik (podstawowy): praktyczny dodatek, któ
 dsp_newspaper_recipe_tooltip_yeast,"Drożdże syntetyczne: nielegalna substancja, która zastępuje drożdże i pozwala bardzo tanio warzyć lekko rakotwórcze wino. Potrzebuje tylko wody."
 dsp_mortgage_description,Kupujesz sklep na starcie z długiem 7000 kredytów.\nOstrzeżenie: niezwykle trudny start
 dsp_self_built_name,"Własna budowa"
-dsp_self_built_description,"Od początku jesteś właścicielem lokalu, ale podstawowy koszt prądu i sprzątania wynosi 20 kredytów. Potrzebujesz 2000 kredytów, aby rozstrzygnąć spór o nieruchomość i otrzymać akt własności. (Koszty są zależne od trudności.)"
-dsp_selfbuilt_dispute_paid,Masz 2000 kredytów. Akt własności jest mój.
-dsp_selfbuilt_dispute_choice,Rozstrzygnij spór o nieruchomość (2000)
-dsp_selfbuilt_dispute_poor,Za mało gotówki, by rozstrzygnąć spór o nieruchomość (2000).
+dsp_self_built_description,"Od początku jesteś właścicielem lokalu, ale podstawowy koszt prądu i sprzątania wynosi 20 kredytów. Potrzebujesz 2000 kredytów, aby rozstrzygnąć spór o nieruchomość i otrzymać akt własności. Koszty są zależne od trudności."
+dsp_privilege_name,Przywilej
+dsp_privilege_description,"Na start otrzymujesz 30 dodatkowych punktów reputacji Górnej Dzielnicy i 30 punktów reputacji Departamentu Bezpieczeństwa.\nKażdy punkt reputacji Górnej Dzielnicy obniża czynsz i koszt zakupu lokalu o 0,5%.\nKażdy punkt reputacji Departamentu Bezpieczeństwa obniża zdobywane dowody i postęp śledztwa o 0,5%."
+dsp_selfbuilt_dispute_paid,Masz {0} kredytów. Akt własności jest mój.
+dsp_selfbuilt_dispute_choice,Rozstrzygnij spór o nieruchomość ({0})
+dsp_selfbuilt_dispute_poor,Za mało gotówki, by rozstrzygnąć spór o nieruchomość ({0}).
 dsp_cellar_name,Naturalna piwnica z winem
 dsp_wild_favor_description,"Telefon Wilda jest odblokowany od początku, a ty zyskujesz 300 Przychylności Wilda."
 dsp_wild_favor_name,"Przychylność Wilda"
@@ -146,7 +148,7 @@ dsp_foreknowledge_log,Zaplanowane wydarzenia: Dobrze poinformowany: wydarzenia n
 dsp_foreknowledge_odds,"Zwykłe wydarzenie: X% szans, że jutro się pojawi"
 dsp_foreknowledge_none,"Brak zaplanowanych wydarzeń. Dobrze poinformowany: na jutro nic nie zaplanowano."
 dsp_speculator_name,Mentalność stada
-dsp_speculator_description,Wszystkie wydarzenia wpływające na ceny mają efekty zwiększone o 50%.
+dsp_speculator_description,Każda modyfikacja ceny z wydarzenia jest zwiększana o 5%.
 dsp_picky_customers_name,Oszałamiający wybór
 dsp_picky_customers_description,Klienci mają więcej nietypowych wymagań.
 dsp_harsh_bargain_name,Zastraszanie klientów

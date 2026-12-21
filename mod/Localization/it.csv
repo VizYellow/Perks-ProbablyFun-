@@ -41,10 +41,12 @@ dsp_newspaper_recipe_tooltip_flux,"Agente flussante (base): un additivo pratico 
 dsp_newspaper_recipe_tooltip_yeast,"Lievito sintetico: una sostanza illegale che può sostituire il lievito per produrre a pochissimo prezzo un vino leggermente cancerogeno. Basta solo acqua."
 dsp_mortgage_description,Compri il negozio all'inizio con un debito di 7000 crediti.\nAvvertimento: un inizio estremamente difficile
 dsp_self_built_name,"Costruito da sé"
-dsp_self_built_description,"Sei proprietario dell'immobile fin dall'inizio, ma il costo base di elettricità e pulizia diventa di 20 crediti. Ti servono 2000 crediti per risolvere la disputa immobiliare e ottenere l'atto. (I costi sono influenzati dalla difficoltà.)"
-dsp_selfbuilt_dispute_paid,Ecco 2000 crediti. L'atto è mio.
-dsp_selfbuilt_dispute_choice,Risolvi la disputa immobiliare (2000)
-dsp_selfbuilt_dispute_poor,Contanti insufficienti per risolvere la disputa immobiliare (2000).
+dsp_self_built_description,"Sei proprietario dell'immobile fin dall'inizio, ma il costo base di elettricità e pulizia diventa di 20 crediti. Ti servono 2000 crediti per risolvere la disputa immobiliare e ottenere l'atto. I costi sono influenzati dalla difficoltà."
+dsp_privilege_name,Privilegio
+dsp_privilege_description,"Inizi con 30 punti extra di reputazione della Zona Alta e 30 del Dipartimento della Sicurezza.\nOgni punto di reputazione della Zona Alta riduce l'affitto e il costo d'acquisto dell'immobile dello 0,5%.\nOgni punto di reputazione del Dipartimento della Sicurezza riduce dello 0,5% le prove e i progressi d'indagine che ottieni."
+dsp_selfbuilt_dispute_paid,Ecco {0} crediti. L'atto è mio.
+dsp_selfbuilt_dispute_choice,Risolvi la disputa immobiliare ({0})
+dsp_selfbuilt_dispute_poor,Contanti insufficienti per risolvere la disputa immobiliare ({0}).
 dsp_cellar_name,Cantina naturale
 dsp_wild_favor_description,"Il telefono di Wilde è sbloccato fin dall'inizio e ottieni 300 di favore di Wilde."
 dsp_wild_favor_name,"Favore di Wilde"
@@ -146,7 +148,7 @@ dsp_foreknowledge_log,Eventi programmati: Ben informato: eventi di domani: X
 dsp_foreknowledge_odds,Evento comune: X% di probabilità che ne accada uno domani
 dsp_foreknowledge_none,"Al momento nessun evento programmato. Ben informato: niente in programma per domani."
 dsp_speculator_name,Mentalità del gregge
-dsp_speculator_description,Tutti gli eventi che influenzano i prezzi hanno effetti aumentati del 50%.
+dsp_speculator_description,Ogni modifica di prezzo degli eventi aumenta del 5%.
 dsp_picky_customers_name,Varietà sfavillante
 dsp_picky_customers_description,I clienti fanno più richieste insolite.
 dsp_harsh_bargain_name,Spadroneggia con i clienti

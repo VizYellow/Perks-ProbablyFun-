@@ -40,10 +40,12 @@ dsp_newspaper_recipe_tooltip_flux,助熔剂（基础）：实用的添加剂，�
 dsp_newspaper_recipe_tooltip_yeast,合成酵母：一种非法物质，可以用来代替酵母，以极其廉价的方式生产带有轻微致癌性的酒。只需加水即可。
 dsp_mortgage_description,开局以7000债务买下店铺。\n警告：极其困难的开局
 dsp_self_built_name,自建房
-dsp_self_built_description,初始拥有店铺，但是供电和清洁服务的基础费用变为20信用点。你需要2000信用点处理房产纠纷以获得房产证。（费用受到难度加成）
-dsp_selfbuilt_dispute_paid,这是2000信用点，房产证归我了。
-dsp_selfbuilt_dispute_choice,处理房产纠纷（2000）
-dsp_selfbuilt_dispute_poor,现金不足 2000，未能处理房产纠纷。
+dsp_self_built_description,初始拥有店铺，但是供电和清洁服务的基础费用变为20信用点。你需要2000信用点处理房产纠纷以获得房产证。费用受到难度影响。
+dsp_privilege_name,特权
+dsp_privilege_description,开局额外获得30点上层区声望和治安部声望。\n每点上层区声望降低0.5%房租和购房费用。\n每点治安部声望降低0.5%证据和调查进度获得。
+dsp_selfbuilt_dispute_paid,这是{0}信用点，房产证归我了。
+dsp_selfbuilt_dispute_choice,处理房产纠纷（{0}）
+dsp_selfbuilt_dispute_poor,现金不足 {0}，未能处理房产纠纷。
 dsp_cellar_name,天然酒窖
 dsp_wild_favor_description,"开局解锁王尔德的电话并获得300点王尔德的恩惠。"
 dsp_wild_favor_name,王尔德的人情
@@ -145,7 +147,7 @@ dsp_foreknowledge_log,消息灵通：已知的排期事件：X
 dsp_foreknowledge_odds,普通事件：明天有 X% 的概率出现一件
 dsp_foreknowledge_none,"消息灵通：目前没有排期事件。"
 dsp_speculator_name,羊群效应
-dsp_speculator_description,所有价格影响事件的效果增加50%。
+dsp_speculator_description,事件带来的每条价格修正提高5%。
 dsp_picky_customers_name,琳琅满目
 dsp_picky_customers_description,顾客会提出更多偏门要求。
 dsp_harsh_bargain_name,店大欺客

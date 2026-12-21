@@ -426,7 +426,9 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 自建房：**买断价固定 2000**（owner 2026-11-16 定稿）。
+        /// 自建房买断价基础值 = **2000**，按 `SelfBuiltCostFactor()` 的同一难度系数放大
+        /// （owner 2026-12-21 中午定稿：舒适/标准 2000、困难 3000、挑战 4000）：
+        ///   系数 → 舒适 1 / 标准 1 / 困难 1.5 / 挑战 2 ⇒ 2000 / 2000 / 3000 / 4000。
         ///
         /// 为什么要在 `GetStoreBuyPrice()` 上动：买断结局那一笔钱就是它算的 ——
         /// `CanBuyOutStore()`（PlayerStore.cs:3946-3953）比现金、`BuyOutStore()`（:3964-3973）扣款、
@@ -435,10 +437,11 @@ namespace TraitsProbablyFun
         ///
         /// ⚠ 只改「总价」这条（`applyDownPayment == false`）。房贷那条分支不要拦：
         /// 原版里 `GetStoreBuyPrice(applyDownPayment: true)` 的实现是 `GetStoreBuyPrice() - GetMortgageDownPayment()`，
-        /// 内层那次调用也会走这个后置 → 拿到 2000，外层再减首付 → 「总价 2000 / 首付 500 / 余 1500」
+        /// 内层那次调用也会走这个后置 → 拿到 2000×难度系数，外层再减首付（同样按折后总价算）
         /// 三个数天然自洽。要是连外层一起盖成 2000，房贷面板就会自相矛盾。
         /// </summary>
-        internal const int SelfBuiltBuyPrice = 2000;
+        internal const int SelfBuiltBuyPriceBase = 2000;
+        internal static int SelfBuiltBuyPrice() => SelfBuiltScaled(SelfBuiltBuyPriceBase);
 
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetStoreBuyPrice))]
         internal static class SelfBuiltBuyPricePatch
@@ -446,7 +449,7 @@ namespace TraitsProbablyFun
             private static void Postfix(bool applyDownPayment, ref int __result)
             {
                 if (applyDownPayment) return;
-                if (StartingOptions.Has(StartingOptions.PerkSelfBuilt)) __result = SelfBuiltBuyPrice;
+                if (StartingOptions.Has(StartingOptions.PerkSelfBuilt)) __result = SelfBuiltBuyPrice();
             }
         }
 
@@ -463,8 +466,10 @@ namespace TraitsProbablyFun
         ///   1) 现金不足时原来是**静默 return**：玩家点了没任何反应，还以为已经付了 2000。现在明确提示。
         ///   2) 贩卖机推销房东（第 43/57/71/85 天）原本**没有**这个 2000 选项 —— 自建房玩家想办证
         ///      只能等收租日（每 7 天）的房东，遇到贩卖机房东时干瞪眼。现在两个房东都能办。
+        ///   · 2026-12-21：基础费 2000 也按 `SelfBuiltCostFactor()` 放大 ⇒ 2000 / 2000 / 3000 / 4000。
         /// </summary>
-        internal const int SelfBuiltDisputeCost = 2000;
+        internal const int SelfBuiltDisputeCostBase = 2000;
+        internal static int SelfBuiltDisputeCost() => SelfBuiltScaled(SelfBuiltDisputeCostBase);
 
         private static void AddDisputeChoice(StoreClient client, string reason)
         {
@@ -552,7 +557,7 @@ namespace TraitsProbablyFun
                 if (!StartingOptions.Has(StartingOptions.PerkSelfBuilt)) return;
 
                 var done = new Dialogue();
-                try { done.SetText("PLAYER", Txt.Get("dsp_selfbuilt_dispute_paid")); } catch { }
+                try { done.SetText("PLAYER", Txt.Get("dsp_selfbuilt_dispute_paid").Replace("{0}", SelfBuiltDisputeCost().ToString())); } catch { }
 
                 // 2026-11-29：marker 必须是注册过的物品 id（未注册时 DirectoryMaster.Item 返回 null，
                 //   AddChoice 直接静默跳过、选项永不显示）。注册失败时兜底用原版 deed。
@@ -560,7 +565,7 @@ namespace TraitsProbablyFun
                 if (icon == null) icon = DirectoryMaster.Item("deed");
                 host.AddChoice(
                     icon,
-                    Txt.Get("dsp_selfbuilt_dispute_choice"),
+                    Txt.Get("dsp_selfbuilt_dispute_choice").Replace("{0}", SelfBuiltDisputeCost().ToString()),
                     "",
                     done,
                     delegate
@@ -569,21 +574,22 @@ namespace TraitsProbablyFun
                         {
                             var s2 = PlayerStore.Instance;
                             if (s2 == null || s2.IsPropertyPaid) return;
-                            if (s2.playerCash < SelfBuiltDisputeCost)
+                            int disputeCost = SelfBuiltDisputeCost();
+                            if (s2.playerCash < disputeCost)
                             {
-                                try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_selfbuilt_dispute_poor")); } catch { }
+                                try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_selfbuilt_dispute_poor").Replace("{0}", disputeCost.ToString())); } catch { }
                                 DiagSwitch.Log(Plugin.LogTag + " 自建房：现金不足（" + s2.playerCash + " < "
-                                          + SelfBuiltDisputeCost + "），未付款");
+                                          + disputeCost + "），未付款");
                                 return;
                             }
-                            s2.playerCash -= SelfBuiltDisputeCost;
+                            s2.playerCash -= disputeCost;
                             s2.IsPropertyPaid = true;
                             s2.rentValue = 0;
                             s2.startingRent = 0;
                             s2.temporaryRent = 0;
                             try { s2.AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("deed"), isOwend: true); }
                             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 自建房：发放房产证失败 " + e.Message); }
-                            DiagSwitch.Log(Plugin.LogTag + " 自建房：支付 " + SelfBuiltDisputeCost
+                            DiagSwitch.Log(Plugin.LogTag + " 自建房：支付 " + disputeCost
                                       + " 处理房产纠纷 → 已持有房产（IsPropertyPaid=true）+ 房产证已放到中间柜台，本局继续");
                             try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
                         }
@@ -597,7 +603,7 @@ namespace TraitsProbablyFun
                         try
                         {
                             var s3 = PlayerStore.Instance;
-                            return s3 != null && !s3.IsPropertyPaid && s3.playerCash >= SelfBuiltDisputeCost;
+                            return s3 != null && !s3.IsPropertyPaid && s3.playerCash >= SelfBuiltDisputeCost();
                         }
                         catch { return false; }
                     });
@@ -708,11 +714,18 @@ namespace TraitsProbablyFun
             catch { return 1.0; }
         }
 
-        private static int SelfBuiltCost()
+        /// <summary>
+        /// 自建房所有「固定基础价」共用的难度缩放：基础值 × `SelfBuiltCostFactor()`，四舍五入取整
+        /// （MidpointRounding.AwayFromZero）。当前用在三处：供电/清洁（20 → 20/20/30/40）、
+        /// 买断价（2000 → 2000/2000/3000/4000）、房产纠纷费（2000 → 2000/2000/3000/4000）。
+        /// </summary>
+        private static int SelfBuiltScaled(int baseCost)
         {
-            double v = SelfBuiltServiceCost * SelfBuiltCostFactor();
+            double v = baseCost * SelfBuiltCostFactor();
             return (int)Math.Round(v, MidpointRounding.AwayFromZero);
         }
+
+        private static int SelfBuiltCost() => SelfBuiltScaled(SelfBuiltServiceCost);
 
         private static int SelfBuiltPowerCost() => SelfBuiltCost();
 
@@ -1045,9 +1058,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
-
 
 
 

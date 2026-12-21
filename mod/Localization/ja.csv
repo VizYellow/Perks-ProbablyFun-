@@ -41,10 +41,12 @@ dsp_newspaper_recipe_tooltip_flux,"融剤（ベーシック）：精錬時に使
 dsp_newspaper_recipe_tooltip_yeast,"合成イースト：イーストの代わりに使える違法物質。ごく安価に、わずかに発がん性のある酒を造れる。必要なのは水だけ。"
 dsp_mortgage_description,開始時に7000クレジットの借金で店を買い取る。\n警告：極めて困難なスタート
 dsp_self_built_name,"自前物件"
-dsp_self_built_description,最初から店舗の所有権を持つが、電力と清掃サービスの基本費用は20クレジットになる。不動産紛争を解決して権利書を得るには2000クレジットが必要。（費用は難易度の影響を受ける）
-dsp_selfbuilt_dispute_paid,ここに2000クレジット。権利書はもらった。
-dsp_selfbuilt_dispute_choice,不動産紛争を解決する（2000）
-dsp_selfbuilt_dispute_poor,現金が足りず、不動産紛争（2000）を解決できない。
+dsp_self_built_description,最初から店舗の所有権を持つが、電力と清掃サービスの基本費用は20クレジットになる。不動産紛争を解決して権利書を得るには2000クレジットが必要。費用は難易度の影響を受ける。
+dsp_privilege_name,特権
+dsp_privilege_description,開始時に上層区の評判と治安部の評判を追加で30獲得する。\n上層区の評判1ポイントにつき、家賃と店舗購入費が0.5%下がる。\n治安部の評判1ポイントにつき、得られる証拠と捜査進捗が0.5%減る。
+dsp_selfbuilt_dispute_paid,ここに{0}クレジット。権利書はもらった。
+dsp_selfbuilt_dispute_choice,不動産紛争を解決する（{0}）
+dsp_selfbuilt_dispute_poor,現金が足りず、不動産紛争（{0}）を解決できない。
 dsp_cellar_name,天然ワインセラー
 dsp_wild_favor_description,"ワイルドの電話が最初から解放され、ワイルドの恩寵を300獲得する。"
 dsp_wild_favor_name,"ワイルドの恩寵"
@@ -146,7 +148,7 @@ dsp_foreknowledge_log,予定イベント：情報通：明日のイベント：X
 dsp_foreknowledge_odds,通常イベント：明日X%の確率で発生
 dsp_foreknowledge_none,"現在予定されているイベントはない。情報通：明日の予定はない。"
 dsp_speculator_name,群集心理
-dsp_speculator_description,価格に影響するすべてのイベントの効果が50%増える。
+dsp_speculator_description,イベントによる価格修正が1件ごとに5%増える。
 dsp_picky_customers_name,目移りする品揃え
 dsp_picky_customers_description,客はより珍しい要求を出してくる。
 dsp_harsh_bargain_name,客を泣かせる

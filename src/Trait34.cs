@@ -11,7 +11,7 @@ namespace TraitsProbablyFun
     internal static class Trait34
     {
         // =====================================================================================
-    // ① 囤货居奇 dsp_corner_market（cost=4，绿：只吃「对我们有利」的事件价格修正；owner 2026-12-20 削弱为 -4）
+    // ① 囤货居奇 dsp_corner_market（cost=3，绿：只吃「对我们有利」的事件价格修正；owner 2026-12-20 削弱为 -4，2026-12-21 中午再调为 -3）
         //
         // 事件价格修正的唯一数据源 = `StoreEvent.negociationDatas`（`List<NegociationData>`，
         // 每项 itemType + value%，StoreEvent.cs:65）。真实价格走 `GameItem.GetCurrentValue(...)`

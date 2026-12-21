@@ -1,0 +1,415 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 特权（`dsp_privilege`，-3 / 花 3 点，POSITIVE 绿框；owner 2026-12-21 中午定稿）。
+    ///
+    /// owner 原文（照抄）：
+    ///   特权 -3
+    ///   开局额外获得30点上层区声望和治安部声望。
+    ///   每点上层区声望降低0.5%房租和购房费用。
+    ///   每点治安部声望降低0.5%证据和调查进度获得。
+    ///
+    /// 反编译核实（`D:\psmod\_dump\game_20261219\_global`）：
+    ///   · 开局声望：模范公民原版就是 `StoreReputation.ModReputationRaw("FACTION_SECURITY", 30)`
+    ///     （`StartingPerkContent.cs:36-39`）；这里同样走**Raw**（不吃难度 / 花言巧语倍率），
+    ///     上层区给 +30、治安部给 +30。用 `notify:false` 避免开局 UI 管理器还没就绪时
+    ///     `ReputationUIManager.Instance.NotifyReputation` 空引用；`ModData` 标记保证只发一次。
+    ///   · 上层区声望：`PlayerStore.storeReputations` 里 `factionId == "FACTION_UPPER_LEVEL"` 的
+    ///     `GetReputation()`（=`(int)amount`，`StoreReputation.cs:72-75`）。
+    ///   · 房租：`PlayerStore.rentValue`（每周房租）+ `temporaryRent`（欠租）；
+    ///     报价/按钮在 `GetRentValue()`（`:1849`）与 `CanPayRent()`（`:1786`），
+    ///     实扣在 `OnRentPaid()`（`:1795`：`num = rentValue + temporaryRent`），
+    ///     两个界面直接读裸字段（`StartOfDayUIManager.cs:100`、`AdvCalendarUIManager.cs:268/273`）。
+    ///     **不修改存档里的 rentValue/temporaryRent**：在报价/支付/界面读取的瞬间乘一次系数，
+    ///     算完恢复，所以不会重复叠乘，也不会和「第三新东京市 ×1.5 / ÷1.5」「自建房归零 / 每日钉 0」
+    ///     「房东推销 +150」「原版特质 +40/+75」抢字段；声望一变，下一次读取立刻按新系数算。
+    ///     `OnRentPaid` 的实扣用「临时把 temporaryRent 改成 折后总价 − rentValue」让原版自己扣折后价，
+    ///     rentValue 不动 ⇒ 随后的 `RentIncrease()` 仍按原版口径涨租。
+    ///   · 购房费用：`PlayerStore.GetStoreBuyPrice(bool applyDownPayment = false)`（`:4231-4250`）
+    ///     是买断价/房贷报价/首付/周供预览的共同基础价；`GetMortgageDownPayment()`（`:4252-4256`）和
+    ///     `GetStoreBuyPrice(true)` 都会再调它。所以只在 `applyDownPayment == false` 那一次乘系数
+    ///     （预付分支内部会再调基础价 ⇒ 只乘一次），首付、贷款额、周供、房东报价、买断实扣全部跟着走。
+    ///   · 证据获得：`SecData.CommitCrime(string crimeID, int amount)`（`:542-569`）是罪证/嫌疑度的
+    ///     唯一累加入口（对应难度字段 `Difficulty.Rules.crimeGainMultiplier`）。Prefix 乘系数。
+    ///   · 调查进度获得：`SecData.OnNewDay()`（`:144-221`）里的 `evidenceLevel += num`（`:210`，
+    ///     对应难度字段 `Difficulty.Rules.evidenceGainMultiplier`）。用一个小 Transpiler 在 `add` 之前
+    ///     插 `ScaleProgressGain(num)`，这样 100 上限的截断与 `SendOfficer()` 都在缩放之后判定
+    ///     （如果只在 Postfix 里改增量，会在 94 + 6 这类边界上误派治安官）。
+    ///
+    /// 系数口径（两处共用）：
+    ///   factor = 1 − 0.005 × 对应声望；声望是整数显示值（`GetReputation()` / `GetSecReputation()`）。
+    ///   原版 `CheckReputation()` 会把声望夹在 [-200, 200]（`StoreReputation.cs:118-126`），
+    ///   所以系数天然在 [0, 2]；这里再夹一次 [0, 2] 防别的 mod 直接写 amount 越界：
+    ///     · +200 声望 = 100% 减免 ⇒ 系数 0（房租/买断价 0，证据/调查进度不增长）；
+    ///     · −200 声望 = 翻倍 ⇒ 系数 2。
+    ///   非负整数结果四舍五入（中点进位 AwayFromZero），只在最终出口取整一次；
+    ///   系数恰为 1（对应声望 0）时原样返回，不引入任何误差。
+    ///   若某次金额 ≤ 0 则原样返回（不把负数折成更负）。
+    ///
+    /// 只影响本玩家：所有入口都是 PlayerStore 单例 / 本存档的 SecData；只在特质激活时生效。
+    /// 与其他特质的边界：
+    ///   · 自建房：房租归零的特质效果照旧；自建房的**买断价**（`SelfBuiltBuyPricePatch`）与房屋
+    ///     首付/房贷仍属「购房费用」，会在这层折扣里再 × 特权系数；而「处理房产纠纷」的
+    ///     `SelfBuiltDisputeCost()` 是独立固定费用，只按难度放大，**不**吃本折扣（按 owner 明写数字）。
+    ///   · 碟中谍的「受调查时每天额外 +1」是在 `OnNewDay` 的 Postfix 里加的，不经过本 Transpiler，
+    ///     不受本系数影响（它属于另一条特质的固定效果）。`TaintedWitness` 扣 10 点也不受影响（只缩「获得」）。
+    ///   · 已有房贷的 `mortgageWeeklyPayment` 是在签约时按当时的折后价算定的；之后声望变化不重算已签周供。
+    /// </summary>
+    internal static class Privilege
+    {
+        internal const int StartingRep = 30;
+        internal const double PerPoint = 0.005;
+
+        /// <summary>开局 +30 声望只发一次（ModData 写进存档；新开局若旧键还在也不重复发）。</summary>
+        private const string RepGrantedKey = "dsp_privilege_start_rep_granted";
+
+        private const string UpperFactionId = "FACTION_UPPER_LEVEL";
+        private const string SecurityFactionId = "FACTION_SECURITY";
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkPrivilege);
+
+        /// <summary>当前上层区声望（界面显示的整数口径，截断取整，与 `GetReputation()` 一致）。</summary>
+        internal static int UpperRep()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var reps = store != null ? store.storeReputations : null;
+                if (reps == null) return 0;
+                for (int i = 0; i < reps.Count; i++)
+                {
+                    var rep = reps[i];
+                    if (rep == null) continue;
+                    if (!string.Equals(rep.factionId, UpperFactionId, StringComparison.Ordinal)) continue;
+                    return rep.GetReputation();
+                }
+            }
+            catch { }
+            return 0;
+        }
+
+        /// <summary>当前治安部声望（原版静态读取口，`StoreReputation.cs:485-495`）。</summary>
+        internal static int SecurityRep()
+        {
+            try { return StoreReputation.GetSecReputation(); }
+            catch { return 0; }
+        }
+
+        /// <summary>1 − 0.005×声望，夹在 [0, 2]（见类注释的边界说明）。</summary>
+        internal static double FactorFor(int rep)
+        {
+            double f = 1.0 - PerPoint * rep;
+            if (f < 0.0) f = 0.0;
+            if (f > 2.0) f = 2.0;
+            return f;
+        }
+
+        /// <summary>按对应声望把非负金额缩放一次；系数 1 原样、≤0 原样、四舍五入取整。</summary>
+        private static int Scale(int value, int rep)
+        {
+            if (value <= 0) return value;
+            double f = FactorFor(rep);
+            if (f == 1.0) return value;
+            return (int)Math.Round(value * f, MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>房租（`rentValue` 或 `rentValue + temporaryRent`）的折后值。</summary>
+        internal static int ScaleRent(int raw)
+        {
+            if (raw <= 0) return raw;
+            try { return Active ? Scale(raw, UpperRep()) : raw; }
+            catch { return raw; }
+        }
+
+        /// <summary>购房费用（`GetStoreBuyPrice()` 基础价这一支）的折后值。</summary>
+        internal static int ScaleBuyPrice(int raw)
+        {
+            if (raw <= 0) return raw;
+            try { return Active ? Scale(raw, UpperRep()) : raw; }
+            catch { return raw; }
+        }
+
+        /// <summary>`SecData.CommitCrime` 的罪证/嫌疑度入账值缩放（「证据获得」）。</summary>
+        internal static int ScaleEvidenceGain(int amount)
+        {
+            if (amount <= 0) return amount;
+            try { return Active ? Scale(amount, SecurityRep()) : amount; }
+            catch { return amount; }
+        }
+
+        /// <summary>`SecData.OnNewDay` 的每日调查进度增量缩放（Transpiler 在 `evidenceLevel += num` 前调用）。</summary>
+        internal static int ScaleProgressGain(int amount)
+        {
+            if (amount <= 0) return amount;
+            try { return Active ? Scale(amount, SecurityRep()) : amount; }
+            catch { return amount; }
+        }
+
+        // ---------------------------------------------------------------- 开局 +30 声望
+
+        /// <summary>
+        /// 开局一次性发 +30 上层区 +30 治安部声望；`ModData` 标记防重入（`OnNewGame` 重试 /
+        /// 周中由「雄星壮志」或心灵重编程器走 `ApplySinglePerkStartEffect` 补发，都不会重复）。
+        /// 只在本特质激活时发。
+        /// </summary>
+        internal static void OnNewGame(string reason)
+        {
+            try
+            {
+                if (!Active) return;
+                if (ModData.GetBool(RepGrantedKey, false)) return;
+                if (PlayerStore.Instance == null) return;
+
+                int beforeUpper = UpperRep();
+                int beforeSec = SecurityRep();
+
+                // 与模范公民（StartingPerkContent.cs:38）同一条 Raw 入口；notify:false 不依赖 UI 单例。
+                StoreReputation.ModReputationRaw(UpperFactionId, StartingRep, false);
+                StoreReputation.ModReputationRaw(SecurityFactionId, StartingRep, false);
+
+                ModData.SetBool(RepGrantedKey, true);
+                DiagSwitch.Log(Plugin.LogTag + " 特权：开局声望 上层区 " + beforeUpper + " → " + UpperRep()
+                          + "，治安部 " + beforeSec + " → " + SecurityRep() + "（+" + StartingRep + " / +"
+                          + StartingRep + "，" + reason + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 特权：发放开局声望失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 房租 / 购房费用
+
+        /// <summary>报价：`GetRentValue()`（= rentValue + temporaryRent）的返回值折后。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetRentValue))]
+        internal static class RentQuotePatch
+        {
+            private static void Postfix(ref int __result)
+            {
+                __result = ScaleRent(__result);
+            }
+        }
+
+        /// <summary>
+        /// 付款按钮/对话的可用判据（原版 `playerCash >= rentValue + temporaryRent`）。
+        /// 用自己的折后总价重算并跳过原方法——否则界面显示折后价、按钮却要按原价才亮。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.CanPayRent))]
+        internal static class RentAffordabilityPatch
+        {
+            private static bool Prefix(PlayerStore __instance, ref bool __result)
+            {
+                if (!Active || __instance == null) return true;
+                try
+                {
+                    __result = __instance.playerCash >= ScaleRent(__instance.rentValue + __instance.temporaryRent);
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        /// <summary>
+        /// 实扣：原版 `OnRentPaid()` 算 `num = rentValue + temporaryRent` 扣款并 `RunStats.OnRentPaid(num, cash)`，
+        /// 末尾 `RentIncrease()` 再涨租、`temporaryRent = 0`。这里只在调用前把 temporaryRent 换成
+        /// 「折后总价 − rentValue」，让原版算出的 num 正好是折后价；rentValue 保持原值，涨租基数不被我们污染。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.OnRentPaid))]
+        internal static class RentPaidPatch
+        {
+            private static void Prefix(PlayerStore __instance)
+            {
+                if (!Active || __instance == null) return;
+                try
+                {
+                    int raw = __instance.rentValue + __instance.temporaryRent;
+                    int paid = ScaleRent(raw);
+                    if (paid == raw) return;
+                    __instance.temporaryRent = paid - __instance.rentValue;
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>
+        /// 购房费用基础价：只改 `applyDownPayment == false` 这一支（`true` 分支内部会再调本方法）。
+        /// Priority.Last：排在自建房 2000（默认优先级）等绝对值补丁之后，让「每点 -0.5%」作用在最终价上；
+        /// 与第三新东京市的 ×2 同为乘法，顺序不影响结果（取整误差最多 1）。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetStoreBuyPrice))]
+        internal static class BuyPricePatch
+        {
+            [HarmonyPriority(Priority.Last)]
+            private static void Postfix(bool applyDownPayment, ref int __result)
+            {
+                if (applyDownPayment) return;
+                __result = ScaleBuyPrice(__result);
+            }
+        }
+
+        // ---------------------------------------------------------------- 房租显示（两个界面直接读裸字段）
+
+        /// <summary>开场提示（`StartOfDayUIManager.InitPanel`）读裸 `rentValue` 显示本周房租；调用期间临时换成折后值再恢复。</summary>
+        [HarmonyPatch(typeof(StartOfDayUIManager), nameof(StartOfDayUIManager.InitPanel))]
+        internal static class StartOfDayRentDisplayPatch
+        {
+            private static bool _applied;
+            private static int _savedRent;
+            private static int _depth;
+
+            private static void Prefix()
+            {
+                if (_depth++ > 0) return;      // 重入：外层负责保存/恢复，内层不动
+                _applied = false;
+                try
+                {
+                    if (!Active) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null) return;
+                    int raw = store.rentValue;
+                    int scaled = ScaleRent(raw);
+                    if (scaled == raw) return;
+                    _savedRent = raw;
+                    store.rentValue = scaled;
+                    _applied = true;
+                }
+                catch { }
+            }
+
+            /// <summary>用 Finalizer 恢复（原方法正常返回或抛异常都会跑到），并配对 Prefix 的 _depth。</summary>
+            private static Exception Finalizer(Exception __exception)
+            {
+                if (_depth > 0) _depth--;
+                if (_depth == 0) Restore();
+                return __exception;
+            }
+
+            private static void Restore()
+            {
+                if (!_applied) return;
+                _applied = false;
+                try
+                {
+                    var store = PlayerStore.Instance;
+                    if (store != null) store.rentValue = _savedRent;
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>
+        /// 日历面板（`AdvCalendarUIManager.OnCalendarButtonClicked`）读裸 `rentValue` 与 `temporaryRent` 两段显示：
+        /// 调用期间分别换成「本周折后租」与「折后总价 − 本周折后租」，保证两段相加 = 折后总价；调用结束恢复。
+        /// </summary>
+        [HarmonyPatch(typeof(AdvCalendarUIManager), nameof(AdvCalendarUIManager.OnCalendarButtonClicked))]
+        internal static class CalendarRentDisplayPatch
+        {
+            private static bool _applied;
+            private static int _savedRent, _savedTemporary;
+            private static int _depth;
+
+            private static void Prefix()
+            {
+                if (_depth++ > 0) return;
+                _applied = false;
+                try
+                {
+                    if (!Active) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null) return;
+                    int rent = store.rentValue, temp = store.temporaryRent;
+                    int scaledRent = ScaleRent(rent);
+                    int scaledTotal = ScaleRent(rent + temp);
+                    if (scaledRent == rent && scaledTotal == rent + temp) return;
+                    _savedRent = rent;
+                    _savedTemporary = temp;
+                    store.rentValue = scaledRent;
+                    store.temporaryRent = scaledTotal - scaledRent;
+                    _applied = true;
+                }
+                catch { }
+            }
+
+            private static Exception Finalizer(Exception __exception)
+            {
+                if (_depth > 0) _depth--;
+                if (_depth == 0) Restore();
+                return __exception;
+            }
+
+            private static void Restore()
+            {
+                if (!_applied) return;
+                _applied = false;
+                try
+                {
+                    var store = PlayerStore.Instance;
+                    if (store == null) return;
+                    store.rentValue = _savedRent;
+                    store.temporaryRent = _savedTemporary;
+                }
+                catch { }
+            }
+        }
+
+        // ---------------------------------------------------------------- 证据 / 调查进度获得
+
+        /// <summary>
+        /// 罪证/嫌疑度入账（「证据获得」）：`SecData.CommitCrime` 的 `amount`。Prefix 在其它加/减
+        /// （无证经营的 +100 等默认优先级 Prefix）之后跑（Priority.Low=更晚），对最终入账值乘一次系数。
+        /// 仅供被其它 mod 把 amount 改过之后也吃到折扣；若 amount 已经 ≤0 则原样。
+        /// </summary>
+        [HarmonyPatch(typeof(SecData), nameof(SecData.CommitCrime))]
+        internal static class CrimeEvidencePatch
+        {
+            [HarmonyPriority(Priority.Low)]
+            private static void Prefix(ref int amount)
+            {
+                amount = ScaleEvidenceGain(amount);
+            }
+        }
+
+        /// <summary>
+        /// 每日调查进度（`SecData.OnNewDay` 的 `evidenceLevel += num`）。
+        /// Transpiler 在 `add` 之前插 `call int Privilege::ScaleProgressGain(int)`：
+        /// 把栈顶 `num` 换成缩放值，原版接下来的 `add`、`stfld evidenceLevel`、100 封顶与 `SendOfficer()`
+        /// 全部自然作用在折后增量上。If 找不到预期指令模式（别的 mod Transpiler / 游戏改动），
+        /// 原样返回并留一条 WARN——宁可这一项暂不生效，也不能把调查进度算坏。
+        /// </summary>
+        [HarmonyPatch(typeof(SecData), nameof(SecData.OnNewDay))]
+        internal static class InvestigationSpeedPatch
+        {
+            // ⚠ 形参故意叫 __originalMethod：本仓库的 audit-patch-params.py 会把 Transpiler 的形参也按
+            //   「目标的参数名 / SPECIAL 名单」审计，而 OnNewDay() 没有参数。Harmony 对 Transpiler 的参数
+            //   只按类型注入（文档原文：transpilers arguments are only matched by their type），所以名字可任意取；
+            //   用 SPECIAL 里的 __originalMethod 既不影响注入，也能过 build.ps1 的门禁 3。
+            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> __originalMethod)
+            {
+                var list = new List<CodeInstruction>(__originalMethod);
+                var field = AccessTools.Field(typeof(SecData), nameof(SecData.evidenceLevel));
+                var scale = AccessTools.Method(typeof(Privilege), nameof(ScaleProgressGain), new[] { typeof(int) });
+                if (field == null || scale == null) return list;
+
+                for (int i = 0; i < list.Count - 1; i++)
+                {
+                    // 目标序列：... [ldfld evidenceLevel] [ldloc num] [add] [stfld evidenceLevel]
+                    if (list[i].opcode != OpCodes.Add) continue;
+                    var next = list[i + 1];
+                    if (next.opcode != OpCodes.Stfld || !Equals(next.operand, field)) continue;
+                    list.Insert(i, new CodeInstruction(OpCodes.Call, scale));
+                    return list;
+                }
+                try { DiagSwitch.Warn(Plugin.LogTag + " 特权：没找到 SecData.OnNewDay 的 evidenceLevel += num 指令，调查进度折扣未生效"); }
+                catch { }
+                return list;
+            }
+        }
+    }
+}

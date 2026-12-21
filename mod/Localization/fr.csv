@@ -41,10 +41,12 @@ dsp_newspaper_recipe_tooltip_flux,"Fondant (basique) : un additif pratique qui 
 dsp_newspaper_recipe_tooltip_yeast,"Levure synthétique : une substance illégale qui remplace la levure pour brasser à très bas prix un vin légèrement cancérigène. Il ne lui faut que de l'eau."
 dsp_mortgage_description,Vous achetez le magasin au début contre une dette de 7000 crédits.\nAvertissement : un départ extrêmement difficile
 dsp_self_built_name,"Autoconstruit"
-dsp_self_built_description,"Vous êtes propriétaire des lieux dès le départ, mais le coût de base de l'électricité et de l'entretien passe à 20 crédits. Il vous faut 2000 crédits pour régler le litige immobilier et obtenir l'acte de propriété. (Les coûts sont influencés par la difficulté.)"
-dsp_selfbuilt_dispute_paid,Voici 2000 crédits. L'acte est à moi.
-dsp_selfbuilt_dispute_choice,Régler le litige immobilier (2000)
-dsp_selfbuilt_dispute_poor,Pas assez d'argent pour régler le litige immobilier (2000).
+dsp_self_built_description,"Vous êtes propriétaire des lieux dès le départ, mais le coût de base de l'électricité et de l'entretien passe à 20 crédits. Il vous faut 2000 crédits pour régler le litige immobilier et obtenir l'acte de propriété. Les coûts sont influencés par la difficulté."
+dsp_privilege_name,Privilège
+dsp_privilege_description,"Tu commences avec 30 points de réputation supplémentaires dans la Haute Zone et 30 au Département de la Sécurité.\nChaque point de réputation de la Haute Zone réduit le loyer et le coût d'achat du bien de 0,5 %.\nChaque point de réputation du Département de la Sécurité réduit de 0,5 % les preuves et la progression d'enquête que tu obtiens."
+dsp_selfbuilt_dispute_paid,Voici {0} crédits. L'acte est à moi.
+dsp_selfbuilt_dispute_choice,Régler le litige immobilier ({0})
+dsp_selfbuilt_dispute_poor,Pas assez d'argent pour régler le litige immobilier ({0}).
 dsp_cellar_name,Cave à vin naturelle
 dsp_wild_favor_description,"Le téléphone de Wild est débloqué dès le départ et vous gagnez 300 faveurs de Wild."
 dsp_wild_favor_name,"Faveurs de Wild"
@@ -146,7 +148,7 @@ dsp_foreknowledge_log,Bien informé : événements prévus demain : X
 dsp_foreknowledge_odds,Événement ordinaire : X % de chances qu'il en survienne un demain
 dsp_foreknowledge_none,"Aucun événement prévu pour le moment. Bien informé : rien de prévu demain."
 dsp_speculator_name,Mentalité de troupeau
-dsp_speculator_description,Tous les événements qui influent sur les prix voient leur effet augmenté de 50 %.
+dsp_speculator_description,Chaque modification de prix d'un événement est augmentée de 5 %.
 dsp_picky_customers_name,Étalage éblouissant
 dsp_picky_customers_description,Les clients font davantage de demandes inhabituelles.
 dsp_harsh_bargain_name,Malmener les clients
