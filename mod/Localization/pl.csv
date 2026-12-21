@@ -43,7 +43,7 @@ dsp_mortgage_description,Kupujesz sklep na starcie z długiem 7000 kredytów.\nO
 dsp_self_built_name,"Własna budowa"
 dsp_self_built_description,"Od początku jesteś właścicielem lokalu, ale podstawowy koszt prądu i sprzątania wynosi 20 kredytów. Potrzebujesz 2000 kredytów, aby rozstrzygnąć spór o nieruchomość i otrzymać akt własności. Koszty są zależne od trudności."
 dsp_privilege_name,Przywilej
-dsp_privilege_description,"Na start otrzymujesz 30 dodatkowych punktów reputacji Górnej Dzielnicy i 30 punktów reputacji Departamentu Bezpieczeństwa.\nKażdy punkt reputacji Górnej Dzielnicy obniża czynsz i koszt zakupu lokalu o 0,5%.\nKażdy punkt reputacji Departamentu Bezpieczeństwa obniża zdobywane dowody i postęp śledztwa o 0,5%."
+dsp_privilege_description,"Na start otrzymujesz 30 dodatkowych punktów reputacji Górnej Dzielnicy i 30 punktów reputacji Departamentu Bezpieczeństwa.\nKażdy punkt reputacji Górnej Dzielnicy obniża czynsz i koszt zakupu lokalu o 0,33%.\nKażdy punkt reputacji Departamentu Bezpieczeństwa obniża zdobywane dowody i postęp śledztwa o 0,33%."
 dsp_selfbuilt_dispute_paid,Masz {0} kredytów. Akt własności jest mój.
 dsp_selfbuilt_dispute_choice,Rozstrzygnij spór o nieruchomość ({0})
 dsp_selfbuilt_dispute_poor,Za mało gotówki, by rozstrzygnąć spór o nieruchomość ({0}).

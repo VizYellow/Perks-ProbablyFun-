@@ -43,7 +43,7 @@ dsp_mortgage_description,Vous achetez le magasin au début contre une dette de 7
 dsp_self_built_name,"Autoconstruit"
 dsp_self_built_description,"Vous êtes propriétaire des lieux dès le départ, mais le coût de base de l'électricité et de l'entretien passe à 20 crédits. Il vous faut 2000 crédits pour régler le litige immobilier et obtenir l'acte de propriété. Les coûts sont influencés par la difficulté."
 dsp_privilege_name,Privilège
-dsp_privilege_description,"Tu commences avec 30 points de réputation supplémentaires dans la Haute Zone et 30 au Département de la Sécurité.\nChaque point de réputation de la Haute Zone réduit le loyer et le coût d'achat du bien de 0,5 %.\nChaque point de réputation du Département de la Sécurité réduit de 0,5 % les preuves et la progression d'enquête que tu obtiens."
+dsp_privilege_description,"Tu commences avec 30 points de réputation supplémentaires dans la Haute Zone et 30 au Département de la Sécurité.\nChaque point de réputation de la Haute Zone réduit le loyer et le coût d'achat du bien de 0,33 %.\nChaque point de réputation du Département de la Sécurité réduit de 0,33 % les preuves et la progression d'enquête que tu obtiens."
 dsp_selfbuilt_dispute_paid,Voici {0} crédits. L'acte est à moi.
 dsp_selfbuilt_dispute_choice,Régler le litige immobilier ({0})
 dsp_selfbuilt_dispute_poor,Pas assez d'argent pour régler le litige immobilier ({0}).

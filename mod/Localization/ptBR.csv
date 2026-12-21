@@ -43,7 +43,7 @@ dsp_mortgage_description,Você compra a loja no início com uma dívida de 7000 
 dsp_self_built_name,"Construção Própria"
 dsp_self_built_description,"Você já é dono do imóvel desde o início, mas o custo base de energia e limpeza passa a ser 20 créditos. Você precisa de 2000 créditos para resolver a disputa imobiliária e obter a escritura. Os custos são afetados pela dificuldade."
 dsp_privilege_name,Privilégio
-dsp_privilege_description,"Você começa com 30 pontos extras de reputação do Distrito Superior e 30 do Departamento de Segurança.\nCada ponto de reputação do Distrito Superior reduz o aluguel e o custo de compra do imóvel em 0,5%.\nCada ponto de reputação do Departamento de Segurança reduz em 0,5% as provas e o progresso de investigação que você obtém."
+dsp_privilege_description,"Você começa com 30 pontos extras de reputação do Distrito Superior e 30 do Departamento de Segurança.\nCada ponto de reputação do Distrito Superior reduz o aluguel e o custo de compra do imóvel em 0,33%.\nCada ponto de reputação do Departamento de Segurança reduz em 0,33% as provas e o progresso de investigação que você obtém."
 dsp_selfbuilt_dispute_paid,Aqui estão {0} créditos. A escritura é minha.
 dsp_selfbuilt_dispute_choice,Resolver a disputa imobiliária ({0})
 dsp_selfbuilt_dispute_poor,Dinheiro insuficiente para resolver a disputa imobiliária ({0}).

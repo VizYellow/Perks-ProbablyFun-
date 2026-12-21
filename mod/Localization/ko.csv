@@ -43,7 +43,7 @@ dsp_mortgage_description,시작 시 7000크레딧 부채로 상점을 삽니다.
 dsp_self_built_name,"자가 건축"
 dsp_self_built_description,"시작부터 건물을 소유하고 있지만 전력과 청소 서비스의 기본 비용이 20 크레딧이 됩니다. 부동산 분쟁을 해결해 등기를 받으려면 2000 크레딧이 필요합니다. 비용은 난이도의 영향을 받습니다."
 dsp_privilege_name,특권
-dsp_privilege_description,시작 시 상층구 평판과 치안부 평판을 추가로 30 얻는다.\n상층구 평판 1점당 임대료와 점포 구입 비용이 0.5% 감소한다.\n치안부 평판 1점당 획득하는 증거와 수사 진행도가 0.5% 감소한다.
+dsp_privilege_description,시작 시 상층구 평판과 치안부 평판을 추가로 30 얻는다.\n상층구 평판 1점당 임대료와 점포 구입 비용이 0.33% 감소한다.\n치안부 평판 1점당 획득하는 증거와 수사 진행도가 0.33% 감소한다.
 dsp_selfbuilt_dispute_paid,여기 {0} 크레딧입니다. 등기는 제 겁니다.
 dsp_selfbuilt_dispute_choice,부동산 분쟁 해결 ({0})
 dsp_selfbuilt_dispute_poor,현금이 부족해 부동산 분쟁({0})을 해결할 수 없습니다.

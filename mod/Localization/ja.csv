@@ -43,7 +43,7 @@ dsp_mortgage_description,開始時に7000クレジットの借金で店を買い
 dsp_self_built_name,"自前物件"
 dsp_self_built_description,最初から店舗の所有権を持つが、電力と清掃サービスの基本費用は20クレジットになる。不動産紛争を解決して権利書を得るには2000クレジットが必要。費用は難易度の影響を受ける。
 dsp_privilege_name,特権
-dsp_privilege_description,開始時に上層区の評判と治安部の評判を追加で30獲得する。\n上層区の評判1ポイントにつき、家賃と店舗購入費が0.5%下がる。\n治安部の評判1ポイントにつき、得られる証拠と捜査進捗が0.5%減る。
+dsp_privilege_description,開始時に上層区の評判と治安部の評判を追加で30獲得する。\n上層区の評判1ポイントにつき、家賃と店舗購入費が0.33%下がる。\n治安部の評判1ポイントにつき、得られる証拠と捜査進捗が0.33%減る。
 dsp_selfbuilt_dispute_paid,ここに{0}クレジット。権利書はもらった。
 dsp_selfbuilt_dispute_choice,不動産紛争を解決する（{0}）
 dsp_selfbuilt_dispute_poor,現金が足りず、不動産紛争（{0}）を解決できない。

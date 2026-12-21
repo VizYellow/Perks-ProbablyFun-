@@ -42,7 +42,7 @@ dsp_mortgage_description,You buy the store at the start of the run with a 7000 c
 dsp_self_built_name,"Self-Built"
 dsp_self_built_description,"You own the property from the start, but the base cost of power and janitorial services becomes 20 credits. You need 2000 credits to settle the property dispute and obtain the deed. Costs are affected by difficulty."
 dsp_privilege_name,Privilege
-dsp_privilege_description,Start with 30 extra Upper Level reputation and 30 extra Security Department reputation.\nEach point of Upper Level reputation reduces rent and property purchase costs by 0.5%.\nEach point of Security Department reputation reduces the evidence and investigation progress you gain by 0.5%.
+dsp_privilege_description,Start with 30 extra Upper Level reputation and 30 extra Security Department reputation.\nEach point of Upper Level reputation reduces rent and property purchase costs by 0.33%.\nEach point of Security Department reputation reduces the evidence and investigation progress you gain by 0.33%.
 dsp_selfbuilt_dispute_paid,Here are {0} credits. The deed is mine.
 dsp_selfbuilt_dispute_choice,Settle the property dispute ({0})
 dsp_selfbuilt_dispute_poor,Not enough cash to settle the property dispute ({0}).

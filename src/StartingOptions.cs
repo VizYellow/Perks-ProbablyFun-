@@ -212,7 +212,7 @@ namespace TraitsProbablyFun
         public const string PerkKickTheMonkey = "dsp_kick_the_monkey";
 
         // ---- owner 2026-12-21 中午定稿：新特质「特权」 ----
-        /// <summary>特权：-3（花 3 点，POSITIVE 绿框）。开局 +30 上层区/治安部声望；每点上层区声望房租/购房费用 -0.5%，每点治安部声望证据/调查进度获得 -0.5%（见 Privilege.cs）。</summary>
+        /// <summary>特权：-3（花 3 点，POSITIVE 绿框）。开局 +30 上层区/治安部声望；每点上层区声望房租/购房费用 -0.33%（1/300），每点治安部声望证据/调查进度获得 -0.33%（见 Privilege.cs；2026-12-21 晚削弱）。</summary>
         public const string PerkPrivilege = "dsp_privilege";
 
         public static readonly string[] PerkIds =
@@ -732,7 +732,7 @@ namespace TraitsProbablyFun
             AddPerk(PerkCurator, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 康复 Kick the Monkey：-1（花 1 点、绿框）→ cost = 1。每移除一个负面特质 +100 王尔德恩惠 +1% 交易奖励（最多 5%）。
             AddPerk(PerkKickTheMonkey, 1, StartingPerk.StartingPerkType.POSITIVE);
-            // 特权：-3（花 3 点、绿框）→ cost = 3。开局 +30 上层区 / +30 治安部声望；声望按每点 -0.5% 折房租/购房费
+            // 特权：-3（花 3 点、绿框）→ cost = 3。开局 +30 上层区 / +30 治安部声望；声望按每点 -0.33% 折房租/购房费
             // 与证据/调查进度获得（见 Privilege.cs；只用运行时读取口，没有持久改 rentValue）。
             AddPerk(PerkPrivilege, 3, StartingPerk.StartingPerkType.POSITIVE);
             Speculator.ResetSession();

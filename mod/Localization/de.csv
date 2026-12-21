@@ -43,7 +43,7 @@ dsp_mortgage_description,Du kaufst den Laden zu Beginn mit 7000 Kredit Schulden.
 dsp_self_built_name,"Selbst gebaut"
 dsp_self_built_description,"Du besitzt das Grundstück von Anfang an, aber die Grundkosten für Strom und Reinigung betragen 20 Credits. Du brauchst 2000 Credits, um den Immobilienstreit zu klären und die Urkunde zu erhalten. Die Kosten werden durch die Schwierigkeit beeinflusst."
 dsp_privilege_name,Privileg
-dsp_privilege_description,"Zu Beginn erhältst du 30 zusätzliche Punkte Ruf in der Oberen Ebene und 30 Punkte Ruf bei der Sicherheitsbehörde.\nJeder Punkt Ruf in der Oberen Ebene senkt Miete und Immobilienkaufkosten um 0,5%.\nJeder Punkt Ruf bei der Sicherheitsbehörde senkt die erhaltenen Beweise und Ermittlungsfortschritte um 0,5%."
+dsp_privilege_description,"Zu Beginn erhältst du 30 zusätzliche Punkte Ruf in der Oberen Ebene und 30 Punkte Ruf bei der Sicherheitsbehörde.\nJeder Punkt Ruf in der Oberen Ebene senkt Miete und Immobilienkaufkosten um 0,33%.\nJeder Punkt Ruf bei der Sicherheitsbehörde senkt die erhaltenen Beweise und Ermittlungsfortschritte um 0,33%."
 dsp_selfbuilt_dispute_paid,Hier sind {0} Credits. Die Urkunde gehört mir.
 dsp_selfbuilt_dispute_choice,Immobilienstreit klären ({0})
 dsp_selfbuilt_dispute_poor,Nicht genug Bargeld, um den Immobilienstreit ({0}) zu klären.

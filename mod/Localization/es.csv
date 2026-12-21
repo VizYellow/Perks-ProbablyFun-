@@ -43,7 +43,7 @@ dsp_mortgage_description,Compras la tienda al empezar con una deuda de 7000 cré
 dsp_self_built_name,"Autoconstruida"
 dsp_self_built_description,"La propiedad es tuya desde el principio, pero el coste base de la electricidad y la limpieza pasa a ser de 20 créditos. Necesitas 2000 créditos para resolver la disputa inmobiliaria y obtener la escritura. El coste se ve afectado por la dificultad."
 dsp_privilege_name,Privilegio
-dsp_privilege_description,"Empiezas con 30 puntos extra de reputación de la Zona Alta y 30 del Departamento de Seguridad.\nCada punto de reputación de la Zona Alta reduce el alquiler y el coste de compra del inmueble un 0,5%.\nCada punto de reputación del Departamento de Seguridad reduce un 0,5% las pruebas y el progreso de investigación que obtienes."
+dsp_privilege_description,"Empiezas con 30 puntos extra de reputación de la Zona Alta y 30 del Departamento de Seguridad.\nCada punto de reputación de la Zona Alta reduce el alquiler y el coste de compra del inmueble un 0,33%.\nCada punto de reputación del Departamento de Seguridad reduce un 0,33% las pruebas y el progreso de investigación que obtienes."
 dsp_selfbuilt_dispute_paid,Aquí tienes {0} créditos. La escritura es mía.
 dsp_selfbuilt_dispute_choice,Resolver la disputa inmobiliaria ({0})
 dsp_selfbuilt_dispute_poor,No tienes suficiente efectivo para resolver la disputa inmobiliaria ({0}).

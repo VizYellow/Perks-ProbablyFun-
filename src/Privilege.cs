@@ -44,11 +44,13 @@ namespace TraitsProbablyFun
     ///     （如果只在 Postfix 里改增量，会在 94 + 6 这类边界上误派治安官）。
     ///
     /// 系数口径（两处共用）：
-    ///   factor = 1 − 0.005 × 对应声望；声望是整数显示值（`GetReputation()` / `GetSecReputation()`）。
+    ///   factor = 1 − (1/300) × 对应声望；声望是整数显示值（`GetReputation()` / `GetSecReputation()`）。
+    ///   ⚠ 2026-12-21 晚 owner 削弱：每点从 0.5% 改为 **0.33%**（= 1/300 = 0.00333… 无限循环小数；
+    ///   显示写 0.33%）。1/300 用除法表示，避免把 0.0033 写成有限小数后 ±200 时对不齐。
     ///   原版 `CheckReputation()` 会把声望夹在 [-200, 200]（`StoreReputation.cs:118-126`），
-    ///   所以系数天然在 [0, 2]；这里再夹一次 [0, 2] 防别的 mod 直接写 amount 越界：
-    ///     · +200 声望 = 100% 减免 ⇒ 系数 0（房租/买断价 0，证据/调查进度不增长）；
-    ///     · −200 声望 = 翻倍 ⇒ 系数 2。
+    ///   所以原版范围内系数在 [1/3, 5/3]；这里仍夹 [0, 2] 防别的 mod 直接写 amount 越界：
+    ///     · +200 声望 ⇒ 系数 1/3（约 66.7% 减免）；
+    ///     · +300 声望 ⇒ 0；−200 声望 ⇒ 5/3；−300 声望 ⇒ 2。
     ///   非负整数结果四舍五入（中点进位 AwayFromZero），只在最终出口取整一次；
     ///   系数恰为 1（对应声望 0）时原样返回，不引入任何误差。
     ///   若某次金额 ≤ 0 则原样返回（不把负数折成更负）。
@@ -65,7 +67,8 @@ namespace TraitsProbablyFun
     internal static class Privilege
     {
         internal const int StartingRep = 30;
-        internal const double PerPoint = 0.005;
+        /// <summary>每点声望降低/提高的比例：0.33% = 1/300（无限循环小数；owner 2026-12-21 晚削弱）。</summary>
+        internal const double PerPoint = 1.0 / 300.0;
 
         /// <summary>开局 +30 声望只发一次（ModData 写进存档；新开局若旧键还在也不重复发）。</summary>
         private const string RepGrantedKey = "dsp_privilege_start_rep_granted";
@@ -102,7 +105,7 @@ namespace TraitsProbablyFun
             catch { return 0; }
         }
 
-        /// <summary>1 − 0.005×声望，夹在 [0, 2]（见类注释的边界说明）。</summary>
+        /// <summary>1 − (1/300)×声望，夹在 [0, 2]（见类注释的边界说明）。</summary>
         internal static double FactorFor(int rep)
         {
             double f = 1.0 - PerPoint * rep;
@@ -256,7 +259,7 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 购房费用基础价：只改 `applyDownPayment == false` 这一支（`true` 分支内部会再调本方法）。
-        /// Priority.Last：排在自建房 2000（默认优先级）等绝对值补丁之后，让「每点 -0.5%」作用在最终价上；
+        /// Priority.Last：排在自建房 2000（默认优先级）等绝对值补丁之后，让「每点 -0.33%」作用在最终价上；
         /// 与第三新东京市的 ×2 同为乘法，顺序不影响结果（取整误差最多 1）。
         /// </summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetStoreBuyPrice))]

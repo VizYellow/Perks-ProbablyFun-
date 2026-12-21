@@ -42,7 +42,7 @@ dsp_mortgage_description,開局以7000債務買下店鋪。\n警告：極其困�
 dsp_self_built_name,自建房
 dsp_self_built_description,初始擁有店鋪，但是供電和清潔服務的基礎費用變為20信用點。你需要2000信用點處理房產糾紛以獲得房產證。費用受到難度影響。
 dsp_privilege_name,特權
-dsp_privilege_description,開局額外獲得30點上層區聲望和治安部聲望。\n每點上層區聲望降低0.5%房租和購房費用。\n每點治安部聲望降低0.5%證據和調查進度獲得。
+dsp_privilege_description,開局額外獲得30點上層區聲望和治安部聲望。\n每點上層區聲望降低0.33%房租和購房費用。\n每點治安部聲望降低0.33%證據和調查進度獲得。
 dsp_selfbuilt_dispute_paid,這是{0}信用點，房產證歸我了。
 dsp_selfbuilt_dispute_choice,處理房產糾紛（{0}）
 dsp_selfbuilt_dispute_poor,現金不足 {0}，未能處理房產糾紛。
