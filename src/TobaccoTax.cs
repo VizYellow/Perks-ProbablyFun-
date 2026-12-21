@@ -223,9 +223,14 @@ namespace TraitsProbablyFun
                 if (!Active) return;
                 try
                 {
+                    // ⚠ 2026-12-21 复查 F-03：超预算「多件出售」会把单价截到 0，原版仍逐件调
+                    //   OnItemBought(item, cost)。新税 fixed 20/包 不能对 cost<=0 还扣钱（旧的比例税这里税=0）；
+                    //   且税最多扣掉这笔实收，避免便宜烟把 playerCash 扣成负数。
+                    if (cost <= 0) return;
                     int packs = CountCigarettePacks(item);
                     if (packs <= 0) return;
                     int tax = TaxPerPack * packs;
+                    if (tax > cost) tax = cost;
                     if (tax <= 0) return;
 
                     PlayerStore.Instance.ModCash(-tax, false);
@@ -256,7 +261,12 @@ namespace TraitsProbablyFun
                         {
                             var child = children[i];
                             if (child == null) continue;
-                            try { if (child.IsTag("CIGARETTE_TAG")) packs++; } catch { }
+                            try
+                            {
+                                // 2026-12-21 复查 F-04：锁后（ITEM_BEHIND_LOCK_TAG）包不计入售价/售出检查，也不计税。
+                                if (child.IsTag("CIGARETTE_TAG") && !child.IsTag("ITEM_BEHIND_LOCK_TAG")) packs++;
+                            }
+                            catch { }
                         }
                     }
                     return packs > 0 ? packs : 1;

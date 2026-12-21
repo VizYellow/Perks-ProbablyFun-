@@ -210,7 +210,11 @@ namespace TraitsProbablyFun
                     if (!ModData.GetBool(QueuedKey(cid), false)) continue;
                     int visited = VisitedCount(cid);
                     int baseline = ModData.GetInt(VisitedBaseKey(cid), -1);
-                    if (baseline >= 0 && visited > baseline) continue;     // 已经来过了，不重复排
+                    // ⚠ 2026-12-21 复查 LC-2：0.9.946 前的旧档没有基线键（默认 -1）。
+                    //   旧写法对 baseline<0 直接放行清标记 → 已经来过（visited>0）的旧档也会被重排一次。
+                    //   旧档缺基线时只能靠计数判断：visited>0 = 已经来过，保守不动；visited==0 才重排。
+                    bool alreadyVisited = baseline >= 0 ? visited > baseline : visited > 0;
+                    if (alreadyVisited) continue;     // 已经来过了，不重复排
                     ModData.SetBool(QueuedKey(cid), false);              // 队丢了 → 让 EnsureRegistered 重排
                     DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：读档发现 " + cid
                               + " 开局排的队丢了（visited=" + visited + "/base=" + baseline + "）→ 重排（" + reason + "）");

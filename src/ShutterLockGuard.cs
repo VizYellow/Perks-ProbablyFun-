@@ -116,9 +116,10 @@ namespace TraitsProbablyFun
             {
                 if (!_isLoadingSavePropChecked)
                 {
-                    _isLoadingSavePropChecked = true;
+                    // 2026-12-21 复查 LC-7：先查成功再置 checked（旧写法先置 true，查询若抛异常会永久缓存 null）。
                     _isLoadingSaveProp = typeof(PlayerStore).GetProperty("IsLoadingSave",
                         System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                    _isLoadingSavePropChecked = true;
                 }
                 if (_isLoadingSaveProp == null) return false;
                 object v = _isLoadingSaveProp.GetValue(store, null);
@@ -353,25 +354,35 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(StartOfDayUIManager), nameof(StartOfDayUIManager.ShowMorningReport))]
         internal static class MorningReportPrefixPatch
         {
-            private static void Prefix()
+            /// <summary>
+            /// 返回 false = 整段跳过原版 ShowMorningReport。
+            /// ⚠ 2026-12-21 复查 LC-1：0.9.946 只在我们 Prefix 里对 `_loadedClosedSave` 提前 return，
+            ///   可原版方法末尾（game046 StartOfDayUIManager.cs:62-67）仍会把 CLOSED 改回 MORNING ⇒
+            ///   rpc 报的「晚存档被改回早上」在正常读档路径（EmporiumEntry.Start:398-401 同步调用）里其实没修好。
+            ///   读入的是打烊后存档时这里直接返回 false（连 InitPanel / 日历 / 原版尾部兜底一起跳过，保持打烊）；
+            ///   `BeginDay` Postfix 会清掉 `_loadedClosedSave`，睡一觉后的正常早报不受影响。
+            /// </summary>
+            private static bool Prefix()
             {
                 try
                 {
+                    if (_loadedClosedSave) return false;
+
                     var store = PlayerStore.Instance;
-                    if (store == null) return;
-                    if (IsLoadingSaveSafe(store)) return;   // 反射：稳定版没有 IsLoadingSave（P0 2026-12-21）
-                    if (Time.realtimeSinceStartup < _skipEarlyStateFixUntil) return;
+                    if (store == null) return true;
+                    if (IsLoadingSaveSafe(store)) return true;   // 反射：稳定版没有 IsLoadingSave（P0 2026-12-21）
+                    if (Time.realtimeSinceStartup < _skipEarlyStateFixUntil) return true;
 
                     ResetFlag("早报（提前复位）");
 
-                    if (store.storeState != PlayerStore.StoreState.CLOSED) return;
-                    if (_loadedClosedSave) return;   // 2026-12-21 rpc：打烊后的存档保持打烊，不能改回早上
+                    if (store.storeState != PlayerStore.StoreState.CLOSED) return true;
 
                     store.storeState = PlayerStore.StoreState.MORNING;
                     Debug.LogWarning(Plugin.LogTag + " 早报：storeState CLOSED → MORNING（提前执行原版那条兜底，"
                                       + "正常路径下原版在 ShowMorningReport 末尾也会做同一件事）");
                 }
                 catch { }
+                return true;
             }
         }
 

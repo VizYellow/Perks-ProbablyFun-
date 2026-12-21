@@ -224,17 +224,33 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.OnRentPaid))]
         internal static class RentPaidPatch
         {
-            private static void Prefix(PlayerStore __instance)
+            private const int NotApplied = int.MinValue;
+
+            /// <summary>
+            /// 2026-12-21 复查 R1：原版 OnRentPaid 只有正常走到末尾才会 `temporaryRent = 0`。
+            /// 我们 Prefix 把 temporaryRent 临时改成「折后总价 − rentValue」（常为负数）后，若原方法中途抛异常，
+            /// 或别的 Prefix 返回 false 跳过原方法，这个负数会残留进存档。用 __state 记原值，Finalizer 兜底恢复。
+            /// </summary>
+            private static void Prefix(PlayerStore __instance, out int __state)
             {
+                __state = NotApplied;
                 if (!Active || __instance == null) return;
                 try
                 {
                     int raw = __instance.rentValue + __instance.temporaryRent;
                     int paid = ScaleRent(raw);
                     if (paid == raw) return;
+                    __state = __instance.temporaryRent;
                     __instance.temporaryRent = paid - __instance.rentValue;
                 }
-                catch { }
+                catch { __state = NotApplied; }
+            }
+
+            private static void Finalizer(PlayerStore __instance, int __state, Exception __exception, bool __runOriginal)
+            {
+                if (__instance == null || __state == NotApplied) return;
+                if (__exception == null && __runOriginal) return;   // 原版走完会自己清零 temporaryRent
+                try { __instance.temporaryRent = __state; } catch { }
             }
         }
 

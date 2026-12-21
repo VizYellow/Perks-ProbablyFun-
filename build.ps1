@@ -68,6 +68,16 @@ if (Test-Path $paramAudit) {
     if ($LASTEXITCODE -ne 0) { throw "[harmony-params] 有补丁参数名对不上目标方法，构建中断" }
 }
 
+# 门禁 3.5：稳定版 API 子集（2026-12-21 0.9.945 稳定版读档 P0 整改）
+# 本机 Steam 是 open_beta：直接引用只在 beta 有的成员 → 稳定版玩家 JIT MissingMethodException。
+# 用稳定版 dump（game046 / live1014_all）对照 open_beta dump；发现 β-only 直接中断。
+$stableApi = Join-Path $root '..\_tools\audit-stable-api-check.py'
+if (Test-Path $stableApi) {
+    $stableOut = & python $stableApi 2>&1
+    $stableOut | ForEach-Object { "$_" }
+    if ($LASTEXITCODE -ne 0) { throw "[stable-api] 稳定版 API 子集门禁未通过（有只在 open_beta 有的 API 引用），构建中断" }
+}
+
 # 门禁 4：发版一致性 —— 设计稿表里的每个 id 都要有 CSV 词条 + 图标；12 份 CSV 键集合必须一致。
 # （漏键的后果：切到该语言时特质名显示成 key；漏图：特质在界面里是空白方块。）
 # 副本哈希不一致只 warning（游戏在跑时 DLL 被占用，属于正常的「还没部署」）。脚本见 _tools\audit-release-parity.py。

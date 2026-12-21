@@ -30,9 +30,11 @@ namespace TraitsProbablyFun
         /// <summary>原版作物类食品 id（HydroponicDirectory / 收获物；只有本身是 FOOD 时才算）。</summary>
         private static readonly HashSet<string> ProduceIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
+            // 2026-12-21 复查 F-01：Bloomberry 的收获物 id 是 wine_berry（PlantList.HarvestBloomberry → wine_berry），
+            // 不是 bloomberry；glowberry 全库不存在、hydroreed 的收获物是 hydroreed_filter（非 FOOD）。
+            // 表里其它非 FOOD id 会被 IsGameItemType("FOOD") 挡掉，留着无副作用。
             "nutrifruit", "meal_cap", "dream_cap", "nightmare_cap",
-            "bloomberry", "hydroreed", "fillerweed", "glowberry",
-            "coffee_bean",
+            "wine_berry", "fillerweed", "coffee_bean",
         };
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkFreshProduce);
@@ -88,7 +90,9 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- ① 所有食物可入冰箱
         // 原版 MayZoneAcceptItem 还会要求「已拥有」、拒绝 MACHINE/STORAGE 和 wine_bottle；
-        // 这里只在原版返回 false 时补一个「是 FOOD → 可以放」，不绕过那些安全限制。
+        // 这里只在原版返回 false 时补一个「是 FOOD → 可以放」。
+        // ⚠ 2026-12-21 复查 LC-4：旧实现只判 FOOD，绕过了原版的所有权 / MACHINE / STORAGE /
+        //   wine_bottle 限制（注释说「不绕过」但实际绕过）。这里把原版前四条判据逐条补回来。
         [HarmonyPatch(typeof(MachineFridge), nameof(MachineFridge.MayZoneAcceptItem))]
         internal static class AcceptAllFoodPatch
         {
@@ -97,7 +101,12 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (__result || !Active || item == null) return;
-                    if (item.IsGameItemType("FOOD")) __result = true;
+                    if (!item.IsGameItemType("FOOD")) return;
+                    if (!GeneralHelper.IsItemOwned(item)) return;              // 原版 :262-265
+                    if (item.IsGameItemType("MACHINE")) return;                // 原版 :266-269
+                    if (item.IsGameItemType("STORAGE")) return;                // 原版 :270-273
+                    if (item.identifier == "wine_bottle") return;              // 原版 :274-277
+                    __result = true;
                 }
                 catch { }
             }

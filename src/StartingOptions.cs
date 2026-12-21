@@ -335,6 +335,27 @@ namespace TraitsProbablyFun
             return n;
         }
 
+        /// <summary>
+        /// 本存档里实际生效的 dsp 特质 id 列表（逗号分隔，诊断用）。
+        /// 2026-12-21：Superbigyam「没选散光却放大镜只见背景」——以后一行日志就能看出
+        /// startingPerks 里到底有没有 dsp_presbyopia（以及是哪个随机特质送进来的）。
+        /// </summary>
+        public static string ActivePerkIds()
+        {
+            try
+            {
+                var sb = new System.Text.StringBuilder();
+                foreach (var id in PerkIds)
+                {
+                    if (!Has(id)) continue;
+                    if (sb.Length > 0) sb.Append(',');
+                    sb.Append(id);
+                }
+                return sb.ToString();
+            }
+            catch { return ""; }
+        }
+
         /// <summary>当前这一局是不是「经销商」开局（额外四位供货商 / 职业电话 / 储藏区都用它判活）。</summary>
         public static bool IsDistributorScenario()
         {

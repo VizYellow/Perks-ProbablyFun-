@@ -467,7 +467,13 @@ namespace TraitsProbablyFun
                     }
                     n++;
                 }
-                if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 羊群效应：迟到补 +" + StepPercent + " 个百分点 " + n + " 个在跑事件（" + reason + "）");
+                if (n > 0)
+                {
+                    // 2026-12-21 复查 R2：周中才拿到羊群效应时，已贴事件特征的物品还是旧快照
+                    // （成交价读 ItemFeature，展示价实时读 negociationDatas）→ 改完事件数值后必须重贴。
+                    try { Trait34.ReattachStoreEventFeatures("羊群效应迟到"); } catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 羊群效应：迟到补 +" + StepPercent + " 个百分点 " + n + " 个在跑事件（" + reason + "）");
+                }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 羊群效应：迟到补加失败 " + e.Message); }
         }
@@ -480,6 +486,9 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(StoreEventManager), nameof(StoreEventManager.ActivateEvent))]
         internal static class ActivateEventPatch
         {
+            // 2026-12-21 复查 R5：Trait34.ActivateEventPatch 的 Postfix（默认 Normal=400）要读改完后的
+            // negociationDatas 重贴物品特征 —— 这里必须排在它前面（Priority.First=800 先执行）。
+            [HarmonyPriority(Priority.First)]
             private static void Postfix(StoreEvent storeEvent)
             {
                 if (!Active || storeEvent == null) return;

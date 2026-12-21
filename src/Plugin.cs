@@ -174,10 +174,10 @@ namespace TraitsProbablyFun
         {
             if (mod == null || mod.Manifest == null || mod.Manifest.ID != ModId) return;
 
-            DiagSwitch.Log(LogTag + " assets: sprites=" + mod.Sprites.Count
-                      + " textures=" + mod.Textures.Count
-                      + " locales=" + mod.Localization.Count
-                      + " sounds=" + mod.Sounds.Count);
+            DiagSwitch.Log(LogTag + " assets: sprites=" + (mod.Sprites != null ? mod.Sprites.Count : -1)
+                      + " textures=" + (mod.Textures != null ? mod.Textures.Count : -1)
+                      + " locales=" + (mod.Localization != null ? mod.Localization.Count : -1)
+                      + " sounds=" + (mod.Sounds != null ? mod.Sounds.Count : -1));
 
             // Init 时 LoadedMod 还没登记，拿不到目录；这里补上（贴图/本地化加载完一定拿得到）
             if (string.IsNullOrEmpty(Folder))
@@ -199,6 +199,11 @@ namespace TraitsProbablyFun
             try
             {
                 try { DiagSwitch.AnnounceOnce("开门"); } catch { }
+                // 诊断（仅诊断模式）：每天开门打一行「当前实际生效的 dsp 特质」，
+                // 玩家反馈「没选某特质却出现某现象」时能直接看 startingPerks 里有没有它。
+                if (DiagSwitch.Enabled)
+                    DiagSwitch.Log("开门特质：dsp特质数=" + StartingOptions.ActivePerkCount()
+                              + " [" + StartingOptions.ActivePerkIds() + "]");
                 Safe("StartingOptions.EnsureUnlocks();", () => StartingOptions.EnsureUnlocks());
                 Safe("Ecommerce.SetupAtStart();    // 开局奖励（每存档一次）+ 每日额外", () => Ecommerce.SetupAtStart());    // 开局奖励（每存档一次）+ 每日额外
                 Safe("Ecommerce.AddDailyRequest();", () => Ecommerce.AddDailyRequest());
@@ -596,7 +601,8 @@ namespace TraitsProbablyFun
                 // 诊断：把「本存档实际生效的 dsp 特质」打一行，排查"我明明点了却没生效"类反馈
                 DiagSwitch.Log("读档特质：心照不宣=" + (StartingOptions.Has(StartingOptions.PerkTacit) ? "开" : "关")
                           + " 治安部声望=" + StoreReputation.GetSecReputation()
-                          + " dsp特质数=" + StartingOptions.ActivePerkCount());
+                          + " dsp特质数=" + StartingOptions.ActivePerkCount()
+                          + " [" + StartingOptions.ActivePerkIds() + "]");
             }
             catch (Exception e)
             {
