@@ -106,6 +106,12 @@ namespace TraitsProbablyFun
 
         private const string OpeningCooldownKey = "dsp_supplier_opening_cooldown_done";
 
+        /// <summary>2026-12-21 Repulse：把抽到的两位（电话号码）持久化 —— 静态 _openA/_openB 读档/重启即失，重排就找不到是谁。</summary>
+        private const string OpeningPairKeyA = "dsp_supplier_opening_pair_a";
+        private const string OpeningPairKeyB = "dsp_supplier_opening_pair_b";
+
+        private static string VisitedBaseKey(string courierId) { return "dsp_supplier_opening_visbase_" + courierId; }
+
         /// <summary>
         /// 开局那一次（owner 2026-12-09 新稿）：
         ///   「游戏开始时，会有随机两位供货商陷入 1 天、2 天的冷却，
@@ -155,6 +161,7 @@ namespace TraitsProbablyFun
                         {
                             mgr.AddNextClient(factory());
                             ModData.SetBool(QueuedKey(courierId), true);
+                            ModData.SetInt(VisitedBaseKey(courierId), VisitedCount(courierId));   // 入队时的到访计数（读档判断是否已来过）
                             queued = true;
                             DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：开局把 " + courierId
                                        + " 排到客户队列最前（" + reason + "）");
@@ -176,6 +183,56 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 2026-12-21 Repulse：自媒体商家开局随机两位特殊供货商上门，读「第一天·上门前」的存档后它们不来了。
+        /// 根因：`clientStack` 是 `[ES3NonSerializable]`（不进存档），读档后已排的队被清空；
+        ///   而 `dsp_supplier_opening_queued_<cid>` 是持久 ModData=true → `ApplyOpeningCooldownsOnce`
+        ///   以为「已插过队」直接跳过，永不重排。
+        /// 修法：读档后若「已排过」但这位还没真正到过场（`permanentClientTracker` 计数 == 入队基线），
+        ///   清掉 QueuedKey；紧接着 `EnsureUnlocks → EnsureRegistered` 会重排（幂等，走原插队逻辑）。
+        ///   到过场的（计数 > 基线）不动，避免重复上门。
+        /// </summary>
+        internal static void OnGameLoaded(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                var store = PlayerStore.Instance;
+                var mgr = store?.storeClientManager;
+                if (mgr == null) return;
+                int a = ModData.GetInt(OpeningPairKeyA, 0);
+                int b = ModData.GetInt(OpeningPairKeyB, 0);
+                foreach (int num in new[] { a, b })
+                {
+                    if (num <= 0) continue;
+                    string cid = CourierIdOf(num);
+                    if (string.IsNullOrEmpty(cid)) continue;
+                    if (!ModData.GetBool(QueuedKey(cid), false)) continue;
+                    int visited = VisitedCount(cid);
+                    int baseline = ModData.GetInt(VisitedBaseKey(cid), -1);
+                    if (baseline >= 0 && visited > baseline) continue;     // 已经来过了，不重复排
+                    ModData.SetBool(QueuedKey(cid), false);              // 队丢了 → 让 EnsureRegistered 重排
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：读档发现 " + cid
+                              + " 开局排的队丢了（visited=" + visited + "/base=" + baseline + "）→ 重排（" + reason + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：读档补排失败 " + e.Message);
+            }
+        }
+
+        private static int VisitedCount(string courierId)
+        {
+            try
+            {
+                var tracker = PlayerStore.Instance?.storeClientManager?.permanentClientTracker;
+                if (tracker != null && tracker.TryGetValue(courierId, out var v)) return v;
+            }
+            catch { }
+            return 0;
+        }
+
         /// <summary>开局那两位是谁（同一次抽签，重试插队时用同一对，不重新抽）。</summary>
         private static int _openA = -1, _openB = -1;
 
@@ -190,6 +247,15 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // 2026-12-21 Repulse：静态 _openA/_openB 读档/重启就没了 —— 抽签结果也存 ModData，读回来
+                if (_openA < 0 || _openB < 0)
+                {
+                    int sa = ModData.GetInt(OpeningPairKeyA, 0);
+                    int sb = ModData.GetInt(OpeningPairKeyB, 0);
+                    int ia = numbers.IndexOf((long)sa);
+                    int ib = numbers.IndexOf((long)sb);
+                    if (ia >= 0 && ib >= 0 && ia != ib) { _openA = ia; _openB = ib; }
+                }
                 if (ModData.GetBool(OpeningCooldownKey, false)) return;
                 var store = PlayerStore.Instance;
                 if (store?.PhoneClientDict == null) return;
@@ -199,6 +265,12 @@ namespace TraitsProbablyFun
                     _openA = RNG.GetRandomInt(0, numbers.Count - 1);
                     _openB = _openA;
                     while (_openB == _openA) _openB = RNG.GetRandomInt(0, numbers.Count - 1);
+                    try
+                    {
+                        ModData.SetInt(OpeningPairKeyA, (int)numbers[_openA]);
+                        ModData.SetInt(OpeningPairKeyB, (int)numbers[_openB]);
+                    }
+                    catch { }
                 }
 
                 int[] cd = { 1, 2 };

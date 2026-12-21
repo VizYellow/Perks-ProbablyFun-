@@ -143,12 +143,13 @@ namespace TraitsProbablyFun
                 PlayerStore.Instance.QueueFuturClient("inventor", 1);
                 client.phoneState = StorePhoneClient.PhoneState.Cooldown;
                 client.currentCooldown = CallCooldownDays;
+                SummonAnytime.ApplyCooldownDiscount(client);   // 2026-12-21 Repulse：前助理电话不走 UseService，随叫随到 −1 天要自己套
                 // 杰克逊确认
                 come.NextDialogue().SetText(name, Txt.Get("dsp_former_assistant_call_2")).SetEndAction(delegate
                 {
                     PhoneUIManager.Instance.OnPhoneDialogEnd();
                 });
-                DiagSwitch.Log(Plugin.LogTag + " 前助理：已排入次日杰克逊上门收购，冷却 " + CallCooldownDays + " 天");
+                DiagSwitch.Log(Plugin.LogTag + " 前助理：已排入次日杰克逊上门收购，冷却 " + client.currentCooldown + " 天");
             });
 
             // ── 选项 ②：打错了 ──

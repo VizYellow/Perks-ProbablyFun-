@@ -69,6 +69,9 @@ namespace TraitsProbablyFun
 
         private static int _nextNumber = 0;
 
+        /// <summary>2026-12-21 Repulse：废料客(junker)职业 — 原版 `NetworkUpgrade.IsRuinedMachineUnlocked()` 也把 tier≥1 视为解锁（入口 UNLOCK 是 hidden 的）。</summary>
+        private static readonly string[] RuinedMachineTierIds = { "RUINED_MACHINE1", "RUINED_MACHINE2", "RUINED_MACHINE3" };
+
         private static Row NewRow(string up, string nameKey, string clientId, string label)
         {
             var r = new Row();
@@ -165,8 +168,17 @@ namespace TraitsProbablyFun
 
                 foreach (var row in Rows)
                 {
-                    if (!store.networkUpgrade.TryGetValue(row.UpgradeId, out var up) || up == null) continue;
-                    if (up.state != 2) continue;          // 原版 Unlock() 把 state 写成 2
+                    bool rowUnlocked = store.networkUpgrade.TryGetValue(row.UpgradeId, out var up) && up != null && up.state == 2;
+                    if (!rowUnlocked && row.UpgradeId == "RUINED_MACHINE_UNLOCK")
+                    {
+                        // 废料客：玩家在「Junker」卡上点得到的是 RUINED_MACHINE1（UNLOCK 是 hidden、点不到）；
+                        // 原版 IsRuinedMachineUnlocked() = UNLOCK∨tier≥1，照它同口径才算「解锁了职业」。
+                        foreach (var alt in RuinedMachineTierIds)
+                        {
+                            if (store.networkUpgrade.TryGetValue(alt, out var altUp) && altUp != null && altUp.state == 2) { rowUnlocked = true; break; }
+                        }
+                    }
+                    if (!rowUnlocked) continue;          // 原版 Unlock() 把 state 写成 2
 
                     // 解锁了 → 此刻才把这部电话写进电话簿（玩家要的是「解锁后出现」）
                     // ⚠ 2026-12-14：`ContainsKey` 短路会让**老存档永远停在旧配置** ——

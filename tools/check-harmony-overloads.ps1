@@ -10,8 +10,17 @@
 #   退出码 0 = 通过；1 = 有歧义补丁（build.ps1 会因此中断）
 param(
     [string]$SrcDir = 'D:\psmod\DeepSpacePawnshop\src',
-    [string]$DumpDir = 'D:\psmod\_dump\game'
+    [string]$DumpDir = ''   # 2026-12-21: empty = auto pick newest _dump\game*\_global (old default _dump\game was Nov dump)
 )
+if (-not $DumpDir) {
+    $DumpDir = (Get-ChildItem 'D:\psmod\_dump' -Directory -Filter 'game*' |
+        ForEach-Object { Join-Path $_.FullName '_global' } |
+        Where-Object { Test-Path $_ } |
+        Sort-Object { (Get-ChildItem $_ -Filter *.cs | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime } -Descending |
+        Select-Object -First 1)
+    if (-not $DumpDir) { $DumpDir = 'D:\psmod\_dump\game_20261219\_global' }
+    Write-Output "[harmony-gate] 使用 dump: $DumpDir"
+}
 
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $DumpDir)) {

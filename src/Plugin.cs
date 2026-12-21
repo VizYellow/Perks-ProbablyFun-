@@ -581,6 +581,10 @@ namespace TraitsProbablyFun
                 // 厂商副业：清掉旧版遗留在物品上的「批发价」特性（现在只有买入时才打折）
                 Safe("Byproduct.CleanLegacyFeatures();", () => Byproduct.CleanLegacyFeatures());
 
+                // 2026-12-21 cinder4kimo：读档重建的垃圾场暗格是原版 8×8（inventoryShape 不进存档），补扩回 10×10
+                Safe("TrashChute.EnsureStashRepaired('读档');", () => TrashChute.EnsureStashRepaired("读档"));
+                // 2026-12-21 Repulse：开局两位特殊供货商的排队不进存档 → 读档后清掉「已排」标记以便重排
+                Safe("DistributorSuppliers.OnGameLoaded('读档');", () => DistributorSuppliers.OnGameLoaded("读档"));
                 // 读档后 networkUpgrade 是重新建的，这里补一次解锁；电商再补一个委托
                 Safe("StartingOptions.EnsureUnlocks();", () => StartingOptions.EnsureUnlocks());
                 Safe("Ecommerce.SetupAtStart();", () => Ecommerce.SetupAtStart());

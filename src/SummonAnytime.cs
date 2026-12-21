@@ -96,15 +96,25 @@ namespace TraitsProbablyFun
 
         private static void UseServicePostfix(StorePhoneClient __instance)
         {
-            if (!Active || __instance == null) return;
+            ApplyCooldownDiscount(__instance);
+        }
+
+        /// <summary>
+        /// 2026-12-21 Repulse：前助理的杰克逊电话**自己写冷却**（不走 `StorePhoneClient.UseService`），
+        /// 所以原来只挂 UseService 的「随叫随到 −1 天」吃不到。这里公开出来给那种电话复用；
+        /// 只在设置冷却之后调一次，不会重复减。
+        /// </summary>
+        internal static void ApplyCooldownDiscount(StorePhoneClient client)
+        {
+            if (!Active || client == null) return;
             try
             {
-                int before = __instance.currentCooldown;
+                int before = client.currentCooldown;
                 int after = before - CooldownDays;
                 if (after < 0) after = 0;
-                __instance.currentCooldown = after;
+                client.currentCooldown = after;
                 DiagSwitch.Log("随叫随到：联系人冷却 " + before + " → " + after + " 天（"
-                          + (__instance.displayName ?? "?") + "）");
+                          + (client.displayName ?? "?") + "）");
             }
             catch (Exception e)
             {

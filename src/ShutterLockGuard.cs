@@ -79,10 +79,52 @@ namespace TraitsProbablyFun
         /// </summary>
         private static float _skipEarlyStateFixUntil;
 
-        /// <summary>读档完成后调用：打开约 2.5 秒的早报提前自愈保护窗。</summary>
+        /// <summary>
+        /// 2026-12-21 rpc / 作者回复：读入的存档本来就是「打烊后」（storeState==CLOSED）——
+        /// 那是玩家的营业后存档，早报 Prefix 不能把它改回 MORNING（连 2.5 秒窗之外的兜底也不行；
+        /// 若读档回放晚于窗才调 ShowMorningReport，旧写法仍会把晚上存档改成早上）。
+        /// 只在这次读档所对应的「打烊状态」下抑制；换天（BeginDay）自动清掉 → 每日自愈照常。
+        /// </summary>
+        private static bool _loadedClosedSave;
+
+        /// <summary>P0 2026-12-21：IsLoadingSave 只在 open_beta 有 → 反射缓存（见 IsLoadingSaveSafe）。</summary>
+        private static System.Reflection.PropertyInfo _isLoadingSaveProp;
+        private static bool _isLoadingSavePropChecked;
+
+        /// <summary>读档完成后调用：打开约 2.5 秒的早报提前自愈保护窗 + 记下「这是不是打烊后的存档」。</summary>
         internal static void NoteGameLoaded()
         {
             _skipEarlyStateFixUntil = Time.realtimeSinceStartup + 2.5f;
+            try
+            {
+                var store = PlayerStore.Instance;
+                _loadedClosedSave = store != null && store.storeState == PlayerStore.StoreState.CLOSED;
+                if (_loadedClosedSave) DiagSwitch.Log(Plugin.LogTag + " 卷帘门：读入的是打烊后的存档（CLOSED）→ 早报不会把它改回 MORNING");
+            }
+            catch { _loadedClosedSave = false; }
+        }
+
+        /// <summary>
+        /// 2026-12-21 P0：`PlayerStore.IsLoadingSave` **只在 open_beta 版有**，稳定版 1.0.1.5 没有这个属性。
+        /// 编译期直接引用会在稳定版 JIT 进方法时抛 MissingMethodException（外层 try/catch 接不住）——
+        /// 读档半途中断 → 早报不显示、音频停、店铺 UI 错位。改用反射；属性不存在就返回 false
+        /// （其余判别 2.5 秒窗 / _loadedClosedSave 照旧兜着）。
+        /// </summary>
+        private static bool IsLoadingSaveSafe(PlayerStore store)
+        {
+            try
+            {
+                if (!_isLoadingSavePropChecked)
+                {
+                    _isLoadingSavePropChecked = true;
+                    _isLoadingSaveProp = typeof(PlayerStore).GetProperty("IsLoadingSave",
+                        System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                }
+                if (_isLoadingSaveProp == null) return false;
+                object v = _isLoadingSaveProp.GetValue(store, null);
+                return v is bool && (bool)v;
+            }
+            catch { return false; }
         }
 
         /// <summary>把 flag 复位，并在真的非 0 时留一行可 grep 的证据。</summary>
@@ -317,12 +359,13 @@ namespace TraitsProbablyFun
                 {
                     var store = PlayerStore.Instance;
                     if (store == null) return;
-                    if (store.IsLoadingSave) return;
+                    if (IsLoadingSaveSafe(store)) return;   // 反射：稳定版没有 IsLoadingSave（P0 2026-12-21）
                     if (Time.realtimeSinceStartup < _skipEarlyStateFixUntil) return;
 
                     ResetFlag("早报（提前复位）");
 
                     if (store.storeState != PlayerStore.StoreState.CLOSED) return;
+                    if (_loadedClosedSave) return;   // 2026-12-21 rpc：打烊后的存档保持打烊，不能改回早上
 
                     store.storeState = PlayerStore.StoreState.MORNING;
                     Debug.LogWarning(Plugin.LogTag + " 早报：storeState CLOSED → MORNING（提前执行原版那条兜底，"
@@ -343,6 +386,7 @@ namespace TraitsProbablyFun
             private static void Postfix()
             {
                 ResetFlag("新的一天开场（每日保底）");
+                _loadedClosedSave = false;   // 换天了：再次开启早报提前自愈
             }
         }
     }

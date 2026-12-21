@@ -292,6 +292,20 @@ namespace TraitsProbablyFun
             private static void Postfix() { EnsureStashRepaired("开门"); }
         }
 
+        /// <summary>
+        /// 2026-12-21 cinder4kimo：垃圾管道暗格「第一天 8×8、第二天 10×10、第三天又 8×8」。
+        /// 根因：原版 SaveManager 不保存 contentWindow 的 inventoryShape —— 读档/重建暗格时
+        /// `DirectoryMaster.Item("dumping_ground_stash")` 造出的是原版 8×8；我们只把扩容挂在
+        /// StartDay/BeginDay/OpenShutter，**读档后、以及第一次到达垃圾场（暗格此刻才从 Holder 摆到地面）**
+        /// 都会被 8×8 覆盖。这里在原版 OnArriveDumpingGround 之后补一次扩容（幂等）。
+        /// 读档后由 `Plugin.HandleGameLoaded` 直接调 `EnsureStashRepaired("读档")`。
+        /// </summary>
+        [HarmonyPatch(typeof(HiddenStashHelper), nameof(HiddenStashHelper.OnArriveDumpingGround))]
+        internal static class ArriveDumpingGroundRepairPatch
+        {
+            private static void Postfix() { EnsureStashRepaired("到达垃圾场"); }
+        }
+
         // ---------------------------------------------------------------- ② 倾倒
 
         /// <summary>
