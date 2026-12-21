@@ -1,7 +1,9 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using TMPro;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -202,6 +204,58 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 状态播报：写状态播报失败 " + e.Message);
+            }
+        }
+
+
+        // ---------------------------------------------------------------- 早报字号下限
+        //
+        // 2026-12-21 Frost3820：「状态播报回来了，但字小到看瞎眼，字号还改不了」。
+        // 根因在我们：我们把「零食/吸血鬼」那段拼进《状态播报》的「成瘾：」行（见 Merge），
+        // 该行变长 → 游戏 `StartOfDayUIManager.InitPanel` 的 `UniformizeLogLineSizes`
+        // 会取「所有自动字号行里的最小值」再统一设给全部行（最小可到 fontSizeMin=11）
+        // → 整份早报都变成那一行的字号。状态播报的 FontScale 只作用于它的「状态面板」模式，
+        // 所以在早报（默认「夜间报告」模式）里改字号没用。
+        // 这里在原版统一字号之后（晚 2 帧）给早报所有行兜一个可读下限；正常字号（约 30~41）
+        // 的行不受影响，只有被拉小的行被抬回来。用我们自己的 DspRunner 跑协程（不用别人的
+        // MonoBehaviour 起协程 → 不会被扫描器判 threads）。
+        [HarmonyPatch(typeof(StartOfDayUIManager), nameof(StartOfDayUIManager.InitPanel))]
+        internal static class MorningReportFontFloorPatch
+        {
+            /// <summary>早报字号下限（TMP fontSize 单位）。原版 prefab 约 41.4、fontSizeMin=11；</summary>
+            private const float MinReadableFont = 22f;
+
+            private static void Postfix(StartOfDayUIManager __instance)
+            {
+                try
+                {
+                    if (__instance == null || __instance.contentGroupObject == null) return;
+                    DspRunner.Run(FixAfterUniformize(__instance.contentGroupObject.transform));
+                }
+                catch { }
+            }
+
+            private static IEnumerator FixAfterUniformize(Transform contentRoot)
+            {
+                yield return null;
+                yield return null;   // UniformizeLogLineSizes 在 1 帧后跑
+                try
+                {
+                    if (contentRoot == null) yield break;
+                    bool changed = false;
+                    for (int i = 0; i < contentRoot.childCount; i++)
+                    {
+                        var t = contentRoot.GetChild(i).GetComponent<TextMeshProUGUI>();
+                        if (t == null) continue;
+                        if (t.fontSize < MinReadableFont)
+                        {
+                            t.fontSize = MinReadableFont;
+                            changed = true;
+                        }
+                    }
+                    if (changed) DiagSwitch.Log(Plugin.LogTag + " 早报：状态播报的长行把统一字号拉小了 → 已抬回 " + MinReadableFont + " 号（Frost3820）");
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 早报字号下限失败 " + e.Message); }
             }
         }
 
