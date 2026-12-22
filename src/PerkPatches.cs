@@ -320,16 +320,43 @@ namespace TraitsProbablyFun
         // "小偷、扒手和食物窃贼的造访概率提高一半"（清单 L224）
         // 原版这三类只在黑市池 `StoreClientList.blackMarketPool` 里，权重分别是
         //   thief 50；pettyThief / foodThief 75/50/25（按吸引力档位）。
-        // 这里在池子的 Pick 前缀里**临时**把这三个条目的本轮权重 ×1.5（四舍五入），
-        // 不改静态权重表（不会污染没选本特质的存档），其它池/其它客户一律走原版。
+        //
+        // 2026-12-22 债 F-06：旧实现是 Prefix 里自己算权重 + 自己调 create() 然后 `return false`
+        //   —— 那会**绕过其它 mod 对 RandomClientPool.Pick 的 Prefix/Postfix**（结构风险），
+        //   而且只认 `create.Method.Name` 三个名字（改名的条目匹配不到）。
+        // 现在改成：Prefix 只**临时**把黑市池里窃贼条目的本轮权重 ×1.5（四舍五入），
+        //   然后 `return true` 让**原版 Pick 照常跑**（别的 mod 的补丁照常生效）；
+        //   Postfix/Finalizer 把权重原样写回（即使原版/别人抛异常或短路也会还原）。
+        //   「谁算窃贼」用委托相等判定（`StoreClientList.CreateThief` 等三个静态方法），
+        //   名字匹配只作兜底。
         [HarmonyPatch(typeof(RandomClientPool), nameof(RandomClientPool.Pick))]
         internal static class TacitThiefPatch
         {
             private const float ThiefWeightMultiplier = 1.5f;
             private static readonly string[] ThiefCreatorNames = { "CreateThief", "CreatePettyThief", "CreateFoodThief" };
 
-            private static bool Prefix(RandomClientPool __instance, int tier, ref StoreClient __result)
+            /// <summary>本轮被临时改过的权重（要还原）：(tierWeights 数组, 下标, 原值)。</summary>
+            private sealed class Saved
             {
+                public List<int[]> arrays = new List<int[]>();
+                public List<int> indexes = new List<int>();
+                public List<int> values = new List<int>();
+                public void Add(int[] arr, int idx, int oldValue)
+                {
+                    arrays.Add(arr); indexes.Add(idx); values.Add(oldValue);
+                }
+                public void Restore()
+                {
+                    for (int i = 0; i < arrays.Count; i++)
+                    {
+                        try { arrays[i][indexes[i]] = values[i]; } catch { }
+                    }
+                }
+            }
+
+            private static bool Prefix(RandomClientPool __instance, int tier, out Saved __state)
+            {
+                __state = null;
                 try
                 {
                     if (!StartingOptions.Has(StartingOptions.PerkTacit)) return true;
@@ -338,40 +365,56 @@ namespace TraitsProbablyFun
                     if (entries == null || entries.Count == 0) return true;
                     if (tier < 0 || tier > 2) return true;
 
-                    var weights = new List<int>(entries.Count);
+                    Saved saved = null;
                     for (int i = 0; i < entries.Count; i++)
                     {
                         var entry = entries[i];
-                        if (entry == null || entry.tierWeights == null || tier >= entry.tierWeights.Length)
-                        {
-                            weights.Add(0);
-                            continue;
-                        }
+                        if (entry == null || entry.tierWeights == null || tier >= entry.tierWeights.Length) continue;
+                        if (!IsThiefCreator(entry.create)) continue;
                         int w = entry.tierWeights[tier];
-                        if (IsThiefCreator(entry.create))
-                            w = (int)Math.Round(w * ThiefWeightMultiplier, MidpointRounding.AwayFromZero);
-                        weights.Add(w);
+                        int nw = (int)Math.Round(w * ThiefWeightMultiplier, MidpointRounding.AwayFromZero);
+                        if (nw == w) continue;
+                        if (saved == null) saved = new Saved();
+                        saved.Add(entry.tierWeights, tier, w);
+                        entry.tierWeights[tier] = nw;
                     }
-
-                    int index = RNG.GetOdd(weights);
-                    if (index < 0 || index >= entries.Count) return true;
-                    var selected = entries[index];
-                    if (selected == null || selected.create == null) return true;
-                    __result = selected.create();
-                    return false;
+                    __state = saved;
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 心照不宣：窃贼权重 ×1.5 失败（退回原版）" + e.Message);
-                    return true;
+                    Debug.LogWarning(Plugin.LogTag + " 心照不宣：窃贼权重 ×1.5 临时改写失败（退回原版）" + e.Message);
+                    // 若已经改了一半，这里也要还原
+                    try { __state?.Restore(); } catch { }
+                    __state = null;
                 }
+                return true;   // 始终让原版 Pick 跑（保留其它 mod 的补丁）
+            }
+
+            private static void Postfix(Saved __state)
+            {
+                try { __state?.Restore(); } catch { }
+            }
+
+            private static Exception Finalizer(Exception __exception, Saved __state)
+            {
+                try { __state?.Restore(); } catch { }
+                return __exception;
             }
 
             private static bool IsThiefCreator(Func<StoreClient> create)
             {
                 try
                 {
-                    if (create == null || create.Method == null) return false;
+                    if (create == null) return false;
+                    // 直接比委托（同一静态方法、同一 target）：改名/包一层就不会命中，但这比按名字更可靠。
+                    try
+                    {
+                        if (create == StoreClientList.CreateThief) return true;
+                        if (create == StoreClientList.CreatePettyThief) return true;
+                        if (create == StoreClientList.CreateFoodThief) return true;
+                    }
+                    catch { }
+                    if (create.Method == null) return false;
                     return Array.IndexOf(ThiefCreatorNames, create.Method.Name) >= 0;
                 }
                 catch { return false; }

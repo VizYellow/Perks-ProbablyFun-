@@ -376,6 +376,7 @@ namespace TraitsProbablyFun
                 var parts = saved.Split('|');
                 int restored = 0;
                 int aligned = 0;
+                int skipped = 0;
                 int n = Math.Min(parts.Length, list.Count);
                 for (int i = 0; i < n; i++)
                 {
@@ -390,25 +391,61 @@ namespace TraitsProbablyFun
                     //   同时保留「不带羊群效应时的裸原值/半值」分支，处理：
                     //     · 局中才拿到羊群效应（ApplyLateScale 之后的值已经含 +10）；
                     //     · 读档时 Speculator 的 _scaled 已清空、但存档记录是含 +5 的口径。
-                    //   ⚠ 「+10 后」的两支必须以 Speculator.Active 为前提（旧版同理）：否则取整/加减巧合
-                    //   会把不相关的旧值误认成放大值，把 negociationDatas 写成错值；囤货居奇随后按错值判定。
+                    //
+                    // ⚠ 2026-12-22 债 R3（本段重写）：
+                    //   旧实现把「+N 后」的两个分支都挂在 `Speculator.Active` 上，且最后无条件
+                    //   `ModData.SetBool(key, false)`。玩家局中用「心灵重编程器」把羊群效应摘掉后，
+                    //   Active=false ⇒ 四个分支全不匹配 ⇒ 事件永远停在 halved+10、flag 还被清掉；
+                    //   0.9.946 前的旧档（+5 口径）同样匹配不上。
+                    //   现在：① 不管 Active 与否，只要这条减半记录还在（上面已确认 flag=true），
+                    //   就按「halved+step / v+step」认已加过的值（step 先试当前值，再试旧值 5）；
+                    //   ② 还原目标按当前是否还有羊群效应决定（有 → v+StepPercent，没有 → 回到原值 v）；
+                    //   ③ 有任意一条认不出来就**不清 flag**，下一天再试（旧实现会静默清掉、永远修不回）。
                     bool spec = Speculator.Active;
-                    int specDay1 = (spec && halved != 0) ? halved + Speculator.StepPercent : int.MinValue;
-                    int specFull = (spec && v != 0) ? v + Speculator.StepPercent : int.MinValue;
-                    if (spec && nd.value == specDay1) { nd.value = specFull; restored++; }
-                    // ⚠ 2026-12-02 审计 P2：case C 原来不计数 ⇒ 若某轮全部命中 case C，
-                    //   `restored == 0` 使下面的 `if (restored > 0 && reattach)` 不成立、不重贴，
-                    //   实价就停在旧特征上（展示价已经对了，成交价没跟上）。
-                    //   这里单独记「已确认对齐」的条数，两种情况都触发重贴。
-                    else if (spec && nd.value == specFull) { aligned++; }
-                    else if (nd.value == halved) { nd.value = spec ? (v == 0 ? 0 : v + Speculator.StepPercent) : v; restored++; }
-                    else if (nd.value == v) { aligned++; }
-                    else { DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：" + Name(ev) + " 还原跳过一条（当前 " + nd.value + " / saved " + v + "，两种口径都不匹配）"); continue; }
+                    int nowStep = Speculator.StepPercent;
+
+                    // 目标值：还有羊群效应 → v+nowStep（v==0 保持 0）；已经摘掉 → 回到原值 v。
+                    // 2026-12-22 债 R3：以前摘掉后停在 halved+step 是因为「+N 后」的分支全挂在 Active 上。
+                    int fullTarget = spec ? (v == 0 ? 0 : v + nowStep) : v;
+
+                    bool matched = false;
+                    // ① 已加过 step 的口径：先当前 step，再旧值 5（0.9.946 前的老档）
+                    for (int pass = 0; pass < 2 && !matched; pass++)
+                    {
+                        int step = pass == 0 ? nowStep : 5;
+                        if (pass == 1 && step == nowStep) continue;
+                        if (halved != 0 && nd.value == halved + step)
+                        {
+                            nd.value = fullTarget;
+                            restored++; matched = true; break;
+                        }
+                        if (v != 0 && nd.value == v + step)
+                        {
+                            // 已是次日值：有羊群效应则对齐到 v+nowStep；摘掉则回原值 v。
+                            if (nd.value != fullTarget) { nd.value = fullTarget; restored++; }
+                            else aligned++;
+                            matched = true; break;
+                        }
+                    }
+                    if (matched) continue;
+
+                    // ② 没有加过 step 的裸值口径
+                    if (nd.value == halved)
+                    {
+                        nd.value = fullTarget;
+                        restored++; continue;
+                    }
+                    if (nd.value == v) { aligned++; continue; }
+
+                    skipped++;
+                    DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：" + Name(ev) + " 还原跳过一条（当前 " + nd.value
+                              + " / saved " + v + "，两种口径都不匹配）→ 保留减半记录，下一天再试");
                 }
 
-                ModData.SetBool(key, false);
+                if (skipped == 0) ModData.SetBool(key, false);
                 DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：事件「" + Name(ev) + "」" + reason + "还原 "
-                          + restored + " 条谈判修正" + (aligned > 0 ? "（另有 " + aligned + " 条已是原值，无需改动）" : ""));
+                          + restored + " 条谈判修正" + (aligned > 0 ? "（另有 " + aligned + " 条已是原值，无需改动）" : "")
+                          + (skipped > 0 ? "；" + skipped + " 条认不出，保留记录下次再试" : ""));
 
                 // 还原完必须重贴「柜台物品身上」的事件特征：
                 // 展示价 `GetCurrentValue`（GameItem.cs:1771-1814）是实时读 negociationDatas 的，还原即生效；

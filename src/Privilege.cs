@@ -281,6 +281,7 @@ namespace TraitsProbablyFun
         {
             private static bool _applied;
             private static int _savedRent;
+            private static int _writtenRent;
             private static int _depth;
 
             private static void Prefix()
@@ -296,6 +297,7 @@ namespace TraitsProbablyFun
                     int scaled = ScaleRent(raw);
                     if (scaled == raw) return;
                     _savedRent = raw;
+                    _writtenRent = scaled;
                     store.rentValue = scaled;
                     _applied = true;
                 }
@@ -317,7 +319,10 @@ namespace TraitsProbablyFun
                 try
                 {
                     var store = PlayerStore.Instance;
-                    if (store != null) store.rentValue = _savedRent;
+                    // 2026-12-22 债 LC-5：原版 InitPanel 末尾会跑 nightlyAction 整串回调；
+                    // 若其中有人改写了 rentValue（不再等于我们写进去的折后值），说明这个值
+                    // 已经不是我们的临时展示值 —— 不覆盖它（以前会无条件写回 _savedRent，把别人的写冲掉）。
+                    if (store != null && store.rentValue == _writtenRent) store.rentValue = _savedRent;
                 }
                 catch { }
             }
@@ -332,6 +337,7 @@ namespace TraitsProbablyFun
         {
             private static bool _applied;
             private static int _savedRent, _savedTemporary;
+            private static int _writtenRent, _writtenTemporary;
             private static int _depth;
 
             private static void Prefix()
@@ -349,8 +355,10 @@ namespace TraitsProbablyFun
                     if (scaledRent == rent && scaledTotal == rent + temp) return;
                     _savedRent = rent;
                     _savedTemporary = temp;
+                    _writtenRent = scaledRent;
+                    _writtenTemporary = scaledTotal - scaledRent;
                     store.rentValue = scaledRent;
-                    store.temporaryRent = scaledTotal - scaledRent;
+                    store.temporaryRent = _writtenTemporary;
                     _applied = true;
                 }
                 catch { }
@@ -371,8 +379,10 @@ namespace TraitsProbablyFun
                 {
                     var store = PlayerStore.Instance;
                     if (store == null) return;
-                    store.rentValue = _savedRent;
-                    store.temporaryRent = _savedTemporary;
+                    // 2026-12-22 债 LC-5：只还原「还是我们写进去的临时值」的字段，
+                    // 被 nightlyAction 之类改写过的字段不覆盖（否则会把别人的写冲掉）。
+                    if (store.rentValue == _writtenRent) store.rentValue = _savedRent;
+                    if (store.temporaryRent == _writtenTemporary) store.temporaryRent = _savedTemporary;
                 }
                 catch { }
             }

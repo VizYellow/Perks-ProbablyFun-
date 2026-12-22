@@ -400,10 +400,21 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>单项隔离包装：一个收尾步骤抛异常，不打断后面的步骤（2026-12-21 审查 P2-5）。</summary>
-        private static void Safe(string name, Action action)
+        private static void Safe(string name, Action action,
+            [System.Runtime.CompilerServices.CallerMemberName] string caller = null)
         {
             try { action(); }
-            catch (Exception e) { Debug.LogWarning(LogTag + " " + name + " 失败（已跳过，继续后续步骤）: " + e.Message); }
+            catch (Exception e)
+            {
+                // 2026-12-22 债 LC-6：默认仍是一行（不刷屏）；诊断模式打开时附完整 ToString()
+                // —— MissingMethodException / TypeInitializationException 的根因只在堆栈/内层里。
+                // 另：name 在多处重名（如 NewPerks.Ensure… 出现 3 次）→ 用 CallerMemberName 加调用者前缀，
+                // 一眼看出是「读档」还是「开门」那一步失败的。
+                string detail;
+                try { detail = DiagSwitch.Enabled ? "\n" + e.ToString() : e.Message; }
+                catch { detail = e.Message; }
+                Debug.LogWarning(LogTag + " [" + caller + "] " + name + " 失败（已跳过，继续后续步骤）: " + detail);
+            }
         }
 
         /// <summary>读档完成后：电话簿等容器可能被重建，补注册一次前助理的联系人。</summary>
@@ -411,6 +422,8 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // 2026-12-22 债 P3-1：上次补丁自检若有失败类（或半途返回），这里再试一次；成功后会自己锁死。
+                try { PatchSelfHeal.Run(); } catch (Exception e) { Debug.LogWarning(LogTag + " 补丁自检重试异常 " + e.Message); }
                 Safe("ShutterLockGuard.NoteGameLoaded();", () => ShutterLockGuard.NoteGameLoaded());
                 // 老档幂等迁移（owner 2026-11-29）：读档完成后跑一次，失败不阻断读档
                 try { SaveMigrations.RunAll("读档"); } catch (Exception e) { Debug.LogWarning(LogTag + " 老档迁移调用失败 " + e.Message); }

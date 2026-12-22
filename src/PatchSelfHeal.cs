@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -46,29 +46,33 @@ namespace TraitsProbablyFun
         internal static void Run()
         {
             if (_ran) return;
-            _ran = true;
-            try { RunOnce(); }
+            // 2026-12-22 债 P3-1：以前先 `_ran = true` 再收集；收集/枚举失败（返回/异常）时
+            //   `_ran` 可能留在 true ⇒ 本进程再也不重试。现在只有「跑完且没有失败类」才锁死；
+            //   有失败（或半途返回）就保持可重试，下一次生命周期点（读档）再试一次。
+            try
+            {
+                if (RunOnce()) _ran = true;
+            }
             catch (Exception e)
             {
-                // 2026-12-21 审查 P3-1：未预期的异常别把 _ran 锁死（否则本进程再也不会重试自检）
                 _ran = false;
                 Debug.LogWarning(Plugin.LogTag + " 补丁自检：异常 " + e.Message);
             }
         }
 
-        private static void RunOnce()
+        /// <returns>true = 本次已跑完且没有补挂失败的类（可锁死）。</returns>
+        private static bool RunOnce()
         {
             Assembly asm;
             try { asm = typeof(PatchSelfHeal).Assembly; }
-            catch { return; }
+            catch { return false; }
 
             HashSet<Type> applied;
             try { applied = CollectAppliedPatchTypes(); }
             catch (Exception e)
             {
-                _ran = false;
                 Debug.LogWarning(Plugin.LogTag + " 补丁自检：读取已装补丁表失败 " + e.Message);
-                return;
+                return false;
             }
 
             Type[] types;
@@ -77,9 +81,9 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 补丁自检：枚举类型失败 " + e.Message);
-                return;
+                return false;
             }
-            if (types == null) return;
+            if (types == null) return false;
 
             Harmony harmony = null;
             int candidates = 0, healed = 0, failed = 0;
@@ -122,6 +126,9 @@ namespace TraitsProbablyFun
             {
                 DiagSwitch.Log(Plugin.LogTag + " 补丁自检：候选 " + candidates + " 类，全部已由 PatchAll 正常装上");
             }
+            // 2026-12-22 债 P3-1：明确说明本类覆盖不到 PatchAll 失败（那会让 OnEnable 根本不跑）。
+            // 这里只返回「是否可锁死」。
+            return failed == 0;
         }
 
         /// <summary>把「当前已经装上的补丁」按**补丁类**收集起来（不依赖 Harmony 的 owner 字符串）。</summary>

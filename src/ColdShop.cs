@@ -44,9 +44,16 @@ namespace TraitsProbablyFun
         /// <summary>开局冰箱是「扩容过 2 次」的版本（冷藏区 5×(2+2)=5×4，冷冻区 3×4）。</summary>
         private const int StorageUpgrades = 2;
 
+        /// <summary>
+        /// 2026-12-22 债 F-07：冰淇淋的「已补发」幂等键（老档补发用）。
+        /// 0.945 前已选冷品店的老档里没有冰淇淋，以前 Setup 一看到有冰箱就 `return`，
+        /// 新加的冰淇淋永远补不到。现在：有冰箱只跳过「造冰箱」，冰淇淋单独按这个键补一次。
+        /// </summary>
+        private const string IceCreamGrantedKey = "dsp_cold_shop_icecream_granted";
+
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkColdShop);
 
-        /// <summary>已经在主物品栏里放了冰箱就不再重复发（读档自愈时也走这里）。</summary>
+        /// <summary>已经在店里（主物品栏/后仓/任何店内库存）有冰箱就不再重复发（读档自愈时也走这里）。</summary>
         internal static void Setup()
         {
             if (!Active) return;
@@ -56,8 +63,35 @@ namespace TraitsProbablyFun
                 var inv = entry?.invElement;
                 if (inv == null) return;             // 场景还没就绪，等下一次调用
 
-                if (HasFridge(inv))
+                if (HasFridge(entry))
                 {
+                    // 冰箱已经在店里：只补一次冰淇淋（老档），补过就不再动。
+                    // ⚠ 这里不能再走下面的整套发放 —— 否则会重复发冰箱。
+                    bool iceDone = false;
+                    try { iceDone = ModData.GetBool(IceCreamGrantedKey, false); } catch { }
+                    if (!iceDone)
+                    {
+                        try
+                        {
+                            // 老档可能本来就有冰淇淋（0.945~0.955 期间建的档）→ 有就不补，只落键。
+                            if (HasIceCream(entry))
+                            {
+                                try { ModData.SetBool(IceCreamGrantedKey, true); } catch { }
+                            }
+                            else
+                            {
+                                var existingFridge = FindFridge(entry);
+                                if (GrantIceCream(entry, inv, existingFridge))
+                                {
+                                    try { ModData.SetBool(IceCreamGrantedKey, true); } catch { }
+                                }
+                            }
+                        }
+                        catch (Exception e3)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 冷品店：老档补发冰淇淋失败 " + e3.Message);
+                        }
+                    }
                     return;
                 }
 
@@ -155,24 +189,11 @@ namespace TraitsProbablyFun
                 // 清单 L39-40：1 盒贝氏香草冰淇淋，开局挂冷冻标签（frozen）并放进冰箱冷冻格
                 try
                 {
-                    var freezeZone = MachineFridge.GetFreezeZone(fridge);
-                    int iceCreams = 0;
-                    for (int i = 0; i < IceCreamCount; i++)
+                    if (GrantIceCream(entry, inv, fridge))
                     {
-                        var iceCream = DirectoryMaster.Item(IceCreamId);
-                        if (iceCream == null) break;
-                        if (freezeZone != null && GraphUtils.TryAcceptAll(freezeZone, iceCream) == 0)
-                        {
-                            MachineFridge.FreezeItem(iceCream);   // 冷冻词条（frozen，+25）
-                            frozen++;
-                            iceCreams++;
-                        }
-                        else if (GraphUtils.TryAcceptAll(inv, iceCream) == 0)
-                        {
-                            DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冷冻区放不下贝氏香草冰淇淋，已放到主物品栏");
-                        }
+                        frozen = 1;
+                        try { ModData.SetBool(IceCreamGrantedKey, true); } catch { }
                     }
-                    DiagSwitch.Log(Plugin.LogTag + " 冷品店：开局 " + iceCreams + " 盒冷冻贝氏香草冰淇淋");
                 }
                 catch (Exception e)
                 {
@@ -237,17 +258,111 @@ namespace TraitsProbablyFun
             return false;
         }
 
-        private static bool HasFridge(GameInventory inv)        {
+        /// <summary>
+        /// 2026-12-22 债 F-07：扫描范围从「主物品栏」扩大到**全店**（`GetAllItems()`，含后仓/地面/展示柜），
+        /// 否则玩家把冰箱挪到后仓，这里扫不到就会再发一台。
+        /// </summary>
+        private static bool HasFridge(EmporiumEntry entry)
+        {
             try
             {
-                if (inv.childItems == null) return false;
-                foreach (var it in inv.childItems)
+                if (entry == null) return false;
+                var all = entry.GetAllItems();
+                if (all != null)
                 {
-                    if (it != null && it.identifier == FridgeId) return true;
+                    for (int i = 0; i < all.Count; i++)
+                    {
+                        var it = all[i];
+                        if (it != null && it.identifier == FridgeId) return true;
+                    }
+                }
+            }
+            catch { }
+            // 兜底：至少还看主物品栏（GetAllItems 不可用时）
+            try
+            {
+                var inv = entry != null ? entry.invElement : null;
+                if (inv != null && inv.childItems != null)
+                {
+                    foreach (var it in inv.childItems)
+                        if (it != null && it.identifier == FridgeId) return true;
                 }
             }
             catch { }
             return false;
+        }
+
+        /// <summary>找出店里那台冰箱（给老档补冰淇淋用）。</summary>
+        private static bool HasIceCream(EmporiumEntry entry)
+        {
+            try
+            {
+                if (entry == null) return false;
+                var all = entry.GetAllItems();
+                if (all != null)
+                {
+                    for (int i = 0; i < all.Count; i++)
+                    {
+                        var it = all[i];
+                        if (it != null && it.identifier == IceCreamId) return true;
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static GameItem FindFridge(EmporiumEntry entry)
+        {
+            try
+            {
+                if (entry == null) return null;
+                var all = entry.GetAllItems();
+                if (all != null)
+                {
+                    for (int i = 0; i < all.Count; i++)
+                    {
+                        var it = all[i];
+                        if (it != null && it.identifier == FridgeId) return it;
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        /// <summary>
+        /// 发 1 盒冷冻贝氏香草冰淇淋（有冰箱就进冷冻区，没有/放不下就主物品栏）。
+        /// 返回 true = 至少造出来并放下了（调用方据此落幂等键）。
+        /// 与「发冰箱」解耦：老档补发时只调这一个。
+        /// </summary>
+        private static bool GrantIceCream(EmporiumEntry entry, GameInventory inv, GameItem fridge)
+        {
+            var freezeZone = fridge != null ? MachineFridge.GetFreezeZone(fridge) : null;
+            int iceCreams = 0;
+            for (int i = 0; i < IceCreamCount; i++)
+            {
+                var iceCream = DirectoryMaster.Item(IceCreamId);
+                if (iceCream == null) break;
+                if (freezeZone != null && GraphUtils.TryAcceptAll(freezeZone, iceCream) == 0)
+                {
+                    MachineFridge.FreezeItem(iceCream);   // 冷冻词条（frozen，+25）
+                    iceCreams++;
+                }
+                else if (inv != null && GraphUtils.TryAcceptAll(inv, iceCream) == 0)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冷冻区放不下贝氏香草冰淇淋，已放到主物品栏");
+                    iceCreams++;
+                }
+                else
+                {
+                    try { iceCream.Destroy(); } catch { }
+                    DiagSwitch.Warn(Plugin.LogTag + " 冷品店：冷冻区和主物品栏都放不下贝氏香草冰淇淋，本次没发出来");
+                    break;
+                }
+            }
+            DiagSwitch.Log(Plugin.LogTag + " 冷品店：发放 " + iceCreams + " 盒冷冻贝氏香草冰淇淋");
+            return iceCreams > 0;
         }
     }
 }
