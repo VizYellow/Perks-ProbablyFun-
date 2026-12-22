@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Renseignements de la Révolution
 dsp_revolutionary_influence_slip_body,"Odin a baissé la voix avant de partir : dans les trois jours, la Révolution passe à l'action — « {0} ». C'est déjà coché sur le calendrier."
 dsp_service_professional_tooltip,Votre Vendetta ne vous dérangera plus.
 dsp_scav_drone_name,Drone de récupération
-dsp_scav_drone_description,"Vous disposez de deux poches supplémentaires.\nÀ la décharge, une fouille automatique a lieu toutes les 5 secondes, et vos chances de trouver des déchets sont réduites de moitié."
+dsp_scav_drone_description,"Vous disposez de deux poches supplémentaires.\nÀ la décharge, une fouille et un compactage automatiques ont lieu toutes les 5 secondes, et vos chances de trouver des déchets sont réduites de moitié."
 dsp_trust_fund_name,Fondation caritative Keystone
 dsp_trust_fund_description,"Chaque jeudi, vous recevez 50 crédits."
 dsp_snake_oil_name,Huile de serpent

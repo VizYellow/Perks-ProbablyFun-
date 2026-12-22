@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Información de la Revolución
 dsp_revolutionary_influence_slip_body,Odin bajó la voz antes de irse: en tres días la Revolución se mueve — «{0}». Ya está marcado en el calendario.
 dsp_service_professional_tooltip,Tu Venganza ya no te molestará.
 dsp_scav_drone_name,Dron carroñero
-dsp_scav_drone_description,"Tienes dos bolsillos adicionales.\nEn el vertedero se realiza automáticamente una búsqueda cada 5 segundos, y la probabilidad de encontrar basura se reduce a la mitad."
+dsp_scav_drone_description,"Tienes dos bolsillos adicionales.\nEn el vertedero se realiza automáticamente una búsqueda y compactación cada 5 segundos, y la probabilidad de encontrar basura se reduce a la mitad."
 dsp_trust_fund_name,Fundación benéfica Keystone
 dsp_trust_fund_description,Cada jueves recibes 50 créditos.
 dsp_snake_oil_name,Aceite de serpiente

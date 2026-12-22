@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,革命家の情報
 dsp_revolutionary_influence_slip_body,オーディンは去り際に声を落とした。3日以内に革命家が動く——「{0}」。カレンダーにはもう印がついている。
 dsp_service_professional_tooltip,仇敵はもうあなたを邪魔しない。
 dsp_scav_drone_name,廃品回収ドローン
-dsp_scav_drone_description,ポケットが2つ増える。\nゴミ捨て場では5秒ごとに自動で探索が行われ、探索でゴミを拾う確率が半分になる。
+dsp_scav_drone_description,ポケットが2つ増える。\nゴミ捨て場では5秒ごとに自動で探索と圧縮が行われ、探索でゴミを拾う確率が半分になる。
 dsp_trust_fund_name,キーストーン慈善財団
 dsp_trust_fund_description,毎週木曜日に50クレジットを受け取る。
 dsp_snake_oil_name,スネークオイル
