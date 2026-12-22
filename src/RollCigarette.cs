@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -8,22 +8,18 @@ namespace TraitsProbablyFun
     /// 卷烟（0，绿；owner 2026-12-22）：
     ///   「填料草可以和报纸组合为价格减半的赝品烟。出售这种烟会涉嫌危害消费者安全。」
     ///
-    /// 已核实（稳定版 dump `GameItem.cs` / `PreBuiltItemHelper.cs` / `ItemFeature.cs`）：
-    ///   · 赝品烟物件 = `PreBuiltItemHelper.CounterfeitCigarette()`（= packet_red_cigarette +
-    ///     `InsCigaretteHelper.SetConterfeit` + `ItemFeatureList.CigaretteCounterfeit()`）。
-    ///   · 「土制」-50% 用自定义 `ItemFeature`：`category` 必须另起（不能塞进
-    ///     `CATEGORY_GENUINE_CIGARETTE`——原版按类别取唯一特征）；价签上的「(-50%)」由
-    ///     `ItemFeature.GetPublicDisplay()` 自动拼 `GetFakeValueModifier()`，所以
-    ///     `SetValueModifier` 与 `SetPreExposedValueMod` 必须同时写 -50，否则显示 (0%)。
-    ///   · 「简易自制」= 原版 GameItemType `MAKESHIFT`（显示名 type_makeshift），`SetGameItemType` 等价 `EnableTag`。
-    ///   · 危害消费者安全 = `SecData` 的 `ENDANGERMENT`（`sec_data_crime_endangerment`，已由 loc 表核实）。
-    ///   · 出售钩子 = `PlayerStore.PerformOnSoldCheck(GameItem, StoreClient)`：顾客成交与自动贩卖机
-    ///     都会走它；柜台只是摆位，真正成交仍在这里。整条烟（含子包）用
-    ///     `ContainerSaleDedup.ShouldSkipBody` 同款判据跳过本体，避免一包算两次。
+    /// 交互（owner 2026-12-23）：**拖动合成**——把报纸拖到填料草上（和玻璃刀/线缆钳那类「拖到目标物品上用」同一套
+    /// `GameItem.MayTarget/CanTarget/Target` 路径），不再用右键「激活」。原版拖放逻辑：
+    ///   `ItemMouseDragHandler` 里 `if (lastItem != null && currentItem.MayTarget(lastItem) && currentItem.CanTarget(lastItem))
+    ///        { currentItem.Target(lastItem); }`（dump `ItemMouseDragHandler.cs:696-700`）
+    ///   `GameItem.Target(targetItem)` 会依次调 `this.onThisTargetItemFunc` / `target.onItemTargetThisFunc` 等（`GameItem.cs:1167-1185`）。
+    /// 所以我们只需要在「填料草 → 报纸」这一对上说 May/Can = true，并在 `Target` 前缀里完成合成。
     ///
-    /// 使用方式：右键填料草 →「激活」（原版已有的行，对 fillerweed 默认禁用，这里把它打开）。
-    /// 选这条路而不是往右键菜单加新行，是为了不碰 `GridPixelElement` 的固定格子重建
-    /// （手册 §15/§23：加行满了是静默失败，重建又会顶掉别家 mod 的行）。
+    /// 产出：`PreBuiltItemHelper.CounterfeitCigarette()`（packet_red_cigarette + 赝品特征）+
+    ///   `MAKESHIFT`（简易自制）+ 自定义「土制」-50% 特征（`SetValueModifier` 与 `SetPreExposedValueMod` 同写，
+    ///   价签上的 (-50%) 由 `ItemFeature.GetPublicDisplay()` 自动拼）。
+    /// 出售：`PlayerStore.PerformOnSoldCheck` 后置按包记 `ENDANGERMENT`（危害消费者安全）25/包；
+    ///   整条烟本体用 `ContainerSaleDedup.ShouldSkipBody` 同款判据跳过，子包逐件计。
     /// </summary>
     internal static class RollCigarette
     {
@@ -47,71 +43,75 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        // ---------------------------------------------------------------- 打开「激活」行
-        // fillerweed 是 FOOD，没有 onActivateSlotItemFunc ⇒ 原版 MayActivateSlotItem 返回 false，
-        // 右键菜单里「激活」是灰的。这里只对「本特质生效 + 该物品是填料草 + 在某个容器里」放开。
-        [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayActivateSlotItem))]
-        internal static class MayActivatePatch
-        {
-            private static void Postfix(GameItem __instance, ref bool __result)
-            {
-                try
-                {
-                    if (__result || !Active || !IsFiller(__instance)) return;
-                    if (__instance.parentInventory == null) return;
-                    __result = true;
-                }
-                catch { }
-            }
-        }
-
-        // ---------------------------------------------------------------- 点「激活」= 卷烟
-        [HarmonyPatch(typeof(GameItem), nameof(GameItem.ActivateSlotItem))]
-        internal static class ActivatePatch
-        {
-            private static bool Prefix(GameItem __instance)
-            {
-                if (!Active || !IsFiller(__instance)) return true;   // 不是填料草：走原版
-                try { return !Roll(__instance); }                    // 卷成功则跳原版（原来也没有动作）
-                catch (Exception e)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 卷烟：卷烟失败（走原版） " + e.Message);
-                    return true;
-                }
-            }
-        }
-
-        /// <summary>消耗 1 填料草 + 1 报纸，产出一包赝品烟（放回同一容器）。返回是否成功。</summary>
-        private static bool Roll(GameItem filler)
+        private static bool IsNewspaper(GameItem item)
         {
             try
             {
-                if (filler == null) return false;
-                var inv = filler.parentInventory;
-                if (inv == null) return false;
+                if (item == null || item.identifier != NewspaperId) return false;
+                if (item.IsTag("ITEM_BEHIND_LOCK_TAG")) return false;
+                return true;
+            }
+            catch { return false; }
+        }
 
-                GameItem paper = null;
-                if (inv.childItems != null)
-                {
-                    for (int i = 0; i < inv.childItems.Count; i++)
-                    {
-                        var it = inv.childItems[i];
-                        if (it == null || ReferenceEquals(it, filler)) continue;
-                        if (it.identifier != NewspaperId) continue;
-                        try { if (it.IsTag("ITEM_BEHIND_LOCK_TAG")) continue; } catch { }
-                        paper = it;
-                        break;
-                    }
-                }
-                if (paper == null)
-                {
-                    try { StoreUIManager.Instance?.Notify(Txt.Get("dsp_roll_cigarette_no_newspaper")); } catch { }
-                    DiagSwitch.Log(Plugin.LogTag + " 卷烟：同一容器里没有报纸，不动作");
-                    return false;
-                }
+        /// <summary>拖动合成的前置：两者在同一个容器里，且报纸还在（没被别的东西吃掉）。</summary>
+        private static bool CanCombine(GameItem filler, GameItem paper)
+        {
+            if (!Active || !IsFiller(filler) || !IsNewspaper(paper)) return false;
+            if (filler.parentInventory == null) return false;
+            if (!ReferenceEquals(filler.parentInventory, paper.parentInventory)) return false;
+            return true;
+        }
 
-                // 先把两件材料从容器里拿出来（腾出格子），再放成品；
-                // 成品放不下就把材料原样放回 —— 任何情况下都不凭空吞材料。
+        // ---------------------------------------------------------------- 允许把报纸拖到填料草上
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayTarget))]
+        internal static class MayTargetPatch
+        {
+            private static void Postfix(GameItem __instance, GameItem targetItem, ref bool __result)
+            {
+                if (__result) return;
+                try { if (CanCombine(__instance, targetItem)) __result = true; } catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.CanTarget))]
+        internal static class CanTargetPatch
+        {
+            private static void Postfix(GameItem __instance, GameItem targetItem, ref bool __result)
+            {
+                if (__result) return;
+                try { if (CanCombine(__instance, targetItem)) __result = true; } catch { }
+            }
+        }
+
+        // ---------------------------------------------------------------- 放手 = 卷烟
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.Target))]
+        internal static class TargetPatch
+        {
+            private static bool Prefix(GameItem __instance, GameItem targetItem)
+            {
+                if (!CanCombine(__instance, targetItem)) return true;   // 不是这一对：走原版
+                try
+                {
+                    if (Roll(__instance, targetItem)) return false;     // 卷成功：不再跑原版 Target
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 卷烟：拖动合成失败 " + e.Message);
+                }
+                return true;
+            }
+        }
+
+        /// <summary>消耗 1 填料草 + 1 报纸，产出一包赝品烟（放回填料草所在容器）。</summary>
+        private static bool Roll(GameItem filler, GameItem paper)
+        {
+            try
+            {
+                var inv = filler != null ? filler.parentInventory : null;
+                if (inv == null || paper == null) return false;
+
+                // 先把两件材料从容器里拿出来（腾出格子），再放成品；放不下就原样放回，绝不凭空吞材料。
                 try { inv.Expel(filler); } catch { }
                 try { inv.Expel(paper); } catch { }
 
@@ -138,8 +138,6 @@ namespace TraitsProbablyFun
                     return false;
                 }
 
-                // 消耗 1 份：整叠只减一（材料刚才为腾格子被 Expel 出来了，剩下的要放回容器），
-                // 最后一份才 Destroy —— 否则一叠填料草/报纸会被整叠吞掉（CharmMushroom.cs:254-263 同款）。
                 ConsumeOne(inv, filler);
                 ConsumeOne(inv, paper);
                 try { StoreUIManager.Instance?.Notify(Txt.Fmt("dsp_roll_cigarette_done", 1)); } catch { }
@@ -153,33 +151,21 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>
-        /// 消耗 1 份材料：整叠只减一，剩下的放回容器；最后一份才销毁。
-        /// （材料在上一步为腾格子被 `Expel` 出来了，所以减一之后要自己放回去。）
-        /// </summary>
+        /// <summary>只消耗 1 个：一叠材料时减一并放回容器，最后一份才 Destroy（避免一叠 5 份只出一包）。</summary>
         private static void ConsumeOne(GameInventory inv, GameItem item)
         {
             if (item == null) return;
             try
             {
-                bool detached = false;
-                try { detached = item.parentInventory == null; } catch { }
-
-                if (item.unitCount > 1)
+                if (item.unitCount > 1 && inv != null)
                 {
                     item.unitCount--;
-                    try { item.Validate(); } catch { }
-                    if (detached) { try { GraphUtils.TryAcceptAll(inv, item); } catch { } }
-                }
-                else
-                {
-                    try { item.Destroy(); } catch { }
+                    try { GraphUtils.TryAcceptAll(inv, item); } catch { }
+                    return;
                 }
             }
-            catch (Exception e)
-            {
-                Debug.LogWarning(Plugin.LogTag + " 卷烟：消耗材料失败 " + e.Message);
-            }
+            catch { }
+            try { item.Destroy(); } catch { }
         }
 
         private static void AddCrudeFeature(GameItem cig)
@@ -192,12 +178,12 @@ namespace TraitsProbablyFun
                 f.identifier = CrudeFeatureId;
                 f.category = CrudeCategory;
                 f.valueStage = ItemFeature.ValueStage.Innate;
-                f.isFeatureMatch = true;                 // 公开的「土制」，与「价格已明示减半」一致
+                f.isFeatureMatch = true;
                 string label = Txt.Get("dsp_roll_cigarette_crude");
                 f.SetPublicDisplay(label);
                 f.SetActualDisplay(label);
-                f.SetValueModifier(CrudePercent);        // 真实 -50%
-                f.SetPreExposedValueMod(CrudePercent);   // 价签上的 (-50%) 读的是这个
+                f.SetValueModifier(CrudePercent);
+                f.SetPreExposedValueMod(CrudePercent);
                 cig.AddItemFeature(f);
             }
             catch (Exception e)
@@ -230,7 +216,6 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>本次卖出的赝品烟包数（含容器里的子包；整条本体按 ContainerSaleDedup 口径跳过）。</summary>
         private static int CountCounterfeit(GameItem sold)
         {
             int n = 0;
