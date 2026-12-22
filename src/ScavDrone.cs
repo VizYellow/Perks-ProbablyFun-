@@ -136,67 +136,51 @@ namespace TraitsProbablyFun
             return false;
         }
 
-        /// <summary>新捡到的物品分流：容器 / ≥6 格的先去手上（口袋1/2 + #3/#4），其余小件留在背包。</summary>
+        /// <summary>战利品分流：容器 / ≥6 格 / 压好的块 去手上（口袋1/2 + #3/#4），其余小件留在地面。
+        /// 每秒都扫全地面（不只新物品），这样「压块那一刻手满了」的块在下一次有空手时还能自动补进去。</summary>
         private static void RouteNewLoot(HashSet<GameItem> before)
         {
             try
             {
                 var entry = EmporiumEntry.Instance;
                 var bag = entry != null ? entry.afterhourInventory : null;
-                if (bag == null || before == null || bag.childItems == null) return;
-                var newOnes = new List<GameItem>();
+                if (bag == null || bag.childItems == null) return;
+                var candidates = new List<GameItem>();
                 for (int i = 0; i < bag.childItems.Count; i++)
                 {
                     var it = bag.childItems[i];
-                    if (it != null && !before.Contains(it)) newOnes.Add(it);
-                }
-                for (int i = 0; i < newOnes.Count; i++)
-                {
-                    var it = newOnes[i];
+                    if (it == null) continue;
 
                     // 2026-12-22 猪皮：「无人机的压缩会先把能压的材料放到口袋再开始压缩」——
-                    // 可压材料（junk/废金属/电子件…）不能一上来就按「≥6 格」进口袋，要先留在
-                    // 背包/地面等压块；真压成块之后（块 >6 格）再走下面的手上分流。
+                    // 可压材料（junk/废金属/电子件…）不能一上来就进口袋，要留在地面等 CompactFirst 压块；
+                    // 压成块之后（块 >6 格）才走下面的手上分流。
                     MaterialCompactorHelper.Kind kind = null;
                     try { kind = MaterialCompactorHelper.KindOfMaterial(it.identifier); } catch { }
                     if (kind != null)
                     {
-                        try { if (MaterialCompactorHelper.IsPackable(kind, it)) { TryPlaceInBackpack(it); continue; } } catch { }
+                        bool packable = false;
+                        try { packable = MaterialCompactorHelper.IsPackable(kind, it); } catch { }
+                        if (packable) continue;
                     }
 
+                    bool block = false;
+                    try { block = MaterialCompactorHelper.KindOfCompacted(it) != null; } catch { }
                     bool large = false;
-                    try { large = it.contentWindow != null || it.GetItemSize() >= 6; } catch { }
-                    if (!large) continue;                       // 小件就留在背包里
-                    try { bag.Expel(it); } catch { continue; }  // 先从背包拿出来再试着放手上
+                    try { large = block || it.contentWindow != null || it.GetItemSize() >= 6; } catch { }
+                    if (!large) continue;                       // 小件就留在地面
+                    candidates.Add(it);
+                }
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    var it = candidates[i];
+                    try { bag.Expel(it); } catch { continue; }  // 先拿出来再试着放手上
                     if (!TryPlaceInHands(it))
                     {
-                        try { GraphUtils.TryAcceptAll(bag, it); } catch { }   // 手上满了就退回背包
+                        try { GraphUtils.TryAcceptAll(bag, it); } catch { }   // 手上满了就退回地面
                     }
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：分配战利品失败 " + e.Message); }
-        }
-
-        /// <summary>把可压散件放进「背包」槽（3×3，一格一件）；背包已占用就留在原地，等凑够两个再压。</summary>
-        private static bool TryPlaceInBackpack(GameItem item)
-        {
-            try
-            {
-                var entry = EmporiumEntry.Instance;
-                var bagSlot = entry != null ? entry.afterhourPocketSlotInvBackpack : null;
-                if (bagSlot == null || item == null) return false;
-                if (bagSlot.childItems != null && bagSlot.childItems.Count > 0) return false;
-                var bag = entry.afterhourInventory;
-                if (bag != null && ReferenceEquals(item.parentInventory, bag))
-                {
-                    try { bag.Expel(item); } catch { return false; }
-                }
-                int left = GraphUtils.TryAcceptAll(bagSlot, item);
-                if (left == 0 && item.parentInventory != null) return true;
-                if (bag != null && item.parentInventory == null) GraphUtils.TryAcceptAll(bag, item);
-                return false;
-            }
-            catch { return false; }
         }
 
         /// <summary>
@@ -260,22 +244,17 @@ namespace TraitsProbablyFun
                 long value = 0;
                 try { value = it.unitValue; } catch { }
 
-                // 先把它挪到地面（手/背包里的要先 Expel），再走原版压块合并
-                bool fromBag = false;
-                try { fromBag = ReferenceEquals(it.parentInventory, bag); } catch { }
-                if (!fromBag)
-                {
-                    try { if (it.parentInventory != null) it.parentInventory.Expel(it); } catch { }
-                }
+                // 先把它从所在容器（地面/手/背包）拿出来，再走原版压块合并。
+                // ⚠ 一律 Expel（包括本来就在地面的）：原版 HasFreeBlock 不会排除材料自身占的 3×3，
+                //   地面接近满时会「假性判没空间」；先腾出它自己那一块再量就正常了。失败会放回地面。
+                try { if (it.parentInventory != null) it.parentInventory.Expel(it); } catch { }
                 bool packed = false;
                 try { packed = MaterialCompactorHelper.TryPackUnitInto(bag, kind, value); } catch { }
                 if (!packed)
                 {
-                    // 压不进去（地面没空 3×3）：放回地面，下次再压
-                    try { if (!fromBag) GraphUtils.TryAcceptAll(bag, it); } catch { }
+                    try { GraphUtils.TryAcceptAll(bag, it); } catch { }   // 压不进去：放回地面，下次再压
                     return;
                 }
-                try { if (it.parentInventory != null) it.parentInventory.Expel(it); } catch { }
                 try { it.Destroy(); } catch { }
             }
             catch { }
@@ -295,7 +274,7 @@ namespace TraitsProbablyFun
                     if (day != _lastAutoDay) { _lastAutoDay = day; _nextAutoAt = 0f; }
                     if (Time.time < _nextAutoAt) return;
                     if (!ScavHelper.CanScavenge()) { _nextAutoAt = Time.time + AutoInterval; return; }  // 次数用完/受伤 → 不再继续
-                    // 背包快满（空格 < 5）就别再自动捡了，免得把背包/地面塞爆。
+                    // 地面空格 ≤16 就别再自动捡了（owner 2026-12-22：16 格及以下停止）。
                     if (!HasRoomOnGround()) { _nextAutoAt = Time.time + AutoInterval; return; }
                     _nextAutoAt = Time.time + AutoInterval;
 

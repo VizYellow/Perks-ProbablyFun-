@@ -423,7 +423,24 @@ namespace TraitsProbablyFun
                     catch { }
                     if (!placed)
                     {
-                        // 主格也塞不下才退前柜（至少不丢）
+                        // 主格也塞不下：退后柜（backInv 随档保存、不会被 ClearFrontInv 清），最后才退前柜。
+                        try
+                        {
+                            var back = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.backInvinvElement : null;
+                            placed = back != null && GraphUtils.CanAccept(back, paper)
+                                     && GraphUtils.TryAcceptAll(back, paper) == 0
+                                     && paper.parentInventory != null;
+                            if (placed)
+                            {
+                                DiagSwitch.Warn(Plugin.LogTag + " 报亭：第 " + (i + 1)
+                                               + " 份报纸主格放不下，改放后柜（随档保存，不会被夜间清空）");
+                            }
+                        }
+                        catch { }
+                    }
+                    if (!placed)
+                    {
+                        // 最后才退前柜（夜里可能被 ClearFrontInv 清掉）
                         try
                         {
                             placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
@@ -691,7 +708,12 @@ namespace TraitsProbablyFun
                         inv.Expel(paper);
                         if (!NewspaperStandPlacement.PlaceOnFrontCounter(paper))
                         {
-                            GraphUtils.TryAcceptAll(inv, paper);   // 失败放回主格
+                            int left = GraphUtils.TryAcceptAll(inv, paper);   // 失败放回主格
+                            if (left != 0 && paper.parentInventory == null)
+                            {
+                                DiagSwitch.Warn(Plugin.LogTag + " 报亭：开门移前柜失败且放不回主格，报纸丢失，已销毁");
+                                try { paper.Destroy(); } catch { }
+                            }
                         }
                         else moved++;
                     }
