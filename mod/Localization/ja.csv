@@ -581,7 +581,7 @@ dsp_fa_call_quit_reply,ああ、それならいいです。
 
 dsp_prohibition_crime_alcohol,不法密輸（酒類）
 dsp_jackson_college_name,ジャクソン（短大卒）
-dsp_jackson_college_description,ジャクソンの卸値上乗せが半分になる。ジャクソンは\n低品質モジュールをより多く売り、20%引きで提供する。
+dsp_jackson_college_description,ジャクソンの卸値上乗せが半分になる。ジャクソンは低品質モジュールをより多く売り、20%引きで提供する。
 dsp_star_crossed_pick_title,星を掴め：第{0}週 —— 特質を1つ選ぶ
 dsp_perk_chooser_title,星を掴め：特質を1つ選ぶ
 dsp_perk_chooser_confirm,決定

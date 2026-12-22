@@ -572,7 +572,7 @@ dsp_fa_call_quit_reply,好，没事就行。
 
 dsp_prohibition_crime_alcohol,非法走私（酒水）
 dsp_jackson_college_name,杰克逊大专
-dsp_jackson_college_description,杰克逊的供货商加价减半。杰克逊\n出售的劣质模组更多且为其打折20%。
+dsp_jackson_college_description,杰克逊的供货商加价减半。杰克逊出售的劣质模组更多且为其打折20%。
 dsp_star_crossed_pick_title,雄星壮志：第 {0} 周 —— 选择一个特质
 dsp_perk_chooser_title,雄星壮志：选择一个特质
 dsp_perk_chooser_confirm,确认选择

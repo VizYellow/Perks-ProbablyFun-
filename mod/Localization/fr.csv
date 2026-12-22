@@ -574,7 +574,7 @@ dsp_fa_call_quit_reply,"Ah, tres bien alors."
 
 dsp_prohibition_crime_alcohol,Contrebande illicite (alcool)
 dsp_jackson_college_name,Jackson (École Technique)
-dsp_jackson_college_description,"La majoration du fournisseur de Jackson est réduite de moitié. Jackson\nvend plus de modules de mauvaise qualité et leur applique 20 % de remise."
+dsp_jackson_college_description,"La majoration du fournisseur de Jackson est réduite de moitié. Jackson vend plus de modules de mauvaise qualité et leur applique 20 % de remise."
 dsp_star_crossed_pick_title,Décrocher les étoiles : Semaine {0} — Choisissez un trait
 dsp_perk_chooser_title,Décrocher les étoiles : choisir un trait
 dsp_perk_chooser_confirm,Confirmer

@@ -52,8 +52,9 @@ namespace TraitsProbablyFun
         private static float _nextAutoAt;
         private static int _lastAutoDay = -1;
 
-        /// <summary>地面至少还剩这么多空格才继续自动拾荒（owner 2026-12-22：快放不下就别再捡了）。</summary>
-        private const int MinFreeCells = 5;
+        /// <summary>地面至少还剩这么多空格才继续自动拾荒（owner 2026-12-22：16 格及以下就停，别再把地面塞爆）。
+        /// 判定用「>= 17 才继续」= 剩余空格 ≤16 时停止。</summary>
+        private const int MinFreeCells = 17;
 
         private static bool HasRoomOnGround()
         {
@@ -165,32 +166,86 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：分配战利品失败 " + e.Message); }
         }
 
-        /// <summary>把背包里可压的材料压成块（三台压块机的 Kind 全上），压出的块进背包并和已有块合并。</summary>
-        private static void CompactBag()
+        /// <summary>
+        /// 先把可压材料压成块——owner 2026-12-22：「一定要先对搞出来的物品实行压块，然后再放到兜里去」；
+        /// 「一旦一个能压块的物品在背包、手上还有垃圾场的地面上加起来大于等于两个，那就要压块了」。
+        /// 口径：按材料 Kind 统计「地面 afterhourInventory + 手上口袋 + 背包槽」里的可压散件，
+        /// 同种累计 ≥2 才压；压块走 MaterialCompactorHelper.TryPackUnitInto（拆解机 PlaceMaterial 同一套，
+        /// 会和已有同种块合并），方块先落进地面，随后 RouteNewLoot 按「≥6 格优先放手上」分到手里。
+        /// </summary>
+        private static void CompactFirst()
         {
             try
             {
-                var bag = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.afterhourInventory : null;
-                if (bag == null || bag.childItems == null) return;
-                var items = new List<GameItem>(bag.childItems);
-                for (int i = 0; i < items.Count; i++)
+                var entry = EmporiumEntry.Instance;
+                var bag = entry != null ? entry.afterhourInventory : null;
+                if (bag == null) return;
+
+                var byKind = new Dictionary<string, List<GameItem>>();
+                var kinds = new Dictionary<string, MaterialCompactorHelper.Kind>();
+
+                GatherPackable(bag, byKind, kinds);
+                var hands = Hands();
+                for (int i = 0; i < hands.Count; i++) GatherPackable(hands[i], byKind, kinds);
+                try { if (entry.afterhourPocketSlotInvBackpack != null) GatherPackable(entry.afterhourPocketSlotInvBackpack, byKind, kinds); } catch { }
+
+                foreach (var kv in byKind)
                 {
-                    var it = items[i];
-                    if (it == null) continue;
-                    MaterialCompactorHelper.Kind kind = null;
-                    try { kind = MaterialCompactorHelper.KindOfMaterial(it.identifier); } catch { }
+                    var list = kv.Value;
+                    if (list == null || list.Count < 2) continue;      // 同种不足两个不压
+                    var kind = kinds.ContainsKey(kv.Key) ? kinds[kv.Key] : null;
                     if (kind == null) continue;
-                    try { if (!MaterialCompactorHelper.IsPackable(kind, it)) continue; } catch { continue; }
-                    long value = 0;
-                    try { value = it.unitValue; } catch { }
-                    bool packed = false;
-                    try { packed = MaterialCompactorHelper.TryPackUnitInto(bag, kind, value); } catch { }
-                    if (!packed) continue;
-                    try { bag.Expel(it); } catch { }
-                    try { it.Destroy(); } catch { }
+                    for (int i = 0; i < list.Count; i++) CompactOne(bag, kind, list[i]);
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：压块失败 " + e.Message); }
+        }
+
+        private static void GatherPackable(GameInventory inv, Dictionary<string, List<GameItem>> byKind,
+                                           Dictionary<string, MaterialCompactorHelper.Kind> kinds)
+        {
+            if (inv == null || inv.childItems == null) return;
+            for (int i = 0; i < inv.childItems.Count; i++)
+            {
+                var it = inv.childItems[i];
+                if (it == null) continue;
+                MaterialCompactorHelper.Kind kind = null;
+                try { kind = MaterialCompactorHelper.KindOfMaterial(it.identifier); } catch { }
+                if (kind == null) continue;
+                try { if (!MaterialCompactorHelper.IsPackable(kind, it)) continue; } catch { continue; }
+                if (!byKind.ContainsKey(kind.materialId)) byKind[kind.materialId] = new List<GameItem>();
+                byKind[kind.materialId].Add(it);
+                kinds[kind.materialId] = kind;
+            }
+        }
+
+        private static void CompactOne(GameGridInventory bag, MaterialCompactorHelper.Kind kind, GameItem it)
+        {
+            try
+            {
+                if (it == null || bag == null) return;
+                long value = 0;
+                try { value = it.unitValue; } catch { }
+
+                // 先把它挪到地面（手/背包里的要先 Expel），再走原版压块合并
+                bool fromBag = false;
+                try { fromBag = ReferenceEquals(it.parentInventory, bag); } catch { }
+                if (!fromBag)
+                {
+                    try { if (it.parentInventory != null) it.parentInventory.Expel(it); } catch { }
+                }
+                bool packed = false;
+                try { packed = MaterialCompactorHelper.TryPackUnitInto(bag, kind, value); } catch { }
+                if (!packed)
+                {
+                    // 压不进去（地面没空 3×3）：放回地面，下次再压
+                    try { if (!fromBag) GraphUtils.TryAcceptAll(bag, it); } catch { }
+                    return;
+                }
+                try { if (it.parentInventory != null) it.parentInventory.Expel(it); } catch { }
+                try { it.Destroy(); } catch { }
+            }
+            catch { }
         }
 
         [HarmonyPatch(typeof(DumpingGroundLocation), nameof(DumpingGroundLocation.Tick))]
@@ -213,8 +268,9 @@ namespace TraitsProbablyFun
 
                     var before = SnapshotBag();
                     ScavHelper.ScavengeDumpingGrounds();
+                    // owner 2026-12-22：**先压块、再分流**（以前先分流到手里，压块只扫地面，手里的材料就漏了）。
+                    CompactFirst();
                     RouteNewLoot(before);
-                    CompactBag();
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：自动拾荒失败 " + e.Message); }
             }

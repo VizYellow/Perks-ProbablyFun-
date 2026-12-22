@@ -314,7 +314,31 @@ namespace TraitsProbablyFun
                     if (!allAutoOff || !allUniform) return;
 
                     // 正常报告：所有行本来字号就一样，Uniformize 什么都没改 → 保持原样（字号、行距都不改）
-                    if (maxNatural - minNatural <= 0.05f) return;
+                    //
+                    // ⚠ 2026-12-22 Frost3820「忠实小字号又回来了」：抓 natural 的时机可能落在
+                    //   Uniformize 之后（Unity 里 `yield return null` 的恢复早于 WaitForEndOfFrame），
+                    //   此时 natural 全是统一后的同一个值 → 这里直接 return，长行拉小的问题就没人修了。
+                    //   所以「全等」时先临时把每行的自动字号再量一遍（prefab 的 fontSizeMax 还在），
+                    //   只有重测后仍然全等、且等于当前统一字号，才认定是正常报告。
+                    if (maxNatural - minNatural <= 0.05f)
+                    {
+                        if (RemeasureNatural(rows, natural))
+                        {
+                            minNatural = float.MaxValue;
+                            maxNatural = 0f;
+                            for (int i = 0; i < n; i++)
+                            {
+                                float v = natural[i];
+                                if (v > 0f && !float.IsNaN(v) && !float.IsInfinity(v))
+                                {
+                                    if (v < minNatural) minNatural = v;
+                                    if (v > maxNatural) maxNatural = v;
+                                }
+                            }
+                        }
+                        if (maxNatural <= 0f) return;
+                        if (maxNatural - minNatural <= 0.05f && Mathf.Abs(maxNatural - uniform) <= 0.05f) return;
+                    }
 
                     var rt = root as RectTransform;
                     var layout = root.GetComponent<VerticalLayoutGroup>();
@@ -407,6 +431,44 @@ namespace TraitsProbablyFun
                               + "；" + n + " 行，可用高 " + availH.ToString("0") + "（夕晖 0.9.950 叠字）");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 早报排版失败 " + e.Message); }
+            }
+
+            /// <summary>
+            /// 临时把每行重新打开自动字号量一遍 natural（prefab 的 fontSizeMin/Max 还在，TMP 会算出这行自己的可读字号），
+            /// 量完立刻恢复原状。用于「抓 natural 的时机落在 Uniformize 之后」的情况（natural 全是同一个值）。
+            /// </summary>
+            private static bool RemeasureNatural(TextMeshProUGUI[] rows, float[] natural)
+            {
+                if (rows == null || natural == null || rows.Length != natural.Length) return false;
+                bool any = false;
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    var t = rows[i];
+                    if (t == null) return false;
+                    float oldSize = t.fontSize;
+                    float oldMin = t.fontSizeMin;
+                    float oldMax = t.fontSizeMax;
+                    bool oldAuto = t.enableAutoSizing;
+                    try
+                    {
+                        t.fontSizeMin = 11f;
+                        if (t.fontSizeMax < 11.01f || float.IsNaN(t.fontSizeMax) || float.IsInfinity(t.fontSizeMax))
+                            t.fontSizeMax = 24f;
+                        t.enableAutoSizing = true;
+                        t.ForceMeshUpdate();
+                        float n = t.fontSize;
+                        if (n > 0f && !float.IsNaN(n) && !float.IsInfinity(n)) { natural[i] = n; any = true; }
+                    }
+                    catch { }
+                    finally
+                    {
+                        try { t.enableAutoSizing = oldAuto; } catch { }
+                        try { t.fontSizeMin = oldMin; } catch { }
+                        try { t.fontSizeMax = oldMax; } catch { }
+                        try { t.fontSize = oldSize; } catch { }
+                    }
+                }
+                return any;
             }
 
             private static float BestCap(TextMeshProUGUI[] rows, float[] natural, float[] widths,
