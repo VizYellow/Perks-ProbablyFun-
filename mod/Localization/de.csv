@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Information der Revolution
 dsp_revolutionary_influence_slip_body,Odin senkte vor dem Gehen die Stimme: Innerhalb von drei Tagen schlägt die Revolution zu – „{0}“. Im Kalender ist es bereits markiert.
 dsp_service_professional_tooltip,Deine Vendetta stört dich nicht mehr.
 dsp_scav_drone_name,Plünderdrohne
-dsp_scav_drone_description,"Du hast zwei zusätzliche Taschen.\nAuf der Müllhalde wird alle 5 Sekunden automatisch gesucht und gepresst; deine Chance, dabei Müll zu finden, ist halbiert."
+dsp_scav_drone_description,"Du hast zwei zusätzliche Taschen.\nAuf der Müllhalde wird alle 5 Sekunden automatisch gesucht; deine Chance, dabei Müll zu finden, ist halbiert."
 dsp_trust_fund_name,Keystone-Wohltätigkeitsstiftung
 dsp_trust_fund_description,Jeden Donnerstag bekommst du 50 Credits.
 dsp_snake_oil_name,Schlangenöl
@@ -581,7 +581,7 @@ dsp_fa_call_quit_reply,"Ach, gut dass es nichts ist."
 
 dsp_prohibition_crime_alcohol,Illegaler Schmuggel (Alkohol)
 dsp_jackson_college_name,Jackson (Berufsfachschule)
-dsp_jackson_college_description,"Jacksons Lieferantenzuschlag ist halbiert. Jackson verkauft mehr minderwertige Module und gibt 20% Rabatt darauf."
+dsp_jackson_college_description,Jacksons Lieferantenzuschlag ist halbiert.\nJackson verkauft mehr minderwertige Module und gibt 20% Rabatt darauf.
 dsp_star_crossed_pick_title,Nach den Sternen greifen: Woche {0} — Wähle einen Perk
 dsp_perk_chooser_title,Nach den Sternen greifen: Perk wählen
 dsp_perk_chooser_confirm,Bestätigen

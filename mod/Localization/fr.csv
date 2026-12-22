@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Renseignements de la Révolution
 dsp_revolutionary_influence_slip_body,"Odin a baissé la voix avant de partir : dans les trois jours, la Révolution passe à l'action — « {0} ». C'est déjà coché sur le calendrier."
 dsp_service_professional_tooltip,Votre Vendetta ne vous dérangera plus.
 dsp_scav_drone_name,Drone de récupération
-dsp_scav_drone_description,"Vous disposez de deux poches supplémentaires.\nÀ la décharge, une fouille et un compactage automatiques ont lieu toutes les 5 secondes, et vos chances de trouver des déchets sont réduites de moitié."
+dsp_scav_drone_description,"Vous disposez de deux poches supplémentaires.\nÀ la décharge, une fouille automatique a lieu toutes les 5 secondes, et vos chances de trouver des déchets sont réduites de moitié."
 dsp_trust_fund_name,Fondation caritative Keystone
 dsp_trust_fund_description,"Chaque jeudi, vous recevez 50 crédits."
 dsp_snake_oil_name,Huile de serpent
@@ -574,7 +574,7 @@ dsp_fa_call_quit_reply,"Ah, tres bien alors."
 
 dsp_prohibition_crime_alcohol,Contrebande illicite (alcool)
 dsp_jackson_college_name,Jackson (École Technique)
-dsp_jackson_college_description,"La majoration du fournisseur de Jackson est réduite de moitié. Jackson vend plus de modules de mauvaise qualité et leur applique 20 % de remise."
+dsp_jackson_college_description,La majoration du fournisseur de Jackson est réduite de moitié.\nJackson vend plus de modules de mauvaise qualité et leur applique 20 % de remise.
 dsp_star_crossed_pick_title,Décrocher les étoiles : Semaine {0} — Choisissez un trait
 dsp_perk_chooser_title,Décrocher les étoiles : choisir un trait
 dsp_perk_chooser_confirm,Confirmer

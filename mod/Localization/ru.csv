@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Сведения Революции
 dsp_revolutionary_influence_slip_body,Перед уходом Один понизил голос: в течение трёх дней Революция нанесёт удар — «{0}». В календаре это уже отмечено.
 dsp_service_professional_tooltip,Вендетта больше не будет вас беспокоить.
 dsp_scav_drone_name,Дрон-мусорщик
-dsp_scav_drone_description,"У вас два дополнительных кармана.\nНа свалке каждые 5 секунд автоматически выполняется обыск и прессование, а шанс найти мусор уменьшается вдвое."
+dsp_scav_drone_description,"У вас два дополнительных кармана.\nНа свалке каждые 5 секунд автоматически выполняется обыск, а шанс найти мусор уменьшается вдвое."
 dsp_trust_fund_name,Фонд милосердия Keystone
 dsp_trust_fund_description,Каждый четверг вы получаете 50 кредитов.
 dsp_snake_oil_name,Змеиное масло
@@ -581,7 +581,7 @@ dsp_fa_call_quit_reply,"Ах, ну и хорошо."
 
 dsp_prohibition_crime_alcohol,Незаконный сбыт (алкоголь)
 dsp_jackson_college_name,Джексон (техникум)
-dsp_jackson_college_description,"Наценка поставщика Джексона уменьшена вдвое. Джексон продаёт больше модулей низкого качества со скидкой 20%."
+dsp_jackson_college_description,Наценка поставщика Джексона уменьшена вдвое.\nДжексон продаёт больше модулей низкого качества со скидкой 20%.
 dsp_star_crossed_pick_title,Дотянуться до звёзд: неделя {0} — выберите особенность
 dsp_perk_chooser_title,Дотянуться до звёзд: выберите особенность
 dsp_perk_chooser_confirm,Подтвердить

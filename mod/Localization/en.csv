@@ -239,7 +239,7 @@ dsp_revolutionary_influence_slip_title,Revolution Intel
 dsp_revolutionary_influence_slip_body,"Odin lowered his voice before leaving: within three days the Revolution moves - ""{0}"". It is already marked on the calendar."
 dsp_service_professional_tooltip,Your vendetta will not bother you any more.
 dsp_scav_drone_name,Scavenger Drone
-dsp_scav_drone_description,"You have two extra pockets.\nAt the Dumping Grounds, an automatic scavenge and compaction is performed once every 5 seconds, and your chance of getting junk while scavenging is halved."
+dsp_scav_drone_description,"You have two extra pockets.\nAt the Dumping Grounds, an automatic scavenge is performed once every 5 seconds, and your chance of getting junk while scavenging is halved."
 dsp_trust_fund_name,Keystone Foundation for Charity
 dsp_trust_fund_description,You get 50 credits every Thursday.
 dsp_snake_oil_name,Snake Oil
@@ -573,7 +573,7 @@ dsp_fa_call_quit_reply,"Ah, all good then."
 
 dsp_prohibition_crime_alcohol,Illicit Smuggling (Alcohol)
 dsp_jackson_college_name,Jackson (Junior College)
-dsp_jackson_college_description,"Jackson's supplier markup is halved. Jackson sells more low-quality modules and discounts them 20%."
+dsp_jackson_college_description,Jackson's supplier markup is halved.\nJackson sells more low-quality modules and discounts them 20%.
 dsp_star_crossed_pick_title,Reach for the Stars: Week {0} — Choose a perk
 dsp_perk_chooser_title,Reach for the Stars: choose a perk
 dsp_perk_chooser_confirm,Confirm

@@ -239,7 +239,7 @@ dsp_revolutionary_influence_slip_title,革命军的情报
 dsp_revolutionary_influence_slip_body,奥丁临走前压低了声音：三天之内，革命军会动手——「{0}」。日历上已经标好了。
 dsp_service_professional_tooltip,让你的仇家不再打扰你。
 dsp_scav_drone_name,拾荒无人机
-dsp_scav_drone_description,你拥有额外两个口袋。\n在垃圾倾倒场每5秒自动执行一次拾荒并压块，且拾荒时获得垃圾的概率减半。
+dsp_scav_drone_description,你拥有额外两个口袋。\n在垃圾倾倒场每5秒自动执行一次拾荒，且拾荒时获得垃圾的概率减半。
 dsp_trust_fund_name,信托基金
 dsp_trust_fund_description,每周四获得50信用点。
 dsp_snake_oil_name,蛇油
@@ -572,7 +572,7 @@ dsp_fa_call_quit_reply,好，没事就行。
 
 dsp_prohibition_crime_alcohol,非法走私（酒水）
 dsp_jackson_college_name,杰克逊大专
-dsp_jackson_college_description,杰克逊的供货商加价减半。杰克逊出售的劣质模组更多且为其打折20%。
+dsp_jackson_college_description,杰克逊的供货商加价减半。\n杰克逊出售的劣质模组更多且为其打折20%。
 dsp_star_crossed_pick_title,雄星壮志：第 {0} 周 —— 选择一个特性
 dsp_perk_chooser_title,雄星壮志：选择一个特性
 dsp_perk_chooser_confirm,确认选择

@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Informações da Revolução
 dsp_revolutionary_influence_slip_body,Odin baixou a voz antes de sair: em até três dias a Revolução age — “{0}”. Já está marcado no calendário.
 dsp_service_professional_tooltip,Sua Vingança não vai mais te incomodar.
 dsp_scav_drone_name,Drone catador
-dsp_scav_drone_description,"Você tem dois bolsos extras.\nNo lixão, a cada 5 segundos é feita automaticamente uma busca e compactação, e a chance de encontrar lixo é reduzida pela metade."
+dsp_scav_drone_description,"Você tem dois bolsos extras.\nNo lixão, a cada 5 segundos é feita automaticamente uma busca, e a chance de encontrar lixo é reduzida pela metade."
 dsp_trust_fund_name,Fundação beneficente Keystone
 dsp_trust_fund_description,Toda quinta-feira você recebe 50 créditos.
 dsp_snake_oil_name,Óleo de cobra
@@ -574,7 +574,7 @@ dsp_fa_call_quit_reply,"Ah, que bom."
 
 dsp_prohibition_crime_alcohol,Contrabando ilícito (álcool)
 dsp_jackson_college_name,Jackson (Curso Técnico)
-dsp_jackson_college_description,"A margem do fornecedor de Jackson é reduzida pela metade. Jackson vende mais módulos de baixa qualidade e dá 20% de desconto neles."
+dsp_jackson_college_description,A margem do fornecedor de Jackson é reduzida pela metade.\nJackson vende mais módulos de baixa qualidade e dá 20% de desconto neles.
 dsp_star_crossed_pick_title,Almejar as estrelas: Semana {0} — Escolha um traço
 dsp_perk_chooser_title,Almejar as estrelas: Escolha um traço
 dsp_perk_chooser_confirm,Confirmar

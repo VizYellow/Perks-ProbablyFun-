@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,혁명군의 정보
 dsp_revolutionary_influence_slip_body,오딘은 떠나기 전 목소리를 낮췄습니다. 3일 안에 혁명군이 움직입니다 — “{0}”. 달력에 이미 표시되어 있습니다.
 dsp_service_professional_tooltip,원한이 더 이상 당신을 괴롭히지 않습니다.
 dsp_scav_drone_name,고물 수집 드론
-dsp_scav_drone_description,"주머니가 두 개 더 많습니다.\n쓰레기장에서는 5초마다 자동으로 탐색과 압축이 이루어지며, 탐색할 때 쓰레기를 얻을 확률이 절반이 됩니다."
+dsp_scav_drone_description,"주머니가 두 개 더 많습니다.\n쓰레기장에서는 5초마다 자동으로 탐색이 이루어지며, 탐색할 때 쓰레기를 얻을 확률이 절반이 됩니다."
 dsp_trust_fund_name,키스톤 자선 재단
 dsp_trust_fund_description,매주 목요일에 50 크레딧을 받습니다.
 dsp_snake_oil_name,뱀기름
@@ -581,7 +581,7 @@ dsp_fa_call_quit_reply,"아, 괜찮다니 다행이군요."
 
 dsp_prohibition_crime_alcohol,불법 밀수 (주류)
 dsp_jackson_college_name,잭슨 (전문대 졸)
-dsp_jackson_college_description,"잭슨의 공급 상회 마진이 절반이 됩니다. 잭슨은 저질 모듈을 더 많이 팔고 20% 할인합니다."
+dsp_jackson_college_description,잭슨의 공급 상회 마진이 절반이 됩니다.\n잭슨은 저질 모듈을 더 많이 팔고 20% 할인합니다.
 dsp_star_crossed_pick_title,별을 향하여: {0}주차 — 특성 선택
 dsp_perk_chooser_title,별을 향하여: 특성 하나 선택
 dsp_perk_chooser_confirm,선택 확인
