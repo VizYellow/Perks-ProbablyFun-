@@ -678,3 +678,7 @@ dsp_roll_cigarette_action,卷烟
 dsp_roll_cigarette_done,卷好了 {0} 包赝品烟。
 dsp_roll_cigarette_no_newspaper,需要一份报纸才能卷烟。
 dsp_roll_cigarette_crude,土制
+dsp_option_scav_drone_auto,拾荒无人机：自动拾荒
+dsp_option_scav_drone_auto_tooltip,开启=在垃圾倾倒场按下面的间隔自动拾荒并压块，压好的块直接放手上；关闭=无人机完全不动（压块也不做）。
+dsp_option_scav_drone_interval,拾荒无人机间隔（秒）
+dsp_option_scav_drone_interval_tooltip,自动拾荒的间隔秒数（1~30，默认 3）。间隔太短会频繁触发，消耗拾荒次数。

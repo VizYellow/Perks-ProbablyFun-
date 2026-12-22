@@ -48,9 +48,64 @@ namespace TraitsProbablyFun
         //   · 拿到的物品按 owner 口径分流：容器 / ≥6 格的先去「手」（口袋1/2 + 无人机的口袋#3/#4），
         //     其余小件留在背包；手上放不下就退回背包。
         // 挂 DumpingGroundLocation.Tick（MapUIManager.Update 每帧对 Current 调用）。
-        private const float AutoInterval = 3f;
+        private const float DefaultAutoInterval = 3f;
         private static float _nextAutoAt;
         private static int _lastAutoDay = -1;
+
+        /// <summary>
+        /// 2026-12-22 玩家反馈（29121821 / 猪皮 / farmerdark25 / 粉红战车）：
+        /// 自动拾荒节奏没法调、而且会自己反复触发。这里给两个设置：
+        ///   · 开关（默认开）：关掉后无人机什么都不做（连压块也不做）；
+        ///   · 间隔（1~30 秒，默认 3 秒）：落盘在 SaveFiles 索引，跨存档生效。
+        /// </summary>
+        internal const string AutoOnKey = "dsp_scav_drone_auto";
+        internal const string IntervalKey = "dsp_scav_drone_interval";
+
+        private static bool _autoLoaded;
+        private static bool _autoOn = true;
+        private static float _interval = DefaultAutoInterval;
+
+        internal static bool AutoOn
+        {
+            get { EnsureAutoLoaded(); return _autoOn; }
+        }
+
+        internal static float Interval
+        {
+            get { EnsureAutoLoaded(); return _interval; }
+        }
+
+        private static void EnsureAutoLoaded()
+        {
+            if (_autoLoaded) return;
+            _autoLoaded = true;
+            try { _autoOn = Persist.LoadString(AutoOnKey, "1") != "0"; } catch { _autoOn = true; }
+            try
+            {
+                int n;
+                if (int.TryParse(Persist.LoadString(IntervalKey, "3"), out n))
+                    _interval = Mathf.Clamp(n, 1, 30);
+            }
+            catch { _interval = DefaultAutoInterval; }
+        }
+
+        internal static void SetAutoOn(bool on)
+        {
+            EnsureAutoLoaded();
+            _autoOn = on;
+            try { Persist.SaveString(AutoOnKey, on ? "1" : "0"); } catch { }
+            DiagSwitch.Log(Plugin.LogTag + " 设置：拾荒无人机自动拾荒 = " + (on ? "开" : "关"));
+        }
+
+        internal static void SetInterval(float seconds)
+        {
+            EnsureAutoLoaded();
+            int n = Mathf.Clamp(Mathf.RoundToInt(seconds), 1, 30);
+            _interval = n;
+            try { Persist.SaveString(IntervalKey, n.ToString()); } catch { }
+            _nextAutoAt = 0f;   // 立即按新间隔重算
+            DiagSwitch.Log(Plugin.LogTag + " 设置：拾荒无人机间隔 = " + n + " 秒");
+        }
 
         /// <summary>地面至少还剩这么多空格才继续自动拾荒（owner 2026-12-22：16 格及以下就停，别再把地面塞爆）。
         /// 判定用「>= 17 才继续」= 剩余空格 ≤16 时停止。</summary>
@@ -265,15 +320,17 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!Active) return;
+                    if (!AutoOn) return;                       // 玩家关掉了自动拾荒
                     var map = MapUIManager.Instance;
                     if (map == null || map.Current == null || !(map.Current is DumpingGroundLocation)) return;
                     int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
                     if (day != _lastAutoDay) { _lastAutoDay = day; _nextAutoAt = 0f; }
                     if (Time.time < _nextAutoAt) return;
-                    if (!ScavHelper.CanScavenge()) { _nextAutoAt = Time.time + AutoInterval; return; }  // 次数用完/受伤 → 不再继续
+                    float interval = Interval;
+                    if (!ScavHelper.CanScavenge()) { _nextAutoAt = Time.time + interval; return; }  // 次数用完/受伤 → 不再继续
                     // 地面空格 ≤16 就别再自动捡了（owner 2026-12-22：16 格及以下停止）。
-                    if (!HasRoomOnGround()) { _nextAutoAt = Time.time + AutoInterval; return; }
-                    _nextAutoAt = Time.time + AutoInterval;
+                    if (!HasRoomOnGround()) { _nextAutoAt = Time.time + interval; return; }
+                    _nextAutoAt = Time.time + interval;
 
                     ScavHelper.ScavengeDumpingGrounds();
                     // owner 2026-12-22：只压块；压好的块直接放手上（分流逻辑已整段删除）。

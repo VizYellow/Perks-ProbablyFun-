@@ -687,3 +687,7 @@ dsp_roll_cigarette_action,Скрутить сигарету
 dsp_roll_cigarette_done,Скручено {0} пачек поддельных сигарет.
 dsp_roll_cigarette_no_newspaper,Чтобы скрутить сигарету нужна газета.
 dsp_roll_cigarette_crude,Самокрутка
+dsp_option_scav_drone_auto,Дрон-мусорщик: автообыск
+dsp_option_scav_drone_auto_tooltip,Вкл. = автоматически обыскивает и прессует свалку с указанным ниже интервалом; спрессованные блоки сразу попадают в руки. Выкл. = дрон ничего не делает (даже не прессует).
+dsp_option_scav_drone_interval,Дрон-мусорщик: интервал (секунды)
+dsp_option_scav_drone_interval_tooltip,"Секунды между автообысками (1-30, по умолчанию 3). Слишком короткий интервал срабатывает часто и расходует попытки обыска."

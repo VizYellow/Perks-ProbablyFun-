@@ -680,3 +680,7 @@ dsp_roll_cigarette_action,Arrotola una sigaretta
 dsp_roll_cigarette_done,Hai arrotolato {0} pacchetti di sigarette false.
 dsp_roll_cigarette_no_newspaper,Serve un giornale per arrotolare una sigaretta.
 dsp_roll_cigarette_crude,Fatta in casa
+dsp_option_scav_drone_auto,Drone spazzino: ricerca automatica
+dsp_option_scav_drone_auto_tooltip,Attivo = cerca e compatta automaticamente alla discarica con l'intervallo sotto; i blocchi pressati vanno direttamente nelle mani. Spento = il drone non fa nulla (nemmeno la compattazione).
+dsp_option_scav_drone_interval,Drone spazzino: intervallo (secondi)
+dsp_option_scav_drone_interval_tooltip,"Secondi tra una ricerca automatica e l'altra (1-30, predefinito 3). Un intervallo troppo breve scatta spesso e consuma gli usi di ricerca."

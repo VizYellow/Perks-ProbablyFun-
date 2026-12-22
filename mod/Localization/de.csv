@@ -687,3 +687,7 @@ dsp_roll_cigarette_action,Zigarette drehen
 dsp_roll_cigarette_done,{0} Packungen Fälschungs-Zigaretten gedreht.
 dsp_roll_cigarette_no_newspaper,Zum Drehen einer Zigarette brauchst du eine Zeitung.
 dsp_roll_cigarette_crude,Gebastelt
+dsp_option_scav_drone_auto,Schrottdrohne: automatisches Sammeln
+dsp_option_scav_drone_auto_tooltip,An = sammelt und presst auf der Müllhalde im unten eingestellten Intervall; gepresste Blöcke gehen direkt in die Hände. Aus = die Drohne tut nichts (auch kein Pressen).
+dsp_option_scav_drone_interval,Schrottdrohne: Intervall (Sekunden)
+dsp_option_scav_drone_interval_tooltip,"Sekunden zwischen den automatischen Sammelvorgängen (1-30, Standard 3). Zu kurz löst häufig aus und verbraucht Sammelversuche."

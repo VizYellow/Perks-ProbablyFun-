@@ -687,3 +687,7 @@ dsp_roll_cigarette_action,Liar un cigarro
 dsp_roll_cigarette_done,Has liado {0} paquetes de cigarrillos falsos.
 dsp_roll_cigarette_no_newspaper,Necesitas un periódico para liar un cigarro.
 dsp_roll_cigarette_crude,Hecho a mano
+dsp_option_scav_drone_auto,Dron carroñero: saqueo automático
+dsp_option_scav_drone_auto_tooltip,Activado = saquea y compacta automáticamente el vertedero con el intervalo de abajo; los bloques prensados van directos a las manos. Desactivado = el dron no hace nada (tampoco compacta).
+dsp_option_scav_drone_interval,Dron carroñero: intervalo (segundos)
+dsp_option_scav_drone_interval_tooltip,"Segundos entre saqueos automáticos (1-30, por defecto 3). Un intervalo demasiado corto se activa a menudo y consume usos de saqueo."

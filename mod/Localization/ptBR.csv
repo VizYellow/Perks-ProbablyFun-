@@ -680,3 +680,7 @@ dsp_roll_cigarette_action,Enrolar cigarro
 dsp_roll_cigarette_done,Você enrolou {0} maços de cigarros falsos.
 dsp_roll_cigarette_no_newspaper,Você precisa de um jornal para enrolar um cigarro.
 dsp_roll_cigarette_crude,Feito à mão
+dsp_option_scav_drone_auto,Drone catador: coleta automática
+dsp_option_scav_drone_auto_tooltip,Ativado = coleta e compacta automaticamente no lixão com o intervalo abaixo; os blocos prensados vão direto para as mãos. Desativado = o drone não faz nada (nem compacta).
+dsp_option_scav_drone_interval,Drone catador: intervalo (segundos)
+dsp_option_scav_drone_interval_tooltip,"Segundos entre coletas automáticas (1-30, padrão 3). Um intervalo curto demais dispara com frequência e gasta usos de coleta."

@@ -679,3 +679,7 @@ dsp_roll_cigarette_action,Roll Cigarette
 dsp_roll_cigarette_done,Rolled {0} packs of counterfeit smokes.
 dsp_roll_cigarette_no_newspaper,You need a newspaper to roll a cigarette.
 dsp_roll_cigarette_crude,Crude
+dsp_option_scav_drone_auto,Scavenger Drone: auto-scavenge
+dsp_option_scav_drone_auto_tooltip,"On = automatically scavenge and compact at the dumping ground at the interval below, with pressed blocks going straight into your hands. Off = the drone does nothing (no compaction either)."
+dsp_option_scav_drone_interval,Scavenger Drone interval (seconds)
+dsp_option_scav_drone_interval_tooltip,"Seconds between auto-scavenges (1-30, default 3). Too short an interval triggers often and burns scavenge uses."

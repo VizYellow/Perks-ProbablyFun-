@@ -680,3 +680,7 @@ dsp_roll_cigarette_action,Rouler une cigarette
 dsp_roll_cigarette_done,{0} paquets de fausses cigarettes roulés.
 dsp_roll_cigarette_no_newspaper,Il faut un journal pour rouler une cigarette.
 dsp_roll_cigarette_crude,Fait maison
+dsp_option_scav_drone_auto,Drone de récupération : fouille automatique
+dsp_option_scav_drone_auto_tooltip,Activé = fouille et compacte automatiquement la décharge à l'intervalle ci-dessous ; les blocs compactés vont directement dans les mains. Désactivé = la drone ne fait rien (pas de compactage non plus).
+dsp_option_scav_drone_interval,Drone de récupération : intervalle (secondes)
+dsp_option_scav_drone_interval_tooltip,"Secondes entre deux fouilles automatiques (1-30, par défaut 3). Un intervalle trop court déclenche souvent et consomme des fouilles."

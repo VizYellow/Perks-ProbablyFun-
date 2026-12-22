@@ -150,9 +150,32 @@ namespace TraitsProbablyFun
                         Jackie.ResetRingLenCache();   // 立即生效（StartCalling 每次重读开关）
                         DiagSwitch.Log(Plugin.LogTag + " 设置：成龙响铃长度 = " + (on ? "原版（1~5 秒随机）" : "默认（7 秒固定）"));
                     },
-                    delegate { return Text("dsp_option_jackie_ring_len_tooltip", "开启=响铃时长回到原版的 1~5 秒随机（铃声旋律不变）；关闭=默认的 7 秒固定响铃。只影响有「成龙」特质时的电话铃声。"); });
+            delegate { return Text("dsp_option_jackie_ring_len_tooltip", "开启=响铃时长回到原版的 1~5 秒随机（铃声旋律不变）；关闭=默认的 7 秒固定响铃。只影响有「成龙」特质时的电话铃声。"); });
 
-            }
+            // 2026-12-22 玩家反馈（29121821 / 猪皮 / farmerdark25 / 粉红战车）：无人机的自动拾荒
+            // 节奏没法调、还会自己反复触发。索引 `dsp_scav_drone_auto`（1=开/0=关）与
+            // `dsp_scav_drone_interval`（1~30 秒）。
+            ModHelper.AddGameOptionToggle(
+                Plugin.ModId,
+                GameOptionRegistry.SECTION_DISPLAY,
+                ScavDrone.AutoOnKey,
+                delegate { return Text("dsp_option_scav_drone_auto", "拾荒无人机：自动拾荒"); },
+                delegate { return ScavDrone.AutoOn; },
+                delegate (bool on) { ScavDrone.SetAutoOn(on); },
+                delegate { return Text("dsp_option_scav_drone_auto_tooltip", "开启=在垃圾倾倒场按下面的间隔自动拾荒并压块，压好的块直接放手上；关闭=无人机完全不动（压块也不做）。"); });
+
+            ModHelper.AddGameOptionSlider(
+                Plugin.ModId,
+                GameOptionRegistry.SECTION_DISPLAY,
+                ScavDrone.IntervalKey,
+                delegate { return Text("dsp_option_scav_drone_interval", "拾荒无人机间隔（秒）"); },
+                delegate { return ScavDrone.Interval; },
+                delegate (float v) { ScavDrone.SetInterval(v); },
+                1f, 30f, true,
+                delegate { return Text("dsp_option_scav_drone_interval_tooltip", "自动拾荒的间隔秒数（1~30，默认 3）。间隔太短会频繁触发，消耗拾荒次数。"); },
+                delegate (float v) { return Mathf.RoundToInt(v) + "s"; });
+
+        }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 设置：注册开关失败 " + e.Message);

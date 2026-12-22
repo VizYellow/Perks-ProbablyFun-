@@ -687,3 +687,7 @@ dsp_roll_cigarette_action,담배 말기
 dsp_roll_cigarette_done,가짜 담배 {0}갑을 말았다.
 dsp_roll_cigarette_no_newspaper,담배를 말려면 신문지 한 장이 필요하다.
 dsp_roll_cigarette_crude,수제
+dsp_option_scav_drone_auto,스캐빈저 드론: 자동 수집
+dsp_option_scav_drone_auto_tooltip,켜면 아래 간격으로 쓰레기장을 자동으로 뒤지고 압축합니다. 압축된 블록은 곧바로 손에 넣습니다. 끄면 드론은 아무것도 하지 않습니다(압축도 안 함).
+dsp_option_scav_drone_interval,스캐빈저 드론 간격(초)
+dsp_option_scav_drone_interval_tooltip,"자동 수집 간격(1~30, 기본 3). 너무 짧으면 자주 발동해 수집 횟수를 소모합니다."
