@@ -872,7 +872,13 @@ namespace TraitsProbablyFun
             try
             {
                 string key = "dsp_story_triggered_" + which;
-                if (ModData.GetBool(key, false)) return;
+                if (ModData.GetBool(key, false))
+                {
+                    // 2026-12-22 诊断：owner 报「自媒体的李北文不触发剧情」。一次性标记已落时给出状态，便于从日志定位。
+                    DiagSwitch.Log(Plugin.LogTag + " 个人剧情[" + which + "]：" + reason
+                                   + " 时一次性标记已为 true → 不再触发（若剧情没出现，请把本行和前几行一起发作者）");
+                    return;
+                }
 
                 var store = PlayerStore.Instance;
                 var mgr = store != null ? store.storeClientManager : null;
@@ -882,8 +888,18 @@ namespace TraitsProbablyFun
                 {
                     var data = store.storeClientData;
                     if (data == null) return;
-                    if (store.wantedStatus != null
-                        && store.wantedStatus.TryGetValue("wanted6", out int lv) && lv == 1) return;   // 已处理过就不触发
+                    int ws6 = -1;
+                    bool has6 = store.wantedStatus != null && store.wantedStatus.TryGetValue("wanted6", out ws6);
+                    DiagSwitch.Log(Plugin.LogTag + " 个人剧情[li]：到场 → liNextVisitDay=" + data.liNextVisitDay
+                                   + " liNextVisit=" + data.liNextVisit + " wanted6=" + (has6 ? ws6.ToString() : "(无)")
+                                   + " day=" + (StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -999)
+                                   + "（" + reason + "）");
+                    if (has6 && ws6 == 1)
+                    {
+                        // 2026-12-22 诊断：以前这里静默 return，日志里什么都看不到。
+                        DiagSwitch.Log(Plugin.LogTag + " 个人剧情[li]：wantedStatus[wanted6]==1（原版认为这条剧情已处理过）→ 不排剧情");
+                        return;   // 已处理过就不触发
+                    }
                     // ⚠ 2026-12-14 深审 P2：**原版剧情已在进行**（liNextVisitDay >= 0 且还没派完）
                     //   时绝不能动这两个字段 —— 我们把 liNextVisit 强设回 1、日期改成「明天」，
                     //   会把原版已排好的 finale（liNextVisit == 2）打回 supply ⇒ 补给来两次。
