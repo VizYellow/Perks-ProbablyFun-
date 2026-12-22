@@ -6,7 +6,7 @@ dsp_distributor_tag,Mehr Eigenschaften: wahrscheinlich ein Spinner
 
 # Start-Perks
 dsp_wanderlust_name,Fernweh
-dsp_wanderlust_description,"Wenn beim Schließen des Ladens noch mindestens ein Kunde ansteht, bekommst du eine zusätzliche Nachtaktion.\nSolange dir noch Nachtaktionen übrig bleiben, verlierst du keine Kunden."
+dsp_wanderlust_description,"Wenn beim Schließen des Ladens noch mindestens ein Kunde ansteht, bekommst du eine zusätzliche Nachtaktion.\nSolange dir noch Nachtaktionen übrig bleiben, verlierst du keine Kunden.\nDu erhältst keine zweite Bestätigungsabfrage mehr, wenn beim Schließen noch Kunden anstehen."
 dsp_smelting_name,Schmelzen
 dsp_smelting_description,"Du startest mit einem schäbigen Schmelzofen mit Hochofenmodul und 6 Altmetall."
 dsp_ecommerce_name,Onlinehandel

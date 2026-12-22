@@ -6,7 +6,7 @@ dsp_distributor_tag,Mais traços: provavelmente um esquisitão
 
 # Traços iniciais
 dsp_wanderlust_name,Pé na Estrada
-dsp_wanderlust_description,"Se ainda houver pelo menos um cliente na fila quando você fechar a loja, você ganha uma ação noturna extra.\nEnquanto sobrarem ações noturnas, você não perde clientes."
+dsp_wanderlust_description,"Se ainda houver pelo menos um cliente na fila quando você fechar a loja, você ganha uma ação noturna extra.\nEnquanto sobrarem ações noturnas, você não perde clientes.\nVocê não recebe mais uma segunda confirmação quando ainda há clientes ao fechar."
 dsp_smelting_name,Fundição
 dsp_smelting_description,"Começa com um Forno precário equipado com um Módulo de Alto-Forno e 6 de sucata."
 dsp_ecommerce_name,Comércio eletrônico

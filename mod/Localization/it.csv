@@ -6,7 +6,7 @@ dsp_distributor_tag,Più tratti: probabilmente un matto
 
 # Starting perks
 dsp_wanderlust_name,Irrequietezza
-dsp_wanderlust_description,"Se alla chiusura del negozio c'è ancora almeno un cliente in fila, ottieni un'azione notturna extra.\nFinché ti restano azioni notturne, non perdi clienti."
+dsp_wanderlust_description,"Se alla chiusura del negozio c'è ancora almeno un cliente in fila, ottieni un'azione notturna extra.\nFinché ti restano azioni notturne, non perdi clienti.\nNon ricevi più una seconda conferma quando alla chiusura ci sono ancora clienti."
 dsp_smelting_name,Fusione
 dsp_smelting_description,"Parti con una Fornace malandata dotata di un Modulo altoforno e 6 rottami metallici."
 dsp_ecommerce_name,Commercio online

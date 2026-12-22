@@ -6,7 +6,7 @@ dsp_distributor_tag,Más rasgos: probablemente un bicho raro
 
 # Rasgos iniciales
 dsp_wanderlust_name,Sed de viaje
-dsp_wanderlust_description,"Si al menos un cliente sigue esperando cuando cierras la tienda, ganas una acción nocturna extra.\nMientras te queden acciones nocturnas, no pierdes clientes."
+dsp_wanderlust_description,"Si al menos un cliente sigue esperando cuando cierras la tienda, ganas una acción nocturna extra.\nMientras te queden acciones nocturnas, no pierdes clientes.\nYa no recibirás una segunda confirmación cuando queden clientes al cerrar."
 dsp_smelting_name,Fundición
 dsp_smelting_description,"Empiezas con un Horno destartalado equipado con un Módulo de alto horno y 6 de chatarra."
 dsp_ecommerce_name,Comercio electrónico

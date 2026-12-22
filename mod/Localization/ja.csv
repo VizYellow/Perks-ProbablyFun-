@@ -6,7 +6,7 @@ dsp_distributor_tag,もっと特性：たぶん変人
 
 # 開始時特性
 dsp_wanderlust_name,放浪癖
-dsp_wanderlust_description,閉店時に少なくとも1人の客がまだ並んでいれば、夜間行動が1回増える。\n夜間行動が残っているかぎり、客を失うことはない。
+dsp_wanderlust_description,"閉店時に少なくとも1人の客がまだ並んでいれば、夜間行動が1回増える。\n夜間行動が残っているかぎり、客を失うことはない。\n閉店時にまだ客が並んでいても、二重の確認は出なくなる。"
 dsp_smelting_name,精錬
 dsp_smelting_description,"高炉モジュールを取り付けた粗末な炉と、金属くず6個を持って始める。"
 dsp_ecommerce_name,ネット通販

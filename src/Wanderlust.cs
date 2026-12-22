@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -66,6 +66,33 @@ namespace TraitsProbablyFun
                 // 所以要**累加**而不是赋值 —— 原来写 `= 2` 会把哥斯拉（+3）等其它夜间加成直接覆盖掉。
                 PlayerStore.Instance.visitLeftTonight += 1;
                 DiagSwitch.Log(Plugin.LogTag + " 漫游癖：今晚可外出 " + PlayerStore.Instance.visitLeftTonight + " 次");
+            }
+        }
+
+        /// <summary>
+        /// 2026-12-22 owner：「不再因闭店时仍有顾客而收到二次确认提示。」
+        /// 原版 StoreShutterButton.CloseShutter()：clientStack 非空 → ShowConfirmCloseUI() 弹确认。
+        /// 漫游癖生效时直接走 EndAndClose()（照旧由上面的 EndAndClosePatch 记录跳客并 +1 夜间行动），
+        /// 不再弹那个确认框。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreShutterButton), nameof(StoreShutterButton.CloseShutter))]
+        internal static class SkipCloseConfirmationPatch
+        {
+            private static bool Prefix(StoreShutterButton __instance)
+            {
+                if (!Active || __instance == null) return true;
+                try
+                {
+                    var mgr = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientManager : null;
+                    if (mgr == null || mgr.clientStack == null || mgr.clientStack.Count == 0) return true;
+                    __instance.EndAndClose();
+                    return false;   // 原版 CloseShutter 不再跑（也就不会弹确认框）
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 漫游癖：跳过闭店确认失败 " + e.Message);
+                    return true;
+                }
             }
         }
 

@@ -6,7 +6,7 @@ dsp_distributor_tag,Plus de traits : probablement un dingue
 
 # Atouts de départ
 dsp_wanderlust_name,Envie d'ailleurs
-dsp_wanderlust_description,"S'il reste au moins un client dans la file quand vous fermez la boutique, vous gagnez une action nocturne supplémentaire.\nTant qu'il vous reste des actions nocturnes, vous ne perdez aucun client."
+dsp_wanderlust_description,"S'il reste au moins un client dans la file quand vous fermez la boutique, vous gagnez une action nocturne supplémentaire.\nTant qu'il vous reste des actions nocturnes, vous ne perdez aucun client.\nVous ne recevez plus de deuxième confirmation lorsqu'il reste des clients à la fermeture."
 dsp_smelting_name,Fonte
 dsp_smelting_description,"Vous commencez avec un four délabré, équipé d'un module de haut fourneau, et 6 ferrailles."
 dsp_ecommerce_name,E-commerce

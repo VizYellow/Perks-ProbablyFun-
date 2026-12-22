@@ -5,7 +5,7 @@ dsp_distributor_description,"While training under The Mentor, you delved into bu
 dsp_distributor_tag,Perks: Probably Fun
 # Starting perks
 dsp_wanderlust_name,Wanderlust
-dsp_wanderlust_description,"If at least one customer is still queued when you close the shop, you get one extra night action.\nAs long as you have night actions left, you do not lose customers."
+dsp_wanderlust_description,"If at least one customer is still queued when you close the shop, you get one extra night action.\nAs long as you have night actions left, you do not lose customers.\nYou no longer get a second confirmation prompt when customers are still queued at closing."
 dsp_smelting_name,Smelting
 dsp_smelting_description,"Start with a shabby Furnace fitted with a Blast Furnace Module and 6 scrap metal."
 dsp_ecommerce_name,E-commerce

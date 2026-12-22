@@ -6,7 +6,7 @@ dsp_distributor_tag,Więcej cech: prawdopodobnie dziwak
 
 # Cechy startowe
 dsp_wanderlust_name,Żądza wędrówki
-dsp_wanderlust_description,"Jeśli w chwili zamykania sklepu w kolejce stoi choć jeden klient, dostajesz jedną dodatkową nocną akcję.\nDopóki zostają ci nocne akcje, nie tracisz klientów."
+dsp_wanderlust_description,"Jeśli w chwili zamykania sklepu w kolejce stoi choć jeden klient, dostajesz jedną dodatkową nocną akcję.\nDopóki zostają ci nocne akcje, nie tracisz klientów.\nPrzy zamykaniu sklepu z klientami w kolejce nie dostaniesz już drugiego pytania o potwierdzenie."
 dsp_smelting_name,Wytop
 dsp_smelting_description,"Zaczynasz ze zniszczonym Piecem wyposażonym w Moduł wielkiego pieca i 6 złomu."
 dsp_ecommerce_name,Handel online

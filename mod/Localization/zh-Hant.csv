@@ -5,7 +5,7 @@ dsp_distributor_description,在跟隨導師訓練期間，你深耕於經營自�
 dsp_distributor_tag,更多特質：可能是怪咖
 # Starting perks
 dsp_wanderlust_name,漫遊癖
-dsp_wanderlust_description,如果閉店時還有至少一名顧客在排隊，你可以在夜間活動額外行動一次。\n只要有剩餘的夜間行動次數，你就不會流失顧客。
+dsp_wanderlust_description,"如果閉店時還有至少一名顧客在排隊，你可以在夜間活動額外行動一次。\n只要有剩餘的夜間行動次數，你就不會流失顧客。\n不再因閉店時仍有顧客而收到二次確認提示。"
 dsp_smelting_name,冶煉
 dsp_smelting_description,開局自帶1個帶有高爐模組的破舊熔爐和6份廢金屬。
 dsp_ecommerce_name,電商

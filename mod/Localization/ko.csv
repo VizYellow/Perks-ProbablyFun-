@@ -6,7 +6,7 @@ dsp_distributor_tag,특성 추가: 아마도 괴짜
 
 # Starting perks
 dsp_wanderlust_name,방랑벽
-dsp_wanderlust_description,가게를 닫을 때 대기 중인 손님이 한 명이라도 남아 있으면 야간 행동이 한 번 늘어납니다.\n야간 행동이 남아 있는 한 손님을 잃지 않습니다.
+dsp_wanderlust_description,"가게를 닫을 때 대기 중인 손님이 한 명이라도 남아 있으면 야간 행동이 한 번 늘어납니다.\n야간 행동이 남아 있는 한 손님을 잃지 않습니다.\n가게를 닫을 때 손님이 남아 있어도 이중 확인 창이 더 이상 뜨지 않습니다."
 dsp_smelting_name,제련
 dsp_smelting_description,"고로 모듈을 단 허름한 용광로와 고철 6점을 가지고 시작합니다."
 dsp_ecommerce_name,전자상거래
