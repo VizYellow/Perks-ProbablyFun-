@@ -48,7 +48,7 @@ namespace TraitsProbablyFun
         //   · owner 2026-12-23：**不做任何自动放置**——战利品和压好的块都留在地面，玩家自己搬；
         //     以前「容器/≥6 格先放手上、小件放包里」的分流已整段删除。
         // 挂 DumpingGroundLocation.Tick（MapUIManager.Update 每帧对 Current 调用）。
-        private const float DefaultAutoInterval = 3f;
+        private const float DefaultAutoInterval = 5f;
         private static float _nextAutoAt;
         private static int _lastAutoDay = -1;
 

@@ -239,7 +239,7 @@ dsp_revolutionary_influence_slip_title,革命軍的情報
 dsp_revolutionary_influence_slip_body,奧丁臨走前壓低了聲音：三天之內，革命軍會動手——「{0}」。日曆上已經標好了。
 dsp_service_professional_tooltip,讓你的仇家不再打擾你。
 dsp_scav_drone_name,拾荒無人機
-dsp_scav_drone_description,你擁有額外兩個口袋。\n在垃圾傾倒場每3秒自動執行一次拾荒並壓塊，且拾荒時獲得垃圾的機率減半。
+dsp_scav_drone_description,你擁有額外兩個口袋。\n在垃圾傾倒場每5秒自動執行一次拾荒並壓塊，且拾荒時獲得垃圾的機率減半。
 dsp_trust_fund_name,信託基金
 dsp_trust_fund_description,每周四獲得50信用點。
 dsp_snake_oil_name,蛇油
