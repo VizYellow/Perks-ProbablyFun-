@@ -1,0 +1,311 @@
+using System;
+using HarmonyLib;
+using UnityEngine;
+
+namespace TraitsProbablyFun
+{
+    /// <summary>
+    /// 魔笛手（owner 2026-12-22 重做，-2 绿）追加效果：
+    ///   · 垃圾场暗格可以加装喂食器（和老鼠笼子一样的喂食器槽位，喂食器生效）；
+    ///   · 解锁时（暗格修好可用）会有一对老鼠：亚成年（age 3）一公一母。
+    ///
+    /// 做法（依据 2026-12-19 反编译）：
+    ///   · 原版喂食器槽 = AnimalCage.CreateCageWindow 里 body[1] 的 GridPixelElement：
+    ///     MachineryIntake(GameSlotInventory) + MachineryButton；原版通过
+    ///     AnimalCage.GetSlottedDispenser(cageGrid) 取槽里的喂食器。
+    ///   · 垃圾场暗格是 HiddenStashHelper.InitStash 造的普通 PixelWindow（child 是 8×8 grid）。
+    ///     我们把它改成 MachineryStack.Horizontal：[MachineryIntake(原 grid), 喂食器槽 panel]，
+    ///     所以 window.children[0] 仍是原 grid（TrashChute / HiddenStashHelper 的
+    ///     `contentWindow.child as GameGridInventory` 照旧成立、老存档库存索引不变）。
+    ///   · 只有魔笛手生效时显示槽、给 grid 打 CAGE_TAG（原版 HusbandryHelper 才认它是笼子），
+    ///     并给暗格物品补 CAGE_HEALTH_TAG / CAGE_MAX_HEALTH_TAG（防 Escape 判定当 0 血）。
+    ///   · GetSlottedDispenser Postfix：原版对暗格返回 null 时，返回我们槽里的喂食器 →
+    ///     原版 TryFeed / GetReachableDispensers 自动认它。
+    ///   · 一对老鼠用 PreBuiltItemHelper.CreateRat("MALE"/"FEMALE", 3, true)（age 3 = 亚成年），
+    ///     ModData 幂等键 dsp_magician_piper_stash_rats_granted，放不进就销毁两只、下次重试。
+    /// </summary>
+    internal static class DumpingFeeder
+    {
+        private const string StashTag = "HIDDEN_STASH_TAG";
+        private const string CagedTag = "CAGE_TAG";
+        private const int RatAge = 3;                 // 3 = 亚成年（3≤age<5）
+        private const int CageHealth = 100;
+        private const string RatsGrantedKey = "dsp_magician_piper_stash_rats_granted";
+
+        private static GameItem _stash;
+        private static GameGridInventory _grid;
+        private static GameSlotInventory _slot;
+        private static MachineryPanel _panel;
+        private static MachineryButton _blend;
+
+        internal static bool Active => StartingOptions.Has(StartingOptions.PerkMagicianPiper);
+
+        // ---------------------------------------------------------------- 骨架
+        internal static void Install(GameItem stash, PixelWindow window, GameInventory inventory)
+        {
+            try
+            {
+                if (stash == null || window == null || inventory == null) return;
+                var grid = inventory as GameGridInventory;
+                if (grid == null) return;
+                // 已经装过（同一个暗格重复 InitStash）：只刷新状态
+                if (ReferenceEquals(_stash, stash) && _slot != null)
+                {
+                    ApplyState(stash, grid);
+                    return;
+                }
+
+                // 若 window 的 childElement 已是 MachineryContainer（别人/别次装过），不重复改树
+                if (window.childElement is MachineryContainer) return;
+
+                window.Detach();
+
+                var slot = new GameSlotInventory();
+                slot.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 2;
+                slot.mayInventoryAddItemFunc = (item, inv) =>
+                    Active && item != null && item.IsTag("FEED_DISPENSER_TAG") && GeneralHelper.IsItemOwned(item);
+                try { slot.SetBackgroundFadeSprite("Items/items_husbandry", "animal_feeder"); } catch { }
+
+                var blend = new MachineryButton(LocHelper.GetLocalizedMechanic("mech_ras_btn_blend"));
+                var pixel = new GridPixelElement(1, 2, isCentered: true);
+                pixel.SetSpacing(0, 4);
+                pixel.Attach(new MachineryIntake(slot), 0, 0, 5, 5);
+                pixel.Attach(blend, 0, 1, 5, 5);
+                var panel = new MachineryPanel(LocHelper.GetLocalizedMechanic("mech_ras_label_dispenser"), pixel, "dispenser");
+
+                var stack = MachineryStack.Horizontal();
+                stack.Add(new MachineryIntake(grid));
+                stack.Add(panel);
+                window.Attach(stack);
+
+                _stash = stash; _grid = grid; _slot = slot; _panel = panel; _blend = blend;
+
+                blend.SetCallback(delegate
+                {
+                    try
+                    {
+                        var d = _slot != null ? _slot.childItem : null;
+                        if (d == null || !d.IsTag("FEED_DISPENSER_TAG")) return;
+                        MachineFeedDispenser.Blend(d, MachineFeedDispenser.GetStorageGrid(d));
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：喂食器搅拌按钮失败 " + e.Message); }
+                });
+                slot.onSlotAddItemEndFunc = delegate { RefreshBlend(); };
+                slot.onSlotRemoveItemEndFunc = delegate { RefreshBlend(); };
+
+                // 老存档/读档后 onLoaded 可能再触发，再刷一次按钮
+                try { stash.onLoaded += delegate (GameItem _) { RefreshBlend(); }; } catch { }
+
+                ApplyState(stash, grid);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 魔笛手：垃圾场暗格喂食器安装失败 " + e.Message);
+            }
+        }
+
+        private static void RefreshBlend()
+        {
+            try
+            {
+                if (_blend == null) return;
+                var d = _slot != null ? _slot.childItem : null;
+                bool show = Active && d != null && d.IsTag("FEED_DISPENSER_TAG");
+                _blend.SetHidden(!show);
+            }
+            catch { }
+        }
+
+        private static void ApplyState(GameItem stash, GameGridInventory grid)
+        {
+            try
+            {
+                bool active = Active;
+                if (_panel != null) _panel.SetHidden(!active);
+                if (active && grid != null)
+                {
+                    try { if (!grid.IsTag(CagedTag)) grid.EnableTag(CagedTag); } catch { }
+                    try { stash.ModifyTag("CAGE_HEALTH_TAG", delegate (TagState state) { state.Enable().SetInt(CageHealth); }); } catch { }
+                    try { stash.ModifyTag("CAGE_MAX_HEALTH_TAG", delegate (TagState state) { state.Enable().SetInt(CageHealth); }); } catch { }
+                }
+                RefreshBlend();
+            }
+            catch { }
+        }
+
+        // ---------------------------------------------------------------- 一对老鼠
+        internal static void EnsureRats(GameItem stash)
+        {
+            try
+            {
+                if (!Active || stash == null) return;
+                if (!HiddenStashHelper.IsRepaired(stash)) return;
+                if (ModData.GetBool(RatsGrantedKey, false)) return;
+
+                var inv = stash.contentWindow != null ? stash.contentWindow.child as GameInventory : null;
+                if (inv == null) return;
+
+                var male = PreBuiltItemHelper.CreateRat("MALE", RatAge, true);
+                var female = PreBuiltItemHelper.CreateRat("FEMALE", RatAge, true);
+                if (male == null || female == null)
+                {
+                    try { if (male != null) male.Destroy(); } catch { }
+                    try { if (female != null) female.Destroy(); } catch { }
+                    return;
+                }
+
+                bool m = Place(inv, male);
+                bool f = m && Place(inv, female);
+                if (!f)
+                {
+                    if (m) { try { inv.Expel(male); } catch { } }
+                    try { male.Destroy(); } catch { }
+                    try { female.Destroy(); } catch { }
+                    return;
+                }
+
+                ModData.SetBool(RatsGrantedKey, true);
+                DiagSwitch.Log(Plugin.LogTag + " 魔笛手：垃圾场暗格解锁 → 发放一对亚成年老鼠（一公一母）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：发一对老鼠失败 " + e.Message); }
+        }
+
+        private static bool Place(GameInventory inv, GameItem rat)
+        {
+            try
+            {
+                int left = GraphUtils.TryAcceptAll(inv, rat);
+                return left == 0 && rat.parentInventory != null;
+            }
+            catch { return false; }
+        }
+
+        // ---------------------------------------------------------------- 找暗格 / 刷新
+        private static GameItem FindStash()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return null;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    var inv = pass == 0 ? entry.stashHolderElement : entry.afterhourInventory;
+                    if (inv == null) continue;
+                    try
+                    {
+                        var direct = inv.childItems;
+                        if (direct != null)
+                            for (int i = 0; i < direct.Count; i++)
+                            {
+                                var it = direct[i];
+                                if (it != null && it.IsTag(StashTag)) return it;
+                            }
+                    }
+                    catch { }
+                    try
+                    {
+                        var all = GraphUtils.FindAllChildrenType<GameItem>(inv);
+                        if (all != null)
+                            for (int i = 0; i < all.Count; i++)
+                            {
+                                var it = all[i];
+                                if (it != null && it.IsTag(StashTag)) return it;
+                            }
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        internal static void Ensure(string reason)
+        {
+            try
+            {
+                var stash = FindStash();
+                if (stash == null) return;
+                if (!ReferenceEquals(_stash, stash) || _slot == null)
+                {
+                    // 暗格在别处被重建了、但 InitStash postfix 没走到（极少）→ 尝试就地安装
+                    var win = stash.contentWindow;
+                    var inv = win != null ? win.child as GameInventory : null;
+                    if (win != null && inv != null) Install(stash, win, inv);
+                }
+                ApplyState(stash, stash.contentWindow != null ? stash.contentWindow.child as GameGridInventory : null);
+                EnsureRats(stash);
+            }
+            catch { }
+        }
+
+        // ---------------------------------------------------------------- Harmony 挂点
+        [HarmonyPatch(typeof(HiddenStashHelper), nameof(HiddenStashHelper.InitStash))]
+        internal static class InitStashPatch
+        {
+            private static void Postfix(GameItem stash, PixelWindow window, GameInventory inventory)
+            {
+                try
+                {
+                    Install(stash, window, inventory);
+                    EnsureRats(stash);
+                }
+                catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(HiddenStashHelper), nameof(HiddenStashHelper.Repair))]
+        internal static class RepairPatch
+        {
+            private static void Postfix(GameItem stash)
+            {
+                try
+                {
+                    if (!Active || stash == null) return;
+                    if (_stash == null || !ReferenceEquals(_stash, stash)) Ensure("暗格修复");
+                    else { ApplyState(stash, _grid); EnsureRats(stash); }
+                }
+                catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(HiddenStashHelper), nameof(HiddenStashHelper.OnArriveDumpingGround))]
+        internal static class ArrivePatch
+        {
+            private static void Postfix() { Ensure("到达垃圾场"); }
+        }
+
+        [HarmonyPatch(typeof(StoreStation), nameof(StoreStation.StartDay))]
+        internal static class StartDayPatch
+        {
+            private static void Postfix() { Ensure("换天"); }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        internal static class BeginDayPatch
+        {
+            private static void Postfix() { Ensure("换天 BeginDay"); }
+        }
+
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.OpenShutter))]
+        internal static class OpenShutterPatch
+        {
+            private static void Postfix() { Ensure("开门"); }
+        }
+
+        [HarmonyPatch(typeof(AnimalCage), nameof(AnimalCage.GetSlottedDispenser))]
+        internal static class GetSlottedDispenserPatch
+        {
+            private static void Postfix(GameInventory cageGrid, ref GameItem __result)
+            {
+                try
+                {
+                    if (__result != null || !Active || cageGrid == null || _slot == null) return;
+                    if (!ReferenceEquals(cageGrid, _grid)) return;
+                    var d = _slot.childItem;
+                    if (d != null && d.IsTag("FEED_DISPENSER_TAG")) __result = d;
+                }
+                catch { }
+            }
+        }
+    }
+}

@@ -12,7 +12,7 @@ dsp_smelting_description,"Vous commencez avec un four délabré, équipé d'un m
 dsp_ecommerce_name,E-commerce
 dsp_ecommerce_description,"Les demandes du marché sont débloquées dès le début. Un acheteur en moins chaque jour, mais vous recevez une demande du marché supplémentaire tous les deux jours.\nLes demandes du marché reçues ne répètent jamais un type que vous possédez déjà."
 dsp_built_on_dump_name,Vide-ordures
-dsp_built_on_dump_description,"La cache de la décharge est débloquée dès le départ et agrandie à 10×10.\nLa poubelle gagne une option de clic droit « Vider » qui déplace immédiatement son contenu dans la cache de la décharge."
+dsp_built_on_dump_description,La cache de la décharge est débloquée dès le départ et agrandie pour être aussi grande que la poubelle.\nLa poubelle gagne une option de clic droit « Vider » qui déplace immédiatement son contenu dans la cache de la décharge.
 dsp_tacit_understanding_name,Entente tacite
 dsp_tacit_understanding_description,"L'intervalle entre les inspections est réduit d'un jour. Tant que votre réputation auprès de la Sécurité est supérieure à 0, les inspections sont toujours menées par l'inspecteur corrompu.\nLes voleurs, les pickpockets et les voleurs de nourriture ont une probabilité 50 % plus élevée de passer vous voir."
 dsp_no_trash_name,Poubelle de contrebande
@@ -148,7 +148,7 @@ dsp_foreknowledge_log,Bien informé : événements prévus demain : X
 dsp_foreknowledge_odds,Événement ordinaire : X % de chances qu'il en survienne un demain
 dsp_foreknowledge_none,"Aucun événement prévu pour le moment. Bien informé : rien de prévu demain."
 dsp_speculator_name,Mentalité de troupeau
-dsp_speculator_description,Chaque modification de prix d'un événement est augmentée de 5 %.
+dsp_speculator_description,Chaque modification de prix d'un événement est augmentée d'un montant fixe de 10 %.
 dsp_picky_customers_name,Étalage éblouissant
 dsp_picky_customers_description,Les clients font davantage de demandes inhabituelles.
 dsp_harsh_bargain_name,Malmener les clients
@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Renseignements de la Révolution
 dsp_revolutionary_influence_slip_body,"Odin a baissé la voix avant de partir : dans les trois jours, la Révolution passe à l'action — « {0} ». C'est déjà coché sur le calendrier."
 dsp_service_professional_tooltip,Votre Vendetta ne vous dérangera plus.
 dsp_scav_drone_name,Drone de récupération
-dsp_scav_drone_description,Vous disposez de deux poches supplémentaires.\nVos chances de trouver des déchets en fouillant sont réduites de moitié.
+dsp_scav_drone_description,"Vous disposez de deux poches supplémentaires.\nÀ la décharge, une fouille automatique est effectuée une fois par seconde, et vos chances de trouver des déchets en fouillant sont réduites de moitié."
 dsp_trust_fund_name,Fondation caritative Keystone
 dsp_trust_fund_description,"Chaque jeudi, vous recevez 50 crédits."
 dsp_snake_oil_name,Huile de serpent
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"J'aime que tu te taises : comme si tu étais absente. — P
 dsp_admirer_poem_39,"Vert, comme je te veux, vert. — F. G. Lorca, Romance du sommeil"
 dsp_admirer_poem_40,"Je voudrais être un torrent, un ruisseau de montagne, passant sur le chemin rude et les rochers. — S. Petőfi, Je voudrais être un torrent"
 dsp_magician_piper_name,Joueur de flûte
-dsp_magician_piper_description,"Pour chaque rat emmené à la décharge, vous pouvez fouiller une fois de plus. (jusqu'à 10 fois)"
+dsp_magician_piper_description,"Pour chaque rat emmené à la décharge, vous pouvez fouiller une fois de plus. (jusqu'à 5 fois)\nLa cache de la décharge peut être équipée d'un distributeur de nourriture et, au déblocage, contient une paire de rats."
 dsp_careless_tutor_name,Tuteur négligent
 dsp_careless_tutor_description,"Votre mentor a oublié de vous acheter le journal, même s'il croit l'avoir fait. Vous ne le recevez pas ; les événements ont toujours lieu mais n'apparaissent pas au calendrier.\nVous pouvez commander un journal dans les services de nuit pour retirer cet atout."
 dsp_service_newspaper_subscription,Abonnement au journal
@@ -458,7 +458,7 @@ dsp_vampire_bc_soon,Vampire : soif dans {0} jour(s)
 dsp_vampire_bc_now,Vampire : assoiffé
 dsp_vampire_bc_bags,poches de sang {0}
 dsp_tainted_witness_name,Témoin compromis
-dsp_tainted_witness_description,Après avoir tué un augmenté ou fait un signalement valide : progression de l'enquête -10
+dsp_tainted_witness_description,Après avoir tué un augmenté ou fait un signalement valide : progression de l'enquête -20 et la suspicion criminelle est divisée par deux.
 dsp_summon_anytime_name,Toujours disponible
 dsp_summon_anytime_description,"Tous les contacts viennent immédiatement dans votre magasin.\nLes temps de recharge des contacts sont réduits d'un jour."
 dsp_summon_anytime_line,Pousse-toi.
@@ -565,8 +565,8 @@ dsp_mission_covers_name,Arrangeur
 dsp_mission_covers_description,"Les services de fixer et de destruction de preuves coûtent moitié prix et ont moitié moins d'effet.\nSous enquête, la progression de l'enquête augmente de 1 point supplémentaire chaque jour."
 dsp_civic_duty_name,Devoir civique
 dsp_civic_duty_description,"Tuer un cyborg ne donne ni crédit ni réputation de sécurité, et l'épargner coûte une amende de 100 crédits."
-dsp_bulk_recharge_name,Recharge en gros
-dsp_bulk_recharge_description,"Les crédits dépensés dans le réseau de Wilde vous rapportent la moitié de ce montant en faveur de Wilde."
+dsp_bulk_recharge_name,Plus pour votre argent
+dsp_bulk_recharge_description,Lâchez des crédits dans le réseau de Wilde : la moitié de ce que vous dépensez vous revient en faveur de Wilde.
 dsp_civic_duty_spare_fine,"Devoir civique : augment relache, amende de 100."
 dsp_fa_call_come,Venez donc.
 dsp_fa_call_quit,"Pardon, je me suis trompe."

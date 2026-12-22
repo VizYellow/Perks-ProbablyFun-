@@ -12,7 +12,7 @@ dsp_smelting_description,"Du startest mit einem schäbigen Schmelzofen mit Hocho
 dsp_ecommerce_name,Onlinehandel
 dsp_ecommerce_description,"Marktanfragen sind von Anfang an freigeschaltet. Jeden Tag kommt ein Käufer weniger, dafür erhältst du alle zwei Tage eine zusätzliche Marktanfrage.\nErhaltene Marktanfragen wiederholen keine Art, die du bereits hast."
 dsp_built_on_dump_name,Muellschacht
-dsp_built_on_dump_description,"Das Versteck auf der Deponie ist von Anfang an freigeschaltet und wird auf 10×10 erweitert.\nDie Mülltonne erhält einen Rechtsklick-Eintrag „Abladen“, der ihren Inhalt sofort in das Versteck auf der Deponie bewegt."
+dsp_built_on_dump_description,"Das Versteck auf der Deponie ist von Anfang an freigeschaltet und wird auf die Größe der Mülltonne erweitert.\nDie Mülltonne erhält einen Rechtsklick-Eintrag „Abladen“, der ihren Inhalt sofort in das Versteck auf der Deponie bewegt."
 dsp_tacit_understanding_name,Ungeschriebenes Einverständnis
 dsp_tacit_understanding_description,"Das Kontrollintervall wird um einen Tag verringert. Solange dein Ruf bei der Sicherheit über 0 liegt, führen immer die korrupten Inspektoren die Kontrolle durch.\nDiebe, Taschendiebe und Essensdiebe kommen um 50% häufiger."
 dsp_no_trash_name,Schmuggel-Mülltonne
@@ -148,7 +148,7 @@ dsp_foreknowledge_log,Geplante Ereignisse: Gut informiert: Ereignisse von morgen
 dsp_foreknowledge_odds,"Normales Ereignis: X% Chance, dass morgen eines eintritt"
 dsp_foreknowledge_none,"Derzeit keine geplanten Ereignisse. Gut informiert: für morgen ist nichts geplant."
 dsp_speculator_name,Herdenverhalten
-dsp_speculator_description,Jede Preisänderung durch Ereignisse wird um 5% erhöht.
+dsp_speculator_description,Jede Preisänderung durch Ereignisse wird um feste 10 % erhöht.
 dsp_picky_customers_name,Blendende Auswahl
 dsp_picky_customers_description,Kunden stellen mehr ungewöhnliche Forderungen.
 dsp_harsh_bargain_name,Kunden unter Druck setzen
@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Information der Revolution
 dsp_revolutionary_influence_slip_body,Odin senkte vor dem Gehen die Stimme: Innerhalb von drei Tagen schlägt die Revolution zu – „{0}“. Im Kalender ist es bereits markiert.
 dsp_service_professional_tooltip,Deine Vendetta stört dich nicht mehr.
 dsp_scav_drone_name,Plünderdrohne
-dsp_scav_drone_description,"Du hast zwei zusätzliche Taschen.\nDeine Chance, beim Durchsuchen Müll zu finden, ist halbiert."
+dsp_scav_drone_description,"Du hast zwei zusätzliche Taschen.\nAuf dem Schrottplatz wird jede Sekunde automatisch einmal durchsucht; deine Chance, dabei Müll zu finden, ist halbiert."
 dsp_trust_fund_name,Keystone-Wohltätigkeitsstiftung
 dsp_trust_fund_description,Jeden Donnerstag bekommst du 50 Credits.
 dsp_snake_oil_name,Schlangenöl
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"Ich mag es, wenn du still bist: als wärst du abwesend. —
 dsp_admirer_poem_39,"Grün, wie ich dich will, grün. — F. G. Lorca, Romanze vom Schlafwandler"
 dsp_admirer_poem_40,"Ich wäre gern ein Sturzbach, ein Bergstrom, der über rauen Weg und Felsen fließt. — S. Petőfi, Ich wäre ein Fluss"
 dsp_magician_piper_name,Rattenfänger
-dsp_magician_piper_description,"Für jede Ratte, die du auf den Schrottplatz bringst, darfst du einmal zusätzlich durchsuchen. (maximal 10-mal)"
+dsp_magician_piper_description,"Für jede Ratte, die du auf den Schrottplatz bringst, darfst du einmal zusätzlich durchsuchen. (maximal 5-mal)\nDas Versteck auf der Deponie kann mit einem Futterautomaten ausgestattet werden und enthält beim Freischalten ein Rattenspaar."
 dsp_careless_tutor_name,Nachlässiger Mentor
 dsp_careless_tutor_description,"Dein Mentor hat die Zeitung nicht für dich gekauft, obwohl er glaubt, es getan zu haben. Du erhältst keine Zeitung; Ereignisse laufen weiter, werden aber nicht im Kalender angezeigt.\nDu kannst in den Nachtdiensten eine Zeitung bestellen, um dieses Merkmal zu entfernen."
 dsp_service_newspaper_subscription,Zeitungsabo
@@ -458,7 +458,7 @@ dsp_vampire_bc_soon,Vampir: durstig in {0} Tag(en)
 dsp_vampire_bc_now,Vampir: durstig
 dsp_vampire_bc_bags,Blutbeutel {0}
 dsp_tainted_witness_name,Belasteter Zeuge
-dsp_tainted_witness_description,Nach dem Töten eines Augs oder einer gültigen Meldung: Ermittlungsfortschritt -10
+dsp_tainted_witness_description,"Nach dem Töten eines Augs oder einer gültigen Meldung: Ermittlungsfortschritt -20, Kriminalitätsverdacht wird halbiert."
 dsp_summon_anytime_name,Stets verfügbar
 dsp_summon_anytime_description,"Alle Kontakte kommen sofort in deinen Laden.\nDie Abklingzeiten der Kontakte sinken um einen Tag."
 dsp_summon_anytime_line,Platz da.
@@ -572,8 +572,8 @@ dsp_mission_covers_name,Vertuscher
 dsp_mission_covers_description,Fixer- und Beweisvernichtungsdienste kosten nur die Hälfte und wirken nur halb.\nWährend einer Ermittlung steigt der Ermittlungsfortschritt täglich um 1 Punkt zusätzlich.
 dsp_civic_duty_name,Bürgerpflicht
 dsp_civic_duty_description,"Das Töten eines Cyborgs bringt keine Kredit- oder Sicherheitsreputation, und das Verschonen kostet eine Geldstrafe von 100 Credits."
-dsp_bulk_recharge_name,Mengenbonus
-dsp_bulk_recharge_description,"In Wildes Netzwerk ausgegebene Credits bringen dir die Hälfte davon an Wildes Gunst."
+dsp_bulk_recharge_name,Mehr fürs Geld
+dsp_bulk_recharge_description,Lass im Netzwerk von Wilde Credits springen – die Hälfte davon kommt als Wildes Gunst zurück.
 dsp_civic_duty_spare_fine,"Buergersinn: Verstarkten laufen gelassen, 100 Strafe."
 dsp_fa_call_come,Bitte kommen Sie vorbei.
 dsp_fa_call_quit,"Entschuldigung, falsch verbunden."

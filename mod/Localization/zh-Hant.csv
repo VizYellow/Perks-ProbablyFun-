@@ -11,7 +11,7 @@ dsp_smelting_description,開局自帶1個帶有高爐模組的破舊熔爐和6�
 dsp_ecommerce_name,電商
 dsp_ecommerce_description,初始解鎖市場委託。每天會少來一位買家但每兩天多收到一個市場委託。\n收到的市場委託類型不會和已有的重複。
 dsp_built_on_dump_name,垃圾管道
-dsp_built_on_dump_description,"初始解鎖垃圾場暗格，並使其擴容為10×10。\n垃圾桶新增一個右鍵選項「傾倒」，能使其中的物品立刻被移動到垃圾場的暗格中。"
+dsp_built_on_dump_description,初始解鎖垃圾場暗格，且其大小會被擴容至與垃圾桶一致。\n垃圾桶新增一個右鍵選項「傾倒」，能使其中的物品立刻被移動到垃圾場的暗格中。
 dsp_tacit_understanding_name,心照不宣
 dsp_tacit_understanding_description,盤查間隔減少一天。只要治安部聲望大於0，進行盤查的總會是腐敗的檢查員。\n小偷、扒手和食物竊賊的造訪機率提高一半。
 dsp_no_trash_name,走私垃圾桶
@@ -147,7 +147,7 @@ dsp_foreknowledge_log,消息靈通：已知的排期事件：X
 dsp_foreknowledge_odds,普通事件：明天有 X% 的機率出現一件
 dsp_foreknowledge_none,"消息靈通：目前沒有排期事件。"
 dsp_speculator_name,羊群效應
-dsp_speculator_description,事件帶來的每條價格修正提高5%。
+dsp_speculator_description,事件帶來的每條價格修正增加10%的定值。
 dsp_picky_customers_name,琳琅滿目
 dsp_picky_customers_description,顧客會提出更多偏門要求。
 dsp_harsh_bargain_name,店大欺客
@@ -239,7 +239,7 @@ dsp_revolutionary_influence_slip_title,革命軍的情報
 dsp_revolutionary_influence_slip_body,奧丁臨走前壓低了聲音：三天之內，革命軍會動手——「{0}」。日曆上已經標好了。
 dsp_service_professional_tooltip,讓你的仇家不再打擾你。
 dsp_scav_drone_name,拾荒無人機
-dsp_scav_drone_description,你擁有額外兩個口袋。\n拾荒時獲得垃圾的機率減半。
+dsp_scav_drone_description,你擁有額外兩個口袋。\n在垃圾傾倒場每秒自動執行一次拾荒，且拾荒時獲得垃圾的機率減半。
 dsp_trust_fund_name,信託基金
 dsp_trust_fund_description,每周四獲得50信用點。
 dsp_snake_oil_name,蛇油
@@ -316,7 +316,7 @@ dsp_admirer_poem_38,我喜歡你是寂靜的，仿佛你消失了一樣。——
 dsp_admirer_poem_39,綠啊，我多麼愛你這綠色。——洛爾迦《夢遊人謠》，戴望舒 譯
 dsp_admirer_poem_40,我願意是急流，山裡的小河，在崎嶇的路上、巖石上經過。——裴多菲《我願意是急流》，孫用 譯
 dsp_magician_piper_name,魔笛手
-dsp_magician_piper_description,每攜帶一隻老鼠進入垃圾場，你都可以額外進行一次拾荒。（最多10次）
+dsp_magician_piper_description,"進入垃圾場時每有一隻老鼠你就可以額外進行一次拾荒。（最多5次）\n垃圾場暗格可以加裝餵食器且在解鎖時會有一對老鼠。"
 dsp_careless_tutor_name,粗心的導師
 dsp_careless_tutor_description,導師忘了給你買報紙，儘管他以為自己買了。你不會收到報紙，事件仍然生效但不在日曆中顯示。\n你可以在夜間服務中訂購報紙來移除這一特質。
 dsp_service_newspaper_subscription,訂購報紙
@@ -457,7 +457,7 @@ dsp_vampire_bc_soon,吸血鬼 {0}天後飢渴
 dsp_vampire_bc_now,吸血鬼 飢渴中
 dsp_vampire_bc_bags,血袋 {0}
 dsp_tainted_witness_name,污點證人
-dsp_tainted_witness_description,擊殺改造體或有效舉報後，調查進度-10
+dsp_tainted_witness_description,擊殺改造體或有效舉報後，調查進度-20，犯罪嫌疑度減半。
 dsp_summon_anytime_name,隨叫隨到
 dsp_summon_anytime_description,所有聯絡人會立刻上門。\n聯絡人的冷卻減少一天。
 dsp_summon_anytime_line,別擋道。

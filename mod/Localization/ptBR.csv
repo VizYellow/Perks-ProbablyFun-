@@ -12,7 +12,7 @@ dsp_smelting_description,"Começa com um Forno precário equipado com um Módulo
 dsp_ecommerce_name,Comércio eletrônico
 dsp_ecommerce_description,"Desbloqueia Solicitações do Mercado desde o início. Um comprador a menos por dia, mas você recebe uma solicitação do mercado extra a cada dois dias.\nSolicitações do mercado recebidas nunca repetem um tipo que você já tem."
 dsp_built_on_dump_name,Tubo de lixo
-dsp_built_on_dump_description,"O esconderijo do aterro é desbloqueado desde o início e ampliado para 10×10.\nA lixeira ganha uma opção de clique direito “Despejar” que move o conteúdo imediatamente para o esconderijo do aterro."
+dsp_built_on_dump_description,O esconderijo do aterro é desbloqueado desde o início e ampliado até ficar do tamanho da lixeira.\nA lixeira ganha uma opção de clique direito “Despejar” que move o conteúdo imediatamente para o esconderijo do aterro.
 dsp_tacit_understanding_name,Entendimento Tácito
 dsp_tacit_understanding_description,"O intervalo entre as inspeções é reduzido em um dia. Enquanto sua Reputação com a Segurança estiver acima de 0, as inspeções sempre serão feitas pelo inspetor corrupto.\nLadrões, batedores de carteira e ladrões de comida têm 50% mais probabilidade de aparecer."
 dsp_no_trash_name,Lixeira de contrabando
@@ -148,7 +148,7 @@ dsp_foreknowledge_log,Eventos agendados: Bem Informado: eventos de amanhã: X
 dsp_foreknowledge_odds,Evento comum: X% de chance de acontecer um amanhã
 dsp_foreknowledge_none,"Nenhum evento agendado agora. Bem Informado: nada agendado para amanhã."
 dsp_speculator_name,Efeito Manada
-dsp_speculator_description,Cada modificação de preço dos eventos aumenta em 5%.
+dsp_speculator_description,Cada modificação de preço dos eventos aumenta em um valor fixo de 10%.
 dsp_picky_customers_name,Variedade Deslumbrante
 dsp_picky_customers_description,Os clientes fazem mais pedidos incomuns.
 dsp_harsh_bargain_name,Intimidar os Clientes
@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Informações da Revolução
 dsp_revolutionary_influence_slip_body,Odin baixou a voz antes de sair: em até três dias a Revolução age — “{0}”. Já está marcado no calendário.
 dsp_service_professional_tooltip,Sua Vingança não vai mais te incomodar.
 dsp_scav_drone_name,Drone catador
-dsp_scav_drone_description,Você tem dois bolsos extras.\nSua chance de encontrar lixo ao vasculhar é reduzida pela metade.
+dsp_scav_drone_description,"Você tem dois bolsos extras.\nNo lixão, uma busca automática é feita uma vez por segundo, e sua chance de encontrar lixo ao vasculhar é reduzida pela metade."
 dsp_trust_fund_name,Fundação beneficente Keystone
 dsp_trust_fund_description,Toda quinta-feira você recebe 50 créditos.
 dsp_snake_oil_name,Óleo de cobra
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"Gosto que você fique quieta: é como se estivesse ausente.
 dsp_admirer_poem_39,"Verde, como eu te quero, verde. — F. G. Lorca, Romance do sonâmbulo"
 dsp_admirer_poem_40,"Eu queria ser um torrente, um riacho de montanha, passando pelo caminho áspero e pelas rochas. — S. Petőfi, Eu queria ser um torrente"
 dsp_magician_piper_name,Flautista
-dsp_magician_piper_description,"Para cada rato que você levar ao lixão, pode fazer uma busca extra. (até 10 vezes)"
+dsp_magician_piper_description,"Para cada rato que você levar ao lixão, pode fazer uma busca extra. (até 5 vezes)\nO esconderijo do aterro pode ser equipado com um comedouro e, ao desbloquear, você ganha um par de ratos."
 dsp_careless_tutor_name,Tutor descuidado
 dsp_careless_tutor_description,"Seu tutor esqueceu de comprar o jornal para você, embora ache que comprou. Você não o recebe; os eventos continuam acontecendo, mas não aparecem no calendário.\nVocê pode assinar um jornal nos serviços noturnos para remover este traço."
 dsp_service_newspaper_subscription,Assinatura do jornal
@@ -458,7 +458,7 @@ dsp_vampire_bc_soon,Vampiro: sede em {0} dia(s)
 dsp_vampire_bc_now,Vampiro: sedento
 dsp_vampire_bc_bags,bolsas de sangue {0}
 dsp_tainted_witness_name,Testemunha comprometida
-dsp_tainted_witness_description,Depois de matar um aumentado ou fazer uma denúncia válida: progresso da investigação -10
+dsp_tainted_witness_description,Depois de matar um aumentado ou fazer uma denúncia válida: progresso da investigação -20 e a suspeita de crime é reduzida pela metade.
 dsp_summon_anytime_name,Sempre disponível
 dsp_summon_anytime_description,"Todos os contatos vêm na hora até a sua loja.\nOs tempos de recarga dos contatos caem em um dia."
 dsp_summon_anytime_line,Sai da frente.
@@ -565,8 +565,8 @@ dsp_mission_covers_name,Artista do abafamento
 dsp_mission_covers_description,"Serviços de resolvedor e destruição de provas custam metade e têm metade do efeito.\nSob investigação, o progresso da investigação aumenta 1 ponto extra por dia."
 dsp_civic_duty_name,Dever cívico
 dsp_civic_duty_description,"Matar um ciborgue não dá créditos nem reputação de segurança, e poupar um custa uma multa de 100 créditos."
-dsp_bulk_recharge_name,Recarga em quantidade
-dsp_bulk_recharge_description,"Créditos gastos na rede do Wilde rendem metade disso em Favor do Wilde."
+dsp_bulk_recharge_name,Quem compra mais leva mais
+dsp_bulk_recharge_description,Gaste créditos na rede do Wilde e receba de volta metade do que gastou em Favor de Wilde.
 dsp_civic_duty_spare_fine,"Dever civico: voce poupou um aumentado, multa de 100."
 dsp_fa_call_come,"Venha, por favor."
 dsp_fa_call_quit,"Desculpa, liguei errado."

@@ -12,7 +12,7 @@ dsp_smelting_description,"高炉モジュールを取り付けた粗末な炉と
 dsp_ecommerce_name,ネット通販
 dsp_ecommerce_description,開始時から市場依頼が解禁される。毎日買い手が1人減るが、市場依頼は2日に1件多く届く。\n受け取った市場依頼の種類は、既にあるものと重複しない。
 dsp_built_on_dump_name,ゴミ投入口
-dsp_built_on_dump_description,"最初から廃棄場の隠し収納が解放され、10×10に拡張される。\nゴミ箱に右クリック項目「排出」が追加され、中の物を即座に廃棄場の隠し収納へ移せる。"
+dsp_built_on_dump_description,最初から廃棄場の隠し収納が解放され、ゴミ箱と同じ大きさになるまで拡張される。\nゴミ箱に右クリック項目「排出」が追加され、中の物を即座に廃棄場の隠し収納へ移せる。
 dsp_tacit_understanding_name,暗黙の了解
 dsp_tacit_understanding_description,"検査の間隔が1日短くなる。治安部の評判が0より上である限り、検査は必ず腐敗した検査官が行う。\n泥棒、スリ、食料泥棒の来店する確率が1.5倍になる。"
 dsp_no_trash_name,密輸ゴミ箱
@@ -148,7 +148,7 @@ dsp_foreknowledge_log,予定イベント：情報通：明日のイベント：X
 dsp_foreknowledge_odds,通常イベント：明日X%の確率で発生
 dsp_foreknowledge_none,"現在予定されているイベントはない。情報通：明日の予定はない。"
 dsp_speculator_name,群集心理
-dsp_speculator_description,イベントによる価格修正が1件ごとに5%増える。
+dsp_speculator_description,イベントによる価格修正が1件ごとに10%の固定値で増える。
 dsp_picky_customers_name,目移りする品揃え
 dsp_picky_customers_description,客はより珍しい要求を出してくる。
 dsp_harsh_bargain_name,客を泣かせる
@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,革命家の情報
 dsp_revolutionary_influence_slip_body,オーディンは去り際に声を落とした。3日以内に革命家が動く——「{0}」。カレンダーにはもう印がついている。
 dsp_service_professional_tooltip,仇敵はもうあなたを邪魔しない。
 dsp_scav_drone_name,廃品回収ドローン
-dsp_scav_drone_description,ポケットが2つ増える。\n探索でゴミを拾う確率が半分になる。
+dsp_scav_drone_description,ポケットが2つ増える。\nゴミ捨て場では1秒ごとに自動で1回探索が行われ、探索でゴミを拾う確率が半分になる。
 dsp_trust_fund_name,キーストーン慈善財団
 dsp_trust_fund_description,毎週木曜日に50クレジットを受け取る。
 dsp_snake_oil_name,スネークオイル
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,静かにしていてほしい。いないかのように。
 dsp_admirer_poem_39,緑よ、どれほどあなたを想うか、緑。— F. G. ロルカ「夢遊狂のロマンセ」
 dsp_admirer_poem_40,私は奔流になりたい、山の流れになって、険しい道と岩の上を流れていきたい。— S. ペテーフィ「川になりたい」
 dsp_magician_piper_name,笛吹き男
-dsp_magician_piper_description,ゴミ捨て場に連れて行くネズミ1匹につき、追加で1回探索できる。（最大10回）
+dsp_magician_piper_description,"ゴミ捨て場に連れて行くネズミ1匹につき、追加で1回探索できる。（最大5回）\n廃棄場の隠し収納に給餌器を取り付けられる。この特性を解放するとネズミがつがいで1組手に入る。"
 dsp_careless_tutor_name,うっかりした導師
 dsp_careless_tutor_description,導師は新聞を買ったつもりでいるが、買っていない。新聞は届かず、イベントは起きるがカレンダーに出ない。\n夜間サービスで購読すると外せる。
 dsp_service_newspaper_subscription,新聞の定期購読
@@ -458,7 +458,7 @@ dsp_vampire_bc_soon,吸血鬼：{0}日後に渇き
 dsp_vampire_bc_now,吸血鬼：渇き中
 dsp_vampire_bc_bags,血液パック {0}
 dsp_tainted_witness_name,訳あり証人
-dsp_tainted_witness_description,改造体を殺害するか有効な通報をした後、調査進捗-10
+dsp_tainted_witness_description,改造体を殺害するか有効な通報をした後、調査進捗-20、犯罪容疑度が半減する。
 dsp_summon_anytime_name,呼べば即来
 dsp_summon_anytime_description,"すべての連絡先がすぐに店に来る。\n連絡先のクールダウンが1日短くなる。"
 dsp_summon_anytime_line,どけ。
@@ -572,8 +572,8 @@ dsp_mission_covers_name,揉み消し屋
 dsp_mission_covers_description,掃除屋・証拠隠滅の価格と効果が半分になる。\n調査中は毎日、調査進行度がさらに1ポイント増加する。
 dsp_civic_duty_name,市民の義務
 dsp_civic_duty_description,強化人間を殺してもクレジットと治安の評判の報酬は得られず、見逃すと100クレジットの罰金を科される。
-dsp_bulk_recharge_name,まとめチャージ
-dsp_bulk_recharge_description,"ワイルドのネットワークでクレジットを使うと、その半分のワイルドの恩寵を得る。"
+dsp_bulk_recharge_name,おまけ付き
+dsp_bulk_recharge_description,ワイルドのネットワークでクレジットを使うと、使った分の半分がワイルドの恩寵になって戻ってくる。
 dsp_civic_duty_spare_fine,市民の義務：改造体を見逃したため、罰金 100 クレジット。
 dsp_fa_call_come,来てください。
 dsp_fa_call_quit,まちがえました。

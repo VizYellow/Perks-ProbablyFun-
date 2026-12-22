@@ -384,13 +384,13 @@ namespace TraitsProbablyFun
                     int v;
                     if (!int.TryParse(parts[i], out v)) continue;
                     int halved = HalfValue(v);
-                    // 2026-12-21：羊群效应（Speculator）从「×1.5」改成「每条非 0 价格修正直接 +5 个百分点」。
-                    //   首日：本文件的 Prefix 先把 v 减半 → Speculator 的 Postfix 再 +5（减半后为 0 的不加）。
-                    //   次日：应还原成「原值 v + 5」（v==0 时保持 0）。
+                    // 2026-12-21：羊群效应（Speculator）从「×1.5」改成「每条非 0 价格修正直接 +10 个百分点」（2026-12-22 owner 把 +5 改 +10）。
+                    //   首日：本文件的 Prefix 先把 v 减半 → Speculator 的 Postfix 再 +10（减半后为 0 的不加）。
+                    //   次日：应还原成「原值 v + 10」（v==0 时保持 0）。
                     //   同时保留「不带羊群效应时的裸原值/半值」分支，处理：
-                    //     · 局中才拿到羊群效应（ApplyLateScale 之后的值已经含 +5）；
+                    //     · 局中才拿到羊群效应（ApplyLateScale 之后的值已经含 +10）；
                     //     · 读档时 Speculator 的 _scaled 已清空、但存档记录是含 +5 的口径。
-                    //   ⚠ 「+5 后」的两支必须以 Speculator.Active 为前提（旧版同理）：否则取整/加减巧合
+                    //   ⚠ 「+10 后」的两支必须以 Speculator.Active 为前提（旧版同理）：否则取整/加减巧合
                     //   会把不相关的旧值误认成放大值，把 negociationDatas 写成错值；囤货居奇随后按错值判定。
                     bool spec = Speculator.Active;
                     int specDay1 = (spec && halved != 0) ? halved + Speculator.StepPercent : int.MinValue;

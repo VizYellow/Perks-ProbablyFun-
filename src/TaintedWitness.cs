@@ -5,11 +5,11 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 污点证人（0 点，绿框）—— owner 2026-11-25 拍板。
-    /// 描述原文：「击杀改造体或有效举报后，调查进度-10」。
+    /// 污点证人（0 点，绿框）—— owner 2026-12-22 定稿。
+    /// 描述原文：「污点证人 0（绿）：击杀改造体或有效举报后，调查进度-20，犯罪嫌疑度减半。」
     ///
     /// owner 口径：效果**触发一次就结算**、不必考虑重复叠加 —— 所以这里不做一次性标记，
-    /// 每次击杀 / 每次有效举报各扣 10（扣到 0 即止）。
+    /// 每次击杀 / 每次有效举报各扣 20（扣到 0 即止），并把犯罪嫌疑度减半。
     ///
     /// 两个落点（都已反编译核实）：
     ///   ① **击杀改造体**：`AugHelper.OnGoodKill()`（AugHelper.cs:59，`public static void`、**无参**）
@@ -28,14 +28,18 @@ namespace TraitsProbablyFun
     ///   `PlayerStore.OnCustomerReported` 其实属性块也安全（我们别处就挂了 PlayerStore 的方法），
     ///   但为了「一个模块一次安装、一处失败日志」，两个钩子都在这里懒挂。
     ///
-    /// 数值口径：`SecData.evidenceLevel`（SecData.cs:38，公开 int）。**只在 `> 0` 时扣** ——
+    /// 数值口径：`SecData.evidenceLevel`（SecData.cs:39，公开 int）。**只在 `> 0` 时扣** ——
     /// 负数在原版里是「无调查」的哨兵（`SecData.cs:355/433` 里 `evidenceLevel < 0` 会走另一套显示），
     /// 我们不能把它改成 0，否则玩家会莫名其妙看到「0/100」。扣完下限 0。
+    ///
+    /// 犯罪嫌疑度：`SecData.crimeAmount`（`List<int>`，SecData.cs:33，按 crimeTypes 分项；
+    /// 合计 `GetTotalCrimeValue()`，SecData.cs:349）。每项正数各自 `value / 2`（整数除法向下取整），
+    /// 0 保持 0，负数不动；不碰历史累计的 crimeAmountTotal。每次触发都做，不依赖 evidenceLevel。
     /// </summary>
     internal static class TaintedWitness
     {
-        /// <summary>每次触发的扣减量（owner 描述里的 -10）。</summary>
-        internal const int DeductAmount = 10;
+        /// <summary>每次触发的调查进度扣减量（owner 描述里的 -20）。</summary>
+        internal const int DeductAmount = 20;
 
         private static bool _installed;
         private static bool _attempted;
@@ -101,32 +105,44 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- ② 有效举报
 
+        /// <summary>Prefix → Postfix 的逐次状态：这次谈的是谁、进来时是否已经被举报过。</summary>
+        private struct ReportState
+        {
+            internal StoreClient Client;
+            internal bool AlreadyReported;
+        }
+
         /// <summary>
         /// 先把「这次谈的是谁」存进 `__state`：举报成功后原版可能 `DismissCurrentClient()`
         /// （举报改造体会直接 `callNextWhenPossible: false` 把人撤掉，PlayerStore.cs:3490），
         /// 那时 Postfix 里再读 `currentClientInstance` 就已经是 null 了。
+        /// 同时记下进来时的 `reported`：已经举报过的客户再进本方法会被原版早退，不能再结算一次。
         /// </summary>
-        private static void ReportPrefix(PlayerStore __instance, out StoreClient __state)
+        private static void ReportPrefix(PlayerStore __instance, out ReportState __state)
         {
-            __state = null;
+            __state = default;
             try
             {
                 if (__instance == null || __instance.currentClientInstance == null) return;
-                __state = __instance.currentClientInstance.GetClientBlueprint();
+                var blueprint = __instance.currentClientInstance.GetClientBlueprint();
+                if (blueprint == null) return;
+                __state.Client = blueprint;
+                __state.AlreadyReported = blueprint.reported;
             }
-            catch { __state = null; }
+            catch { __state = default; }
         }
 
         /// <summary>
-        /// 只有 `reported` 真的变成 true 才算「有效举报」（原版在 :3479 才置这个位，
-        /// 之前所有拦截分支都已经 return 了）。
+        /// 只有 `reported` 由 false 变成 true 才算「有效举报」：原版在置位前所有拦截分支都已 return；
+        /// 已经举报过的客户（进来时 `reported` 已为 true）再进会被 `CanReport()` 的 reported 检查挡掉，
+        /// 这里也必须跳过，避免同一客户重复结算。
         /// </summary>
-        private static void ReportPostfix(StoreClient __state)
+        private static void ReportPostfix(ReportState __state)
         {
             try
             {
-                if (__state == null || !__state.reported) return;
-                Apply("有效举报（" + (__state.identifier ?? "?") + "）");
+                if (__state.Client == null || __state.AlreadyReported || !__state.Client.reported) return;
+                Apply("有效举报（" + (__state.Client.identifier ?? "?") + "）");
             }
             catch (Exception e)
             {
@@ -134,7 +150,7 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ---------------------------------------------------------------- 扣调查进度
+        // ---------------------------------------------------------------- 每次触发：调查进度 -20 + 犯罪嫌疑度减半
 
         private static void Apply(string why)
         {
@@ -144,19 +160,49 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null || store.secData == null) return;
 
-                int before = store.secData.evidenceLevel;
-                // 0 = 已经是最低；负数 = 原版「无调查」哨兵，不碰（见类注释）。
-                if (before <= 0) return;
+                var sec = store.secData;
 
-                int after = before - DeductAmount;
-                if (after < 0) after = 0;
-                store.secData.evidenceLevel = after;
+                // ① 调查进度：0 = 已经是最低；负数 = 原版「无调查」哨兵，不碰（见类注释）。
+                int before = sec.evidenceLevel;
+                if (before > 0)
+                {
+                    int after = before - DeductAmount;
+                    if (after < 0) after = 0;
+                    sec.evidenceLevel = after;
+                    DiagSwitch.Log(Plugin.LogTag + " 污点证人：" + why + " → 调查进度 " + before + " → " + after);
+                }
 
-                DiagSwitch.Log(Plugin.LogTag + " 污点证人：" + why + " → 调查进度 " + before + " → " + after);
+                // ② 犯罪嫌疑度：crimeAmount 每项正数各自 / 2，逐项写回（合计 GetTotalCrimeValue 随之减半）。
+                //    取整口径：正数整数除法向下取整（7 → 3、1 → 0）；0 保持 0；负数原样不动。
+                //    与调查进度相互独立：evidenceLevel <= 0（无调查）时这一半照做。
+                //    只挂在既有两个触发点的 Postfix 上，每次击杀 / 每次有效举报只调一次本方法 → 只减一次。
+                try
+                {
+                    var list = sec.crimeAmount;
+                    if (list == null || list.Count == 0) return;
+
+                    int totalBefore = 0;
+                    int totalAfter = 0;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        int value = list[i];
+                        if (value <= 0) continue;
+                        list[i] = value / 2;
+                        totalBefore += value;
+                        totalAfter += list[i];
+                    }
+                    if (totalBefore <= 0) return;
+
+                    DiagSwitch.Log(Plugin.LogTag + " 污点证人：" + why + " → 犯罪嫌疑度 " + totalBefore + " → " + totalAfter);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 污点证人：犯罪嫌疑度减半失败 " + e.Message);
+                }
             }
             catch (Exception e)
             {
-                Debug.LogWarning(Plugin.LogTag + " 污点证人：扣调查进度失败 " + e.Message);
+                Debug.LogWarning(Plugin.LogTag + " 污点证人：调查进度扣减失败 " + e.Message);
             }
         }
     }

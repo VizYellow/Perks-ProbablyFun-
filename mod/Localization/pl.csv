@@ -12,7 +12,7 @@ dsp_smelting_description,"Zaczynasz ze zniszczonym Piecem wyposażonym w Moduł 
 dsp_ecommerce_name,Handel online
 dsp_ecommerce_description,"Zlecenia rynkowe są odblokowane od początku. Codziennie o jednego kupca mniej, ale co dwa dni otrzymujesz jedno dodatkowe zlecenie rynkowe.\nOtrzymane zlecenia rynkowe nie powtarzają typu, który już masz."
 dsp_built_on_dump_name,Zsyp na smieci
-dsp_built_on_dump_description,"Kryjówka na wysypisku jest odblokowana od początku i powiększona do 10×10.\nKosz na śmieci zyskuje opcję prawego przycisku „Wysyp”, która natychmiast przenosi jego zawartość do kryjówki na wysypisku."
+dsp_built_on_dump_description,"Kryjówka na wysypisku jest odblokowana od początku i powiększana do rozmiaru kosza na śmieci.\nKosz na śmieci zyskuje opcję prawego przycisku „Wysyp”, która natychmiast przenosi jego zawartość do kryjówki na wysypisku."
 dsp_tacit_understanding_name,Milczące porozumienie
 dsp_tacit_understanding_description,"Odstęp między kontrolami zmniejsza się o jeden dzień. Dopóki twoja reputacja u Bezpieki jest powyżej 0, kontrole zawsze przeprowadza skorumpowany inspektor.\nZłodzieje, kieszonkowcy i złodzieje jedzenia zaglądają o połowę częściej."
 dsp_no_trash_name,Przemytniczy śmietnik
@@ -148,7 +148,7 @@ dsp_foreknowledge_log,Zaplanowane wydarzenia: Dobrze poinformowany: wydarzenia n
 dsp_foreknowledge_odds,"Zwykłe wydarzenie: X% szans, że jutro się pojawi"
 dsp_foreknowledge_none,"Brak zaplanowanych wydarzeń. Dobrze poinformowany: na jutro nic nie zaplanowano."
 dsp_speculator_name,Mentalność stada
-dsp_speculator_description,Każda modyfikacja ceny z wydarzenia jest zwiększana o 5%.
+dsp_speculator_description,Każda modyfikacja ceny z wydarzenia jest zwiększana o stałe 10%.
 dsp_picky_customers_name,Oszałamiający wybór
 dsp_picky_customers_description,Klienci mają więcej nietypowych wymagań.
 dsp_harsh_bargain_name,Zastraszanie klientów
@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Informacje Rewolucji
 dsp_revolutionary_influence_slip_body,Odin ściszył głos przed wyjściem: w ciągu trzech dni Rewolucja uderzy — „{0}”. To już jest zaznaczone w kalendarzu.
 dsp_service_professional_tooltip,Wendeta nie będzie ci już przeszkadzać.
 dsp_scav_drone_name,Dron złomiarz
-dsp_scav_drone_description,Masz dwie dodatkowe kieszenie.\nSzansa na znalezienie śmieci podczas poszukiwań spada o połowę.
+dsp_scav_drone_description,"Masz dwie dodatkowe kieszenie.\nNa wysypisku raz na sekundę automatycznie odbywa się jedno przeszukanie, a szansa na znalezienie śmieci podczas poszukiwań spada o połowę."
 dsp_trust_fund_name,Fundacja charytatywna Keystone
 dsp_trust_fund_description,W każdy czwartek otrzymujesz 50 kredytów.
 dsp_snake_oil_name,Olej wężowy
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"Lubię, gdy milczysz: jakby cię nie było. — P. Neruda, 
 dsp_admirer_poem_39,"Zielona, jak ja cię pragnę, zielona. — F. G. Lorca, Romans lunatyka"
 dsp_admirer_poem_40,"Chciałbym być potokiem, górskim strumieniem, płynącym nad stromą drogą i skałami. — S. Petőfi, Chciałbym być potokiem"
 dsp_magician_piper_name,Szczurołap
-dsp_magician_piper_description,Za każdego szczura zabranego na wysypisko możesz przeszukać je jeszcze raz. (maksymalnie 10 razy)
+dsp_magician_piper_description,"Za każdego szczura zabranego na wysypisko możesz przeszukać je jeszcze raz. (maksymalnie 5 razy)\nKryjówkę na wysypisku można wyposażyć w karmnik, a po odblokowaniu cechy otrzymujesz parę szczurów."
 dsp_careless_tutor_name,Roztargniony mentor
 dsp_careless_tutor_description,"Mentor zapomniał kupić ci gazetę, choć jest pewien, że to zrobił. Gazeta nie przychodzi, wydarzenia nadal mają miejsce, ale nie ma ich w kalendarzu.\nMożesz zamówić gazetę w nocnych usługach, aby usunąć tę cechę."
 dsp_service_newspaper_subscription,Prenumerata gazety
@@ -458,7 +458,7 @@ dsp_vampire_bc_soon,Wampir: pragnienie za {0} dzień/dni
 dsp_vampire_bc_now,Wampir: spragniony
 dsp_vampire_bc_bags,worki z krwią {0}
 dsp_tainted_witness_name,Skorumpowany świadek
-dsp_tainted_witness_description,Po zabiciu augmentowanego lub złożeniu ważnego doniesienia: postęp śledztwa -10
+dsp_tainted_witness_description,"Po zabiciu augmentowanego lub złożeniu ważnego doniesienia: postęp śledztwa -20, a podejrzenia o przestępstwo zmniejszają się o połowę."
 dsp_summon_anytime_name,Zawsze pod telefonem
 dsp_summon_anytime_description,"Wszystkie kontakty przychodzą od razu do twojego sklepu.\nCzasy odnowienia kontaktów są krótsze o jeden dzień."
 dsp_summon_anytime_line,Zejdź z drogi.
@@ -572,8 +572,8 @@ dsp_mission_covers_name,Spec od zatuszowania
 dsp_mission_covers_description,Usługi naprawcze i niszczenia dowodów kosztują połowę i działają o połowę słabiej.\nW trakcie śledztwa postęp dochodzenia rośnie codziennie o dodatkowy 1 punkt.
 dsp_civic_duty_name,Obowiązek obywatelski
 dsp_civic_duty_description,"Zabicie cyborga nie daje kredytow ani reputacji bezpieki, a puszczenie go kosztuje grzywnę 100 kredytow."
-dsp_bulk_recharge_name,Zakup hurtem
-dsp_bulk_recharge_description,"Kredyty wydane w sieci Wilde'a dają ci połowę tej kwoty w Przychylności Wilda."
+dsp_bulk_recharge_name,"Wydasz więcej, dostaniesz więcej"
+dsp_bulk_recharge_description,"Wydaj kredyty w sieci Wilda, a połowa wydanej kwoty wróci jako Przychylność Wilda."
 dsp_civic_duty_spare_fine,"Obywatelski obowiazek: wypuszczono ulepszca, kara 100."
 dsp_fa_call_come,Zapraszam.
 dsp_fa_call_quit,"Przepraszam, zly numer."

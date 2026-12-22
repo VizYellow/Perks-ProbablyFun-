@@ -417,21 +417,21 @@ namespace TraitsProbablyFun
     }
 
     /// <summary>
-    /// 羊群效应（0，中性；代码里沿用旧名 Speculator）：事件带来的每条价格修正值**直接 +5 个百分点**
-    /// （owner 2026-12-21 中午定稿；不是 ×1.05，也不是原来的 ×1.5）。
+    /// 羊群效应（0，中性；代码里沿用旧名 Speculator）：事件带来的每条价格修正值**直接 +10 个百分点**
+    /// （owner 2026-12-22 定稿；不是 ×1.05，也不是原来的 ×1.5）。
     /// `NegociationData.value` 是含符号的百分比整数（-20% 表示压价 20 个百分点）：
-    ///   · 每条 value != 0 的修正做 `value += 5`（带符号直接加：-20 → -15，+20 → +25）；
-    ///   · value == 0 的条目本来就不是「价格修正」（原版事件也不产生 0 值条目），保持 0，不能凭空造出 +5%。
-    /// 与迟滞市场的联动见 `LaggingMarket.Restore`（那里按 halved+5 / full+5 的口径还原）。
+    ///   · 每条 value != 0 的修正做 `value += 10`（带符号直接加：-20 → -10，+20 → +30）；
+    ///   · value == 0 的条目本来就不是「价格修正」（原版事件也不产生 0 值条目），保持 0，不能凭空造出 +10%。
+    /// 与迟滞市场的联动见 `LaggingMarket.Restore`（那里按 halved+10 / full+10 的口径还原）。
     /// </summary>
     internal static class Speculator
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkSpeculator);
 
         /// <summary>每条价格修正直接增加的百分点数（含符号，直接加）。</summary>
-        internal const int StepPercent = 5;
+        internal const int StepPercent = 10;
 
-        /// <summary>给一条价格修正 +5 个百分点；value==0（本来就没有修正）保持 0。</summary>
+        /// <summary>给一条价格修正 +10 个百分点；value==0（本来就没有修正）保持 0。</summary>
         internal static int AddStep(int value)
         {
             return value == 0 ? 0 : value + StepPercent;
@@ -445,7 +445,7 @@ namespace TraitsProbablyFun
             _scaled.Clear();
         }
 
-        /// <summary>局中获得羊群效应时，对当前还在跑、且从未加过 +5 的事件补一次（幂等靠 _scaled）。</summary>
+        /// <summary>局中获得羊群效应时，对当前还在跑、且从未加过 +10 的事件补一次（幂等靠 _scaled）。</summary>
         internal static void ApplyLateScale(string reason)
         {
             try

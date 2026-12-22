@@ -6,7 +6,8 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 魔笛手（0，中性）：每携带一只老鼠进入垃圾场，就可以额外进行一次拾荒。
+    /// 魔笛手（-2，绿；owner 2026-12-22 定稿）：每携带一只老鼠进入垃圾场，就可以额外进行一次拾荒（最多 5 次）。
+    /// 垃圾场暗格可加装喂食器（DumpingFeeder.cs），解锁时带一对亚成年老鼠（一公一母）。
     ///
     /// 原版口径（反编译核实）：
     ///   · 「探索机会」= `ScavHelper.GetScavTimeLeft()` = `GetMaxScavAttempts()` − `PlayerStore.scavengingAttempts`；
@@ -21,7 +22,7 @@ namespace TraitsProbablyFun
     internal static class MagicianPiper
     {
         /// <summary>最多额外加几次（防止有人塞一车老鼠把次数刷爆）。</summary>
-        internal const int MaxExtra = 10;
+        internal const int MaxExtra = 5;
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMagicianPiper);
 

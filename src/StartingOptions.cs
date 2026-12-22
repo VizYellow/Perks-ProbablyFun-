@@ -553,8 +553,9 @@ namespace TraitsProbablyFun
         AddPerk(PerkNewWorld, -2, StartingPerk.StartingPerkType.NEGATIVE);
         // 诗人仰慕者：0（绿）—— 秘密仰慕者的纸条变成 50 信用点奢侈品，正文换成知名爱情诗选句
         AddPerk(PerkPoetAdmirer, 0, StartingPerk.StartingPerkType.POSITIVE);
-        // 魔笛手：0（绿）—— 每携带一只老鼠进垃圾场，多一次拾荒
-        AddPerk(PerkMagicianPiper, 1, StartingPerk.StartingPerkType.POSITIVE);   // 设计稿 -1（2026-11-18 以稿为准，原 0）
+        // 魔笛手：-2（绿，POSITIVE，owner 2026-12-22 定稿）—— 每携带一只老鼠进垃圾场，多一次拾荒（最多 5 次）；
+        // 垃圾场暗格可加装喂食器，解锁时带一对亚成年老鼠（一公一母）。
+        AddPerk(PerkMagicianPiper, 2, StartingPerk.StartingPerkType.POSITIVE);   // owner 2026-12-22：-2 定稿（绿）
         // 粗心的导师：1 点（负面，收 1 点）—— 收不到报纸、事件不上日历，夜间服务订购报纸可移除
         AddPerk(PerkCarelessTutor, -1, StartingPerk.StartingPerkType.NEGATIVE,
             new[] { PerkNewspaperStand, PerkNewspaperRecipe });   // 没有报纸 → 报亭没得卖、报纸指南没得烧（owner 2026-11-15）

@@ -12,7 +12,7 @@ dsp_smelting_description,"고로 모듈을 단 허름한 용광로와 고철 6�
 dsp_ecommerce_name,전자상거래
 dsp_ecommerce_description,시작부터 시장 주문이 해금됩니다. 매일 구매자가 한 명 줄어들지만 시장 주문은 이틀에 하나 더 받습니다.\n받은 시장 주문의 종류는 이미 있는 것과 겹치지 않습니다.
 dsp_built_on_dump_name,쓰레기 투입구
-dsp_built_on_dump_description,"처음부터 매립지 비밀 보관함이 해금되고 10×10으로 확장됩니다.\n쓰레기통에 우클릭 항목 '쏟기'가 추가되어 안의 물건을 즉시 매립지 비밀 보관함으로 옮길 수 있습니다."
+dsp_built_on_dump_description,"처음부터 매립지 비밀 보관함이 해금되며, 쓰레기통과 같은 크기로 확장됩니다.\n쓰레기통에 우클릭 항목 '쏟기'가 추가되어 안의 물건을 즉시 매립지 비밀 보관함으로 옮길 수 있습니다."
 dsp_tacit_understanding_name,암묵적 이해
 dsp_tacit_understanding_description,"검문 간격이 하루 줄어듭니다. 치안부 평판이 0보다 높으면 검문은 항상 부패한 검문관이 나옵니다.\n도둑, 소매치기, 음식 도둑이 찾아올 확률이 1.5배가 됩니다."
 dsp_no_trash_name,밀수 쓰레기통
@@ -148,7 +148,7 @@ dsp_foreknowledge_log,예정된 이벤트: 정보통: 내일 이벤트: X
 dsp_foreknowledge_odds,일반 이벤트: 내일 X% 확률로 발생
 dsp_foreknowledge_none,"지금 예정된 이벤트가 없습니다. 정보통: 내일 예정된 일은 없습니다."
 dsp_speculator_name,군중 심리
-dsp_speculator_description,이벤트로 인한 각 가격 수정이 5% 증가합니다.
+dsp_speculator_description,이벤트로 인한 각 가격 수정이 10%의 고정값만큼 증가합니다.
 dsp_picky_customers_name,화려한 진열
 dsp_picky_customers_description,손님들이 더 특이한 요구를 내놓습니다.
 dsp_harsh_bargain_name,손님 괴롭히기
@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,혁명군의 정보
 dsp_revolutionary_influence_slip_body,오딘은 떠나기 전 목소리를 낮췄습니다. 3일 안에 혁명군이 움직입니다 — “{0}”. 달력에 이미 표시되어 있습니다.
 dsp_service_professional_tooltip,원한이 더 이상 당신을 괴롭히지 않습니다.
 dsp_scav_drone_name,고물 수집 드론
-dsp_scav_drone_description,주머니가 두 개 더 많습니다.\n탐색할 때 쓰레기를 얻을 확률이 절반이 됩니다.
+dsp_scav_drone_description,"주머니가 두 개 더 많습니다.\n쓰레기장에서는 1초마다 자동으로 한 번 탐색하며, 탐색할 때 쓰레기를 얻을 확률이 절반이 됩니다."
 dsp_trust_fund_name,키스톤 자선 재단
 dsp_trust_fund_description,매주 목요일에 50 크레딧을 받는다.
 dsp_snake_oil_name,뱀기름
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,그대가 조용하기를 바란다. 마치 없는 것처럼
 dsp_admirer_poem_39,"초록, 내가 그대를 얼마나 원하는지, 초록. — F. G. 로르카 「잠자는 로만세」"
 dsp_admirer_poem_40,"나는 급류가 되고 싶다, 산의 시내가 되어 험한 길과 바위를 넘어 흐르고 싶다. — S. 페퇴피 「강이 되고 싶다」"
 dsp_magician_piper_name,피리 부는 사나이
-dsp_magician_piper_description,쓰레기장에 데려가는 쥐 한 마리당 추가로 한 번 탐색할 수 있다. (최대 10회)
+dsp_magician_piper_description,"쓰레기장에 데려가는 쥐 한 마리당 추가로 한 번 탐색할 수 있다. (최대 5회)\n매립지 비밀 보관함에 먹이통을 설치할 수 있으며, 해금 시 쥐 한 쌍이 생긴다."
 dsp_careless_tutor_name,덜렁대는 스승
 dsp_careless_tutor_description,스승은 신문을 샀다고 믿지만 사 주지 않았습니다. 신문은 오지 않고 이벤트는 일어나지만 달력에 뜨지 않습니다.\n야간 서비스에서 신문을 구독하면 이 특성을 제거할 수 있습니다.
 dsp_service_newspaper_subscription,신문 구독
@@ -458,7 +458,7 @@ dsp_vampire_bc_soon,뱀파이어: {0}일 후 갈증
 dsp_vampire_bc_now,뱀파이어: 갈증
 dsp_vampire_bc_bags,혈액팩 {0}
 dsp_tainted_witness_name,오점 증인
-dsp_tainted_witness_description,"개조체를 처치하거나 유효한 신고를 한 후, 조사 진행도 -10"
+dsp_tainted_witness_description,"개조체를 처치하거나 유효한 신고를 한 후, 조사 진행도 -20, 범죄 의심도가 절반이 됩니다."
 dsp_summon_anytime_name,즉시 호출
 dsp_summon_anytime_description,"모든 연락처가 즉시 상점으로 옵니다.\n연락처의 쿨다운이 하루 줄어듭니다."
 dsp_summon_anytime_line,비켜.
@@ -572,8 +572,8 @@ dsp_mission_covers_name,입막음 전문가
 dsp_mission_covers_description,해결사·증거 인멸의 가격과 효과가 절반이 됩니다.\n조사 중에는 매일 조사 진행도가 추가로 1포인트 증가합니다.
 dsp_civic_duty_name,시민의 의무
 dsp_civic_duty_description,"사이보그를 죽여도 크레딧과 치안 평판 보상을 얻지 못하며, 놓아주면 100크레딧 벌금을 물습니다."
-dsp_bulk_recharge_name,대량 충전
-dsp_bulk_recharge_description,"와일드의 네트워크에서 크레딧을 쓰면 그 절반만큼 와일드의 호의를 얻습니다."
+dsp_bulk_recharge_name,남는 장사
+dsp_bulk_recharge_description,"와일드의 네트워크에서 크레딧을 쓰면, 쓴 만큼의 절반이 와일드의 호의로 돌아옵니다."
 dsp_civic_duty_spare_fine,시민 의무: 개조체를 놓아줘 100 크레딧 벌금을 부과했습니다.
 dsp_fa_call_come,와 주세요.
 dsp_fa_call_quit,잘못 걸었습니다.

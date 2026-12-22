@@ -165,8 +165,10 @@ namespace TraitsProbablyFun
                 }
                 catch { }
 
-                // 2026-12-18 owner：「垃圾管道要扩大一下暗格」⇒ 扩容为 10×10（原版 8×8）。
-                // 幂等：已经是 10×10 就不碰；从 8×8 扩成 10×10 只是多出格子，已摆物品位置不变。
+                // 2026-12-22 owner 定稿：「初始解锁垃圾场暗格，且其大小会被扩容至与垃圾桶一致」——
+                // 原版垃圾桶 10×10；买了垃圾场扩容（TRASHCAN_UPGRADE）后是 17×10。
+                // 所以暗格尺寸跟着**当前**垃圾桶的库存形状走（拿不到垃圾桶时退回 10×10）。
+                // 幂等：已经一致就不碰；扩容只多出格子，已摆物品位置不变。
                 try
                 {
                     var inv = stash.contentWindow != null
@@ -174,12 +176,20 @@ namespace TraitsProbablyFun
                         : null;
                     if (inv != null)
                     {
-                        var shape = inv.inventoryShape;
-                        if (shape == null || shape.width != StashWidth || shape.height != StashHeight)
+                        int targetW = StashWidth, targetH = StashHeight;
+                        try
                         {
-                            inv.SetShape(StashWidth, StashHeight);
+                            var tc = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.trashcanInvElement : null;
+                            var ts = tc != null ? tc.inventoryShape : null;
+                            if (ts != null && ts.width > 0 && ts.height > 0) { targetW = ts.width; targetH = ts.height; }
+                        }
+                        catch { }
+                        var shape = inv.inventoryShape;
+                        if (shape == null || shape.width != targetW || shape.height != targetH)
+                        {
+                            inv.SetShape(targetW, targetH);
                             DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格已扩容为 "
-                                      + StashWidth + "×" + StashHeight + "（" + reason + "）");
+                                      + targetW + "×" + targetH + "（与垃圾桶一致，" + reason + "）");
                         }
                     }
                 }
@@ -304,6 +314,16 @@ namespace TraitsProbablyFun
         internal static class ArriveDumpingGroundRepairPatch
         {
             private static void Postfix() { EnsureStashRepaired("到达垃圾场"); }
+        }
+
+        /// <summary>
+        /// 2026-12-22 owner：「购买了垃圾桶扩容之后，这个垃圾场暗格还会因为这个特质而再次变大」——
+        /// 原版 UpgradeTrashcan 把垃圾桶从 10×10 改成 17×10 后，立刻把暗格也扩到一样大。
+        /// </summary>
+        [HarmonyPatch(typeof(EmporiumEntry), nameof(EmporiumEntry.UpgradeTrashcan))]
+        internal static class UpgradeTrashcanResizePatch
+        {
+            private static void Postfix() { EnsureStashRepaired("垃圾桶扩容"); }
         }
 
         // ---------------------------------------------------------------- ② 倾倒

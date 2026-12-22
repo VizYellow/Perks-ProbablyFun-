@@ -11,7 +11,7 @@ dsp_smelting_description,"Start with a shabby Furnace fitted with a Blast Furnac
 dsp_ecommerce_name,E-commerce
 dsp_ecommerce_description,"Unlocks Marketplace Requests from the start. One fewer buyer arrives each day, but you receive one extra marketplace request every two days.\nReceived marketplace requests never duplicate a type you already have."
 dsp_built_on_dump_name,Trash Chute
-dsp_built_on_dump_description,"The landfill stash is unlocked from the start and expanded to 10×10.\nThe trash can gains a right-click option ""Dump"" that immediately moves its contents into the landfill stash."
+dsp_built_on_dump_description,"The landfill stash is unlocked from the start and enlarged to match the trash can.\nThe trash can gains a right-click option ""Dump"" that immediately moves its contents into the landfill stash."
 dsp_tacit_understanding_name,Tacit Understanding
 dsp_tacit_understanding_description,"The inspection interval is reduced by one day. As long as your Security reputation is above 0, inspections are always carried out by the corrupt inspector.\nThieves, pickpockets and food thieves are 50% more likely to visit."
 dsp_no_trash_name,Smuggling Trash Can
@@ -147,7 +147,7 @@ dsp_foreknowledge_log,Scheduled events: Well Informed: tomorrow's events: X
 dsp_foreknowledge_odds,Ordinary event: X% chance one happens tomorrow
 dsp_foreknowledge_none,"No scheduled events right now. Well Informed: nothing scheduled for tomorrow."
 dsp_speculator_name,Herd Mentality
-dsp_speculator_description,Each price modifier from events is increased by 5%.
+dsp_speculator_description,Each price modifier from events is increased by a flat 10%.
 dsp_picky_customers_name,Dazzling Array
 dsp_picky_customers_description,Customers make more unusual demands.
 dsp_harsh_bargain_name,Bully the Customers
@@ -239,7 +239,7 @@ dsp_revolutionary_influence_slip_title,Revolution Intel
 dsp_revolutionary_influence_slip_body,Odin lowered his voice before leaving: within three days the Revolution moves - "{0}". It is already marked on the calendar.
 dsp_service_professional_tooltip,Your vendetta will not bother you any more.
 dsp_scav_drone_name,Scavenger Drone
-dsp_scav_drone_description,You have two extra pockets.\nYour chance of getting junk while scavenging is halved.
+dsp_scav_drone_description,"You have two extra pockets.\nAt the dumping ground, an automatic scavenge is performed once per second, and your chance of getting junk while scavenging is halved."
 dsp_trust_fund_name,Keystone Foundation for Charity
 dsp_trust_fund_description,You get 50 credits every Thursday.
 dsp_snake_oil_name,Snake Oil
@@ -316,7 +316,7 @@ dsp_admirer_poem_38,"I like for you to be still: it is as though you were absent
 dsp_admirer_poem_39,"Green, how I want you, green. - Lorca, Romance Sonambulo (tr. Dai Wangshu)"
 dsp_admirer_poem_40,"I would be a torrent, a mountain stream, passing over the rugged road and the rocks. - Petofi, I Would Be a Torrent (tr. Sun Yong)"
 dsp_magician_piper_name,Pied Piper
-dsp_magician_piper_description,For every rat you carry into the dumping grounds you may scavenge one extra time. (up to 10 times)
+dsp_magician_piper_description,"For every rat you carry into the dumping grounds you may scavenge one extra time. (up to 5 times)\nThe landfill stash can be fitted with a feeder, and unlocking this trait gives you a pair of rats."
 dsp_careless_tutor_name,Careless Tutor
 dsp_careless_tutor_description,"Your mentor forgot to buy you a newspaper, though he believes he did. You get no newspaper; events still happen but are not shown on the calendar.\nYou can order a newspaper in the night services to remove this trait."
 dsp_service_newspaper_subscription,Newspaper Subscription
@@ -457,7 +457,7 @@ dsp_vampire_bc_soon,Vampire: thirsty in {0} day(s)
 dsp_vampire_bc_now,Vampire: thirsty
 dsp_vampire_bc_bags,blood bags {0}
 dsp_tainted_witness_name,Tainted Witness
-dsp_tainted_witness_description,"After killing an augmented or filing a valid report, investigation progress -10"
+dsp_tainted_witness_description,"After killing an augmented or filing a valid report, investigation progress -20 and crime suspicion is halved."
 dsp_summon_anytime_name,Summon Anytime
 dsp_summon_anytime_description,"All contacts come to your store immediately.\nContact cooldowns are reduced by one day."
 dsp_summon_anytime_line,Move it.
@@ -564,8 +564,8 @@ dsp_mission_covers_name,Cover-Up Artist
 dsp_mission_covers_description,"Fixer and evidence-destruction services cost half and have half the effect.\nWhile under investigation, investigation progress increases by an extra 1 point each day."
 dsp_civic_duty_name,Civic Duty
 dsp_civic_duty_description,"Killing a cyborg grants no credit or security reputation reward, and sparing one costs a 100-credit fine."
-dsp_bulk_recharge_name,Bulk Recharge
-dsp_bulk_recharge_description,"Credits spent in Wilde's network grant you half that much Wilde's Favor."
+dsp_bulk_recharge_name,More Bang for Your Buck
+dsp_bulk_recharge_description,Spend credits in Wilde's network and you get half of what you spent back as Wilde's Favor.
 dsp_civic_duty_spare_fine,"Civic Duty: you spared an augment, fined 100 credits."
 dsp_fa_call_come,Please come by.
 dsp_fa_call_quit,"Sorry, wrong number."

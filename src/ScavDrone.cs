@@ -39,5 +39,35 @@ namespace TraitsProbablyFun
         }
 
         // 「多两只手」= 夜间多两个口袋（口袋#3/#4），见 ScavDronePockets.cs。
+
+        // ---------------------------------------------------------------- 垃圾倾倒场每秒自动拾荒
+        // owner 2026-12-22：「在垃圾倾倒场每秒自动执行一次拾荒，且拾荒时获得垃圾的概率减半。」
+        // 挂 DumpingGroundLocation.Tick（MapUIManager.Update 每帧对 Current 调用）。
+        // 走原版 ScavHelper.ScavengeDumpingGrounds()：照样消耗拾荒次数、照样有受伤判定，
+        // 所以用 CanScavenge() 把关 —— 次数用完（GetScavTimeLeft() <= 0）/ 受伤了就停下，
+        // 不再每秒重试。离场再进场时 _nextAt 自然过期，会重新开始。
+        private static float _nextAutoAt;
+        private static int _lastAutoDay = -1;
+
+        [HarmonyPatch(typeof(DumpingGroundLocation), nameof(DumpingGroundLocation.Tick))]
+        internal static class AutoScavengePatch
+        {
+            private static void Postfix(DumpingGroundLocation __instance)
+            {
+                try
+                {
+                    if (!Active) return;
+                    var map = MapUIManager.Instance;
+                    if (map == null || map.Current == null || !(map.Current is DumpingGroundLocation)) return;
+                    int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
+                    if (day != _lastAutoDay) { _lastAutoDay = day; _nextAutoAt = 0f; }
+                    if (Time.time < _nextAutoAt) return;
+                    if (!ScavHelper.CanScavenge()) { _nextAutoAt = Time.time + 1f; return; }  // 次数用完/受伤 → 不再继续
+                    _nextAutoAt = Time.time + 1f;
+                    ScavHelper.ScavengeDumpingGrounds();
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：自动拾荒失败 " + e.Message); }
+            }
+        }
     }
 }

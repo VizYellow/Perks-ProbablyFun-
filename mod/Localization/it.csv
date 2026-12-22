@@ -12,7 +12,7 @@ dsp_smelting_description,"Parti con una Fornace malandata dotata di un Modulo al
 dsp_ecommerce_name,Commercio online
 dsp_ecommerce_description,"Le richieste del mercato sono sbloccate fin dall'inizio. Un acquirente in meno ogni giorno, ma ricevi una richiesta del mercato extra ogni due giorni.\nLe richieste del mercato ricevute non ripetono mai un tipo che hai già."
 dsp_built_on_dump_name,Condotto della spazzatura
-dsp_built_on_dump_description,"La cache della discarica è sbloccata fin dall'inizio e ampliata a 10×10.\nIl cestino ottiene una voce del menu contestuale «Scarica» che sposta subito il contenuto nella cache della discarica."
+dsp_built_on_dump_description,La cache della discarica è sbloccata fin dall'inizio e viene ampliata fino a eguagliare il cestino.\nIl cestino ottiene una voce del menu contestuale «Scarica» che sposta subito il contenuto nella cache della discarica.
 dsp_tacit_understanding_name,Intesa tacita
 dsp_tacit_understanding_description,"L'intervallo tra le ispezioni è ridotto di un giorno. Finché la tua reputazione con la Sicurezza resta sopra 0, le ispezioni vengono sempre condotte dall'ispettore corrotto.\nLadri, borseggiatori e ladri di cibo hanno una probabilità del 50% in più di passare."
 dsp_no_trash_name,Bidone di contrabbando
@@ -148,7 +148,7 @@ dsp_foreknowledge_log,Eventi programmati: Ben informato: eventi di domani: X
 dsp_foreknowledge_odds,Evento comune: X% di probabilità che ne accada uno domani
 dsp_foreknowledge_none,"Al momento nessun evento programmato. Ben informato: niente in programma per domani."
 dsp_speculator_name,Mentalità del gregge
-dsp_speculator_description,Ogni modifica di prezzo degli eventi aumenta del 5%.
+dsp_speculator_description,Ogni modifica di prezzo degli eventi aumenta di un 10% fisso.
 dsp_picky_customers_name,Varietà sfavillante
 dsp_picky_customers_description,I clienti fanno più richieste insolite.
 dsp_harsh_bargain_name,Spadroneggia con i clienti
@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Informazioni sulla Rivoluzione
 dsp_revolutionary_influence_slip_body,Odin ha abbassato la voce prima di andarsene: entro tre giorni la Rivoluzione si muove — «{0}». È già segnato sul calendario.
 dsp_service_professional_tooltip,La tua Vendetta non ti darà più fastidio.
 dsp_scav_drone_name,Drone spazzino
-dsp_scav_drone_description,Hai due tasche in più.\nLa probabilità di trovare spazzatura quando perquisisci è dimezzata.
+dsp_scav_drone_description,"Hai due tasche in più.\nAlla discarica viene eseguita automaticamente una perquisizione al secondo, e la probabilità di trovare spazzatura quando perquisisci è dimezzata."
 dsp_trust_fund_name,Fondazione benefica Keystone
 dsp_trust_fund_description,Ogni giovedì ricevi 50 crediti.
 dsp_snake_oil_name,Olio di serpente
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"Mi piace che tu taccia: è come se fossi assente. — P. Ne
 dsp_admirer_poem_39,"Verde, come ti voglio, verde. — F. G. Lorca, Romanza del sonnambulo"
 dsp_admirer_poem_40,"Vorrei essere un torrente, un ruscello di montagna, che passa sul sentiero aspro e le rocce. — S. Petőfi, Vorrei essere un torrente"
 dsp_magician_piper_name,Pifferaio
-dsp_magician_piper_description,Per ogni ratto che porti alla discarica puoi fare una ricerca in più. (fino a 10 volte)
+dsp_magician_piper_description,"Per ogni ratto che porti alla discarica puoi fare una ricerca in più. (fino a 5 volte)\nLa cache della discarica può essere dotata di una mangiatoia e, allo sblocco, include una coppia di ratti."
 dsp_careless_tutor_name,Tutore distratto
 dsp_careless_tutor_description,"Il tuo tutore ha dimenticato di comprarti il giornale, anche se crede di sì. Non lo ricevi; gli eventi accadono comunque ma non compaiono in calendario.\nPuoi ordinare un giornale nei servizi notturni per rimuovere questo tratto."
 dsp_service_newspaper_subscription,Abbonamento al giornale
@@ -458,7 +458,7 @@ dsp_vampire_bc_soon,Vampiro: sete tra {0} giorno/i
 dsp_vampire_bc_now,Vampiro: assetato
 dsp_vampire_bc_bags,sacche di sangue {0}
 dsp_tainted_witness_name,Testimone compromesso
-dsp_tainted_witness_description,Dopo aver ucciso un aumentato o aver presentato una denuncia valida: progresso delle indagini -10
+dsp_tainted_witness_description,Dopo aver ucciso un aumentato o aver presentato una denuncia valida: progresso delle indagini -20 e il sospetto criminale viene dimezzato.
 dsp_summon_anytime_name,Sempre reperibile
 dsp_summon_anytime_description,"Tutti i contatti arrivano subito nel tuo negozio.\nI tempi di ricarica dei contatti sono ridotti di un giorno."
 dsp_summon_anytime_line,Levati.
@@ -565,8 +565,8 @@ dsp_mission_covers_name,Insabbiatore
 dsp_mission_covers_description,"I servizi di fixer e distruzione prove costano la metà e hanno metà effetto.\nSotto indagine, il progresso delle indagini aumenta di 1 punto extra ogni giorno."
 dsp_civic_duty_name,Dovere civico
 dsp_civic_duty_description,"Uccidere un cyborg non dà crediti né reputazione di sicurezza, e risparmiarlo costa una multa di 100 crediti."
-dsp_bulk_recharge_name,Ricarica volume
-dsp_bulk_recharge_description,"I crediti spesi nella rete di Wilde ti danno la metà di quella cifra in favore di Wilde."
+dsp_bulk_recharge_name,"Più spendi, più ottieni"
+dsp_bulk_recharge_description,Sborsa crediti nella rete di Wilde: metà di quello che spendi ti torna come favore di Wilde.
 dsp_civic_duty_spare_fine,"Dovere civico: hai risparmiato un potenziato, multa di 100."
 dsp_fa_call_come,Venga pure.
 dsp_fa_call_quit,"Scusi, ho sbagliato numero."

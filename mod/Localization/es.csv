@@ -12,7 +12,7 @@ dsp_smelting_description,"Empiezas con un Horno destartalado equipado con un Mó
 dsp_ecommerce_name,Comercio electrónico
 dsp_ecommerce_description,"Las solicitudes de mercado se desbloquean desde el principio. Un comprador menos cada día, pero recibes una solicitud de mercado extra cada dos días.\nLas solicitudes de mercado recibidas nunca repiten un tipo que ya tengas."
 dsp_built_on_dump_name,Tolva de basura
-dsp_built_on_dump_description,"El escondite del vertedero se desbloquea desde el principio y se amplía a 10×10.\nEl cubo de basura gana una opción de clic derecho «Volcar» que mueve su contenido de inmediato al escondite del vertedero."
+dsp_built_on_dump_description,El escondite del vertedero se desbloquea desde el principio y se amplía hasta tener el mismo tamaño que el cubo de basura.\nEl cubo de basura gana una opción de clic derecho «Volcar» que mueve su contenido de inmediato al escondite del vertedero.
 dsp_tacit_understanding_name,Entendimiento tácito
 dsp_tacit_understanding_description,"El intervalo de las inspecciones se reduce en un día. Mientras tu reputación con Seguridad esté por encima de 0, las inspecciones siempre las hará el inspector corrupto.\nLos ladrones, los carteristas y los ladrones de comida tienen un 50 % más de probabilidad de aparecer."
 dsp_no_trash_name,Cubo de contrabando
@@ -148,7 +148,7 @@ dsp_foreknowledge_log,Eventos programados: Bien informado: eventos de mañana: X
 dsp_foreknowledge_odds,Evento común: X% de probabilidad de que ocurra uno mañana
 dsp_foreknowledge_none,"Ahora mismo no hay eventos programados. Bien informado: mañana no hay nada programado."
 dsp_speculator_name,Mentalidad de rebaño
-dsp_speculator_description,Cada modificación de precio de los eventos aumenta un 5%.
+dsp_speculator_description,Cada modificación de precio de los eventos aumenta un 10 % fijo.
 dsp_picky_customers_name,Surtido deslumbrante
 dsp_picky_customers_description,Los clientes hacen más peticiones inusuales.
 dsp_harsh_bargain_name,Intimidar a los clientes
@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,Información de la Revolución
 dsp_revolutionary_influence_slip_body,Odin bajó la voz antes de irse: en tres días la Revolución se mueve — «{0}». Ya está marcado en el calendario.
 dsp_service_professional_tooltip,Tu Venganza ya no te molestará.
 dsp_scav_drone_name,Dron carroñero
-dsp_scav_drone_description,Tienes dos bolsillos adicionales.\nLa probabilidad de encontrar basura al registrar se reduce a la mitad.
+dsp_scav_drone_description,"Tienes dos bolsillos adicionales.\nEn el vertedero se realiza automáticamente un registro cada segundo, y la probabilidad de encontrar basura al registrar se reduce a la mitad."
 dsp_trust_fund_name,Fundación benéfica Keystone
 dsp_trust_fund_description,Cada jueves recibes 50 créditos.
 dsp_snake_oil_name,Aceite de serpiente
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"Me gusta que calles: es como si estuvieras ausente. — P. 
 dsp_admirer_poem_39,"Verde, cuánto te quiero, verde. — F. G. Lorca, Romancero gitano"
 dsp_admirer_poem_40,"Quisiera ser un torrente, un río de montaña, que pasa sobre el camino áspero y las rocas. — S. Petőfi, Quisiera ser un río"
 dsp_magician_piper_name,Flautista
-dsp_magician_piper_description,"Por cada rata que lleves al vertedero, puedes hacer un registro adicional. (hasta 10 veces)"
+dsp_magician_piper_description,"Por cada rata que lleves al vertedero, puedes hacer un registro adicional. (hasta 5 veces)\nEl escondite del vertedero se puede equipar con un comedero y, al desbloquear esta habilidad, incluye una pareja de ratas."
 dsp_careless_tutor_name,Tutor descuidado
 dsp_careless_tutor_description,"Tu mentor no te compró el periódico, aunque cree que sí. No lo recibes; los eventos siguen ocurriendo, pero no aparecen en el calendario.\nPuedes suscribirte a un periódico en los servicios nocturnos para quitarte este rasgo."
 dsp_service_newspaper_subscription,Suscripción al periódico
@@ -458,7 +458,7 @@ dsp_vampire_bc_soon,Vampiro: sed en {0} día(s)
 dsp_vampire_bc_now,Vampiro: sediento
 dsp_vampire_bc_bags,bolsas de sangre {0}
 dsp_tainted_witness_name,Testigo manchado
-dsp_tainted_witness_description,Tras matar a un aumentado o presentar una denuncia válida: progreso de investigación -10
+dsp_tainted_witness_description,Tras matar a un aumentado o presentar una denuncia válida: progreso de investigación -20 y la sospecha criminal se reduce a la mitad.
 dsp_summon_anytime_name,Siempre disponible
 dsp_summon_anytime_description,"Todos los contactos vienen de inmediato a tu tienda.\nLos tiempos de recarga de los contactos se reducen un día."
 dsp_summon_anytime_line,Aparta.
@@ -572,8 +572,8 @@ dsp_mission_covers_name,Encubridor
 dsp_mission_covers_description,"Los servicios de fixer y destrucción de pruebas cuestan la mitad y surten la mitad del efecto.\nBajo investigación, el progreso de la investigación aumenta 1 punto extra cada día."
 dsp_civic_duty_name,Deber cívico
 dsp_civic_duty_description,"Matar a un cíborg no otorga créditos ni reputación de seguridad, y perdonarlo cuesta una multa de 100 créditos."
-dsp_bulk_recharge_name,Recarga por volumen
-dsp_bulk_recharge_description,"Los créditos gastados en la red de Wilde te dan la mitad de esa cantidad en Favor de Wilde."
+dsp_bulk_recharge_name,Más por tu dinero
+dsp_bulk_recharge_description,Suelta créditos en la red de Wilde y recupera la mitad de lo gastado en Favor de Wilde.
 dsp_civic_duty_spare_fine,"Deber civico: has soltado un aumentado, multa de 100."
 dsp_fa_call_come,"Venga, por favor."
 dsp_fa_call_quit,"Perdon, he marcado mal."
