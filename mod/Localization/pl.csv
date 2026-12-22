@@ -682,7 +682,7 @@ dsp_georgio_cooldown1,"Witaj, przyjacielu! Tu Georgio."
 dsp_georgio_cooldown2,"Georgio nie ma już w magazynie nic dobrego na sprzedaż, przyjacielu."
 dsp_georgio_cooldown3,Za {0} dzień/dni Georgio będzie miał gotową nową partię dobrych rzeczy. Zadzwoń wtedy do Georgio.
 dsp_roll_cigarette_name,Skręcony papieros
-dsp_roll_cigarette_description,Zioło wypełniające można połączyć z gazetą i zrobić podróbki papierosów za połowę ceny. Sprzedawanie ich zagraża bezpieczeństwu konsumentów.
+dsp_roll_cigarette_description,Zioło wypełniające można połączyć z gazetą i zrobić podróbki papierosów za połowę ceny.\nSprzedawanie ich zagraża bezpieczeństwu konsumentów.
 dsp_roll_cigarette_action,Skręć papierosa
 dsp_roll_cigarette_done,Skręcono {0} paczek podróbek papierosów.
 dsp_roll_cigarette_no_newspaper,Do skręcenia papierosa potrzebna jest gazeta.

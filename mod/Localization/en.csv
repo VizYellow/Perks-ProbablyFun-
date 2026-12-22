@@ -674,7 +674,7 @@ dsp_georgio_cooldown1,"Hello there, friend! This is Georgio."
 dsp_georgio_cooldown2,"Georgio's stock has no good stuff left to sell you, friend."
 dsp_georgio_cooldown3,"In {0} day(s), Georgio will have a new batch of goodies ready. Give Georgio a call then."
 dsp_roll_cigarette_name,Rolled Cigarette
-dsp_roll_cigarette_description,Filler grass can be combined with a newspaper into counterfeit smokes at half the price. Selling them endangers consumer safety.
+dsp_roll_cigarette_description,Filler grass can be combined with a newspaper into counterfeit smokes at half the price.\nSelling them endangers consumer safety.
 dsp_roll_cigarette_action,Roll Cigarette
 dsp_roll_cigarette_done,Rolled {0} packs of counterfeit smokes.
 dsp_roll_cigarette_no_newspaper,You need a newspaper to roll a cigarette.

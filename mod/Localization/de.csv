@@ -682,7 +682,7 @@ dsp_georgio_cooldown1,"Hallo, mein Freund! Hier ist Georgio."
 dsp_georgio_cooldown2,"Georgios Lager hat keine gute Ware mehr, die er dir verkaufen könnte, mein Freund."
 dsp_georgio_cooldown3,In {0} Tag(en) hat Georgio eine neue Ladung guter Sachen parat. Ruf ihn dann wieder an.
 dsp_roll_cigarette_name,Selbstgedrehte Zigarette
-dsp_roll_cigarette_description,Füllgras lässt sich mit einer Zeitung zu halb so teuren Fälschungs-Zigaretten verarbeiten. Wer sie verkauft bringt die Sicherheit der Verbraucher in Gefahr.
+dsp_roll_cigarette_description,Füllgras lässt sich mit einer Zeitung zu halb so teuren Fälschungs-Zigaretten verarbeiten.\nWer sie verkauft bringt die Sicherheit der Verbraucher in Gefahr.
 dsp_roll_cigarette_action,Zigarette drehen
 dsp_roll_cigarette_done,{0} Packungen Fälschungs-Zigaretten gedreht.
 dsp_roll_cigarette_no_newspaper,Zum Drehen einer Zigarette brauchst du eine Zeitung.

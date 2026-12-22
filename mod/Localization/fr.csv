@@ -675,7 +675,7 @@ dsp_georgio_cooldown1,"Salut, l'ami ! Ici Georgio."
 dsp_georgio_cooldown2,"Le stock de Georgio n'a plus rien de bon à te vendre, l'ami."
 dsp_georgio_cooldown3,"Dans {0} jour(s), Georgio aura préparé une nouvelle fournée de bonnes affaires. Rappelle-le à ce moment-là."
 dsp_roll_cigarette_name,Cigarette roulée
-dsp_roll_cigarette_description,L'herbe de remplissage se marie avec un journal pour produire de fausses cigarettes à moitié prix. Les vendre met en danger la sécurité des consommateurs.
+dsp_roll_cigarette_description,L'herbe de remplissage se marie avec un journal pour produire de fausses cigarettes à moitié prix.\nLes vendre met en danger la sécurité des consommateurs.
 dsp_roll_cigarette_action,Rouler une cigarette
 dsp_roll_cigarette_done,{0} paquets de fausses cigarettes roulés.
 dsp_roll_cigarette_no_newspaper,Il faut un journal pour rouler une cigarette.

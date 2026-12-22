@@ -675,7 +675,7 @@ dsp_georgio_cooldown1,"Olá, amigo! Aqui é o Georgio."
 dsp_georgio_cooldown2,"O estoque do Georgio não tem mais nada bom para vender a você, amigo."
 dsp_georgio_cooldown3,Daqui a {0} dia(s) o Georgio terá uma nova remessa de coisas boas pronta. Ligue de novo para ele então.
 dsp_roll_cigarette_name,Cigarro enrolado
-dsp_roll_cigarette_description,A erva de enchimento pode ser combinada com um jornal para render cigarros falsos pela metade do preço. Vender esses cigarros põe em risco a segurança do consumidor.
+dsp_roll_cigarette_description,A erva de enchimento pode ser combinada com um jornal para render cigarros falsos pela metade do preço.\nVender esses cigarros põe em risco a segurança do consumidor.
 dsp_roll_cigarette_action,Enrolar cigarro
 dsp_roll_cigarette_done,Você enrolou {0} maços de cigarros falsos.
 dsp_roll_cigarette_no_newspaper,Você precisa de um jornal para enrolar um cigarro.

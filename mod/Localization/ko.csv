@@ -682,7 +682,7 @@ dsp_georgio_cooldown1,"안녕, 친구! 나는 조르지오다."
 dsp_georgio_cooldown2,"조르지오의 창고에는 너한테 팔 만한 좋은 물건이 더는 없어, 친구."
 dsp_georgio_cooldown3,{0}일 후면 조르지오가 새로운 좋은 물건을 준비해 둘 거야. 그때 다시 전화해.
 dsp_roll_cigarette_name,말아 피는 담배
-dsp_roll_cigarette_description,채움초와 신문지를 조합하면 가격이 절반인 가짜 담배를 만들 수 있다. 이걸 팔면 소비자 안전을 해치는 셈이다.
+dsp_roll_cigarette_description,채움초와 신문지를 조합하면 가격이 절반인 가짜 담배를 만들 수 있다.\n이걸 팔면 소비자 안전을 해치는 셈이다.
 dsp_roll_cigarette_action,담배 말기
 dsp_roll_cigarette_done,가짜 담배 {0}갑을 말았다.
 dsp_roll_cigarette_no_newspaper,담배를 말려면 신문지 한 장이 필요하다.

@@ -682,7 +682,7 @@ dsp_georgio_cooldown1,"¡Hola, amigo! Soy Georgio."
 dsp_georgio_cooldown2,"En el almacén de Georgio ya no queda nada bueno que venderte, amigo."
 dsp_georgio_cooldown3,"Dentro de {0} día(s), Georgio tendrá lista una nueva remesa de cosas buenas. Vuelve a llamar entonces."
 dsp_roll_cigarette_name,Cigarro liado
-dsp_roll_cigarette_description,La hierba de relleno se combina con un periódico para crear cigarrillos falsos a mitad de precio. Venderlos pone en riesgo la seguridad de los consumidores.
+dsp_roll_cigarette_description,La hierba de relleno se combina con un periódico para crear cigarrillos falsos a mitad de precio.\nVenderlos pone en riesgo la seguridad de los consumidores.
 dsp_roll_cigarette_action,Liar un cigarro
 dsp_roll_cigarette_done,Has liado {0} paquetes de cigarrillos falsos.
 dsp_roll_cigarette_no_newspaper,Necesitas un periódico para liar un cigarro.

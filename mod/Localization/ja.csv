@@ -682,7 +682,7 @@ dsp_georgio_cooldown1,やあ、友よ！ジョルジオだ。
 dsp_georgio_cooldown2,ジョルジオの在庫には、もうお前に売れるいい品が残ってないんだ、友よ。
 dsp_georgio_cooldown3,{0}日経ったら、ジョルジオが新しいいい品を用意しておく。その頃にまた電話してくれ。
 dsp_roll_cigarette_name,手巻きタバコ
-dsp_roll_cigarette_description,詰め草と新聞紙を組み合わせれば価格が半額の偽タバコが作れる。これを売ると消費者の安全を害することになる。
+dsp_roll_cigarette_description,詰め草と新聞紙を組み合わせれば価格が半額の偽タバコが作れる。\nこれを売ると消費者の安全を害することになる。
 dsp_roll_cigarette_action,タバコを巻く
 dsp_roll_cigarette_done,偽タバコを{0}箱巻いた。
 dsp_roll_cigarette_no_newspaper,タバコを巻くには新聞紙が一枚必要だ。

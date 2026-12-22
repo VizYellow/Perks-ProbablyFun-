@@ -673,7 +673,7 @@ dsp_georgio_cooldown1,你好啊！朋友，这里是乔治奥。
 dsp_georgio_cooldown2,乔治奥的库存里已经没有可以卖给你的好东西了，朋友。
 dsp_georgio_cooldown3,再过{0}天，乔治奥会准备好新一批的好东西，到时候再给乔治奥打电话吧。
 dsp_roll_cigarette_name,卷烟
-dsp_roll_cigarette_description,填料草可以和报纸组合为价格减半的赝品烟。出售这种烟会涉嫌危害消费者安全。
+dsp_roll_cigarette_description,填料草可以和报纸组合为价格减半的赝品烟。\n出售这种烟会涉嫌危害消费者安全。
 dsp_roll_cigarette_action,卷烟
 dsp_roll_cigarette_done,卷好了 {0} 包赝品烟。
 dsp_roll_cigarette_no_newspaper,需要一份报纸才能卷烟。

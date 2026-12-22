@@ -675,7 +675,7 @@ dsp_georgio_cooldown1,"Ciao, amico! Sono Georgio."
 dsp_georgio_cooldown2,"Nel magazzino di Georgio non è rimasta roba buona da venderti, amico."
 dsp_georgio_cooldown3,Tra {0} giorno/i Georgio avrà pronta una nuova partita di roba buona. Richiamalo allora.
 dsp_roll_cigarette_name,Sigaretta arrotolata
-dsp_roll_cigarette_description,L'erba da riempimento si combina con un giornale per creare sigarette false a metà prezzo. Venderle mette in pericolo la sicurezza dei consumatori.
+dsp_roll_cigarette_description,L'erba da riempimento si combina con un giornale per creare sigarette false a metà prezzo.\nVenderle mette in pericolo la sicurezza dei consumatori.
 dsp_roll_cigarette_action,Arrotola una sigaretta
 dsp_roll_cigarette_done,Hai arrotolato {0} pacchetti di sigarette false.
 dsp_roll_cigarette_no_newspaper,Serve un giornale per arrotolare una sigaretta.

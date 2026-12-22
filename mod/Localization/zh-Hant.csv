@@ -674,7 +674,7 @@ dsp_georgio_cooldown1,你好啊！朋友，這裡是喬治奧。
 dsp_georgio_cooldown2,喬治奧的庫存裡已經沒有可以賣給你的好東西了，朋友。
 dsp_georgio_cooldown3,再過{0}天，喬治奧會準備好新一批的好東西，到時候再給喬治奧打電話吧。
 dsp_roll_cigarette_name,捲菸
-dsp_roll_cigarette_description,填料草可以和報紙組合成價格減半的贗品菸。出售這種菸會涉嫌危害消費者安全。
+dsp_roll_cigarette_description,填料草可以和報紙組合成價格減半的贗品菸。\n出售這種菸會涉嫌危害消費者安全。
 dsp_roll_cigarette_action,捲菸
 dsp_roll_cigarette_done,捲好了 {0} 包贗品菸。
 dsp_roll_cigarette_no_newspaper,需要一份報紙才能捲菸。
