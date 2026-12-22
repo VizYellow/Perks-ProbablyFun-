@@ -600,6 +600,8 @@ dsp_kick_the_monkey_description,"Sempre que uma vantagem negativa for removida, 
 dsp_ration_courier_hello,A ração de comida desta semana chegou. Você tem {0} de cota restante. Quanto quer comprar?
 dsp_ration_courier_again,Mais alguma coisa? Ainda restam {0} de cota.
 dsp_ration_choice_none,"Não, obrigado"
+dsp_ration_courier_ok,Tudo bem.
+dsp_ration_courier_done,Então é isso por esta semana.
 dsp_ration_choice_amount,{0} créditos
 dsp_ration_recycler_intro,"Eu dirijo o banco de alimentos. Compro o excedente de comida da filial do racionamento. Se meu orçamento acabar, doações também são bem-vindas — e ajudam a aumentar sua cota."
 dsp_ration_donate,Doar

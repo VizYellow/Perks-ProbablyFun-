@@ -599,6 +599,8 @@ dsp_kick_the_monkey_description,"Whenever a negative trait is removed, gain 100 
 dsp_ration_courier_hello,This week's food ration has arrived. You have {0} food quota left. How much would you like to buy?
 dsp_ration_courier_again,Anything else? You still have {0} food quota.
 dsp_ration_choice_none,"No, thanks"
+dsp_ration_courier_ok,Alright.
+dsp_ration_courier_done,Then that's it for this week.
 dsp_ration_choice_amount,{0} credits
 dsp_ration_recycler_intro,"I run the food bank. I buy back surplus food from the ration branch. If my budget runs out, donations are welcome too — and they help raise your food quota."
 dsp_ration_donate,Donate

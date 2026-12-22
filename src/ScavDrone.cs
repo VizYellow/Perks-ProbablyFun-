@@ -49,6 +49,41 @@ namespace TraitsProbablyFun
         private static float _nextAutoAt;
         private static int _lastAutoDay = -1;
 
+        /// <summary>地面至少还剩这么多空格才继续自动拾荒（owner 2026-12-22：快放不下就别再捡了）。</summary>
+        private const int MinFreeCells = 5;
+
+        private static bool HasRoomOnGround()
+        {
+            try
+            {
+                var inv = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.afterhourInventory : null;
+                if (inv == null) return false;
+                var shape = inv.inventoryShape;
+                if (shape == null) return false;
+                var items = inv.childItems;
+                int free = 0;
+                for (int y = 0; y < shape.height; y++)
+                {
+                    for (int x = 0; x < shape.width; x++)
+                    {
+                        if (shape.Get(x, y) != 0) continue;
+                        bool blocked = false;
+                        if (items != null)
+                        {
+                            for (int i = 0; i < items.Count; i++)
+                            {
+                                var it = items[i];
+                                if (it != null && it.modifiedShape != null && it.modifiedShape.Intersects(x, y)) { blocked = true; break; }
+                            }
+                        }
+                        if (!blocked && ++free >= MinFreeCells) return true;
+                    }
+                }
+                return false;
+            }
+            catch { return false; }
+        }
+
         [HarmonyPatch(typeof(DumpingGroundLocation), nameof(DumpingGroundLocation.Tick))]
         internal static class AutoScavengePatch
         {
@@ -63,6 +98,8 @@ namespace TraitsProbablyFun
                     if (day != _lastAutoDay) { _lastAutoDay = day; _nextAutoAt = 0f; }
                     if (Time.time < _nextAutoAt) return;
                     if (!ScavHelper.CanScavenge()) { _nextAutoAt = Time.time + 1f; return; }  // 次数用完/受伤 → 不再继续
+                    // owner 2026-12-22：地面快满（空格 < 5）就别再自动捡了，免得把地面塞爆。
+                    if (!HasRoomOnGround()) { _nextAutoAt = Time.time + 1f; return; }
                     _nextAutoAt = Time.time + 1f;
                     ScavHelper.ScavengeDumpingGrounds();
                 }

@@ -607,6 +607,8 @@ dsp_kick_the_monkey_description,"Za każdym razem, gdy usunięty zostanie negaty
 dsp_ration_courier_hello,Przydzial jedzenia na ten tydzien dotarl. Masz jeszcze {0} kwoty. Ile chcesz kupic?
 dsp_ration_courier_again,Cos jeszcze? Masz jeszcze {0} kwoty.
 dsp_ration_choice_none,"Nie, dziekuje"
+dsp_ration_courier_ok,Dobrze.
+dsp_ration_courier_done,To by było na tyle w tym tygodniu.
 dsp_ration_choice_amount,{0} kredytow
 dsp_ration_recycler_intro,"Kieruje bankiem zywnosci. Skupuje nadwyzki jedzenia z filii racjonowania. Gdy budzet sie skonczy, darowizny tez sa mile widziane — pomagaja podniesc twoja kwote."
 dsp_ration_donate,Przekaz w darowiznie

@@ -35,8 +35,10 @@ namespace TraitsProbablyFun
         internal static bool Active => StartingOptions.Has(PerkId);
 
         // ---------------------------------------------------------------- 数值口径（owner 定稿）
-        // 2026-12-17 owner：「配给站分站开局不应该额外获得配给券余额」——不再发放初始配额。
-        //   配额只来自周结算（WeeklyGrowth + 交易额 5% + 商人 10%）、捐赠、回收。
+        // 2026-12-22 owner：「食品配给站初始配额只有20，没按之前提供的公式」——
+        //   按早期设计稿：**初始配额 200**，之后每周 +20（再叠本周交易额 5% 与上周商人 10%）。
+        //   首个开门周只发 200、不再叠那一次的 +20（本周记账直接记成「已结算」）。
+        private const int BaseQuota = 200;             // 初始食品配额
         private const int WeeklyGrowth = 20;           // 每周 +20
         private const float SalesShare = 0.05f;        // 总交易额的 5%
         private const int CapPerWeek = 40;             // 上面那 5% 封顶 = 周数 × 40
@@ -53,6 +55,7 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 存档键
         private const string InitKey = "dsp_ration_init";           // 是否已经给过初始配额
+        private const string BaseTopUpKey = "dsp_ration_base200";    // 老档补足到初始 200 的一次性迁移
         private const string WeekKey = "dsp_ration_week";           // 已结算到第几周
         private const string SalesKey = "dsp_ration_sales";         // 本周总交易额
         private const string MerchantKey = "dsp_ration_merchant";   // 本周与本特性商人的交易额
@@ -271,16 +274,40 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 开局初始化（一次性，存档标记幂等）。
-        /// 2026-12-17 owner：「配给站分站开局不应该额外获得配给券余额」——只落标记、不发配额。
+        /// 2026-12-22 owner：按公式「初始 200，每周 +20」——开局发 200，
+        /// 并把当前周记成已结算，避免首周再叠 +20（否则新档一开就是 220）。
+        /// 老存档（0.9.953 及以前 InitKey 已置、开局没拿到 200）的余额用 BaseTopUpKey 一次性补到 200。
         /// </summary>
         internal static void EnsureInit()
         {
             try
             {
                 if (!Active) return;
-                if (ModData.GetBool(InitKey, false)) return;
-                ModData.SetBool(InitKey, true);
-                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局不发放配额（配额只来自周结算/捐赠/回收）");
+                bool initialized = ModData.GetBool(InitKey, false);
+                if (!initialized)
+                {
+                    ModData.SetBool(InitKey, true);
+                    AddBalance(BaseQuota);
+                    try
+                    {
+                        var station = StoreStation.Instance;
+                        if (station != null) ModData.SetInt(TickWeekWeekKey, WeekIndex(station.dayCounter));
+                    }
+                    catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额 → " + BaseQuota + "（本周不再叠 +" + WeeklyGrowth + "）");
+                    return;
+                }
+
+                // 老档迁移：0.9.953 的档开局只有 20，补足到 200（只做一次；已超过 200 的不动）。
+                if (ModData.GetBool(BaseTopUpKey, false)) return;
+                ModData.SetBool(BaseTopUpKey, true);
+                int balance = GetBalance();
+                if (balance < BaseQuota)
+                {
+                    AddBalance(BaseQuota - balance);
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：老档初始配额 " + balance + " → " + BaseQuota
+                                   + "（按公式补足，一次性）");
+                }
             }
             catch { }
         }
@@ -483,11 +510,15 @@ namespace TraitsProbablyFun
                 ask.choices.Clear();
 
                 // 选项：不用了 + 各档（配额不够的档整条不显示，之后每档的 isDisabledFunc 也会再按 CanAfford 复核）
+                // 2026-12-22 owner：「不用了」要让他直接走掉，走的时候说「好的」——
+                //   点「不用了」→ 送货员接一句「好的」→ 离场（用离场节点的 EndAction，别在点击当帧就赶人）。
                 var bye = new Dialogue().SetText("PLAYER", Txt.Get("dsp_ration_choice_none"));
-                ask.AddChoice(DirectoryMaster.Item("x"), "", "", bye, delegate
+                var byeOk = bye.NextDialogue().SetText(client.displayName, Txt.Get("dsp_ration_courier_ok"));
+                byeOk.SetEndAction(delegate
                 {
                     try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
                 });
+                ask.AddChoice(DirectoryMaster.Item("x"), "", "", bye, null);
 
                 for (int i = 0; i < Amounts.Length; i++)
                 {
@@ -573,6 +604,18 @@ namespace TraitsProbablyFun
                 }
                 else
                 {
+                    // 2026-12-22 owner：「如果兑换完了所有的配额，会说那么这周就到这里了，然后走掉。」
+                    //   挂在点击节点的 nextDialogue 上：买完 → 送货员说这句 → EndAction 离场。
+                    try
+                    {
+                        var done = new Dialogue().SetText(client.displayName, Txt.Get("dsp_ration_courier_done"));
+                        done.SetEndAction(delegate
+                        {
+                            try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
+                        });
+                        clicked.SetNextDialogue(done);
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：挂收尾对话失败 " + e.Message); }
                     DiagSwitch.Log(Plugin.LogTag + " 配给站分站：配额已不足以再买任何一档，本次对话到此为止");
                 }
             }

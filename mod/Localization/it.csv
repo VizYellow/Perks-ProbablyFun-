@@ -600,6 +600,8 @@ dsp_kick_the_monkey_description,"Ogni volta che un vantaggio negativo viene rimo
 dsp_ration_courier_hello,La razione di cibo di questa settimana è arrivata. Ti restano {0} di quota. Quanto vuoi comprare?
 dsp_ration_courier_again,Altro? Ti restano ancora {0} di quota.
 dsp_ration_choice_none,"No, grazie"
+dsp_ration_courier_ok,Va bene.
+dsp_ration_courier_done,Allora per questa settimana è tutto.
 dsp_ration_choice_amount,{0} crediti
 dsp_ration_recycler_intro,"Dirigo la banca alimentare. Ricompro il cibo in eccesso della filiale di razionamento. Se il budget finisce, accettiamo anche donazioni: aiutano ad alzare la tua quota."
 dsp_ration_donate,Dona

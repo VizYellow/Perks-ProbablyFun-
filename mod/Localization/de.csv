@@ -607,6 +607,8 @@ dsp_kick_the_monkey_description,"Immer wenn ein negativer Perk entfernt wird, er
 dsp_ration_courier_hello,Die Essensration dieser Woche ist da. Du hast noch {0} Essensquote. Wie viel möchtest du kaufen?
 dsp_ration_courier_again,Noch etwas? Du hast noch {0} Essensquote.
 dsp_ration_choice_none,"Nein, danke"
+dsp_ration_courier_ok,In Ordnung.
+dsp_ration_courier_done,Dann war's das für diese Woche.
 dsp_ration_choice_amount,{0} Credits
 dsp_ration_recycler_intro,"Ich leite die Lebensmittelbank. Ich kaufe überschüssiges Essen der Rationierungs-Nebenstelle zurück. Ist mein Budget alle, sind Spenden willkommen — sie erhöhen deine Essensquote."
 dsp_ration_donate,Spenden

@@ -607,6 +607,8 @@ dsp_kick_the_monkey_description,부정 특성이 하나 제거될 때마다 와�
 dsp_ration_courier_hello,이번 주 식품 배급이 도착했습니다. 남은 식품 할당량은 {0}입니다. 얼마나 구매하시겠습니까?
 dsp_ration_courier_again,더 필요하신가요? 남은 식품 할당량은 {0}입니다.
 dsp_ration_choice_none,필요 없습니다
+dsp_ration_courier_ok,알겠습니다.
+dsp_ration_courier_done,그럼 이번 주는 여기까지입니다.
 dsp_ration_choice_amount,{0} 크레딧
 dsp_ration_recycler_intro,"저는 식량창고 책임자로, 배급소 분소의 남는 식품을 회수합니다. 예산이 바닥나면 기부도 환영합니다. 식품 할당량을 늘리는 데도 도움이 됩니다."
 dsp_ration_donate,기부

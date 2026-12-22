@@ -598,6 +598,8 @@ dsp_kick_the_monkey_description,每当一个负面特质被移除，获得100点
 dsp_ration_courier_hello,这周的食品配给到了，您还有{0}食品配额。请问你要购买多少？
 dsp_ration_courier_again,还有需要吗？您还有{0}食品配额。
 dsp_ration_choice_none,不用了
+dsp_ration_courier_ok,好的。
+dsp_ration_courier_done,那么这周就到这里了。
 dsp_ration_choice_amount,{0} 信用点
 dsp_ration_recycler_intro,我是粮站负责人，负责回收配给站分站的多余食物。如果预算用完，我们也欢迎捐赠——而且这会有助于增加你的食品配额。
 dsp_ration_donate,捐赠

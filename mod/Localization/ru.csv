@@ -607,6 +607,8 @@ dsp_kick_the_monkey_description,"Каждый раз, когда удаляет�
 dsp_ration_courier_hello,Недельный паёк прибыл. У вас осталось {0} квоты. Сколько хотите купить?
 dsp_ration_courier_again,Ещё что-нибудь? У вас ещё {0} квоты.
 dsp_ration_choice_none,"Нет, спасибо"
+dsp_ration_courier_ok,Хорошо.
+dsp_ration_courier_done,На этом на эту неделю всё.
 dsp_ration_choice_amount,{0} кредитов
 dsp_ration_recycler_intro,"Я заведую продовольственным складом. Скупаю излишки еды у отделения пайкового пункта. Если бюджет кончится, пожертвования тоже принимаются — они повышают вашу квоту."
 dsp_ration_donate,Пожертвовать
