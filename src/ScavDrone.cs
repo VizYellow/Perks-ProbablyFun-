@@ -153,6 +153,17 @@ namespace TraitsProbablyFun
                 for (int i = 0; i < newOnes.Count; i++)
                 {
                     var it = newOnes[i];
+
+                    // 2026-12-22 猪皮：「无人机的压缩会先把能压的材料放到口袋再开始压缩」——
+                    // 可压材料（junk/废金属/电子件…）不能一上来就按「≥6 格」进口袋，要先留在
+                    // 背包/地面等压块；真压成块之后（块 >6 格）再走下面的手上分流。
+                    MaterialCompactorHelper.Kind kind = null;
+                    try { kind = MaterialCompactorHelper.KindOfMaterial(it.identifier); } catch { }
+                    if (kind != null)
+                    {
+                        try { if (MaterialCompactorHelper.IsPackable(kind, it)) { TryPlaceInBackpack(it); continue; } } catch { }
+                    }
+
                     bool large = false;
                     try { large = it.contentWindow != null || it.GetItemSize() >= 6; } catch { }
                     if (!large) continue;                       // 小件就留在背包里
@@ -164,6 +175,28 @@ namespace TraitsProbablyFun
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：分配战利品失败 " + e.Message); }
+        }
+
+        /// <summary>把可压散件放进「背包」槽（3×3，一格一件）；背包已占用就留在原地，等凑够两个再压。</summary>
+        private static bool TryPlaceInBackpack(GameItem item)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                var bagSlot = entry != null ? entry.afterhourPocketSlotInvBackpack : null;
+                if (bagSlot == null || item == null) return false;
+                if (bagSlot.childItems != null && bagSlot.childItems.Count > 0) return false;
+                var bag = entry.afterhourInventory;
+                if (bag != null && ReferenceEquals(item.parentInventory, bag))
+                {
+                    try { bag.Expel(item); } catch { return false; }
+                }
+                int left = GraphUtils.TryAcceptAll(bagSlot, item);
+                if (left == 0 && item.parentInventory != null) return true;
+                if (bag != null && item.parentInventory == null) GraphUtils.TryAcceptAll(bag, item);
+                return false;
+            }
+            catch { return false; }
         }
 
         /// <summary>
