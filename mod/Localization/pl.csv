@@ -690,4 +690,4 @@ dsp_roll_cigarette_crude,Domowej roboty
 dsp_option_scav_drone_auto,Dron złomiarza: automatyczne przeszukiwanie
 dsp_option_scav_drone_auto_tooltip,Włączone = automatycznie przeszukuje i prasuje wysypisko w podanym niżej interwale; sprasowane bloki trafiają od razu do rąk. Wyłączone = dron nic nie robi (nawet nie prasuje).
 dsp_option_scav_drone_interval,Dron złomiarza: interwał (sekundy)
-dsp_option_scav_drone_interval_tooltip,"Sekundy między automatycznymi przeszukiwaniami (1-30, domyślnie 3). Zbyt krótki interwał uruchamia się często i zużywa próby przeszukiwania."
+dsp_option_scav_drone_interval_tooltip,"Sekundy między automatycznymi przeszukiwaniami (1-30, domyślnie 5). Zbyt krótki interwał uruchamia się często i zużywa próby przeszukiwania."

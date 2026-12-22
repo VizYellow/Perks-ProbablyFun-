@@ -683,4 +683,4 @@ dsp_roll_cigarette_crude,Fatta in casa
 dsp_option_scav_drone_auto,Drone spazzino: ricerca automatica
 dsp_option_scav_drone_auto_tooltip,Attivo = cerca e compatta automaticamente alla discarica con l'intervallo sotto; i blocchi pressati vanno direttamente nelle mani. Spento = il drone non fa nulla (nemmeno la compattazione).
 dsp_option_scav_drone_interval,Drone spazzino: intervallo (secondi)
-dsp_option_scav_drone_interval_tooltip,"Secondi tra una ricerca automatica e l'altra (1-30, predefinito 3). Un intervallo troppo breve scatta spesso e consuma gli usi di ricerca."
+dsp_option_scav_drone_interval_tooltip,"Secondi tra una ricerca automatica e l'altra (1-30, predefinito 5). Un intervallo troppo breve scatta spesso e consuma gli usi di ricerca."

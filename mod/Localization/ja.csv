@@ -690,4 +690,4 @@ dsp_roll_cigarette_crude,自家製
 dsp_option_scav_drone_auto,スカベンジャードローン：自動漁り
 dsp_option_scav_drone_auto_tooltip,オン=下の間隔でゴミ捨て場を自動で漁り、圧縮する。圧縮したブロックは直接手元へ。オフ=ドローンは何もしない（圧縮もしない）。
 dsp_option_scav_drone_interval,スカベンジャードローンの間隔（秒）
-dsp_option_scav_drone_interval_tooltip,自動漁りの間隔秒数（1~30、既定 3）。短すぎると頻繁に発動し、漁りの回数を消費する。
+dsp_option_scav_drone_interval_tooltip,自動漁りの間隔秒数（1~30、既定 5）。短すぎると頻繁に発動し、漁りの回数を消費する。

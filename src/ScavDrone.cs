@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -83,7 +83,7 @@ namespace TraitsProbablyFun
             try
             {
                 int n;
-                if (int.TryParse(Persist.LoadString(IntervalKey, "3"), out n))
+                if (int.TryParse(Persist.LoadString(IntervalKey, "5"), out n))
                     _interval = Mathf.Clamp(n, 1, 30);
             }
             catch { _interval = DefaultAutoInterval; }

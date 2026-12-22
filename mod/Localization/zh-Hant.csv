@@ -682,4 +682,4 @@ dsp_roll_cigarette_crude,土製
 dsp_option_scav_drone_auto,拾荒無人機：自動拾荒
 dsp_option_scav_drone_auto_tooltip,開啟=在垃圾傾倒場按下面的間隔自動拾荒並壓塊，壓好的塊直接放手上；關閉=無人機完全不動（壓塊也不做）。
 dsp_option_scav_drone_interval,拾荒無人機間隔（秒）
-dsp_option_scav_drone_interval_tooltip,自動拾荒的間隔秒數（1~30，預設 3）。間隔太短會頻繁觸發，消耗拾荒次數。
+dsp_option_scav_drone_interval_tooltip,自動拾荒的間隔秒數（1~30，預設 5）。間隔太短會頻繁觸發，消耗拾荒次數。
