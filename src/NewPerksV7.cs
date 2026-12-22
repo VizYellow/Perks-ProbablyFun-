@@ -609,6 +609,50 @@ namespace TraitsProbablyFun
             private static void Prefix() { Refresh("夜间服务表"); }
         }
 
+        /// <summary>
+        /// 2026-12-22 线上反馈「学前贷好像失效了」（MOONLIGHT，0.9.955）排查结论：
+        ///
+        /// ① 审查排除了「被 0.9.951 之后的改动盖掉」——`git log -- src/NewPerksV7.cs`
+        ///    此文件最后一次改动是 0.9.945 的 d2059e2，0.9.951~0.956 没有任何提交碰过它。
+        /// ② 审查排除了「BeginDay 在 storeService 重建之前跑」——`PlayerStore.StartNewGame()`
+        ///    （PlayerStore.cs:879-939）和 `PlayerStore.LoadGame()`（PlayerStore.cs:1145-1274）
+        ///    都**不会**调用 `BeginDay()`；`BeginDay()` 唯一的调用点是
+        ///    `EndOfDayUIManager.OnEndDayButtonClick`（EndOfDayUIManager.cs:265），也就是
+        ///    「睡过一晚」之后才会跑。因此**开局当天 / 读档当天**，`Refresh` 完全依赖
+        ///    当晚第一次打开结算面板时的 `EndOfDayInitPatch`（上面这个 Prefix）——
+        ///    如果那一次因为任何原因没补上（`PlayerStore.Instance`/`StoreStation.Instance`
+        ///    尚未就绪、面板从没打开过就读盘退出、读档发生在非首次打开面板的中间态等），
+        ///    这一周就会一直看不到这一行、也就不会被 `EndNightPatch` 记账——
+        ///    这与玩家反馈的「好像失效了」最吻合，但只在特定时序下复现，日志没有报错
+        ///    （`Refresh` 的 catch 只在真正抛异常时才打印，静默跳过不算异常）。
+        /// ③ 修法：不再只赌 `BeginDay` + `InitUI` 这两个时机，照 owner 口径在更多生命周期点
+        ///    补挂 `Refresh`，让它在「开局 / 读档 / 夜间面板任何一次刷新」都能自愈。
+        ///    `Refresh` 本身是幂等的（见上面的函数注释），多挂几个点不会重复记账或重复建行。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.StartNewGame))]
+        internal static class StartNewGamePatch
+        {
+            private static void Postfix() { Refresh("开局"); }
+        }
+
+        /// <summary>读档完成后立刻补一次，不用等玩家当晚打开结算面板。</summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.LoadGame))]
+        internal static class LoadGamePatch
+        {
+            private static void Postfix() { Refresh("读档"); }
+        }
+
+        /// <summary>
+        /// `EndOfDayUIManager.RefreshUI()`（EndOfDayUIManager.cs:102-131）不止在 `InitUI` 末尾调一次——
+        /// 玩家勾/取消别的夜间服务会经 `OnToggled`（:233-239）单独再调一次。这里在它前面也补一次
+        /// `Refresh`，保证哪怕前面几个点都没赶上，玩家只要碰一下面板也能把这一行、金额重新钉对。
+        /// </summary>
+        [HarmonyPatch(typeof(EndOfDayUIManager), nameof(EndOfDayUIManager.RefreshUI))]
+        internal static class RefreshUiEnsurePatch
+        {
+            private static void Prefix() { Refresh("夜间面板刷新"); }
+        }
+
         // ---------------------------------------------------------------- 记账
         private static bool _chargedTonight;
         /// <summary>今晚这条服务实际被扣了多少（= 现金封顶后的 cost，见 ClampToCash）。</summary>

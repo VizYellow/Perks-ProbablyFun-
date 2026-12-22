@@ -176,14 +176,7 @@ namespace TraitsProbablyFun
                         : null;
                     if (inv != null)
                     {
-                        int targetW = StashWidth, targetH = StashHeight;
-                        try
-                        {
-                            var tc = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.trashcanInvElement : null;
-                            var ts = tc != null ? tc.inventoryShape : null;
-                            if (ts != null && ts.width > 0 && ts.height > 0) { targetW = ts.width; targetH = ts.height; }
-                        }
-                        catch { }
+                        GetTargetShape(out int targetW, out int targetH);
                         var shape = inv.inventoryShape;
                         if (shape == null || shape.width != targetW || shape.height != targetH)
                         {
@@ -209,6 +202,21 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 垃圾管道：初始化暗格失败 " + e.Message);
             }
+        }
+
+        /// <summary>目标尺寸：当前垃圾桶的库存形状（拿不到垃圾桶时退回 10×10）。供 EnsureStashRepaired
+        /// 和 InitStashResizePatch 共用，保证两处口径永远一致。</summary>
+        private static void GetTargetShape(out int targetW, out int targetH)
+        {
+            targetW = StashWidth;
+            targetH = StashHeight;
+            try
+            {
+                var tc = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.trashcanInvElement : null;
+                var ts = tc != null ? tc.inventoryShape : null;
+                if (ts != null && ts.width > 0 && ts.height > 0) { targetW = ts.width; targetH = ts.height; }
+            }
+            catch { }
         }
 
         /// <summary>玩家可见提示（取不到文案就静默，不影响功能）。</summary>
@@ -324,6 +332,57 @@ namespace TraitsProbablyFun
         internal static class UpgradeTrashcanResizePatch
         {
             private static void Postfix() { EnsureStashRepaired("垃圾桶扩容"); }
+        }
+
+        /// <summary>
+        /// 2026-12-22 cinder4kimo 复查：「第一天 8×8、第二天 10×10、第三天又 8×8」—— 真根因不是
+        /// 扩容没跑，是扩容跑得**不够早**。暗格的格子数（`contentWindow.child` 这个 GameGridInventory
+        /// 的 `inventoryShape`）只在它被**新建**的那一刻定下来，而新建永远且只经过同一个出口：
+        /// `ShipSystemDirectory.HiddenStash()`（固定 `CreateInventoryWindow(8, 8)`）→
+        /// `HiddenStashHelper.InitStash(stash, window, inventory)`。游戏里至少三条路径会走到这个出口：
+        ///   ① 开局/特质中途生效后的首次 `Discover()`（`EnsureStashRepaired` 内部调）；
+        ///   ② `OnArriveDumpingGround()` 在 Holder 里找不到暗格时的兜底
+        ///      （原版自己有一行 `LogWarning("...no stash in the holder, a new one is given")`，
+        ///      说明 Holder 丢失暗格引用这件事原版自己也认为是异常分支，但它确实会发生）；
+        ///   ③ 读档：`StoreState.DecodeSaveItem` → `SaveManager.DecodeNodes` → 对存档里的
+        ///      `dumping_ground_stash` 节点重新 `DirectoryMaster.Item(identifier)`。
+        ///      之后 `DecodeNodesInternal` 会把 `itemState`/`itemShape` 等字段整体覆盖成存档值，
+        ///      但那覆盖的是 GameItem 自己的标签/外形，**不碰** `contentWindow.child.inventoryShape`
+        ///      ——inventoryShape 是另一个对象（GameGridInventory）的字段，读档不会救它，新建出来
+        ///      多大就是多大，一直是原版 8×8。
+        /// 以前只在 StartDay/BeginDay/OpenShutter/OnArriveDumpingGround 的 Postfix 和读档完成这些
+        /// **事后**时机里补扩容：覆盖得到上面三条路径，但「补」永远是在新建之后的下一次时机，
+        /// 到底能不能在玩家看到暗格之前跑完，取决于具体是哪条路径、哪些 Postfix 当时有没有触发
+        /// ——这就是「这次又没赶上」的玩家可见窗口，对应 cinder4kimo 报的"有时候还是 8×8"。
+        /// 现在直接在 InitStash 上补 Postfix：这是上面三条路径**唯一的共同出口**，在暗格对象刚造出来、
+        /// 任何界面都还没机会读它的那一刻就把 shape 定下来，不依赖"后面还有没有另一次时机来补"，
+        /// 不存在时序竞争。StartDay/BeginDay/OpenShutter/OnArriveDumpingGround/UpgradeTrashcan/读档
+        /// 那几处 EnsureStashRepaired 调用原样保留，继续兜底维修进度、首次解锁、跟随垃圾桶扩容升级。
+        /// </summary>
+        [HarmonyPatch(typeof(HiddenStashHelper), nameof(HiddenStashHelper.InitStash))]
+        internal static class InitStashResizePatch
+        {
+            private static void Postfix(GameItem stash, PixelWindow window, GameInventory inventory)
+            {
+                if (!Active) return;
+                try
+                {
+                    var inv = inventory as GameGridInventory;
+                    if (inv == null) return;
+                    GetTargetShape(out int targetW, out int targetH);
+                    var shape = inv.inventoryShape;
+                    if (shape == null || shape.width != targetW || shape.height != targetH)
+                    {
+                        inv.SetShape(targetW, targetH);
+                        DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格新建即扩容为 "
+                                  + targetW + "×" + targetH + "（InitStash，新建出口）");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 垃圾管道：InitStash 扩容失败 " + e.Message);
+                }
+            }
         }
 
         // ---------------------------------------------------------------- ② 倾倒
