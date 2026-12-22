@@ -40,12 +40,15 @@ namespace TraitsProbablyFun
 
         // 「多两只手」= 夜间多两个口袋（口袋#3/#4），见 ScavDronePockets.cs。
 
-        // ---------------------------------------------------------------- 垃圾倾倒场每秒自动拾荒
-        // owner 2026-12-22：「在垃圾倾倒场每秒自动执行一次拾荒，且拾荒时获得垃圾的概率减半。」
+        // ---------------------------------------------------------------- 垃圾倾倒场每 3 秒自动拾荒 + 压块
+        // owner 2026-12-22：「在垃圾倾倒场每3秒自动执行一次拾荒并压块，且拾荒时获得垃圾的概率减半。」
+        //   · 压块 = 原版三台压块机（废金属/垃圾、电子件/螺丝、线缆/3D 打印）的效果一起拉进来，
+        //     用 MaterialCompactorHelper.KindOfMaterial + TryPackUnitInto（拆解机 PlaceMaterial 的同一套），
+        //     压出来的块统一放进夜间背包（afterhourInventory），并且和已有的同种块合并。
+        //   · 拿到的物品按 owner 口径分流：容器 / ≥6 格的先去「手」（口袋1/2 + 无人机的口袋#3/#4），
+        //     其余小件留在背包；手上放不下就退回背包。
         // 挂 DumpingGroundLocation.Tick（MapUIManager.Update 每帧对 Current 调用）。
-        // 走原版 ScavHelper.ScavengeDumpingGrounds()：照样消耗拾荒次数、照样有受伤判定，
-        // 所以用 CanScavenge() 把关 —— 次数用完（GetScavTimeLeft() <= 0）/ 受伤了就停下，
-        // 不再每秒重试。离场再进场时 _nextAt 自然过期，会重新开始。
+        private const float AutoInterval = 3f;
         private static float _nextAutoAt;
         private static int _lastAutoDay = -1;
 
@@ -84,6 +87,112 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
+        private static HashSet<GameItem> SnapshotBag()
+        {
+            var set = new HashSet<GameItem>();
+            try
+            {
+                var bag = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.afterhourInventory : null;
+                if (bag != null && bag.childItems != null)
+                    for (int i = 0; i < bag.childItems.Count; i++) { var it = bag.childItems[i]; if (it != null) set.Add(it); }
+            }
+            catch { }
+            return set;
+        }
+
+        private static List<GameInventory> Hands()
+        {
+            var list = new List<GameInventory>();
+            try
+            {
+                var e = EmporiumEntry.Instance;
+                if (e != null)
+                {
+                    if (e.afterhourPocketSlotInvLeft != null) list.Add(e.afterhourPocketSlotInvLeft);
+                    if (e.afterhourPocketSlotInvRight != null) list.Add(e.afterhourPocketSlotInvRight);
+                }
+                if (ScavDronePockets.ExtraPocket3 != null) list.Add(ScavDronePockets.ExtraPocket3);
+                if (ScavDronePockets.ExtraPocket4 != null) list.Add(ScavDronePockets.ExtraPocket4);
+            }
+            catch { }
+            return list;
+        }
+
+        private static bool TryPlaceInHands(GameItem item)
+        {
+            var hands = Hands();
+            for (int i = 0; i < hands.Count; i++)
+            {
+                try
+                {
+                    var h = hands[i];
+                    if (h == null || h.childItems == null || h.childItems.Count > 0) continue;   // 口袋一格只放一件
+                    int left = GraphUtils.TryAcceptAll(h, item);
+                    if (left == 0 && item.parentInventory != null) return true;
+                }
+                catch { }
+            }
+            return false;
+        }
+
+        /// <summary>新捡到的物品分流：容器 / ≥6 格的先去手上（口袋1/2 + #3/#4），其余小件留在背包。</summary>
+        private static void RouteNewLoot(HashSet<GameItem> before)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                var bag = entry != null ? entry.afterhourInventory : null;
+                if (bag == null || before == null || bag.childItems == null) return;
+                var newOnes = new List<GameItem>();
+                for (int i = 0; i < bag.childItems.Count; i++)
+                {
+                    var it = bag.childItems[i];
+                    if (it != null && !before.Contains(it)) newOnes.Add(it);
+                }
+                for (int i = 0; i < newOnes.Count; i++)
+                {
+                    var it = newOnes[i];
+                    bool large = false;
+                    try { large = it.contentWindow != null || it.GetItemSize() >= 6; } catch { }
+                    if (!large) continue;                       // 小件就留在背包里
+                    try { bag.Expel(it); } catch { continue; }  // 先从背包拿出来再试着放手上
+                    if (!TryPlaceInHands(it))
+                    {
+                        try { GraphUtils.TryAcceptAll(bag, it); } catch { }   // 手上满了就退回背包
+                    }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：分配战利品失败 " + e.Message); }
+        }
+
+        /// <summary>把背包里可压的材料压成块（三台压块机的 Kind 全上），压出的块进背包并和已有块合并。</summary>
+        private static void CompactBag()
+        {
+            try
+            {
+                var bag = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.afterhourInventory : null;
+                if (bag == null || bag.childItems == null) return;
+                var items = new List<GameItem>(bag.childItems);
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var it = items[i];
+                    if (it == null) continue;
+                    MaterialCompactorHelper.Kind kind = null;
+                    try { kind = MaterialCompactorHelper.KindOfMaterial(it.identifier); } catch { }
+                    if (kind == null) continue;
+                    try { if (!MaterialCompactorHelper.IsPackable(kind, it)) continue; } catch { continue; }
+                    long value = 0;
+                    try { value = it.unitValue; } catch { }
+                    bool packed = false;
+                    try { packed = MaterialCompactorHelper.TryPackUnitInto(bag, kind, value); } catch { }
+                    if (!packed) continue;
+                    try { bag.Expel(it); } catch { }
+                    try { it.Destroy(); } catch { }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：压块失败 " + e.Message); }
+        }
+
         [HarmonyPatch(typeof(DumpingGroundLocation), nameof(DumpingGroundLocation.Tick))]
         internal static class AutoScavengePatch
         {
@@ -97,11 +206,15 @@ namespace TraitsProbablyFun
                     int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
                     if (day != _lastAutoDay) { _lastAutoDay = day; _nextAutoAt = 0f; }
                     if (Time.time < _nextAutoAt) return;
-                    if (!ScavHelper.CanScavenge()) { _nextAutoAt = Time.time + 1f; return; }  // 次数用完/受伤 → 不再继续
-                    // owner 2026-12-22：地面快满（空格 < 5）就别再自动捡了，免得把地面塞爆。
-                    if (!HasRoomOnGround()) { _nextAutoAt = Time.time + 1f; return; }
-                    _nextAutoAt = Time.time + 1f;
+                    if (!ScavHelper.CanScavenge()) { _nextAutoAt = Time.time + AutoInterval; return; }  // 次数用完/受伤 → 不再继续
+                    // 背包快满（空格 < 5）就别再自动捡了，免得把背包/地面塞爆。
+                    if (!HasRoomOnGround()) { _nextAutoAt = Time.time + AutoInterval; return; }
+                    _nextAutoAt = Time.time + AutoInterval;
+
+                    var before = SnapshotBag();
                     ScavHelper.ScavengeDumpingGrounds();
+                    RouteNewLoot(before);
+                    CompactBag();
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：自动拾荒失败 " + e.Message); }
             }
