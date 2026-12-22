@@ -11,7 +11,7 @@ dsp_smelting_description,"Start with a shabby Furnace fitted with a Blast Furnac
 dsp_ecommerce_name,E-commerce
 dsp_ecommerce_description,"Unlocks Marketplace Requests from the start. One fewer buyer arrives each day, but you receive one extra marketplace request every two days.\nReceived marketplace requests never duplicate a type you already have."
 dsp_built_on_dump_name,Trash Chute
-dsp_built_on_dump_description,"The landfill stash is unlocked from the start and enlarged to match the trash can.\nThe trash can gains a right-click option ""Dump"" that immediately moves its contents into the landfill stash."
+dsp_built_on_dump_description,"The Dumping Grounds stash is unlocked from the start and enlarged to match the trash can.\nThe trash can gains a right-click option ""Dump"" that immediately moves its contents straight into the Dumping Grounds stash."
 dsp_tacit_understanding_name,Tacit Understanding
 dsp_tacit_understanding_description,"The inspection interval is reduced by one day. As long as your Security reputation is above 0, inspections are always carried out by the corrupt inspector.\nThieves, pickpockets and food thieves are 50% more likely to visit."
 dsp_no_trash_name,Smuggling Trash Can
@@ -29,7 +29,7 @@ dsp_phone_frugal_description,"Calls cost 10 credits.\nAll phone delivery service
 dsp_presbyopia_name,Astigmatism
 dsp_presbyopia_description,The magnifying glass makes things hard to see.
 dsp_zero_cost_name,Five-Finger Discount
-dsp_zero_cost_description,You start with 150 points of crime suspicion. You start with 300 credits worth of stolen goods.
+dsp_zero_cost_description,You start with 150 points of suspected crime. You start with 300 credits worth of stolen goods.
 dsp_shawshank_name,Shawshank Redemption
 dsp_shawshank_description,You dug straight through while expanding the wall hole.\nThe wall hole becomes 4×4 and counts as a display case instead of a hidden compartment. The display case attracts one extra buyer.
 dsp_wanderlust_nightlog,"Last night's trip made you open late today. Wanderlust meant you lost no customers over it."
@@ -88,7 +88,7 @@ dsp_share_cigarette_name,"Share the Smoke"
 dsp_share_cigarette_description,You can share a pack of cigarettes with a customer to gain a 5% trade bonus and increase their budget by 20%.\nGenuine cigarettes give twice the benefit of fakes.
 dsp_share_cigarette_bonus_buy,Share the Smoke
 dsp_share_cigarette_bonus_sell,Share the Smoke
-dsp_share_cigarette_no_customer,Serve a customer first, then share a cigarette.
+dsp_share_cigarette_no_customer,"Serve a customer first, then share a cigarette."
 dsp_share_cigarette_already,This customer already had a smoke with you.
 dsp_share_cigarette_line_genuine_1,"Now that's the good stuff. Thanks - I can afford a bit more today."
 dsp_share_cigarette_line_genuine_2,"Hm, genuine. You have taste, and you're generous."
@@ -99,19 +99,19 @@ dsp_share_cigarette_line_fake_3,"This thing... fine, it'll do."
 dsp_share_cigarette_menu,Offer a Cigarette
 dsp_distributor_supplies_1,"Four extra unique supplier phone contacts"
 dsp_distributor_supplies_2,"Unlocking a main profession grants the matching supplier's phone contact"
-dsp_distributor_supplies_5,"400 Wilde's Favor"
+dsp_distributor_supplies_5,"400 Wild's Favor"
 dsp_distributor_supplies_4,"Extra equipment (storage area)"
 dsp_better_broker_name,Dutiful Broker
-dsp_better_broker_description,"Market requests and customers are more likely to ask for bulky goods you already own, especially on rent day."
+dsp_better_broker_description,"Marketplace Requests and customers are more likely to ask for bulky goods you already own, especially on rent day."
 dsp_notorious_villain_name,Notorious Villain
 dsp_notorious_villain_description,"At the start, each negative perk gives you 60 extra credits.\nThis perk counts as a negative perk."
 dsp_cyberpsychosis_name,Cyberpsychosis
 dsp_cyberpsychosis_description,"Your starting perk slot limit is increased by 3.\nAt the start of the run, this perk is removed and you gain a random 1-point negative perk."
 dsp_no_trash_janitor_1,I know you did something to that trash can of yours.
-dsp_no_trash_janitor_2,Strictly speaking, once a trash can is used to hold goods it stops being a trash can.
+dsp_no_trash_janitor_2,"Strictly speaking, once a trash can is used to hold goods it stops being a trash can."
 dsp_no_trash_janitor_3,"Business is business, so we won't clean your ""trash can"" - you are allowed to clean up yourself."
-dsp_no_trash_janitor_4,"That said, if you would like to join the underground trade, you are still welcome."
-dsp_underground_trade_name,Underground Trade
+dsp_no_trash_janitor_4,"That said, if you would like to join the Underground Exchange, you are still welcome."
+dsp_underground_trade_name,Underground Exchange
 dsp_snack_addiction_name,Snack Addiction
 dsp_snack_addiction_description,"If you do not eat snacks regularly, you suffer an 8% trade penalty. The addiction can be cured... but is that really necessary?"
 dsp_snack_addiction_log_start,Snack Addiction: withdrawal starts in {0} day(s)
@@ -121,7 +121,7 @@ dsp_snack_addiction_cured,"Snack Addiction: you have gone long enough without sn
 dsp_snack_addiction_suppressed,"You chew on a snack. Your hands stop shaking."
 dsp_trashcan_name_notrash,"""Trash Can"""
 dsp_trashcan_desc_notrash,"It is actually a hidden compartment, not a trash can. The cops cannot see what is inside."
-dsp_trashcan_desc_ondump,"This trash can has no bottom - anything you put in drops straight to the dumping grounds floor. You can take it back before the night ends."
+dsp_trashcan_desc_ondump,"This trash can has no bottom - anything you put in drops straight to the Dumping Grounds floor. You can take it back before the night ends."
 dsp_opening_bonus_name,Opening Bonus
 dsp_opening_bonus_description,"Gain a 7% trade bonus, reduced by 1% each day.\nThis perk is removed when the trade bonus it provides reaches 0."
 dsp_opening_bonus_bonus_buy,Opening Bonus
@@ -135,11 +135,11 @@ dsp_byproduct_return_pharma,A friend of yours asked me to tell you: do not ask.
 dsp_byproduct_return_miner,"Tail end of a mine batch. Take whatever you fancy, huh?"
 dsp_byproduct_return_done,That's all. I'm off.
 dsp_pharma_courier_name,Pharma Courier
-dsp_wild_lover_name,Wilde's Informant
-dsp_wild_lover_description,"Whenever an event occurs, you gain 10 Wilde's Favor."
+dsp_wild_lover_name,Wild's Informant
+dsp_wild_lover_description,"Whenever an event occurs, you gain 10 Wild's Favor."
 dsp_wall_expansion_name,Wall Expansion
 dsp_wall_expansion_description,The wall hole becomes 4×4.
-dsp_built_on_dump_serpico,I picked up a lot of food at the dumping ground. I have no idea how you got it down here.
+dsp_built_on_dump_serpico,I picked up a lot of food at the Dumping Grounds. I have no idea how you got it down here.
 # foreknowledge / speculator / picky customers / harsh bargain
 dsp_foreknowledge_name,Well Informed
 dsp_foreknowledge_description,You learn which events tomorrow brings.
@@ -153,7 +153,7 @@ dsp_picky_customers_description,Customers make more unusual demands.
 dsp_harsh_bargain_name,Bully the Customers
 dsp_harsh_bargain_description,Lose 1 reputation when you call a customer over and fail to close a deal.
 dsp_silvertongue_name,Silver Tongue
-dsp_silvertongue_description,The chance to raise prices is increased by 20%, and the reputation loss from raising prices is halved. The reputation gain and budget increase from giving discounts are increased by half.
+dsp_silvertongue_description,"The chance to raise prices is increased by 20%, and the reputation loss from raising prices is halved. The reputation gain and budget increase from giving discounts are increased by half."
 dsp_snack_addiction_menu,Eat
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
@@ -163,9 +163,9 @@ dsp_meeting_room_description,Your main inventory loses two rows.
 dsp_huge_storage_name,Huge Storage
 dsp_huge_storage_description,The size of your main inventory increases from 24×10 to 25×11.
 dsp_rat_infestation_name,Rat Infestation
-dsp_rat_infestation_description,Cleaning service costs 10 more credits. Every day your main inventory fills up with... rat droppings.\nYou can hire an exterminator from the night services to remove this trait.
+dsp_rat_infestation_description,Cleaning service costs 10 more credits. Every day your main inventory fills up with... rat droppings.\nYou can hire an exterminator from the Nightly Service to remove this trait.
 dsp_cold_shop_name,Cold Storage Shop
-dsp_cold_shop_description,"Start with a shabby refrigerator, 5 bottles of Red Imp beer and 1 box of Beis vanilla ice cream."
+dsp_cold_shop_description,"Start with a shabby refrigerator, 5 bottles of Red Imp Beer and 1 box of Bei's Premium Vanilla Icecream."
 dsp_fresh_produce_name,Fresh Produce
 dsp_fresh_produce_description,"All food can be placed in the refrigerator. Unprocessed fish, meat, fruit and vegetables are subject to a 15% refrigeration mark-up."
 dsp_godzilla_name,Godzilla
@@ -203,7 +203,7 @@ dsp_godzilla_visit_offer,One can of Nuclear Waste. Take it and I will pay you 10
 dsp_godzilla_visit_buy,Deal. The can is mine.
 dsp_foreknowledge_when_today,today
 dsp_foreknowledge_when_tomorrow,tomorrow
-dsp_foreknowledge_when_after, days out
+dsp_foreknowledge_when_after," days out"
 dsp_foreknowledge_price_tag,price
 dsp_foreknowledge_price_name,Price change
 dsp_prohibition_name,Prohibition
@@ -211,17 +211,17 @@ dsp_prohibition_description,All alcohol counts as low-level contraband.\nWine th
 dsp_tobacco_tax_name,Tobacco Tax
 dsp_tobacco_tax_description,"Cigarettes get a 50% mark-up, but each pack sold deducts a 20-credit tobacco tax."
 dsp_blood_donor_name,Blood Donation Station
-dsp_blood_donor_description,"You can donate blood at the ration station to get one blood bag, but this makes you miss one customer.\nA blood bag can be redeemed for 40 food stamp credit."
+dsp_blood_donor_description,"You can donate blood at the Commissary to get one blood bag, but this makes you miss one customer.\nA blood bag can be redeemed for 40 credits of Food Stamps."
 dsp_force_open_name,Brute Force
 dsp_force_open_description,"You can force supply crates open with a plasma cutter or a crowbar.\nUsing a crowbar destroys the crowbar, but damages fewer items inside."
 dsp_vendetta_name,Vendetta
-dsp_vendetta_description,"If you do not carry a weapon, you cannot take night actions.\nYou can hire a ""professional"" from the night services to remove this perk."
+dsp_vendetta_description,"If you do not carry a weapon, you cannot take night actions.\nYou can hire a ""professional"" from the Nightly Service to remove this perk."
 dsp_service_professional,Professional
 dsp_vendetta_no_weapon,"Vendetta: there is no weapon in the backpack you take, so you cannot go out tonight."
 dsp_vendetta_removed,Vendetta: a professional sorted it out. The perk is gone.
 dsp_blood_donor_menu,Donate blood
 dsp_blood_donor_daily,Once per day
-dsp_blood_donor_done,Donation done: one more blood bag, and you will miss one customer tomorrow.
+dsp_blood_donor_done,"Donation done: one more blood bag, and you will miss one customer tomorrow."
 dsp_blood_donor_already,You already donated blood today.
 dsp_blood_donor_no_space,No room for another blood bag.
 dsp_revolutionary_influence_name,Revolutionary Influence
@@ -236,10 +236,10 @@ dsp_cracker_supplies_4,2 different supply crates and an access-card chip matchin
 dsp_cracker_supplies_5,Your friend and other sellers offer you supply crates.
 dsp_cracker_supplies_6,Base Store Attractiveness is reduced by 100.
 dsp_revolutionary_influence_slip_title,Revolution Intel
-dsp_revolutionary_influence_slip_body,Odin lowered his voice before leaving: within three days the Revolution moves - "{0}". It is already marked on the calendar.
+dsp_revolutionary_influence_slip_body,"Odin lowered his voice before leaving: within three days the Revolution moves - ""{0}"". It is already marked on the calendar."
 dsp_service_professional_tooltip,Your vendetta will not bother you any more.
 dsp_scav_drone_name,Scavenger Drone
-dsp_scav_drone_description,"You have two extra pockets.\nAt the dumping ground, an automatic scavenge and compaction is performed once every 3 seconds, and your chance of getting junk while scavenging is halved."
+dsp_scav_drone_description,"You have two extra pockets.\nAt the Dumping Grounds, an automatic scavenge and compaction is performed once every 3 seconds, and your chance of getting junk while scavenging is halved."
 dsp_trust_fund_name,Keystone Foundation for Charity
 dsp_trust_fund_description,You get 50 credits every Thursday.
 dsp_snake_oil_name,Snake Oil
@@ -257,7 +257,7 @@ dsp_mutual_choice_name,Mutual Choice
 dsp_mutual_choice_description,"Twice a day, when a customer leaves without making a trade, a new customer is added to the queue."
 dsp_snake_oil_item_name,Snake Oil
 dsp_newspaper_stand_name,Newsstand
-dsp_newspaper_stand_description,Pay 10 credits in the night services to get 4 extra newspapers. You can sell one newspaper to each customer for 8 credits each and gain 0.1 reputation.
+dsp_newspaper_stand_description,Pay 10 credits in the Nightly Service to get 4 extra newspapers. You can sell one newspaper to each customer for 8 credits each and gain 0.1 reputation.
 dsp_newspaper_stand_menu,Sell
 dsp_service_paper_delivery,Newspaper Delivery
 dsp_service_paper_delivery_tooltip,10 credits: 4 extra copies of today's newspaper arrive overnight
@@ -266,14 +266,14 @@ dsp_newspaper_stand_already,I already bought a newspaper today.
 dsp_newspaper_stand_lou_line,I don't read the papers. Usually people read about me in them.
 dsp_newspaper_stand_delivered,{0} copies of today's newspaper arrived
 dsp_watermelon_merge_name,Fruit Merge
-dsp_watermelon_merge_description,"You can merge two crops of the same kind and size into a bigger one of the same kind. (Bloomberries instead become smaller.) Their value, calories and composition are added together."
+dsp_watermelon_merge_description,"You can merge two crops of the same kind and size into a bigger one of the same kind. (BloomBerries instead become smaller.) Their value, calories and composition are added together."
 dsp_watermelon_merge_menu,Merge (uses one identical crop)
 dsp_watermelon_merge_done,"Merged into a bigger {0}, worth {1} credits"
 dsp_watermelon_merge_max,This one is already as big as it gets.
 dsp_hydro_question_name,Pipe Hydroponics
 dsp_hydro_question_description,"You can grow 2 plants in the water pipe, and these plants ignore mineral concentration. By upgrading the pipe, you can grow up to 6 plants.\nYou start with 2 Fillerweed seeds."
 dsp_hydro_need_tap,"Pipe Hydroponics: the plants are in the slots but the water tap is not connected yet, so they will not grow. Unlock a water tap upgrade (Gutterflow Tap or Rustwater Tap) and they continue right away."
-dsp_poet_admirer_name,Poet Admirer
+dsp_poet_admirer_name,Secret Admirer
 dsp_poet_admirer_description,Your admirer's notes are luxury items worth 99 credits.
 dsp_admirer_poem_1,"Kwan-kwan go the ospreys, on the islet in the river. The modest, retiring, virtuous, young lady: for our prince a good mate she. - Book of Songs, Guan Ju (tr. James Legge)"
 dsp_admirer_poem_2,"The reeds and rushes are deeply green, and the white dew is turned into hoarfrost. The man of whom I think is somewhere about the water. - Book of Songs, Jian Jia (tr. James Legge)"
@@ -316,13 +316,13 @@ dsp_admirer_poem_38,"I like for you to be still: it is as though you were absent
 dsp_admirer_poem_39,"Green, how I want you, green. - Lorca, Romance Sonambulo (tr. Dai Wangshu)"
 dsp_admirer_poem_40,"I would be a torrent, a mountain stream, passing over the rugged road and the rocks. - Petofi, I Would Be a Torrent (tr. Sun Yong)"
 dsp_magician_piper_name,Pied Piper
-dsp_magician_piper_description,"For every rat you carry into the dumping grounds you may scavenge one extra time. (up to 5 times)\nThe landfill stash can be fitted with a feeder, and unlocking this trait gives you a pair of rats."
+dsp_magician_piper_description,"For every rat you carry into the Dumping Grounds you may scavenge one extra time. (up to 5 times)\nThe Dumping Grounds stash can be fitted with a feeder, and unlocking this trait gives you a pair of rats."
 dsp_careless_tutor_name,Careless Tutor
-dsp_careless_tutor_description,"Your mentor forgot to buy you a newspaper, though he believes he did. You get no newspaper; events still happen but are not shown on the calendar.\nYou can order a newspaper in the night services to remove this trait."
+dsp_careless_tutor_description,"Your mentor forgot to buy you a newspaper, though he believes he did. You get no newspaper; events still happen but are not shown on the calendar.\nYou can order a newspaper in the Nightly Service to remove this trait."
 dsp_service_newspaper_subscription,Newspaper Subscription
 dsp_scav_drone_pocket3,Pocket #3
 dsp_scav_drone_pocket4,Pocket #4
-dsp_newspaper_stand_no_customer_hint, (no customer right now)
+dsp_newspaper_stand_no_customer_hint," (no customer right now)"
 dsp_blood_donor_row_done,Already donated today
 dsp_hydro_open_menu,Open
 dsp_hydro_manual_name,The Secret of Pipe Hydroponics
@@ -356,7 +356,7 @@ dsp_buddy_end_5,"Then it's settled!"
 dsp_phone_bill_half_1,"This is half of the ore. Once you clear this batch, I will put the rest out."
 dsp_phone_bill_half_2,Here is the other half.
 
-dsp_buddy_end_choice_yes,Fine, I will open it.
+dsp_buddy_end_choice_yes,"Fine, I will open it."
 dsp_buddy_end_choice_no,Why should I be the one?
 dsp_hawaii_training_name,What I Learned in Hawaii
 dsp_hawaii_training_description,Start with 3 random perks whose total point cost is -2.\nPerks not from Traits: Probably Fun are preferred.
@@ -368,7 +368,7 @@ dsp_startrak_description,Lose 3 perk slots. At the start of the game you gain a 
 dsp_startrak_announce,Startrak: you gained {0}
 dsp_star_crossed_name,Reach for the Stars
 dsp_star_crossed_description,"At the start of each week for 4 weeks, you gain 200 credits and choose one of 3 random perks. The perks offered follow a 0 to -3 point progression, one step each week."
-dsp_star_crossed_week,Reach for the Stars: Week {0}, +{1} credits, gained {2}
+dsp_star_crossed_week,"Reach for the Stars: Week {0}, +{1} credits, gained {2}"
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"The number of augs is doubled, but the SEC reputation and credit rewards for killing augs are halved.\nThe day after augs show up, a one-week Aug Frenzy event begins.\nCommemorates 1,000,000 copies sold on 2026/11/7."
 dsp_millions_start,"The Aug Frenzy has begun: this week weapons, ammo and armor sell for +25%, modules +50%, and augs keep coming."
@@ -395,7 +395,7 @@ dsp_preset_unnamed,Unnamed
 dsp_preset_default2,Black Market
 dsp_preset_default3,Night Scavenger
 dsp_preset_numeral_label,Slot numbers in Roman numerals
-dsp_preset_numeral_tooltip,Show slot numbers as I, II, III... in the preset window; turn off for 1, 2, 3...
+dsp_preset_numeral_tooltip,"Show slot numbers as I, II, III... in the preset window; turn off for 1, 2, 3..."
 dsp_preset_preview,Perks ({0})
 dsp_preset_preview_more,+{0} more
 dsp_preset_preview_empty,(this preset is empty)
@@ -415,10 +415,10 @@ dsp_option_ui_scale_percent_tooltip,Scale of the perk and specialization screens
 dsp_hydro_tt_upgrade,Upgrades:
 dsp_hydro_tt_up_output,Output ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,Seed slots ({0}): {1}/{2}
-dsp_wild_ration_name,Wilde's Ration Station
-dsp_wild_ration_description,Ration stamps are converted into Wilde's Favor.\nShopping at the ration station uses Wilde's Favor instead of your ration stamp balance.
-dsp_service_underground_trade,Underground Trade
-dsp_service_underground_trade_tooltip,Runs the underground trade each night using items left in the trash can. Only available while the janitorial service is on.
+dsp_wild_ration_name,Wild's Commissary
+dsp_wild_ration_description,Food Stamps are converted into Wild's Favor.\nShopping at the Commissary uses Wild's Favor instead of your Food Stamp balance.
+dsp_service_underground_trade,Underground Exchange
+dsp_service_underground_trade_tooltip,Runs the Underground Exchange each night using items left in the trash can. Only available while the janitorial service is on.
 dsp_service_underground_trade_hint,Turn on the janitorial service first.
 dsp_service_clear_trash,Clear Trash
 dsp_service_clear_trash_tooltip,Each night the janitorial service empties the trash can. When off its contents are left untouched.
@@ -434,11 +434,11 @@ dsp_vanessa_1_4,"We don't need this, take it."
 dsp_hydro_alcohol_smooth_name,Alcohol Flow
 dsp_hydro_alcohol_smooth_description,"Thanks to the popularity of hydroponic plumbing, the water supply has been taken over by water reeds, nutrifruit and fermented glow berries.\nMost of the impurities in the tap water are replaced by starch and alcohol."
 dsp_blood_donor_redeem,Redeem
-dsp_blood_donor_redeem_done,Redeemed: the blood bag became 40 food stamp credit.
+dsp_blood_donor_redeem_done,Redeemed: the blood bag became 40 credits of Food Stamps.
 dsp_around_world_80_name,Around the World in 80 Days
 dsp_around_world_80_description,You start on day 80. Over the following week you will encounter all the events of the first 80 days. You start with 1000 credits and 15 reputation with every faction. Warning: may be buggy.
 dsp_universal_liquid_name,Universal Liquid
-dsp_universal_liquid_description,You can use Nudka as a screwdriver, plasma cutter, wire cutter, or module extractor, and it fits in a toolbox. You start with 1 bottle of Nudka.
+dsp_universal_liquid_description,"You can use Nudka as a screwdriver, plasma cutter, wire cutter, or module extractor, and it fits in a toolbox. You start with 1 bottle of Nudka."
 dsp_beer_hall_orator_name,Beer Hall Orator
 dsp_beer_hall_orator_description,Start with a case of Red Imp Beer. Each bottle of beer you sell grants 0.1 reputation.
 dsp_manifest_destiny_name,Manifest Destiny
@@ -457,7 +457,7 @@ dsp_vampire_bc_soon,Vampire: thirsty in {0} day(s)
 dsp_vampire_bc_now,Vampire: thirsty
 dsp_vampire_bc_bags,blood bags {0}
 dsp_tainted_witness_name,Tainted Witness
-dsp_tainted_witness_description,"After killing an augmented or filing a valid report, investigation progress -20 and crime suspicion is halved."
+dsp_tainted_witness_description,"After killing an Augmented or filing a valid report, investigation progress -20 and suspected crime is halved."
 dsp_summon_anytime_name,Summon Anytime
 dsp_summon_anytime_description,"All contacts come to your store immediately.\nContact cooldowns are reduced by one day."
 dsp_summon_anytime_line,Move it.
@@ -535,7 +535,7 @@ dsp_hydro_bottle_empty,The bottle is empty.
 dsp_corner_market_name,Corner the Market
 dsp_corner_market_description,Price modifiers caused by events only take effect when they benefit you.
 dsp_labor_cost_name,Labor Costs
-dsp_labor_cost_description,Night services and Wilde's connections cost 35% more.
+dsp_labor_cost_description,The Nightly Service and Wild's connections cost 35% more.
 dsp_renovation_name,Renovation
 dsp_renovation_description,"Store Renovation I is unlocked from the start.\nFor the first week there will be no regular customers, and the landlord will not collect rent."
 dsp_addict_name,Addict
@@ -545,13 +545,13 @@ dsp_lagging_market_description,"Events last one day longer.\nEvents only produce
 dsp_keen_nose_name,Keen Nose
 dsp_keen_nose_description,Each active event grants a 2% trade bonus. Start with a half-used bottle of SYNC Neuroactive Perfume.
 dsp_money_laundering_name,Money Laundering
-dsp_money_laundering_description,"Credits spent on night services reduce criminal suspicion by the same amount.\nAs a night service, you can spend 15 credits (this rises over time) to gain twice that much in Wilde's Favor."
+dsp_money_laundering_description,"Credits spent on the Nightly Service reduce suspected crime by the same amount.\nAs a Nightly Service option, you can spend 15 credits (this rises over time) to gain twice that much in Wild's Favor."
 dsp_perk_tab_all,All
 dsp_perk_tab_uncategorized,Uncategorized
 dsp_perk_filter_point_all,All
 dsp_option_diag_mode,Diagnostic mode
 dsp_option_diag_mode_tooltip,"When enabled, the log prints this mod's detailed diagnostic messages (useful for troubleshooting). Off by default; only key warnings and errors are kept."
-dsp_money_laundering_legacy_notice,Money Laundering: the old "debt" is gone - it is now a night service (spend credits for Wilde's Favor and clear an equal amount of criminal suspicion).
+dsp_money_laundering_legacy_notice,"Money Laundering: the old ""debt"" is gone - it is now a Nightly Service (spend credits for Wild's Favor and clear an equal amount of suspected crime)."
 dsp_opening_bonus_expired,Opening Bonus: the trade bonus has run out and the perk is gone.
 dsp_charm_mushroom_menu,Feed coffee bean
 dsp_charm_mushroom_no_coffee,Charm Mushroom: you have no coffee beans.
@@ -563,9 +563,9 @@ dsp_porcelain_doll_description,"You take a serious wound whenever you leave the 
 dsp_mission_covers_name,Cover-Up Artist
 dsp_mission_covers_description,"Fixer and evidence-destruction services cost half and have half the effect.\nWhile under investigation, investigation progress increases by an extra 1 point each day."
 dsp_civic_duty_name,Civic Duty
-dsp_civic_duty_description,"Killing a cyborg grants no credit or security reputation reward, and sparing one costs a 100-credit fine."
+dsp_civic_duty_description,"Killing an Augmented grants no credit or Security reputation reward, and sparing one costs a 100-credit fine."
 dsp_bulk_recharge_name,More Bang for Your Buck
-dsp_bulk_recharge_description,Spend credits in Wilde's network and you get half of what you spent back as Wilde's Favor.
+dsp_bulk_recharge_description,Spend credits in Wild's network and you get half of what you spent back as Wild's Favor.
 dsp_civic_duty_spare_fine,"Civic Duty: you spared an augment, fined 100 credits."
 dsp_fa_call_come,Please come by.
 dsp_fa_call_quit,"Sorry, wrong number."
@@ -584,8 +584,8 @@ dsp_option_vanessa_off_tooltip,On: the AI-mod merchant stops visiting. Off: They
 dsp_vampire_eat_meat,Eat raw meat
 dsp_vampire_ate_meat,"You eat a piece of raw meat."
 
-dsp_ration_branch_name,Ration Station Branch
-dsp_ration_branch_description,"On Mondays a ration courier visits and sells food and drinks at a 20% discount (coupon balance is spent first). On Sundays a recycler visits and buys goods back at a flat 30% discount, paying in credits."
+dsp_ration_branch_name,Commissary Branch
+dsp_ration_branch_description,"On Mondays a Commissary courier visits and sells food and drinks at a 20% discount (Food Stamp balance is spent first). On Sundays a recycler visits and buys goods back at a flat 30% discount, paying in credits."
 dsp_mysophobia_name,Mysophobia
 dsp_mysophobia_description,"You cannot pick negative traits, because you have purified your body and mind through a meditation course.\nDue to a sponsor's advertisement, this trait is displayed as a positive trait."
 dsp_low_interest_loan_name,Low-interest loan
@@ -595,16 +595,16 @@ dsp_quit_gambling_description,Removes lottery content.\nGain 5 luck.
 dsp_curator_name,Curator
 dsp_curator_description,The display case gains an extra row and column.\nCustomers attracted by signs and the display case have 25% more budget and goods.
 dsp_kick_the_monkey_name,Kick the Monkey
-dsp_kick_the_monkey_description,"Whenever a negative trait is removed, gain 100 Wilde's Favor and a 1% trade bonus (up to 5%)."
+dsp_kick_the_monkey_description,"Whenever a negative trait is removed, gain 100 Wild's Favor and a 1% trade bonus (up to 5%)."
 dsp_ration_courier_hello,This week's food ration has arrived. You have {0} food quota left. How much would you like to buy?
 dsp_ration_courier_again,Anything else? You still have {0} food quota.
 dsp_ration_choice_none,"No, thanks"
 dsp_ration_courier_ok,Alright.
 dsp_ration_courier_done,Then that's it for this week.
 dsp_ration_choice_amount,{0} credits
-dsp_ration_recycler_intro,"I run the food bank. I buy back surplus food from the ration branch. If my budget runs out, donations are welcome too — and they help raise your food quota."
+dsp_ration_recycler_intro,"I run the food bank. I buy back surplus food from the Commissary Branch. If my budget runs out, donations are welcome too — and they help raise your food quota."
 dsp_ration_donate,Donate
-dsp_ration_week_log,"Ration Branch: quota +{0} this week, now {1}."
+dsp_ration_week_log,"Commissary Branch: quota +{0} this week, now {1}."
 dsp_supplier_order_line,"Alright, see you tomorrow."
 dsp_supplier_cooldown,Still busy. Call me back in {0} day(s).
 dsp_supplier_no_answer,(No answer.)
@@ -644,13 +644,13 @@ dsp_job_phone_decline,"Not now."
 dsp_job_phone_bye,"Call me if you need me."
 dsp_supplier_already_coming,"He's already on the way. He'll be here tomorrow."
 dsp_hydro_menu_row,Hydroponic Water
-dsp_shutter_morning_failed,This morning's settlement hit an error: some steps (dividends, certificates, etc.) may not have applied today. Your shop can still open normally.
+dsp_shutter_morning_failed,"This morning's settlement hit an error: some steps (dividends, certificates, etc.) may not have applied today. Your shop can still open normally."
 dsp_trash_dump_menu,Dump
 dsp_no_trash_clear_service,Empty the trash can
-dsp_jackie_no_candidate,No matching weapon was found this time, so nothing was made.
-dsp_jackie_create_failed,The weapon could not be created (another mod may have altered it), so this merge failed.
+dsp_jackie_no_candidate,"No matching weapon was found this time, so nothing was made."
+dsp_jackie_create_failed,"The weapon could not be created (another mod may have altered it), so this merge failed."
 dsp_jackie_merge_failed,This merge did not succeed.
-dsp_trash_chute_no_stash,The landfill stash is unavailable (missing or not repaired yet), so nothing was dumped.
+dsp_trash_chute_no_stash,The Dumping Grounds stash is unavailable (missing or not repaired yet)
 dsp_byproduct_tail_goods,Clearance
 dsp_supplier_hello,Hello?
 dsp_supplier_order,I'd like to order
@@ -673,3 +673,9 @@ dsp_georgio_order_option,Order goodies (next-day delivery)
 dsp_georgio_cooldown1,"Hello there, friend! This is Georgio."
 dsp_georgio_cooldown2,"Georgio's stock has no good stuff left to sell you, friend."
 dsp_georgio_cooldown3,"In {0} day(s), Georgio will have a new batch of goodies ready. Give Georgio a call then."
+dsp_roll_cigarette_name,Rolled Cigarette
+dsp_roll_cigarette_description,Filler grass can be combined with a newspaper into counterfeit smokes at half the price. Selling them endangers consumer safety.
+dsp_roll_cigarette_action,Roll Cigarette
+dsp_roll_cigarette_done,Rolled {0} packs of counterfeit smokes.
+dsp_roll_cigarette_no_newspaper,You need a newspaper to roll a cigarette.
+dsp_roll_cigarette_crude,Crude

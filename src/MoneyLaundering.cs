@@ -149,11 +149,30 @@ namespace TraitsProbablyFun
         /// <summary>把「洗钱」服务挂进夜间服务表（照 Vendetta 专业人士的写法，幂等），价格按天数刷新。</summary>
         internal static void EnsureSetup(string reason)
         {
-            if (!Active) return;
             try
             {
                 var services = PlayerStore.Instance?.storeService;
                 if (services == null || services.Count == 0) return;
+
+                // 2026-12-22 TR-02：特质被摘掉（心灵重编程器 / 负面事件）后，`storeService` 是存档字段，
+                // 这一行会跟着存档走；原版 EndNight 对 `unlocked && isUsing` 无条件扣钱，效果侧却被
+                // `!Active` 挡住 ⇒ 玩家勾着这行就白扣钱。照 `UndergroundTradeService.cs:136-149` /
+                // `StablePartnershipToggle.cs:156-169` 的口径：没这个特质就把本模块的行收掉。
+                // 幂等（找不到就直接 return）、按 id 精确匹配（不碰别家的行）。
+                if (!Active)
+                {
+                    int removed = 0;
+                    for (int i = services.Count - 1; i >= 0; i--)
+                    {
+                        var row = services[i];
+                        if (row == null || row.id != ServiceId) continue;
+                        try { services.RemoveAt(i); removed++; } catch { }
+                    }
+                    if (removed > 0)
+                        DiagSwitch.Log(Plugin.LogTag + " 洗钱：特质已不在，收掉「洗钱」夜间服务 " + removed
+                                  + " 行（" + reason + "）");
+                    return;
+                }
 
                 StoreService svc = null;
                 for (int i = 0; i < services.Count; i++)

@@ -43,14 +43,14 @@ dsp_mortgage_description,시작 시 7000크레딧 부채로 상점을 삽니다.
 dsp_self_built_name,"자가 건축"
 dsp_self_built_description,"시작부터 건물을 소유하고 있지만 전력과 청소 서비스의 기본 비용이 20 크레딧이 됩니다. 부동산 분쟁을 해결해 등기를 받으려면 2000 크레딧이 필요합니다. 비용은 난이도의 영향을 받습니다."
 dsp_privilege_name,특권
-dsp_privilege_description,시작 시 상층구 평판과 치안부 평판을 추가로 30 얻는다.\n상층구 평판 1점당 임대료와 점포 구입 비용이 0.33% 감소한다.\n치안부 평판 1점당 획득하는 증거와 수사 진행도가 0.33% 감소한다.
+dsp_privilege_description,시작 시 상층구 평판과 치안부 평판을 추가로 30 얻습니다.\n상층구 평판 1점당 임대료와 점포 구입 비용이 0.33% 감소합니다.\n치안부 평판 1점당 획득하는 증거와 수사 진행도가 0.33% 감소합니다.
 dsp_selfbuilt_dispute_paid,여기 {0} 크레딧입니다. 등기는 제 겁니다.
 dsp_selfbuilt_dispute_choice,부동산 분쟁 해결 ({0})
 dsp_selfbuilt_dispute_poor,현금이 부족해 부동산 분쟁({0})을 해결할 수 없습니다.
 dsp_cellar_name,천연 와인 저장고
 dsp_wild_favor_description,"와일드의 전화가 시작부터 해금되고 와일드의 호의 300을 얻습니다."
 dsp_wild_favor_name,"와일드의 호의"
-dsp_cellar_description,"양조 기간이 1일 줄고, 완성된 술은 3일 숙성된다."
+dsp_cellar_description,"양조 기간이 1일 줄어들고, 완성된 술은 3일 동안 숙성됩니다."
 dsp_stable_partnership_name,안정적인 파트너십
 dsp_stable_partnership_description,모든 딜러가 전화로 주문하는 대신 화요일과 금요일에 직접 가게로 옵니다. 전화로 예약 상태를 변경할 수 있습니다.
 dsp_stable_partnership_phone_bye,다 됐어요.
@@ -154,13 +154,13 @@ dsp_picky_customers_description,손님들이 더 특이한 요구를 내놓습�
 dsp_harsh_bargain_name,손님 괴롭히기
 dsp_harsh_bargain_description,손님을 불러들여 거래를 성사시키지 못하면 평판을 1 잃습니다.
 dsp_silvertongue_name,유창한 언변
-dsp_silvertongue_description,가격 인상 성공률이 20% 오르고, 가격 인상으로 인한 평판 손실이 절반이 됩니다. 가격 인하로 얻는 평판 보상과 예산 증가가 절반 늘어납니다.
+dsp_silvertongue_description,"가격 인상 성공률이 20% 오르고, 가격 인상으로 인한 평판 손실이 절반이 됩니다. 가격 인하로 얻는 평판 보상과 예산 증가가 절반 늘어납니다."
 dsp_snack_addiction_menu,먹기
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
 dsp_meeting_room_name,낮은 천장
-dsp_meeting_room_description,주 진열장이 두 줄 줄어듭니다.
+dsp_meeting_room_description,주 인벤토리가 두 줄 줄어듭니다.
 dsp_huge_storage_name,거대 창고
 dsp_huge_storage_description,주 인벤토리의 크기가 24×10에서 25×11로 커집니다.
 dsp_rat_infestation_name,쥐 떼
@@ -182,7 +182,7 @@ dsp_rat_infestation_removed,방역업자가 쥐를 처리했습니다 ~ 어젯�
 dsp_strict_crackdown_name,철저한 단속
 dsp_strict_crackdown_description,부패 경찰이 나타나지 않습니다. 장물의 열기가 절반의 속도로만 식습니다.
 dsp_never_empty_handed_name,빈손으로는 안 끝남
-dsp_never_empty_handed_description,주머니가 하나 이상 비어 있는 상태로 장소를 떠나면 15 크레딧을 얻는다.
+dsp_never_empty_handed_description,주머니가 하나 이상 비어 있는 상태로 장소를 떠나면 15 크레딧을 얻습니다.
 dsp_never_empty_log,빈손으로 돌아왔지만 그래도 15 크레딧을 챙겼습니다.
 dsp_never_empty_notify,빈손으로는 안 끝남: +15 크레딧
 dsp_patience_limit_name,짧은 인내심
@@ -204,7 +204,7 @@ dsp_godzilla_visit_offer,핵 폐기물 한 캔입니다. 받아가시면 100 크
 dsp_godzilla_visit_buy,좋습니다. 캔은 제가 받죠.
 dsp_foreknowledge_when_today,오늘
 dsp_foreknowledge_when_tomorrow,내일
-dsp_foreknowledge_when_after, 일 뒤
+dsp_foreknowledge_when_after," 일 뒤"
 dsp_foreknowledge_price_tag,가격
 dsp_foreknowledge_price_name,가격 변동
 dsp_prohibition_name,금주법
@@ -242,9 +242,9 @@ dsp_service_professional_tooltip,원한이 더 이상 당신을 괴롭히지 않
 dsp_scav_drone_name,고물 수집 드론
 dsp_scav_drone_description,"주머니가 두 개 더 많습니다.\n쓰레기장에서는 3초마다 자동으로 탐색과 압축이 이루어지며, 탐색할 때 쓰레기를 얻을 확률이 절반이 됩니다."
 dsp_trust_fund_name,키스톤 자선 재단
-dsp_trust_fund_description,매주 목요일에 50 크레딧을 받는다.
+dsp_trust_fund_description,매주 목요일에 50 크레딧을 받습니다.
 dsp_snake_oil_name,뱀기름
-dsp_snake_oil_description,전분 계열 꿈가루 20병을 가지고 시작합니다. 이들은 밀수품으로 취급되지 않습니다. (이 꿈가루들은 뱀기름으로 바로 이름이 바뀝니다.)
+dsp_snake_oil_description,전분 계열 드림 더스트 20병을 가지고 시작합니다. 이들은 밀수품으로 취급되지 않습니다. (이 드림 더스트는 뱀기름으로 바로 이름이 바뀝니다.)
 dsp_charm_mushroom_name,매혹 버섯
 dsp_charm_mushroom_description,꿈버섯과 악몽버섯은 식품이자 마약으로 취급됩니다.\n꿈버섯에 커피콩을 사용하면 악몽버섯이 됩니다.
 dsp_jane_smith_male_name,홍길동
@@ -317,13 +317,13 @@ dsp_admirer_poem_38,그대가 조용하기를 바란다. 마치 없는 것처럼
 dsp_admirer_poem_39,"초록, 내가 그대를 얼마나 원하는지, 초록. — F. G. 로르카 「잠자는 로만세」"
 dsp_admirer_poem_40,"나는 급류가 되고 싶다, 산의 시내가 되어 험한 길과 바위를 넘어 흐르고 싶다. — S. 페퇴피 「강이 되고 싶다」"
 dsp_magician_piper_name,피리 부는 사나이
-dsp_magician_piper_description,"쓰레기장에 데려가는 쥐 한 마리당 추가로 한 번 탐색할 수 있다. (최대 5회)\n매립지 비밀 보관함에 먹이통을 설치할 수 있으며, 해금 시 쥐 한 쌍이 생긴다."
+dsp_magician_piper_description,"쓰레기장에 데려가는 쥐 한 마리당 추가로 한 번 탐색할 수 있습니다. (최대 5회)\n매립지 비밀 보관함에 먹이통을 설치할 수 있으며, 해금 시 쥐 한 쌍이 생깁니다."
 dsp_careless_tutor_name,덜렁대는 스승
 dsp_careless_tutor_description,스승은 신문을 샀다고 믿지만 사 주지 않았습니다. 신문은 오지 않고 이벤트는 일어나지만 달력에 뜨지 않습니다.\n야간 서비스에서 신문을 구독하면 이 특성을 제거할 수 있습니다.
 dsp_service_newspaper_subscription,신문 구독
 dsp_scav_drone_pocket3,주머니 #3
 dsp_scav_drone_pocket4,주머니 #4
-dsp_newspaper_stand_no_customer_hint, (지금 손님이 없음)
+dsp_newspaper_stand_no_customer_hint," (지금 손님이 없음)"
 dsp_blood_donor_row_done,오늘은 이미 헌혈했다
 dsp_hydro_open_menu,열기
 dsp_hydro_manual_name,수도 수경의 비결
@@ -334,7 +334,7 @@ dsp_water_vending_name,자동 물 판매기
 dsp_water_vending_description,가게 밖에 자동 물 판매기가 함께 제공됩니다. 영업시간 외에도 손님이 직접 식수를 살 수 있습니다.
 dsp_lucky_supply_name,행운 보급
 dsp_lucky_supply_description,조르지오는 매주 액체 행운 1병과 완전히 무작위인 물건 4개를 가지고 거래하러 옵니다.
-dsp_thousand_miles_name,천천정청
+dsp_thousand_miles_name,천 마일
 dsp_thousand_miles_description,음악을 재생하는 동안 거래 보너스 5%를 얻습니다.
 dsp_thousand_miles_bonus_buy,음악 재생 중
 dsp_thousand_miles_bonus_sell,음악 재생 중
@@ -357,7 +357,7 @@ dsp_buddy_end_5,"좋아, 그렇게 하자!"
 dsp_phone_bill_half_1,광석의 절반이다. 이걸 다 사면 나머지를 올리지.
 dsp_phone_bill_half_2,나머지 절반이다.
 
-dsp_buddy_end_choice_yes,좋아, 내가 열지.
+dsp_buddy_end_choice_yes,"좋아, 내가 열지."
 dsp_buddy_end_choice_no,왜 내가 열어야 해?
 dsp_hawaii_training_name,하와이에서 배운 것
 dsp_hawaii_training_description,시작 시 특성 포인트 합계가 -2인 무작위 특성 3개를 얻습니다.\nTraits: Probably Fun 이외의 특성이 우선됩니다.
@@ -369,9 +369,9 @@ dsp_startrak_description,특성 슬롯 3개가 줄어듭니다. 시작 시 무�
 dsp_startrak_announce,스타트랙: {0} 획득
 dsp_star_crossed_name,별을 향하여
 dsp_star_crossed_description,매주 시작 시 4주 동안 200크레딧을 얻고 무작위 특성 3개 중 하나를 선택합니다. 제시되는 특성은 0에서 -3포인트 순으로 매주 한 단계씩 진행됩니다.
-dsp_star_crossed_week,별을 향하여: {0}주차, +{1} 크레딧, {2} 획득
+dsp_star_crossed_week,"별을 향하여: {0}주차, +{1} 크레딧, {2} 획득"
 dsp_theyre_millions_name,그들은 수백만
-dsp_theyre_millions_description,개조체의 수가 두 배가 되지만, 개조체를 처치해 얻는 치안부 평판과 크레딧 보상은 절반으로 줄어듭니다.\n개조체가 등장한 다음 날부터 1주일간 개조체 광풍 이벤트가 시작됩니다.\n2026/11/7 본 게임 100만 장 판매 기념.
+dsp_theyre_millions_description,"개조체의 수가 두 배가 되지만, 개조체를 처치해 얻는 치안부 평판과 크레딧 보상은 절반으로 줄어듭니다.\n개조체가 등장한 다음 날부터 1주일간 개조체 광풍 이벤트가 시작됩니다.\n2026/11/7 본 게임 100만 장 판매 기념."
 dsp_millions_start,"개조체 광풍 시작: 이번 주 무기·탄약·방어구 +25%, 모듈 +50%, 개조체가 매일 옵니다."
 dsp_millions_end,개조체 광풍이 끝났습니다.
 dsp_vanessa_name,바네사
@@ -396,7 +396,7 @@ dsp_preset_unnamed,이름 없음
 dsp_preset_default2,암시장
 dsp_preset_default3,야간 채집꾼
 dsp_preset_numeral_label,칸 번호를 로마 숫자로
-dsp_preset_numeral_tooltip,프리셋 창에서 I, II, III… 로 표시. 끄면 1, 2, 3…
+dsp_preset_numeral_tooltip,"프리셋 창에서 I, II, III… 로 표시. 끄면 1, 2, 3…"
 dsp_preset_preview,특성 ({0})
 dsp_preset_preview_more,+{0}개
 dsp_preset_preview_empty,(이 프리셋은 비어 있음)
@@ -432,25 +432,25 @@ dsp_millions_event_name,개조체 광풍
 dsp_millions_event_desc,"개조체가 몰려옵니다. 무기·탄약·방어구 +25%, 모듈 +50%."
 
 dsp_vanessa_1_4,"이건 우리에게 필요 없다, 가져라."
-dsp_hydro_alcohol_smooth_name,알코올 순조
+dsp_hydro_alcohol_smooth_name,술술 나오는 수도
 dsp_hydro_alcohol_smooth_description,"수경 배관의 유행으로 상수도는 워터리드, 뉴트리프루트, 발효된 글로우베리에게 점령당했습니다.\n수돗물 속 불순물 대부분은 전분과 알코올로 대체됩니다."
 dsp_blood_donor_redeem,교환
 dsp_blood_donor_redeem_done,교환 완료: 혈액팩이 40 식량 배급권 잔액이 되었다.
 dsp_around_world_80_name,80일간의 세계 일주
-dsp_around_world_80_description,80일차부터 게임이 시작된다. 이후 일주일 동안 처음 80일 동안 일어난 모든 이벤트를 겪는다. 시작 시 1000 크레딧과 모든 파벌 평판 15를 얻는다. 경고: 버그가 있을 수 있음.
+dsp_around_world_80_description,80일차부터 게임이 시작됩니다. 이후 일주일 동안 처음 80일 동안 일어난 모든 이벤트를 겪게 됩니다. 시작 시 1000 크레딧과 모든 파벌 평판 15를 얻습니다. 경고: 버그가 있을 수 있습니다.
 dsp_universal_liquid_name,만능 액체
-dsp_universal_liquid_description,누트카를 드라이버·플라즈마 커터·와이어 커터·모듈 추출기로 쓸 수 있고, 공구함에도 넣을 수 있습니다. 시작 시 누트카 1병을 가집니다.
+dsp_universal_liquid_description,"누트카를 드라이버·플라즈마 커터·와이어 커터·모듈 추출기로 쓸 수 있고, 공구함에도 넣을 수 있습니다. 시작 시 누트카 1병을 가집니다."
 dsp_beer_hall_orator_name,비어홀 연설가
-dsp_beer_hall_orator_description,시작 시 Red Imp 맥주 한 상자를 가진다. 맥주를 한 병 팔 때마다 평판 0.1을 얻는다.
+dsp_beer_hall_orator_description,시작 시 레드 임프 맥주 한 상자를 소지합니다. 맥주를 한 병 팔 때마다 평판 0.1을 얻습니다.
 dsp_manifest_destiny_name,명백한 운명
-dsp_manifest_destiny_description,현재 일수와 같은 만큼의 행운을 얻는다(최대 50). 시작 시 모든 단 것을 하나씩 가진다.
+dsp_manifest_destiny_description,현재 일수와 같은 만큼의 행운을 얻습니다(최대 50). 시작 시 모든 단 것을 하나씩 가집니다.
 dsp_tokyo_3_name,제3신도쿄시
-dsp_tokyo_3_description,"집세가 절반 오르고, 부동산 가격이 두 배가 된다. 시작 시 총기 네온 간판을 가진다."
+dsp_tokyo_3_description,"집세가 절반 오르고, 부동산 가격이 두 배가 됩니다. 시작 시 총기 네온 간판을 가집니다."
 dsp_double_minded_name,이중적인 마음
 dsp_double_minded_description,"홀수일에는 여성과 거래할 때 5% 거래 보너스, 짝수일에는 남성과 거래할 때 5% 거래 보너스."
 dsp_double_minded_bonus,성별 일치
 dsp_berserker_name,버서커
-dsp_berserker_description,꿈가루를 복용하면 밤에 몽유한다. 가벼운 부상은 행동을 방해하지 않는다.
+dsp_berserker_description,드림 더스트를 복용하면 밤에 몽유합니다. 가벼운 부상은 행동을 방해하지 않습니다.
 dsp_vampire_name,뱀파이어
 dsp_vampire_description,주기적으로 혈액팩을 마시거나 포유류의 생고기를 먹지 않으면 거래에 8% 페널티를 받습니다. 푸른 피를 마시면 '오프닝 보너스' 특성을 얻습니다. 이 중독은 14일 연속 밤을 새지 않으면 치료됩니다.
 dsp_vampire_penalty,갈증
@@ -463,9 +463,9 @@ dsp_summon_anytime_name,즉시 호출
 dsp_summon_anytime_description,"모든 연락처가 즉시 상점으로 옵니다.\n연락처의 쿨다운이 하루 줄어듭니다."
 dsp_summon_anytime_line,비켜.
 dsp_fifth_republic_name,제5공화국
-dsp_fifth_republic_description,"매주 ""치안부 예산 증가"" 이벤트가 발생한다. 그 이벤트가 발생한 날에는 반드시 불시 검사가 있다."
+dsp_fifth_republic_description,"매주 ""치안부 예산 증가"" 이벤트가 발생합니다. 그 이벤트가 발생한 날에는 반드시 불시 검사가 있습니다."
 dsp_nine_eleven_name,9-ELEVEn
-dsp_nine_eleven_description,"루를 고발해서 받은 돈으로 자동판매기와 물 판매기를 샀다. 그녀는 곧 셈을 하러 돌아온다."
+dsp_nine_eleven_description,"루를 고발해서 받은 돈으로 자동판매기와 물 판매기를 샀습니다. 그녀는 곧 셈을 하러 돌아옵니다."
 dsp_new_world_name,멋진 신세계
 
 dsp_new_world_description,"치안부가 애정부로 개명됩니다. 애정부는 원작과 다른 평판 보상과 처벌을 가지며, 검사를 하지 않습니다."
@@ -487,14 +487,14 @@ dsp_new_world_rep_assembly_name,집회 장소
 dsp_new_world_rep_assembly_desc,다른 파벌의 평판 20과 0 보상이 항상 적용됩니다.
 dsp_new_world_rep_assembly_flavor,여기엔 긴 귀를 가진 새가 없다. 우주 정거장엔 새 자체가 없으니까.
 
-dsp_new_world_rep_surplus_name,인애부 잉여
+dsp_new_world_rep_surplus_name,애정부 잉여
 
-dsp_new_world_rep_surplus_desc,인애부 잉여 물자 상인이 가끔 방문해 퇴역 장비를 판매합니다.
+dsp_new_world_rep_surplus_desc,애정부 잉여 물자 상인이 가끔 방문해 퇴역 장비를 판매합니다.
 dsp_new_world_rep_surplus_flavor,정거장 애정부의 감시를 받는 게 항상 나쁜 것만은 아니다.
 
 dsp_new_world_rep_requisition_name,징발령
 
-dsp_new_world_rep_requisition_desc,인애부 징발관이 가끔 방문해 식량과 의료 물자를 매입합니다.
+dsp_new_world_rep_requisition_desc,애정부 징발관이 가끔 방문해 식량과 의료 물자를 매입합니다.
 dsp_new_world_rep_requisition_flavor,애정부도 물건을 조달할 곳이 필요하다. 그들은 정당한 값을 치를 것이다.
 
 dsp_new_world_rep_repentance_name,회개의 기회
@@ -522,9 +522,9 @@ dsp_new_world_rep_twoplustwo_name,2+2=?
 dsp_new_world_rep_twoplustwo_desc,…
 dsp_new_world_rep_twoplustwo_flavor,물음표는 진짜 질문이 아니다. 등호가 진짜 질문이다.
 
-dsp_jackie_chan_name,장구리
+dsp_jackie_chan_name,성룡
 
-dsp_jackie_chan_description,같은 보관함 안의 쓰레기 속성 아이템을 우클릭으로 무기로 조합할 수 있다. 전화 벨소리가 아시아풍 멜로디로 바뀐다.
+dsp_jackie_chan_description,같은 보관함 안의 쓰레기 속성 아이템을 우클릭으로 무기로 조합할 수 있습니다. 전화 벨소리가 아시아풍 멜로디로 바뀝니다.
 
 dsp_jackie_merge,합치기
 
@@ -559,7 +559,7 @@ dsp_perk_tab_uncategorized,미분류
 dsp_perk_filter_point_all,전체
 dsp_option_diag_mode,진단 모드
 dsp_option_diag_mode_tooltip,"켜면 이 모드의 상세 진단 정보가 로그에 출력됩니다(문제 해결용). 기본값은 꺼짐이며, 중요한 경고와 오류만 기록됩니다."
-dsp_money_laundering_legacy_notice,자금 세탁: 예전의 "부채"는 사라지고 야간 서비스가 되었습니다 (크레딧으로 와일드의 호의와 같은 양의 범죄 혐의 제거).
+dsp_money_laundering_legacy_notice,"자금 세탁: 예전의 ""부채""는 사라지고 야간 서비스가 되었습니다 (크레딧으로 와일드의 호의와 같은 양의 범죄 혐의 제거)."
 dsp_opening_bonus_expired,개업 특수: 거래 보너스를 다 써서 이 특성이 사라졌습니다.
 dsp_charm_mushroom_menu,커피콩 먹이기
 dsp_charm_mushroom_no_coffee,매혹 버섯: 커피콩이 없습니다.
@@ -571,7 +571,7 @@ dsp_porcelain_doll_description,가게를 나설 때 심각한 부상을 입습�
 dsp_mission_covers_name,입막음 전문가
 dsp_mission_covers_description,해결사·증거 인멸의 가격과 효과가 절반이 됩니다.\n조사 중에는 매일 조사 진행도가 추가로 1포인트 증가합니다.
 dsp_civic_duty_name,시민의 의무
-dsp_civic_duty_description,"사이보그를 죽여도 크레딧과 치안 평판 보상을 얻지 못하며, 놓아주면 100크레딧 벌금을 물습니다."
+dsp_civic_duty_description,"개조체를 죽여도 크레딧과 치안부 평판 보상을 얻지 못하며, 놓아주면 100크레딧 벌금을 물습니다."
 dsp_bulk_recharge_name,남는 장사
 dsp_bulk_recharge_description,"와일드의 네트워크에서 크레딧을 쓰면, 쓴 만큼의 절반이 와일드의 호의로 돌아옵니다."
 dsp_civic_duty_spare_fine,시민 의무: 개조체를 놓아줘 100 크레딧 벌금을 부과했습니다.
@@ -681,3 +681,9 @@ dsp_georgio_order_option,좋은 물건 주문(다음 날 배달)
 dsp_georgio_cooldown1,"안녕, 친구! 나는 조르지오다."
 dsp_georgio_cooldown2,"조르지오의 창고에는 너한테 팔 만한 좋은 물건이 더는 없어, 친구."
 dsp_georgio_cooldown3,{0}일 후면 조르지오가 새로운 좋은 물건을 준비해 둘 거야. 그때 다시 전화해.
+dsp_roll_cigarette_name,말아 피는 담배
+dsp_roll_cigarette_description,채움초와 신문지를 조합하면 가격이 절반인 가짜 담배를 만들 수 있다. 이걸 팔면 소비자 안전을 해치는 셈이다.
+dsp_roll_cigarette_action,담배 말기
+dsp_roll_cigarette_done,가짜 담배 {0}갑을 말았다.
+dsp_roll_cigarette_no_newspaper,담배를 말려면 신문지 한 장이 필요하다.
+dsp_roll_cigarette_crude,수제

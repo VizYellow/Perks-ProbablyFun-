@@ -126,11 +126,28 @@ namespace TraitsProbablyFun
         // ---------------------------------------------------------------- 夜间服务：专业人士
         internal static void EnsureSetup()
         {
-            if (!Active) return;
             try
             {
                 var services = PlayerStore.Instance?.storeService;
                 if (services == null || services.Count == 0) return;   // 服务表还没建好，等下次
+
+                // 2026-12-22 TR-02：特质被摘掉后这一行会留在存档里（`storeService` 随档走），
+                // 原版 EndNight 对 `unlocked && isUsing` 无条件扣钱，效果侧却被 `!Active` 挡住
+                // ⇒ 勾着就白扣钱。照 `UndergroundTradeService.cs:136-149` 的口径收行：
+                // 幂等（找不到就跳过）、按 id 精确匹配（不碰别家的行）。
+                if (!Active)
+                {
+                    int removed = 0;
+                    for (int i = services.Count - 1; i >= 0; i--)
+                    {
+                        var row = services[i];
+                        if (row == null || row.id != FixerServiceId) continue;
+                        try { services.RemoveAt(i); removed++; } catch { }
+                    }
+                    if (removed > 0)
+                        DiagSwitch.Log(Plugin.LogTag + " 仇家：特质已不在，收掉「专业人士」夜间服务 " + removed + " 行");
+                    return;
+                }
 
                 foreach (var s in services)
                 {

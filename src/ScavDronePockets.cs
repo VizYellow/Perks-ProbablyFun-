@@ -67,6 +67,43 @@ namespace TraitsProbablyFun
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkScavDrone);
 
+        /// <summary>
+        /// 换档复位（2026-12-22 债 SS-1）：上面那一串 static 全是**上一档的实体引用**
+        /// （面板行 / 面板 / 列 / 槽格 / 落地 / 背包 / 窗口）。同进程换档时它们不会被自动清掉，
+        /// 而 `_row` 是普通 C# 对象（`PixelElement` 在稳定版 dump 里是 interface），`_row != null`
+        /// 只证明「这一档建过一次面板」，**不是存活判据**（旧 :271 就是这么写的）⇒
+        /// 换档后 `RetryTakeover` 永久早退、4 口袋不重建。由 `Plugin.HandleGameLoaded` 的复位排调用。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            try
+            {
+                _row = null;
+                _panel1 = null; _panel2 = null;
+                _col1 = null; _col2 = null;
+                _pocket1 = null; _pocket2 = null;
+                _pocket3 = null; _pocket4 = null;
+                _ground = null; _bag = null;
+                _window = null; _mergedWindow = null;
+                _hookedPockets.Clear();
+                _distributing = false;
+                _state = -1;
+                _decided = false;
+                _want = false;
+                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：换档复位（上一档的窗口/面板/槽格引用全部作废）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：换档复位失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 我们的夜间面板行是否**还活着**：只有 `_row` 所属窗口的 handler 还在才算
+        /// （和 `Alive(PixelWindow)` 同一口径；`_row` 是普通对象，`!= null` 不算存活）。
+        /// </summary>
+        private static bool RowAlive()
+        {
+            return _row != null && Alive(_window);
+        }
+
         /// <summary>口袋 #3 / #4（没这个特质 / 还没建时为 null）。给「贼不走空」数空口袋用。</summary>
 
         // ---------------------------------------------------------------- 多件分发（owner 2026-12-12）
@@ -252,7 +289,7 @@ namespace TraitsProbablyFun
                     DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：夜间多口袋=False（本档没有这个特质）");
                 }
 
-                if (_row != null) ApplyState();
+                if (RowAlive()) ApplyState();
                 else RetryTakeover("判定完成");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：判定失败 " + e.Message); }
@@ -268,7 +305,7 @@ namespace TraitsProbablyFun
         /// </summary>
         private static void RetryTakeover(string reason)
         {
-            if (!_want || _row != null) return;
+            if (!_want || RowAlive()) return;
             var entry = EmporiumEntry.Instance;
             if (entry == null || entry.afterhourWindow == null) return;
             if (Alive(_window)) return;      // 我们的窗口还活着，不需要重建
@@ -997,7 +1034,7 @@ namespace TraitsProbablyFun
         ///   之后没有任何重试点。拾荒玩家把东西留在垃圾场地面/口袋恰恰是常态，
         ///   于是这一档永远停在原版两格。
         ///   修法：换天、开门各补一次。`RetryTakeover` 本身幂等
-        ///   （`!_want || _row != null` 直接返回、我们的窗口活着也返回），腾空后自动长出口袋。
+        ///   （`!_want || RowAlive()` 直接返回、我们的窗口活着也返回），腾空后自动长出口袋。
         /// </summary>
         [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
         internal static class BeginDayRetryPatch
@@ -1025,8 +1062,36 @@ namespace TraitsProbablyFun
         {
             private static void Postfix()
             {
+                // 2026-12-22 债 SS-2：以前无条件搬 `_pocket3/_pocket4`。这两个槽格在原版 entry 上
+                // 没有对应字段、只有我们持有 ⇒ 同进程换档后 static 仍指着**上一档**的口袋，
+                // 这一搬就把旧档残留塞进当前存档。两道闸：
+                //   ① 本档既没特质也没有存档标记 → 什么都不搬；
+                //   ② 拿 live 的 `EmporiumEntry` 比身份，证明这两个口袋确实长在**当前**夜间窗口里。
+                if (!Active && !_want) return;
+                if (!OursLive()) return;
                 TryReturn(_pocket3);
                 TryReturn(_pocket4);
+            }
+
+            /// <summary>
+            /// 静态口袋是否属于**当前**这一档。口袋1/2 是原版 entry 的 live 字段、且和我们建的
+            /// #3/#4 在同一行面板里 → 任一对上即可；对不上就退回「当前窗口的面板行 == `_row`」。
+            /// 两种判定都不成立 = 静态字段已过期（换档），一律不搬。
+            /// </summary>
+            private static bool OursLive()
+            {
+                if (_pocket3 == null && _pocket4 == null) return false;
+                try
+                {
+                    var entry = EmporiumEntry.Instance;
+                    if (entry == null) return false;
+                    // ⚠ 两侧都非 null 才比（null 与 null 的 ReferenceEquals 也是 true，不能当证据）
+                    if (_pocket1 != null && ReferenceEquals(entry.afterhourPocketSlotInvLeft, _pocket1)) return true;
+                    if (_pocket2 != null && ReferenceEquals(entry.afterhourPocketSlotInvRight, _pocket2)) return true;
+                    if (_row == null || entry.afterhourWindow == null) return false;
+                    return ReferenceEquals(entry.afterhourWindow.childElement as MachineryPanelRow, _row);
+                }
+                catch { return false; }
             }
 
             private static void TryReturn(GameSlotInventory slot)

@@ -105,6 +105,35 @@ namespace TraitsProbablyFun
             catch { return 0; }
         }
 
+        /// <summary>
+        /// 「余额是否读得回来」的严格版本（2026-12-22 技术债 MD-01/MD-02）：后端没就绪时返回 false。
+        ///
+        /// ⚠ 为什么不能直接用 `GetBalance()` 判断「够不够 / 有没有到账」：
+        ///   `GetBalance()` 在 `PlayerStore` 缺失、或 `commissaryData == null`（未配王尔德配给站时）
+        ///   **会静默返回 0** —— 拿它当「余额是 0」，就会把「读不到」误判成「配额不足」而多发；
+        ///   而同一时刻 `AddBalance` 也是静默 no-op，于是「以为发了、其实没发」。
+        ///   所以发放/补足这类**写账动作**必须先过这一关：读得回来才发，发完再读回来核对差额。
+        /// 读的字段与 `GetBalance()` 完全一致（王尔德配给站读 `wildFavor`，否则读 `redeemedCredit`）。
+        /// </summary>
+        private static bool TryGetBalance(out int balance)
+        {
+            balance = 0;
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return false;
+                if (StartingOptions.Has(StartingOptions.PerkWildRation))
+                {
+                    balance = store.wildFavor;
+                    return true;
+                }
+                if (store.commissaryData == null) return false;
+                balance = store.commissaryData.redeemedCredit;
+                return true;
+            }
+            catch { balance = 0; return false; }
+        }
+
         /// <summary>扣余额（先扣配给余额，不足部分由调用方从信用点补）。返回实际扣掉的余额。</summary>
         internal static int SpendBalance(int want)
         {
@@ -277,37 +306,90 @@ namespace TraitsProbablyFun
         /// 2026-12-22 owner：按公式「初始 200，每周 +20」——开局发 200，
         /// 并把当前周记成已结算，避免首周再叠 +20（否则新档一开就是 220）。
         /// 老存档（0.9.953 及以前 InitKey 已置、开局没拿到 200）的余额用 BaseTopUpKey 一次性补到 200。
+        ///
+        /// ⚠ 2026-12-22 技术债 MD-01 / MD-02 修（原实现在本函数 :289 / :303「**先落账、后发放**」）：
+        ///   · MD-01（新档）：旧顺序是 `SetBool(InitKey,true)` → `AddBalance(200)`。发放其实会失败：
+        ///     `PlayerStore` 未就绪、或没配王尔德配给站时 `commissaryData == null` 让 `AddBalance` 静默 no-op；
+        ///     而标记已经写死 ⇒ **这 200 永久不发**。另外 `station == null` 时 `TickWeekWeekKey` 没记，
+        ///     下一个时机 `TickWeek` 会把首周当「没结算过」再叠 +20，日志却照样宣称「本周不再叠 +20」（谎报）。
+        ///   · MD-02（老档补足）：同样是 `SetBool(BaseTopUpKey,true)` 在 `GetBalance()` 之前。
+        ///     `GetBalance()` 后端缺失时**假装返回 0** ⇒ 判「不足 200」→ 可能多发；
+        ///     `AddBalance` 又静默 no-op ⇒ 补足永久丢失。
+        ///   现在统一口径：**先做可失败的事（发放），把余额读回来核对差额，确认到账才写「已完成」键**；
+        ///   `StoreStation.Instance` 或余额后端任一未就绪，**一个键都不落**，等下一个时机（开门/读档/换日）重试。
+        ///   写键之后也读回校验，日志只报实际观察到的状态（不再无条件宣称「本周不再叠」）。
         /// </summary>
         internal static void EnsureInit()
         {
             try
             {
                 if (!Active) return;
-                bool initialized = ModData.GetBool(InitKey, false);
-                if (!initialized)
+
+                // 环境就绪检查（MD-01/MD-02 的前提）：这几项缺任一，发放必然落空、周键也没地方记。
+                // 这里直接返回、不落任何「已完成」键 → 下一次 EnsureScheduled 会再试一遍。
+                var station = StoreStation.Instance;
+                if (station == null) return;
+                int balance;
+                if (!TryGetBalance(out balance)) return;
+
+                if (!ModData.GetBool(InitKey, false))
                 {
-                    ModData.SetBool(InitKey, true);
+                    // ① 先发放，② 再读回核对，③ 确认到账才记账（顺序不许倒过来）。
                     AddBalance(BaseQuota);
-                    try
+                    int after;
+                    bool readBack = TryGetBalance(out after);
+                    if (!readBack) after = balance;      // 读不回来就别把日志显示成 0（那是「没读到」不是「余额为 0」）
+                    if (!readBack || after - balance < BaseQuota)
                     {
-                        var station = StoreStation.Instance;
-                        if (station != null) ModData.SetInt(TickWeekWeekKey, WeekIndex(station.dayCounter));
+                        // 没发到位：**不写 InitKey**，留给下一次重试（宁可重试，也不要「永久不发」）。
+                        DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额发放未到账（余额 " + balance + " → " + after
+                                       + "，应 +" + BaseQuota + "），本次不记账，下次时机重试");
+                        return;
                     }
-                    catch { }
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额 → " + BaseQuota + "（本周不再叠 +" + WeeklyGrowth + "）");
+
+                    int week = WeekIndex(station.dayCounter);
+                    ModData.SetInt(TickWeekWeekKey, week);
+                    bool weekMarked = ModData.GetInt(TickWeekWeekKey, int.MinValue) == week;
+                    ModData.SetBool(InitKey, true);
+                    bool initMarked = ModData.GetBool(InitKey, false);
+
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额 " + balance + " → " + after
+                                   + "（+" + (after - balance) + "）"
+                                   + (weekMarked
+                                       ? "，第 " + week + " 周已记为已结算（本周不再叠 +" + WeeklyGrowth + "）"
+                                       : "，⚠ 第 " + week + " 周结算键写入失败：本周可能再叠 +" + WeeklyGrowth)
+                                   + (initMarked ? "" : "，⚠ 开局标记写入失败：下次可能重复发放"));
                     return;
                 }
 
                 // 老档迁移：0.9.953 的档开局只有 20，补足到 200（只做一次；已超过 200 的不动）。
                 if (ModData.GetBool(BaseTopUpKey, false)) return;
-                ModData.SetBool(BaseTopUpKey, true);
-                int balance = GetBalance();
-                if (balance < BaseQuota)
+                if (balance >= BaseQuota)
                 {
-                    AddBalance(BaseQuota - balance);
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：老档初始配额 " + balance + " → " + BaseQuota
-                                   + "（按公式补足，一次性）");
+                    // 「无需补足」不涉及发放，可以直接记账（这一步失败也只是下次再判一次，无副作用）。
+                    ModData.SetBool(BaseTopUpKey, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：老档配额已 ≥ " + BaseQuota
+                                   + "（" + balance + "），无需补足");
+                    return;
                 }
+
+                int delta = BaseQuota - balance;
+                AddBalance(delta);
+                int topped;
+                bool toppedReadBack = TryGetBalance(out topped);
+                if (!toppedReadBack) topped = balance;
+                if (!toppedReadBack || topped - balance < delta)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：老档补足未到账（余额 " + balance + " → " + topped
+                                   + "，应 +" + delta + "），本次不记账，下次时机重试");
+                    return;
+                }
+
+                ModData.SetBool(BaseTopUpKey, true);
+                bool topUpMarked = ModData.GetBool(BaseTopUpKey, false);
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：老档初始配额 " + balance + " → " + topped
+                               + "（按公式补足 " + delta + "，一次性）"
+                               + (topUpMarked ? "" : "，⚠ 补足标记写入失败：下次可能重复补足"));
             }
             catch { }
         }

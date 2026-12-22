@@ -88,18 +88,9 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        private static HashSet<GameItem> SnapshotBag()
-        {
-            var set = new HashSet<GameItem>();
-            try
-            {
-                var bag = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.afterhourInventory : null;
-                if (bag != null && bag.childItems != null)
-                    for (int i = 0; i < bag.childItems.Count; i++) { var it = bag.childItems[i]; if (it != null) set.Add(it); }
-            }
-            catch { }
-            return set;
-        }
+        // 2026-12-22 owner：**删除「把战利品自动放手上/放包里」的整套逻辑**。
+        // 这套分流会碰到各种不可移动/场景容器（玩家「粉红战车」报的「隐匿储藏处被塞进手里」），
+        // 产生的边界问题比收益多得多。现在无人机只做两件事：自动拾荒 + 压块；压好的块才放手上。
 
         private static List<GameInventory> Hands()
         {
@@ -121,6 +112,10 @@ namespace TraitsProbablyFun
 
         private static bool TryPlaceInHands(GameItem item)
         {
+            // 只搬「压好的块」；战利品/容器一律不碰（2026-12-22 owner 口径）。
+            bool isBlock = false;
+            try { isBlock = MaterialCompactorHelper.KindOfCompacted(item) != null; } catch { }
+            if (!isBlock) return false;
             var hands = Hands();
             for (int i = 0; i < hands.Count; i++)
             {
@@ -137,50 +132,35 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>战利品分流：容器 / ≥6 格 / 压好的块 去手上（口袋1/2 + #3/#4），其余小件留在地面。
-        /// 每秒都扫全地面（不只新物品），这样「压块那一刻手满了」的块在下一次有空手时还能自动补进去。</summary>
-        private static void RouteNewLoot(HashSet<GameItem> before)
+        /// 2026-12-22 owner：只保留「压好的块放手上」，其余分流逻辑整段删除。</summary>
+        private static void PlaceBlocksInHands()
         {
             try
             {
                 var entry = EmporiumEntry.Instance;
                 var bag = entry != null ? entry.afterhourInventory : null;
                 if (bag == null || bag.childItems == null) return;
-                var candidates = new List<GameItem>();
+                var blocks = new List<GameItem>();
                 for (int i = 0; i < bag.childItems.Count; i++)
                 {
                     var it = bag.childItems[i];
                     if (it == null) continue;
-
-                    // 2026-12-22 猪皮：「无人机的压缩会先把能压的材料放到口袋再开始压缩」——
-                    // 可压材料（junk/废金属/电子件…）不能一上来就进口袋，要留在地面等 CompactFirst 压块；
-                    // 压成块之后（块 >6 格）才走下面的手上分流。
-                    MaterialCompactorHelper.Kind kind = null;
-                    try { kind = MaterialCompactorHelper.KindOfMaterial(it.identifier); } catch { }
-                    if (kind != null)
-                    {
-                        bool packable = false;
-                        try { packable = MaterialCompactorHelper.IsPackable(kind, it); } catch { }
-                        if (packable) continue;
-                    }
-
+                    if (IsProtectedLoot(it)) continue;
                     bool block = false;
                     try { block = MaterialCompactorHelper.KindOfCompacted(it) != null; } catch { }
-                    bool large = false;
-                    try { large = block || it.contentWindow != null || it.GetItemSize() >= 6; } catch { }
-                    if (!large) continue;                       // 小件就留在地面
-                    candidates.Add(it);
+                    if (block) blocks.Add(it);
                 }
-                for (int i = 0; i < candidates.Count; i++)
+                for (int i = 0; i < blocks.Count; i++)
                 {
-                    var it = candidates[i];
-                    try { bag.Expel(it); } catch { continue; }  // 先拿出来再试着放手上
+                    var it = blocks[i];
+                    try { bag.Expel(it); } catch { continue; }
                     if (!TryPlaceInHands(it))
                     {
-                        try { GraphUtils.TryAcceptAll(bag, it); } catch { }   // 手上满了就退回地面
+                        try { GraphUtils.TryAcceptAll(bag, it); } catch { }   // 手上满了就留在地面
                     }
                 }
             }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：分配战利品失败 " + e.Message); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：压块放手上失败 " + e.Message); }
         }
 
         /// <summary>
@@ -201,10 +181,8 @@ namespace TraitsProbablyFun
                 var byKind = new Dictionary<string, List<GameItem>>();
                 var kinds = new Dictionary<string, MaterialCompactorHelper.Kind>();
 
+                // 2026-12-22 owner：只对**地面**的可压材料做压块；手上/背包不参与（避免把玩家手上的东西吞掉）。
                 GatherPackable(bag, byKind, kinds);
-                var hands = Hands();
-                for (int i = 0; i < hands.Count; i++) GatherPackable(hands[i], byKind, kinds);
-                try { if (entry.afterhourPocketSlotInvBackpack != null) GatherPackable(entry.afterhourPocketSlotInvBackpack, byKind, kinds); } catch { }
 
                 foreach (var kv in byKind)
                 {
@@ -226,6 +204,7 @@ namespace TraitsProbablyFun
             {
                 var it = inv.childItems[i];
                 if (it == null) continue;
+                if (IsProtectedLoot(it)) continue;      // 同上：储藏处本体/内容物不参与压块
                 MaterialCompactorHelper.Kind kind = null;
                 try { kind = MaterialCompactorHelper.KindOfMaterial(it.identifier); } catch { }
                 if (kind == null) continue;
@@ -234,6 +213,24 @@ namespace TraitsProbablyFun
                 byKind[kind.materialId].Add(it);
                 kinds[kind.materialId] = kind;
             }
+        }
+
+        /// <summary>
+        /// 2026-12-22 玩家「粉红战车」：拾荒无人机把「隐匿储藏处」塞进手里（不可移动；拿回家会随存档走）。
+        /// 判据用原版三个：储藏处本体、藏在储藏处里的东西、以及任何 display-only（不可交互/不可移动）物品。
+        /// 三者任一命中都不参与「地面 → 手上」的分流与压块。
+        /// </summary>
+        private static bool IsProtectedLoot(GameItem it)
+        {
+            try
+            {
+                if (it == null) return true;
+                if (HiddenStashHelper.IsStash(it)) return true;
+                if (HiddenStashHelper.IsInStash(it)) return true;
+                if (GeneralHelper.IsDisplayOnly(it)) return true;
+            }
+            catch { }
+            return false;
         }
 
         private static void CompactOne(GameGridInventory bag, MaterialCompactorHelper.Kind kind, GameItem it)
@@ -278,11 +275,10 @@ namespace TraitsProbablyFun
                     if (!HasRoomOnGround()) { _nextAutoAt = Time.time + AutoInterval; return; }
                     _nextAutoAt = Time.time + AutoInterval;
 
-                    var before = SnapshotBag();
                     ScavHelper.ScavengeDumpingGrounds();
-                    // owner 2026-12-22：**先压块、再分流**（以前先分流到手里，压块只扫地面，手里的材料就漏了）。
+                    // owner 2026-12-22：只压块；压好的块直接放手上（分流逻辑已整段删除）。
                     CompactFirst();
-                    RouteNewLoot(before);
+                    PlaceBlocksInHands();
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：自动拾荒失败 " + e.Message); }
             }

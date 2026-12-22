@@ -162,6 +162,9 @@ namespace TraitsProbablyFun
         /// 且身上仍有 dsp_silvertongue 时才删；其余一律保留。
         ///
         /// 幂等键：dsp_migration_silvertongue_v1（每档跑一次，纯 ModData 判重，跨进程/换档都成立）。
+        /// ⚠ 技术债 MD-03（2026-12-22）：这个键**只在真正做完才落**。读档未就绪（PlayerStore /
+        /// startingPerks 还是 null）与任何异常都不落键 ⇒ 下次读档重试；重试本身幂等
+        /// （身上已无 dsp_silvertongue 时会走「无需处理」分支再落键）。
         /// </summary>
         private class RemoveStraySilvertongue : IMigration
         {
@@ -191,7 +194,10 @@ namespace TraitsProbablyFun
                     var store = PlayerStore.Instance;
                     if (store == null || store.startingPerks == null)
                     {
-                        ModData.SetBool(DoneKey, true);
+                        // ⚠ 技术债 MD-03（2026-12-22）：这里以前就落 DoneKey —— 读档还没就绪
+                        // （PlayerStore.startingPerks 尚未反序列化）会把「清理油嘴滑舌」永久放弃，
+                        // 那个老档就再也清不掉了。未就绪 = 这次什么也没做，**不落键**，下次读档重试。
+                        DiagSwitch.Log("老档迁移[油嘴滑舌]：PlayerStore 还没就绪，本次不动、保持可重试（" + reason + "）");
                         return;
                     }
 
@@ -216,7 +222,9 @@ namespace TraitsProbablyFun
                 catch (Exception e)
                 {
                     Debug.LogWarning(Plugin.LogTag + " 老档迁移[油嘴滑舌]：失败 " + e.Message);
-                    try { ModData.SetBool(DoneKey, true); } catch { }
+                    // ⚠ 技术债 MD-03（2026-12-22）：异常分支以前也落 DoneKey —— 一次偶发异常
+                    // （比如 RemovePerk 撞上读档未就绪）就等于永久放弃这条清理。异常 = 没做完，
+                    // 不落键，下次读档重试；重复跑是幂等的（见下）。
                 }
             }
         }

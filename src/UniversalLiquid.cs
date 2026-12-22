@@ -131,6 +131,30 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 这条委托链里是否已经挂着 <paramref name="ours"/>（逐个子调用比较）。
+        /// 照 `BuiltOnDump.cs:283-290` 的 `HasOurCallback` 写法：先 `ReferenceEquals`（我们的包装器是
+        /// `static readonly` 单例，正常情况必然同引用），再退回 `Equals`（target + method 相同也算）。
+        /// 用 `GetInvocationList()` 而不是直接比较整条链：链上还挂着原版/别的 mod 的订阅者，
+        /// 整条链的引用永不相等，只有逐个订阅者比才问得出「我们的那一份在不在」。
+        /// </summary>
+        private static bool HasCallback(Delegate chain, Delegate ours)
+        {
+            if (chain == null || ours == null) return false;
+            try
+            {
+                var list = chain.GetInvocationList();
+                for (int i = 0; i < list.Length; i++)
+                {
+                    var one = list[i];
+                    if (one == null) continue;
+                    if (ReferenceEquals(one, ours) || one.Equals(ours)) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
         private static readonly Func<GameItem, GameItem, bool> _mayStable = (s, t) =>
         {
             for (int i = 0; i < _mayImpl.Count; i++)
@@ -256,7 +280,10 @@ namespace TraitsProbablyFun
         /// `Tag` 是存档字段、能跨天存活，但我们换天会先摘 tag 再 `Apply` 重挂；
         /// 若这一瓶当天**并没有被重建**（委托还在），重挂就会让 `Delegate.Combine` 叠第二次 ——
         /// `onThisTargetItemFunc` 是 `Action`（不像 may/can 走 OR 归约）⇒ **用一次工具触发两次**。
-        /// 所以按**实例**记录，挂过的实例直接跳过。
+        /// ⚠ DEL-1（2026-12-22）：这个集合**已经不再参与判重**（`ResetSession` 会 Clear，读档后就空了，
+        ///   靠它判重等于没判）。真判重改由 `HasCallback` 直接看字段上的委托链，见 `Apply`。
+        ///   现在它只剩两件小事：给 `SweepOwned` 一个「本进程挂过、别再摘 tag 折浪费」的捷径，
+        ///   以及仍然按实例记账（换档 Clear 清掉，顺带解决旧档实例的持有泄漏）。
         /// </summary>
         private static readonly HashSet<GameItem> _attached = new HashSet<GameItem>();
 
@@ -265,7 +292,9 @@ namespace TraitsProbablyFun
         /// Equals/GetHashCode ⇒ 按**引用**比较。换档后旧档那些实例被永久持有（连同委托闭包与旧档
         /// 物品图），新档实例是新对象也不会误命中 —— 纯粹是持续泄漏。
         /// 挂进 `Plugin` 的读档入口（与 WildRation / Vanessa / TheyreMillions / Byproduct /
-        /// MutualChoice 同一排）。真正的幂等靠物品上的 `Tag`（存档内持久），清集合不会导致重复 Combine。
+        /// MutualChoice 同一排）。真正的幂等靠**物品字段上那条委托链**（`HasCallback`，读档后委托本就不
+        /// 存档、新实例自然没有），清集合不会导致重复 Combine —— 2026-12-22 修 DEL-1 之前这里的说法是
+        /// 「靠物品上的 Tag」，而 Tag 与「委托在不在」根本不同步，读档后正是它放行了第二次 Combine。
         /// </summary>
         internal static void ResetSession()
         {
@@ -275,7 +304,10 @@ namespace TraitsProbablyFun
             try { _tries = 0; } catch { }
         }
 
-        /// <summary>把四个工具的用法并到一瓶努特加上（幂等，靠 <see cref="Tag"/> + `_attached` 双保险）。</summary>
+        /// <summary>
+        /// 把四个工具的用法并到一瓶努特加上。幂等性靠**对字段自身委托链的引用比较**
+        /// （<see cref="HasCallback"/>），与内存集合 / 存档 tag 的生命周期都解耦。
+        /// </summary>
         internal static void Apply(GameItem item)
         {
             if (!Active) return;
@@ -283,8 +315,26 @@ namespace TraitsProbablyFun
             try
             {
                 if (!string.Equals(item.identifier, NudkaId, StringComparison.Ordinal)) return;
-                if (item.IsTag(Tag) && _attached.Contains(item)) return;   // 本实例已挂过：绝不再 Combine
-                EnsureDelegates();
+
+                // ⚠ DEL-1（2026-12-22）重复挂载：旧守卫 `item.IsTag(Tag) && _attached.Contains(item)` 里
+                //   tag 那一半**恒真**（下面自己就会 EnableTag），实际只由内存集合 `_attached` 说了算；
+                //   而 `ResetSession()`（读档入口，Plugin.cs:464）会 `_attached.Clear()` ⇒ 紧接着
+                //   `SweepOwned("读档")`（Plugin.cs:597）对同一批实例先 DisableTag 再 Apply，守卫放行 ⇒
+                //   三件套被**第二次** `Delegate.Combine`，`onThisTargetItemFunc` 是 `Action` 多播
+                //   （不像 may/can 走 OR 归约）⇒ 一次工具使用触发两次（双扣材料 / 双倍效果）。
+                //   修法：直接问「这瓶的 on 链里有没有我们那个稳定包装器」。委托不进存档 ⇒ 读档重建的
+                //   新实例必然没有（照挂），没被重建的旧实例必然有（拒绝重挂），不再依赖任何会过期的缓存。
+                //   以 `onThisTargetItemFunc` 为准：只有它重复订阅会真的触发两次（may/can 是只读谓词，
+                //   重复订阅只会被 `AnyTrue` 短路，没有副作用）。
+                EnsureDelegates();   // 先补齐（放在判重之前，否则已挂过的实例会失去每日补挂迟到的工具的机会）
+                if (HasCallback(item.onThisTargetItemFunc, _onStable))
+                {
+                    // 已挂过：绝不重复 Combine。tag 只当「这瓶已并入过」的线索用，SweepOwned 可能刚摘掉它，
+                    // 这里补回去（EnableTag 幂等），免得线索与事实长期不一致。
+                    try { if (!item.IsTag(Tag)) item.EnableTag(Tag); } catch { }
+                    try { _attached.Add(item); } catch { }
+                    return;
+                }
                 if (!_built) return;
 
                 item.EnableTag(Tag);

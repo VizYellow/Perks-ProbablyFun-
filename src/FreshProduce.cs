@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 
@@ -17,8 +18,22 @@ namespace TraitsProbablyFun
     ///     `chilled` 词条（冷藏 +20）。要让「非加工鱼/肉/蔬果」真的进入冷藏状态，必须把这类
     ///     食物也纳入 IsChillable（否则它们只能放进格子，永远拿不到冷藏效果）。
     ///   · `chilled` 词条是平值 +20（`MachineFridge.CreateChilledFeature`），没有百分比字段；
-    ///     所以 15% 冷藏加价在 `GameItem.GetNegociatedValue` / `GameItem.GetCurrentValue` 两个
-    ///     价格出口上做 Postfix（与 TobaccoTax 同一套深度守卫），且只对带 `chilled` 的生鲜生效。
+    ///     所以 15% 冷藏加价只能在价格出口上做。
+    ///
+    /// ② 的挂点：`GameItem.ComposeItemValue(long totalBaseValue, long innateMult, long marketMult,
+    ///   long eventMult, double finalFactor, int miscValue)` —— 私有实例方法，稳定版 dump
+    ///   `GameItem.cs:1825`。三个价格出口全都走它，且**每件物品在每个出口上只算一次自身项**：
+    ///     · `GetNegociatedValue()`      :1873（本件）
+    ///     · `GetCurrentValue(...)`      :1929（本件；子物在 `GetCurrentChildValue` → `:2033`
+    ///       以 `withChild:false` 进入自己的 GetCurrentValue，即各自算各自）
+    ///     · `GetRefreshedValue()`       :1986（`FindAllChildItems()` + this 逐个 compose）
+    ///   ⇒ 天然逐件计价：容器里的生鲜各拿各的 15%；生鲜本身当容器时也**不会**把 1.15 放大到
+    ///     非生鲜子物（父项 compose 只含自身 unitValue，子值在 `+ (itemMiscValue - num)` 里平加）。
+    ///
+    ///   ⚠ 2026-12-22 整改（F-02）：旧实现是 Postfix 挂**公开出口** `GetNegociatedValue` /
+    ///     `GetCurrentValue`，靠共享深度守卫 `_priceDepth` 只在最外层加一次，导致
+    ///     ① 容器内的生鲜永远拿不到 15%（内层被守卫跳掉）；② 生鲜当容器时 1.15 被放大到
+    ///     非生鲜子物。现改为挂 `ComposeItemValue` 并整段删除旧的深度守卫，避免双重加价。
     ///
     /// 「非加工」判据：有 MEAT_FOOD_TAG / MEAT_TYPE_TAG（鱼、肉），或蔬果 id / 可食用作物标签；
     /// 同时排除 PROCESSED_FOOD 类型、CANNED_FOOD_TAG、cooked 标签。
@@ -88,6 +103,12 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
+        private static long AddColdMarkup(long value)
+        {
+            if (value <= 0) return value;
+            return value + (long)Math.Round(value * ColdMarkupPercent / 100.0, MidpointRounding.AwayFromZero);
+        }
+
         // ---------------------------------------------------------------- ① 所有食物可入冰箱
         // 原版 MayZoneAcceptItem 还会要求「已拥有」、拒绝 MACHINE/STORAGE 和 wine_bottle；
         // 这里只在原版返回 false 时补一个「是 FOOD → 可以放」。
@@ -128,65 +149,92 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ---------------------------------------------------------------- ② 15% 冷藏加价
-        // ⚠ 两个价格出口会互相递归（GetNegociatedValue → GetCurrentValue 等），必须用共享深度守卫，
-        //   只在最外层加一次；否则同一件东西会被反复 ×1.15（与 TobaccoTax 的教训相同）。
-        private static int _priceDepth;
+        // ---------------------------------------------------------------- ② 15% 冷藏加价（挂 ComposeItemValue）
+        // 目标签名：private long GameItem.ComposeItemValue(long, long, long, long, double, int)。
+        // 只在这里找一次方法（唯一反射点）：typeof(GameItem) 是字面量类型，参数类型全是显式 typeof，
+        // 扫描器判为可静态解析（`ldtoken` → Assembly-CSharp），不会算 reflection-external。
+        // 方法不存在时只打 WARN 并跳过，绝不抛异常（OnEnable 里抛异常会整包判 Init failed）。
+        private static bool _installed;
 
-        private static void EnterPrice() { _priceDepth++; }
+        internal static bool Installed => _installed;
 
-        private static bool IsTopLevelPrice() { return _priceDepth == 1; }
-
-        private static long AddColdMarkup(long value)
+        private static MethodInfo ResolveComposeItemValue()
         {
-            if (value <= 0) return value;
-            return value + (long)Math.Round(value * ColdMarkupPercent / 100.0, MidpointRounding.AwayFromZero);
-        }
-
-        [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue))]
-        internal static class NegotiatedValuePatch
-        {
-            private static void Prefix() { EnterPrice(); }
-
-            private static void Postfix(GameItem __instance, ref long __result)
+            try
             {
-                try
-                {
-                    if (!IsTopLevelPrice()) return;
-                    if (!Active || __instance == null) return;
-                    if (!IsFreshCategory(__instance) || !IsChilled(__instance)) return;
-                    __result = AddColdMarkup(__result);
-                }
-                catch { }
+                return AccessTools.Method(typeof(GameItem), "ComposeItemValue",
+                    new[] { typeof(long), typeof(long), typeof(long), typeof(long), typeof(double), typeof(int) });
             }
-
-            private static void Finalizer()
+            catch (Exception e)
             {
-                if (_priceDepth > 0) _priceDepth--;
+                DiagSwitch.Warn(Plugin.LogTag + " 生鲜冷藏加价：解析 GameItem.ComposeItemValue 失败 " + e.Message);
+                return null;
             }
         }
 
-        [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetCurrentValue))]
-        internal static class CurrentValuePatch
+        /// <summary>启动自检：目标方法找得到返回 true，否则 WARN 并返回 false（供 OnEnable 打一行）。</summary>
+        internal static bool SelfCheck()
         {
-            private static void Prefix() { EnterPrice(); }
-
-            private static void Postfix(GameItem __instance, ref long __result)
+            var m = ResolveComposeItemValue();
+            if (m == null)
             {
-                try
+                DiagSwitch.Warn(Plugin.LogTag + " 生鲜冷藏加价自检：**找不到** GameItem.ComposeItemValue"
+                          + "（函数签名变了？15% 冷藏加价本条不生效，冰箱收纳/可冷藏两项不受影响）");
+                return false;
+            }
+            DiagSwitch.Log(Plugin.LogTag + " 生鲜冷藏加价自检：GameItem.ComposeItemValue 找到"
+                      + "（private 实例方法，返回 " + m.ReturnType.Name + "）");
+            return true;
+        }
+
+        /// <summary>幂等安装：由 Plugin.OnEnable 调用（只挂一次，失败下次还能重试）。</summary>
+        internal static void Install()
+        {
+            if (_installed) return;
+
+            var target = ResolveComposeItemValue();
+            if (target == null)
+            {
+                // 方法不存在 / 签名不符 → 跳过，不影响其它补丁（不抛异常）。
+                DiagSwitch.Warn(Plugin.LogTag + " 生鲜冷藏加价：ComposeItemValue 不可用，本次不挂（其余功能正常）");
+                return;
+            }
+
+            try
+            {
+                // ⚠ `new HarmonyMethod((MethodInfo)null)` 会在 Harmony 内部直接炸，取不到就先判空。
+                var mi = typeof(FreshProduce).GetMethod(nameof(ComposeItemValuePostfix),
+                    BindingFlags.Static | BindingFlags.NonPublic);
+                if (mi == null)
                 {
-                    if (!IsTopLevelPrice()) return;
-                    if (!Active || __instance == null) return;
-                    if (!IsFreshCategory(__instance) || !IsChilled(__instance)) return;
-                    __result = AddColdMarkup(__result);
+                    DiagSwitch.Warn(Plugin.LogTag + " 生鲜冷藏加价：找不到补丁方法 ComposeItemValuePostfix（改名了？），本次跳过");
+                    return;
                 }
-                catch { }
-            }
 
-            private static void Finalizer()
-            {
-                if (_priceDepth > 0) _priceDepth--;
+                new Harmony(Plugin.HarmonyId).Patch(target, postfix: new HarmonyMethod(mi));
+                _installed = true;       // 只有真的挂上才算完成
+                DiagSwitch.Log(Plugin.LogTag + " 生鲜冷藏加价：已挂 GameItem.ComposeItemValue（逐件计价）");
             }
+            catch (Exception e)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 生鲜冷藏加价：挂补丁失败（下次再试）" + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 每件物品每次进入自身 compose 时跑一次（`__instance` 就是那件物品）。
+        /// 只对「非加工鱼/肉/蔬果 + 已冷藏」加 15%，且只加在正数上。
+        /// </summary>
+        private static void ComposeItemValuePostfix(GameItem __instance, ref long __result)
+        {
+            try
+            {
+                if (!Active || __instance == null) return;
+                if (!IsFreshCategory(__instance)) return;
+                if (!IsChilled(__instance)) return;
+                __result = AddColdMarkup(__result);   // 内部已挡 value <= 0
+            }
+            catch { }
         }
     }
 }

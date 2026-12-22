@@ -33,7 +33,17 @@ namespace TraitsProbablyFun
         private const string MetKey = "dsp_gathering_met";     // 见过的通缉犯 poster id，逗号分隔（仅诊断/计数）
         private const string DoneKey = "dsp_gathering_done";   // 已经结束（仅举报 / 射击）
 
-        internal static void ResetSession() { }
+        /// <summary>
+        /// 换档复位（2026-12-22 债 SS-3）：`ReportPatch._reported` / `ShotPatch._shotAt` 持有的是
+        /// **商店实体**（`StoreClient` / `StoreClientInstance`），同进程换档后旧实例还被 static 引用
+        /// → 上一档的举报快照会被当成这一档的。两个都只是「单次调用内的快照」（用完即清），
+        /// 复位没有副作用；`ShotPatch._installed` 是「补丁只装一次」的锁，**不能**清。
+        /// </summary>
+        internal static void ResetSession()
+        {
+            try { ReportPatch.ResetSession(); } catch { }
+            try { ShotPatch.ResetSession(); } catch { }
+        }
 
         private static bool IsDone()
         {
@@ -137,6 +147,9 @@ namespace TraitsProbablyFun
         {
             private static StoreClient _reported;
 
+            /// <summary>换档复位（见 <see cref="GatheringStorm.ResetSession"/>）：快照里是商店实体，换档后作废。</summary>
+            internal static void ResetSession() { _reported = null; }
+
             private static void Prefix()
             {
                 _reported = null;
@@ -211,6 +224,12 @@ namespace TraitsProbablyFun
             //     currentClientInstance 也可能换人，于是 Postfix 拿到的根本不是刚被射的那个人。
             //   现在：Prefix 先把「刚被射的客户」抄下来，Postfix 只用这份快照。
             private static StoreClientInstance _shotAt;
+
+            /// <summary>
+            /// 换档复位（见 <see cref="GatheringStorm.ResetSession"/>）：快照里是商店实体，换档后作废。
+            /// `_installed` 是「补丁只装一次」的锁，**不动**。
+            /// </summary>
+            internal static void ResetSession() { _shotAt = null; }
 
             private static void Prefix()
             {

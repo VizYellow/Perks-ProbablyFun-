@@ -429,7 +429,7 @@ namespace TraitsProbablyFun
         private static int _lastConsumedFrame = -1;
 
         /// <summary>
-        /// 给一张营养片挂「可以拖到水龙头上做改造」的两个委托（幂等，按**实例**去重）。
+        /// 给一张营养片挂「可以拖到水龙头上做改造」的三个委托（幂等：按**委托链引用比较**去重）。
         /// 由 `HydroNutrientTablet` 在物品创建时调用；照 UniversalLiquid 给努特加挂用法的那套写法。
         /// </summary>
         internal static void AttachTabletHooks(GameItem tablet)
@@ -441,7 +441,15 @@ namespace TraitsProbablyFun
                 bool isTablet = string.Equals(tablet.identifier, NutrientTabletId, StringComparison.Ordinal);
                 bool isBottle = string.Equals(tablet.identifier, NutrientBottleId, StringComparison.Ordinal);
                 if (!isTablet && !isBottle) return;
-                if (_tabletHooked.Contains(tablet)) return;
+                // ⚠ 2026-12-22 P2 技术债（DEL-2）：这里原先只有 `if (_tabletHooked.Contains(tablet)) return;`
+                //   这一道判重，而 `ResetSession()` 会 `_tabletHooked.Clear()`（:2921 一带）。
+                //   读档 / 换天后 `SweepTablets` 再扫到**同一片实例**时，`Contains` 已经放行 ⇒ 旧的
+                //   `Delegate.Combine` 再叠一份 ⇒ `onThisTargetItemFunc` 里出现两份 `_tabletOn`
+                //   ⇒ 一次拖拽 `ConsumeTablet` 跑两遍，连扣两张营养片。
+                //   现在判重下沉到下面的 `AddUnique`（对委托链 `GetInvocationList()` 逐项比较）。
+                //   `_tabletCan`/`_tabletOn` 由 `_tabletBuilt` 只建一次、之后从不重新赋值 ⇒ 字段里
+                //   始终是**同一个委托实例**（无捕获静态 lambda），`Delegate.Equals` 按「目标 + 方法」
+                //   比对必然命中，所以不需要为了可比对把它改成具名方法。
                 if (!_tabletBuilt)
                 {
                     // 落点放宽（#29 玩家 Boomerl4「营养片放不进去」）：水龙头**和**水培纸条都算改造目标。
@@ -460,9 +468,10 @@ namespace TraitsProbablyFun
                 //   `CanTarget` 读 `canThisTargetItemFunc`（:1059）。只挂 can 不挂 may 时，
                 //   `MayTarget` 恒为 false（哑委托默认值）⇒ `false && can` = false ⇒ **根本拖不到龙头上**。
                 //   对照 `UniversalLiquid.Apply`（UniversalLiquid.cs:159-161）给努特加挂的也是这三个。
-                tablet.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(tablet.mayThisTargetItemFunc, _tabletCan);
-                tablet.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(tablet.canThisTargetItemFunc, _tabletCan);
-                tablet.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(tablet.onThisTargetItemFunc, _tabletOn);
+                tablet.mayThisTargetItemFunc = AddUnique(tablet.mayThisTargetItemFunc, _tabletCan);
+                tablet.canThisTargetItemFunc = AddUnique(tablet.canThisTargetItemFunc, _tabletCan);
+                tablet.onThisTargetItemFunc = AddUnique(tablet.onThisTargetItemFunc, _tabletOn);
+                // 只作「本会话补挂过哪些实例」的记账 + 换档时清理旧存档死引用；**不再是判重依据**。
                 _tabletHooked.Add(tablet);
             }
             catch { }
@@ -597,8 +606,12 @@ namespace TraitsProbablyFun
                     && !string.Equals(item.identifier, NutrientBottleId, StringComparison.Ordinal)) return false;
                 if (seen != null && !seen.Add(item)) return false;
                 if (_tabletHooked.Contains(item)) return false;
+                // ⚠ 2026-12-22 DEL-2 配套：判重下沉到 `AddUnique` 后，`_tabletHooked` 清空过再扫到的
+                //   同一片实例也会**走到**这里（以前被 :599 的 Contains 挡掉），所以「这次是不是真的
+                //   挂上了」不能再看集合，改成看委托链有没有变（`AddUnique` 无改动时原样返回同一对象）。
+                var before = item.onThisTargetItemFunc;
                 AttachTabletHooks(item);
-                return _tabletHooked.Contains(item);
+                return !ReferenceEquals(before, item.onThisTargetItemFunc);
             }
             catch { return false; }
         }

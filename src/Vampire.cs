@@ -569,8 +569,17 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>把全店所有物品上的吸血鬼惩罚特征摘掉（治愈时用；与 ApplyOne 的清理同源）。</summary>
-        private static void StripPenaltyFeatures()
+        /// <summary>
+        /// 把全店所有物品上的吸血鬼惩罚特征（只剩自家 <see cref="FeatureBuy"/> / <see cref="FeatureSell"/>）
+        /// 摘掉，与 ApplyOne 的清理同源。**不判 `Active`**：这条必须在特质已被摘掉之后也能跑
+        /// （`Active == false` 正是它的主要调用场景），否则等于没写。
+        ///
+        /// 调用方：
+        ///   · <see cref="CureAddiction"/> —— 连续 14 天不熬夜治愈；
+        ///   · <see cref="MindReprogrammerCompat.PerkRemovedPatch"/> —— 心灵重编程器摘掉 `dsp_vampire`
+        ///     （TR-01，2026-12-22：`ApplyOne` 首句 `!Active` 提前 return，清理分支进不去 ⇒ 特征永久残留）。
+        /// </summary>
+        internal static void StripPenaltyFeatures()
         {
             try
             {

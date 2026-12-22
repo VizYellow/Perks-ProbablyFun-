@@ -5,7 +5,7 @@ dsp_distributor_description,在跟随导师训练期间，你深耕于经营自�
 dsp_distributor_tag,更多特质：可能是神人
 # Starting perks
 dsp_wanderlust_name,漫游癖
-dsp_wanderlust_description,"如果闭店时还有至少一名顾客在排队，你可以在夜间活动额外行动一次。\n只要有剩余的夜间行动次数，你就不会流失顾客。\n不再因闭店时仍有顾客而收到二次确认提示。"
+dsp_wanderlust_description,"如果闭店时还有至少一名顾客在排队，你可以在夜间活动额外行动一次。\n只要有剩余的夜间活动次数，你就不会流失顾客。\n不再因闭店时仍有顾客而收到二次确认提示。"
 dsp_smelting_name,冶炼
 dsp_smelting_description,开局自带1个带有高炉模组的破旧熔炉和6份废金属。
 dsp_ecommerce_name,电商
@@ -18,7 +18,7 @@ dsp_no_trash_name,走私垃圾桶
 dsp_no_trash_description,垃圾桶被改造为走私暗格。你可以选择是否让清洁服务清除垃圾桶中的物品。
 dsp_former_assistant_name,前助理
 dsp_former_assistant_discount_name,前助理
-dsp_former_assistant_description,初始解锁杰克逊投资I。你在和杰克逊博士交易时获得10%的交易奖励。\n每3天一次，你可以通过电话联系博士上门交易。
+dsp_former_assistant_description,初始解锁杰克逊投资I。你在和杰克逊博士交易时获得10%的交易收益。\n每3天一次，你可以通过电话联系博士上门交易。
 dsp_former_assistant_contact,杰克逊博士
 dsp_former_assistant_bonus_buy,前助理
 dsp_former_assistant_bonus_sell,前助理
@@ -48,10 +48,10 @@ dsp_selfbuilt_dispute_choice,处理房产纠纷（{0}）
 dsp_selfbuilt_dispute_poor,现金不足 {0}，未能处理房产纠纷。
 dsp_cellar_name,天然酒窖
 dsp_wild_favor_description,"开局解锁王尔德的电话并获得300点王尔德的恩惠。"
-dsp_wild_favor_name,王尔德的人情
+dsp_wild_favor_name,王尔德的恩惠
 dsp_cellar_description,酿酒的过程减少1天，酿好的酒会陈化3天。
 dsp_stable_partnership_name,稳定合作
-dsp_stable_partnership_description,所有经销商会在周二、周五上门，而非通过电话预定。你可以通过电话改变预约状态。
+dsp_stable_partnership_description,所有供货商会在周二、周五上门，而非通过电话预定。你可以通过电话改变预约状态。
 dsp_stable_partnership_phone_bye,没事了。
 dsp_stable_partnership_phone_order,我要订货。
 dsp_sp_option_stop,停止订购
@@ -85,7 +85,7 @@ dsp_mortgage_name,房贷
 dsp_no_questions_name,莫问来路
 dsp_no_questions_description,移除所有物品的赃物和违禁品标签。移除搜查。\n本存档不能完成“干净的手”成就。
 dsp_share_cigarette_name,有烟同享
-dsp_share_cigarette_description,你可以和顾客分享一包烟来获得5%交易奖励并增加20%的顾客预算。\n正品烟会提供两倍于赝品的好处。
+dsp_share_cigarette_description,你可以和顾客分享一包烟来获得5%交易收益并增加20%的顾客预算。\n正品烟会提供两倍于赝品的好处。
 dsp_share_cigarette_bonus_buy,有烟同享
 dsp_share_cigarette_bonus_sell,有烟同享
 dsp_share_cigarette_no_customer,先接待一位顾客，再分享香烟。
@@ -101,15 +101,15 @@ dsp_distributor_supplies_1,额外四位独特供货商的电话
 dsp_distributor_supplies_2,解锁每个主要职业时，会获得对应供货商电话
 dsp_distributor_supplies_5,400点王尔德的恩惠
 dsp_distributor_supplies_4,额外设备（储藏区）
-dsp_better_broker_name,负责的掮客
+dsp_better_broker_name,靠谱中间人
 dsp_better_broker_description,市场委托和顾客更倾向于购买你拥有的大宗物品，尤其是在交租日。
 dsp_notorious_villain_name,知名恶棍
-dsp_notorious_villain_description,开局时每个负面特质使你额外获得60信用点。\n本特质被视为负面特质。
+dsp_notorious_villain_description,开局时每个负面特性使你额外获得60信用点。\n本特性被视为负面特性。
 dsp_cyberpsychosis_name,赛博精神病
-dsp_cyberpsychosis_description,初始特性槽位上限增加3个。\n开局时，移除本特质并获得随机点数为1点的负面特质。
+dsp_cyberpsychosis_description,初始特性槽位上限增加3个。\n开局时，移除本特性并获得随机点数为1点的负面特性。
 dsp_no_trash_janitor_1,我知道你对垃圾桶做了点手脚。
 dsp_no_trash_janitor_2,严格来说，当垃圾桶用来装货的时候，它就不再是垃圾桶了。
-dsp_no_trash_janitor_3,一码归一码，所以我们不会清理你的"垃圾桶"，你被准许自行打扫卫生。
+dsp_no_trash_janitor_3,"一码归一码，所以我们不会清理你的""垃圾桶""，你被准许自行打扫卫生。"
 dsp_no_trash_janitor_4,不过，如果你希望加入地下交易的话，我们仍然欢迎。
 dsp_underground_trade_name,地下交易服务
 dsp_snack_addiction_name,零食成瘾
@@ -123,11 +123,11 @@ dsp_trashcan_name_notrash,“垃圾桶”
 dsp_trashcan_desc_notrash,这其实是个暗格而非垃圾桶，条子看不到里面的东西。
 dsp_trashcan_desc_ondump,这个垃圾桶根本没有底，放进去的物品会立刻掉到垃圾倾倒场的地面。但你可以在过夜前取回。
 dsp_opening_bonus_name,开门红
-dsp_opening_bonus_description,获得7%的交易奖励，每天减少1%。\n本特质在提供的交易奖励为0时移除。
+dsp_opening_bonus_description,获得7%的交易收益，每天减少1%。\n本特性在提供的交易收益为0时移除。
 dsp_opening_bonus_bonus_buy,开门红
 dsp_opening_bonus_bonus_sell,开门红
 dsp_byproduct_name,厂商副业
-dsp_byproduct_description,在成功交易后，所有厂商会携带和主营业务相似的物品再来一次。\n这些物品的总价值会随天数提升且总是批发价。
+dsp_byproduct_description,在成功交易后，所有供货商会携带和主营业务相似的物品再来一次。\n这些物品的总价值会随天数提升且总是批发价。
 dsp_byproduct_wholesale,批发价
 dsp_byproduct_return_brewer,代表让我把余货也送过来，您看看吧。
 dsp_byproduct_return_chemist,顺手做的，来点？
@@ -163,13 +163,13 @@ dsp_meeting_room_description,你的主物品栏减少两行。
 dsp_huge_storage_name,巨大仓储
 dsp_huge_storage_description,主物品栏的尺寸从24×10增大为25×11。
 dsp_rat_infestation_name,鼠患
-dsp_rat_infestation_description,清洁服务的费用提高10信用点。每天你的主物品栏中会出现大量的……老鼠屎。\n你可以在夜间服务中聘请捕鼠人来移除这一特质。
+dsp_rat_infestation_description,清洁服务的费用提高10信用点。每天你的主物品栏中会出现大量的……老鼠屎。\n你可以在夜间服务中聘请捕鼠人来移除这一特性。
 dsp_cold_shop_name,冷品店
 dsp_cold_shop_description,开局获得1个破旧的冰箱、5瓶红魔鬼啤酒和1盒贝氏香草冰淇淋。
 dsp_fresh_produce_name,生鲜
 dsp_fresh_produce_description,所有食物可以被放入冰箱。非加工的鱼、肉和蔬果类食物会受到15%冷藏加价。
 dsp_godzilla_name,哥斯拉
-dsp_godzilla_description,每天一次，食用核废料令你可以执行额外3次夜间行动。\n每周一，企业废弃物管理员会携带1罐核废料上门。
+dsp_godzilla_description,每天一次，食用核废料令你可以执行额外3次夜间活动。\n每周一，企业废弃物管理员会携带1罐核废料上门。
 dsp_godzilla_menu,食用
 dsp_godzilla_eaten,你咽下一罐核废料，今晚格外亢奋
 dsp_godzilla_already,今天已经吃过核废料了
@@ -179,7 +179,7 @@ dsp_godzilla_delivery,企业废弃物管理员送来一罐核废料，倒贴你1
 dsp_service_exterminator,捕鼠人
 dsp_rat_infestation_removed,捕鼠人解决了老鼠~你尽量不去想昨夜被上蹿下跳的老鼠碰碎的水杯。
 dsp_strict_crackdown_name,严厉追查
-dsp_strict_crackdown_description,不再出现腐败警察。赃物热度消退速度减半。
+dsp_strict_crackdown_description,不再出现腐败警察。赃物热度下降速度减半。
 dsp_never_empty_handed_name,贼不走空
 dsp_never_empty_handed_description,如果离开一个地点时至少有一个空口袋，你会获得15信用点。
 dsp_never_empty_log,空手而归，顺手摸到15信用点
@@ -190,7 +190,7 @@ dsp_patience_limit_timeout,顾客等得不耐烦了
 dsp_hero_history_name,英雄史观
 dsp_hero_history_description,和知名人物交易会获得双倍声望。
 dsp_gathering_storm_name,风云际会
-dsp_gathering_storm_description,大大提升通缉犯出现的概率。\n本特质在举报或射击任意一名通缉犯时移除。
+dsp_gathering_storm_description,大大提升通缉犯出现的概率。\n本特性在举报或射击任意一名通缉犯时移除。
 dsp_gathering_done,风云际会：通缉犯的动静渐渐平息了
 dsp_former_geologist_name,前地质学家
 dsp_former_geologist_description,你可以尝一口任意物质来判断其成分。
@@ -203,7 +203,7 @@ dsp_godzilla_visit_offer,一罐核废料，收下的话我倒贴你100信用点�
 dsp_godzilla_visit_buy,成交，罐子归我。
 dsp_foreknowledge_when_today,今天
 dsp_foreknowledge_when_tomorrow,明天
-dsp_foreknowledge_when_after, 天后
+dsp_foreknowledge_when_after," 天后"
 dsp_foreknowledge_price_tag,价格
 dsp_foreknowledge_price_name,价格变动
 dsp_prohibition_name,禁酒令
@@ -215,10 +215,10 @@ dsp_blood_donor_description,你可以在配给站献血来获得一个血袋，�
 dsp_force_open_name,暴力破拆
 dsp_force_open_description,你可以用等离子切割机或撬棍强行打开物资箱。\n使用撬棍会将撬棍损毁，但破坏的内部物品更少。
 dsp_vendetta_name,仇家
-dsp_vendetta_description,如果不携带武器，你无法进行夜间行动。\n你可以在夜间服务中聘请“专业人士”来移除这一特质。
+dsp_vendetta_description,如果不携带武器，你无法进行夜间活动。\n你可以在夜间服务中聘请“专业人士”来移除这一特性。
 dsp_service_professional,专业人士
 dsp_vendetta_no_weapon,仇家：出门带的背包里没有武器，今晚出不了门。
-dsp_vendetta_removed,仇家：专业人士替你打点好了，这个特质被移除。
+dsp_vendetta_removed,仇家：专业人士替你打点好了，这个特性被移除。
 dsp_blood_donor_menu,献血
 dsp_blood_donor_daily,每日限一次
 dsp_blood_donor_done,献血完成：多了一个血袋，明天会少一个顾客。
@@ -318,7 +318,7 @@ dsp_admirer_poem_40,我愿意是急流，山里的小河，在崎岖的路上、
 dsp_magician_piper_name,魔笛手
 dsp_magician_piper_description,"进入垃圾场时每有一只老鼠你就可以额外进行一次拾荒。（最多5次）\n垃圾场暗格可以加装喂食器且在解锁时会有一对老鼠。"
 dsp_careless_tutor_name,粗心的导师
-dsp_careless_tutor_description,导师忘了给你买报纸，尽管他以为自己买了。你不会收到报纸，事件仍然生效但不在日历中显示。\n你可以在夜间服务中订购报纸来移除这一特质。
+dsp_careless_tutor_description,导师忘了给你买报纸，尽管他以为自己买了。你不会收到报纸，事件仍然生效但不在日历中显示。\n你可以在夜间服务中订购报纸来移除这一特性。
 dsp_service_newspaper_subscription,订购报纸
 dsp_scav_drone_pocket3,口袋#3
 dsp_scav_drone_pocket4,口袋#4
@@ -334,7 +334,7 @@ dsp_water_vending_description,初始自带一台安置于店外的自动售水�
 dsp_lucky_supply_name,幸运补给
 dsp_lucky_supply_description,乔治奥每周都会携带1瓶液体好运和4件完全随机的物品上门交易。
 dsp_thousand_miles_name,千千静听
-dsp_thousand_miles_description,播放音乐时，获得5%交易奖励。
+dsp_thousand_miles_description,播放音乐时，获得5%交易收益。
 dsp_thousand_miles_bonus_buy,音乐中
 dsp_thousand_miles_bonus_sell,音乐中
 dsp_one_for_ten_thousand_name,万众一心
@@ -359,15 +359,15 @@ dsp_phone_bill_half_2,这是剩下的一半。
 dsp_buddy_end_choice_yes,行啊，我来开。
 dsp_buddy_end_choice_no,凭什么是我开？
 dsp_hawaii_training_name,在夏威夷学的
-dsp_hawaii_training_description,开局时获得3个随机特质，它们的特性点数总和为-2。\n优先获得不属于更多特质：可能是神人的特质。
+dsp_hawaii_training_description,开局获得3个随机特性，它们的特性点数总和为-2。\n优先获得不属于本模组的特性。
 dsp_hawaii_announce,在夏威夷学的：获得 {0}
 dsp_paid_training_name,付费深造
-dsp_paid_training_description,初始特性槽位上限增加3个。开局获得648信用点学前贷。\n由于赞助商的广告，本特质显示为正面特质。
+dsp_paid_training_description,初始特性槽位上限增加3个。开局获得648信用点学前贷。\n由于赞助商的广告，本特性显示为正面特性。
 dsp_startrak_name,「星」际迷航
-dsp_startrak_description,减少3个特性槽位。开局时，将获得一套随机强力特质。与其他所有特质互斥。
+dsp_startrak_description,减少3个特性槽位。开局时，将获得一套随机强力特性。与其他所有特性互斥。
 dsp_startrak_announce,星际迷航：开局获得 {0}
 dsp_star_crossed_name,雄星壮志
-dsp_star_crossed_description,每周开始时，获得200信用点并从3个随机特质中选择一个，持续4周。每周会依次获得特质点数为0至-3点的特质。
+dsp_star_crossed_description,每周开始时，获得200信用点并从3个随机特性中选择一个，持续4周。每周会依次获得特性点数为0至-3点的特性。
 dsp_star_crossed_week,雄星壮志：第 {0} 周，+{1} 信用点，获得 {2}
 dsp_theyre_millions_name,百万大军
 dsp_theyre_millions_description,改造体的数量翻倍，但是击杀改造体获得的治安部声望和信用点奖励减半。\n在改造体出现的次日，进入为期一周的改造体狂潮事件。\n纪念2026/11/7本游戏销售量到达100万。
@@ -407,16 +407,16 @@ dsp_preset_next,下页
 dsp_preset_close,关闭
 dsp_preset_row_save,存储
 dsp_preset_row_load,读取
-dsp_perk_search_placeholder,搜索特质（名称 / 说明 / id）…
+dsp_perk_search_placeholder,搜索特性（名称 / 说明 / id）…
 dsp_option_ui_scale,界面放大
-dsp_option_ui_scale_tooltip,放大选特质 / 选专精界面（+15%）。关掉就是原版大小。
+dsp_option_ui_scale_tooltip,放大选特性 / 选专精界面（+15%）。关掉就是原版大小。
 dsp_option_ui_scale_percent,放大百分比
-dsp_option_ui_scale_percent_tooltip,选特质 / 选专精界面的缩放比例（100% = 原版大小）。
+dsp_option_ui_scale_percent_tooltip,选特性 / 选专精界面的缩放比例（100% = 原版大小）。
 dsp_hydro_tt_upgrade,升级：
 dsp_hydro_tt_up_output,输出区（{0}）：{1}/{2}
 dsp_hydro_tt_up_seeds,种子槽（{0}）：{1}/{2}
 dsp_wild_ration_name,王尔德的配给站
-dsp_wild_ration_description,配给券将被兑换为王尔德的恩惠。\n配给站购物使用王尔德的恩惠而非配给券额度。
+dsp_wild_ration_description,食品券将被兑换为王尔德的恩惠。\n配给站购物使用王尔德的恩惠而非食品券额度。
 dsp_service_underground_trade,地下交易
 dsp_service_underground_trade_tooltip,每晚用垃圾桶里的物品进行地下交易。只有开启清洁服务时才能开启。
 dsp_service_underground_trade_hint,需要先开启清洁服务。
@@ -424,9 +424,9 @@ dsp_service_clear_trash,清垃圾
 dsp_service_clear_trash_tooltip,每晚让清洁服务清空垃圾桶里的物品。关闭时暗格里的东西原样保留。
 dsp_service_stable_partnership,稳定合作
 dsp_sunday_name,礼拜日
-dsp_sunday_description,每天会多一名顾客但礼拜日不会有普通顾客上门。\n在礼拜日，你会收到一瓶葡萄酒并拥有幸运儿特质。
+dsp_sunday_description,每天会多一名顾客但礼拜日不会有普通顾客上门。\n在礼拜日，你会收到一瓶葡萄酒并拥有幸运儿特性。
 dsp_career_advice_name,生涯咨询服务
-dsp_career_advice_description,初始特性槽位上限减少1个，因为专业的咨询师为您排除了职业生涯的一切岔路。\n由于赞助商的广告，本特质显示为正面特质。
+dsp_career_advice_description,初始特性槽位上限减少1个，因为专业的咨询师为您排除了职业生涯的一切岔路。\n由于赞助商的广告，本特性显示为正面特性。
 dsp_millions_event_name,改造体狂潮
 dsp_millions_event_desc,改造体大量上门；武器、弹药、护甲 +25%，模组 +50%。
 
@@ -446,12 +446,12 @@ dsp_manifest_destiny_description,获得和天数相等的幸运，至多50。初
 dsp_tokyo_3_name,第三新东京市
 dsp_tokyo_3_description,房租提高一半，房价翻倍。初始获得枪械霓虹灯牌。
 dsp_double_minded_name,摇摆
-dsp_double_minded_description,在奇数日和女性交易时获得5%交易奖励，在偶数日则改为和男性。
+dsp_double_minded_description,在奇数日和女性交易时获得5%交易收益，在偶数日则改为和男性。
 dsp_double_minded_bonus,性别匹配
 dsp_berserker_name,狂战士
 dsp_berserker_description,服用梦尘会让你在夜间梦游。轻伤不会阻碍你的行动。
 dsp_vampire_name,吸血鬼
-dsp_vampire_description,如果不定期吸取血袋或食用哺乳类动物的生肉，你将承受8%的交易惩罚。吸取蓝血会使你获得开门红特质。此成瘾症会在连续14天不熬夜后被治愈。
+dsp_vampire_description,如果不定期吸取血袋或食用哺乳类动物的生肉，你将承受8%的交易惩罚。吸取蓝血会使你获得开门红特性。此成瘾症会在连续14天不熬夜后被治愈。
 dsp_vampire_penalty,饥渴
 dsp_vampire_bc_soon,吸血鬼 {0}天后饥渴
 dsp_vampire_bc_now,吸血鬼 饥渴中
@@ -508,7 +508,7 @@ dsp_new_world_rep_restricted_flavor,这里是仁爱部，您的留言将会被�
 
 dsp_new_world_rep_reeducation_name,思想改造
 
-dsp_new_world_rep_reeducation_desc,首次到达这一等级时，获得模范公民和大嘴巴特质。
+dsp_new_world_rep_reeducation_desc,首次到达这一等级时，获得模范公民和大嘴巴特性。
 dsp_new_world_rep_reeducation_flavor,恭喜你公民，你已经战胜了自己。
 
 dsp_new_world_rep_veto_name,否决
@@ -538,11 +538,11 @@ dsp_labor_cost_description,夜间服务和王尔德的人脉网络加价35%。
 dsp_renovation_name,装修
 dsp_renovation_description,开局解锁店铺翻新I。\n第一周不会有普通顾客，房东也不会收租。
 dsp_addict_name,瘾君子
-dsp_addict_description,只要特质点数不低于-3，你就可以开始游戏。\n开局时每缺失一个特质点数，随机获得一个成瘾特质。
+dsp_addict_description,只要特性点数不低于-3，你就可以开始游戏。\n开局时每缺失一个特性点数，随机获得一个成瘾特性。
 dsp_lagging_market_name,迟滞市场
 dsp_lagging_market_description,事件多持续一天。\n事件在首日只会产生一半效果。
 dsp_keen_nose_name,敏锐嗅觉
-dsp_keen_nose_description,正在生效的每个事件提供2%交易奖励。开局获得半瓶“同步”神经活性香水。
+dsp_keen_nose_description,正在生效的每个事件提供2%交易收益。开局获得半瓶“同步”神经活性香水。
 dsp_money_laundering_name,洗钱
 dsp_money_laundering_description,在夜间服务中花费信用点会消除等额犯罪嫌疑度。\n作为一项夜间服务，你可以花费15信用点（随时间增加）来获得两倍的王尔德的恩惠。
 dsp_perk_tab_all,全部
@@ -551,7 +551,7 @@ dsp_perk_filter_point_all,所有
 dsp_option_diag_mode,诊断模式
 dsp_option_diag_mode_tooltip,勾上后日志会输出本模组的详细诊断信息（排查问题用）；默认关闭，只保留关键警告与错误。
 dsp_money_laundering_legacy_notice,洗钱：旧版的「债务」已废弃，改为夜间服务（花信用点换王尔德恩惠并消除等额犯罪嫌疑度）。
-dsp_opening_bonus_expired,开门红：交易奖励已经用完，这个特质已经消失。
+dsp_opening_bonus_expired,开门红：交易收益已经用完，这个特性已经消失。
 dsp_charm_mushroom_menu,用咖啡豆催熟
 dsp_charm_mushroom_no_coffee,魅惑菇：身上没有咖啡豆。
 
@@ -560,7 +560,7 @@ dsp_no_man_sky_description,每天减少2名普通顾客。
 dsp_porcelain_doll_name,瓷娃娃
 dsp_porcelain_doll_description,出门时会受到重伤。\n在受伤时受到5%交易惩罚。
 dsp_mission_covers_name,碟中谍
-dsp_mission_covers_description,收尾人、销毁罪证的价格和效果减半。\n受调查时每天调查进度额外增加1点。
+dsp_mission_covers_description,王尔德的善后人、销毁罪证的价格和效果减半。\n受调查时每天调查进度额外增加1点。
 dsp_civic_duty_name,公民义务
 dsp_civic_duty_description,杀死改造体不会给予信用点和治安部声望奖励，放过改造体会罚款100信用点。
 dsp_bulk_recharge_name,多充多送
@@ -573,28 +573,28 @@ dsp_fa_call_quit_reply,好，没事就行。
 dsp_prohibition_crime_alcohol,非法走私（酒水）
 dsp_jackson_college_name,杰克逊大专
 dsp_jackson_college_description,杰克逊的供货商加价减半。杰克逊出售的劣质模组更多且为其打折20%。
-dsp_star_crossed_pick_title,雄星壮志：第 {0} 周 —— 选择一个特质
-dsp_perk_chooser_title,雄星壮志：选择一个特质
+dsp_star_crossed_pick_title,雄星壮志：第 {0} 周 —— 选择一个特性
+dsp_perk_chooser_title,雄星壮志：选择一个特性
 dsp_perk_chooser_confirm,确认选择
 dsp_perk_chooser_skip,跳过本周
 dsp_preset_rename_label,名字：
-dsp_option_jackie_ring_len_tooltip,开启=响铃时长回到原版的 1~5 秒随机（铃声旋律不变）；关闭=默认的 7 秒固定响铃。只影响有「成龙」特质时的电话铃声。
-dsp_option_vanessa_off_tooltip,开启=这位卖 AI 模组的商人不再上门；关闭=「百万大军」照常会来她。特质本身的改造人翻倍等效果不受影响。
+dsp_option_jackie_ring_len_tooltip,开启=响铃时长回到原版的 1~5 秒随机（铃声旋律不变）；关闭=默认的 7 秒固定响铃。只影响有「成龙」特性时的电话铃声。
+dsp_option_vanessa_off_tooltip,开启=这位卖 AI 模组的商人不再上门；关闭=「百万大军」照常会让她上门。特性本身的改造体翻倍等效果不受影响。
 dsp_vampire_eat_meat,食用生肉
 dsp_vampire_ate_meat,你吃下了一块生肉。
 
 dsp_ration_branch_name,配给站分站
-dsp_ration_branch_description,配给站送货员会在周一上门以八折出售食品饮料（优先以配给券余额支付）。配给站回收员会在周日以固定七折回收（以信用点支付）。
+dsp_ration_branch_description,配给站送货员会在周一上门以八折出售食品饮料（优先以食品券余额支付）。配给站回收员会在周日以固定七折回收（以信用点支付）。
 dsp_mysophobia_name,洁癖
-dsp_mysophobia_description,无法选择负面特质。因为你已经通过冥想课程净化了身心。\n由于赞助商的广告，本特质显示为正面特质。
+dsp_mysophobia_description,无法选择负面特性。因为你已经通过冥想课程净化了身心。\n由于赞助商的广告，本特性显示为正面特性。
 dsp_low_interest_loan_name,低息贷款
 dsp_low_interest_loan_description,你的信用点下限为-500而非0点。低于0点的信用点余额会产生10%的日利息。
 dsp_quit_gambling_name,戒赌
 dsp_quit_gambling_description,移除彩票内容。\n获得5点幸运。
 dsp_curator_name,策展人
-dsp_curator_description,展示柜额外增加一行一列。\n灯牌和展示柜吸引的顾客预算和货物增加25%。
+dsp_curator_description,展示柜额外增加一行一列。\n霓虹灯牌和展示柜吸引的顾客预算和货物增加25%。
 dsp_kick_the_monkey_name,康复
-dsp_kick_the_monkey_description,每当一个负面特质被移除，获得100点王尔德的恩惠和1%交易奖励（最多5%）。
+dsp_kick_the_monkey_description,每当一个负面特性被移除，获得100点王尔德的恩惠和1%交易收益（最多5%）。
 dsp_ration_courier_hello,这周的食品配给到了，您还有{0}食品配额。请问你要购买多少？
 dsp_ration_courier_again,还有需要吗？您还有{0}食品配额。
 dsp_ration_choice_none,不用了
@@ -620,7 +620,7 @@ dsp_li_deliver_2,慢慢看。
 dsp_li_done,合作愉快。
 dsp_ashish_takeover_1,李北文已经不在了，我拿到了他先前的电话卡。
 dsp_ashish_takeover_2,奥克莫吸的生意轮到我来做了。
-dsp_cartel_intro_1,我们的"化学家"提起过你。
+dsp_cartel_intro_1,"我们的""化学家""提起过你。"
 dsp_cartel_intro_2,他说你是个信得过的人。
 dsp_cartel_intro_3,最好如此。
 dsp_cartel_ready,明天送到。别声张。
@@ -672,3 +672,9 @@ dsp_georgio_order_option,订购好东西（次日送达）
 dsp_georgio_cooldown1,你好啊！朋友，这里是乔治奥。
 dsp_georgio_cooldown2,乔治奥的库存里已经没有可以卖给你的好东西了，朋友。
 dsp_georgio_cooldown3,再过{0}天，乔治奥会准备好新一批的好东西，到时候再给乔治奥打电话吧。
+dsp_roll_cigarette_name,卷烟
+dsp_roll_cigarette_description,填料草可以和报纸组合为价格减半的赝品烟。出售这种烟会涉嫌危害消费者安全。
+dsp_roll_cigarette_action,卷烟
+dsp_roll_cigarette_done,卷好了 {0} 包赝品烟。
+dsp_roll_cigarette_no_newspaper,需要一份报纸才能卷烟。
+dsp_roll_cigarette_crude,土制

@@ -935,12 +935,29 @@ namespace TraitsProbablyFun
                     if (entry?.showcaseElement == null) return;
                     if (PlayerStore.Instance == null) return;
 
-                    var extras = new List<GameItem>();
-                    var hole = HoleGrid();
-                    if (hole != null && hole.childItems != null) extras.AddRange(hole.childItems);
-                    // 装了《下城区的救赎》：真正的洞是它自己的容器，里面东西也要算进来
-                    if (CompatUndercity.Present()) CompatUndercity.AddCacheContents(extras);
-                    if (extras.Count == 0) return;
+            var extras = new List<GameItem>();
+            var hole = HoleGrid();
+            if (hole != null && hole.childItems != null) extras.AddRange(hole.childItems);
+            // 装了《下城区的救赎》：真正的洞是它自己的容器，里面东西也要算进来
+            if (CompatUndercity.Present()) CompatUndercity.AddCacheContents(extras);
+
+            // 2026-12-22 排障（玩家「肖生克的救赎，额外吸引一个买家，是不是失去效果了？」）：
+            // 这条只在诊断模式打，用来区分四种「看起来失效」：钩子没跑 / 被 Math.Min(访客数, 大类数) 截断 /
+            // 店被砸（isVandalized，本补丁的 +1 会被同步 -1，等于原版）/ 吸引力 < 100（原版一个展示柜买家都不生成）。
+            if (DiagSwitch.Enabled)
+            {
+                try
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 诊断[肖申克]：访客上限="
+                        + PlayerStore.Instance.GetShowcaseTypeVisitorCount()
+                        + " 原版陈列类型=" + (__result != null ? __result.Count : -1)
+                        + " 墙洞件数=" + extras.Count
+                        + " isVandalized=" + PlayerStore.Instance.isVandalized
+                        + " 吸引力=" + PlayerStore.Instance.GetCurrentStoreAttractiveness());
+                }
+                catch { }
+            }
+            if (extras.Count == 0) return;
 
                     var typesByValue = PlayerStore.Instance.GetTypesByValue(extras, TypeHelper.MAJOR_TYPES_LIST);
                     if (typesByValue == null || typesByValue.Count == 0) return;
@@ -1049,7 +1066,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 

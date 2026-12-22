@@ -51,8 +51,19 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>扫全店，把每个杂物堆的宿主容器打出来。返回找到的个数。</summary>
+        /// <remarks>
+        /// 2026-12-22 PERF-LOG-01：本局只真正扫一次。`GetAllOwnedItems()` 递归扫 10 个库存、
+        /// 还要 new List，而 `Report` 会被同一个开局步骤反复触发（多特质 mod 下上百次）。
+        /// 标记是**纯内存标量、不复位**：诊断默认关，重启即清；也绝不写存档。
+        /// 返回 0 = 这次没扫（不是「一个都没找到」）；唯一调用方 `Report` 不看返回值。
+        /// </remarks>
+        private static bool _pilesDumped;
+
         internal static int DumpAllPiles(string tag)
         {
+            if (_pilesDumped) return 0;
+            // 先置位再扫：扫失败（下面 catch）也不再重试，避免每触发一次就刷一条 WARN
+            _pilesDumped = true;
             try
             {
                 int found = 0;
@@ -81,6 +92,14 @@ namespace TraitsProbablyFun
 
         internal static void Report(string stage)
         {
+            // 2026-12-22 PERF-LOG-01：本方法是 `HandleNewGamePerkBeforeItems` /
+            // `HandleNewGamePerk` 的**无条件 Postfix**，多特质 mod 环境下上百次触发。
+            // 闸必须在第一行：`DiagSwitch.Log` 是参数先求值再判开关，下面 `HoarderActive()`
+            // 要读 PlayerStore.startingPerks、`CountInInventory()` 要遍历主物品栏全格、还要
+            // 拼串/Join，最后字符串却被丢掉 —— 全白算。对齐 `Trait34.cs:103` 的写法。
+            // 已核对：本方法只读状态（PlayerStore.Instance / startingPerks / invElement.childItems），
+            // 不写存档、不改任何字段，所以整段都能安全留在门控之后。
+            if (!DiagSwitch.Enabled) return;          // 默认关：玩家侧零输出、零遍历、零分配
             try
             {
                 if (PlayerStore.Instance == null) return;

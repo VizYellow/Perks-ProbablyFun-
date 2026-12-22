@@ -280,11 +280,30 @@ namespace TraitsProbablyFun
 
         private static GameInventory _hookedBackInv;
 
+        /// <summary>我方回调：**只创建一次**（判重要靠它的引用，每次现 new 一个新委托就没法比了）。</summary>
+        private static readonly Action<GameItem, GameInventory, SlotMarker> BackSlotAddCallback =
+            (it, inv, mk) => ApplyOne(it, "摆上内柜台");
+
+        /// <summary>
+        /// `onSlotAddItemEndFunc` 的委托链里是不是已经有我方回调（按引用比，同 `BuiltOnDump.HasOurCallback` 的写法）。
+        /// 光比实例引用不够：`ResetSession()` 会清掉 `_hookedBackInv`，同一实例再挂一次就会叠第二份。
+        /// </summary>
+        private static bool HasBackCallback(Action<GameItem, GameInventory, SlotMarker> chain)
+        {
+            if (chain == null) return false;
+            var list = chain.GetInvocationList();
+            for (int i = 0; i < list.Length; i++)
+                if (ReferenceEquals(list[i], BackSlotAddCallback)) return true;
+            return false;
+        }
+
         /// <summary>
         /// 换存档/读档复位（2026-12-16 可靠性深检，手册 §67）：
         /// `_hookedBackInv` 持有的是**上一档**的 `EmporiumEntry.backInvinvElement` 实例。
         /// 换档后新实例的 `ReferenceEquals` 为 false ⇒ 会重新 Combine（行为本身正确），
-        /// 但旧实例被这个静态字段钉住不放（连同整条库存图）。清掉即可，功能不受影响。
+        /// 但旧实例被这个静态字段钉住不放（连同整条库存图）。清掉即可。
+        /// ⚠ 清空之后判重**不能**只看这个字段：同一实例再进一次 `EnsureBackHook` 会再 Combine 一份
+        /// （`ApplyOne` 被调两次，双份日志；2026-12-22 技术债 DEL-3）⇒ 现在判重看委托链，这个字段只当快速路径。
         /// 挂 `Plugin` 的读档入口那一排。
         /// </summary>
         internal static void ResetSession()
@@ -299,8 +318,11 @@ namespace TraitsProbablyFun
         /// 上一版只改了 `RescanFront` 扫两个柜台，但 `RescanFront` 只在「叫下一位顾客 / 开音乐」时跑；
         /// 顾客已经在柜台、玩家再往内柜台放货的那一刻，没有任何触发 → 标签还是不挂。
         /// 这里给内柜台的 `onSlotAddItemEndFunc` 追加回调：放进去就 `ApplyOne`（有顾客在就立刻挂；
-        /// 没顾客在 `ApplyOne` 会 return，等「叫下一位」那次整片重算兜住）。原版对这个回调是赋值式，
-        /// 所以每次 `RescanFront` 都 `EnsureBackHook` 重挂一次（幂等，实例换了也重挂）。
+        /// 没顾客在 `ApplyOne` 会 return，等「叫下一位」那次整片重算兜住）。
+        /// 反编译核实（2026-12-22）：原版只 `new` 出 `backInvinvElement`，**从不**给它的
+        /// `onSlotAddItemEndFunc` 赋任何值（纯原版里这个字段一直是 null），不存在「原版赋值式覆盖我们」这回事；
+        /// 真正的风险来自我们自己 —— `ResetSession()` 清空 `_hookedBackInv` 后同一实例再挂一次会叠第二份，
+        /// 所以判重改成看**委托链**（`HasBackCallback`），`_hookedBackInv` 只当快速路径。
         /// </summary>
         internal static void EnsureBackHook()
         {
@@ -309,10 +331,12 @@ namespace TraitsProbablyFun
             {
                 var back = EmporiumEntry.Instance?.backInvinvElement;
                 if (back == null) return;
-                if (ReferenceEquals(_hookedBackInv, back)) return;
+                var chain = back.onSlotAddItemEndFunc;
+                bool hooked = HasBackCallback(chain);
+                if (hooked && ReferenceEquals(_hookedBackInv, back)) return;   // 快速路径：同一实例、链里还有我们那份
+                if (hooked) { _hookedBackInv = back; return; }                 // 链里已有（实例换了/刚复位过）→ 只补记，不再叠加
                 back.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(
-                    back.onSlotAddItemEndFunc,
-                    (Action<GameItem, GameInventory, SlotMarker>)((it, inv, mk) => ApplyOne(it, "摆上内柜台")));
+                    chain, BackSlotAddCallback);
                 _hookedBackInv = back;
             }
             catch (Exception e)

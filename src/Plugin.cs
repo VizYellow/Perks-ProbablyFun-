@@ -12,6 +12,13 @@ namespace TraitsProbablyFun
     public class Plugin : IMod
     {
         public const string LogTag = "[DSP]";
+
+        /// <summary>
+        /// 2026-12-22 加载计时：静态构造在 `Activator.CreateInstance` 时执行，
+        /// 早于 ModLoader 的 `harmony.PatchAll(assembly)`（顺序见 ModLoader.LoadModDll），
+        /// 所以这里起动计时，OnEnable 第一行就能拿到「PatchAll + Init」的耗时。
+        /// </summary>
+        static Plugin() { LoadTiming.Begin(); }
         public const string ModId = "traits_probably_fun";
         /// <summary>与 ModLoader 主 Harmony 实例同 ID（"mod." + manifest.ID）：停用/信任暂停时 UnpatchAll(id) 才会把懒挂的补丁一并撤掉（2026-12-21 审查 P2-3）。</summary>
         public const string HarmonyId = "mod." + ModId;
@@ -50,13 +57,16 @@ namespace TraitsProbablyFun
         }
         public void OnEnable()
         {
+            LoadTiming.Flush("PatchAll+构造");   // 静态构造 → 此刻：PatchAll + mod.Init 的耗时
             DiagSwitch.Log(LogTag + " OnEnable");
+            LoadTiming.Start("OnEnable");
 
             // ⚠ 下面每一步都单独 try/catch：OnEnable 里任何一处抛异常，
             // ModLoader 会直接把整个 mod 判成「Init failed」，后面所有钩子都订阅不上。
             // 开局专精 + 特质（越早注册越好：新游戏界面一打开就要看到）
             try { StartingOptions.Register(); }
             catch (Exception e) { Debug.LogWarning(LogTag + " 注册特质/专精失败 " + e.Message); }
+            LoadTiming.Mark("注册特质/专精");
 
         try { TraitsProbablyFun.Trait34.LogDiag("OnEnable"); } catch { }
             // 选特质页的点数符号跟游戏内 tooltip 统一（只影响本 mod 的特质）
@@ -75,6 +85,14 @@ namespace TraitsProbablyFun
             // 扫到，一旦 Directory<GameItem>.Create 签名变了/不存在，整包就被判 running=False）
             try { ItemLoadGuard.Install(); }
             catch (Exception e) { Debug.LogWarning(LogTag + " 物品加载兜底安装异常 " + e.Message); }
+            LoadTiming.Mark("物品加载兜底");
+
+            // 生鲜冷藏加价（F-02，2026-12-22）：改成挂在私有 ComposeItemValue 上，手工挂载 + 自检。
+            try { FreshProduce.Install(); }
+            catch (Exception e) { Debug.LogWarning(LogTag + " 生鲜冷藏加价安装异常 " + e.Message); }
+            try { FreshProduce.SelfCheck(); }
+            catch (Exception e) { Debug.LogWarning(LogTag + " 生鲜冷藏加价自检异常 " + e.Message); }
+            LoadTiming.Mark("生鲜加价");
 
             // ✅ 补丁自愈：框架是用 `Harmony.PatchAll(assembly)` 一次性挂的，**任何一个**补丁类
             //   定不住目标（游戏版本变动 / 方法被删 / 重载变了）就会抛异常，**它之后的所有补丁全部不装**
@@ -83,6 +101,7 @@ namespace TraitsProbablyFun
             //   每个都独立 try/catch。已经挂上的跳过（避免重复叠加）。只补不改，最坏情况是多打几条日志。
             try { PatchSelfHeal.Run(); }
             catch (Exception e) { Debug.LogWarning(LogTag + " 补丁自愈扫描异常 " + e.Message); }
+            LoadTiming.Mark("补丁自检");
 
             // 设置页选项：界面放大开关（GameOptionRegistry 官方选项注册，显示在「显示」分区）
             try { ModOptions.Register(); }
@@ -136,6 +155,7 @@ namespace TraitsProbablyFun
             ModHook.OnReturningStoreLate += NeverEmptyHanded.OnReturnedStore;
             }
             catch (Exception e) { Debug.LogWarning(LogTag + " 钩子订阅失败 " + e.Message); }
+            LoadTiming.Flush("OnEnable");
         }
 
         public void OnDisable()
@@ -173,6 +193,7 @@ namespace TraitsProbablyFun
         private void HandleAssetsLoaded(LoadedMod mod)
         {
             if (mod == null || mod.Manifest == null || mod.Manifest.ID != ModId) return;
+            LoadTiming.Start("资产加载");
 
             DiagSwitch.Log(LogTag + " assets: sprites=" + (mod.Sprites != null ? mod.Sprites.Count : -1)
                       + " textures=" + (mod.Textures != null ? mod.Textures.Count : -1)
@@ -187,6 +208,8 @@ namespace TraitsProbablyFun
             }
 
             TraitIcons.Register();
+            LoadTiming.Mark("图标注册");
+            LoadTiming.Flush("资产加载");
         }
 
         /// <summary>
@@ -196,6 +219,7 @@ namespace TraitsProbablyFun
         /// </summary>
         private void HandleShutterOpened()
         {
+            LoadTiming.Start("开门");
             try
             {
                 try { DiagSwitch.AnnounceOnce("开门"); } catch { }
@@ -376,6 +400,7 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(LogTag + " HandleShutterOpened failed: " + e.Message);
             }
+            LoadTiming.Flush("开门");
         }
 
         /// <summary>入睡时：消息灵通把次日事件写进夜间报告。</summary>
@@ -420,6 +445,7 @@ namespace TraitsProbablyFun
         /// <summary>读档完成后：电话簿等容器可能被重建，补注册一次前助理的联系人。</summary>
         private void HandleGameLoaded()
         {
+            LoadTiming.Start("读档");
             try
             {
                 // 2026-12-22 债 P3-1：上次补丁自检若有失败类（或半途返回），这里再试一次；成功后会自己锁死。
@@ -429,7 +455,7 @@ namespace TraitsProbablyFun
                 try { SaveMigrations.RunAll("读档"); } catch (Exception e) { Debug.LogWarning(LogTag + " 老档迁移调用失败 " + e.Message); }
                 try { DiagSwitch.AnnounceOnce("读档"); } catch { }
                 // 2026-11-29 P1：读档后先复位对账快照再重建基准，避免同进程换档算出虚假 delta 污染恩惠
-                try { WildRation.ResetSession(); WildRation.Ensure("读档"); } catch { }
+                Safe("WildRation.ResetSession(); WildRation.Ensure(\"读档\");", () => { WildRation.ResetSession(); WildRation.Ensure("读档"); });
                 // 夏威夷之旅：老存档（用旧版本选的这个特质）也要补上那 3 个随机特质。
                 // 幂等：mod data 标记 dsp_hawaii_injected 记录过就不再加。
                 try { HawaiiTraining.InjectIfNeeded("读档"); } catch { }
@@ -442,34 +468,41 @@ namespace TraitsProbablyFun
                 // 散光（#105）：读档时若特质已不在，把被我们改歪的放大镜视野基线拉回原值
                 try { Presbyopia.OnGameLoaded(); } catch { }
                 // 梵妮莎：读档后队列是空的，清掉「今天已排过」的内存标记
-                try { Vanessa.ResetSession(); } catch { }
+                Safe("Vanessa.ResetSession();", () => Vanessa.ResetSession());
                 // 百万大军：读档后等待队列是空的（clientStack 不进存档），清掉内存里的「今天已塞」标记
-                try { TheyreMillions.ResetSession(); } catch { }
+                Safe("TheyreMillions.ResetSession();", () => TheyreMillions.ResetSession());
                 // 厂商副业：读档后清掉「今天已安排过第二次上门」等内存集合（同进程读档不会重建进程）
-                try { Byproduct.ResetSession(); } catch { }
+                Safe("Byproduct.ResetSession();", () => Byproduct.ResetSession());
                 // 双向选择：读档后清掉「今天成交过的顾客实例 / 补进来的顾客」两个进程级静态集合
                 // （2026-12-14 深审 P2：旧实例引用跨档残留会误判成交/误清队列）
-                try { MutualChoice.ResetSession(); } catch { }
+                Safe("MutualChoice.ResetSession();", () => MutualChoice.ResetSession());
                 // 万能液体：`_attached` 是 HashSet<GameItem>（按引用比较），旧档实例跨档残留纯属泄漏
-                try { UniversalLiquid.ResetSession(); } catch { }
+                Safe("UniversalLiquid.ResetSession();", () => UniversalLiquid.ResetSession());
                 // 嗅觉敏锐：一次性诊断集合（每局每种原因一条）换档复位，否则第二份玩家日志没有证据
-                try { KeenNose.ResetSession(); } catch { }
+                Safe("KeenNose.ResetSession();", () => KeenNose.ResetSession());
                 // 有烟同享：按顾客记账的十来个静态集合/字典（无上限、无整体清理）换档复位
-                try { SharedCigarette.ResetSession(); } catch { }
+                Safe("SharedCigarette.ResetSession();", () => SharedCigarette.ResetSession());
                 // 千千静听 / 吸血鬼：内柜台回调钩子持有的是上一档的 backInvinvElement 实例
-                try { ThousandMiles.ResetSession(); } catch { }
-                try { Vampire.ResetSession(); } catch { }
+                Safe("ThousandMiles.ResetSession();", () => ThousandMiles.ResetSession());
+                Safe("Vampire.ResetSession();", () => Vampire.ResetSession());
                 // 2026-12-21 审查 P2-2：下面这些 ResetSession 之前只在 OnNewGame 调，读档不调 →
                 // 同进程换档会把上一份的静态标记带过来（哥斯拉白送 +3 夜间行动、贼不走空白给 +15…）。
-                try { Godzilla.ResetSession(); } catch { }
-                try { NeverEmptyHanded.ResetSession(); } catch { }
-                try { WildLover.EventFavorPatch.ResetSession(); } catch { }
-                try { Speculator.ResetSession(); } catch { }
-                try { HarshBargain.ResetSession(); } catch { }
-                try { Silvertongue.ResetSession(); } catch { }
-                try { PatienceLimit.ResetSession(); } catch { }
-                try { HeroHistory.ResetSession(); } catch { }
-                try { ForeKnowledge.ResetSession(); } catch { }
+                Safe("Godzilla.ResetSession();", () => Godzilla.ResetSession());
+                Safe("NeverEmptyHanded.ResetSession();", () => NeverEmptyHanded.ResetSession());
+                Safe("WildLover.EventFavorPatch.ResetSession();", () => WildLover.EventFavorPatch.ResetSession());
+                Safe("Speculator.ResetSession();", () => Speculator.ResetSession());
+                Safe("HarshBargain.ResetSession();", () => HarshBargain.ResetSession());
+                Safe("Silvertongue.ResetSession();", () => Silvertongue.ResetSession());
+                Safe("PatienceLimit.ResetSession();", () => PatienceLimit.ResetSession());
+                Safe("HeroHistory.ResetSession();", () => HeroHistory.ResetSession());
+                Safe("ForeKnowledge.ResetSession();", () => ForeKnowledge.ResetSession());
+                // 2026-12-22 债 SS-1 / SS-3：这两处以前**根本没接入读档复位排**。
+                //   拾荒无人机：`_row/_window/_pocket1..4` 等 static 持实体，换档后 `_row != null`
+                //   会让「重试接管」永久早退（4 口袋不重建）；风云际会：`_reported/_shotAt` 持商店实体。
+                //   必须在下面 `ScavDronePockets.OnGameReady()` 之前复位，否则判定用的是上一档的窗口。
+                Safe("ScavDronePockets.ResetSession();", () => ScavDronePockets.ResetSession());
+                Safe("GatheringStorm.ResetSession();", () => GatheringStorm.ResetSession());
+
                 // 厂商副业：换天/读档把还没轮到的第二次上门丢掉后，读档时补排（幂等，货到即清标记）
                 try { Byproduct.EnsurePendingSecondVisits("读档"); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 厂商副业：读档补排失败 " + e.Message); }
                 // 配给站分站：读档补排（队列不进存档，周一/周日的人会丢；幂等）
@@ -612,24 +645,23 @@ namespace TraitsProbablyFun
                 Safe("WaterLocaleFix.RepairDamagedSaves('同步后复检');", () => WaterLocaleFix.RepairDamagedSaves("同步后复检"));
 
                 // 诊断：把「本存档实际生效的 dsp 特质」打一行，排查"我明明点了却没生效"类反馈
-                DiagSwitch.Log("读档特质：心照不宣=" + (StartingOptions.Has(StartingOptions.PerkTacit) ? "开" : "关")
-                          + " 治安部声望=" + StoreReputation.GetSecReputation()
-                          + " dsp特质数=" + StartingOptions.ActivePerkCount()
-                          + " [" + StartingOptions.ActivePerkIds() + "]");
+                // 2026-12-22 性能债 PERF-LOG-02：这段参数里要遍历 110 项 PerkIds 并逐条 Has()（反射 + 全局锁），
+                // 诊断关闭时整段白算；按同函数「开门特质」那行的口径加门控。
+                if (DiagSwitch.Enabled)
+                {
+                    DiagSwitch.Log("读档特质：心照不宣=" + (StartingOptions.Has(StartingOptions.PerkTacit) ? "开" : "关")
+                    + " 治安部声望=" + StoreReputation.GetSecReputation()
+                    + " dsp特质数=" + StartingOptions.ActivePerkCount()
+                    + " [" + StartingOptions.ActivePerkIds() + "]");
+                }
             }
             catch (Exception e)
             {
                 Debug.LogWarning(LogTag + " HandleGameLoaded failed: " + e.Message);
             }
+            LoadTiming.Flush("读档");
         }
     }
 }
-
-
-
-
-
-
-
 
 

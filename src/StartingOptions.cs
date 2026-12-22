@@ -98,6 +98,8 @@ namespace TraitsProbablyFun
         public const string PerkFruitBattery = "dsp_fruit_battery";           // 水果电池 -1（绿，营养果当电池）
         public const string PerkProhibition = "dsp_prohibition";           // 禁酒令 0（所有酒水 = 中级违禁品）
         public const string PerkTobaccoTax = "dsp_tobacco_tax";            // 烟草税 0（香烟 +50% 零售，加价部分抽 90% 税 → 玩家只拿加价的 10%）
+        /// <summary>卷烟 0（绿，owner 2026-12-22）：填料草 + 报纸 → 赝品烟（土制 -50% / 简易自制），出售这种烟记 ENDANGERMENT（见 RollCigarette.cs）。</summary>
+        public const string PerkRollCigarette = "dsp_roll_cigarette";
         public const string PerkBloodDonor = "dsp_blood_donor";            // 献血者 0（绿，右键血袋换血袋）
         public const string PerkForceOpen = "dsp_force_open";              // 暴力破拆 0（绿，切割机/撬棍强行开箱）
         public const string PerkVendetta = "dsp_vendetta";                 // 仇家 +1（红，不带武器不能夜间行动）
@@ -268,7 +270,9 @@ namespace TraitsProbablyFun
             // 5 星纪念：百万大军（改造体出现后一周的改造体狂潮）
             PerkTheyreMillions,
             // 礼拜日 / 生涯咨询服务（owner 设计稿 2026-11-19）
-            PerkSunday, PerkCareerAdvice
+            PerkSunday, PerkCareerAdvice,
+            // owner 2026-12-22：卷烟（0，绿）
+            PerkRollCigarette
         };
 
         /// <summary>
@@ -459,6 +463,8 @@ namespace TraitsProbablyFun
             AddPerk(PerkShawshank, 1, StartingPerk.StartingPerkType.NEUTRAL,
                 new[] { PerkWallExpansion });   // 设计稿 -1
             AddPerk(PerkShareCigarette, 0, StartingPerk.StartingPerkType.POSITIVE);   // 设计稿 0，绿框
+            // 卷烟：owner 2026-12-22 逐字需求（cost 0 / 绿）。与「有烟同享」不互斥：一个产烟、一个散烟。
+            AddPerk(PerkRollCigarette, 0, StartingPerk.StartingPerkType.POSITIVE);
             AddPerk(PerkNoQuestions, 0, StartingPerk.StartingPerkType.NEUTRAL,
                 new[] { PerkTacit });
             // 房贷（背着贷款）与「自建房」（没房租）互斥
@@ -1090,7 +1096,9 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 可以安全重跑的开局发放（**必须幂等**：内部有自己的「已发过」判据）。
-        /// ⚠ 别往里加 `GrantSmeltingKit()` 那种每跑一次就现造一件物品的 —— 重试会凭空多发货。
+        /// ⚠ 别往里加「每跑一次就现造一件物品」又没有幂等标记的 —— 重试会凭空多发货。
+        /// （2026-12-22 债 TR-03 之后 `GrantSmeltingKit()` 已有 `dsp_smelting_kit_granted` 标记，
+        ///   重跑理论上安全；但「周中拿冶炼时店没建好 → 补发」是另一条债，本次不动这个名单。）
         /// </summary>
         private static readonly HashSet<string> StoreReadyRetry = new HashSet<string>
         {
@@ -1380,11 +1388,96 @@ namespace TraitsProbablyFun
         // ---------------- 特质：冶炼 ----------------
 
         /// <summary>
+        /// 2026-12-22 债 TR-03：冶炼装备的「本档已发过」标记（mod data，随档走，写法同
+        /// `ColdShop.IceCreamGrantedKey`）。
+        ///
+        /// 以前这里没有判重 —— `GrantSmeltingKit` 每被调一次就现造一整套，而心灵重编程器
+        /// （`MindReprogrammerCompat.cs:216-232`）和雄星壮志（`StarCrossed.cs:404`）都会在
+        /// **周中再派发一次同一特质的效果**：`ApplySinglePerkStartEffect` → `case PerkSmelting`
+        /// → 这里 → 于是「心灵重编程器摘掉冶炼、再装回来」= 白送第二套高炉 + 模组。
+        /// </summary>
+        private const string SmeltingKitGrantedKey = "dsp_smelting_kit_granted";
+
+        /// <summary>
+        /// 找「本版之前已经发出去的那套」装备，给没有 `SmeltingKitGrantedKey` 的老存档补标记用。
+        ///
+        /// 签名 = 「熔炉 + 卡死的 `system_module_ruined` 子件」：三块损坏模组被
+        /// `ModuleHelper.SetModuleStuck` 卡死（要模组提取器才能卸），正常玩法拆不下来，
+        /// 所以这个组合是这套装备独有的。扫描口径同 `ColdShop.HasFridge`（全店
+        /// `GetAllItems()`，含后仓 / 地面 / 展示柜）+ `BloodDonor.FindRedeemableBloodBag`
+        /// （把 `GetAllItems()` 扫不到的随身三个口袋 / 背包也纳入）。
+        /// 只认「是不是这套」用，不发东西。
+        /// </summary>
+        private static GameItem FindGrantedSmeltingFurnace()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return null;
+
+                var all = new List<GameItem>();
+                try
+                {
+                    foreach (var it in entry.GetAllItems()) if (it != null) all.Add(it);
+                }
+                catch { }
+                try
+                {
+                    if (entry.afterhourPocketSlotInvLeft != null)
+                        all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvLeft));
+                    if (entry.afterhourPocketSlotInvRight != null)
+                        all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvRight));
+                    if (entry.afterhourPocketSlotInvBackpack != null)
+                        all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvBackpack));
+                }
+                catch { }
+
+                var seen = new HashSet<GameItem>();
+                foreach (var it in all)
+                {
+                    if (it == null || it.identifier != "furnace") continue;
+                    if (!seen.Add(it)) continue;
+                    var ruined = GraphUtils.FindChildType<GameItem>(it,
+                        c => c != null && c.identifier == "system_module_ruined");
+                    if (ruined != null) return it;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        /// <summary>
         /// 冶炼：一个破旧熔炉 + 一个正常的高炉模组 + 一个卡死的损坏模组（质量 -60，需要模组提取器才能卸下）+ 废金属。
         /// 质量扣减来自那个损坏模组，不是高炉模组本身。
+        ///
+        /// 幂等（2026-12-22 债 TR-03）：一档只发一套，靠 `SmeltingKitGrantedKey`；
+        /// 改之前每调一次就再造一整套，「摘掉特质再装回来」会白送第二套。
         /// </summary>
         private static void GrantSmeltingKit()
         {
+            // ① 已发过就整支跳过，一件都不补。
+            //    ⚠ 取舍：**故意不做「只补缺失件」** —— 高炉模组是可拆的（模组提取器），
+            //    补齐它就会造出「拆模组卖钱 → 摘特质 → 装回来再补一个」的刷钱循环，
+            //    比重复发整套更糟。损坏模组本来卡死拆不下来，玩家也确实不会缺那三块。
+            bool already;
+            try { already = ModData.GetBool(SmeltingKitGrantedKey, false); } catch { already = false; }
+            if (already)
+            {
+                DiagSwitch.Log(Plugin.LogTag + " 冶炼：本档已发过冶炼装备，跳过（摘掉再装回来不重复发放）");
+                return;
+            }
+
+            // ② 老存档（本版之前发的，没有这个键）：按装备签名认领，补写标记后同样跳过 ——
+            //    否则升级后第一次摘掉/装回还是白送一套。
+            var existing = FindGrantedSmeltingFurnace();
+            if (existing != null)
+            {
+                try { ModData.SetBool(SmeltingKitGrantedKey, true); } catch { }
+                DiagSwitch.Log(Plugin.LogTag + " 冶炼：店里/随身已有这套装备（" + existing.identifier
+                          + "，带卡死损坏模组），认定为已发过并补写标记");
+                return;
+            }
+
             var furnace = ModHelper.SpawnItem("furnace");
             if (furnace == null)
             {
@@ -1465,6 +1558,18 @@ namespace TraitsProbablyFun
             else DiagSwitch.Warn(Plugin.LogTag + " energy_credit spawn failed");
 
             Grant(furnace);
+
+            // 放不进主物品栏就别留孤儿（§60：`MoveItemToInventory` 是 void，只有 parentInventory != null
+            // 才算真放下）：销毁、**不置标记**，留给下一次（开门 / 重发）整份重来。
+            if (furnace.parentInventory == null)
+            {
+                DiagSwitch.Warn(Plugin.LogTag + " 冶炼：熔炉放不进主物品栏，本次作废（销毁孤儿，不置已发标记，稍后可重试）");
+                try { furnace.Destroy(); } catch { }
+                return;
+            }
+
+            // ③ 真到手了才置标记：此后心灵重编程器 / 雄星壮志 / 读档重跑都不会再造第二套。
+            try { ModData.SetBool(SmeltingKitGrantedKey, true); } catch { }
 
             // 废金属优先塞进熔炉自己的进料窗（玩家 2026-11-11，Zakastra：
             // 「make the scrap metal spawn inside the furnace, the same way distributor goods
@@ -1584,9 +1689,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
-
 
 
 

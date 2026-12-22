@@ -1,8 +1,8 @@
 ﻿# 開始時の専精：ディストリビューター
 # 用語は公式英語に準拠：Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
-dsp_distributor_name,自メディア商人
+dsp_distributor_name,SNS商人
 dsp_distributor_description,"導師のもとで修業しているあいだ、あなたは自らのソーシャルメディアネットワークの運営に力を入れた。独自の仕入れルートを押さえることで、ユニークな商機を得られる。"
-dsp_distributor_tag,もっと特性：たぶん変人
+dsp_distributor_tag,もっとパーク：たぶん変人
 
 # 開始時特性
 dsp_wanderlust_name,放浪癖
@@ -14,7 +14,7 @@ dsp_ecommerce_description,開始時から市場依頼が解禁される。毎日
 dsp_built_on_dump_name,ゴミ投入口
 dsp_built_on_dump_description,最初から廃棄場の隠し収納が解放され、ゴミ箱と同じ大きさになるまで拡張される。\nゴミ箱に右クリック項目「排出」が追加され、中の物を即座に廃棄場の隠し収納へ移せる。
 dsp_tacit_understanding_name,暗黙の了解
-dsp_tacit_understanding_description,"検査の間隔が1日短くなる。治安部の評判が0より上である限り、検査は必ず腐敗した検査官が行う。\n泥棒、スリ、食料泥棒の来店する確率が1.5倍になる。"
+dsp_tacit_understanding_description,"検査の間隔が1日短くなる。警察の評判が0より上である限り、検査は必ず腐敗した検査官が行う。\n泥棒、スリ、食料泥棒の来店する確率が1.5倍になる。"
 dsp_no_trash_name,密輸ゴミ箱
 dsp_no_trash_description,ゴミ箱は密輸用の隠し区画に改造されます。清掃サービスに中の物を処分させるかどうかを選べます。
 dsp_former_assistant_name,元助手
@@ -32,24 +32,24 @@ dsp_presbyopia_description,拡大鏡のせいで物がはっきり見えない�
 dsp_zero_cost_name,万引きの心得
 dsp_zero_cost_description,犯罪容疑度150で開始する。300クレジット相当の盗品を持って始める。
 dsp_shawshank_name,ショーシャンクの空に
-dsp_shawshank_description,壁の穴を広げている最中、向こう側まで掘り抜いてしまった。\n壁の穴は4×4になり、隠し区画ではなく陳列ケースとして扱われる。陳列ケースは買い手を1人多く引き寄せる。
+dsp_shawshank_description,壁の穴を広げている最中、向こう側まで掘り抜いてしまった。\n壁の穴は4×4になり、隠し区画ではなくショーケースとして扱われる。ショーケースは買い手を1人多く引き寄せる。
 dsp_wanderlust_nightlog,"昨夜の外出のせいで今日は開店が遅れた。だが放浪癖のおかげで客を失わずに済んだ。"
 dsp_newspaper_recipe_name,新聞ガイド
-dsp_newspaper_recipe_description,"新聞は融剤、合成イースト、そして飲み込みにくいXの食べ物（75kcal）として扱われるようになる。"
+dsp_newspaper_recipe_description,"新聞は溶解用フラックス剤（基本）、合成酵母、そして飲み込みにくいXの食べ物（75kcal）として扱われるようになる。"
 dsp_newspaper_recipe_taste,飲み込みにくい
-dsp_newspaper_recipe_tooltip_flux,"融剤（ベーシック）：精錬時に使うと金属鉱石の純度を高める実用的な添加物。使用すると消費される。"
-dsp_newspaper_recipe_tooltip_yeast,"合成イースト：イーストの代わりに使える違法物質。ごく安価に、わずかに発がん性のある酒を造れる。必要なのは水だけ。"
+dsp_newspaper_recipe_tooltip_flux,"溶解用フラックス剤（基本）：精錬時に使うと金属鉱石の純度を高める実用的な添加物。使用すると消費される。"
+dsp_newspaper_recipe_tooltip_yeast,"合成酵母：酵母の代わりに使える違法物質。ごく安価に、わずかに発がん性のある酒を造れる。必要なのは水だけ。"
 dsp_mortgage_description,開始時に7000クレジットの借金で店を買い取る。\n警告：極めて困難なスタート
 dsp_self_built_name,"自前物件"
 dsp_self_built_description,最初から店舗の所有権を持つが、電力と清掃サービスの基本費用は20クレジットになる。不動産紛争を解決して権利書を得るには2000クレジットが必要。費用は難易度の影響を受ける。
 dsp_privilege_name,特権
-dsp_privilege_description,開始時に上層区の評判と治安部の評判を追加で30獲得する。\n上層区の評判1ポイントにつき、家賃と店舗購入費が0.33%下がる。\n治安部の評判1ポイントにつき、得られる証拠と捜査進捗が0.33%減る。
+dsp_privilege_description,開始時に上層世界の評判と警察の評判を追加で30獲得する。\n上層世界の評判1ポイントにつき、家賃と店舗購入費が0.33%下がる。\n警察の評判1ポイントにつき、得られる証拠と捜査進捗が0.33%減る。
 dsp_selfbuilt_dispute_paid,ここに{0}クレジット。権利書はもらった。
 dsp_selfbuilt_dispute_choice,不動産紛争を解決する（{0}）
 dsp_selfbuilt_dispute_poor,現金が足りず、不動産紛争（{0}）を解決できない。
 dsp_cellar_name,天然ワインセラー
-dsp_wild_favor_description,"ワイルドの電話が最初から解放され、ワイルドの恩寵を300獲得する。"
-dsp_wild_favor_name,"ワイルドの恩寵"
+dsp_wild_favor_description,"ワイルドの電話が最初から解放され、ワイルドの好感度を300獲得する。"
+dsp_wild_favor_name,"ワイルドの好感度"
 dsp_cellar_description,醸造が1日短くなり、完成した酒は3日熟成する。
 dsp_stable_partnership_name,安定取引
 dsp_stable_partnership_description,すべての問屋は、電話で注文する代わりに火曜日と金曜日に店へ来る。電話で予約状態を変更できる。
@@ -72,7 +72,7 @@ dsp_sp_ashish_ask_off,ドリームダストはしばらく注文しないのか�
 dsp_sp_ashish_off_done,わかった、無駄足にならずに済む。
 dsp_sp_ashish_ask_on,ドリームダストを再開する？
 dsp_sp_ashish_on_done,いいよ、俺が直接届ける。
-dsp_sp_caulson_hello,GP鉱業です。
+dsp_sp_caulson_hello,GP採掘協同組合です。
 dsp_sp_caulson_ask_off,もう鉱石はいらないのか？
 dsp_sp_caulson_off_done,わかった、メモしておく。
 dsp_sp_caulson_ask_on,鉱石を注文するのか？
@@ -100,14 +100,14 @@ dsp_share_cigarette_line_fake_3,"これは……まあ、悪くない。"
 dsp_share_cigarette_menu,煙草を差し出す
 dsp_distributor_supplies_1,"追加のユニークな供給元4名の電話"
 dsp_distributor_supplies_2,"主要な職業を解放すると、対応する供給元の電話を獲得"
-dsp_distributor_supplies_5,"ワイルドの恩寵400"
+dsp_distributor_supplies_5,"ワイルドの好感度400"
 dsp_distributor_supplies_4,"追加設備（倉庫区）"
 dsp_better_broker_name,忠実なブローカー
 dsp_better_broker_description,"マーケット依頼と客は、あなたがすでに持っているかさばる品を求める傾向が強くなる。とくに家賃の日は顕著だ。マーケット依頼は同じ品を二度要求しない。"
 dsp_notorious_villain_name,札付きの悪党
-dsp_notorious_villain_description,"開始時、マイナスの特性1つにつき60クレジットを余分に得る。\nこの特性はマイナス特性として扱われる。"
+dsp_notorious_villain_description,"開始時、マイナスのパーク1つにつき60クレジットを余分に得る。\nこのパークはマイナスパークとして扱われる。"
 dsp_cyberpsychosis_name,サイバーサイコシス
-dsp_cyberpsychosis_description,"開始時の特性スロット上限が3増える。\nゲーム開始時、この特性は取り除かれ、ランダムな1ポイントのマイナス特性を得る。"
+dsp_cyberpsychosis_description,"開始時のパークスロット上限が3増える。\nゲーム開始時、このパークは取り除かれ、ランダムな1ポイントのマイナスパークを得る。"
 dsp_no_trash_janitor_1,あのゴミ箱、何か細工しただろ。
 dsp_no_trash_janitor_2,厳密に言えば、ゴミ箱は荷物を入れた時点でもうゴミ箱じゃないんだ。
 dsp_no_trash_janitor_3,"商売は商売だ。だからお前の「ゴミ箱」は掃除してやらない。自分で片付けていいことになってる。"
@@ -120,11 +120,11 @@ dsp_snack_addiction_log_cure,間食依存：また禁断症状、取引が不利
 dsp_snack_addiction_withdrawal,"間食依存：また欲しくなってきた。取引が悪化する。"
 dsp_snack_addiction_cured,"間食依存：ずいぶん長く間食していない。依存は治まった。"
 dsp_snack_addiction_suppressed,"間食をかじる。手の震えが止まった。"
-dsp_trashcan_name_notrash,""ゴミ箱""
+dsp_trashcan_name_notrash,"""ゴミ箱"""
 dsp_trashcan_desc_notrash,"これは実は隠し区画で、ゴミ箱ではない。中身は警官には見えない。"
 dsp_trashcan_desc_ondump,"このゴミ箱には底がない。入れた物はそのまま廃棄場の地面まで落ちる。夜が明ける前に取り戻せる。"
 dsp_opening_bonus_name,開店ボーナス
-dsp_opening_bonus_description,7%の取引ボーナスを得る。毎日1%ずつ減る。\nこの特性が提供する取引ボーナスが0になると、この特性は取り除かれる。
+dsp_opening_bonus_description,7%の取引ボーナスを得る。毎日1%ずつ減る。\nこのパークが提供する取引ボーナスが0になると、このパークは取り除かれる。
 dsp_opening_bonus_bonus_buy,開店祝い
 dsp_opening_bonus_bonus_sell,開店祝い
 dsp_byproduct_name,取引先の副業
@@ -137,7 +137,7 @@ dsp_byproduct_return_miner,鉱山のロットの残りだ。欲しいもんを�
 dsp_byproduct_return_done,これだけだ。帰る。
 dsp_pharma_courier_name,薬局の配達員
 dsp_wild_lover_name,ワイルドの情報屋
-dsp_wild_lover_description,"イベントが発生するたびに、ワイルドの恩寵を10獲得する。"
+dsp_wild_lover_description,"イベントが発生するたびに、ワイルドの好感度を10獲得する。"
 dsp_wall_expansion_name,壁の拡張
 dsp_wall_expansion_description,壁の穴が4×4になる。
 dsp_built_on_dump_serpico,廃棄場で食べ物をたくさん拾ったよ。よくもまあ、ここまで下ろせたものだ。
@@ -181,17 +181,17 @@ dsp_service_exterminator,駆除業者
 dsp_rat_infestation_removed,駆除業者がネズミを片付けた～昨夜跳ね回るネズミに割られたグラスについては考えないようにしよう。
 dsp_strict_crackdown_name,厳しい取り締まり
 dsp_strict_crackdown_description,腐敗した警官は現れなくなる。盗品の熱の下がり方が半分になる。
-dsp_never_empty_handed_name,空手で帰らない
+dsp_never_empty_handed_name,手ぶらじゃ帰れない
 dsp_never_empty_handed_description,ポケットが1つ以上空いた状態で場所を離れると、15クレジットを得る。
 dsp_never_empty_log,手ぶらで帰ってきたが、それでも15クレジットを懐に入れた。
-dsp_never_empty_notify,空手で帰らない：+15 クレジット
+dsp_never_empty_notify,手ぶらじゃ帰れない：+15 クレジット
 dsp_patience_limit_name,せっかちな客
 dsp_patience_limit_description,客は1分しか留まらない。
 dsp_patience_limit_timeout,客は我慢の限界に達した。
 dsp_hero_history_name,英雄史観
 dsp_hero_history_description,有名人との取引で得られる評判が2倍になる。
 dsp_gathering_storm_name,嵐の予兆
-dsp_gathering_storm_description,お尋ね者の出現確率を大幅に上げる。\nこの特性は、お尋ね者を1人でも通報または射撃すると取り除かれる。
+dsp_gathering_storm_description,お尋ね者の出現確率を大幅に上げる。\nこのパークは、お尋ね者を1人でも通報または射撃すると取り除かれる。
 dsp_gathering_done,嵐の予兆：指名手配犯の動きがぱったり止んだ。
 dsp_former_geologist_name,元地質学者
 dsp_former_geologist_description,どんな物質でも味見して成分を判別できる。
@@ -204,7 +204,7 @@ dsp_godzilla_visit_offer,核廃棄物1缶。引き取ってくれるなら100ク
 dsp_godzilla_visit_buy,取引成立。缶はもらった。
 dsp_foreknowledge_when_today,今日
 dsp_foreknowledge_when_tomorrow,明日
-dsp_foreknowledge_when_after, 日後
+dsp_foreknowledge_when_after," 日後"
 dsp_foreknowledge_price_tag,価格
 dsp_foreknowledge_price_name,価格変動
 dsp_prohibition_name,禁酒法
@@ -216,10 +216,10 @@ dsp_blood_donor_description,配給所で献血すると血液バッグを1つ獲
 dsp_force_open_name,強行開封
 dsp_force_open_description,プラズマカッターかバールで物資箱をこじ開けられる。\nバールを使うとバールは壊れてしまうが、中身を壊す量は少なくて済む。
 dsp_vendetta_name,因縁
-dsp_vendetta_description,武器を持っていないと夜間行動を行えない。\n夜間サービスで「プロ」を雇えば、この特性を外せる。
+dsp_vendetta_description,武器を持っていないと夜間行動を行えない。\n夜間サービスで「プロ」を雇えば、このパークを外せる。
 dsp_service_professional,プロ
 dsp_vendetta_no_weapon,仇敵：持って出るバッグに武器がないので、今夜は出かけられない。
-dsp_vendetta_removed,仇敵：プロが手配してくれた。この特性は外れた。
+dsp_vendetta_removed,仇敵：プロが手配してくれた。このパークは外れた。
 dsp_blood_donor_menu,献血する
 dsp_blood_donor_daily,1日1回
 dsp_blood_donor_done,献血完了：血液バッグが1つ増えた。明日は客を1人逃す。
@@ -229,7 +229,7 @@ dsp_revolutionary_influence_name,革命家の影響力
 dsp_revolutionary_influence_description,革命軍の評判が10を超えると、取引のあと、オーディンが3日後に起きるイベントを計画し、それを教えてくれる。
 dsp_cracker_name,箱開け
 dsp_cracker_description,導師のもとで修業していた頃、あなたは箱を開ける癖がついた。たいていは割に合う——開ける手段さえあれば。
-dsp_cracker_tag,もっと特性：たぶん変人
+dsp_cracker_tag,もっとパーク：たぶん変人
 dsp_cracker_supplies_1,追加装備（密輸人の隠し場所・改良型）。
 dsp_cracker_supplies_2,使い古されたコード解読器。
 dsp_cracker_supplies_3,空白のアクセスカード3枚と司令アクセスカード1枚。
@@ -294,7 +294,7 @@ dsp_admirer_poem_15,十年、生死を隔ててぼんやりと遠ざかる。思
 dsp_admirer_poem_16,春宵一刻は千金に値する。花には香り、月には影がある。— 蘇軾「春夜」
 dsp_admirer_poem_17,私を星に、あなたを月に。夜ごと互いを照らそう。— 范成大「車遥遥」
 dsp_admirer_poem_18,ただあなたの心が私と同じであればと願う。それなら慕いは裏切られない。— 李之儀「卜算子」
-dsp_admirer_poem_19,私の心とあなたの心を交換しよう。それではじめて、この想いの深さがわかる。— 顾夐「訴衷情」
+dsp_admirer_poem_19,私の心とあなたの心を交換しよう。それではじめて、この想いの深さがわかる。— 顧夐「訴衷情」
 dsp_admirer_poem_20,あなたへの想いは西の川のように流れる。一日中東へ、休みなく。— 魚玄機「江を見る」
 dsp_admirer_poem_21,緑の絹の裙を覚えている。そして今は草の一枚一枚が愛しい。— 牛希済「生査子」
 dsp_admirer_poem_22,花が摘み頃なら摘め。空の枝を待つな。— 杜秋娘「金縷衣」
@@ -360,20 +360,20 @@ dsp_phone_bill_half_2,残りの半分だ。
 dsp_buddy_end_choice_yes,いいよ、俺が開ける。
 dsp_buddy_end_choice_no,なんで俺が開けるんだ？
 dsp_hawaii_training_name,ハワイで学んだこと
-dsp_hawaii_training_description,開始時に特性ポイント合計-2のランダムなパークを3つ獲得する。\nTraits: Probably Fun 以外のパークが優先される。
+dsp_hawaii_training_description,開始時にパークポイント合計-2のランダムなパークを3つ獲得する。\nTraits: Probably Fun 以外のパークが優先される。
 dsp_hawaii_announce,ハワイで学んだこと：{0}を獲得
 dsp_paid_training_name,有料研修
 dsp_paid_training_description,開始時のパーク枠上限が3つ増える。開始時に648クレジットの進学前ローンを負う。\nスポンサーの広告により、このパークはポジティブとして表示される。
 dsp_startrak_name,スタートラック
-dsp_startrak_description,特性スロットが3つ減る。開始時にランダムな強力な特性セットを獲得。他のすべての特性と排他。
+dsp_startrak_description,パークスロットが3つ減る。開始時にランダムな強力なパークセットを獲得。他のすべてのパークと排他。
 dsp_startrak_announce,スタートラック：{0} を獲得
 dsp_star_crossed_name,星を掴め
-dsp_star_crossed_description,毎週の開始時、4週間にわたって200クレジットを得て、ランダムな3つの特質から1つを選ぶ。提示される特質は0から-3ポイントの順で毎週1段ずつ進む。
+dsp_star_crossed_description,毎週の開始時、4週間にわたって200クレジットを得て、ランダムな3つのパークから1つを選ぶ。提示されるパークは0から-3ポイントの順で毎週1段ずつ進む。
 dsp_star_crossed_week,星を掴め：第{0}週、+{1}クレジット、{2}を獲得
 dsp_theyre_millions_name,彼らは何百万
 dsp_theyre_millions_description,改造体の数が倍になるが、改造体を倒して得られる治安部の評判とクレジットの報酬は半減する。\n改造体が現れた翌日から、1週間の改造体フィーバーが始まる。\n2026/11/7 に本作が100万本販売された記念。
-dsp_millions_start,改造体フィーバー開始：今週は武器・弾薬・装甲 +25%、モジュール +50%、改造体が毎日来る。
-dsp_millions_end,改造体フィーバーが終わった。
+dsp_millions_start,AI人間フィーバー開始：今週は武器・弾薬・装甲 +25%、モジュール +50%、AI人間が毎日来る。
+dsp_millions_end,AI人間フィーバーが終わった。
 dsp_vanessa_name,ヴァネッサ
 dsp_vanessa_1_1,私は{vanessa}。
 dsp_vanessa_1_2,ありがとう、モジュールを売ってくれ、ありがとう。
@@ -382,7 +382,7 @@ dsp_vanessa_2_1,私は{vanessa}。
 dsp_vanessa_2_2,モジュールが要る、加工済みモジュールを売る。
 dsp_vanessa_2_3,ありがとう、友よ。たくさん食べて。
 dsp_vanessa_friend_price,友達価格
-dsp_vanessa_captured,改造体は捕らえられた。
+dsp_vanessa_captured,AI人間は捕らえられた。
 dsp_service_paid_training,学費ローン
 dsp_service_paid_training_tooltip,有料研修の代償：毎週月曜日に現金から、初回48、以降100ずつ、合計648クレジット。スポンサーの条件なので取り消せません。
 dsp_preset_save,プリセット保存
@@ -396,8 +396,8 @@ dsp_preset_unnamed,名称未設定
 dsp_preset_default2,闇市場
 dsp_preset_default3,夜の拾い屋
 dsp_preset_numeral_label,枠番号をローマ数字にする
-dsp_preset_numeral_tooltip,プリセット画面の枠番号を I, II, III… で表示。オフで 1, 2, 3…
-dsp_preset_preview,特性（{0}）
+dsp_preset_numeral_tooltip,"プリセット画面の枠番号を I, II, III… で表示。オフで 1, 2, 3…"
+dsp_preset_preview,パーク（{0}）
 dsp_preset_preview_more,ほか {0} 個
 dsp_preset_preview_empty,（このプリセットは空です）
 dsp_preset_delete,削除
@@ -408,16 +408,16 @@ dsp_preset_next,次へ
 dsp_preset_close,閉じる
 dsp_preset_row_save,保存
 dsp_preset_row_load,読込
-dsp_perk_search_placeholder,特性を検索（名前 / 説明 / id）…
+dsp_perk_search_placeholder,パークを検索（名前 / 説明 / id）…
 dsp_option_ui_scale,UI拡大
-dsp_option_ui_scale_tooltip,特性選択・専精選択画面を15%拡大します。オフで原寸。
+dsp_option_ui_scale_tooltip,パーク選択・専門分野選択画面を15%拡大します。オフで原寸。
 dsp_option_ui_scale_percent,拡大率
-dsp_option_ui_scale_percent_tooltip,特性選択・専精選択画面の拡大率（100% = 原寸）。
+dsp_option_ui_scale_percent_tooltip,パーク選択・専門分野選択画面の拡大率（100% = 原寸）。
 dsp_hydro_tt_upgrade,アップグレード：
 dsp_hydro_tt_up_output,出力（{0}）：{1}/{2}
 dsp_hydro_tt_up_seeds,種スロット（{0}）：{1}/{2}
 dsp_wild_ration_name,ワイルドの配給所
-dsp_wild_ration_description,配給券はワイルドの恩恵に交換される。\n配給所での買い物には、配給券の残高ではなくワイルドの恩恵を使う。
+dsp_wild_ration_description,配給券はワイルドの好感度に交換される。\n配給所での買い物には、配給券の残高ではなくワイルドの好感度を使う。
 dsp_service_underground_trade,闇取引
 dsp_service_underground_trade_tooltip,毎晩ゴミ箱の中の品で闇取引を行う。清掃サービスをオンにしている時だけ使える。
 dsp_service_underground_trade_hint,先に清掃サービスをオンにしてください。
@@ -428,8 +428,8 @@ dsp_sunday_name,日曜日
 dsp_sunday_description,毎日お客が1人増えるが、日曜日は通常のお客が来ない。\n日曜日にはワインを1本受け取り、「幸運児」パークを獲得する。
 dsp_career_advice_name,キャリア相談サービス
 dsp_career_advice_description,開始時のパーク枠上限が1つ減る。なぜなら専門のカウンセラーが、あなたのキャリアのあらゆる誤った分岐を遠ざけてくれたからだ。\nスポンサーの広告により、このパークはポジティブとして表示される。
-dsp_millions_event_name,改造体フィーバー
-dsp_millions_event_desc,改造体が押し寄せる。武器・弾薬・装甲 +25%、モジュール +50%。
+dsp_millions_event_name,AI人間フィーバー
+dsp_millions_event_desc,AI人間が押し寄せる。武器・弾薬・装甲 +25%、モジュール +50%。
 
 dsp_vanessa_1_4,これは我々には不要だ、持っていけ。
 dsp_hydro_alcohol_smooth_name,アルコール順調
@@ -437,11 +437,11 @@ dsp_hydro_alcohol_smooth_description,水耕配管の流行により、水道水�
 dsp_blood_donor_redeem,交換
 dsp_blood_donor_redeem_done,交換完了：血液バッグが40フードスタンプ分の残高になった。
 dsp_around_world_80_name,80日間世界一周
-dsp_around_world_80_description,80日目からゲームが始まる。その後一週間で、最初の80日間に起きたすべてのイベントを経験する。開始時に1000クレジットと全派閥の声望15を得る。警告：バグの可能性あり。
+dsp_around_world_80_description,80日目からゲームが始まる。その後一週間で、最初の80日間に起きたすべてのイベントを経験する。開始時に1000クレジットと全派閥の評判15を得る。警告：バグの可能性あり。
 dsp_universal_liquid_name,万能液体
 dsp_universal_liquid_description,ヌトカはドライバー・プラズマカッター・ワイヤーカッター・モジュール抽出器として使え、工具箱にも入ります。開始時にヌトカを1本持っています。
 dsp_beer_hall_orator_name,ビアホールの演説家
-dsp_beer_hall_orator_description,開始時にレッド・インプのビールケースを1箱所持。ビールを一瓶売るごとに声望0.1を得る。
+dsp_beer_hall_orator_description,開始時にレッド・インプのビールケースを1箱所持。ビールを一瓶売るごとに評判0.1を得る。
 dsp_manifest_destiny_name,マニフェスト・デスティニー
 dsp_manifest_destiny_description,現在の日数と同じだけの幸運を得る（最大50）。開始時にすべての甘味を1つずつ所持。
 dsp_tokyo_3_name,第三新東京市
@@ -452,23 +452,23 @@ dsp_double_minded_bonus,性別一致
 dsp_berserker_name,バーサーカー
 dsp_berserker_description,夢の粉を服用すると夜に夢遊する。軽傷は行動を妨げない。
 dsp_vampire_name,吸血鬼
-dsp_vampire_description,定期的に血液バッグを飲むか、哺乳類の生肉を食べないと、取引に8%のペナルティを受ける。青い血を飲むと「開幕ボーナス」特性を獲得する。この依存症は14日間連続で夜更かししなければ治癒する。
+dsp_vampire_description,定期的に血液バッグを飲むか、哺乳類の生肉を食べないと、取引に8%のペナルティを受ける。青い血を飲むと「開店ボーナス」パークを獲得する。この依存症は14日間連続で夜更かししなければ治癒する。
 dsp_vampire_penalty,渇き
 dsp_vampire_bc_soon,吸血鬼：{0}日後に渇き
 dsp_vampire_bc_now,吸血鬼：渇き中
 dsp_vampire_bc_bags,血液パック {0}
 dsp_tainted_witness_name,訳あり証人
-dsp_tainted_witness_description,改造体を殺害するか有効な通報をした後、調査進捗-20、犯罪容疑度が半減する。
+dsp_tainted_witness_description,AI人間を殺害するか有効な通報をした後、調査進捗-20、犯罪容疑度が半減する。
 dsp_summon_anytime_name,呼べば即来
 dsp_summon_anytime_description,"すべての連絡先がすぐに店に来る。\n連絡先のクールダウンが1日短くなる。"
 dsp_summon_anytime_line,どけ。
 dsp_fifth_republic_name,第五共和国
-dsp_fifth_republic_description,毎週「治安部の予算増加」イベントが発生する。そのイベントが発生した日は必ず抜き打ち検査がある。
+dsp_fifth_republic_description,毎週「保安部の予算増加」イベントが発生する。そのイベントが発生した日は必ず抜き打ち検査がある。
 dsp_nine_eleven_name,9-ELEVEn
 dsp_nine_eleven_description,"ルウを密告して得た資金で自動販売機と給水機を購入した。彼女はまもなく仕返しに戻ってくる。"
 dsp_new_world_name,すばらしい新世界
 
-dsp_new_world_description,治安部は愛情省に改名される。愛情省の評判報酬と罰則は原作と異なり、検査は一切行われない。
+dsp_new_world_description,保安部は愛情省に改名される。愛情省の評判報酬と罰則は原作と異なり、検査は一切行われない。
 
 dsp_new_world_faction,愛情省
 
@@ -487,17 +487,17 @@ dsp_new_world_rep_assembly_name,集会所
 dsp_new_world_rep_assembly_desc,他派閥の評判20と0の報酬が常に有効になる。
 dsp_new_world_rep_assembly_flavor,ここに長い耳の鳥はいない。宇宙ステーションに鳥などそもそもいないからだ。
 
-dsp_new_world_rep_surplus_name,仁愛部の余剰
+dsp_new_world_rep_surplus_name,愛情省の余剰
 
-dsp_new_world_rep_surplus_desc,仁愛部の余剰物資商人が時々訪れ、退役装備を販売する。
+dsp_new_world_rep_surplus_desc,愛情省の余剰物資商人が時々訪れ、退役装備を販売する。
 dsp_new_world_rep_surplus_flavor,ステーションの愛省に見られるのは、いつも悪いこととは限らない。
 
 dsp_new_world_rep_requisition_name,徴発令
 
-dsp_new_world_rep_requisition_desc,仁愛部の徴発官が時々訪れ、食料と医療物資を買い取る。
+dsp_new_world_rep_requisition_desc,愛情省の徴発官が時々訪れ、食料と医療物資を買い取る。
 dsp_new_world_rep_requisition_flavor,愛省とて仕入れ先が必要だ。彼らは公正な値段を払う。
 
-dsp_new_world_rep_repentance_name,悔悜の機会
+dsp_new_world_rep_repentance_name,悔悛の機会
 
 dsp_new_world_rep_repentance_desc,通報による評判報酬が50%増える。
 dsp_new_world_rep_repentance_flavor,お前にはもっと信頼が必要だ。他人から得ればいい。
@@ -509,7 +509,7 @@ dsp_new_world_rep_restricted_flavor,こちらは愛省です。あなたの伝�
 
 dsp_new_world_rep_reeducation_name,思想改造
 
-dsp_new_world_rep_reeducation_desc,この段階に初めて達したとき、模範市民とおしゃべり的特質を得る。
+dsp_new_world_rep_reeducation_desc,この段階に初めて達したとき、「模範市民」と「おしゃべり」のパークを得る。
 dsp_new_world_rep_reeducation_flavor,おめでとう、市民。あなたは自分自身に打ち勝った。
 
 dsp_new_world_rep_veto_name,拒否権
@@ -547,19 +547,19 @@ dsp_labor_cost_description,夜間サービスとワイルドの人脈の費用�
 dsp_renovation_name,改装
 dsp_renovation_description,開始時に店の改装Iが解放される。\n最初の1週間は通常の客が来ず、大家も家賃を取り立てない。
 dsp_addict_name,中毒者
-dsp_addict_description,特性ポイントが-3を下回らなければゲームを開始できる。\n開始時、不足した特性ポイント1につき、ランダムに依存症の特性を1つ獲得する。
+dsp_addict_description,パークポイントが-3を下回らなければゲームを開始できる。\n開始時、不足したパークポイント1につき、ランダムに依存症のパークを1つ獲得する。
 dsp_lagging_market_name,遅行市場
 dsp_lagging_market_description,イベントの持続が1日延びる。\nイベントは初日、効果が半分になる。
 dsp_keen_nose_name,鋭い嗅覚
 dsp_keen_nose_description,発動中のイベント1つにつき2%の取引ボーナスを得る。開始時にSYNCニューロアクティブ香水を半分使用した状態で所持する。
 dsp_money_laundering_name,資金洗浄
-dsp_money_laundering_description,夜間サービスでクレジットを使うと、同額の犯罪容疑が消える。\n夜間サービスとして、15クレジット（時間とともに増加）を費やしてその二倍のワイルドの恩寵を得られる。
+dsp_money_laundering_description,夜間サービスでクレジットを使うと、同額の犯罪容疑が消える。\n夜間サービスとして、15クレジット（時間とともに増加）を費やしてその二倍のワイルドの好感度を得られる。
 dsp_perk_tab_all,すべて
 dsp_perk_tab_uncategorized,未分類
 dsp_perk_filter_point_all,すべて
 dsp_option_diag_mode,診断モード
 dsp_option_diag_mode_tooltip,オンにすると、このMODの詳細な診断情報がログに出力されます（トラブルシューティング用）。既定ではオフで、重要な警告とエラーのみが記録されます。
-dsp_money_laundering_legacy_notice,資金洗浄：旧版の「借金」は廃止され、夜間サービスになりました（クレジットでワイルドの恩恵と同額の犯罪容疑消去）。
+dsp_money_laundering_legacy_notice,資金洗浄：旧版の「借金」は廃止され、夜間サービスになりました（クレジットでワイルドの好感度と同額の犯罪容疑消去）。
 dsp_opening_bonus_expired,開店祝い：取引ボーナスを使い切り、このパークは消滅しました。
 dsp_charm_mushroom_menu,コーヒー豆を与える
 dsp_charm_mushroom_no_coffee,魅惑キノコ：コーヒー豆を持っていません。
@@ -571,10 +571,10 @@ dsp_porcelain_doll_description,店を出ると深刻な負傷を負う。\n負�
 dsp_mission_covers_name,揉み消し屋
 dsp_mission_covers_description,掃除屋・証拠隠滅の価格と効果が半分になる。\n調査中は毎日、調査進行度がさらに1ポイント増加する。
 dsp_civic_duty_name,市民の義務
-dsp_civic_duty_description,強化人間を殺してもクレジットと治安の評判の報酬は得られず、見逃すと100クレジットの罰金を科される。
+dsp_civic_duty_description,AI人間を殺してもクレジットと警察の評判の報酬は得られず、見逃すと100クレジットの罰金を科される。
 dsp_bulk_recharge_name,おまけ付き
-dsp_bulk_recharge_description,ワイルドのネットワークでクレジットを使うと、使った分の半分がワイルドの恩寵になって戻ってくる。
-dsp_civic_duty_spare_fine,市民の義務：改造体を見逃したため、罰金 100 クレジット。
+dsp_bulk_recharge_description,ワイルドのネットワークでクレジットを使うと、使った分の半分がワイルドの好感度になって戻ってくる。
+dsp_civic_duty_spare_fine,市民の義務：AI人間を見逃したため、罰金 100 クレジット。
 dsp_fa_call_come,来てください。
 dsp_fa_call_quit,まちがえました。
 dsp_fa_call_quit_reply,ああ、それならいいです。
@@ -582,13 +582,13 @@ dsp_fa_call_quit_reply,ああ、それならいいです。
 dsp_prohibition_crime_alcohol,不法密輸（酒類）
 dsp_jackson_college_name,ジャクソン（短大卒）
 dsp_jackson_college_description,ジャクソンの卸値上乗せが半分になる。ジャクソンは低品質モジュールをより多く売り、20%引きで提供する。
-dsp_star_crossed_pick_title,星を掴め：第{0}週 —— 特質を1つ選ぶ
-dsp_perk_chooser_title,星を掴め：特質を1つ選ぶ
+dsp_star_crossed_pick_title,星を掴め：第{0}週 —— パークを1つ選ぶ
+dsp_perk_chooser_title,星を掴め：パークを1つ選ぶ
 dsp_perk_chooser_confirm,決定
 dsp_perk_chooser_skip,今週は飛ばす
 dsp_preset_rename_label,名前：
 dsp_option_jackie_ring_len_tooltip,オン：呼び出し音の長さがバニラの1～5秒ランダムに戻ります（旋律は変わりません）。オフ：既定の7秒固定。ジャッキー・チェンの通話にのみ影響します。
-dsp_option_vanessa_off_tooltip,オン：AI MODを売る商人が来なくなります。オフ：「彼らは数百万」は従来どおり彼女が来ます。特性自体の効果（改造の倍化など）は変わりません。
+dsp_option_vanessa_off_tooltip,オン：AI MODを売る商人が来なくなります。オフ：「彼らは数百万」は従来どおり彼女が来ます。パーク自体の効果（改造の倍化など）は変わりません。
 dsp_vampire_eat_meat,生肉を食べる
 dsp_vampire_ate_meat,生肉を食べた。
 
@@ -601,18 +601,18 @@ dsp_low_interest_loan_description,クレジットポイントの下限が0では
 dsp_quit_gambling_name,ギャンブル断ち
 dsp_quit_gambling_description,くじの内容を削除する。\n幸運を5獲得。
 dsp_curator_name,キュレーター
-dsp_curator_description,陳列ケースが1行1列増える。\n看板と陳列ケースに引き寄せられた客の予算と商品が25%増える。
+dsp_curator_description,ショーケースが1行1列増える。\n看板とショーケースに引き寄せられた客の予算と商品が25%増える。
 dsp_kick_the_monkey_name,猿を蹴る
-dsp_kick_the_monkey_description,ネガティブなパークが1つ外れるたびに、ワイルドの恩寵100と取引ボーナス1%（最大5%）を獲得する。
-dsp_ration_courier_hello,今週の食料配給が届きました。残りの食品配额は{0}です。いくつ買いますか？
-dsp_ration_courier_again,まだ必要ですか？残りの食品配额は{0}です。
+dsp_kick_the_monkey_description,ネガティブな特性が1つ外れるたびに、ワイルドの好感度100と取引ボーナス1%（最大5%）を獲得する。
+dsp_ration_courier_hello,今週の食料配給が届きました。残りの配給枠は{0}です。いくつ買いますか？
+dsp_ration_courier_again,まだ必要ですか？残りの配給枠は{0}です。
 dsp_ration_choice_none,要らない
 dsp_ration_courier_ok,わかりました。
 dsp_ration_courier_done,では、今週はここまでです。
 dsp_ration_choice_amount,{0} クレジット
-dsp_ration_recycler_intro,私は糧站の責任者で、配給所分所の余った食料を回収している。予算が尽きたら寄付も歓迎だ——食品配额の増加にもつながる。
+dsp_ration_recycler_intro,私はフードバンクの責任者で、配給所分所の余った食料を回収している。予算が尽きたら寄付も歓迎だ——配給枠の増加にもつながる。
 dsp_ration_donate,寄付する
-dsp_ration_week_log,配給所分所：今週の配额 +{0}、現在 {1}。
+dsp_ration_week_log,配給所分所：今週の配給枠 +{0}、現在 {1}。
 dsp_supplier_order_line,"わかった。また明日。"
 dsp_supplier_cooldown,まだ忙しい。{0} 日後にかけ直してくれ。
 dsp_supplier_no_answer,（相手は出ない。）
@@ -681,3 +681,9 @@ dsp_georgio_order_option,いい品を注文する（翌日配送）
 dsp_georgio_cooldown1,やあ、友よ！ジョルジオだ。
 dsp_georgio_cooldown2,ジョルジオの在庫には、もうお前に売れるいい品が残ってないんだ、友よ。
 dsp_georgio_cooldown3,{0}日経ったら、ジョルジオが新しいいい品を用意しておく。その頃にまた電話してくれ。
+dsp_roll_cigarette_name,手巻きタバコ
+dsp_roll_cigarette_description,詰め草と新聞紙を組み合わせれば価格が半額の偽タバコが作れる。これを売ると消費者の安全を害することになる。
+dsp_roll_cigarette_action,タバコを巻く
+dsp_roll_cigarette_done,偽タバコを{0}箱巻いた。
+dsp_roll_cigarette_no_newspaper,タバコを巻くには新聞紙が一枚必要だ。
+dsp_roll_cigarette_crude,自家製

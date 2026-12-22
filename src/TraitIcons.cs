@@ -56,6 +56,36 @@ namespace TraitsProbablyFun
         private static readonly HashSet<string> _reuseLogged = new HashSet<string>();
 
         /// <summary>
+        /// `StartingPerkIconLoader.Start()` 至少跑过一次（= `perkIcons` 已按它自己的清单 Clear + 灌好）。
+        ///
+        /// ⚠ 2026-12-22 性能债：`Register()` 有两个入口 —— `Plugin.HandleAssetsLoaded`（资产加载完）
+        /// 与 `StartingPerkIconLoader.Start` 的 Postfix。资产加载**早于** Loader 启动（日志实证：
+        /// 第一次注册时 `perkIcons` 还是空的，`minimalist` 取不到），而 Start 第一件事就是
+        /// `perkIcons.Clear()`（`StartingPerkIconLoader.cs:37`）——
+        /// 所以在 Start 之前注册的那一轮，111 条写入全被冲掉，纯浪费
+        /// （111 次 `GetModSprite` 每次都走 `ModLoader.Mods.Find`，外加一次全对象扫描）。
+        /// 这里直接不干这轮：等 Start 之后（它灌完原版图标）那一轮注册，它才是赢家。
+        /// </summary>
+        private static bool _loaderStartSeen;
+
+        /// <summary>
+        /// 「本次 Loader 启动的注册已完成」的幂等标记：同一轮 Start 之后重复调用直接 return。
+        /// 复位点两个 —— `OnLoaderStart()`（每轮 Start 都是新的 `perkIcons`，必须重新注册）
+        /// 与 `Remove()`（禁用/重载，`Plugin.OnDisable` 会调）。读档不需要复位（图标跟着 Loader 走）。
+        /// </summary>
+        private static bool _registeredThisLoaderStart;
+
+        /// <summary>「注册推迟到 Loader 启动之后」这句日志只打一次，避免每次调用都刷。</summary>
+        private static bool _deferLogged;
+
+        /// <summary>
+        /// `GetModSprite` 的结果缓存：省掉重复注册里那 111 次 `ModLoader.Mods.Find`。
+        /// 映射「上一条确认没有这张 PNG」的 id → null；被反注册/卸载的 sprite 用 `ReferenceEquals` 识破后重查。
+        /// `Remove()` 里清空（禁用/重载后贴图已经换了一批）。
+        /// </summary>
+        private static readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
+
+        /// <summary>
         /// 少数特质**直接复用原版某个特质的图标图案**（owner 指定，2026-12-14）：
         ///   细致收纳 → 原版「极简主义者」(`minimalist`) 的图案。
         ///
@@ -98,16 +128,60 @@ namespace TraitsProbablyFun
             try { return perkId != null && ReuseVanillaIcon.ContainsKey(perkId); } catch { return false; }
         }
 
+        /// <summary>新一轮 `StartingPerkIconLoader.Start()`（`perkIcons` 刚被 Clear + 重灌）→ 注册可以再来一次。</summary>
+        internal static void OnLoaderStart()
+        {
+            _loaderStartSeen = true;
+            _registeredThisLoaderStart = false;
+        }
+
+        /// <summary>
+        /// 取本 mod 的 `<id>.png`（带缓存）。缓存命中时**不做** `ModLoader.Mods.Find`；
+        /// 缓存值是 null 表示上一轮已确认「没有这张 PNG」，不重复查；
+        /// 非 null 但 `== null`（Unity 假空 = 已被销毁/卸载）时才重查一次。
+        /// </summary>
+        private static Sprite LookupSprite(string id)
+        {
+            if (_spriteCache.TryGetValue(id, out var cached))
+            {
+                if (cached != null) return cached;
+                if (ReferenceEquals(cached, null)) return null;
+                // 走到这里：缓存里的对象已被销毁 → 重新取
+            }
+            var sprite = CustomUIManager.Instance.GetModSprite(Plugin.ModId, id, quiet: true);
+            _spriteCache[id] = sprite;
+            return sprite;
+        }
+
         internal static void Register()
         {
             if (CustomUIManager.Instance == null) return;
 
-            var perkIcons = StartingPerkIconLoader.perkIcons;
+            // ① 幂等：本次 Loader 启动已经注册过就直接走人（见 `_registeredThisLoaderStart` 注释）。
+            if (_registeredThisLoaderStart) return;
+
+            // ② 资产加载那一轮（`HandleAssetsLoaded`）早于 Loader 启动，此时写进 `perkIcons` 的东西
+            //    会被 `StartingPerkIconLoader.Start()` 的 `Clear()` 全部冲掉 —— 直接不干，等 Start 之后便宜又正确。
+            //    兜底：`perkIcons` 里已经有东西（例如运行中禁用再启用本 mod，`Remove()` 把标记清了，
+            //    但这一局早先的 Start 已经灌过原版图标）就照常注册，不要白等一轮。
+            var perkIconsRef = StartingPerkIconLoader.perkIcons;
+            if (!_loaderStartSeen && (perkIconsRef == null || perkIconsRef.Count == 0))
+            {
+                if (!_deferLogged)
+                {
+                    _deferLogged = true;
+                    DiagSwitch.Log(Plugin.LogTag + " 图标注册推迟：StartingPerkIconLoader.Start 还没跑，"
+                                                + "此时写入 perkIcons 会被它 Clear 掉（等它之后那一轮）");
+                }
+                return;
+            }
+
+            var perkIcons = perkIconsRef;
             Missing.Clear();
 
             foreach (var id in StartingOptions.PerkIds)
             {
-                var sprite = CustomUIManager.Instance.GetModSprite(Plugin.ModId, id, quiet: true);
+                var sprite = LookupSprite(id);
 
                 // owner 指定复用原版图案的，优先用原版那张（见 ReuseVanillaIcon 注释）
                 if (ReuseVanillaIcon.TryGetValue(id, out var vanillaId))
@@ -154,7 +228,7 @@ namespace TraitsProbablyFun
             // 原版特质的图标覆盖（见 VanillaOverrideIds 注释）：同样的口径写进 perkIcons[<原版id>]
             foreach (var vid in VanillaOverrideIds)
             {
-                var vsprite = CustomUIManager.Instance.GetModSprite(Plugin.ModId, vid, quiet: true);
+                var vsprite = LookupSprite(vid);
                 if (vsprite == null)
                 {
                     DiagSwitch.Warn(Plugin.LogTag + " 原版特质图标覆盖：找不到 Textures/Items/" + vid + ".png");
@@ -175,6 +249,7 @@ namespace TraitsProbablyFun
                 }
             }
 
+            _registeredThisLoaderStart = true;
             DiagSwitch.Log(Plugin.LogTag + " trait icons registered: " + Registered.Count);
         }
 
@@ -190,6 +265,11 @@ namespace TraitsProbablyFun
             }
             Registered.Clear();
             Missing.Clear();
+            // 禁用/重载后贴图会换一批：缓存与两个幂等标记一起作废，重新启用时按新内容重建。
+            _spriteCache.Clear();
+            _registeredThisLoaderStart = false;
+            _loaderStartSeen = false;
+            _deferLogged = false;
         }
     }
 
@@ -201,6 +281,8 @@ namespace TraitsProbablyFun
         {
             try
             {
+                // 每轮 Start 都会 `perkIcons.Clear()`，所以这一轮必须重新注册（幂等标记在这里复位）。
+                TraitIcons.OnLoaderStart();
                 TraitIcons.Register();
             }
             catch (System.Exception e)

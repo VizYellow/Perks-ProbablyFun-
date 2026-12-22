@@ -29,10 +29,10 @@ dsp_phone_frugal_name,Facture téléphonique douloureuse
 dsp_phone_frugal_description,"Les appels coûtent 10 crédits.\nTous les services de livraison par téléphone apportent 50 % de marchandises en plus et 25 % de budget en plus, arrondis à l'entier supérieur."
 dsp_presbyopia_name,Astigmatisme
 dsp_presbyopia_description,La loupe rend les choses difficiles à voir.
-dsp_zero_cost_name,Remise à cinq doigts
+dsp_zero_cost_name,Chourave
 dsp_zero_cost_description,Vous commencez avec 150 points de suspicion criminelle. Vous commencez avec l'équivalent de 300 crédits de marchandises volées.
 dsp_shawshank_name,La rédemption de Shawshank
-dsp_shawshank_description,Vous avez creusé trop loin en agrandissant le trou dans le mur.\nLe trou passe à 4×4 et compte comme une vitrine au lieu d'un compartiment secret. La vitrine attire un acheteur supplémentaire.
+dsp_shawshank_description,Vous avez creusé trop loin en agrandissant le trou dans le mur.\nLe trou passe à 4×4 et compte comme une vitrine au lieu d'une cachette. La vitrine attire un acheteur supplémentaire.
 dsp_wanderlust_nightlog,"Votre sortie d'hier soir vous a fait ouvrir en retard aujourd'hui. Grâce à Envie d'ailleurs, vous n'avez perdu aucun client."
 dsp_newspaper_recipe_name,Guide du journal
 dsp_newspaper_recipe_description,"Les journaux comptent désormais comme fondant, levure synthétique et aliment de fadeur X (75 kcal)."
@@ -43,7 +43,7 @@ dsp_mortgage_description,Vous achetez le magasin au début contre une dette de 7
 dsp_self_built_name,"Autoconstruit"
 dsp_self_built_description,"Vous êtes propriétaire des lieux dès le départ, mais le coût de base de l'électricité et de l'entretien passe à 20 crédits. Il vous faut 2000 crédits pour régler le litige immobilier et obtenir l'acte de propriété. Les coûts sont influencés par la difficulté."
 dsp_privilege_name,Privilège
-dsp_privilege_description,"Tu commences avec 30 points de réputation supplémentaires dans la Haute Zone et 30 au Département de la Sécurité.\nChaque point de réputation de la Haute Zone réduit le loyer et le coût d'achat du bien de 0,33 %.\nChaque point de réputation du Département de la Sécurité réduit de 0,33 % les preuves et la progression d'enquête que tu obtiens."
+dsp_privilege_description,"Tu commences avec 30 points de réputation supplémentaires dans les Strates supérieures et 30 au Service de sécurité.\nChaque point de réputation des Strates supérieures réduit le loyer et le coût d'achat du bien de 0,33 %.\nChaque point de réputation du Service de sécurité réduit de 0,33 % les preuves et la progression d'enquête que tu obtiens."
 dsp_selfbuilt_dispute_paid,Voici {0} crédits. L'acte est à moi.
 dsp_selfbuilt_dispute_choice,Régler le litige immobilier ({0})
 dsp_selfbuilt_dispute_poor,Pas assez d'argent pour régler le litige immobilier ({0}).
@@ -62,7 +62,7 @@ dsp_sp_tier_ask,Taille de livraison actuelle : {0}. Changer ?
 dsp_sp_tier_small,petit lot
 dsp_sp_tier_bulk,gros lot
 dsp_sp_tier_done,C'est noté - taille de livraison : {0}.
-dsp_sp_redimp_hello,Ici le service commercial de Red Imp Brewery...
+dsp_sp_redimp_hello,Ici le service commercial du Diable carmin...
 dsp_sp_redimp_ask_off,Vous voulez annuler les livraisons ?
 dsp_sp_redimp_off_done,"Entendu, nous avons annulé votre service de livraison."
 dsp_sp_redimp_ask_on,Vous voulez reprendre les livraisons ?
@@ -89,7 +89,7 @@ dsp_share_cigarette_name,"Partage de clope"
 dsp_share_cigarette_description,Vous pouvez partager un paquet de cigarettes avec un client pour obtenir un bonus commercial de 5 % et augmenter son budget de 20 %.\nLes vraies cigarettes offrent le double du bénéfice des fausses.
 dsp_share_cigarette_bonus_buy,Partage de cigarette
 dsp_share_cigarette_bonus_sell,Partage de cigarette
-dsp_share_cigarette_no_customer,Servez d'abord un client, puis partagez une cigarette.
+dsp_share_cigarette_no_customer,"Servez d'abord un client, puis partagez une cigarette."
 dsp_share_cigarette_already,Ce client a déjà fumé une cigarette avec vous.
 dsp_share_cigarette_line_genuine_1,"Ça, c'est de la bonne. Merci, je peux me permettre un peu plus aujourd'hui."
 dsp_share_cigarette_line_genuine_2,"Hmm, des vraies. Vous avez du goût, et vous êtes généreux."
@@ -100,16 +100,16 @@ dsp_share_cigarette_line_fake_3,"Ce machin... bon, ça fera l'affaire."
 dsp_share_cigarette_menu,Proposer une cigarette
 dsp_distributor_supplies_1,"Quatre contacts téléphoniques de fournisseurs uniques en plus"
 dsp_distributor_supplies_2,"Débloquer un métier principal donne le contact du fournisseur correspondant"
-dsp_distributor_supplies_5,"400 faveurs de Wilde"
+dsp_distributor_supplies_5,"400 faveurs de Wild"
 dsp_distributor_supplies_4,"Équipement supplémentaire (zone de stockage)"
 dsp_better_broker_name,Courtier consciencieux
 dsp_better_broker_description,"Les demandes du marché et les clients réclament plus volontiers les marchandises encombrantes que vous possédez déjà, surtout le jour du loyer. Les demandes du marché ne réclament jamais deux fois le même objet."
 dsp_notorious_villain_name,Célèbre scélérat
-dsp_notorious_villain_description,"Au départ, chaque atout négatif vous rapporte 60 crédits supplémentaires.\nCet atout compte comme un atout négatif."
+dsp_notorious_villain_description,"Au départ, chaque trait négatif vous rapporte 60 crédits supplémentaires.\nCe trait compte comme un trait négatif."
 dsp_cyberpsychosis_name,Cyberpsychose
-dsp_cyberpsychosis_description,"La limite d'emplacements d'atouts de départ augmente de 3.\nAu début de la partie, cet atout est retiré et vous obtenez un atout négatif aléatoire de 1 point."
+dsp_cyberpsychosis_description,"La limite d'emplacements de traits de départ augmente de 3.\nAu début de la partie, ce trait est retiré et vous obtenez un trait négatif aléatoire de 1 point."
 dsp_no_trash_janitor_1,Je sais que vous avez trafiqué quelque chose à votre poubelle.
-dsp_no_trash_janitor_2,À vrai dire, dès qu'une poubelle sert à stocker de la marchandise, ce n'est plus une poubelle.
+dsp_no_trash_janitor_2,"À vrai dire, dès qu'une poubelle sert à stocker de la marchandise, ce n'est plus une poubelle."
 dsp_no_trash_janitor_3,"Les affaires sont les affaires, donc on ne videra pas votre « poubelle » : vous avez le droit de faire le ménage vous-même."
 dsp_no_trash_janitor_4,"Cela dit, si vous voulez rejoindre le commerce souterrain, vous êtes toujours le bienvenu."
 dsp_underground_trade_name,Commerce souterrain
@@ -121,10 +121,10 @@ dsp_snack_addiction_withdrawal,"Accro aux snacks : l'envie revient. Les échang
 dsp_snack_addiction_cured,"Accro aux snacks : vous êtes resté assez longtemps sans snacks. Vous êtes guéri."
 dsp_snack_addiction_suppressed,"Vous croquez un snack. Vos mains cessent de trembler."
 dsp_trashcan_name_notrash,"« Poubelle »"
-dsp_trashcan_desc_notrash,"C'est en fait un compartiment secret, pas une poubelle. Les flics ne voient pas ce qu'il y a dedans."
+dsp_trashcan_desc_notrash,"C'est en fait une cachette, pas une poubelle. Les flics ne voient pas ce qu'il y a dedans."
 dsp_trashcan_desc_ondump,"Cette poubelle n'a pas de fond : tout ce que vous y mettez tombe directement au sol de la décharge. Vous pouvez le récupérer avant la fin de la nuit."
 dsp_opening_bonus_name,Bon démarrage
-dsp_opening_bonus_description,"Vous gagnez 7 % de bonus commercial, qui diminue de 1 % chaque jour.\nCet atout est retiré lorsque le bonus commercial qu'il accorde atteint 0."
+dsp_opening_bonus_description,"Vous gagnez 7 % de bonus commercial, qui diminue de 1 % chaque jour.\nCe trait est retiré lorsque le bonus commercial qu'il accorde atteint 0."
 dsp_opening_bonus_bonus_buy,Bonus d'ouverture
 dsp_opening_bonus_bonus_sell,Bonus d'ouverture
 dsp_byproduct_name,Activité annexe des fournisseurs
@@ -136,8 +136,8 @@ dsp_byproduct_return_pharma,Un de vos amis m'a chargé de vous dire : ne posez p
 dsp_byproduct_return_miner,"La fin d'un lot de la mine. Prends ce qui te plaît, hein ?"
 dsp_byproduct_return_done,C'est tout. Je m'en vais.
 dsp_pharma_courier_name,Coursier de la pharmacie
-dsp_wild_lover_name,Informateur de Wilde
-dsp_wild_lover_description,"Chaque fois qu'un événement se produit, vous gagnez 10 points de faveur de Wilde."
+dsp_wild_lover_name,Informateur de Wild
+dsp_wild_lover_description,"Chaque fois qu'un événement se produit, vous gagnez 10 faveurs de Wild."
 dsp_wall_expansion_name,Agrandissement du mur
 dsp_wall_expansion_description,Le trou dans le mur passe à 4×4.
 dsp_built_on_dump_serpico,J'ai ramassé plein de nourriture à la décharge. Aucune idée de comment vous l'avez fait descendre jusqu'ici.
@@ -147,14 +147,14 @@ dsp_foreknowledge_description,Vous apprenez quels événements auront lieu demai
 dsp_foreknowledge_log,Bien informé : événements prévus demain : X
 dsp_foreknowledge_odds,Événement ordinaire : X % de chances qu'il en survienne un demain
 dsp_foreknowledge_none,"Aucun événement prévu pour le moment. Bien informé : rien de prévu demain."
-dsp_speculator_name,Mentalité de troupeau
+dsp_speculator_name,Effet moutonnier
 dsp_speculator_description,Chaque modification de prix d'un événement est augmentée d'un montant fixe de 10 %.
 dsp_picky_customers_name,Étalage éblouissant
 dsp_picky_customers_description,Les clients font davantage de demandes inhabituelles.
 dsp_harsh_bargain_name,Malmener les clients
 dsp_harsh_bargain_description,Vous perdez 1 point de réputation lorsque vous faites venir un client et ne parvenez pas à conclure la vente.
-dsp_silvertongue_name,Langue d'argent
-dsp_silvertongue_description,La chance d'augmenter les prix augmente de 20%, et la perte de reputation due aux hausses de prix est reduite de moitie. Le gain de reputation et l'augmentation du budget accordes par les remises sont augmentes de moitie.
+dsp_silvertongue_name,Tchatche
+dsp_silvertongue_description,"La chance d'augmenter les prix augmente de 20%, et la perte de reputation due aux hausses de prix est reduite de moitie. Le gain de reputation et l'augmentation du budget accordes par les remises sont augmentes de moitie."
 dsp_snack_addiction_menu,Manger
 # L'informateur de Wilde : répliques téléphoniques (reconstruites)
 # L'informateur de Wilde : répliques téléphoniques (reconstruites)
@@ -164,9 +164,9 @@ dsp_meeting_room_description,Votre inventaire principal perd deux rangées.
 dsp_huge_storage_name,Entrepot geant
 dsp_huge_storage_description,"La taille de votre inventaire principal augmente, passant de 24×10 à 25×11."
 dsp_rat_infestation_name,Infestation de rats
-dsp_rat_infestation_description,"Le service d'entretien coûte 10 crédits de plus. Chaque jour, votre inventaire principal se remplit de... crottes de rat.\nVous pouvez engager un exterminateur via les services de nuit pour retirer cet atout."
+dsp_rat_infestation_description,"Le service d'entretien coûte 10 crédits de plus. Chaque jour, votre inventaire principal se remplit de... crottes de rat.\nVous pouvez engager un exterminateur via les services nocturnes pour retirer ce trait."
 dsp_cold_shop_name,Boutique du froid
-dsp_cold_shop_description,"Vous commencez avec un réfrigérateur délabré, 5 bouteilles de bière Red Imp et 1 boîte de glace à la vanille Beis."
+dsp_cold_shop_description,"Vous commencez avec un réfrigérateur délabré, 5 bouteilles de bière du Diable carmin et 1 boîte de glace à la vanille premium de Bei."
 dsp_fresh_produce_name,Produits frais
 dsp_fresh_produce_description,"Tous les aliments peuvent être placés dans le réfrigérateur. Le poisson, la viande, les fruits et les légumes non transformés sont soumis à une majoration de 15 % pour la réfrigération."
 dsp_godzilla_name,Godzilla
@@ -191,7 +191,7 @@ dsp_patience_limit_timeout,Le client a perdu patience.
 dsp_hero_history_name,Théorie du grand homme
 dsp_hero_history_description,Commercer avec des personnes célèbres accorde le double de réputation.
 dsp_gathering_storm_name,Tempête qui monte
-dsp_gathering_storm_description,"Augmente fortement les chances de voir des criminels recherchés.\nCet atout est retiré lorsque vous dénoncez ou abattez un criminel recherché."
+dsp_gathering_storm_description,"Augmente fortement les chances de voir des criminels recherchés.\nCe trait est retiré lorsque vous dénoncez ou abattez un criminel recherché."
 dsp_gathering_done,Tempête qui monte : les criminels recherchés se sont calmés.
 dsp_former_geologist_name,Ancien géologue
 dsp_former_geologist_description,Vous pouvez goûter n'importe quelle substance pour déterminer ce que c'est.
@@ -204,7 +204,7 @@ dsp_godzilla_visit_offer,Une boîte de déchets nucléaires. Prenez-la et je vou
 dsp_godzilla_visit_buy,Marché conclu. La boîte est à moi.
 dsp_foreknowledge_when_today,aujourd'hui
 dsp_foreknowledge_when_tomorrow,demain
-dsp_foreknowledge_when_after, jours plus tard
+dsp_foreknowledge_when_after," jours plus tard"
 dsp_foreknowledge_price_tag,prix
 dsp_foreknowledge_price_name,Changement de prix
 dsp_prohibition_name,Prohibition
@@ -212,14 +212,14 @@ dsp_prohibition_description,Tout alcool compte comme contrebande de niveau faibl
 dsp_tobacco_tax_name,Taxe sur le tabac
 dsp_tobacco_tax_description,"Les cigarettes bénéficient d'une majoration de 50 %, mais chaque paquet vendu déduit 20 crédits de taxe sur le tabac."
 dsp_blood_donor_name,Station de don du sang
-dsp_blood_donor_description,"Vous pouvez donner du sang à la station de rations pour obtenir une poche de sang, mais cela vous fera manquer un client.\nUne poche de sang peut être échangée contre un crédit de 40 bons alimentaires."
+dsp_blood_donor_description,"Vous pouvez donner du sang à l'Intendance pour obtenir une poche de sang, mais cela vous fera manquer un client.\nUne poche de sang peut être échangée contre un crédit de 40 bons alimentaires."
 dsp_force_open_name,Force brute
 dsp_force_open_description,"Vous pouvez forcer les caisses de ravitaillement avec une torche à plasma ou un pied-de-biche.\nUtiliser un pied-de-biche le casse, mais détruit moins de ce qu'elles contiennent."
 dsp_vendetta_name,Vendetta
-dsp_vendetta_description,"Sans arme sur vous, vous ne pouvez pas faire d'actions nocturnes.\nVous pouvez engager un « professionnel » via les services de nuit pour retirer cet atout."
+dsp_vendetta_description,"Sans arme sur vous, vous ne pouvez pas faire d'actions nocturnes.\nVous pouvez engager un « professionnel » via les services nocturnes pour retirer ce trait."
 dsp_service_professional,Professionnel
 dsp_vendetta_no_weapon,"Vendetta : il n'y a pas d'arme dans le sac que vous prenez, vous ne sortirez pas ce soir."
-dsp_vendetta_removed,Vendetta : un professionnel s'est occupé de tout. Cet atout a disparu.
+dsp_vendetta_removed,Vendetta : un professionnel s'est occupé de tout. Ce trait a disparu.
 dsp_blood_donor_menu,Donner du sang
 dsp_blood_donor_daily,Une fois par jour
 dsp_blood_donor_done,"Don effectué : une poche de sang en plus, et un client en moins demain."
@@ -258,13 +258,13 @@ dsp_mutual_choice_name,Choix mutuel
 dsp_mutual_choice_description,"Deux fois par jour, lorsqu'un client part sans passer de transaction, un nouveau client est ajouté à la file."
 dsp_snake_oil_item_name,Huile de serpent
 dsp_newspaper_stand_name,Kiosque à journaux
-dsp_newspaper_stand_description,"Payez 10 crédits dans les services de nuit pour obtenir 4 journaux supplémentaires. Vous pouvez vendre un journal à chaque client pour 8 crédits et gagner 0,1 point de réputation."
+dsp_newspaper_stand_description,"Payez 10 crédits dans les services nocturnes pour obtenir 4 journaux supplémentaires. Vous pouvez vendre un journal à chaque client pour 8 crédits et gagner 0,1 point de réputation."
 dsp_newspaper_stand_menu,Vendre
 dsp_service_paper_delivery,Livraison de journaux
 dsp_service_paper_delivery_tooltip,10 crédits : 4 exemplaires supplémentaires du journal du jour arrivent pendant la nuit
 dsp_newspaper_stand_sold,"Journal vendu, +8 crédits"
 dsp_newspaper_stand_already,J'ai déjà acheté un journal aujourd'hui.
-dsp_newspaper_stand_lou_line,Je ne lis pas les journaux. D'habitude, c'est dans les journaux que les gens lisent sur moi.
+dsp_newspaper_stand_lou_line,"Je ne lis pas les journaux. D'habitude, c'est dans les journaux que les gens lisent sur moi."
 dsp_newspaper_stand_delivered,{0} exemplaires du journal du jour sont arrivés
 dsp_watermelon_merge_name,Fusion de fruits
 dsp_watermelon_merge_description,"Vous pouvez fusionner deux fruits du même type et de la même taille en un fruit plus grand du même type. (Les floraisins deviennent plus petits.) Leur valeur, leurs calories et leur composition s'additionnent."
@@ -319,11 +319,11 @@ dsp_admirer_poem_40,"Je voudrais être un torrent, un ruisseau de montagne, pass
 dsp_magician_piper_name,Joueur de flûte
 dsp_magician_piper_description,"Pour chaque rat emmené à la décharge, vous pouvez fouiller une fois de plus. (jusqu'à 5 fois)\nLa cache de la décharge peut être équipée d'un distributeur de nourriture et, au déblocage, contient une paire de rats."
 dsp_careless_tutor_name,Tuteur négligent
-dsp_careless_tutor_description,"Votre mentor a oublié de vous acheter le journal, même s'il croit l'avoir fait. Vous ne le recevez pas ; les événements ont toujours lieu mais n'apparaissent pas au calendrier.\nVous pouvez commander un journal dans les services de nuit pour retirer cet atout."
+dsp_careless_tutor_description,"Votre mentor a oublié de vous acheter le journal, même s'il croit l'avoir fait. Vous ne le recevez pas ; les événements ont toujours lieu mais n'apparaissent pas au calendrier.\nVous pouvez commander un journal dans les services nocturnes pour retirer ce trait."
 dsp_service_newspaper_subscription,Abonnement au journal
 dsp_scav_drone_pocket3,Poche n° 3
 dsp_scav_drone_pocket4,Poche n° 4
-dsp_newspaper_stand_no_customer_hint, (aucun client pour le moment)
+dsp_newspaper_stand_no_customer_hint," (aucun client pour le moment)"
 dsp_blood_donor_row_done,Déjà donné aujourd'hui
 dsp_hydro_open_menu,Ouvrir
 dsp_hydro_manual_name,Le secret de l'hydroponie sur tuyau
@@ -357,19 +357,19 @@ dsp_buddy_end_5,"C'est dit !"
 dsp_phone_bill_half_1,"Voici la moitié du minerai. Quand tu auras écoulé ce lot, je sortirai le reste."
 dsp_phone_bill_half_2,Voici l'autre moitié.
 
-dsp_buddy_end_choice_yes,Bon, je l'ouvre.
+dsp_buddy_end_choice_yes,"Bon, je l'ouvre."
 dsp_buddy_end_choice_no,Pourquoi ce serait moi ?
 dsp_hawaii_training_name,Ce que j'ai appris à Hawaï
-dsp_hawaii_training_description,Commencez avec 3 atouts aléatoires dont le coût total est de -2.\nLes atouts ne venant pas de Traits: Probably Fun sont privilégiés.
+dsp_hawaii_training_description,Commencez avec 3 traits aléatoires dont le coût total est de -2.\nLes traits ne venant pas de Traits: Probably Fun sont privilégiés.
 dsp_hawaii_announce,Ce que j'ai appris à Hawaï : vous gagnez {0}
 dsp_paid_training_name,Formation payante
-dsp_paid_training_description,"Votre limite d'emplacements d'atouts de départ augmente de 3. Vous commencez avec un prêt pré-études de 648 crédits.\nGrâce à la publicité du sponsor, cet atout est présenté comme positif."
+dsp_paid_training_description,"Votre limite d'emplacements de traits de départ augmente de 3. Vous commencez avec un prêt pré-études de 648 crédits.\nGrâce à la publicité du sponsor, ce trait est présenté comme positif."
 dsp_startrak_name,Startrak
-dsp_startrak_description,"3 emplacements de perk en moins. Au début de la partie, vous recevez un ensemble aléatoire de perks puissants. Incompatible avec tous les autres perks."
+dsp_startrak_description,"3 emplacements de traits en moins. Au début de la partie, vous recevez un ensemble aléatoire de traits puissants. Incompatible avec tous les autres traits."
 dsp_startrak_announce,Startrak : obtenu {0}
 dsp_star_crossed_name,Décrocher les étoiles
 dsp_star_crossed_description,"Au début de chaque semaine, pendant 4 semaines, vous gagnez 200 crédits et choisissez l'un de 3 traits aléatoires. Les traits proposés suivent une progression de 0 à -3 points, une par semaine."
-dsp_star_crossed_week,Décrocher les étoiles : Semaine {0}, +{1} credits, obtient {2}
+dsp_star_crossed_week,"Décrocher les étoiles : Semaine {0}, +{1} credits, obtient {2}"
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Le nombre d'augmentés double, mais les récompenses en réputation SEC et en crédits pour avoir tué des augmentés sont réduites de moitié.\nLe lendemain de l'apparition des augmentés, un événement d'une semaine d'euphorie commence.\nCommémore 1 000 000 d'exemplaires vendus le 07/11/2026."
 dsp_millions_start,"L'euphorie des augmentés commence : cette semaine armes, munitions et armures +25%, modules +50%."
@@ -396,8 +396,8 @@ dsp_preset_unnamed,Sans nom
 dsp_preset_default2,Marché noir
 dsp_preset_default3,Fouilleur nocturne
 dsp_preset_numeral_label,Numéros en chiffres romains
-dsp_preset_numeral_tooltip,Affiche I, II, III... dans la fenêtre ; désactivé = 1, 2, 3...
-dsp_preset_preview,Atouts ({0})
+dsp_preset_numeral_tooltip,"Affiche I, II, III... dans la fenêtre ; désactivé = 1, 2, 3..."
+dsp_preset_preview,Traits ({0})
 dsp_preset_preview_more,+{0} de plus
 dsp_preset_preview_empty,(ce préréglage est vide)
 dsp_preset_delete,Supprimer
@@ -408,16 +408,16 @@ dsp_preset_next,Suiv.
 dsp_preset_close,Fermer
 dsp_preset_row_save,Enr.
 dsp_preset_row_load,Charger
-dsp_perk_search_placeholder,Rechercher des perks (nom / texte / id)...
+dsp_perk_search_placeholder,Rechercher des traits (nom / texte / id)...
 dsp_option_ui_scale,Agrandissement de l'interface
-dsp_option_ui_scale_tooltip,Agrandit les écrans de perks et de spécialisation de 15 %. Désactivé = taille d'origine.
+dsp_option_ui_scale_tooltip,Agrandit les écrans de traits et de spécialisation de 15 %. Désactivé = taille d'origine.
 dsp_option_ui_scale_percent,Pourcentage d'agrandissement
-dsp_option_ui_scale_percent_tooltip,Échelle des écrans de perks et de spécialisation (100 % = taille d'origine).
+dsp_option_ui_scale_percent_tooltip,Échelle des écrans de traits et de spécialisation (100 % = taille d'origine).
 dsp_hydro_tt_upgrade,Améliorations :
 dsp_hydro_tt_up_output,Sortie ({0}) : {1}/{2}
 dsp_hydro_tt_up_seeds,Emplacements de graines ({0}) : {1}/{2}
-dsp_wild_ration_name,Station de rations de Wilde
-dsp_wild_ration_description,Les coupons de ration sont convertis en faveur de Wilde.\nLes achats à la station de rations utilisent la faveur de Wilde plutôt que le solde de coupons de ration.
+dsp_wild_ration_name,Intendance de Wild
+dsp_wild_ration_description,Les bons alimentaires sont convertis en faveurs de Wild.\nLes achats à l'Intendance utilisent les faveurs de Wild plutôt que votre solde de bons alimentaires.
 dsp_service_underground_trade,Marché noir
 dsp_service_underground_trade_tooltip,Lance chaque nuit le marché noir avec les objets de la poubelle. Disponible uniquement si le service de nettoyage est actif.
 dsp_service_underground_trade_hint,Activez d'abord le service de nettoyage.
@@ -425,9 +425,9 @@ dsp_service_clear_trash,Vider la poubelle
 dsp_service_clear_trash_tooltip,Chaque nuit le service de nettoyage vide la poubelle. Désactivé son contenu est conservé.
 dsp_service_stable_partnership,Partenariat stable
 dsp_sunday_name,Dimanche
-dsp_sunday_description,"Un client supplémentaire chaque jour, mais aucun client ordinaire le dimanche.\nLe dimanche, vous recevez une bouteille de vin et l'atout Chanceux."
+dsp_sunday_description,"Un client supplémentaire chaque jour, mais aucun client ordinaire le dimanche.\nLe dimanche, vous recevez une bouteille de vin et le trait Chanceux."
 dsp_career_advice_name,Service d'orientation professionnelle
-dsp_career_advice_description,"Votre limite d'emplacements d'atouts de départ diminue de 1, car le conseiller professionnel vous a écarté de toutes les mauvaises voies de votre carrière.\nGrâce à la publicité du sponsor, cet atout est présenté comme positif."
+dsp_career_advice_description,"Votre limite d'emplacements de traits de départ diminue de 1, car le conseiller professionnel vous a écarté de toutes les mauvaises voies de votre carrière.\nGrâce à la publicité du sponsor, ce trait est présenté comme positif."
 dsp_millions_event_name,Euphorie des augmentés
 dsp_millions_event_desc,"Les augmentés affluent ; armes, munitions et armures +25%, modules +50%."
 
@@ -439,7 +439,7 @@ dsp_blood_donor_redeem_done,Échangé : la poche de sang est devenue un crédit 
 dsp_around_world_80_name,Le Tour du monde en 80 jours
 dsp_around_world_80_description,"Vous commencez au jour 80. La semaine suivante, vous vivez tous les événements des 80 premiers jours. Vous commencez avec 1000 crédits et 15 de réputation auprès de chaque faction. Avertissement : peut être bogué."
 dsp_universal_liquid_name,Liquide universel
-dsp_universal_liquid_description,Vous pouvez utiliser Nudka comme tournevis, decoupeur plasma, pince coupante ou extracteur de module, et il rentre dans une boite a outils. Vous commencez avec 1 flacon de Nudka.
+dsp_universal_liquid_description,"Vous pouvez utiliser Nudka comme tournevis, decoupeur plasma, pince coupante ou extracteur de module, et il rentre dans une boite a outils. Vous commencez avec 1 flacon de Nudka."
 dsp_beer_hall_orator_name,Orateur de brasserie
 dsp_beer_hall_orator_description,"Vous commencez avec un pack de bières du Diable carmin. Chaque bouteille de bière vendue rapporte 0,1 de réputation."
 dsp_manifest_destiny_name,Destinée manifeste
@@ -452,7 +452,7 @@ dsp_double_minded_bonus,Sexe correspondant
 dsp_berserker_name,Berserker
 dsp_berserker_description,La poussière de rêve vous fait somnambuler la nuit. Les blessures légères ne gênent pas vos actions.
 dsp_vampire_name,Vampire
-dsp_vampire_description,"Si vous ne buvez pas regulierement une poche de sang ou ne mangez pas de la viande crue de mammifere, vous subissez 8% de penalite d'echange. Le sang bleu vous accorde le perk Bonus d'ouverture. Cette addiction est guerie apres 14 jours consecutifs sans nuit blanche."
+dsp_vampire_description,"Si vous ne buvez pas régulièrement une poche de sang ou ne mangez pas de la viande crue de mammifère, vous subissez 8% de pénalité d'échange. Le sang bleu vous accorde le trait Bonus d'ouverture. Cette addiction est guérie après 14 jours consécutifs sans nuit blanche."
 dsp_vampire_penalty,Soif
 dsp_vampire_bc_soon,Vampire : soif dans {0} jour(s)
 dsp_vampire_bc_now,Vampire : assoiffé
@@ -468,7 +468,7 @@ dsp_nine_eleven_name,9-ELEVEn
 dsp_nine_eleven_description,"Tu as utilisé l'argent de la dénonciation de Lou pour acheter un distributeur automatique et un distributeur d'eau. Elle reviendra bientôt pour régler ses comptes."
 dsp_new_world_name,Le Meilleur des mondes
 
-dsp_new_world_description,Le Département de la Sécurité devient le Ministère de l'Amour. Le Ministère a des récompenses et pénalités de réputation différentes de l'original et n'inspecte jamais.
+dsp_new_world_description,Le Service de sécurité devient le Ministère de l'Amour. Le Ministère a des récompenses et pénalités de réputation différentes de l'original et n'inspecte jamais.
 
 dsp_new_world_faction,Ministère de l'Amour
 
@@ -536,24 +536,24 @@ dsp_hydro_bottle_empty,La bouteille est vide.
 dsp_corner_market_name,Accaparement
 dsp_corner_market_description,Les modifications de prix dues aux événements ne s'appliquent que lorsqu'elles vous sont favorables.
 dsp_labor_cost_name,Coût de la main-d'œuvre
-dsp_labor_cost_description,Les services de nuit et le réseau de Wilde coûtent 35 % de plus.
+dsp_labor_cost_description,Les services nocturnes et le réseau de Wild coûtent 35 % de plus.
 dsp_renovation_name,Rénovation
 dsp_renovation_description,"Rénovation de boutique I est débloquée dès le départ.\nLa première semaine, aucun client ordinaire ne vient et le propriétaire ne perçoit pas de loyer."
 dsp_addict_name,Accro
-dsp_addict_description,"Tant que vos points de trait ne descendent pas sous -3, vous pouvez commencer la partie.\nAu début de la partie, chaque point de trait manquant vous fait gagner au hasard un atout d'addiction."
+dsp_addict_description,"Tant que vos points de trait ne descendent pas sous -3, vous pouvez commencer la partie.\nAu début de la partie, chaque point de trait manquant vous fait gagner au hasard un trait d'addiction."
 dsp_lagging_market_name,Marché retardé
 dsp_lagging_market_description,Les événements durent un jour de plus.\nLes événements ne produisent que la moitié de leur effet le premier jour.
 dsp_keen_nose_name,Nez fin
 dsp_keen_nose_description,Chaque événement actif accorde un bonus commercial de 2 %. Vous commencez avec un demi-flacon de parfum neuroactif SYNC.
 dsp_money_laundering_name,Blanchiment d'argent
-dsp_money_laundering_description,"Les crédits dépensés dans les services de nuit éliminent autant de suspicion criminelle.\nEn tant que service de nuit, vous pouvez dépenser 15 crédits (ce montant augmente avec le temps) pour obtenir le double en faveur de Wilde."
+dsp_money_laundering_description,"Les crédits dépensés dans les services nocturnes éliminent autant de suspicion criminelle.\nEn tant que service nocturne, vous pouvez dépenser 15 crédits (ce montant augmente avec le temps) pour obtenir deux fois plus de faveurs de Wild."
 dsp_perk_tab_all,Tous
 dsp_perk_tab_uncategorized,Non classés
 dsp_perk_filter_point_all,Tous
 dsp_option_diag_mode,Mode diagnostic
 dsp_option_diag_mode_tooltip,"Une fois activé, le journal affiche les messages de diagnostic détaillés de ce mod (pour le dépannage). Désactivé par défaut ; seuls les avertissements et erreurs importants sont conservés."
-dsp_money_laundering_legacy_notice,Blanchiment : l'ancienne "dette" a disparu - c'est desormais un service nocturne (des credits contre la faveur de Wilde et autant de suspicion effacee).
-dsp_opening_bonus_expired,Bonus d'ouverture : le bonus commercial est epuise, le perk a disparu.
+dsp_money_laundering_legacy_notice,Blanchiment : l'ancienne « dette » a disparu - c'est désormais un service nocturne (des crédits contre des faveurs de Wild et autant de suspicion effacée).
+dsp_opening_bonus_expired,"Bonus d'ouverture : le bonus commercial est épuisé, le trait a disparu."
 dsp_charm_mushroom_menu,Donner un grain de cafe
 dsp_charm_mushroom_no_coffee,Champignon enchanteur : vous n'avez pas de grains de cafe.
 
@@ -562,11 +562,11 @@ dsp_no_man_sky_description,"Chaque jour, 2 clients réguliers de moins."
 dsp_porcelain_doll_name,Poupée de porcelaine
 dsp_porcelain_doll_description,"En sortant du magasin, vous subissez une blessure grave.\nTant que vous êtes blessé, tous les prix de commerce évoluent de 5 % en votre défaveur."
 dsp_mission_covers_name,Arrangeur
-dsp_mission_covers_description,"Les services de fixer et de destruction de preuves coûtent moitié prix et ont moitié moins d'effet.\nSous enquête, la progression de l'enquête augmente de 1 point supplémentaire chaque jour."
+dsp_mission_covers_description,"Le recours aux « nettoyeurs » et à la destruction de preuves coûte moitié prix et a moitié moins d'effet.\nSous enquête, la progression de l'enquête augmente de 1 point supplémentaire chaque jour."
 dsp_civic_duty_name,Devoir civique
 dsp_civic_duty_description,"Tuer un cyborg ne donne ni crédit ni réputation de sécurité, et l'épargner coûte une amende de 100 crédits."
 dsp_bulk_recharge_name,Plus pour votre argent
-dsp_bulk_recharge_description,Lâchez des crédits dans le réseau de Wilde : la moitié de ce que vous dépensez vous revient en faveur de Wilde.
+dsp_bulk_recharge_description,Lâchez des crédits dans le réseau de Wild : la moitié de ce que vous dépensez vous revient en faveurs de Wild.
 dsp_civic_duty_spare_fine,"Devoir civique : augment relache, amende de 100."
 dsp_fa_call_come,Venez donc.
 dsp_fa_call_quit,"Pardon, je me suis trompe."
@@ -581,22 +581,22 @@ dsp_perk_chooser_confirm,Confirmer
 dsp_perk_chooser_skip,Passer cette semaine
 dsp_preset_rename_label,Nom :
 dsp_option_jackie_ring_len_tooltip,Actif : la sonnerie revient aux 1-5 s aleatoires du jeu (melodie inchangee). Inactif : 7 s fixes par defaut. N'affecte que la sonnerie avec Jackie Chan.
-dsp_option_vanessa_off_tooltip,"Actif : la marchande de mods IA ne passe plus. Inactif : ""Ils sont des millions"" la fait venir comme d'habitude. Les autres effets du perk (augmentations doublees, etc.) ne changent pas."
+dsp_option_vanessa_off_tooltip,"Actif : la marchande de mods IA ne passe plus. Inactif : « Ils sont des millions » la fait venir comme d'habitude. Les autres effets du trait (augmentations doublées, etc.) ne changent pas."
 dsp_vampire_eat_meat,Manger de la viande crue
 dsp_vampire_ate_meat,"Vous mangez un morceau de viande crue."
 
-dsp_ration_branch_name,Succursale de ravitaillement
-dsp_ration_branch_description,"Le lundi, un coursier de ravitaillement vend de la nourriture et des boissons avec 20 % de remise (le solde de coupons est dépensé en premier). Le dimanche, un recycleur rachète des articles avec 30 % de décote fixe, payé en crédits."
+dsp_ration_branch_name,Succursale de l'Intendance
+dsp_ration_branch_description,"Le lundi, un coursier de ravitaillement vend de la nourriture et des boissons avec 20 % de remise (le solde de bons alimentaires est dépensé en premier). Le dimanche, un recycleur rachète des articles avec 30 % de décote fixe, payé en crédits."
 dsp_mysophobia_name,Manie de la propreté
-dsp_mysophobia_description,"Vous ne pouvez pas choisir d'atouts négatifs, car vous avez déjà purifié votre corps et votre esprit grâce à un cours de méditation.\nEn raison de la publicité d'un sponsor, cet atout s'affiche comme un atout positif."
+dsp_mysophobia_description,"Vous ne pouvez pas choisir de traits négatifs, car vous avez déjà purifié votre corps et votre esprit grâce à un cours de méditation.\nEn raison de la publicité d'un sponsor, ce trait s'affiche comme un trait positif."
 dsp_low_interest_loan_name,Prêt à taux réduit
 dsp_low_interest_loan_description,Votre plancher de points de crédit est de -500 au lieu de 0. Les soldes de points de crédit inférieurs à 0 génèrent 10 % d'intérêts quotidiens.
 dsp_quit_gambling_name,Arrêter de jouer
 dsp_quit_gambling_description,Supprime le contenu de la loterie.\nVous gagnez 5 points de chance.
 dsp_curator_name,Conservateur
 dsp_curator_description,La vitrine gagne une ligne et une colonne supplémentaires.\nLes clients attirés par les enseignes et la vitrine ont 25 % de budget et de marchandises en plus.
-dsp_kick_the_monkey_name,Décrocher le singe
-dsp_kick_the_monkey_description,"Chaque fois qu'un avantage négatif est retiré, vous gagnez 100 faveurs de Wild et 1% de bonus commercial (maximum 5%)."
+dsp_kick_the_monkey_name,Décrocher
+dsp_kick_the_monkey_description,"Chaque fois qu'un trait négatif est retiré, vous gagnez 100 faveurs de Wild et 1% de bonus commercial (maximum 5%)."
 dsp_ration_courier_hello,La ration de nourriture de cette semaine est arrivée. Il vous reste {0} de quota. Combien voulez-vous acheter ?
 dsp_ration_courier_again,Autre chose ? Il vous reste {0} de quota.
 dsp_ration_choice_none,Non merci
@@ -645,13 +645,13 @@ dsp_job_phone_decline,"Pas maintenant."
 dsp_job_phone_bye,"Appelle-moi si tu as besoin."
 dsp_supplier_already_coming,"Il est deja en route. Il sera la demain."
 dsp_hydro_menu_row,Hydroponie
-dsp_shutter_morning_failed,Le reglement du matin a rencontre une erreur : certaines etapes (dividendes, certificats, etc.) n ont peut-etre pas ete appliquees aujourd hui. La boutique peut quand meme ouvrir normalement.
+dsp_shutter_morning_failed,"Le reglement du matin a rencontre une erreur : certaines etapes (dividendes, certificats, etc.) n ont peut-etre pas ete appliquees aujourd hui. La boutique peut quand meme ouvrir normalement."
 dsp_trash_dump_menu,Vider
 dsp_no_trash_clear_service,Vider la poubelle
-dsp_jackie_no_candidate,Aucune arme correspondante trouvee cette fois, rien n a ete fabrique.
-dsp_jackie_create_failed,L arme n a pas pu etre creee (une autre mod l a peut-etre modifiee), cette fusion a echoue.
+dsp_jackie_no_candidate,"Aucune arme correspondante trouvee cette fois, rien n a ete fabrique."
+dsp_jackie_create_failed,"L arme n a pas pu etre creee (une autre mod l a peut-etre modifiee), cette fusion a echoue."
 dsp_jackie_merge_failed,Cette fusion n a pas reussi.
-dsp_trash_chute_no_stash,La cache de la decharge est indisponible (absente ou pas encore reparee), rien n a ete vide.
+dsp_trash_chute_no_stash,"La cache de la decharge est indisponible (absente ou pas encore reparee), rien n a ete vide."
 dsp_byproduct_tail_goods,Déstockage
 dsp_supplier_hello,Allô ?
 dsp_supplier_order,Je voudrais commander
@@ -674,3 +674,9 @@ dsp_georgio_order_option,Commander de bonnes affaires (livraison le lendemain)
 dsp_georgio_cooldown1,"Salut, l'ami ! Ici Georgio."
 dsp_georgio_cooldown2,"Le stock de Georgio n'a plus rien de bon à te vendre, l'ami."
 dsp_georgio_cooldown3,"Dans {0} jour(s), Georgio aura préparé une nouvelle fournée de bonnes affaires. Rappelle-le à ce moment-là."
+dsp_roll_cigarette_name,Cigarette roulée
+dsp_roll_cigarette_description,L'herbe de remplissage se marie avec un journal pour produire de fausses cigarettes à moitié prix. Les vendre met en danger la sécurité des consommateurs.
+dsp_roll_cigarette_action,Rouler une cigarette
+dsp_roll_cigarette_done,{0} paquets de fausses cigarettes roulés.
+dsp_roll_cigarette_no_newspaper,Il faut un journal pour rouler une cigarette.
+dsp_roll_cigarette_crude,Fait maison

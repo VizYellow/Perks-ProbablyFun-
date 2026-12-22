@@ -17,7 +17,10 @@ namespace TraitsProbablyFun
     ///     `PlayerStore.Instance.startingPerks.Add(definition)`，随后扣 charge、上冷却。
     ///   · 增删之后 `StartingPerk.IsPerkActive(id)` 就跟着变 —— 我们所有钩子都是
     ///     `StartingOptions.Has(id)` 门控（= `ModHelper.IsStartingPerkActive`），所以
-    ///     **摘掉 = 钩子自动失效**，不需要额外回滚。
+    ///     **摘掉 = 钩子自动失效**。
+    ///     ⚠ 但「自动失效」不等于「已落地的东西自动回滚」：有的特质在**物品上挂了价格特征**
+    ///     （`ItemFeature`），它才是靠「钩子还活着时顺手清掉」来收敛的 —— 特质一摘，钩子不再进来，
+    ///     特征就永久残留（TR-01，见 `RunRemovalRollbacks`）。
     ///
     /// 所以这里只做两件事：
     ///   1) `GetEditablePerks` 后置：把本 mod 的特质定义追加进列表（原版那份列表永远看不到 mod 特质）；
@@ -232,6 +235,79 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 按 perkId 派发「摘除回滚」：把该特质**已经落在场上**、且原本靠钩子顺手清理的东西收回来。
+        ///
+        /// TR-01（2026-12-22，P1）：`Vampire.ApplyOne`（`src\Vampire.cs:449`）首句
+        /// `if (item == null || !Active) return;` —— 特质被本重编程器摘掉后 `Active` 变 false，
+        /// 清理分支**再也进不去**，`dspVampireBuy` / `dspVampireSell` 这两个 `ItemFeature`
+        /// 就永久留在柜台物品上（卖出方向 −8% / 买入方向 +8% 一直生效）。
+        ///
+        /// 约定：
+        ///   · 每条派发**各自** try/catch，一条炸了不影响后续/别的条目；
+        ///   · 未知 perkId 一律不动（默认 return）；
+        ///   · 回滚函数本身不判 `Active`（此刻它一定是 false，判了就白写）。
+        /// </summary>
+        private static void RunRemovalRollbacks(string perkId)
+        {
+            if (string.Equals(perkId, StartingOptions.PerkVampire, StringComparison.Ordinal))
+            {
+                try
+                {
+                    Vampire.StripPenaltyFeatures();
+                    DiagSwitch.Log("心灵重编程器：吸血鬼已摘除，柜台上的 " + Vampire.PenaltyPercent
+                              + "% 交易惩罚特征已回收");
+                }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回收吸血鬼惩罚特征失败 " + e.Message);
+            }
+            return;
+        }
+
+        // TR-02（2026-12-22）：夜间服务行是存档字段，特质被摘后 `EnsureSetup` 不再被门控调用，
+        // 行会留在面板里、勾着睡一晚照样扣钱（效果侧却已 `!Active` 停掉）。
+        // 这里在摘除后显式调一次各模块的 `EnsureSetup`：`!Active` 分支只删自家那行再 return。
+        if (string.Equals(perkId, StartingOptions.PerkMoneyLaundering, StringComparison.Ordinal))
+        {
+            try { MoneyLaundering.EnsureSetup("心灵重编程器摘除"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收洗钱服务行失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkVendetta, StringComparison.Ordinal))
+        {
+            try { Vendetta.EnsureSetup(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收专业人士服务行失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkRatInfestation, StringComparison.Ordinal))
+        {
+            try { RatInfestation.EnsureSetup(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收捕鼠人服务行失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkNewspaperStand, StringComparison.Ordinal))
+        {
+            try { NewspaperStand.EnsureSetup(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收报纸配送服务行失败 " + e.Message); }
+            return;
+        }
+
+        // TR-04 / TR-05（2026-12-22）：形状类负面/正面特质被摘掉后要还原形状，否则格子白给或物品落在可见网格外。
+        if (string.Equals(perkId, StartingOptions.PerkMeetingRoom, StringComparison.Ordinal))
+        {
+            try { MeetingRoom.RestoreHeight(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原碰头房高度失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkHugeStorage, StringComparison.Ordinal))
+        {
+            try { HugeStorage.RestoreShape(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原细致收纳形状失败 " + e.Message); }
+            return;
+        }
+    }
+
         [HarmonyPatch(typeof(MindReprogrammerHelper), "OnPerkRemoved")]
         internal static class PerkRemovedPatch
         {
@@ -241,6 +317,15 @@ namespace TraitsProbablyFun
                 if (!perkId.StartsWith(IdPrefix, StringComparison.Ordinal)) return;
                 DiagSwitch.Log("心灵重编程器：摘掉特质 " + perkId
                           + "（钩子类立刻失效；一次性发放的物品/改动不会回收）");
+                // TR-01：钩子失效 ≠ 场上残留自动消失 —— 挂着价格特征的那类必须显式回滚一次。
+                try
+                {
+                    RunRemovalRollbacks(perkId);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：摘除回滚失败 " + e.Message);
+                }
             }
         }
     }

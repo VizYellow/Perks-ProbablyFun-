@@ -15,6 +15,10 @@ namespace TraitsProbablyFun
     /// 那些一次性标记（例如电商的开局奖励）会读不到 → 有重复发放的风险。
     /// 所以读取先查新 ID，没有再回落到旧 ID，并顺手把值迁到新 ID 下；
     /// 写入一律写新 ID。
+    ///
+    /// ⚠ 2026-12-22 审查 MD-06：所谓「有没有」只能看键在不在（ModHelper.HasModData），
+    /// 不能看「值非空」。`Set(key, "")` 是工程里通用的「清空」写法（写入后键仍在、
+    /// 值是空串），一旦把空串当缺失，就会继续去读旧 ID 把旧值复活。
     /// </summary>
     internal static class ModData
     {
@@ -73,13 +77,26 @@ namespace TraitsProbablyFun
             try { ModHelper.SetModDataBool(Plugin.ModId, key, value); } catch { }
         }
 
+        /// <summary>
+        /// 读字符串。空串是合法值：`Set(key, "")` 就是「清空这个键」的语义。
+        ///
+        /// ⚠ 2026-12-22 审查 MD-06：旧写法是「值非空才算写过」，于是 `Set(key, "")`
+        /// 清空后仍然回落旧 ID，旧 ID 里留着改 ID 前的旧值就把键复活了
+        /// （如 Presbyopia 只自愈一次的 ortho 基线、SummonAnytime 的挂起召唤）。
+        /// 现在判定存在与否一律用 HasModData：键在新 ID 下存在就以新 ID 为准，
+        /// 值为空串 → 说明被主动清空，直接返回调用方的 fallback，绝不回落 legacy。
+        /// </summary>
         internal static string Get(string key, string fallback)
         {
             try
             {
-                string v = ModHelper.GetModData(Plugin.ModId, key, null);
-                if (!string.IsNullOrEmpty(v)) return v;
+                if (ModHelper.HasModData(Plugin.ModId, key))
+                {
+                    string v = ModHelper.GetModData(Plugin.ModId, key, null);
+                    return string.IsNullOrEmpty(v) ? fallback : v;
+                }
 
+                // 只有新 ID 真的没这个键，才回落到旧 ID 并把值迁过来。
                 string legacy = ModHelper.GetModData(Plugin.LegacyModId, key, null);
                 if (!string.IsNullOrEmpty(legacy))
                 {

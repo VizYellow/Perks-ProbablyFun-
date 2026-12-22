@@ -35,7 +35,9 @@ namespace TraitsProbablyFun{
         private const float FirstLineSeconds = 25f;
         /// <summary>柜台放不下、还欠玩家几个箱子。</summary>
         private const string CrateOwedKey = "dsp_cracker_buddy_owed_crates";
-        private const string LastDayKey = "dsp_cracker_buddy_last_day";
+        // 技术债 MD-05（2026-12-22）：删掉死键 `dsp_cracker_buddy_last_day`。它只在上门时被写，
+        // 全工程没有任何读取点（grep 只有声明 + 那一处写入），属于纯噪声键。
+        // 旧存档里残留的值不影响任何逻辑（没人读它），不用清。
         /// <summary>owner 2026-12-18：每周来一次，一次只卖 1 个箱子（以前的 1~2 随机 / 第 50 天起 2 个作废）。</summary>
         internal const int CratesPerVisit = 1;
         /// <summary>每隔几天上门一次（owner 2026-12-18：「每周来一次」，原为每 5 天）。</summary>
@@ -618,29 +620,84 @@ namespace TraitsProbablyFun{
                 }
                 int next = ModData.GetInt(NextDayKey, FirstVisitDay);
                 if (today < next) return;
-                // 先记日子再放人：放人失败也不会一天刷好几次
-                ModData.SetInt(NextDayKey, today + VisitEveryDays);
-                ModData.SetInt(LastDayKey, today);
+                // ⚠ 技术债 MD-04（2026-12-22）：以前是「先记日子再放人」。放人失败（客户没造出来 /
+                //   storeClientManager 没就绪 / 被原版挡板静默丢掉 / 抛异常）时 NextDayKey 也已经被
+                //   记成 7 天后 ⇒ 他整整一周不来（玩家眼里的「放人失败 → 整周无故缺席」）。
+                //   现在反过来：**先确认他真的排进今天的队列，才落键**。任何失败都不落键
+                //   （today 仍 >= next），下次开门/下一天立刻重试；成功落键后同一天再调也不会重复 ——
+                //   队列里已有他就直接算成功（不会多排第二位）。
                 _goodsPlacedForSeller = false;
                 var client = BuildSeller();
-                if (client == null) return;
+                if (client == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：卖家没造出来，本次不落 NextDayKey（保持可重试），下次开门重试");
+                    return;
+                }
                 var mgr = PlayerStore.Instance?.storeClientManager;
-                if (mgr == null) return;
-                mgr.AddNextClient(client);
-       // 排队首：不然他一天都可能排不到（风林实测）
+                if (mgr == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：storeClientManager 还没就绪，本次不落 NextDayKey（保持可重试）");
+                    return;
+                }
+                string why;
+                // 排队首：不然他一天都可能排不到（风林实测）
+                var queued = QueueSeller(client, mgr, out why);
+                if (queued == null)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 开箱者剧情：没排进今天的队列（" + why + "），本次不落 NextDayKey（保持可重试）");
+                    return;
+                }
+                // 人确实在队列里了 —— 这才落键（幂等：同一天重复调用会命中上面的「已在队列」分支）
+                ModData.SetInt(NextDayKey, today + VisitEveryDays);
                 // ⚠ 货必须等他**走到柜台前**再摆（玩家 2026-11-11 反馈，龙回首皆成空）：
                 //   「一开门柜台就有个箱子，没法交互，买不了开不了，呼下一个顾客就消失了」。
                 //   原因：原来在 BuildSeller 里就把箱子塞进柜台，而那时他还在排队，
                 //   箱子的 owner 是 false（要靠他卖给你），现场没有卖家 → 既不能买、也不能开，
                 //   等他被叫走/换下一位时柜台被清 → 箱子凭空消失。
                 //   现在改成协程等他成为 currentClientInstance 之后再摆。
-                ServeGoodsWhenArrived(client);
+                ServeGoodsWhenArrived(queued);
                 DiagSwitch.Log(Plugin.LogTag + " 开箱者剧情：开箱狂人第 " + today + " 天上门卖箱子（下一次 "
                           + (today + VisitEveryDays) + "）");
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 开箱者剧情：上门失败 " + e.Message);
+            }
+        }
+        /// <summary>
+        /// 把卖家排进今天的队列，返回**队列里那个实例**（失败返回 null，原因走 why）。
+        ///
+        /// 技术债 MD-04 的成功判据：`AddNextClient` 返回 void，冷却 / 重复 / 原版挡板
+        /// （告密者 / 禁售集市 / 流行文化）会静默丢掉，所以不能「调完就当成功」。
+        /// 判据同 `LuckySupply.QueueClient`：队列里已按 id 有他 ⇒ 目的已达成（返回已有的那个实例，
+        /// 免得摆货协程按引用匹配不上）；否则插队首后要求「长度 +1 且 [0] 就是他」。
+        /// </summary>
+        private static StoreClient QueueSeller(StoreClient client, StoreClientManager mgr, out string why)
+        {
+            why = null;
+            try
+            {
+                var stack = mgr.clientStack;
+                if (stack == null) { why = "clientStack 还没就绪"; return null; }
+                // 已经在今天的队列里 = 本次目的已达成，返回已在队里的那个实例（重复上门会很怪）
+                for (int i = 0; i < stack.Count; i++)
+                {
+                    var c = stack[i];
+                    if (c != null && c.identifier == client.identifier) return c;
+                }
+                int before = stack.Count;
+                mgr.AddNextClient(client);
+                if (stack.Count <= before || !ReferenceEquals(stack[0], client))
+                {
+                    why = "被原版挡板/冷却静默丢掉了";
+                    return null;
+                }
+                return client;
+            }
+            catch (Exception e)
+            {
+                why = "排队时抛异常 " + e.Message;
+                return null;
             }
         }
         /// <summary>等他站到柜台前再摆货（见 OnDayStart 里的说明）。</summary>

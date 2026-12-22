@@ -1,6 +1,6 @@
 ﻿# Specjalizacja startowa: Dystrybutor
 # Terminologia wg oficjalnego angielskiego: Wild's Favor / Red Imp Brewery / Lower Levels Chemist / Upper Level Pharmacist / GP Mining Coop / Showcase Expansion I
-dsp_distributor_name,Handlarz social mediow
+dsp_distributor_name,Handlarz social mediów
 dsp_distributor_description,"Podczas szkolenia u Mentora skupiłeś się na rozwijaniu własnej sieci mediów społecznościowych. Władanie prywatnymi kanałami dostaw daje ci wyjątkowe możliwości biznesowe."
 dsp_distributor_tag,Więcej cech: prawdopodobnie dziwak
 
@@ -10,29 +10,29 @@ dsp_wanderlust_description,"Jeśli w chwili zamykania sklepu w kolejce stoi cho�
 dsp_smelting_name,Wytop
 dsp_smelting_description,"Zaczynasz ze zniszczonym Piecem wyposażonym w Moduł wielkiego pieca i 6 złomu."
 dsp_ecommerce_name,Handel online
-dsp_ecommerce_description,"Zlecenia rynkowe są odblokowane od początku. Codziennie o jednego kupca mniej, ale co dwa dni otrzymujesz jedno dodatkowe zlecenie rynkowe.\nOtrzymane zlecenia rynkowe nie powtarzają typu, który już masz."
-dsp_built_on_dump_name,Zsyp na smieci
+dsp_ecommerce_description,"Zapotrzebowania rynkowe są odblokowane od początku. Codziennie przychodzi o jednego kupującego mniej, ale co dwa dni dostajesz jedno dodatkowe zapotrzebowanie rynkowe.\nOtrzymane zapotrzebowania rynkowe nie powtarzają typu, który już masz."
+dsp_built_on_dump_name,Zsyp na śmieci
 dsp_built_on_dump_description,"Kryjówka na wysypisku jest odblokowana od początku i powiększana do rozmiaru kosza na śmieci.\nKosz na śmieci zyskuje opcję prawego przycisku „Wysyp”, która natychmiast przenosi jego zawartość do kryjówki na wysypisku."
 dsp_tacit_understanding_name,Milczące porozumienie
-dsp_tacit_understanding_description,"Odstęp między kontrolami zmniejsza się o jeden dzień. Dopóki twoja reputacja u Bezpieki jest powyżej 0, kontrole zawsze przeprowadza skorumpowany inspektor.\nZłodzieje, kieszonkowcy i złodzieje jedzenia zaglądają o połowę częściej."
+dsp_tacit_understanding_description,"Odstęp między kontrolami zmniejsza się o jeden dzień. Dopóki twoja reputacja w Wydziale Ochrony jest powyżej 0, kontrole zawsze przeprowadza skorumpowany inspektor.\nZłodzieje, kieszonkowcy i złodzieje jedzenia zaglądają o połowę częściej."
 dsp_no_trash_name,Przemytniczy śmietnik
-dsp_no_trash_description,Kosz na smieci zostaje przerobiony na skrytke przemytnicza. Mozesz wybrac, czy usluga sprzatania ma usuwac przedmioty z jego wnetrza.
+dsp_no_trash_description,"Kosz na smieci zostaje przerobiony na skrytke przemytnicza. Mozesz wybrac, czy usluga sprzatania ma usuwac przedmioty z jego wnetrza."
 dsp_former_assistant_name,Były asystent
 dsp_former_assistant_discount_name,Były asystent
 dsp_former_assistant_description,Od początku odblokowuje Inwestycję Jacksona I. Handel z dr. Jacksonem daje ci 10% premii do handlu.\nRaz na 3 dni możesz zadzwonić po niego — przyjdzie i będzie handlował w twoim sklepie.
 dsp_former_assistant_contact,Dr Jackson
-dsp_former_assistant_bonus_buy,Byly asystent
-dsp_former_assistant_bonus_sell,Byly asystent
+dsp_former_assistant_bonus_buy,Były asystent
+dsp_former_assistant_bonus_sell,Były asystent
 dsp_former_assistant_call_1,"To ja. Doktorze, możesz wpaść do sklepu jutro? Chciałbym, żebyś na coś spojrzał."
 dsp_former_assistant_call_2,Umowa. Do jutra.
 dsp_phone_frugal_name,Bolesny rachunek za telefon
 dsp_phone_frugal_description,"Telefony kosztują 10 kredytów.\nWszystkie usługi dostaw telefonicznych przywożą o 50% więcej towaru i o 25% większy budżet, zaokrąglane w górę."
 dsp_presbyopia_name,Astygmatyzm
 dsp_presbyopia_description,Przez lupę trudno cokolwiek zobaczyć.
-dsp_zero_cost_name,Zniżka na pięć palców
+dsp_zero_cost_name,Rabat na pięć palców
 dsp_zero_cost_description,Zaczynasz ze 150 punktami podejrzeń o przestępstwo. Zaczynasz z kradzionym towarem o wartości 300 kredytów.
 dsp_shawshank_name,Skazani na Shawshank
-dsp_shawshank_description,Podczas powiększania dziury w ścianie przekopałeś się na wylot.\nDziura w ścianie staje się 4×4 i liczy się jako witryna ekspozycyjna zamiast skrytki. Witryna przyciąga jednego dodatkowego kupca.
+dsp_shawshank_description,Podczas powiększania dziury w ścianie przekopałeś się na wylot.\nDziura w ścianie staje się 4×4 i liczy się jako wystawa zamiast skrytki. Wystawa przyciąga jednego dodatkowego kupującego.
 dsp_wanderlust_nightlog,"Po nocnej wyprawie otworzyłeś dziś później. Dzięki Żądzy wędrówki nie straciłeś z tego powodu żadnych klientów."
 dsp_newspaper_recipe_name,Poradnik z gazety
 dsp_newspaper_recipe_description,"Gazety liczą się teraz jako topnik oraz drożdże syntetyczne i ciężkostrawne jedzenie X (75 kcal)."
@@ -43,13 +43,13 @@ dsp_mortgage_description,Kupujesz sklep na starcie z długiem 7000 kredytów.\nO
 dsp_self_built_name,"Własna budowa"
 dsp_self_built_description,"Od początku jesteś właścicielem lokalu, ale podstawowy koszt prądu i sprzątania wynosi 20 kredytów. Potrzebujesz 2000 kredytów, aby rozstrzygnąć spór o nieruchomość i otrzymać akt własności. Koszty są zależne od trudności."
 dsp_privilege_name,Przywilej
-dsp_privilege_description,"Na start otrzymujesz 30 dodatkowych punktów reputacji Górnej Dzielnicy i 30 punktów reputacji Departamentu Bezpieczeństwa.\nKażdy punkt reputacji Górnej Dzielnicy obniża czynsz i koszt zakupu lokalu o 0,33%.\nKażdy punkt reputacji Departamentu Bezpieczeństwa obniża zdobywane dowody i postęp śledztwa o 0,33%."
+dsp_privilege_description,"Na start otrzymujesz 30 dodatkowych punktów reputacji Wyższych Poziomów i 30 punktów reputacji Wydziału Ochrony.\nKażdy punkt reputacji Wyższych Poziomów obniża czynsz i koszt zakupu lokalu o 0,33%.\nKażdy punkt reputacji Wydziału Ochrony obniża zdobywane dowody i postęp śledztwa o 0,33%."
 dsp_selfbuilt_dispute_paid,Masz {0} kredytów. Akt własności jest mój.
 dsp_selfbuilt_dispute_choice,Rozstrzygnij spór o nieruchomość ({0})
-dsp_selfbuilt_dispute_poor,Za mało gotówki, by rozstrzygnąć spór o nieruchomość ({0}).
+dsp_selfbuilt_dispute_poor,"Za mało gotówki, by rozstrzygnąć spór o nieruchomość ({0})."
 dsp_cellar_name,Naturalna piwnica z winem
-dsp_wild_favor_description,"Telefon Wilda jest odblokowany od początku, a ty zyskujesz 300 Przychylności Wilda."
-dsp_wild_favor_name,"Przychylność Wilda"
+dsp_wild_favor_description,"Telefon Wilda jest odblokowany od początku, a ty zyskujesz 300 Przysług Wilda."
+dsp_wild_favor_name,"Przysługa Wilda"
 dsp_cellar_description,"Warzenie trwa 1 dzień krócej, gotowe wino dojrzewa 3 dni."
 dsp_stable_partnership_name,Stała współpraca
 dsp_stable_partnership_description,Wszyscy dostawcy sami przychodzą do twojego sklepu we wtorki i piątki — nie musisz ich zamawiać telefonicznie. Możesz zmienić status wizyty przez telefon.
@@ -62,7 +62,7 @@ dsp_sp_tier_ask,Obecna wielkość dostawy: {0}. Zmienić?
 dsp_sp_tier_small,mała partia
 dsp_sp_tier_bulk,duża partia
 dsp_sp_tier_done,Dobrze - wielkość dostawy: {0}.
-dsp_sp_redimp_hello,Tu dział sprzedaży Red Imp Brewery...
+dsp_sp_redimp_hello,Tu dział sprzedaży Browaru Bordowy Bies...
 dsp_sp_redimp_ask_off,Chce pan odwołać dostawy?
 dsp_sp_redimp_off_done,"Dobrze, anulowaliśmy usługę dostaw."
 dsp_sp_redimp_ask_on,Chce pan wznowić dostawy?
@@ -85,11 +85,11 @@ dsp_sp_dale_on_done,Dostaniesz towar.
 dsp_mortgage_name,Hipoteka
 dsp_no_questions_name,"Bez zbędnych pytań"
 dsp_no_questions_description,"Znaczniki „kradzione” i „kontrabanda” znikają z każdego przedmiotu. Kontrole zostają wyłączone.\nW tym zapisie nie zdobędziesz osiągnięcia „Czyste ręce”."
-dsp_share_cigarette_name,"Postaw papierosa"
+dsp_share_cigarette_name,"Postaw szluga"
 dsp_share_cigarette_description,"Możesz podzielić się paczką papierosów z klientem, aby zyskać 5% premii do handlu i zwiększyć jego budżet o 20%.\nPrawdziwe papierosy dają dwa razy tyle co podróbki."
-dsp_share_cigarette_bonus_buy,Dzielenie sie papierosem
-dsp_share_cigarette_bonus_sell,Dzielenie sie papierosem
-dsp_share_cigarette_no_customer,Najpierw obsłuż klienta — dopiero potem postaw papierosa.
+dsp_share_cigarette_bonus_buy,Dzielenie się papierosem
+dsp_share_cigarette_bonus_sell,Dzielenie się papierosem
+dsp_share_cigarette_no_customer,Najpierw obsłuż klienta — dopiero potem postaw szluga.
 dsp_share_cigarette_already,Ten klient już z tobą palił.
 dsp_share_cigarette_line_genuine_1,"O, to jest dobre. Dzięki — dziś stać mnie na trochę więcej."
 dsp_share_cigarette_line_genuine_2,"Hm, oryginalne. Masz gust i hojną rękę."
@@ -100,10 +100,10 @@ dsp_share_cigarette_line_fake_3,"To coś... dobra. Ujdzie."
 dsp_share_cigarette_menu,Poczęstuj papierosem
 dsp_distributor_supplies_1,"Dodatkowo czterech wyjątkowych dostawców na telefon"
 dsp_distributor_supplies_2,"Odblokowanie głównego zawodu daje telefon odpowiedniego dostawcy"
-dsp_distributor_supplies_5,"400 przychylności Wilde'a"
+dsp_distributor_supplies_5,"400 Przysług Wilda"
 dsp_distributor_supplies_4,"Dodatkowe wyposażenie (strefa magazynowa)"
 dsp_better_broker_name,Sumienny pośrednik
-dsp_better_broker_description,"Zlecenia rynkowe i klienci częściej proszą o gabarytowe towary, które już masz, zwłaszcza w dniu czynszu. Zlecenia rynkowe nigdy nie proszą dwa razy o ten sam przedmiot."
+dsp_better_broker_description,"Zapotrzebowania rynkowe i klienci częściej proszą o gabarytowe towary, które już masz, zwłaszcza w dniu czynszu. Zapotrzebowania rynkowe nigdy nie proszą dwa razy o ten sam przedmiot."
 dsp_notorious_villain_name,Notoryczny złoczyńca
 dsp_notorious_villain_description,"Na starcie każda negatywna cecha daje ci 60 dodatkowych kredytów.\nTa cecha liczy się jako negatywna."
 dsp_cyberpsychosis_name,Cyberpsychoza
@@ -136,8 +136,8 @@ dsp_byproduct_return_pharma,"Pewien pański znajomy prosił, żebym przekazał: 
 dsp_byproduct_return_miner,"Końcówka partii z kopalni. Bierz, co chcesz, co?"
 dsp_byproduct_return_done,To wszystko. Zmykam.
 dsp_pharma_courier_name,Kurier apteki
-dsp_wild_lover_name,Informator Wilde'a
-dsp_wild_lover_description,"Za każdym razem, gdy wydarzy się zdarzenie, zyskujesz 10 Przychylności Wilda."
+dsp_wild_lover_name,Informator Wilda
+dsp_wild_lover_description,"Za każdym razem, gdy wydarzy się zdarzenie, zyskujesz 10 Przysług Wilda."
 dsp_wall_expansion_name,Rozbudowa ściany
 dsp_wall_expansion_description,Dziura w ścianie staje się 4×4.
 dsp_built_on_dump_serpico,Nazbierałem sporo jedzenia na wysypisku. Jak ty to zwiozłeś na dół?
@@ -154,7 +154,7 @@ dsp_picky_customers_description,Klienci mają więcej nietypowych wymagań.
 dsp_harsh_bargain_name,Zastraszanie klientów
 dsp_harsh_bargain_description,Tracisz 1 punkt reputacji po przywołaniu klienta i nieudanej transakcji.
 dsp_silvertongue_name,Srebrny język
-dsp_silvertongue_description,Szansa na podniesienie ceny rosnie o 20%, a utrata reputacji z tego tytulu jest o polowe mniejsza. Nagroda w reputacji i wzrost budzetu z obnizek rosna o polowe.
+dsp_silvertongue_description,"Szansa na podniesienie ceny rosnie o 20%, a utrata reputacji z tego tytulu jest o polowe mniejsza. Nagroda w reputacji i wzrost budzetu z obnizek rosna o polowe."
 dsp_snack_addiction_menu,Zjedz
 # Informator Wilde'a: kwestie telefoniczne (odbudowa)
 # Informator Wilde'a: kwestie telefoniczne (odbudowa)
@@ -166,7 +166,7 @@ dsp_huge_storage_description,Rozmiar twojego głównego ekwipunku rośnie z 24×
 dsp_rat_infestation_name,Plaga szczurów
 dsp_rat_infestation_description,Sprzątanie kosztuje 10 kredytów więcej. Codziennie główny ekwipunek zapełnia się... szczurzymi odchodami.\nDeratyzatora wynajmiesz w nocnych usługach — usunie tę cechę.
 dsp_cold_shop_name,Sklep z chłodnią
-dsp_cold_shop_description,"Zaczynasz ze zniszczoną lodówką, 5 butelkami piwa Red Imp i 1 opakowaniem lodów waniliowych Beis."
+dsp_cold_shop_description,"Zaczynasz ze zniszczoną lodówką, 5 butelkami piwa z Browaru Bordowy Bies i 1 opakowaniem lodów waniliowych Beis."
 dsp_fresh_produce_name,Świeże produkty
 dsp_fresh_produce_description,"Wszystkie jedzenie można włożyć do lodówki. Nieprzetworzone ryby, mięso, owoce i warzywa mają 15% narzutu za chłodzenie."
 dsp_godzilla_name,Godzilla
@@ -204,7 +204,7 @@ dsp_godzilla_visit_offer,Jedna puszka odpadów jądrowych. Weź ją — zapłac�
 dsp_godzilla_visit_buy,Umowa. Puszka moja.
 dsp_foreknowledge_when_today,dziś
 dsp_foreknowledge_when_tomorrow,jutro
-dsp_foreknowledge_when_after, dni
+dsp_foreknowledge_when_after," dni"
 dsp_foreknowledge_price_tag,cena
 dsp_foreknowledge_price_name,Zmiana ceny
 dsp_prohibition_name,Prohibicja
@@ -227,7 +227,7 @@ dsp_blood_donor_already,Dziś już oddałeś krew.
 dsp_blood_donor_no_space,Nie ma miejsca na kolejną torbę na krew.
 dsp_revolutionary_influence_name,Wpływ Rewolucji
 dsp_revolutionary_influence_description,"Jeśli twoja reputacja u Rewolucji przekracza 10, Odin po transakcji zaplanuje wydarzenie, które nastąpi trzy dni później, i ci o nim powie."
-dsp_cracker_name,Otwieracz skrzyń
+dsp_cracker_name,Łamacz skrzyń
 dsp_cracker_description,Podczas szkolenia u Mentora nabrałeś nawyku otwierania skrzyń. Przeważnie się to opłaca — o ile masz czym je otworzyć.
 dsp_cracker_tag,Więcej cech: prawdopodobnie dziwak
 dsp_cracker_supplies_1,"Dodatkowe urządzenie (skrytka przemytnika, ulepszona)."
@@ -323,7 +323,7 @@ dsp_careless_tutor_description,"Mentor zapomniał kupić ci gazetę, choć jest 
 dsp_service_newspaper_subscription,Prenumerata gazety
 dsp_scav_drone_pocket3,Kieszeń nr 3
 dsp_scav_drone_pocket4,Kieszeń nr 4
-dsp_newspaper_stand_no_customer_hint, (teraz nie ma klienta)
+dsp_newspaper_stand_no_customer_hint," (teraz nie ma klienta)"
 dsp_blood_donor_row_done,Już oddano dziś krew
 dsp_hydro_open_menu,Otwórz
 dsp_hydro_manual_name,Sekret hydroponiki w rurze
@@ -357,7 +357,7 @@ dsp_buddy_end_5,"Umowa stoi!"
 dsp_phone_bill_half_1,"To połowa rudy. Jak sprzedasz tę partię, wystawię resztę."
 dsp_phone_bill_half_2,A to druga połowa.
 
-dsp_buddy_end_choice_yes,No dobra, ja to otworzę.
+dsp_buddy_end_choice_yes,"No dobra, ja to otworzę."
 dsp_buddy_end_choice_no,Czemu niby ja?
 dsp_hawaii_training_name,Czego nauczyłem się na Hawajach
 dsp_hawaii_training_description,Zaczynasz z 3 losowymi cechami o łącznej wartości -2 punktów.\nPreferowane są cechy spoza Traits: Probably Fun.
@@ -365,11 +365,11 @@ dsp_hawaii_announce,Czego nauczyłem się na Hawajach: zdobywasz {0}
 dsp_paid_training_name,Płatne szkolenie
 dsp_paid_training_description,Limit slotów cech na starcie rośnie o 3. Zaczynasz z pożyczką przedstudyjną w wysokości 648 kredytów.\nDzięki reklamie sponsora ta cecha jest pokazywana jako pozytywna.
 dsp_startrak_name,Startrak
-dsp_startrak_description,3 mniej slotów na perki. Na starcie otrzymujesz losowy zestaw mocnych perków. Wyklucza się ze wszystkimi innymi perkami.
+dsp_startrak_description,3 mniej slotów cech. Na starcie otrzymujesz losowy zestaw mocnych cech. Wyklucza się ze wszystkimi innymi cechami.
 dsp_startrak_announce,Startrak: otrzymano {0}
 dsp_star_crossed_name,Sięgać gwiazd
-dsp_star_crossed_description,"Na poczatku kazdego tygodnia, przez 4 tygodnie, zyskujesz 200 kredytow i wybierasz jeden z 3 losowych atutow. Oferowane atuty podlegaja progresji od 0 do -3 punktow, jedna na tydzien."
-dsp_star_crossed_week,Sięgać gwiazd: tydzien {0}, +{1} kredytow, zdobyto {2}
+dsp_star_crossed_description,"Na początku każdego tygodnia, przez 4 tygodnie, zyskujesz 200 kredytów i wybierasz jedną z 3 losowych cech. Oferowane cechy podlegają progresji od 0 do -3 punktów, o jeden punkt na tydzień."
+dsp_star_crossed_week,"Sięgać gwiazd: tydzien {0}, +{1} kredytow, zdobyto {2}"
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Liczba augmentowanych podwaja się, ale nagrody w reputacji SEC i kredytach za zabijanie augmentowanych są zmniejszone o połowę.\nDzień po pojawieniu się augmentowanych zaczyna się tygodniowy event gorączki.\nUpamiętnia 1 000 000 sprzedanych egzemplarzy 7.11.2026."
 dsp_millions_start,"Zaczyna się gorączka augmentowanych: w tym tygodniu broń, amunicja i pancerz +25%, moduły +50%."
@@ -396,7 +396,7 @@ dsp_preset_unnamed,Bez nazwy
 dsp_preset_default2,Czarny rynek
 dsp_preset_default3,Nocny szperacz
 dsp_preset_numeral_label,Numery jako cyfry rzymskie
-dsp_preset_numeral_tooltip,Numery w oknie jako I, II, III…; wyłączone = 1, 2, 3…
+dsp_preset_numeral_tooltip,"Numery w oknie jako I, II, III…; wyłączone = 1, 2, 3…"
 dsp_preset_preview,Cechy ({0})
 dsp_preset_preview_more,+{0} więcej
 dsp_preset_preview_empty,(ten preset jest pusty)
@@ -408,16 +408,16 @@ dsp_preset_next,Dalej
 dsp_preset_close,Zamknij
 dsp_preset_row_save,Zapisz
 dsp_preset_row_load,Wczytaj
-dsp_perk_search_placeholder,Szukaj perków (nazwa / opis / id)...
+dsp_perk_search_placeholder,Szukaj cech (nazwa / opis / id)...
 dsp_option_ui_scale,Powiększenie interfejsu
-dsp_option_ui_scale_tooltip,Powiększa ekrany perków i specjalizacji o 15%. Wyłączone = oryginalny rozmiar.
+dsp_option_ui_scale_tooltip,Powiększa ekrany cech i specjalizacji o 15%. Wyłączone = oryginalny rozmiar.
 dsp_option_ui_scale_percent,Procent powiększenia
-dsp_option_ui_scale_percent_tooltip,Skala ekranów perków i specjalizacji (100% = oryginalny rozmiar).
+dsp_option_ui_scale_percent_tooltip,Skala ekranów cech i specjalizacji (100% = oryginalny rozmiar).
 dsp_hydro_tt_upgrade,Ulepszenia:
 dsp_hydro_tt_up_output,Wyjście ({0}): {1}/{2}
 dsp_hydro_tt_up_seeds,Sloty nasion ({0}): {1}/{2}
 dsp_wild_ration_name,Stacja racji Wilda
-dsp_wild_ration_description,"Talony racji są wymieniane na Przychylność Wilda.\nW stacji racji zakupy opłacasz Przychylnością Wilda, a nie saldem talonów racji."
+dsp_wild_ration_description,"Talony racji są wymieniane na Przysługę Wilda.\nW stacji racji zakupy opłacasz Przysługą Wilda, a nie saldem talonów racji."
 dsp_service_underground_trade,Czarny rynek
 dsp_service_underground_trade_tooltip,Co noc prowadzi czarny rynek z przedmiotów w koszu. Dostępne tylko przy włączonej usłudze sprzątania.
 dsp_service_underground_trade_hint,Najpierw włącz usługę sprzątania.
@@ -439,20 +439,20 @@ dsp_blood_donor_redeem_done,Wymieniono: torba na krew stała się saldem 40 kart
 dsp_around_world_80_name,W 80 dni dookoła świata
 dsp_around_world_80_description,Zaczynasz w 80. dniu. W kolejnym tygodniu przeżyjesz wszystkie wydarzenia z pierwszych 80 dni. Zaczynasz z 1000 kredytów i 15 reputacji u każdej frakcji. Uwaga: może zawierać błędy.
 dsp_universal_liquid_name,Uniwersalny płyn
-dsp_universal_liquid_description,Nudka moze sluzyc jako wkretak, noz plazmowy, szczypce lub ekstraktor modulow i miesci sie w skrzynce narzedzi. Zaczynasz z 1 butelka Nudki.
+dsp_universal_liquid_description,"Nudka moze sluzyc jako wkretak, noz plazmowy, szczypce lub ekstraktor modulow i miesci sie w skrzynce narzedzi. Zaczynasz z 1 butelka Nudki."
 dsp_beer_hall_orator_name,Mówca piwny
 dsp_beer_hall_orator_description,"Zaczynasz z kratką piwa Bordowy Bies. Każda sprzedana butelka piwa daje 0,1 reputacji."
 dsp_manifest_destiny_name,Przeznaczenie
 dsp_manifest_destiny_description,"Otrzymujesz szczęście równe obecnemu dniowi, do 50. Zaczynasz z jednym egzemplarzem każdego słodycza."
 dsp_tokyo_3_name,Tokyo-3
 dsp_tokyo_3_description,"Twój czynsz rośnie o połowę, a ceny nieruchomości się podwajają. Zaczynasz z neonową reklamą broni palnej."
-dsp_double_minded_name,Dwulicowość
+dsp_double_minded_name,Chwiejność
 dsp_double_minded_description,W dni nieparzyste zyskujesz 5% premii handlowej przy handlu z kobietami; w dni parzyste dotyczy to mężczyzn.
 dsp_double_minded_bonus,Zgodna plec
 dsp_berserker_name,Berserker
 dsp_berserker_description,"Zażycie pyłu snów sprawia, że lunatykujesz nocą. Lekkie rany nie utrudniają twoich działań."
 dsp_vampire_name,Wampir
-dsp_vampire_description,"Jesli nie pijesz regularnie worka krwi ani nie jesz surowego miesa ssakow, ponosisz 8% kary handlowej. Niebieska krew daje ci perk Premia na otwarcie. Ten nalog zostaje wyleczony po 14 kolejnych dniach bez zarwania nocy."
+dsp_vampire_description,"Jeśli nie pijesz regularnie worka krwi ani nie jesz surowego mięsa ssaków, ponosisz 8% kary handlowej. Niebieska krew daje ci cechę Premia na otwarcie. Ten nałóg zostaje wyleczony po 14 kolejnych dniach bez zarywania nocy."
 dsp_vampire_penalty,Pragnienie
 dsp_vampire_bc_soon,Wampir: pragnienie za {0} dzień/dni
 dsp_vampire_bc_now,Wampir: spragniony
@@ -468,7 +468,7 @@ dsp_nine_eleven_name,9-ELEVEn
 dsp_nine_eleven_description,"Kupiłeś automat sprzedażowy i dystrybutor wody za pieniądze z donosu na Lou. Wkrótce wróci, by wyrównać rachunki."
 dsp_new_world_name,Nowy wspaniały świat
 
-dsp_new_world_description,Departament Bezpieczeństwa zostaje przemianowany na Ministerstwo Miłości. Ministerstwo ma inne niż w oryginale nagrody i kary reputacji i nigdy nie kontroluje.
+dsp_new_world_description,Wydział Ochrony zostaje przemianowany na Ministerstwo Miłości. Ministerstwo ma inne niż w oryginale nagrody i kary reputacji i nigdy nie kontroluje.
 
 dsp_new_world_faction,Ministerstwo Miłości
 
@@ -537,7 +537,7 @@ dsp_jackie_no_weapon,Nie da się z tego zrobić broni wręcz.
 dsp_jackie_no_space,Brak miejsca na broń.
 
 dsp_new_world_crime_poor,Złe zachowanie podczas rozmowy
-dsp_hydro_tt_up_speed,Szybkosc wzrostu ({0}): {1}/{2}
+dsp_hydro_tt_up_speed,Szybkość wzrostu ({0}): {1}/{2}
 
 dsp_hydro_bottle_empty,Butelka jest pusta.
 dsp_corner_market_name,Spekulacja
@@ -553,14 +553,14 @@ dsp_lagging_market_description,"Wydarzenia trwają o jeden dzień dłużej.\nWyd
 dsp_keen_nose_name,Węch
 dsp_keen_nose_description,Każde aktywne wydarzenie daje 2% bonusu handlowego. Zaczynasz z na wpół zużytym flakonem neuroaktywnych perfum SYNC.
 dsp_money_laundering_name,Pranie pieniędzy
-dsp_money_laundering_description,"Kredyty wydane na nocne usługi usuwają tyle samo podejrzeń kryminalnych.\nJako nocna usługa możesz wydać 15 kredytów (kwota rośnie z czasem), aby otrzymać dwukrotnie więcej Przychylności Wilda."
+dsp_money_laundering_description,"Kredyty wydane na nocne usługi usuwają tyle samo podejrzeń kryminalnych.\nJako nocna usługa możesz wydać 15 kredytów (kwota rośnie z czasem), aby otrzymać dwukrotnie więcej Przysług Wilda."
 dsp_perk_tab_all,Wszystkie
 dsp_perk_tab_uncategorized,Bez kategorii
 dsp_perk_filter_point_all,Wszystkie
 dsp_option_diag_mode,Tryb diagnostyczny
 dsp_option_diag_mode_tooltip,Po włączeniu dziennik zawiera szczegółowe komunikaty diagnostyczne tego moda (przydatne przy rozwiązywaniu problemów). Domyślnie wyłączony; pozostają tylko ważne ostrzeżenia i błędy.
-dsp_money_laundering_legacy_notice,Pranie pieniedzy: stary "dlug" zniknal - teraz to usluga nocna (kredyty za przychylnosc Wilde'a i tyle samo usunietego podejrzenia).
-dsp_opening_bonus_expired,Bonus otwarcia: bonus handlowy sie wyczerpal i perk zniknal.
+dsp_money_laundering_legacy_notice,Pranie pieniędzy: stary „dług” zniknął - teraz to usługa nocna (kredyty za Przysługę Wilda i tyle samo usuniętego podejrzenia).
+dsp_opening_bonus_expired,Bonus otwarcia: bonus handlowy się wyczerpał i cecha zniknęła.
 dsp_charm_mushroom_menu,Podaj ziarno kawy
 dsp_charm_mushroom_no_coffee,Czarujacy grzyb: nie masz ziaren kawy.
 
@@ -569,96 +569,96 @@ dsp_no_man_sky_description,Codziennie o 2 stałych klientów mniej.
 dsp_porcelain_doll_name,Porcelanowa lalka
 dsp_porcelain_doll_description,"Wychodząc ze sklepu, odnosisz poważną ranę.\nDopóki jesteś ranny, wszystkie ceny handlu przesuwają się o 5% na twoją niekorzyść."
 dsp_mission_covers_name,Spec od zatuszowania
-dsp_mission_covers_description,Usługi naprawcze i niszczenia dowodów kosztują połowę i działają o połowę słabiej.\nW trakcie śledztwa postęp dochodzenia rośnie codziennie o dodatkowy 1 punkt.
+dsp_mission_covers_description,Usługi kombinatorów i usuwania dowodów kosztują połowę i działają o połowę słabiej.\nW trakcie śledztwa postęp dochodzenia rośnie codziennie o dodatkowy 1 punkt.
 dsp_civic_duty_name,Obowiązek obywatelski
-dsp_civic_duty_description,"Zabicie cyborga nie daje kredytow ani reputacji bezpieki, a puszczenie go kosztuje grzywnę 100 kredytow."
+dsp_civic_duty_description,"Zabicie cyborga nie daje kredytów ani reputacji Wydziału Ochrony, a puszczenie go kosztuje grzywnę 100 kredytów."
 dsp_bulk_recharge_name,"Wydasz więcej, dostaniesz więcej"
-dsp_bulk_recharge_description,"Wydaj kredyty w sieci Wilda, a połowa wydanej kwoty wróci jako Przychylność Wilda."
-dsp_civic_duty_spare_fine,"Obywatelski obowiazek: wypuszczono ulepszca, kara 100."
+dsp_bulk_recharge_description,"Wydaj kredyty w sieci Wilda, a połowa wydanej kwoty wróci jako Przysługa Wilda."
+dsp_civic_duty_spare_fine,"Obywatelski obowiązek: wypuszczono ulepszca, kara 100."
 dsp_fa_call_come,Zapraszam.
-dsp_fa_call_quit,"Przepraszam, zly numer."
+dsp_fa_call_quit,"Przepraszam, zły numer."
 dsp_fa_call_quit_reply,"Ach, to dobrze."
 
 dsp_prohibition_crime_alcohol,Nielegalny przemyt (alkohol)
 dsp_jackson_college_name,Jackson (Szkoła Policealna)
 dsp_jackson_college_description,"Marża dostawcy Jacksona jest o połowę niższa. Jackson sprzedaje więcej modułów niskiej jakości i daje na nie 20% rabatu."
-dsp_star_crossed_pick_title,Sięgać gwiazd: tydzien {0} — wybierz atut
-dsp_perk_chooser_title,Sięgać gwiazd: wybierz atut
-dsp_perk_chooser_confirm,Potwierdz
-dsp_perk_chooser_skip,Pomin ten tydzien
+dsp_star_crossed_pick_title,Sięgać gwiazd: tydzień {0} — wybierz cechę
+dsp_perk_chooser_title,Sięgać gwiazd: wybierz cechę
+dsp_perk_chooser_confirm,Potwierdź
+dsp_perk_chooser_skip,Pomiń ten tydzień
 dsp_preset_rename_label,Nazwa:
-dsp_option_jackie_ring_len_tooltip,Wl.: czas dzwonka wraca do losowych 1-5 s jak w vanilla (melodia bez zmian). Wyl.: domyslne stale 7 s. Dotyczy tylko dzwonka z Jackie Chanem.
-dsp_option_vanessa_off_tooltip,Wl.: handlarka modow AI przestaje przychodzic. Wyl.: "Sa ich miliony" nadal ja przysyla. Efekty samego perk (np. podwojone augmentacje) pozostaja bez zmian.
-dsp_vampire_eat_meat,Zjedz surowe mieso
-dsp_vampire_ate_meat,"Zjesz kawalek surowego miesa."
+dsp_option_jackie_ring_len_tooltip,Wł.: czas dzwonka wraca do losowych 1-5 s jak w vanilla (melodia bez zmian). Wył.: domyślne stałe 7 s. Dotyczy tylko dzwonka z Jackie Chanem.
+dsp_option_vanessa_off_tooltip,"Wł.: handlarka modów AI przestaje przychodzić. Wył.: ""Są ich miliony"" nadal ją przysyła. Efekty samej cechy (np. podwojone augmentacje) pozostają bez zmian."
+dsp_vampire_eat_meat,Zjedz surowe mięso
+dsp_vampire_ate_meat,"Zjesz kawałek surowego mięsa."
 
 dsp_ration_branch_name,Filia punktu racjonowania
 dsp_ration_branch_description,"W poniedziałki kurier racjonowania sprzedaje jedzenie i napoje z 20% rabatem (najpierw zużywane jest saldo kuponów). W niedziele recykler odkupuje towary ze stałym 30% upustem, płacąc kredytami."
-dsp_mysophobia_name,Mysofobia
+dsp_mysophobia_name,Mizofobia
 dsp_mysophobia_description,"Nie możesz wybierać negatywnych cech, bo dzięki kursowi medytacji oczyściłeś już ciało i umysł.\nZ powodu reklamy sponsora ta cecha wyświetla się jako cecha pozytywna."
 dsp_low_interest_loan_name,Pożyczka niskoprocentowa
 dsp_low_interest_loan_description,Dolna granica twoich punktów kredytowych to -500 zamiast 0. Salda punktów kredytowych poniżej 0 generują 10% dziennych odsetek.
 dsp_quit_gambling_name,Rzucenie hazardu
 dsp_quit_gambling_description,Usuwa treści loterii.\nZyskujesz 5 szczęścia.
 dsp_curator_name,Kurator
-dsp_curator_description,Witryna ekspozycyjna zyskuje dodatkowy wiersz i kolumnę.\nKlienci przyciągnięci przez szyldy i witrynę mają o 25% większy budżet i zapas towarów.
-dsp_kick_the_monkey_name,Kopnij małpę
-dsp_kick_the_monkey_description,"Za każdym razem, gdy usunięty zostanie negatywny atut, zyskujesz 100 Przychylności Wilda i 1% bonusu handlowego (maksymalnie 5%)."
-dsp_ration_courier_hello,Przydzial jedzenia na ten tydzien dotarl. Masz jeszcze {0} kwoty. Ile chcesz kupic?
-dsp_ration_courier_again,Cos jeszcze? Masz jeszcze {0} kwoty.
-dsp_ration_choice_none,"Nie, dziekuje"
+dsp_curator_description,Wystawa zyskuje dodatkowy wiersz i kolumnę.\nKlienci przyciągnięci przez szyldy i wystawę mają o 25% większy budżet i zapas towarów.
+dsp_kick_the_monkey_name,Kopnij nałóg
+dsp_kick_the_monkey_description,"Za każdym razem, gdy usunięta zostanie negatywna cecha, zyskujesz 100 Przysług Wilda i 1% bonusu handlowego (maksymalnie 5%)."
+dsp_ration_courier_hello,Przydział jedzenia na ten tydzień dotarł. Masz jeszcze {0} kwoty. Ile chcesz kupić?
+dsp_ration_courier_again,Coś jeszcze? Masz jeszcze {0} kwoty.
+dsp_ration_choice_none,"Nie, dziękuję"
 dsp_ration_courier_ok,Dobrze.
 dsp_ration_courier_done,To by było na tyle w tym tygodniu.
-dsp_ration_choice_amount,{0} kredytow
-dsp_ration_recycler_intro,"Kieruje bankiem zywnosci. Skupuje nadwyzki jedzenia z filii racjonowania. Gdy budzet sie skonczy, darowizny tez sa mile widziane — pomagaja podniesc twoja kwote."
-dsp_ration_donate,Przekaz w darowiznie
+dsp_ration_choice_amount,{0} kredytów
+dsp_ration_recycler_intro,"Kieruję bankiem żywności. Skupuję nadwyżki jedzenia z filii racjonowania. Gdy budżet się skończy, darowizny też są mile widziane — pomagają podnieść twoją kwotę."
+dsp_ration_donate,Przekaż w darowiźnie
 dsp_ration_week_log,"Filia racjonowania: kwota +{0} w tym tygodniu, teraz {1}."
 dsp_supplier_order_line,"Dobrze, do jutra."
-dsp_supplier_cooldown,Nadal zajety. Zadzwon za {0} dzien(dni).
+dsp_supplier_cooldown,Nadal zajęty. Zadzwoń za {0} dzień(dni).
 dsp_supplier_no_answer,(Brak odpowiedzi.)
 dsp_butcher_greet,"Halo, tu Rzeźnik."
 dsp_butcher_ready,Rozumiem. Przygotuję twoje mięso i niedługo ci je przyniosę.
-dsp_butcher_refuse,"Odetne ci tluszcz z brzucha i usmaze w nim twoje wlasne mieso."
+dsp_butcher_refuse,"Odetnę ci tłuszcz z brzucha i usmażę w nim twoje własne mięso."
 dsp_butcher_deliver_1,"Przynioslem towar."
 dsp_butcher_deliver_2,"Wybieraj."
-dsp_butcher_done,"Dzwon znowu."
+dsp_butcher_done,"Dzwoń znowu."
 dsp_li_greet,"Cześć, tu Li Bei Wen."
 dsp_li_ready,"Dobrze. Mam nadzieję, że te leki uratują sporo ludzi."
 dsp_li_deliver_1,"Towar jest tutaj."
-dsp_li_deliver_2,"Nie spiesz sie."
-dsp_li_done,"Dobrze sie robi interesy."
-dsp_ashish_takeover_1,"Li Bei Wen juz nie ma. Mam jego stara karte telefoniczna."
-dsp_ashish_takeover_2,"Interes Okomo jest teraz moj."
-dsp_cartel_intro_1,"Nasz 'chemik' o tobie wspominal."
-dsp_cartel_intro_2,"Mowil, ze mozna ci zaufac."
+dsp_li_deliver_2,"Nie spiesz się."
+dsp_li_done,"Dobrze się robi interesy."
+dsp_ashish_takeover_1,"Li Bei Wen już nie ma. Mam jego starą kartę telefoniczną."
+dsp_ashish_takeover_2,"Interes Okomo jest teraz mój."
+dsp_cartel_intro_1,"Nasz 'chemik' o tobie wspominał."
+dsp_cartel_intro_2,"Mówił, że można ci zaufać."
 dsp_cartel_intro_3,"Lepiej dla ciebie."
 dsp_cartel_ready,"Jutro. Cicho."
 dsp_cartel_deliver_1,"Towar jest tutaj."
 dsp_cartel_deliver_2,"Powiedz, gdy skonczysz."
 dsp_cartel_done,"Niech nikt nie widzi."
-dsp_cartel_report_line,"Oh? Lepiej wez sobie lekcje do serca."
-dsp_officer_line_1,"Co sie dzieje?"
-dsp_officer_line_2,"Chodz, wypijemy po jednym na komisariacie."
+dsp_cartel_report_line,"Oh? Lepiej weź sobie lekcję do serca."
+dsp_officer_line_1,"Co się dzieje?"
+dsp_officer_line_2,"Chodź, wypijemy po jednym na komisariacie."
 dsp_georgio_greet,"Witaj, przyjacielu! Tu Georgio."
 dsp_georgio_ready,"Wspaniale, przyjacielu! Georgio już przynosi dobre rzeczy."
 dsp_georgio_deliver_1,"Georgio jest tutaj!"
 dsp_georgio_deliver_2,"Popatrz na te skarby!"
 dsp_georgio_done,"Do zobaczenia, przyjacielu!"
 dsp_cartel_greet,"Mam towar. Czego potrzebujesz?"
-dsp_job_phone_greet,"Mam troche towaru. Chcesz?"
+dsp_job_phone_greet,"Mam trochę towaru. Chcesz?"
 dsp_job_phone_order,"Przynies to jutro."
 dsp_job_phone_ready,"Dobrze, do jutra."
 dsp_job_phone_decline,"Nie teraz."
-dsp_job_phone_bye,"Dzwon, jesli bede potrzebny."
-dsp_supplier_already_coming,"Jest juz w drodze. Bedzie jutro."
+dsp_job_phone_bye,"Dzwoń, jeśli będę potrzebny."
+dsp_supplier_already_coming,"Jest już w drodze. Będzie jutro."
 dsp_hydro_menu_row,Uprawa wodna
-dsp_shutter_morning_failed,Rozliczenie poranne napotkalo blad: czesc krokow (dywidendy, certyfikaty itp.) mogla nie zostac dzis zastosowana. Sklep mozna normalnie otworzyc.
+dsp_shutter_morning_failed,"Rozliczenie poranne napotkalo blad: czesc krokow (dywidendy, certyfikaty itp.) mogla nie zostac dzis zastosowana. Sklep mozna normalnie otworzyc."
 dsp_trash_dump_menu,Wysyp
-dsp_no_trash_clear_service,Oprozniac kosz na smieci
-dsp_jackie_no_candidate,Tym razem nie znaleziono pasujacej broni, nic nie powstało.
-dsp_jackie_create_failed,Nie udalo sie utworzyc broni (byc moze zmienil ja inny mod), to laczenie nie powiodło sie.
-dsp_jackie_merge_failed,To laczenie sie nie powiodło.
-dsp_trash_chute_no_stash,Kryjowka na wysypisku jest niedostepna (brak lub nie naprawiona), wiec nic nie wysypano.
+dsp_no_trash_clear_service,Opróżniać kosz na śmieci
+dsp_jackie_no_candidate,Tym razem nie znaleziono pasującej broni
+dsp_jackie_create_failed,Nie udało się utworzyć broni (być może zmienił ją inny mod)
+dsp_jackie_merge_failed,To łączenie się nie powiodło.
+dsp_trash_chute_no_stash,Kryjówka na wysypisku jest niedostępna (brak lub nie naprawiona)
 dsp_byproduct_tail_goods,Wyprzedaż
 dsp_supplier_hello,Słucham?
 dsp_supplier_order,Chcę zamówić
@@ -681,3 +681,9 @@ dsp_georgio_order_option,Zamów dobre rzeczy (dostawa następnego dnia)
 dsp_georgio_cooldown1,"Witaj, przyjacielu! Tu Georgio."
 dsp_georgio_cooldown2,"Georgio nie ma już w magazynie nic dobrego na sprzedaż, przyjacielu."
 dsp_georgio_cooldown3,Za {0} dzień/dni Georgio będzie miał gotową nową partię dobrych rzeczy. Zadzwoń wtedy do Georgio.
+dsp_roll_cigarette_name,Skręcony papieros
+dsp_roll_cigarette_description,Zioło wypełniające można połączyć z gazetą i zrobić podróbki papierosów za połowę ceny. Sprzedawanie ich zagraża bezpieczeństwu konsumentów.
+dsp_roll_cigarette_action,Skręć papierosa
+dsp_roll_cigarette_done,Skręcono {0} paczek podróbek papierosów.
+dsp_roll_cigarette_no_newspaper,Do skręcenia papierosa potrzebna jest gazeta.
+dsp_roll_cigarette_crude,Domowej roboty

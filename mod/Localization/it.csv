@@ -89,7 +89,7 @@ dsp_share_cigarette_name,"Offri da fumare"
 dsp_share_cigarette_description,Puoi condividere un pacchetto di sigarette con un cliente per ottenere un 5% di bonus commerciale e aumentare il suo budget del 20%.\nLe sigarette autentiche danno il doppio delle false.
 dsp_share_cigarette_bonus_buy,Condivisione della sigaretta
 dsp_share_cigarette_bonus_sell,Condivisione della sigaretta
-dsp_share_cigarette_no_customer,Prima servi un cliente, poi offri una sigaretta.
+dsp_share_cigarette_no_customer,"Prima servi un cliente, poi offri una sigaretta."
 dsp_share_cigarette_already,Questo cliente ha già fumato con te.
 dsp_share_cigarette_line_genuine_1,"Questa sì che è roba buona. Grazie, oggi posso permettermi qualcosa in più."
 dsp_share_cigarette_line_genuine_2,"Mmh, autentiche. Hai gusto e sei generoso."
@@ -109,7 +109,7 @@ dsp_notorious_villain_description,"All'inizio, ogni tratto negativo ti dà 60 cr
 dsp_cyberpsychosis_name,Ciberpsicosi
 dsp_cyberpsychosis_description,"Il limite di slot per i tratti iniziali aumenta di 3.\nAll'inizio della partita questo tratto viene rimosso e ottieni un tratto negativo casuale da 1 punto."
 dsp_no_trash_janitor_1,So che hai fatto qualcosa al tuo bidone della spazzatura.
-dsp_no_trash_janitor_2,A essere precisi, una volta che un bidone viene usato per contenere merce smette di essere un bidone.
+dsp_no_trash_janitor_2,"A essere precisi, una volta che un bidone viene usato per contenere merce smette di essere un bidone."
 dsp_no_trash_janitor_3,"Gli affari sono affari, quindi non puliremo il tuo ""bidone"": puoi fare le pulizie da solo."
 dsp_no_trash_janitor_4,"Detto questo, se vuoi entrare nel commercio sotterraneo sei comunque il benvenuto."
 dsp_underground_trade_name,Commercio sotterraneo
@@ -154,13 +154,13 @@ dsp_picky_customers_description,I clienti fanno più richieste insolite.
 dsp_harsh_bargain_name,Spadroneggia con i clienti
 dsp_harsh_bargain_description,Perdi 1 di reputazione quando fai avvicinare un cliente e non chiudi l'affare.
 dsp_silvertongue_name,Parlantina
-dsp_silvertongue_description,La probabilita di alzare i prezzi aumenta del 20%, e la perdita di reputazione dovuta agli aumenti e dimezzata. La ricompensa di reputazione e l'aumento del budget dagli sconti aumentano della meta.
+dsp_silvertongue_description,"La probabilita di alzare i prezzi aumenta del 20%, e la perdita di reputazione dovuta agli aumenti e dimezzata. La ricompensa di reputazione e l'aumento del budget dagli sconti aumentano della meta."
 dsp_snack_addiction_menu,Mangia
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
 # 王尔德的线人：电话台词（重建）
 dsp_meeting_room_name,Soffitto basso
-dsp_meeting_room_description,Il tuo inventario principale perde due file.
+dsp_meeting_room_description,Il tuo inventario principale perde due righe.
 dsp_huge_storage_name,Magazzino enorme
 dsp_huge_storage_description,La dimensione del tuo inventario principale aumenta da 24×10 a 25×11.
 dsp_rat_infestation_name,Infestazione di topi
@@ -204,7 +204,7 @@ dsp_godzilla_visit_offer,Una lattina di scorie nucleari. Prendila e ti pago 100 
 dsp_godzilla_visit_buy,Affare fatto. La lattina è mia.
 dsp_foreknowledge_when_today,oggi
 dsp_foreknowledge_when_tomorrow,domani
-dsp_foreknowledge_when_after, giorni
+dsp_foreknowledge_when_after," giorni"
 dsp_foreknowledge_price_tag,prezzo
 dsp_foreknowledge_price_name,Variazione di prezzo
 dsp_prohibition_name,Proibizionismo
@@ -323,7 +323,7 @@ dsp_careless_tutor_description,"Il tuo tutore ha dimenticato di comprarti il gio
 dsp_service_newspaper_subscription,Abbonamento al giornale
 dsp_scav_drone_pocket3,Tasca n. 3
 dsp_scav_drone_pocket4,Tasca n. 4
-dsp_newspaper_stand_no_customer_hint, (nessun cliente adesso)
+dsp_newspaper_stand_no_customer_hint," (nessun cliente adesso)"
 dsp_blood_donor_row_done,Hai già donato oggi
 dsp_hydro_open_menu,Apri
 dsp_hydro_manual_name,Il segreto dell'idroponica nel tubo
@@ -357,7 +357,7 @@ dsp_buddy_end_5,"Affare fatto!"
 dsp_phone_bill_half_1,"Questa è metà del minerale. Quando avrai venduto questo lotto, metto fuori il resto."
 dsp_phone_bill_half_2,Ecco l'altra metà.
 
-dsp_buddy_end_choice_yes,Va bene, lo apro io.
+dsp_buddy_end_choice_yes,"Va bene, lo apro io."
 dsp_buddy_end_choice_no,E perché dovrei essere io?
 dsp_hawaii_training_name,Quello che ho imparato alle Hawaii
 dsp_hawaii_training_description,Inizi con 3 tratti casuali il cui costo totale è -2.\nVengono preferiti i tratti non di Traits: Probably Fun.
@@ -365,11 +365,11 @@ dsp_hawaii_announce,Quello che ho imparato alle Hawaii: hai ottenuto {0}
 dsp_paid_training_name,Formazione a pagamento
 dsp_paid_training_description,"Il limite degli slot dei tratti iniziali aumenta di 3. Inizi con un prestito pre-studio di 648 crediti.\nGrazie alla pubblicità dello sponsor, questo tratto viene mostrato come positivo."
 dsp_startrak_name,Startrak
-dsp_startrak_description,3 slot perk in meno. All'inizio ottieni un set casuale di perk potenti. Incompatibile con tutti gli altri perk.
+dsp_startrak_description,3 slot dei tratti in meno. All'inizio ottieni un set casuale di tratti potenti. Incompatibile con tutti gli altri tratti.
 dsp_startrak_announce,Startrak: hai ottenuto {0}
 dsp_star_crossed_name,Puntare alle stelle
 dsp_star_crossed_description,"All'inizio di ogni settimana, per 4 settimane, ottieni 200 crediti e scegli uno tra 3 tratti casuali. I tratti proposti seguono una progressione da 0 a -3 punti, uno per settimana."
-dsp_star_crossed_week,Puntare alle stelle: Settimana {0}, +{1} crediti, ottiene {2}
+dsp_star_crossed_week,"Puntare alle stelle: Settimana {0}, +{1} crediti, ottiene {2}"
 dsp_theyre_millions_name,They're Millions
 dsp_theyre_millions_description,"Il numero di aumentati raddoppia, ma le ricompense in reputazione SEC e in crediti per aver ucciso degli aumentati sono dimezzate.\nIl giorno dopo la comparsa degli aumentati inizia un evento di una settimana di febbre.\nCommemora 1.000.000 di copie vendute il 7/11/2026."
 dsp_millions_start,"Inizia la febbre degli aumentati: questa settimana armi, munizioni e armatura +25%, moduli +50%."
@@ -396,7 +396,7 @@ dsp_preset_unnamed,Senza nome
 dsp_preset_default2,Mercato nero
 dsp_preset_default3,Raccoglitore notturno
 dsp_preset_numeral_label,Numeri in romano
-dsp_preset_numeral_tooltip,Mostra I, II, III...; disattivato = 1, 2, 3...
+dsp_preset_numeral_tooltip,"Mostra I, II, III...; disattivato = 1, 2, 3..."
 dsp_preset_preview,Tratti ({0})
 dsp_preset_preview_more,+{0} altri
 dsp_preset_preview_empty,(questo preset è vuoto)
@@ -439,7 +439,7 @@ dsp_blood_donor_redeem_done,Scambiato: la sacca di sangue è diventata un credit
 dsp_around_world_80_name,Il giro del mondo in 80 giorni
 dsp_around_world_80_description,Inizi al giorno 80. Nella settimana seguente affronterai tutti gli eventi dei primi 80 giorni. Inizi con 1000 crediti e 15 di reputazione con ogni fazione. Avvertenza: potrebbe essere buggato.
 dsp_universal_liquid_name,Liquido universale
-dsp_universal_liquid_description,Puoi usare Nudka come cacciavite, taglierina al plasma, tronchese o estrattore di moduli, e sta in una cassetta degli attrezzi. Inizi con 1 fiala di Nudka.
+dsp_universal_liquid_description,"Puoi usare Nudka come cacciavite, taglierina al plasma, tronchese o estrattore di moduli, e sta in una cassetta degli attrezzi. Inizi con 1 fiala di Nudka."
 dsp_beer_hall_orator_name,Oratore della birreria
 dsp_beer_hall_orator_description,"Inizi con una cassa di birra Red Imp. Ogni bottiglia di birra venduta garantisce 0,1 reputazione."
 dsp_manifest_destiny_name,Destino manifesto
@@ -452,7 +452,7 @@ dsp_double_minded_bonus,Sesso corrispondente
 dsp_berserker_name,Berserker
 dsp_berserker_description,La polvere dei sogni ti fa sonnambulare di notte. Le ferite lievi non ostacolano le tue azioni.
 dsp_vampire_name,Vampiro
-dsp_vampire_description,"Se non bevi periodicamente una sacca di sangue o non mangi carne cruda di mammifero, subisci 8% di penalita sugli scambi. Il sangue blu ti concede il perk Bonus di apertura. Questa dipendenza si cura dopo 14 giorni consecutivi senza fare nottata."
+dsp_vampire_description,"Se non bevi periodicamente una sacca di sangue o non mangi carne cruda di mammifero, subisci 8% di penalità sugli scambi. Il sangue blu ti concede il tratto Bonus di apertura. Questa dipendenza si cura dopo 14 giorni consecutivi senza fare nottata."
 dsp_vampire_penalty,Sete
 dsp_vampire_bc_soon,Vampiro: sete tra {0} giorno/i
 dsp_vampire_bc_now,Vampiro: assetato
@@ -530,7 +530,7 @@ dsp_jackie_no_junk,Non hai oggetti spazzatura.
 dsp_jackie_no_weapon,Nessun'arma da mischia ottenibile da questi materiali.
 dsp_jackie_no_space,Non c'è spazio per l'arma.
 dsp_new_world_crime_poor,Cattiva condotta durante il colloquio
-dsp_hydro_tt_up_speed,Velocita di crescita ({0}): {1}/{2}
+dsp_hydro_tt_up_speed,Velocità di crescita ({0}): {1}/{2}
 
 dsp_hydro_bottle_empty,La boccetta è vuota.
 dsp_corner_market_name,Accaparramento
@@ -539,7 +539,7 @@ dsp_labor_cost_name,Costo della manodopera
 dsp_labor_cost_description,I servizi notturni e i contatti di Wilde costano il 35% in più.
 dsp_renovation_name,Ristrutturazione
 dsp_renovation_description,Ristrutturazione del negozio I è sbloccata dall'inizio.\nLa prima settimana non arrivano clienti normali e il padrone di casa non riscuote l'affitto.
-dsp_addict_name,Dipendente
+dsp_addict_name,Assuefatto
 dsp_addict_description,"Finché i tuoi punti tratto non scendono sotto -3, puoi iniziare la partita.\nAll'inizio, per ogni punto tratto mancante, ricevi a caso un tratto di dipendenza."
 dsp_lagging_market_name,Mercato in ritardo
 dsp_lagging_market_description,Gli eventi durano un giorno in più.\nGli eventi il primo giorno producono solo metà del loro effetto.
@@ -552,8 +552,8 @@ dsp_perk_tab_uncategorized,Non categorizzati
 dsp_perk_filter_point_all,Tutti
 dsp_option_diag_mode,Modalità diagnostica
 dsp_option_diag_mode_tooltip,"Se attiva, il registro mostra i messaggi diagnostici dettagliati di questa mod (per la risoluzione dei problemi). Disattivata per impostazione predefinita; restano solo avvisi ed errori importanti."
-dsp_money_laundering_legacy_notice,Riciclaggio: il vecchio "debito" non c'e piu - ora e un servizio notturno (crediti in cambio di favore di Wilde e altrettanto sospetto rimosso).
-dsp_opening_bonus_expired,Bonus di apertura: il bonus commerciale e esaurito e il perk e sparito.
+dsp_money_laundering_legacy_notice,"Riciclaggio: il vecchio ""debito"" non c'è più - ora è un servizio notturno (crediti in cambio di favore di Wilde e altrettanto sospetto rimosso)."
+dsp_opening_bonus_expired,Bonus di apertura: il bonus commerciale è esaurito e il tratto è sparito.
 dsp_charm_mushroom_menu,Dai un chicco di caffe
 dsp_charm_mushroom_no_coffee,Fungo incantato: non hai chicchi di caffe.
 
@@ -581,7 +581,7 @@ dsp_perk_chooser_confirm,Conferma
 dsp_perk_chooser_skip,Salta questa settimana
 dsp_preset_rename_label,Nome:
 dsp_option_jackie_ring_len_tooltip,Attivo: lo squillo torna agli 1-5 s casuali del gioco (la melodia resta uguale). Disattivo: 7 s fissi predefiniti. Riguarda solo lo squillo con Jackie Chan.
-dsp_option_vanessa_off_tooltip,Attivo: la commerciante di mod IA non passa piu. Disattivo: "Sono milioni" la porta come al solito. Gli altri effetti del perk (come gli aumenti raddoppiati) restano invariati.
+dsp_option_vanessa_off_tooltip,"Attivo: la commerciante di mod IA non passa più. Disattivo: ""Sono milioni"" la porta come al solito. Gli altri effetti del perk (come gli aumenti raddoppiati) restano invariati."
 dsp_vampire_eat_meat,Mangia carne cruda
 dsp_vampire_ate_meat,"Mangi un pezzo di carne cruda."
 
@@ -596,7 +596,7 @@ dsp_quit_gambling_description,Rimuove il contenuto della lotteria.\nOttieni 5 di
 dsp_curator_name,Curatore
 dsp_curator_description,La vetrina guadagna una riga e una colonna in più.\nI clienti attratti da insegne e dalla vetrina hanno il 25% in più di budget e merci.
 dsp_kick_the_monkey_name,Scacciare la scimmia
-dsp_kick_the_monkey_description,"Ogni volta che un vantaggio negativo viene rimosso, ottieni 100 di favore di Wilde e un 1% di bonus commerciale (massimo 5%)."
+dsp_kick_the_monkey_description,"Ogni volta che un tratto negativo viene rimosso, ottieni 100 di favore di Wilde e un 1% di bonus commerciale (massimo 5%)."
 dsp_ration_courier_hello,La razione di cibo di questa settimana è arrivata. Ti restano {0} di quota. Quanto vuoi comprare?
 dsp_ration_courier_again,Altro? Ti restano ancora {0} di quota.
 dsp_ration_choice_none,"No, grazie"
@@ -611,22 +611,22 @@ dsp_supplier_cooldown,Ancora occupato. Richiama tra {0} giorno/i.
 dsp_supplier_no_answer,(Nessuna risposta.)
 dsp_butcher_greet,"Pronto, sono il Macellaio."
 dsp_butcher_ready,Capito. Preparo la tua carne e te la porto subito.
-dsp_butcher_refuse,"Ti tagliero il grasso dalla pancia e ci frigero la tua stessa carne."
+dsp_butcher_refuse,"Ti taglierò il grasso dalla pancia e ci friggerò la tua stessa carne."
 dsp_butcher_deliver_1,"Ho portato la merce."
 dsp_butcher_deliver_2,"Scegli."
 dsp_butcher_done,"Richiamami."
 dsp_li_greet,"Ciao, sono Li Bei Wen."
 dsp_li_ready,Bene. Spero che queste medicine salvino molte persone.
-dsp_li_deliver_1,"La merce e qui."
+dsp_li_deliver_1,"La merce è qui."
 dsp_li_deliver_2,"Prenditi il tuo tempo."
 dsp_li_done,"Piacere di fare affari."
-dsp_ashish_takeover_1,"Li Bei Wen non c'e piu. Ho preso la sua vecchia scheda telefonica."
-dsp_ashish_takeover_2,"Il business di Okomo ora e mio."
+dsp_ashish_takeover_1,"Li Bei Wen non c'è più. Ho preso la sua vecchia scheda telefonica."
+dsp_ashish_takeover_2,"Il business di Okomo ora è mio."
 dsp_cartel_intro_1,"Il nostro 'chimico' ha parlato di te."
-dsp_cartel_intro_2,"Ha detto che ci si puo fidare di te."
+dsp_cartel_intro_2,"Ha detto che ci si può fidare di te."
 dsp_cartel_intro_3,"Meglio per te."
 dsp_cartel_ready,"Domani. Senza rumore."
-dsp_cartel_deliver_1,"La merce e qui."
+dsp_cartel_deliver_1,"La merce è qui."
 dsp_cartel_deliver_2,"Dimmi quando hai finito."
 dsp_cartel_done,"Non farti vedere."
 dsp_cartel_report_line,"Oh? Faresti bene a imparare la lezione."
@@ -634,7 +634,7 @@ dsp_officer_line_1,"Che succede?"
 dsp_officer_line_2,"Vieni a bere qualcosa al posto."
 dsp_georgio_greet,"Ciao, amico! Sono Georgio."
 dsp_georgio_ready,"Perfetto, amico mio! Georgio ti porta subito la roba buona."
-dsp_georgio_deliver_1,"Georgio e arrivato!"
+dsp_georgio_deliver_1,"Georgio è arrivato!"
 dsp_georgio_deliver_2,"Guarda che tesori!"
 dsp_georgio_done,"A presto, amico mio!"
 dsp_cartel_greet,"Ho merce. Di cosa hai bisogno?"
@@ -643,15 +643,15 @@ dsp_job_phone_order,"Portala domani."
 dsp_job_phone_ready,"Bene, a domani."
 dsp_job_phone_decline,"Non ora."
 dsp_job_phone_bye,"Chiamami se ti serve."
-dsp_supplier_already_coming,"E gia in viaggio. Arriva domani."
+dsp_supplier_already_coming,"È già in viaggio. Arriva domani."
 dsp_hydro_menu_row,Idroponica
-dsp_shutter_morning_failed,Il regolamento del mattino ha incontrato un errore: alcuni passaggi (dividendi, certificati, ecc.) potrebbero non essere stati applicati oggi. Il negozio puo comunque aprire normalmente.
+dsp_shutter_morning_failed,"Il regolamento del mattino ha incontrato un errore: alcuni passaggi (dividendi, certificati, ecc.) potrebbero non essere stati applicati oggi. Il negozio può comunque aprire normalmente."
 dsp_trash_dump_menu,Scarica
 dsp_no_trash_clear_service,Svuota il cestino
-dsp_jackie_no_candidate,Questa volta non si e trovata un arma adatta, non e stato creato nulla.
-dsp_jackie_create_failed,Non e stato possibile creare l arma (forse un altra mod l ha modificata), questa fusione e fallita.
-dsp_jackie_merge_failed,Questa fusione non e riuscita.
-dsp_trash_chute_no_stash,La cache della discarica non e disponibile (assente o non ancora riparata), quindi non e stato scaricato nulla.
+dsp_jackie_no_candidate,"Questa volta non si è trovata un'arma adatta, non è stato creato nulla."
+dsp_jackie_create_failed,"Non è stato possibile creare l'arma (forse un'altra mod l'ha modificata), questa fusione è fallita."
+dsp_jackie_merge_failed,Questa fusione non è riuscita.
+dsp_trash_chute_no_stash,"La cache della discarica non è disponibile (assente o non ancora riparata), quindi non è stato scaricato nulla."
 dsp_byproduct_tail_goods,Saldi
 dsp_supplier_hello,Pronto?
 dsp_supplier_order,Vorrei ordinare
@@ -674,3 +674,9 @@ dsp_georgio_order_option,Ordina roba buona (consegna il giorno dopo)
 dsp_georgio_cooldown1,"Ciao, amico! Sono Georgio."
 dsp_georgio_cooldown2,"Nel magazzino di Georgio non è rimasta roba buona da venderti, amico."
 dsp_georgio_cooldown3,Tra {0} giorno/i Georgio avrà pronta una nuova partita di roba buona. Richiamalo allora.
+dsp_roll_cigarette_name,Sigaretta arrotolata
+dsp_roll_cigarette_description,L'erba da riempimento si combina con un giornale per creare sigarette false a metà prezzo. Venderle mette in pericolo la sicurezza dei consumatori.
+dsp_roll_cigarette_action,Arrotola una sigaretta
+dsp_roll_cigarette_done,Hai arrotolato {0} pacchetti di sigarette false.
+dsp_roll_cigarette_no_newspaper,Serve un giornale per arrotolare una sigaretta.
+dsp_roll_cigarette_crude,Fatta in casa

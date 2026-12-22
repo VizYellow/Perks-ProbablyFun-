@@ -22,6 +22,9 @@ namespace TraitsProbablyFun
     {
         private static bool _logged;
 
+        /// <summary>拆语言码用的分隔符。提成静态字段：原来每次 `Candidates()` 都 `new[] { '-', '_' }`。</summary>
+        private static readonly char[] LcSeparators = { '-', '_' };
+
         /// <summary>把 locale code 规范化成若干候选（含语言前缀）。</summary>
         internal static IEnumerable<string> Candidates(string code)
         {
@@ -56,7 +59,7 @@ namespace TraitsProbablyFun
                 }
             }
 
-            int cut = code.IndexOfAny(new[] { '-', '_' });
+            int cut = code.IndexOfAny(LcSeparators);
             if (cut > 0)
             {
                 var lang = code.Substring(0, cut);
@@ -96,9 +99,68 @@ namespace TraitsProbablyFun
             //        （每次分配 2~3 个新字符串）。
             //   下面按「modId + locale + key」缓存命中结果（含"查过但没有"），把上面的开销摊到一次。
             //   缓存键带上 locale：换语言后自然失效。容量上限防无限增长（key 空间有限，2000 足够）。
-            private static readonly Dictionary<string, string> _cache = new Dictionary<string, string>(512);
-            private static readonly HashSet<string> _missed = new HashSet<string>();
+            //
+            // ⚠ 2026-12-22 分配优化（owner 要求「热路径别再分配」）：
+            //   · 缓存键从 `modId + "\n" + key`（每次一个拼接串）改成值类型组合键 `TextKey`
+            //     —— 一次调用 0 个新字符串，也不再留一份拼接副本在字典里；
+            //   · 命中/负缓存合并成**同一个字典**（值 null = 上次没查到），命中路径从
+            //     「TryGetValue + Contains」两次查找降到**一次字典读**；
+            //   · 候选表名（`Candidates` 的展开结果）和归一化后的 code：只在**换语言时算一次**；
+            //     每张表的归一化表名按表名惰性缓存（同一张表一辈子只算一次，换语言时跟着清空）；
+            //   · mod 查找用手写循环替掉 `List.Find(闭包)`，不再每次分配一个闭包 + 一个委托。
+            //   实际分配：命中路径 1 次 → 0 次（拼接串）；同语言下重复「查过但没有」40+ 次 → 0 次；
+            //   换语言后**第一次**走到二/三档兜底的那次未命中，仍要付一遍表名归一化（~12 张表 × 3 个
+            //   临时串），之后为 0 —— 这跟改前是一样的代价，只是从「每次」变成「每次换语言一次」。
+            private const int MaxEntries = 2000;
+
+            /// <summary>
+            /// 缓存键：`(modId, key)` 的组合，值类型 + `IEquatable` ⇒ 进字典不装箱、不拼串。
+            /// `Dictionary&lt;TextKey,string&gt;` 走泛型比较器（不装箱），语义与原来按 Ordinal 比字符串一致。
+            /// </summary>
+            internal readonly struct TextKey : IEquatable<TextKey>
+            {
+                internal readonly string ModId;
+                internal readonly string Key;
+
+                internal TextKey(string modId, string key)
+                {
+                    ModId = modId;
+                    Key = key;
+                }
+
+                public bool Equals(TextKey other)
+                {
+                    return string.Equals(ModId, other.ModId, StringComparison.Ordinal)
+                        && string.Equals(Key, other.Key, StringComparison.Ordinal);
+                }
+
+                public override bool Equals(object obj)
+                {
+                    return obj is TextKey other && Equals(other);
+                }
+
+                public override int GetHashCode()
+                {
+                    unchecked
+                    {
+                        int h = ModId == null ? 0 : ModId.GetHashCode();
+                        return (h * 397) ^ (Key == null ? 0 : Key.GetHashCode());
+                    }
+                }
+            }
+
+            private static readonly Dictionary<TextKey, string> _cache = new Dictionary<TextKey, string>(512);
+
+            /// <summary>表名 → 归一化（小写、去 - 和 _）结果。只在换语言时清空，容量另有硬上限。</summary>
+            private static readonly Dictionary<string, string> _nameNorm = new Dictionary<string, string>(24);
+
             private static string _cacheLocale;
+
+            /// <summary>本语言下 `Candidates(code)` 的展开结果（换语言时重算一次）。</summary>
+            private static string[] _candidates = Array.Empty<string>();
+
+            /// <summary>本语言下归一化后的 code（换语言时重算一次）。</summary>
+            private static string _codeNorm = "";
 
             private static bool Prefix(string modId, string key, object[] args, ref string __result)
             {
@@ -107,38 +169,54 @@ namespace TraitsProbablyFun
                     if (string.IsNullOrEmpty(modId) || string.IsNullOrEmpty(key)) return true;
 
                     string code = CurrentLocaleCode();
-                    // 换语言 ⇒ 整套缓存作废（locale 变化是极低频事件）
-                    if (!string.Equals(code, _cacheLocale, StringComparison.Ordinal))
-                    {
-                        _cache.Clear();
-                        _missed.Clear();
-                        _cacheLocale = code;
-                    }
+                    // 换语言 ⇒ 整套缓存作废（locale 变化是极低频事件）。
+                    // 候选表名、归一化 code、表名归一化结果都跟着一起重建。
+                    if (!string.Equals(code, _cacheLocale, StringComparison.Ordinal)) ResetFor(code);
 
                     // 只有「无参」才能安全缓存（带 args 要 string.Format，结果随参数变）
                     bool cacheable = args == null || args.Length == 0;
-                    string cacheKey = cacheable ? (modId + "\n" + key) : null;
+                    TextKey cacheKey = default;
                     if (cacheable)
                     {
-                        if (_cache.TryGetValue(cacheKey, out var hit)) { __result = hit; return false; }
-                        if (_missed.Contains(cacheKey)) return true;   // 上次就没查到，交给原版（它也会回落到英文）
+                        cacheKey = new TextKey(modId, key);
+                        // 一次字典读拿到两种结论：值非 null = 命中；值 null = 负缓存（上次就没查到）。
+                        if (_cache.TryGetValue(cacheKey, out var cached))
+                        {
+                            if (cached == null) return true;   // 上次没查到，交给原版（它也会回落到英文）
+                            __result = cached;
+                            return false;
+                        }
                     }
 
-                    var mod = ModLoader.Mods.Find(m => m.Manifest != null && m.Manifest.ID == modId);
+                    // 手写循环替掉 `ModLoader.Mods.Find(闭包)`：语义相同（取第一个匹配项），但没有闭包/委托分配。
+                    LoadedMod mod = null;
+                    var mods = ModLoader.Mods;
+                    for (int i = 0; i < mods.Count; i++)
+                    {
+                        var m = mods[i];
+                        if (m != null && m.Manifest != null
+                            && string.Equals(m.Manifest.ID, modId, StringComparison.Ordinal))
+                        {
+                            mod = m;
+                            break;
+                        }
+                    }
                     if (mod == null || mod.Localization == null || mod.Localization.Count == 0) return true;
 
                     if (!_logged)
                     {
                         _logged = true;
-                        var tables = string.Join(",", new List<string>(mod.Localization.Keys).ToArray());
+                        var tables = string.Join(",", mod.Localization.Keys);
                         DiagSwitch.Log(Plugin.LogTag + " 本地化诊断：游戏 locale code='" + code
                                   + "'，本模组表=" + tables
                                   + "，精确命中=" + (mod.Localization.ContainsKey(code) ? "是" : "否"));
                     }
 
-                    foreach (var candidate in Candidates(code))
+                    // 候选表名只跟 locale 有关 ⇒ 换语言时算一次，这里直接遍历数组（0 分配，连迭代器都不用）。
+                    var candidates = _candidates;
+                    for (int i = 0; i < candidates.Length; i++)
                     {
-                        if (!mod.Localization.TryGetValue(candidate, out var table) || table == null) continue;
+                        if (!mod.Localization.TryGetValue(candidates[i], out var table) || table == null) continue;
                         if (!table.TryGetValue(key, out var text) || text == null) continue;
 
                         if (args != null && args.Length > 0)
@@ -156,21 +234,18 @@ namespace TraitsProbablyFun
                     // 但如果某个**社区本地化 mod** 把 locale 改叫 `pt-BR` / `pt_BR` / `pt`，
                     // 精确匹配就会失败并回落到英文。归一化（去 - 和 _、转小写）后
                     // `ptbr` ↔ `ptbr`、`pt` ↔ `ptbr`（前缀）都能对上。
+                    //
+                    // 归一化结果按「表名」缓存（`_nameNorm`，换语言时清空、有硬上限）：
+                    // 原来每次调用要对 12 张表各做 2~3 个临时串，现在是字典读。
                     {
-                        string norm(string s)
-                        {
-                            if (string.IsNullOrEmpty(s)) return "";
-                            return s.ToLowerInvariant().Replace("-", "").Replace("_", "");
-                        }
-
-                        var codeNorm = norm(code);
+                        string codeNorm = _codeNorm;
                         if (codeNorm.Length > 0)
                         {
                             foreach (var pair in mod.Localization)
                             {
                                 var table = pair.Value;
                                 if (table == null) continue;
-                                var nameNorm = norm(pair.Key);
+                                var nameNorm = NameNorm(pair.Key);
                                 if (nameNorm.Length == 0) continue;
                                 if (!(nameNorm == codeNorm
                                       || nameNorm.StartsWith(codeNorm)
@@ -199,7 +274,7 @@ namespace TraitsProbablyFun
                             foreach (var pair in mod.Localization)
                             {
                                 if (pair.Value == null) continue;
-                                var nameNorm = norm(pair.Key);
+                                var nameNorm = NameNorm(pair.Key);
                                 if (nameNorm.Length == 0 || !nameNorm.StartsWith(lang2)) continue;
                                 if (best == null || pair.Key.Length < best.Length) best = pair.Key;
                             }
@@ -222,9 +297,9 @@ namespace TraitsProbablyFun
                     }
 
                     // 走到这里 = 三档都没命中 ⇒ 交给原版（它会自己回落到英文）。
-                    // 记进 `_missed`：这个 key 本次语言下**不必再走归一化遍历**，直接还回原版。
+                    // 记进负缓存（值 null）：这个 key 本次语言下**不必再走归一化遍历**，直接还回原版。
                     // （容量上限：key 空间是本模组的 csv 键，量级几百，2000 足够且不会无限涨。）
-                    if (cacheable && _missed.Count < 2000) _missed.Add(cacheKey);
+                    if (cacheable && _cache.Count < MaxEntries) _cache[cacheKey] = null;
                 }
                 catch (Exception e)
                 {
@@ -233,13 +308,46 @@ namespace TraitsProbablyFun
                 return true;
             }
 
-            /// <summary>写入命中缓存（有上限；命中率极高，稀疏淘汰不影响正确性）。</summary>
-            private static void CacheText(string cacheKey, string text)
+            /// <summary>
+            /// 换语言：整套缓存作废 + 与 locale 相关的派生量重算一次。
+            /// 只在 locale 变化时调用（极低频），所以这里允许分配。
+            /// </summary>
+            private static void ResetFor(string code)
             {
-                if (cacheKey == null || text == null) return;
+                _cache.Clear();
+                _nameNorm.Clear();
+                _cacheLocale = code;
+                _codeNorm = Normalize(code);
+
+                var list = new List<string>(8);
+                foreach (var c in Candidates(code)) list.Add(c);
+                _candidates = list.Count == 0 ? Array.Empty<string>() : list.ToArray();
+            }
+
+            /// <summary>归一化：小写 + 去掉 `-` 和 `_`（原来叫 `norm`，逻辑一字不差）。</summary>
+            private static string Normalize(string s)
+            {
+                if (string.IsNullOrEmpty(s)) return "";
+                return s.ToLowerInvariant().Replace("-", "").Replace("_", "");
+            }
+
+            /// <summary>表名归一化（带缓存）。只在换语言时清空，另有 512 条的硬上限防暴涨。</summary>
+            private static string NameNorm(string tableName)
+            {
+                if (string.IsNullOrEmpty(tableName)) return "";
+                if (_nameNorm.TryGetValue(tableName, out var cached)) return cached;
+                string n = Normalize(tableName);
+                if (_nameNorm.Count < 512) _nameNorm[tableName] = n;
+                return n;
+            }
+
+            /// <summary>写入命中缓存（有上限；命中率极高，稀疏淘汰不影响正确性）。</summary>
+            private static void CacheText(TextKey cacheKey, string text)
+            {
+                if (text == null) return;
                 try
                 {
-                    if (_cache.Count >= 2000) _cache.Clear();   // 极简淘汰：满了整体清空（重算一次而已）
+                    if (_cache.Count >= MaxEntries) _cache.Clear();   // 极简淘汰：满了整体清空（重算一次而已）
                     _cache[cacheKey] = text;
                 }
                 catch { }

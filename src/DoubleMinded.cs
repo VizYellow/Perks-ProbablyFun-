@@ -83,7 +83,26 @@ namespace TraitsProbablyFun
 
         private static GameInventory _hookedBackInv;
 
-        /// <summary>内柜台「放上去立刻挂标签」钩子（幂等，换实例重挂；原版对该回调是赋值式）。</summary>
+        /// <summary>我方回调：只创建一次，判重靠它的引用。</summary>
+        private static readonly Action<GameItem, GameInventory, SlotMarker> BackSlotAddCallback =
+            (it, inv, mk) => ApplyOne(it, "摆上内柜台");
+
+        /// <summary>
+        /// `onSlotAddItemEndFunc` 的委托链里是否已有我方回调（按引用比）。
+        /// 反编译核实（2026-12-22）：原版从不给 `backInvinvElement.onSlotAddItemEndFunc` 赋值，
+        /// 所以不存在「原版赋值式顶掉我们」；倒是 `ResetSession()` 清了 `_hookedBackInv` 之后，
+        /// 同一实例再挂一次会叠第二份（双份日志）⇒ 判重必须看委托链。
+        /// </summary>
+        private static bool HasBackCallback(Action<GameItem, GameInventory, SlotMarker> chain)
+        {
+            if (chain == null) return false;
+            var list = chain.GetInvocationList();
+            for (int i = 0; i < list.Length; i++)
+                if (ReferenceEquals(list[i], BackSlotAddCallback)) return true;
+            return false;
+        }
+
+        /// <summary>内柜台「放上去立刻挂标签」钩子（幂等：链里已有我方回调就不再叠加）。</summary>
         internal static void EnsureBackHook()
         {
             if (!Active) return;
@@ -91,10 +110,12 @@ namespace TraitsProbablyFun
             {
                 var back = EmporiumEntry.Instance?.backInvinvElement;
                 if (back == null) return;
-                if (ReferenceEquals(_hookedBackInv, back)) return;
+                var chain = back.onSlotAddItemEndFunc;
+                bool hooked = HasBackCallback(chain);
+                if (hooked && ReferenceEquals(_hookedBackInv, back)) return;   // 快速路径
+                if (hooked) { _hookedBackInv = back; return; }                 // 链里已有 → 只补记实例，不再叠加
                 back.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(
-                    back.onSlotAddItemEndFunc,
-                    (Action<GameItem, GameInventory, SlotMarker>)((it, inv, mk) => ApplyOne(it, "摆上内柜台")));
+                    chain, BackSlotAddCallback);
                 _hookedBackInv = back;
             }
             catch (Exception e)
