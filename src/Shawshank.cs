@@ -940,23 +940,6 @@ namespace TraitsProbablyFun
             if (hole != null && hole.childItems != null) extras.AddRange(hole.childItems);
             // 装了《下城区的救赎》：真正的洞是它自己的容器，里面东西也要算进来
             if (CompatUndercity.Present()) CompatUndercity.AddCacheContents(extras);
-
-            // 2026-12-22 排障（玩家「肖生克的救赎，额外吸引一个买家，是不是失去效果了？」）：
-            // 这条只在诊断模式打，用来区分四种「看起来失效」：钩子没跑 / 被 Math.Min(访客数, 大类数) 截断 /
-            // 店被砸（isVandalized，本补丁的 +1 会被同步 -1，等于原版）/ 吸引力 < 100（原版一个展示柜买家都不生成）。
-            if (DiagSwitch.Enabled)
-            {
-                try
-                {
-                    DiagSwitch.Log(Plugin.LogTag + " 诊断[肖申克]：访客上限="
-                        + PlayerStore.Instance.GetShowcaseTypeVisitorCount()
-                        + " 原版陈列类型=" + (__result != null ? __result.Count : -1)
-                        + " 墙洞件数=" + extras.Count
-                        + " isVandalized=" + PlayerStore.Instance.isVandalized
-                        + " 吸引力=" + PlayerStore.Instance.GetCurrentStoreAttractiveness());
-                }
-                catch { }
-            }
             if (extras.Count == 0) return;
 
                     var typesByValue = PlayerStore.Instance.GetTypesByValue(extras, TypeHelper.MAJOR_TYPES_LIST);
@@ -988,30 +971,65 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 「展示柜额外吸引一个买家」。
-        /// 照王尔德两个「展示柜扩建」升级的写法（PlayerStore.GetShowcaseTypeVisitorCount）：
-        ///     if (NetworkUpgrade.IsShowcaseIUnlocked())  { num++; if (isVandalized) num--; }
-        ///     if (NetworkUpgrade.IsShowcaseIIUnlocked()) { num++; if (isVandalized) num--; }
-        /// 也就是「多一个购买类型 = 多来一个买家」，被破坏（vandalized）时这份加成也一并失效。
+        /// 「展示柜额外吸引一个买家」——**根因修复（2026-12-22 玩家反馈「是不是失去效果了」）**。
+        ///
+        /// 旧实现挂 `PlayerStore.GetShowcaseTypeVisitorCount` 后置 +1。但原版
+        /// `ShowcaseHelper.GetDisplayCaseType`（dump `ShowcaseHelper.cs:400-415`）是：
+        ///     num = Math.Min(访客数, typesByValue.Count);   // 先按「陈列大类数」截断
+        ///     取前 num 个类型 → 每个类型一个买家（`GetDisplayCaseCustomer` 里逐个 CreateClientByStockType）
+        /// 所以只要展示柜里只有 1 个大类（绝大多数玩家就是只摆一类货），访客数 +1 会被
+        /// `Math.Min(2, 1) = 1` 吃掉 —— 一个买家都不会多，表现就是「特质没效果」。
+        /// （另有两条与原版无关的天然限制：店吸引力 < 100 或开局第一天 skipIntro=false 时，
+        ///  `StoreClientManager.HandleShowcaseClient` 整段不生成展示柜买家；店被砸 isVandalized 时
+        ///  原版扩建也会失效，本补丁保持一致。）
+        ///
+        /// 现在改成**在类型列表上补一个**：展示柜有货、且店没被砸时，往 `GetDisplayCaseType` 的结果里
+        /// 追加一个类型——优先取「价值最高、但还没进列表」的大类（这就是原版被 Math.Min 截掉的那一个）；
+        /// 如果所有大类都已在列表里，就重复最高价值大类，等于多来一个同类型买家。
+        /// 这样无论玩家摆 1 类还是 N 类，都稳定多 1 个买家，且不再依赖访客数口径。
         /// </summary>
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetShowcaseTypeVisitorCount))]
-        internal static class VisitorCountPatch
+        [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.GetDisplayCaseType))]
+        internal static class ExtraShowcaseBuyerPatch
         {
-            private static void Postfix(ref int __result)
+            private static void Postfix(ref List<string> __result)
             {
                 if (!Active) return;
                 try
                 {
-                    int before = __result;
-                    __result += 1;
-                    if (PlayerStore.Instance != null && PlayerStore.Instance.isVandalized) __result--;
-                    if (__result < 1) __result = 1;
-                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜访客数 " + before + " → " + __result
-                              + (PlayerStore.Instance != null && PlayerStore.Instance.isVandalized ? "（被破坏，加成失效）" : ""));
+                    if (__result == null || __result.Count == 0) return;   // 展示柜没货 → 不凭空造买家
+                    var store = PlayerStore.Instance;
+                    if (store == null) return;
+                    if (store.isVandalized) return;                        // 被砸：与原版扩建同口径，加成失效
+
+                    string pick = null;
+                    var items = EmporiumEntry.Instance != null && EmporiumEntry.Instance.showcaseElement != null
+                        ? EmporiumEntry.Instance.showcaseElement.childItems : null;
+                    if (items != null && items.Count > 0)
+                    {
+                        var byValue = store.GetTypesByValue(items, TypeHelper.MAJOR_TYPES_LIST);
+                        if (byValue != null && byValue.Count > 0)
+                        {
+                            // 优先补「被 Math.Min 截掉」的那一类
+                            for (int i = 0; i < byValue.Count; i++)
+                            {
+                                if (byValue[i].Value <= 0) continue;
+                                if (__result.Contains(byValue[i].Key)) continue;
+                                pick = byValue[i].Key;
+                                break;
+                            }
+                            // 所有大类都已在列表里 → 重复最高价值那一类（多一个同类型买家）
+                            if (pick == null && byValue[0].Value > 0) pick = byValue[0].Key;
+                        }
+                    }
+                    if (pick == null) pick = __result[0];
+
+                    __result.Add(pick);
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜额外买家类型 = " + pick
+                                   + "（原版 " + (__result.Count - 1) + " 个类型 → " + __result.Count + " 个）");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 肖申克：访客数 +1 失败 " + e.Message);
+                    Debug.LogWarning(Plugin.LogTag + " 肖申克：额外买家追加失败（不影响原版结果） " + e.Message);
                 }
             }
         }
@@ -1066,7 +1084,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 
