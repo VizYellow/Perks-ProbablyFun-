@@ -45,8 +45,8 @@ namespace TraitsProbablyFun
         //   · 压块 = 原版三台压块机（废金属/垃圾、电子件/螺丝、线缆/3D 打印）的效果一起拉进来，
         //     用 MaterialCompactorHelper.KindOfMaterial + TryPackUnitInto（拆解机 PlaceMaterial 的同一套），
         //     压出来的块统一放进夜间背包（afterhourInventory），并且和已有的同种块合并。
-        //   · 拿到的物品按 owner 口径分流：容器 / ≥6 格的先去「手」（口袋1/2 + 无人机的口袋#3/#4），
-        //     其余小件留在背包；手上放不下就退回背包。
+        //   · owner 2026-12-23：**不做任何自动放置**——战利品和压好的块都留在地面，玩家自己搬；
+        //     以前「容器/≥6 格先放手上、小件放包里」的分流已整段删除。
         // 挂 DumpingGroundLocation.Tick（MapUIManager.Update 每帧对 Current 调用）。
         private const float DefaultAutoInterval = 3f;
         private static float _nextAutoAt;
@@ -143,87 +143,12 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        // 2026-12-22 owner：**删除「把战利品自动放手上/放包里」的整套逻辑**。
-        // 这套分流会碰到各种不可移动/场景容器（玩家「粉红战车」报的「隐匿储藏处被塞进手里」），
-        // 产生的边界问题比收益多得多。现在无人机只做两件事：自动拾荒 + 压块；压好的块才放手上。
-
-        private static List<GameInventory> Hands()
-        {
-            var list = new List<GameInventory>();
-            try
-            {
-                var e = EmporiumEntry.Instance;
-                if (e != null)
-                {
-                    if (e.afterhourPocketSlotInvLeft != null) list.Add(e.afterhourPocketSlotInvLeft);
-                    if (e.afterhourPocketSlotInvRight != null) list.Add(e.afterhourPocketSlotInvRight);
-                }
-                if (ScavDronePockets.ExtraPocket3 != null) list.Add(ScavDronePockets.ExtraPocket3);
-                if (ScavDronePockets.ExtraPocket4 != null) list.Add(ScavDronePockets.ExtraPocket4);
-            }
-            catch { }
-            return list;
-        }
-
-        private static bool TryPlaceInHands(GameItem item)
-        {
-            // 只搬「压好的块」；战利品/容器一律不碰（2026-12-22 owner 口径）。
-            bool isBlock = false;
-            try { isBlock = MaterialCompactorHelper.KindOfCompacted(item) != null; } catch { }
-            if (!isBlock) return false;
-            var hands = Hands();
-            for (int i = 0; i < hands.Count; i++)
-            {
-                try
-                {
-                    var h = hands[i];
-                    if (h == null || h.childItems == null || h.childItems.Count > 0) continue;   // 口袋一格只放一件
-                    int left = GraphUtils.TryAcceptAll(h, item);
-                    if (left == 0 && item.parentInventory != null) return true;
-                }
-                catch { }
-            }
-            return false;
-        }
-
-        /// <summary>战利品分流：容器 / ≥6 格 / 压好的块 去手上（口袋1/2 + #3/#4），其余小件留在地面。
-        /// 2026-12-22 owner：只保留「压好的块放手上」，其余分流逻辑整段删除。</summary>
-        private static void PlaceBlocksInHands()
-        {
-            try
-            {
-                var entry = EmporiumEntry.Instance;
-                var bag = entry != null ? entry.afterhourInventory : null;
-                if (bag == null || bag.childItems == null) return;
-                var blocks = new List<GameItem>();
-                for (int i = 0; i < bag.childItems.Count; i++)
-                {
-                    var it = bag.childItems[i];
-                    if (it == null) continue;
-                    if (IsProtectedLoot(it)) continue;
-                    bool block = false;
-                    try { block = MaterialCompactorHelper.KindOfCompacted(it) != null; } catch { }
-                    if (block) blocks.Add(it);
-                }
-                for (int i = 0; i < blocks.Count; i++)
-                {
-                    var it = blocks[i];
-                    try { bag.Expel(it); } catch { continue; }
-                    if (!TryPlaceInHands(it))
-                    {
-                        try { GraphUtils.TryAcceptAll(bag, it); } catch { }   // 手上满了就留在地面
-                    }
-                }
-            }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：压块放手上失败 " + e.Message); }
-        }
-
         /// <summary>
         /// 先把可压材料压成块——owner 2026-12-22：「一定要先对搞出来的物品实行压块，然后再放到兜里去」；
         /// 「一旦一个能压块的物品在背包、手上还有垃圾场的地面上加起来大于等于两个，那就要压块了」。
-        /// 口径：按材料 Kind 统计「地面 afterhourInventory + 手上口袋 + 背包槽」里的可压散件，
+        /// 口径：只统计地面 afterhourInventory 里的可压散件（手上/背包不参与），
         /// 同种累计 ≥2 才压；压块走 MaterialCompactorHelper.TryPackUnitInto（拆解机 PlaceMaterial 同一套，
-        /// 会和已有同种块合并），方块先落进地面，随后 RouteNewLoot 按「≥6 格优先放手上」分到手里。
+        /// 会和已有同种块合并）。压出的块就留在地面，不再自动放到手上/背包（owner 2026-12-23）。
         /// </summary>
         private static void CompactFirst()
         {
@@ -273,7 +198,7 @@ namespace TraitsProbablyFun
         /// <summary>
         /// 2026-12-22 玩家「粉红战车」：拾荒无人机把「隐匿储藏处」塞进手里（不可移动；拿回家会随存档走）。
         /// 判据用原版三个：储藏处本体、藏在储藏处里的东西、以及任何 display-only（不可交互/不可移动）物品。
-        /// 三者任一命中都不参与「地面 → 手上」的分流与压块。
+        /// 三者任一命中都不参与压块（现在无人机也不再做任何自动放置）。
         /// </summary>
         private static bool IsProtectedLoot(GameItem it)
         {
@@ -333,9 +258,8 @@ namespace TraitsProbablyFun
                     _nextAutoAt = Time.time + interval;
 
                     ScavHelper.ScavengeDumpingGrounds();
-                    // owner 2026-12-22：只压块；压好的块直接放手上（分流逻辑已整段删除）。
+                    // owner 2026-12-22：只压块；不做任何自动放置（手上/背包都不碰）。
                     CompactFirst();
-                    PlaceBlocksInHands();
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：自动拾荒失败 " + e.Message); }
             }
