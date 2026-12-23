@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -6,7 +6,7 @@ namespace TraitsProbablyFun
 {
     /// <summary>
     /// 魔笛手（owner 2026-12-22 重做，-2 绿）追加效果：
-    ///   · 垃圾场暗格可以加装喂食器（和老鼠笼子一样的喂食器槽位，喂食器生效）；
+    ///   · 垃圾场暗格预装喂食机与屠宰机（2026-12-23 owner：都装、都锁定不能取出；原版笼子的第 2/3 列结构）；
     ///   · 解锁时（暗格修好可用）会有一对老鼠：亚成年（age 3）一公一母。
     ///
     /// 做法（依据 2026-12-19 反编译）：
@@ -37,6 +37,9 @@ namespace TraitsProbablyFun
         private static GameSlotInventory _slot;
         private static MachineryPanel _panel;
         private static MachineryButton _blend;
+    private static GameSlotInventory _bslot;
+    private static MachineryButton _bbtn;
+    private static MachineryPanel _bpanel;
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMagicianPiper);
 
@@ -73,12 +76,63 @@ namespace TraitsProbablyFun
                 pixel.Attach(blend, 0, 1, 5, 5);
                 var panel = new MachineryPanel(LocHelper.GetLocalizedMechanic("mech_ras_label_dispenser"), pixel, "dispenser");
 
+                // 2026-12-23 owner：「垃圾场暗格装有喂食机和屠宰机且在解锁时会有一对老鼠」「喂食机和屠宰机是锁定不能动的」「都装」。
+                // 第三列 = 原版笼子的屠宰机槽（槽 + 按钮），布局照抄 AnimalCage.CreateCageWindow。
+                var bslot = new GameSlotInventory();
+                bslot.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 2;
+                var bbtn = new MachineryButton(LocHelper.GetLocalizedMechanic("mech_auto_butcher_btn_butcher_now"));
+                var px2 = new GridPixelElement(1, 2, isCentered: true);
+                px2.SetSpacing(0, 4);
+                px2.Attach(new MachineryIntake(bslot), 0, 0, 5, 5);
+                px2.Attach(bbtn, 0, 1, 5, 5);
+                var bpanel = new MachineryPanel(LocHelper.GetLocalizedMechanic("mech_auto_butcher_label_slot"), px2, "butcher");
+
                 var stack = MachineryStack.Horizontal();
                 stack.Add(new MachineryIntake(grid));
                 stack.Add(panel);
+                stack.Add(bpanel);
                 window.Attach(stack);
 
                 _stash = stash; _grid = grid; _slot = slot; _panel = panel; _blend = blend;
+                _bslot = bslot; _bbtn = bbtn; _bpanel = bpanel;
+
+                // 预装喂食器 + 屠宰机（打 IS_OWNED_TAG，和玩家自己买的所有权口径一致；放不进就下次重试）
+                if (Active)
+                {
+                    try
+                    {
+                        if (slot.childItem == null)
+                        {
+                            var feeder = ItemSpawner.Spawn("livestock_feed_dispenser");
+                            if (feeder != null)
+                            {
+                                try { feeder.EnableTag("IS_OWNED_TAG"); } catch { }
+                                try { GraphUtils.TryAcceptAll(slot, feeder); } catch { }
+                            }
+                        }
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：预装喂食器失败 " + e.Message); }
+
+                    try
+                    {
+                        if (bslot.childItem == null)
+                        {
+                            var butcher = ItemSpawner.Spawn("auto_butcher");
+                            if (butcher != null)
+                            {
+                                try { butcher.EnableTag("IS_OWNED_TAG"); } catch { }
+                                bslot.mayInventoryAddItemFunc = (GameItem it, GameInventory _) => ReferenceEquals(it, butcher);
+                                try { GraphUtils.TryAcceptAll(bslot, butcher); } catch { }
+                            }
+                        }
+                        MachineAutoButcher.SetupHostSlot(stash, bslot, bbtn);
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：预装屠宰机失败 " + e.Message); }
+                }
+
+                // 锁定：两个槽都禁止取出（overrideLockRemove → 取出时 parentInventory.IsRemoveLocked() 拦截）
+                try { slot.overrideLockRemove = true; } catch { }
+                try { bslot.overrideLockRemove = true; } catch { }
 
                 blend.SetCallback(delegate
                 {
@@ -122,6 +176,7 @@ namespace TraitsProbablyFun
             {
                 bool active = Active;
                 if (_panel != null) _panel.SetHidden(!active);
+                if (_bpanel != null) _bpanel.SetHidden(!active);
                 if (active && grid != null)
                 {
                     try { if (!grid.IsTag(CagedTag)) grid.EnableTag(CagedTag); } catch { }

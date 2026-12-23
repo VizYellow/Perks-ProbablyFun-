@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -149,7 +149,7 @@ namespace TraitsProbablyFun
         public const string PerkWatermelonMerge = "dsp_watermelon_merge"; // 合成大西瓜 0（绿，两个同级同类作物合成更大的）
         public const string PerkNewspaperStand = "dsp_newspaper_stand";   // 报亭 -1（绿，夜间服务送报纸 + 卖报纸）
         public const string PerkPoetAdmirer = "dsp_poet_admirer";         // 诗人仰慕者 0（绿，仰慕者纸条变 50 信用点奢侈品 + 爱情诗）
-        public const string PerkMagicianPiper = "dsp_magician_piper";     // 魔笛手 0（绿，每带一只老鼠多拾荒一次）
+        public const string PerkMagicianPiper = "dsp_magician_piper";     // 魔笛手 -2（绿，每带一只老鼠多拾荒一次；暗格带喂食机+屠宰机）
         public const string PerkCarelessTutor = "dsp_careless_tutor";     // 粗心的导师 1（负面：收不到报纸、事件不上日历）
 
         public const string PerkTrustFund = "dsp_trust_fund";                // 信托 -1（绿，每周四 +50）
