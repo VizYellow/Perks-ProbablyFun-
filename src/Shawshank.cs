@@ -994,6 +994,24 @@ namespace TraitsProbablyFun
             /// <summary>标记「本补丁加的那一位」，供 ClientGenCheck 兜底判断是否已经加过。</summary>
             internal const string Marker = "dsp_shawshank_extra";
 
+            // 2026-12-23 玩家 NOIL：一天里多出好几个食物买家（其中还有「前面随机买家的复制」）。
+            // 根因：`ClientGenCheck` 一天内可能被调多次（顾客被服务后队列变化仍会再跑），
+            //   兜底看到「标记的那位已经不在队列里」就又补一位 ⇒ 一天叠加好几位；复制兜底还会复制不同买家。
+            // 现在按「存档 + 天数」只允许加一次：主路径或兜底任一条成功都记下来，当天后续调用直接返回。
+            private static int _extraDay = int.MinValue;
+            private static object _extraStation;
+
+            internal static bool AlreadyAddedToday(int day)
+            {
+                try { return ReferenceEquals(_extraStation, StoreStation.Instance) && _extraDay == day; }
+                catch { return false; }
+            }
+
+            internal static void MarkAddedToday(int day)
+            {
+                try { _extraDay = day; _extraStation = StoreStation.Instance; } catch { }
+            }
+
             private static void Postfix(ref List<StoreClient> __result)
             {
                 if (!Active) return;
@@ -1024,6 +1042,7 @@ namespace TraitsProbablyFun
                     client.attractedType = type;
                     try { client.attractedItemId = Marker; } catch { }
                     __result.Add(client);
+                    MarkAddedToday(day);
                     DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜额外买家 = " + id + "（类型 " + type + "，本批共 "
                                    + __result.Count + " 位）");
                 }
@@ -1110,6 +1129,7 @@ namespace TraitsProbablyFun
                     if (store == null || store.isVandalized) return;
                     int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
                     if ((!store.skipIntro && day == 1) || store.GetCurrentStoreAttractiveness() < 100) return;
+                    if (ExtraShowcaseBuyerPatch.AlreadyAddedToday(day)) return;   // 一天只加一位
 
                     var stack = __instance.clientStack;
                     if (stack == null) return;
@@ -1132,6 +1152,7 @@ namespace TraitsProbablyFun
                             c.attractedType = type;
                             try { c.attractedItemId = ExtraShowcaseBuyerPatch.Marker; } catch { }
                             __instance.AddClient(c);
+                            ExtraShowcaseBuyerPatch.MarkAddedToday(day);
                             DiagSwitch.Log(Plugin.LogTag + " 肖申克：兜底补了一位展示柜买家 " + id + "（类型 " + type + "）");
                             return;
                         }
@@ -1152,6 +1173,7 @@ namespace TraitsProbablyFun
                         }
                         catch { }
                         stack.Add(clone);
+                        ExtraShowcaseBuyerPatch.MarkAddedToday(day);
                         DiagSwitch.Log(Plugin.LogTag + " 肖申克：兜底复制了一位展示柜买家（" + src.identifier + " → _dspX）");
                         return;
                     }
