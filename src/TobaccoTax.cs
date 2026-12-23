@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -106,6 +106,8 @@ namespace TraitsProbablyFun
         {
             internal long Base;
             internal bool Has;
+            /// <summary>2026-12-23：我们上一次给这件物品的**输出**（加税后）。用来区分「调用方把我们的输出又喂回来」与「真实的新基数」。</summary>
+            internal long LastMarked;
         }
 
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, BaseBox>
@@ -122,26 +124,33 @@ namespace TraitsProbablyFun
         ///   现在改成：每件物品只记一次原始基数，之后恒等于 `原始基数 × 1.5`，
         ///   问多少次都不会再变（真幂等）。
         /// </summary>
-        private static bool TakeBase(
+        private static long ApplyTax(
             System.Runtime.CompilerServices.ConditionalWeakTable<GameItem, BaseBox> table,
-            GameItem item, long incoming, out long baseValue)
+            GameItem item, long incoming)
         {
-            baseValue = incoming;
-            if (item == null || incoming <= 0) return false;
+            // 2026-12-23（玩家「关注猫Arc V谢谢喵」：自制卷烟不吃市场和议价、价格完全不会变化）：
+            //   旧实现把「第一次见到的价格」永久当基数，之后任何市场事件/议价带来的真实变化都被忽略。
+            //   现在区分两种 incoming：
+            //     · incoming == 上一次的**输出**（LastMarked）⇒ 调用方把我们的加税结果回喂 ⇒ 原样返回，绝不叠乘；
+            //     · incoming 是别的值 ⇒ 原版价格真的变了（市场事件、议价折扣、条件暴露、拆改价）⇒ 更新基数并重新加税。
+            if (item == null || incoming <= 0) return incoming;
             try
             {
                 BaseBox box;
                 if (table.TryGetValue(item, out box) && box != null && box.Has)
                 {
-                    baseValue = box.Base;
-                    return false;          // 已经有基数：调用方这次传进来的不是原价
+                    if (incoming == box.LastMarked) return box.LastMarked;   // 回喂：已经是加过税的值
+                    box.Base = incoming;                                      // 真实的新基数
+                    box.LastMarked = MarkedUp(incoming);
+                    return box.LastMarked;
                 }
                 if (box == null) { box = new BaseBox(); table.Add(item, box); }
                 box.Base = incoming;
+                box.LastMarked = MarkedUp(incoming);
                 box.Has = true;
-                return true;               // 首次：本次 incoming 就是原始基数
+                return box.LastMarked;
             }
-            catch { return false; }
+            catch { return incoming; }
         }
 
         /// <summary>
@@ -167,10 +176,7 @@ namespace TraitsProbablyFun
                     if (!IsCigarette(__instance)) return;    // 先做便宜的判定，再问特质开关
                     if (!Active) return;
                     if (__result >= RunawayCap) return;                          // 失控保护
-                    long baseValue;
-                    TakeBase(_baseNeg, __instance, __result, out baseValue);
-                    long marked = MarkedUp(baseValue);   // 恒按原始基数算，不再叠加
-                    __result = marked;
+                    __result = ApplyTax(_baseNeg, __instance, __result);
                 }
                 catch { }
             }
@@ -199,10 +205,7 @@ namespace TraitsProbablyFun
                     if (!IsCigarette(__instance)) return;
                     if (!Active) return;
                     if (__result >= RunawayCap) return;                          // 失控保护
-                    long baseValue;
-                    TakeBase(_baseCur, __instance, __result, out baseValue);
-                    long marked = MarkedUp(baseValue);   // 恒按原始基数算，不再叠加
-                    __result = marked;
+                    __result = ApplyTax(_baseCur, __instance, __result);
                 }
                 catch { }
             }
