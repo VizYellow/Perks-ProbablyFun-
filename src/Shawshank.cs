@@ -991,6 +991,9 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.HandleDisplayCase))]
         internal static class ExtraShowcaseBuyerPatch
         {
+            /// <summary>标记「本补丁加的那一位」，供 ClientGenCheck 兜底判断是否已经加过。</summary>
+            internal const string Marker = "dsp_shawshank_extra";
+
             private static void Postfix(ref List<StoreClient> __result)
             {
                 if (!Active) return;
@@ -1019,6 +1022,7 @@ namespace TraitsProbablyFun
                     var client = StoreClientListDict.CreateStoreClient(id);
                     if (client == null) return;
                     client.attractedType = type;
+                    try { client.attractedItemId = Marker; } catch { }
                     __result.Add(client);
                     DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜额外买家 = " + id + "（类型 " + type + "，本批共 "
                                    + __result.Count + " 位）");
@@ -1028,6 +1032,8 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 肖申克：额外买家追加失败（不影响原版结果） " + e.Message);
                 }
             }
+
+            internal static string PickForFallback(string type, HashSet<string> used) { return PickClientId(type, used); }
 
             /// <summary>同大类、identifier 不同、且本批还没用过的候选人（标准 id 优先，其次同族池子）。</summary>
             private static string PickClientId(string type, HashSet<string> used)
@@ -1083,6 +1089,77 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>洞里放了非特殊陈列品，也算「店里有货」。</summary>
+        /// <summary>
+        /// 2026-12-23 玩家（1205243771 / 两面包夹芝士）：「四格窗口还在，但没有额外客人的效果」。
+        ///
+        /// `HandleDisplayCase` 那条路依赖「同大类、不同 id 的候选」；若候选全部被占/原版池子改名，
+        /// 我们会放弃（只留一条日志）。这里在**开门流程最后**（`ClientGenCheck` 之后，去重已经跑完）
+        /// 再兜一次：如果本批顾客里没有带 `Marker` 的那位，就补一位同大类的买家——
+        /// 先按候选 id 找；实在没有，就复制一位已在队列里的同类买家并给一个唯一 identifier。
+        /// 只在 `HandleDisplayCase` 那次没成功时触发，所以不会出现「一次开门来两位」。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.ClientGenCheck))]
+        internal static class ClientGenCheckPatch
+        {
+            private static void Postfix(StoreClientManager __instance)
+            {
+                if (!Active || __instance == null) return;
+                try
+                {
+                    var store = PlayerStore.Instance;
+                    if (store == null || store.isVandalized) return;
+                    int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
+                    if ((!store.skipIntro && day == 1) || store.GetCurrentStoreAttractiveness() < 100) return;
+
+                    var stack = __instance.clientStack;
+                    if (stack == null) return;
+                    for (int i = 0; i < stack.Count; i++)
+                        if (stack[i] != null && stack[i].attractedItemId == ExtraShowcaseBuyerPatch.Marker) return;   // 主路径已加
+
+                    var types = ShowcaseHelper.GetDisplayCaseType();
+                    if (types == null || types.Count == 0) return;
+                    string type = types[0];
+
+                    var used = new HashSet<string>();
+                    for (int i = 0; i < stack.Count; i++) if (stack[i] != null) used.Add(stack[i].identifier);
+
+                    string id = ExtraShowcaseBuyerPatch.PickForFallback(type, used);
+                    if (id != null)
+                    {
+                        var c = StoreClientListDict.CreateStoreClient(id);
+                        if (c != null)
+                        {
+                            c.attractedType = type;
+                            try { c.attractedItemId = ExtraShowcaseBuyerPatch.Marker; } catch { }
+                            __instance.AddClient(c);
+                            DiagSwitch.Log(Plugin.LogTag + " 肖申克：兜底补了一位展示柜买家 " + id + "（类型 " + type + "）");
+                            return;
+                        }
+                    }
+
+                    // 最后兜底：复制一位同大类、已在队列里的买家，给唯一 identifier（去重已过，不会再被删）
+                    for (int i = stack.Count - 1; i >= 0; i--)
+                    {
+                        var src = stack[i];
+                        if (src == null || src.attractedType != type) continue;
+                        var clone = StoreClientListDict.CreateStoreClient(src.identifier);
+                        if (clone == null || ReferenceEquals(clone, src)) continue;
+                        try
+                        {
+                            clone.identifier = src.identifier + "_dspX";
+                            clone.attractedType = type;
+                            clone.attractedItemId = ExtraShowcaseBuyerPatch.Marker;
+                        }
+                        catch { }
+                        stack.Add(clone);
+                        DiagSwitch.Log(Plugin.LogTag + " 肖申克：兜底复制了一位展示柜买家（" + src.identifier + " → _dspX）");
+                        return;
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 肖申克：兜底补买家失败 " + e.Message); }
+            }
+        }
+
         [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.HasMerchandise))]
         internal static class HasMerchandisePatch
         {
