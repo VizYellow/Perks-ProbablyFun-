@@ -148,7 +148,7 @@ namespace TraitsProbablyFun
         /// 「一旦一个能压块的物品在背包、手上还有垃圾场的地面上加起来大于等于两个，那就要压块了」。
         /// 口径：只统计地面 afterhourInventory 里的可压散件（手上/背包不参与），
         /// 同种累计 ≥2 才压；压块走 MaterialCompactorHelper.TryPackUnitInto（拆解机 PlaceMaterial 同一套，
-        /// 会和已有同种块合并）。压出的块就留在地面，不再自动放到手上/背包（owner 2026-12-23）。
+        /// 会和已有同种块合并）。压出的块放到手上/背包（owner 2026-12-23：只有废料块可以进包/进手，其它战利品留在地面）。
         /// </summary>
         private static void CompactFirst()
         {
@@ -200,6 +200,84 @@ namespace TraitsProbablyFun
         /// 判据用原版三个：储藏处本体、藏在储藏处里的东西、以及任何 display-only（不可交互/不可移动）物品。
         /// 三者任一命中都不参与压块（现在无人机也不再做任何自动放置）。
         /// </summary>
+        /// <summary>
+        /// 2026-12-23 owner：无人机**只**把「压出来的废料块」放进手上（口袋1/2 + 口袋#3/#4），
+        /// 手上放不下再退到夜间背包；其它战利品一律留在地面，绝不进包/进手。
+        /// （玩家 412938035 报的「垃圾场储物箱被吸进口袋占柜台」就是这条界限要守住的原因。）
+        /// </summary>
+        private static void PlaceBlocksToHandsOrBag()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                var bag = entry != null ? entry.afterhourInventory : null;
+                if (bag == null || bag.childItems == null) return;
+
+                var blocks = new List<GameItem>();
+                for (int i = 0; i < bag.childItems.Count; i++)
+                {
+                    var it = bag.childItems[i];
+                    if (it == null || IsProtectedLoot(it)) continue;
+                    bool isBlock = false;
+                    try { isBlock = MaterialCompactorHelper.KindOfCompacted(it) != null; } catch { }
+                    if (isBlock) blocks.Add(it);
+                }
+                if (blocks.Count == 0) return;
+
+                var hands = Hands();
+                var backpack = entry.afterhourPocketSlotInvBackpack;
+                for (int i = 0; i < blocks.Count; i++)
+                {
+                    var it = blocks[i];
+                    bool placed = false;
+                    try { bag.Expel(it); } catch { }
+                    for (int h = 0; h < hands.Count && !placed; h++)
+                    {
+                        try
+                        {
+                            var inv = hands[h];
+                            if (inv == null || inv.childItems == null || inv.childItems.Count > 0) continue;   // 一格一件
+                            int left = GraphUtils.TryAcceptAll(inv, it);
+                            if (left == 0 && it.parentInventory != null) placed = true;
+                        }
+                        catch { }
+                    }
+                    if (!placed && backpack != null)
+                    {
+                        try
+                        {
+                            int left = GraphUtils.TryAcceptAll(backpack, it);
+                            if (left == 0 && it.parentInventory != null) placed = true;
+                        }
+                        catch { }
+                    }
+                    if (!placed)
+                    {
+                        try { GraphUtils.TryAcceptAll(bag, it); } catch { }   // 都放不下：留在地面
+                    }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：废料块放手上失败 " + e.Message); }
+        }
+
+        private static List<GameInventory> Hands()
+        {
+            var list = new List<GameInventory>();
+            try
+            {
+                var e = EmporiumEntry.Instance;
+                if (e != null)
+                {
+                    if (e.afterhourPocketSlotInvLeft != null) list.Add(e.afterhourPocketSlotInvLeft);
+                    if (e.afterhourPocketSlotInvRight != null) list.Add(e.afterhourPocketSlotInvRight);
+                }
+                if (ScavDronePockets.ExtraPocket3 != null) list.Add(ScavDronePockets.ExtraPocket3);
+                if (ScavDronePockets.ExtraPocket4 != null) list.Add(ScavDronePockets.ExtraPocket4);
+            }
+            catch { }
+            return list;
+        }
+
         private static bool IsProtectedLoot(GameItem it)
         {
             try
@@ -260,6 +338,7 @@ namespace TraitsProbablyFun
                     ScavHelper.ScavengeDumpingGrounds();
                     // owner 2026-12-22：只压块；不做任何自动放置（手上/背包都不碰）。
                     CompactFirst();
+                    PlaceBlocksToHandsOrBag();
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：自动拾荒失败 " + e.Message); }
             }
