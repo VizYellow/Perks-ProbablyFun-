@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -971,65 +971,113 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 「展示柜额外吸引一个买家」——**根因修复（2026-12-22 玩家反馈「是不是失去效果了」）**。
+        /// 「展示柜额外吸引一个买家」——**根因修复 v2（2026-12-23 玩家反馈：「多出的顾客和最贵的一个一致，但开店后没生成」）**。
         ///
-        /// 旧实现挂 `PlayerStore.GetShowcaseTypeVisitorCount` 后置 +1。但原版
-        /// `ShowcaseHelper.GetDisplayCaseType`（dump `ShowcaseHelper.cs:400-415`）是：
-        ///     num = Math.Min(访客数, typesByValue.Count);   // 先按「陈列大类数」截断
-        ///     取前 num 个类型 → 每个类型一个买家（`GetDisplayCaseCustomer` 里逐个 CreateClientByStockType）
-        /// 所以只要展示柜里只有 1 个大类（绝大多数玩家就是只摆一类货），访客数 +1 会被
-        /// `Math.Min(2, 1) = 1` 吃掉 —— 一个买家都不会多，表现就是「特质没效果」。
-        /// （另有两条与原版无关的天然限制：店吸引力 < 100 或开局第一天 skipIntro=false 时，
-        ///  `StoreClientManager.HandleShowcaseClient` 整段不生成展示柜买家；店被砸 isVandalized 时
-        ///  原版扩建也会失效，本补丁保持一致。）
+        /// 原版链：`HandleShowcaseClient` → `ShowcaseHelper.HandleDisplayCase`（每个陈列类型造一位买家）
+        /// → `StoreClientManager.AddClient` → 开门末尾 `ClientGenCheck`。
+        /// 上一版是在 `GetDisplayCaseType` 里**重复一个类型**；类型→client id 是多对一
+        /// （高档全是写死 id，低档池子里也常只有 1 个），于是造出来的是**同 identifier** 的两个人，
+        /// `ClientGenCheck`（dump `StoreClientManager.cs:389-408`）按 identifier 去重，把后来那个删掉
+        /// ⇒ 列表里多一条、人却没来。
         ///
-        /// 现在改成**在类型列表上补一个**：展示柜有货、且店没被砸时，往 `GetDisplayCaseType` 的结果里
-        /// 追加一个类型——优先取「价值最高、但还没进列表」的大类（这就是原版被 Math.Min 截掉的那一个）；
-        /// 如果所有大类都已在列表里，就重复最高价值大类，等于多来一个同类型买家。
-        /// 这样无论玩家摆 1 类还是 N 类，都稳定多 1 个买家，且不再依赖访客数口径。
+        /// 现在改成：**直接给 HandleDisplayCase 的结果补一位「同大类、但 identifier 不同」的买家**。
+        ///   · 候选 id 顺序：原版 `CreateClientByStockType(type)` 的标准 id → 同大类的其它档位 id
+        ///     （原版 `t1FoodClientIds` 等池子里的名字，硬编码在下面，全部来自 dump `ShowcaseHelper.cs:12-32`）；
+        ///   · 只取 `identifier` 还没出现在本批结果里的那个，保证不会被 `ClientGenCheck` 删掉；
+        ///   · 全撞（极少）就放弃，并打一行日志——绝不硬塞同 id 制造「同一个人来两次」。
+        /// 门槛与原版一致：`HandleShowcaseClient` 在 `(!skipIntro && day==1) || 吸引力<100` 时整段不跑，
+        /// 本补丁同样不补，避免「列表有、人不来」的假象。店被砸（isVandalized）时与原版扩建同口径失效。
         /// </summary>
-        [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.GetDisplayCaseType))]
+        [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.HandleDisplayCase))]
         internal static class ExtraShowcaseBuyerPatch
         {
-            private static void Postfix(ref List<string> __result)
+            private static void Postfix(ref List<StoreClient> __result)
             {
                 if (!Active) return;
                 try
                 {
-                    if (__result == null || __result.Count == 0) return;   // 展示柜没货 → 不凭空造买家
                     var store = PlayerStore.Instance;
-                    if (store == null) return;
-                    if (store.isVandalized) return;                        // 被砸：与原版扩建同口径，加成失效
+                    if (store == null || store.isVandalized) return;
+                    int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
+                    if ((!store.skipIntro && day == 1) || store.GetCurrentStoreAttractiveness() < 100) return;
 
-                    string pick = null;
-                    var items = EmporiumEntry.Instance != null && EmporiumEntry.Instance.showcaseElement != null
-                        ? EmporiumEntry.Instance.showcaseElement.childItems : null;
-                    if (items != null && items.Count > 0)
+                    var types = ShowcaseHelper.GetDisplayCaseType();
+                    if (types == null || types.Count == 0) return;
+                    string type = types[0];                     // 已按价值降序，取最贵的大类
+
+                    if (__result == null) __result = new List<StoreClient>();
+                    var used = new HashSet<string>();
+                    for (int i = 0; i < __result.Count; i++)
+                        if (__result[i] != null) used.Add(__result[i].identifier);
+
+                    string id = PickClientId(type, used);
+                    if (id == null)
                     {
-                        var byValue = store.GetTypesByValue(items, TypeHelper.MAJOR_TYPES_LIST);
-                        if (byValue != null && byValue.Count > 0)
-                        {
-                            // 优先补「被 Math.Min 截掉」的那一类
-                            for (int i = 0; i < byValue.Count; i++)
-                            {
-                                if (byValue[i].Value <= 0) continue;
-                                if (__result.Contains(byValue[i].Key)) continue;
-                                pick = byValue[i].Key;
-                                break;
-                            }
-                            // 所有大类都已在列表里 → 重复最高价值那一类（多一个同类型买家）
-                            if (pick == null && byValue[0].Value > 0) pick = byValue[0].Key;
-                        }
+                        DiagSwitch.Log(Plugin.LogTag + " 肖申克：额外买家没有可用的不同 id（类型 " + type + "），本次不补");
+                        return;
                     }
-                    if (pick == null) pick = __result[0];
-
-                    __result.Add(pick);
-                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜额外买家类型 = " + pick
-                                   + "（原版 " + (__result.Count - 1) + " 个类型 → " + __result.Count + " 个）");
+                    var client = StoreClientListDict.CreateStoreClient(id);
+                    if (client == null) return;
+                    client.attractedType = type;
+                    __result.Add(client);
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜额外买家 = " + id + "（类型 " + type + "，本批共 "
+                                   + __result.Count + " 位）");
                 }
                 catch (Exception e)
                 {
                     Debug.LogWarning(Plugin.LogTag + " 肖申克：额外买家追加失败（不影响原版结果） " + e.Message);
+                }
+            }
+
+            /// <summary>同大类、identifier 不同、且本批还没用过的候选人（标准 id 优先，其次同族池子）。</summary>
+            private static string PickClientId(string type, HashSet<string> used)
+            {
+                var cands = new List<string>();
+                try
+                {
+                    string baseId = ShowcaseHelper.CreateClientByStockType(type);
+                    if (!string.IsNullOrEmpty(baseId)) cands.Add(baseId);
+                }
+                catch { }
+                try
+                {
+                    foreach (var alt in Alternates(type))
+                        if (!string.IsNullOrEmpty(alt) && !cands.Contains(alt)) cands.Add(alt);
+                }
+                catch { }
+                for (int i = 0; i < cands.Count; i++)
+                    if (!used.Contains(cands[i])) return cands[i];
+                return null;
+            }
+
+            /// <summary>
+            /// 同大类的其它买家 id（来自 dump `ShowcaseHelper.cs:12-32` 的 t1/t2/t3 池与写死分支）。
+            /// 池子很小、id 是原版常量；游戏若改名，这里会返回不存在的 id → CreateStoreClient 返回 null → 本次不补，不会崩。
+            /// </summary>
+            private static string[] Alternates(string type)
+            {
+                switch (type)
+                {
+                    case "FOOD":
+                        return new[] { "spacerFoodI", "hungrySpacer", "spacerChef" };
+                    case "WATER":
+                        return new[] { "thirstySpacer", "scavWaterShopper" };
+                    case "MEDICAL":
+                        return new[] { "spacerMedical", "sickChildCaretaker", "lowLevelDoctor" };
+                    case "MATERIAL":
+                    case "MODULE":
+                    case "TOOL":
+                        return new[] { "lowerRepairman", "scrap_byer", "maintenanceWorker" };
+                    case "WEAPON":
+                    case "ARMOR":
+                    case "AMMUNITION":
+                        return new[] { "scavenger", "selfDefenseEnthusiast", "privateSecurityContractor" };
+                    case "SUBSTANCE":
+                        return new[] { "desperateAddict", "wornOutSpacer", "upperLevelHedonist" };
+                    case "HOUSEHOLD_GOOD":
+                        return new[] { "spacerHouseholdItem", "youngSpacerHousehold", "familyMother" };
+                    default:
+                        return new string[0];
                 }
             }
         }

@@ -240,7 +240,7 @@ dsp_revolutionary_influence_slip_title,혁명군의 정보
 dsp_revolutionary_influence_slip_body,오딘은 떠나기 전 목소리를 낮췄습니다. 3일 안에 혁명군이 움직입니다 — “{0}”. 달력에 이미 표시되어 있습니다.
 dsp_service_professional_tooltip,원한이 더 이상 당신을 괴롭히지 않습니다.
 dsp_scav_drone_name,고물 수집 드론
-dsp_scav_drone_description,"주머니가 두 개 더 많습니다.\n쓰레기장에서는 5초마다 자동으로 탐색과 압축이 이루어지며, 탐색할 때 쓰레기를 얻을 확률이 절반이 됩니다."
+dsp_scav_drone_description,"주머니가 두 개 더 많습니다.\n쓰레기장에서는 압축 가능한 재료가 자동으로 압축되고, 탐색할 때 쓰레기를 얻을 확률이 절반이 됩니다. 자동 수집은 기본적으로 꺼져 있으며 설정에서 켜면 5초마다 실행됩니다."
 dsp_trust_fund_name,키스톤 자선 재단
 dsp_trust_fund_description,매주 목요일에 50 크레딧을 받습니다.
 dsp_snake_oil_name,뱀기름

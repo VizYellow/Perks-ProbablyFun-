@@ -45,7 +45,7 @@ namespace TraitsProbablyFun
         //   · 压块 = 原版三台压块机（废金属/垃圾、电子件/螺丝、线缆/3D 打印）的效果一起拉进来，
         //     用 MaterialCompactorHelper.KindOfMaterial + TryPackUnitInto（拆解机 PlaceMaterial 的同一套），
         //     压出来的块统一放进夜间背包（afterhourInventory），并且和已有的同种块合并。
-        //   · owner 2026-12-23：**不做任何自动放置**——战利品和压好的块都留在地面，玩家自己搬；
+        //   · owner 2026-12-23：**只搬压好的废料块**——块进手上（口袋1/2 + #3/#4），放不下退夜间背包；其它战利品留在地面；
         //     以前「容器/≥6 格先放手上、小件放包里」的分流已整段删除。
         // 挂 DumpingGroundLocation.Tick（MapUIManager.Update 每帧对 Current 调用）。
         private const float DefaultAutoInterval = 5f;
@@ -56,7 +56,7 @@ namespace TraitsProbablyFun
         /// 2026-12-22 玩家反馈（29121821 / 猪皮 / farmerdark25 / 粉红战车）：
         /// 自动拾荒节奏没法调、而且会自己反复触发。这里给两个设置：
         ///   · 开关（默认开）：关掉后无人机什么都不做（连压块也不做）；
-        ///   · 间隔（1~30 秒，默认 3 秒）：落盘在 SaveFiles 索引，跨存档生效。
+        ///   · 间隔（1~30 秒，默认 5 秒）：落盘在 SaveFiles 索引，跨存档生效。
         /// </summary>
         internal const string AutoOnKey = "dsp_scav_drone_auto";
         internal const string IntervalKey = "dsp_scav_drone_interval";
@@ -79,7 +79,7 @@ namespace TraitsProbablyFun
         {
             if (_autoLoaded) return;
             _autoLoaded = true;
-            try { _autoOn = Persist.LoadString(AutoOnKey, "1") != "0"; } catch { _autoOn = true; }
+            try { _autoOn = Persist.LoadString(AutoOnKey, "0") != "0"; } catch { _autoOn = true; }
             try
             {
                 int n;
@@ -196,11 +196,6 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 2026-12-22 玩家「粉红战车」：拾荒无人机把「隐匿储藏处」塞进手里（不可移动；拿回家会随存档走）。
-        /// 判据用原版三个：储藏处本体、藏在储藏处里的东西、以及任何 display-only（不可交互/不可移动）物品。
-        /// 三者任一命中都不参与压块（现在无人机也不再做任何自动放置）。
-        /// </summary>
-        /// <summary>
         /// 2026-12-23 owner：无人机**只**把「压出来的废料块」放进手上（口袋1/2 + 口袋#3/#4），
         /// 手上放不下再退到夜间背包；其它战利品一律留在地面，绝不进包/进手。
         /// （玩家 412938035 报的「垃圾场储物箱被吸进口袋占柜台」就是这条界限要守住的原因。）
@@ -278,6 +273,11 @@ namespace TraitsProbablyFun
             return list;
         }
 
+        /// <summary>
+        /// 2026-12-22 玩家「粉红战车」：拾荒无人机曾把「隐匿储藏处」塞进手里（不可移动；拿回家会随存档走）。
+        /// 判据用原版三个：储藏处本体、藏在储藏处里的东西、以及任何 display-only（不可交互/不可移动）物品。
+        /// 三者任一命中都不参与压块，也不会被「废料块搬运」带走。
+        /// </summary>
         private static bool IsProtectedLoot(GameItem it)
         {
             try
@@ -336,7 +336,7 @@ namespace TraitsProbablyFun
                     _nextAutoAt = Time.time + interval;
 
                     ScavHelper.ScavengeDumpingGrounds();
-                    // owner 2026-12-22：只压块；不做任何自动放置（手上/背包都不碰）。
+                    // owner 2026-12-23：只压块 + 把废料块放手上/背包；其它战利品不碰。
                     CompactFirst();
                     PlaceBlocksToHandsOrBag();
                 }

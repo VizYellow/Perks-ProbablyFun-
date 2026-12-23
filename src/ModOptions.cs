@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -172,7 +172,7 @@ namespace TraitsProbablyFun
                 delegate { return ScavDrone.Interval; },
                 delegate (float v) { ScavDrone.SetInterval(v); },
                 1f, 30f, true,
-                delegate { return Text("dsp_option_scav_drone_interval_tooltip", "自动拾荒的间隔秒数（1~30，默认 3）。间隔太短会频繁触发，消耗拾荒次数。"); },
+                delegate { return Text("dsp_option_scav_drone_interval_tooltip", "自动拾荒的间隔秒数（1~30，默认 5）。间隔太短会频繁触发，消耗拾荒次数。"); },
                 delegate (float v) { return Mathf.RoundToInt(v) + "s"; });
 
         }
