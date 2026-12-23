@@ -317,7 +317,7 @@ dsp_admirer_poem_38,그대가 조용하기를 바란다. 마치 없는 것처럼
 dsp_admirer_poem_39,"초록, 내가 그대를 얼마나 원하는지, 초록. — F. G. 로르카 「잠자는 로만세」"
 dsp_admirer_poem_40,"나는 급류가 되고 싶다, 산의 시내가 되어 험한 길과 바위를 넘어 흐르고 싶다. — S. 페퇴피 「강이 되고 싶다」"
 dsp_magician_piper_name,피리 부는 사나이
-dsp_magician_piper_description,"쓰레기장에 데려가는 쥐 한 마리당 추가로 한 번 탐색할 수 있습니다. (최대 5회)\n매립지 비밀 보관함에 먹이통을 설치할 수 있으며, 해금 시 쥐 한 쌍이 생깁니다."
+dsp_magician_piper_description,"쓰레기장에 쥐가 한 마리 있을 때마다 추가로 한 번 탐색할 수 있습니다. (최대 5회)\n매립지 비밀 보관함에는 먹이통과 도축 기계가 내장되어 있으며, 해금 시 쥐 한 쌍이 생깁니다."
 dsp_careless_tutor_name,덜렁대는 스승
 dsp_careless_tutor_description,스승은 신문을 샀다고 믿지만 사 주지 않았습니다. 신문은 오지 않고 이벤트는 일어나지만 달력에 뜨지 않습니다.\n야간 서비스에서 신문을 구독하면 이 특성을 제거할 수 있습니다.
 dsp_service_newspaper_subscription,신문 구독

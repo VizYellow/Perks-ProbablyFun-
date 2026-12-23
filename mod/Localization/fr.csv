@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"J'aime que tu te taises : comme si tu étais absente. — P
 dsp_admirer_poem_39,"Vert, comme je te veux, vert. — F. G. Lorca, Romance du sommeil"
 dsp_admirer_poem_40,"Je voudrais être un torrent, un ruisseau de montagne, passant sur le chemin rude et les rochers. — S. Petőfi, Je voudrais être un torrent"
 dsp_magician_piper_name,Joueur de flûte
-dsp_magician_piper_description,"Pour chaque rat emmené à la décharge, vous pouvez fouiller une fois de plus. (jusqu'à 5 fois)\nLa cache de la décharge peut être équipée d'un distributeur de nourriture et, au déblocage, contient une paire de rats."
+dsp_magician_piper_description,"Pour chaque rat à la décharge, vous pouvez fouiller une fois de plus. (jusqu'à 5 fois)\nLa cache de la décharge contient un distributeur de nourriture et une machine à abattre, et renferme une paire de rats au déblocage."
 dsp_careless_tutor_name,Tuteur négligent
 dsp_careless_tutor_description,"Votre mentor a oublié de vous acheter le journal, même s'il croit l'avoir fait. Vous ne le recevez pas ; les événements ont toujours lieu mais n'apparaissent pas au calendrier.\nVous pouvez commander un journal dans les services nocturnes pour retirer ce trait."
 dsp_service_newspaper_subscription,Abonnement au journal

@@ -316,7 +316,7 @@ dsp_admirer_poem_38,我喜欢你是寂静的，仿佛你消失了一样。——
 dsp_admirer_poem_39,绿啊，我多么爱你这绿色。——洛尔迦《梦游人谣》，戴望舒 译
 dsp_admirer_poem_40,我愿意是急流，山里的小河，在崎岖的路上、岩石上经过。——裴多菲《我愿意是急流》，孙用 译
 dsp_magician_piper_name,魔笛手
-dsp_magician_piper_description,"进入垃圾场时每有一只老鼠你就可以额外进行一次拾荒。（最多5次）\n垃圾场暗格可以加装喂食器且在解锁时会有一对老鼠。"
+dsp_magician_piper_description,"垃圾场每有一只老鼠你就可以额外进行一次拾荒。（最多5次）\n垃圾场暗格装有喂食机和屠宰机且在解锁时会有一对老鼠。"
 dsp_careless_tutor_name,粗心的导师
 dsp_careless_tutor_description,导师忘了给你买报纸，尽管他以为自己买了。你不会收到报纸，事件仍然生效但不在日历中显示。\n你可以在夜间服务中订购报纸来移除这一特性。
 dsp_service_newspaper_subscription,订购报纸

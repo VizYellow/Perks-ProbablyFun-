@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"Ich mag es, wenn du still bist: als wärst du abwesend. —
 dsp_admirer_poem_39,"Grün, wie ich dich will, grün. — F. G. Lorca, Romanze vom Schlafwandler"
 dsp_admirer_poem_40,"Ich wäre gern ein Sturzbach, ein Bergstrom, der über rauen Weg und Felsen fließt. — S. Petőfi, Ich wäre ein Fluss"
 dsp_magician_piper_name,Rattenfänger
-dsp_magician_piper_description,"Für jede Ratte, die du auf die Müllhalde bringst, darfst du einmal zusätzlich durchsuchen. (maximal 5-mal)\nDas Versteck auf der Müllhalde kann mit einem Futterautomaten ausgestattet werden und enthält beim Freischalten ein Rattenspaar."
+dsp_magician_piper_description,"Für jede Ratte auf der Müllhalde darfst du einmal zusätzlich durchsuchen. (maximal 5-mal)\nDas Versteck auf der Müllhalde enthält einen Futterautomaten und eine Schlachtmaschine und beim Freischalten ein Rattenspaar."
 dsp_careless_tutor_name,Nachlässiger Mentor
 dsp_careless_tutor_description,"Dein Mentor hat die Zeitung nicht für dich gekauft, obwohl er glaubt, es getan zu haben. Du erhältst keine Zeitung; Ereignisse laufen weiter, werden aber nicht im Kalender angezeigt.\nDu kannst in den Nachtdiensten eine Zeitung bestellen, um dieses Merkmal zu entfernen."
 dsp_service_newspaper_subscription,Zeitungsabo

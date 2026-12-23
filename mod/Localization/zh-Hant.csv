@@ -316,7 +316,7 @@ dsp_admirer_poem_38,我喜歡你是寂靜的，仿佛你消失了一樣。——
 dsp_admirer_poem_39,綠啊，我多麼愛你這綠色。——洛爾迦《夢遊人謠》，戴望舒 譯
 dsp_admirer_poem_40,我願意是急流，山裡的小河，在崎嶇的路上、巖石上經過。——裴多菲《我願意是急流》，孫用 譯
 dsp_magician_piper_name,魔笛手
-dsp_magician_piper_description,"進入垃圾場時每有一隻老鼠你就可以額外進行一次拾荒。（最多5次）\n垃圾場暗格可以加裝餵食器且在解鎖時會有一對老鼠。"
+dsp_magician_piper_description,"垃圾場每有一隻老鼠你就可以額外進行一次拾荒。（最多5次）\n垃圾場暗格裝有餵食機和屠宰機且在解鎖時會有一對老鼠。"
 dsp_careless_tutor_name,粗心的導師
 dsp_careless_tutor_description,導師忘了給你買報紙，儘管他以為自己買了。你不會收到報紙，事件仍然生效但不在日曆中顯示。\n你可以在夜間服務中訂購報紙來移除這一特質。
 dsp_service_newspaper_subscription,訂購報紙
