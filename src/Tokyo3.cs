@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -93,7 +93,15 @@ namespace TraitsProbablyFun
             {
                 if (!Active) return;
                 if (applyDownPayment) return;
-                try { __result *= BuyPriceMultiplier; } catch { }
+                try
+                {
+                    // 2026-12-24 兼容（玩家「时因」）：地产泡沫(进阶)会整值重写 GetStoreBuyPrice 的结果，
+                    // 把高昂房价(飞升群星)的 +100000 冲掉；在 ×2 之前把它还原（详见 PriceBubbleCompat）。
+                    int beforeDouble = PriceBubbleCompat.RestoreBeforeDouble(__result);
+                    long doubled = (long)beforeDouble * BuyPriceMultiplier;
+                    __result = doubled > int.MaxValue ? int.MaxValue : (int)doubled;
+                }
+                catch { }
             }
         }
 
