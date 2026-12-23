@@ -971,214 +971,33 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 「展示柜额外吸引一个买家」——**根因修复 v2（2026-12-23 玩家反馈：「多出的顾客和最贵的一个一致，但开店后没生成」）**。
+        /// 「展示柜额外吸引一个买家」——按原版展示柜升级的口径实现（owner 2026-12-23：直接抄升级代码）。
         ///
-        /// 原版链：`HandleShowcaseClient` → `ShowcaseHelper.HandleDisplayCase`（每个陈列类型造一位买家）
-        /// → `StoreClientManager.AddClient` → 开门末尾 `ClientGenCheck`。
-        /// 上一版是在 `GetDisplayCaseType` 里**重复一个类型**；类型→client id 是多对一
-        /// （高档全是写死 id，低档池子里也常只有 1 个），于是造出来的是**同 identifier** 的两个人，
-        /// `ClientGenCheck`（dump `StoreClientManager.cs:389-408`）按 identifier 去重，把后来那个删掉
-        /// ⇒ 列表里多一条、人却没来。
-        ///
-        /// 现在改成：**直接给 HandleDisplayCase 的结果补一位「同大类、但 identifier 不同」的买家**。
-        ///   · 候选 id 顺序：原版 `CreateClientByStockType(type)` 的标准 id → 同大类的其它档位 id
-        ///     （原版 `t1FoodClientIds` 等池子里的名字，硬编码在下面，全部来自 dump `ShowcaseHelper.cs:12-32`）；
-        ///   · 只取 `identifier` 还没出现在本批结果里的那个，保证不会被 `ClientGenCheck` 删掉；
-        ///   · 全撞（极少）就放弃，并打一行日志——绝不硬塞同 id 制造「同一个人来两次」。
-        /// 门槛与原版一致：`HandleShowcaseClient` 在 `(!skipIntro && day==1) || 吸引力<100` 时整段不跑，
-        /// 本补丁同样不补，避免「列表有、人不来」的假象。店被砸（isVandalized）时与原版扩建同口径失效。
+        /// 原版 `PlayerStore.GetShowcaseTypeVisitorCount`（dump `PlayerStore.cs:4172`）就是这两个升级：
+        ///     int num = 1;
+        ///     if (StoreService.GetBuyReferalService().isUsing) num++;
+        ///     if (NetworkUpgrade.IsShowcaseIUnlocked()) { num++; if (isVandalized) num--; }
+        ///     if (NetworkUpgrade.IsShowcaseIIUnlocked()) { num++; if (isVandalized) num--; }
+        ///     if (isVandalized) num--;
+        ///     if (num < 1) num = 1;
+        /// 肖申克等于「多解锁一个展示柜升级」：同名后置 `+1`，店被砸时 `-1`（与升级完全同口径），
+        /// 其余交给原版的 `Math.Min(访客数, 陈列大类数)` 和 `HandleDisplayCase` 照常处理。
         /// </summary>
-        [HarmonyPatch(typeof(ShowcaseHelper), nameof(ShowcaseHelper.HandleDisplayCase))]
-        internal static class ExtraShowcaseBuyerPatch
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.GetShowcaseTypeVisitorCount))]
+        internal static class ExtraShowcaseVisitorPatch
         {
-            /// <summary>标记「本补丁加的那一位」，供 ClientGenCheck 兜底判断是否已经加过。</summary>
-            internal const string Marker = "dsp_shawshank_extra";
-
-            // 2026-12-23 玩家 NOIL：一天里多出好几个食物买家（其中还有「前面随机买家的复制」）。
-            // 根因：`ClientGenCheck` 一天内可能被调多次（顾客被服务后队列变化仍会再跑），
-            //   兜底看到「标记的那位已经不在队列里」就又补一位 ⇒ 一天叠加好几位；复制兜底还会复制不同买家。
-            // 现在按「存档 + 天数」只允许加一次：主路径或兜底任一条成功都记下来，当天后续调用直接返回。
-            private static int _extraDay = int.MinValue;
-            private static object _extraStation;
-
-            internal static bool AlreadyAddedToday(int day)
-            {
-                try { return ReferenceEquals(_extraStation, StoreStation.Instance) && _extraDay == day; }
-                catch { return false; }
-            }
-
-            internal static void MarkAddedToday(int day)
-            {
-                try { _extraDay = day; _extraStation = StoreStation.Instance; } catch { }
-            }
-
-            private static void Postfix(ref List<StoreClient> __result)
+            private static void Postfix(ref int __result)
             {
                 if (!Active) return;
                 try
                 {
                     var store = PlayerStore.Instance;
-                    if (store == null || store.isVandalized) return;
-                    int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
-                    if ((!store.skipIntro && day == 1) || store.GetCurrentStoreAttractiveness() < 100) return;
-
-                    var types = ShowcaseHelper.GetDisplayCaseType();
-                    if (types == null || types.Count == 0) return;
-                    string type = types[0];                     // 已按价值降序，取最贵的大类
-
-                    if (__result == null) __result = new List<StoreClient>();
-                    var used = new HashSet<string>();
-                    for (int i = 0; i < __result.Count; i++)
-                        if (__result[i] != null) used.Add(__result[i].identifier);
-
-                    string id = PickClientId(type, used);
-                    if (id == null)
-                    {
-                        DiagSwitch.Log(Plugin.LogTag + " 肖申克：额外买家没有可用的不同 id（类型 " + type + "），本次不补");
-                        return;
-                    }
-                    var client = StoreClientListDict.CreateStoreClient(id);
-                    if (client == null) return;
-                    client.attractedType = type;
-                    try { client.attractedItemId = Marker; } catch { }
-                    __result.Add(client);
-                    MarkAddedToday(day);
-                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：展示柜额外买家 = " + id + "（类型 " + type + "，本批共 "
-                                   + __result.Count + " 位）");
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning(Plugin.LogTag + " 肖申克：额外买家追加失败（不影响原版结果） " + e.Message);
-                }
-            }
-
-            internal static string PickForFallback(string type, HashSet<string> used) { return PickClientId(type, used); }
-
-            /// <summary>同大类、identifier 不同、且本批还没用过的候选人（标准 id 优先，其次同族池子）。</summary>
-            private static string PickClientId(string type, HashSet<string> used)
-            {
-                var cands = new List<string>();
-                try
-                {
-                    string baseId = ShowcaseHelper.CreateClientByStockType(type);
-                    if (!string.IsNullOrEmpty(baseId)) cands.Add(baseId);
+                    if (store == null) return;
+                    __result += 1;
+                    if (store.isVandalized) __result -= 1;
+                    if (__result < 1) __result = 1;
                 }
                 catch { }
-                try
-                {
-                    foreach (var alt in Alternates(type))
-                        if (!string.IsNullOrEmpty(alt) && !cands.Contains(alt)) cands.Add(alt);
-                }
-                catch { }
-                for (int i = 0; i < cands.Count; i++)
-                    if (!used.Contains(cands[i])) return cands[i];
-                return null;
-            }
-
-            /// <summary>
-            /// 同大类的其它买家 id（来自 dump `ShowcaseHelper.cs:12-32` 的 t1/t2/t3 池与写死分支）。
-            /// 池子很小、id 是原版常量；游戏若改名，这里会返回不存在的 id → CreateStoreClient 返回 null → 本次不补，不会崩。
-            /// </summary>
-            private static string[] Alternates(string type)
-            {
-                switch (type)
-                {
-                    case "FOOD":
-                        return new[] { "spacerFoodI", "hungrySpacer", "spacerChef" };
-                    case "WATER":
-                        return new[] { "thirstySpacer", "scavWaterShopper" };
-                    case "MEDICAL":
-                        return new[] { "spacerMedical", "sickChildCaretaker", "lowLevelDoctor" };
-                    case "MATERIAL":
-                    case "MODULE":
-                    case "TOOL":
-                        return new[] { "lowerRepairman", "scrap_byer", "maintenanceWorker" };
-                    case "WEAPON":
-                    case "ARMOR":
-                    case "AMMUNITION":
-                        return new[] { "scavenger", "selfDefenseEnthusiast", "privateSecurityContractor" };
-                    case "SUBSTANCE":
-                        return new[] { "desperateAddict", "wornOutSpacer", "upperLevelHedonist" };
-                    case "HOUSEHOLD_GOOD":
-                        return new[] { "spacerHouseholdItem", "youngSpacerHousehold", "familyMother" };
-                    default:
-                        return new string[0];
-                }
-            }
-        }
-
-        /// <summary>洞里放了非特殊陈列品，也算「店里有货」。</summary>
-        /// <summary>
-        /// 2026-12-23 玩家（1205243771 / 两面包夹芝士）：「四格窗口还在，但没有额外客人的效果」。
-        ///
-        /// `HandleDisplayCase` 那条路依赖「同大类、不同 id 的候选」；若候选全部被占/原版池子改名，
-        /// 我们会放弃（只留一条日志）。这里在**开门流程最后**（`ClientGenCheck` 之后，去重已经跑完）
-        /// 再兜一次：如果本批顾客里没有带 `Marker` 的那位，就补一位同大类的买家——
-        /// 先按候选 id 找；实在没有，就复制一位已在队列里的同类买家并给一个唯一 identifier。
-        /// 只在 `HandleDisplayCase` 那次没成功时触发，所以不会出现「一次开门来两位」。
-        /// </summary>
-        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.ClientGenCheck))]
-        internal static class ClientGenCheckPatch
-        {
-            private static void Postfix(StoreClientManager __instance)
-            {
-                if (!Active || __instance == null) return;
-                try
-                {
-                    var store = PlayerStore.Instance;
-                    if (store == null || store.isVandalized) return;
-                    int day = StoreStation.Instance != null ? StoreStation.Instance.dayCounter : -1;
-                    if ((!store.skipIntro && day == 1) || store.GetCurrentStoreAttractiveness() < 100) return;
-                    if (ExtraShowcaseBuyerPatch.AlreadyAddedToday(day)) return;   // 一天只加一位
-
-                    var stack = __instance.clientStack;
-                    if (stack == null) return;
-                    for (int i = 0; i < stack.Count; i++)
-                        if (stack[i] != null && stack[i].attractedItemId == ExtraShowcaseBuyerPatch.Marker) return;   // 主路径已加
-
-                    var types = ShowcaseHelper.GetDisplayCaseType();
-                    if (types == null || types.Count == 0) return;
-                    string type = types[0];
-
-                    var used = new HashSet<string>();
-                    for (int i = 0; i < stack.Count; i++) if (stack[i] != null) used.Add(stack[i].identifier);
-
-                    string id = ExtraShowcaseBuyerPatch.PickForFallback(type, used);
-                    if (id != null)
-                    {
-                        var c = StoreClientListDict.CreateStoreClient(id);
-                        if (c != null)
-                        {
-                            c.attractedType = type;
-                            try { c.attractedItemId = ExtraShowcaseBuyerPatch.Marker; } catch { }
-                            __instance.AddClient(c);
-                            ExtraShowcaseBuyerPatch.MarkAddedToday(day);
-                            DiagSwitch.Log(Plugin.LogTag + " 肖申克：兜底补了一位展示柜买家 " + id + "（类型 " + type + "）");
-                            return;
-                        }
-                    }
-
-                    // 最后兜底：复制一位同大类、已在队列里的买家，给唯一 identifier（去重已过，不会再被删）
-                    for (int i = stack.Count - 1; i >= 0; i--)
-                    {
-                        var src = stack[i];
-                        if (src == null || src.attractedType != type) continue;
-                        var clone = StoreClientListDict.CreateStoreClient(src.identifier);
-                        if (clone == null || ReferenceEquals(clone, src)) continue;
-                        try
-                        {
-                            clone.identifier = src.identifier + "_dspX";
-                            clone.attractedType = type;
-                            clone.attractedItemId = ExtraShowcaseBuyerPatch.Marker;
-                        }
-                        catch { }
-                        stack.Add(clone);
-                        ExtraShowcaseBuyerPatch.MarkAddedToday(day);
-                        DiagSwitch.Log(Plugin.LogTag + " 肖申克：兜底复制了一位展示柜买家（" + src.identifier + " → _dspX）");
-                        return;
-                    }
-                }
-                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 肖申克：兜底补买家失败 " + e.Message); }
             }
         }
 
