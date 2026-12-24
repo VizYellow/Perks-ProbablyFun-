@@ -15,7 +15,8 @@ dsp_built_on_dump_description,初始解锁垃圾场暗格，且其大小会被�
 dsp_tacit_understanding_name,心照不宣
 dsp_tacit_understanding_description,盘查间隔减少一天。只要治安部声望大于0，进行盘查的总会是腐败的检查员。\n小偷、扒手和食物窃贼的造访概率提高一半。
 dsp_no_trash_name,走私垃圾桶
-dsp_no_trash_description,垃圾桶被改造为走私暗格。你可以选择是否让清洁服务清除垃圾桶中的物品。
+dsp_no_trash_description,"垃圾桶被改造为走私暗格。\n地下交易所生效两次。"
+dsp_no_trash_discard,"丢弃"
 dsp_former_assistant_name,前助理
 dsp_former_assistant_discount_name,前助理
 dsp_former_assistant_description,初始解锁杰克逊投资I。你在和杰克逊博士交易时获得10%的交易收益。\n每3天一次，你可以通过电话联系博士上门交易。

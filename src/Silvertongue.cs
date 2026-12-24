@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -194,34 +194,55 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(BargainUIManager), nameof(BargainUIManager.OfferDiscount))]
         internal static class DiscountBudgetBoostPatch
         {
-            private static void Prefix(ref int __state)
+            /// <summary>本次 OfferDiscount 的 percent 实参（Prefix 记，Postfix 用）。</summary>
+            private static int _lastPercent;
+
+            private static void Prefix(ref int __state, int percent)
             {
                 __state = -1;
+                _lastPercent = 0;
                 try
                 {
                     if (!Active) return;
                     var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
                     if (client == null || !client.useClientBudget) return;
                     __state = client.GetBudget();
+                    _lastPercent = percent;
                 }
                 catch { __state = -1; }
             }
 
-            private static void Postfix(int __state)
+            private static void Postfix(BargainUIManager __instance, int __state)
             {
                 if (!Active || __state < 0) return;
                 try
                 {
                     var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
                     if (client == null || !client.useClientBudget) return;
+
+                    // 2026-12-25 owner：「油嘴滑舌涨价居然也加预算」「加预算的效果只对降价时提高的预算的那个提高部分有效」。
+                    //   只认一次**正在让价**（OfferDiscount）：percent 是正的折扣幅度；被叫来时若 markupOffered 已置位（涨过价的单）就不加成；
+                    //   而且只把「让价按原版公式该涨的那部分」加一半（RNG.MultiplyAndRound(before, percent/100*2)）：
+                    //   这次调用里若有与让价无关的预算增长（别的来源），超出部分一律不算。
+                    int percent = _lastPercent;
+                    if (percent <= 0) return;
+                    bool markup = false;
+                    try { markup = HarmonyLib.Traverse.Create(__instance).Field<bool>("markupOffered").Value; } catch { }
+                    if (markup) return;
+
                     int after = client.GetBudget();
                     int delta = after - __state;
                     if (delta <= 0) return;
-                    int extra = Mathf.RoundToInt(delta * 0.5f);
+
+                    int expected = RNG.MultiplyAndRound(__state, (float)percent / 100f * 2f);
+                    int basis = expected > 0 ? Math.Min(delta, expected) : delta;
+                    if (basis <= 0) return;
+                    int extra = Mathf.RoundToInt(basis * 0.5f);
                     if (extra <= 0) return;
                     client.ModBudget(extra);
                     DiagSwitch.Log(Plugin.LogTag + " 油嘴滑舌：让价预算加成 " + __state + " → " + after
-                              + "，再 +" + extra + " → " + client.GetBudget());
+                              + "（折扣 " + percent + "% 的原版增长 " + expected + "，取 " + basis
+                              + " 的 50%）再 +" + extra + " → " + client.GetBudget());
                 }
                 catch (Exception e)
                 {

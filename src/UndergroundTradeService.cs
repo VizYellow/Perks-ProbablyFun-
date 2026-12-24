@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -24,10 +24,9 @@ namespace TraitsProbablyFun
         // `PerkPatches.RetireLegacyUndergroundService()` 每天都会把同 id 的行删掉。
         internal const string ServiceId = "DSP_UNDERGROUND_TRADE_TOGGLE";
         /// <summary>
-        /// 「清垃圾」开关（owner 2026-12-17，玩家林曦：「暗格垃圾桶不能倒垃圾是bug吗」「夜间服务有没有一个
-        /// 独立于清洁服务之外的，是否清垃圾的选项？」）。与「地下交易」并列的另一条夜间服务行：
-        ///   · 只有带「没有垃圾」时出现；· 默认关（暗格安全）；· **不要求清洁服务开启**，单独生效。
-        /// 勾上后夜间会把垃圾桶里的普通物品清掉（销毁口径同原版 ClearTrash：危险废料与走私暗格系保留）。
+        /// 2026-12-25 owner：删掉旧的「是否丢弃其中物品」勾选（原来的「清垃圾」夜间服务行 DSP_CLEAR_TRASH_TOGGLE）。
+        /// 现在丢弃由右边新增的「丢弃」格承担，清洁服务勾了才清（见 NoTrashDiscard / NoTrashClearTrashPatch）。
+        /// 这里留一个已退役 id，只用来把旧存档里的那行服务清掉。
         /// </summary>
         internal const string ClearTrashServiceId = "DSP_CLEAR_TRASH_TOGGLE";
         /// <summary>已退役的旧服务 id（TrashClearService 的「清除垃圾桶内物品」）；存档里的残留行随手清掉。</summary>
@@ -58,17 +57,6 @@ namespace TraitsProbablyFun
         private static StoreService FindClearTrash()
         {
             return FindById(ClearTrashServiceId);
-        }
-
-        /// <summary>
-        /// 「清垃圾」开关是否生效。没带「没有垃圾」= 原版行为（true，照常清）；
-        /// 带了这个特质 = 看夜间服务里「清垃圾」那条勾没勾。
-        /// </summary>
-        internal static bool ClearTrashEnabledNow()
-        {
-            if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
-            var svc = FindClearTrash();
-            return svc != null && svc.isUsing;
         }
 
         private static bool JanitorialOn()
@@ -165,20 +153,10 @@ namespace TraitsProbablyFun
                     existing = Find();
                 }
 
-                if (clearExisting == null)
+                // 2026-12-25：旧的「清垃圾」服务行（DSP_CLEAR_TRASH_TOGGLE）已退役 —— 存档里残留的直接清掉。
+                if (clearExisting != null)
                 {
-                    services.Add(new StoreService
-                    {
-                        id = ClearTrashServiceId,
-                        displayName = Txt.Get("dsp_service_clear_trash"),
-                        cost = 0,               // 只是开关，不收费
-                        unlocked = true,
-                        isUsing = false,        // 默认关：暗格里的东西原样保留；要倒垃圾再勾
-                        isMandatory = false,
-                        tooltip = "dsp_service_clear_trash_tooltip",
-                    });
-                    DiagSwitch.Log(Plugin.LogTag + " 清垃圾：夜间服务里挂上「清垃圾」开关（默认关，与清洁服务无关）"
-                              + "（" + reason + "）");
+                    services.Remove(clearExisting);
                 }
 
                 // 清洁服务没开 → 这个开关不许保留为开

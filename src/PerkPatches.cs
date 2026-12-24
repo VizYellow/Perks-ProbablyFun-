@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -448,69 +448,18 @@ namespace TraitsProbablyFun
             private static bool Prefix(PlayerStore __instance)
             {
                 if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
-                // 2026-12-17 owner：夜间服务新增「清垃圾」开关（见 UndergroundTradeService）——
-                //   勾上后走原版 ClearTrash 正常清桶（危险废料与 smuggler_bay_mod 照旧保留）。
-                if (UndergroundTradeService.ClearTrashEnabledNow()) return true;
-                // 「没有垃圾」与「建在垃圾场上」互斥（StartingOptions 里两边都排了对方），正常不会同时为真。
-                // 万一同时为真：让清桶照常执行 —— 「建在垃圾场上」那一套（桶=垃圾场的入口、过夜清桶）
-                // 必须有出口，否则桶会永久塞满（2026-11-19 玩家实测的死锁）。
-                // ⚠ 2026-12-11：owner 定稿 D 解除了两者的互斥，于是「同时有垃圾管道」这条绕过**不能再无条件放行** ——
-                //   那会让走私暗格里的东西被清洁服务清掉（走私垃圾桶的核心效果直接失效）。
-                //   但也不能直接删：垃圾管道原本靠「清桶」当出口，删了会永久塞满（2026-11-19 实测死锁）。
-                //   暂定口径：**只要选了走私垃圾桶就保留桶内物品**（尊重它的效果）；桶的出口由
-                //   「清垃圾」开关负责（2026-12-17 起），不靠原版清桶兜。
+                // 2026-12-25 owner 定稿（走私垃圾桶重做）：
+                //   · 原垃圾桶 = 走私暗格 → 清洁服务**不再**清里面的东西（整段改由我们接手，返回 false）；
+                //   · 右边新增的「丢弃」格 → 清洁服务（勾了才走到这里）清它，口径照原版 ClearTrash；
+                //   · 「清垃圾」那条夜间服务开关 / 旧 ClearTrashEnabledNow 判断已删掉。
                 try
                 {
                     if (__instance != null) __instance.garbageLevel = 0;
-                    DiagSwitch.Log(Plugin.LogTag + " 没有垃圾：清洁服务不清理垃圾桶（走私暗格），桶里的东西原样保留");
+                    int n = NoTrashDiscard.DiscardAll();
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：清洁服务只清「丢弃」格（" + n + " 件），原垃圾桶（暗格）物品原样保留");
                 }
                 catch { }
                 return false;
-            }
-        }
-
-        // ---------------------------------------------------------------- 没有垃圾：夜间「清垃圾」开关（独立于清洁服务）
-        // owner 2026-12-17（玩家林曦：「暗格垃圾桶不能倒垃圾是bug吗」「夜间服务有没有一个独立于清洁服务之外的，
-        // 是否清垃圾的选项？@Viz 选了还是没用」）：
-        //   · 勾了「清垃圾」且清洁服务**没开**时，原版 HandleJanitorial 会直接 return（只加肮脏度），
-        //     不会调 ClearTrash —— 所以这里在 Postfix 里补清桶内容（只清桶，不动 garbageLevel）。
-        //   · 清洁服务开着时由原版 HandleJanitorial → ClearTrash 清（上面 Prefix 已放行）。
-        // 销毁口径照原版 ClearTrash：跳过危险废料与 IsKeptInTrash（smuggler_bay_mod 及其子物品）。
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.HandleJanitorial))]
-        internal static class NoTrashNightClearPatch
-        {
-            private static void Postfix(PlayerStore __instance)
-            {
-                try
-                {
-                    if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return;
-                    if (!UndergroundTradeService.ClearTrashEnabledNow()) return;
-                    var jan = StoreService.GetJanitorialService();
-                    if (jan != null && jan.isUsing) return;      // 清洁服务开着：原版已经清过了
-                    var entry = EmporiumEntry.Instance;
-                    if (entry == null || entry.trashcan == null) return;
-                    var list = GraphUtils.FindAllChildrenType<GameItem>(entry.trashcan);
-                    int n = 0;
-                    for (int i = list.Count - 1; i >= 0; i--)
-                    {
-                        var it = list[i];
-                        if (it == null) continue;
-                        if (GeneralHelper.IsHazardousWaste(it) || IsKeptInTrash(it)) continue;
-                        try { it.CloseContentWindow(includeChildren: true); it.Destroy(); n++; } catch { }
-                    }
-                    if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 清垃圾：夜间独立清桶 " + n + " 件（清洁服务未开）");
-                }
-                catch (Exception e) { DiagSwitch.Warn(Plugin.LogTag + " 清垃圾：夜间清桶失败 " + e.Message); }
-            }
-
-            private static bool IsKeptInTrash(GameItem item)
-            {
-                try
-                {
-                    if (item.IsID("smuggler_bay_mod")) return true;
-                    return GraphUtils.FindParentType(item, (GameItem parent) => parent.IsID("smuggler_bay_mod")) != null;
-                }
-                catch { return false; }
             }
         }
 
@@ -546,6 +495,80 @@ namespace TraitsProbablyFun
             private static bool Prefix()
             {
                 return UndergroundTradeService.EnabledNow();
+            }
+        }
+
+        // ---------------------------------------------------------------- 走私垃圾桶：地下交易所「生效两次」
+        // 2026-12-25 owner 定稿：「地下交易所生效两次。」「在第5轮检索完之后还会再检索一轮。」
+        // 做法：原版 HandleExchange 在清洁服务开启时执行一遍；这里在它跑完后（特质生效 + 开关开着）
+        // Reset() 一次再整轮跑一遍 —— 每条 barter 的 currentBarterCounter 恢复成 barterCounterPerNight，
+        // 相当于把今晚的「检索」多跑一轮（原版 5 轮之外再补 1 轮）。用静态 _secondPass 防递归。
+        [HarmonyPatch(typeof(ExchangeManager), nameof(ExchangeManager.HandleExchange))]
+        internal static class NoTrashDoubleExchangePatch
+        {
+            private static bool _secondPass;
+
+            private static void Postfix(ExchangeManager __instance)
+            {
+                try
+                {
+                    if (_secondPass) return;
+                    if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return;
+                    if (!UndergroundTradeService.EnabledNow()) return;
+                    _secondPass = true;
+                    try
+                    {
+                        __instance.Reset();
+                        __instance.HandleExchange();
+                    }
+                    finally { _secondPass = false; }
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：地下交易所再检索一轮（生效两次）");
+                }
+                catch (Exception e)
+                {
+                    _secondPass = false;
+                    Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：地下交易所第二轮失败 " + e.Message);
+                }
+            }
+        }
+
+        // 「丢弃」格里的东西不触发地下交易：barter 的 IsItemValid 在「丢弃」格物品上直接 false。
+        [HarmonyPatch(typeof(BarterCondition), nameof(BarterCondition.IsItemValid))]
+        internal static class NoTrashDiscardNotForExchangePatch
+        {
+            private static bool Prefix(GameItem gameItem, ref bool __result)
+            {
+                try
+                {
+                    if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
+                    if (NoTrashDiscard.IsDiscardItem(gameItem))
+                    {
+                        __result = false;
+                        return false;
+                    }
+                }
+                catch { }
+                return true;
+            }
+        }
+
+        //  hacked keycard（FindStoredAccess 会直接遍历垃圾桶 list，不经过 IsItemValid）也把丢弃格排除掉。
+        [HarmonyPatch(typeof(HackedKeycardHelper), nameof(HackedKeycardHelper.IsHackedKeycard))]
+        internal static class NoTrashDiscardNotHackedKeyPatch
+        {
+            private static bool Prefix(GameItem item, ref bool __result)
+            {
+                try
+                {
+                    if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
+                    if (NoTrashDiscard.IsDiscardItem(item))
+                    {
+                        __result = false;
+                        return false;
+                    }
+                }
+                catch { }
+                return true;
             }
         }
 

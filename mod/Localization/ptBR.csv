@@ -16,7 +16,8 @@ dsp_built_on_dump_description,O esconderijo do aterro é desbloqueado desde o in
 dsp_tacit_understanding_name,Entendimento Tácito
 dsp_tacit_understanding_description,"O intervalo entre as inspeções é reduzido em um dia. Enquanto sua reputação com a Segurança estiver acima de 0, as inspeções sempre serão feitas pelo inspetor corrupto.\nLadrões, batedores de carteira e ladrões de comida têm 50% mais probabilidade de aparecer."
 dsp_no_trash_name,Lixeira de contrabando
-dsp_no_trash_description,A lixeira e convertida em um compartimento de contrabando. Voce pode escolher se o servico de limpeza descarta os itens dentro dela.
+dsp_no_trash_description,"A lixeira e convertida em um compartimento de contrabando.\nO comercio subterraneo tem efeito duas vezes."
+dsp_no_trash_discard,"Descartar"
 dsp_former_assistant_name,Ex-Assistente
 dsp_former_assistant_discount_name,Ex-Assistente
 dsp_former_assistant_description,Desbloqueia Jackson Investment I desde o início. Você ganha um bônus de negociação de 10% ao negociar com o Dr. Jackson.\nA cada 3 dias você pode ligar para ele e pedir que venha negociar na sua loja.

@@ -15,7 +15,8 @@ dsp_built_on_dump_description,"The Dumping Grounds stash is unlocked from the st
 dsp_tacit_understanding_name,Tacit Understanding
 dsp_tacit_understanding_description,"The inspection interval is reduced by one day. As long as your Security reputation is above 0, inspections are always carried out by the corrupt inspector.\nThieves, pickpockets and food thieves are 50% more likely to visit."
 dsp_no_trash_name,Smuggling Trash Can
-dsp_no_trash_description,The trash can is converted into a smuggler's compartment. You can choose whether the cleaning service empties the items inside it.
+dsp_no_trash_description,"The trash can is converted into a smuggler's compartment.\nThe underground exchange takes effect twice."
+dsp_no_trash_discard,"Discard"
 dsp_former_assistant_name,Former Assistant
 dsp_former_assistant_discount_name,Former Assistant
 dsp_former_assistant_description,Unlocks Jackson Investment I from the start. You get a 10% trade bonus when dealing with Dr. Jackson.\nOnce every 3 days you can call him to come and trade with your store.

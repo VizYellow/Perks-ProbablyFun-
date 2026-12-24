@@ -16,7 +16,8 @@ dsp_built_on_dump_description,El escondite del vertedero se desbloquea desde el 
 dsp_tacit_understanding_name,Entendimiento tácito
 dsp_tacit_understanding_description,"El intervalo de las inspecciones se reduce en un día. Mientras tu reputación con Seguridad esté por encima de 0, las inspecciones siempre las hará el inspector corrupto.\nLos ladrones, los carteristas y los ladrones de comida tienen un 50 % más de probabilidad de aparecer."
 dsp_no_trash_name,Cubo de contrabando
-dsp_no_trash_description,El cubo de basura se convierte en un compartimento de contrabando. Puedes elegir si el servicio de limpieza vacia los objetos que contiene.
+dsp_no_trash_description,"El cubo de basura se convierte en un compartimento de contrabando.\nEl intercambio clandestino surte efecto dos veces."
+dsp_no_trash_discard,"Descartar"
 dsp_former_assistant_name,Antiguo ayudante
 dsp_former_assistant_discount_name,Antiguo ayudante
 dsp_former_assistant_description,Desbloquea Inversión Jackson I desde el principio. Obtienes un 10 % de bonificación comercial al comerciar con el Dr. Jackson.\nCada 3 días puedes llamarle para que venga a comerciar con tu tienda.

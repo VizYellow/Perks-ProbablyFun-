@@ -16,7 +16,8 @@ dsp_built_on_dump_description,La cache della discarica è sbloccata fin dall'ini
 dsp_tacit_understanding_name,Intesa tacita
 dsp_tacit_understanding_description,"L'intervallo tra le ispezioni è ridotto di un giorno. Finché la tua reputazione con la Sicurezza resta sopra 0, le ispezioni vengono sempre condotte dall'ispettore corrotto.\nLadri, borseggiatori e ladri di cibo hanno una probabilità del 50% in più di passare."
 dsp_no_trash_name,Bidone di contrabbando
-dsp_no_trash_description,Il cestino viene trasformato in un vano per il contrabbando. Puoi scegliere se il servizio di pulizia svuota gli oggetti al suo interno.
+dsp_no_trash_description,"Il cestino viene trasformato in un vano per il contrabbando.\nLo scambio sotterraneo si attiva due volte."
+dsp_no_trash_discard,"Scarta"
 dsp_former_assistant_name,Ex assistente
 dsp_former_assistant_discount_name,Ex assistente
 dsp_former_assistant_description,Sblocca Investimento Jackson I fin dall'inizio. Ottieni un bonus commerciale del 10% quando tratti con il Dott. Jackson.\nOgni 3 giorni puoi chiamarlo per farlo venire a commerciare nel tuo negozio.

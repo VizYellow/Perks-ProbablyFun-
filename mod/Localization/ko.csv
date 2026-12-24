@@ -16,7 +16,8 @@ dsp_built_on_dump_description,"처음부터 매립지 비밀 보관함이 해금
 dsp_tacit_understanding_name,암묵적 이해
 dsp_tacit_understanding_description,"검문 간격이 하루 줄어듭니다. 치안부 평판이 0보다 높으면 검문은 항상 부패한 검문관이 나옵니다.\n도둑, 소매치기, 음식 도둑이 찾아올 확률이 1.5배가 됩니다."
 dsp_no_trash_name,밀수 쓰레기통
-dsp_no_trash_description,쓰레기통이 밀수용 비밀 공간으로 개조됩니다. 청소 서비스가 쓰레기통 안의 물건을 치우게 할지 선택할 수 있습니다.
+dsp_no_trash_description,"쓰레기통이 밀수용 비밀 공간으로 개조됩니다.\n지하 거래가 두 번 발동합니다."
+dsp_no_trash_discard,"버리기"
 dsp_former_assistant_name,전직 비서
 dsp_former_assistant_discount_name,전직 비서
 dsp_former_assistant_description,시작부터 잭슨 투자 I이 해금됩니다. 잭슨 박사와 거래할 때 10% 거래 보너스를 받습니다.\n3일마다 한 번 그를 불러 가게로 오게 할 수 있습니다.

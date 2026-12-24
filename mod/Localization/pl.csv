@@ -16,7 +16,8 @@ dsp_built_on_dump_description,"Kryjówka na wysypisku jest odblokowana od począ
 dsp_tacit_understanding_name,Milczące porozumienie
 dsp_tacit_understanding_description,"Odstęp między kontrolami zmniejsza się o jeden dzień. Dopóki twoja reputacja w Wydziale Ochrony jest powyżej 0, kontrole zawsze przeprowadza skorumpowany inspektor.\nZłodzieje, kieszonkowcy i złodzieje jedzenia zaglądają o połowę częściej."
 dsp_no_trash_name,Przemytniczy śmietnik
-dsp_no_trash_description,"Kosz na smieci zostaje przerobiony na skrytke przemytnicza. Mozesz wybrac, czy usluga sprzatania ma usuwac przedmioty z jego wnetrza."
+dsp_no_trash_description,"Kosz na smieci zostaje przerobiony na skrytke przemytnicza.\nPodziemna wymiana dziala dwa razy."
+dsp_no_trash_discard,"Wyrzuć"
 dsp_former_assistant_name,Były asystent
 dsp_former_assistant_discount_name,Były asystent
 dsp_former_assistant_description,Od początku odblokowuje Inwestycję Jacksona I. Handel z dr. Jacksonem daje ci 10% premii do handlu.\nRaz na 3 dni możesz zadzwonić po niego — przyjdzie i będzie handlował w twoim sklepie.

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -1193,6 +1193,7 @@ namespace TraitsProbablyFun
                 {
                     // 这一只桶已经改造过 —— 只补刷新一下过滤（原版可能把它顶掉），不必重跑改造
                     NoTrashFilter.EnsureHook();
+                    NoTrashDiscard.Ensure();   // 2026-12-25：「丢弃」格（窗口重包 / 接管）
                     return;
                 }
 
@@ -1258,6 +1259,7 @@ namespace TraitsProbablyFun
             try
             {
                 ContainerHelper.InitSmugglerBay(liveInv, entry.trashcan);
+                NoTrashDiscard.Ensure();   // 2026-12-25：右边 4 列 ×（行数−2）的「丢弃」格
 
                 // ⚠ 玩家反馈（2026-11-11，233）：「选了没有垃圾之后，地下交易所的夜间交易失效了。」
                 // 原版地下交易是**按垃圾桶内容物**结算的（exchangeManager.HandleExchange →

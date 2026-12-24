@@ -16,7 +16,8 @@ dsp_built_on_dump_description,La cache de la décharge est débloquée dès le d
 dsp_tacit_understanding_name,Entente tacite
 dsp_tacit_understanding_description,"L'intervalle entre les inspections est réduit d'un jour. Tant que votre réputation auprès de la Sécurité est supérieure à 0, les inspections sont toujours menées par l'inspecteur corrompu.\nLes voleurs, les pickpockets et les voleurs de nourriture ont une probabilité 50 % plus élevée de passer vous voir."
 dsp_no_trash_name,Poubelle de contrebande
-dsp_no_trash_description,La poubelle est transformee en compartiment de contrebande. Vous pouvez choisir si le service de nettoyage vide ou non son contenu.
+dsp_no_trash_description,"La poubelle est transformee en compartiment de contrebande.\nL'echange souterrain agit deux fois."
+dsp_no_trash_discard,"Jeter"
 dsp_former_assistant_name,Ancien assistant
 dsp_former_assistant_discount_name,Ancien assistant
 dsp_former_assistant_description,"Débloque Investissement Jackson I dès le départ. Vous obtenez un bonus commercial de 10 % avec le Dr Jackson.\nTous les 3 jours, vous pouvez l'appeler pour qu'il vienne commercer dans votre boutique."
