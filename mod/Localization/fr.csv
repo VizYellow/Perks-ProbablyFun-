@@ -606,7 +606,7 @@ dsp_ration_courier_ok,D'accord.
 dsp_ration_courier_done,Ce sera tout pour cette semaine.
 dsp_ration_choice_amount,{0} crédits
 dsp_ration_recycler_intro,"Je dirige la banque alimentaire. Je rachète le surplus de nourriture de la succursale de ravitaillement."
-dsp_ration_week_log,"Succursale de ravitaillement : quota +{0} cette semaine, désormais {1}."
+dsp_ration_week_log,"Succursale de ravitaillement : le quota de cette semaine a été réinitialisé à {0}."
 dsp_supplier_order_line,"Bien, a demain."
 dsp_supplier_cooldown,Toujours occupe. Rappelle dans {0} jour(s).
 dsp_supplier_no_answer,(Pas de reponse.)

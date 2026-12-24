@@ -613,7 +613,7 @@ dsp_ration_courier_ok,Хорошо.
 dsp_ration_courier_done,На этом на эту неделю всё.
 dsp_ration_choice_amount,{0} кредитов
 dsp_ration_recycler_intro,"Я заведую продовольственным складом. Скупаю излишки еды у отделения пайкового пункта."
-dsp_ration_week_log,"Отделение пайкового пункта: квота +{0} за неделю, теперь {1}."
+dsp_ration_week_log,"Отделение пайкового пункта: квота на эту неделю сброшена до {0}."
 dsp_supplier_order_line,"Хорошо, до завтра."
 dsp_supplier_cooldown,Ещё занят. Перезвони через {0} дн.
 dsp_supplier_no_answer,(Не отвечает.)

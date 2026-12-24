@@ -605,7 +605,7 @@ dsp_ration_courier_ok,Alright.
 dsp_ration_courier_done,Then that's it for this week.
 dsp_ration_choice_amount,{0} credits
 dsp_ration_recycler_intro,"I run the food bank. I buy back surplus food from the Commissary Branch."
-dsp_ration_week_log,"Commissary Branch: quota +{0} this week, now {1}."
+dsp_ration_week_log,"Commissary Branch: this week's quota has been reset to {0}."
 dsp_supplier_order_line,"Alright, see you tomorrow."
 dsp_supplier_cooldown,Still busy. Call me back in {0} day(s).
 dsp_supplier_no_answer,(No answer.)

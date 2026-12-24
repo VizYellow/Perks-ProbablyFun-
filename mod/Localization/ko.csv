@@ -613,7 +613,7 @@ dsp_ration_courier_ok,알겠습니다.
 dsp_ration_courier_done,그럼 이번 주는 여기까지입니다.
 dsp_ration_choice_amount,{0} 크레딧
 dsp_ration_recycler_intro,"저는 식량창고 책임자로, 배급소 분소의 남는 식품을 회수합니다."
-dsp_ration_week_log,"배급소 분소: 이번 주 할당량 +{0}, 현재 {1}."
+dsp_ration_week_log,"배급소 분소: 이번 주 할당량이 {0}(으)로 초기화되었습니다."
 dsp_supplier_order_line,"좋아, 내일 보자."
 dsp_supplier_cooldown,아직 바쁘다. {0}일 뒤에 다시 전화해.
 dsp_supplier_no_answer,(상대가 받지 않는다.)

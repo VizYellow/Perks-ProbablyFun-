@@ -613,7 +613,7 @@ dsp_ration_courier_ok,In Ordnung.
 dsp_ration_courier_done,Dann war's das für diese Woche.
 dsp_ration_choice_amount,{0} Credits
 dsp_ration_recycler_intro,"Ich leite die Lebensmittelbank. Ich kaufe überschüssiges Essen der Rationierungs-Nebenstelle zurück."
-dsp_ration_week_log,"Rationierungs-Nebenstelle: Quote +{0} diese Woche, jetzt {1}."
+dsp_ration_week_log,"Rationierungs-Nebenstelle: Das Wochenkontingent wurde auf {0} zurückgesetzt."
 dsp_supplier_order_line,"Gut, bis morgen."
 dsp_supplier_cooldown,Noch beschädigt. Ruf in {0} Tag(en) wieder an.
 dsp_supplier_no_answer,(Keine Antwort.)

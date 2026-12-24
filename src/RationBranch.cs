@@ -377,8 +377,15 @@ namespace TraitsProbablyFun
                 int salesBonus = Math.Min((int)Math.Round(sales * SalesShare), cap);
                 int merchantBonus = (int)Math.Round(merchant * MerchantShare);
 
-                int gain = WeeklyGrowth + salesBonus + merchantBonus;
-                AddQuota(gain);
+                // ⚠ 2026-12-24 owner：「本周目第十五天，突然只有100配额了」——
+                //   以前配额是「银行」：上周花剩多少就留多少，本周只在上周余额上 +gain。
+                //   第一周把 260 花光后，第二周就只剩 20+80=100 了 ⇒ 「突然只有 100 配额」。
+                //   owner 口径（早期设计稿）：**每周配额 = 200 + 20×周数 + 本周交易额5% + 上周商人10%** ——
+                //   是「本周额度」，每周结算时按公式**重新设定**（上周没用完的不累计）。
+                //   第 1 周 200；第 2 周 220+bonus；第 3 周 240+bonus ……
+                int baseQuota = BaseQuota + WeeklyGrowth * newWeek;
+                int quota = baseQuota + salesBonus + merchantBonus;
+                ModData.SetInt(QuotaKey, quota);
 
                 // 结算完清零本周计数（merchant 的 10% 就是「上一周」的口径）
                 ModData.SetInt(WeekKey, newWeek);
@@ -390,14 +397,15 @@ namespace TraitsProbablyFun
                     ModData.SetInt(TickWeekWeekKey, weekIndex);
                 }
 
-                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：第 " + newWeek + " 周结算 → 配额 +" + gain
-                               + "（固定 " + WeeklyGrowth + " + 交易额5% " + salesBonus + "（封顶 " + cap
-                               + "）+ 上周商人10% " + merchantBonus + "），现有配额 " + GetQuota()
-               + "（配给券余额 " + GetVoucher() + "，信用点 " + Cash() + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：第 " + newWeek + " 周结算 → 本周配额重置为 " + quota
+                               + "（初始 " + BaseQuota + " + 固定增长 " + WeeklyGrowth + "×" + newWeek + "=" + (WeeklyGrowth * newWeek)
+                               + " + 交易额5% " + salesBonus + "（封顶 " + cap
+                               + "）+ 上周商人10% " + merchantBonus + "）；配额 " + GetQuota()
+                               + "（配给券余额 " + GetVoucher() + "，信用点 " + Cash() + "）");
                 try
                 {
                     PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_ration_week_log")
-                        .Replace("{0}", gain.ToString()).Replace("{1}", GetQuota().ToString()), "8f8a6a");
+                        .Replace("{0}", quota.ToString()), "8f8a6a");
                 }
                 catch { }
             }
