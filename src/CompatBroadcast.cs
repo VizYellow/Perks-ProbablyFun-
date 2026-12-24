@@ -11,9 +11,11 @@ namespace TraitsProbablyFun
 {
     /// <summary>
     /// 「状态播报」（工坊 3833026643，PSBroadcast v1.1.6，作者 神父）兼容：
-    /// 把**本模组自己的状态**也播报进去。目前两位提供者（同一套格式）：
+    /// 把**本模组自己的状态**也播报进去。目前两位提供者：
     ///   · 零食成瘾 —— 戒断开始 / 还要几天戒除 / 正在戒断（owner 2026-11-12 定调「并到对方那个模组」）；
     ///   · 吸血鬼 —— 饥渴倒计时 / 血袋存货（玩家 长春牛霸天 2026-11-25：「吸血鬼特质可以兼容一下状态播报嘛」）。
+    ///     2026-12-24 owner：吸血鬼是**单独一行**，行首是它自己的本地化名字（「吸血鬼…」），
+    ///     不能再并进「成瘾：」行——那样玩家看到的标签会变成「成瘾」而不是「吸血鬼」。
     ///
     /// 它为什么看不到我们（反编译 `PSBroadcast.NightReport.AddAddiction`）：
     ///   ```csharp
@@ -125,22 +127,17 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 把**我们自己的状态**并进它那条「成瘾：」行。
+        /// 把**我们自己的状态**写进《状态播报》的行表：
+        ///   · 零食成瘾 → 仍并进原版那条「成瘾：」行（没有就自己补一条），格式照
+        ///     `NightReport.AddAddiction`：`成瘾：A &lt;statusA&gt; · B &lt;statusB&gt;`（`" · "` 分段）、
+        ///     插在 `&lt;/color&gt;` 之前跟原行同色；零食戒断中时把整行提到 Bad；
+        ///   · 吸血鬼 → **单独一行**，行首就是 `Vampire.BroadcastSegment()` 自带的本地化名字
+        ///     （「吸血鬼 饥渴中」/「Vampire: thirsty」），不套「成瘾：」行首。
+        ///     2026-12-24 owner 报「吸血鬼的减价标签显示为成瘾而不是吸血鬼」：根因就是
+        ///     原来把它并进了「成瘾：」行。饥渴时整行用 Bad，否则 Warn。
         ///
-        /// 目前两位提供者（都走同一套格式，` · ` 分段）：
-        ///   · `SnackAddiction.BroadcastSegment()` → 「零食 N天后戒断 / N天后戒除 戒断中」；
-        ///   · `Vampire.BroadcastSegment()`        → 「吸血鬼 N天后饥渴 / 吸血鬼 饥渴中 · 血袋 N」
-        ///     （玩家 长春牛霸天 2026-11-25 提的：吸血鬼也要能兼容状态播报）。
-        ///
-        /// 格式严格照它的写法（反编译 `NightReport.AddAddiction`）：
-        ///   · 多个成瘾状态不同时 → `成瘾：A &lt;statusA&gt; · B &lt;statusB&gt;`（`" · "` 分段）
-        ///     所以我们作为新的一段追加，正好落在它那个分支的语法里；
-        ///   · 状态文案 = `Days(n) + " 戒断中"`，我们也是「X天后戒断」/「X天后戒除 戒断中」同一套；
-        ///   · 颜色在 `&lt;color=#hex&gt;` 里面写，所以我们插在 `&lt;/color&gt;` 之前 → 跟原行同色。
-        ///
-        /// 另外对齐它的颜色逻辑：它是 `Paint(text, 有人正在戒断 ? Bad : Warn)`。
-        /// 只要**任意一位**处于「惩罚态」（零食戒断中 / 吸血鬼饥渴），就把这行提到它那套配色的 Bad（红），
-        /// 不然会出现「正在受罚却整行黄色」的不一致。
+        /// 颜色逻辑对齐原版（`Paint(text, 有人正在戒断 ? Bad : Warn)`）：两条线各自按自己的
+        /// 惩罚态取色，互不连带；配不分配得清看行表里有没有 Panel 专用色。
         /// </summary>
         private static void Merge(List<string> lines)
         {
@@ -148,6 +145,7 @@ namespace TraitsProbablyFun
             {
                 if (lines == null) return;
 
+                // ---------------------------------------------------------- 零食成瘾 → 「成瘾：」行
                 List<string> parts = new List<string>();
                 bool bad = false;
 
@@ -157,50 +155,73 @@ namespace TraitsProbablyFun
                     if (!string.IsNullOrEmpty(s)) parts.Add(s);
                     if (SnackAddiction.InWithdrawal) bad = true;
                 }
-                if (Vampire.Active)
+
+                if (parts.Count > 0)
                 {
-                    string s = Vampire.BroadcastSegment();
-                    if (!string.IsNullOrEmpty(s)) parts.Add(s);
-                    if (Vampire.IsThirsty()) bad = true;   // 饥渴 = 惩罚态（−8% 交易）
-                }
-
-                if (parts.Count == 0) return;
-                string segment = string.Join(" · ", parts.ToArray());
-
-                for (int i = lines.Count - 1; i >= 0; i--)
-                {
-                    string s = lines[i];
-                    if (s == null || s.IndexOf("成瘾：", StringComparison.Ordinal) < 0) continue;
-
-                    int close = s.LastIndexOf("</color>", StringComparison.Ordinal);
-                    if (close > 0) s = s.Substring(0, close) + " · " + segment + s.Substring(close);
-                    else s = s + " · " + segment;
-
-                    lines[i] = bad ? EscalateToBad(s) : s;
-                    DiagSwitch.Log(Plugin.LogTag + " 状态播报：已并入 → " + segment);
-                    return;
-                }
-
-                // 没有现成的「成瘾：」行（玩家没有尼古丁 / 酒精 / 麻醉品成瘾）时自己补一条，
-                // 颜色按它当前的配色表取：惩罚态用 Bad，否则 Warn；分不清配色时按早报（Paper）。
-                bool panel = false;
-                for (int i = 0; i < lines.Count; i++)
-                {
-                    string s = lines[i];
-                    if (string.IsNullOrEmpty(s)) continue;
-                    const string tag = "<color=#";
-                    if (s.StartsWith(tag, StringComparison.Ordinal) && s.Length >= tag.Length + 6
-                        && IsPanelColor(s.Substring(tag.Length, 6)))
+                    string segment = string.Join(" · ", parts.ToArray());
+                    bool merged = false;
+                    for (int i = lines.Count - 1; i >= 0; i--)
                     {
-                        panel = true;
+                        string s = lines[i];
+                        if (s == null || s.IndexOf("成瘾：", StringComparison.Ordinal) < 0) continue;
+
+                        int close = s.LastIndexOf("</color>", StringComparison.Ordinal);
+                        if (close > 0) s = s.Substring(0, close) + " · " + segment + s.Substring(close);
+                        else s = s + " · " + segment;
+
+                        lines[i] = bad ? EscalateToBad(s) : s;
+                        DiagSwitch.Log(Plugin.LogTag + " 状态播报：已并入成瘾行 → " + segment);
+                        merged = true;
                         break;
                     }
+
+                    if (!merged)
+                    {
+                        // 没有现成的「成瘾：」行（玩家没有尼古丁 / 酒精 / 麻醉品成瘾）时自己补一条，
+                        // 颜色按它当前的配色表取：惩罚态用 Bad，否则 Warn；分不清配色时按早报（Paper）。
+                        bool panel = IsPanelReport(lines);
+                        string hex = panel
+                            ? (bad ? PanelBad : PanelWarn)
+                            : (bad ? PaperBad : PaperWarn);
+                        lines.Add("<color=#" + hex + ">成瘾：" + segment + "</color>");
+                        DiagSwitch.Log(Plugin.LogTag + " 状态播报：新增成瘾行 → " + segment
+                                  + "（配色 " + (panel ? "Panel" : "Paper") + "）");
+                    }
                 }
-                string hex = panel
-                    ? (bad ? PanelBad : PanelWarn)
-                    : (bad ? PaperBad : PaperWarn);
-                lines.Add("<color=#" + hex + ">成瘾：" + segment + "</color>");
-                DiagSwitch.Log(Plugin.LogTag + " 状态播报：新增成瘾行 → " + segment + "（配色 " + (panel ? "Panel" : "Paper") + "）");
+
+                // ---------------------------------------------------------- 吸血鬼 → 单独一行
+                // 2026-12-24 owner：「吸血鬼的减价标签显示为成瘾而不是吸血鬼」。
+                // 原来和零食一起塞进「成瘾：」行，玩家看到的行首就是「成瘾：」。
+                // `BroadcastSegment()` 自己已经以本地化的「吸血鬼」开头（zh「吸血鬼 饥渴中」/
+                // en「Vampire: thirsty」），所以这里直接整段成行、不再套「成瘾：」。
+                if (Vampire.Active)
+                {
+                    string vampire = Vampire.BroadcastSegment();
+                    if (!string.IsNullOrEmpty(vampire))
+                    {
+                        bool thirsty = Vampire.IsThirsty();   // 饥渴 = 惩罚态（−8% 交易）
+                        bool panel = IsPanelReport(lines);
+                        string hex = panel
+                            ? (thirsty ? PanelBad : PanelWarn)
+                            : (thirsty ? PaperBad : PaperWarn);
+                        string vampireLine = "<color=#" + hex + ">" + vampire + "</color>";
+                        // 尽量贴在「成瘾：」行下面（有的话），保持同类状态挨在一起；没有就放末尾。
+                        int after = -1;
+                        for (int i = lines.Count - 1; i >= 0; i--)
+                        {
+                            if (lines[i] != null && lines[i].IndexOf("成瘾：", StringComparison.Ordinal) >= 0)
+                            {
+                                after = i;
+                                break;
+                            }
+                        }
+                        if (after >= 0) lines.Insert(after + 1, vampireLine);
+                        else lines.Add(vampireLine);
+                        DiagSwitch.Log(Plugin.LogTag + " 状态播报：新增吸血鬼行 → " + vampire
+                                  + "（配色 " + (panel ? "Panel" : "Paper")
+                                  + (thirsty ? "/Bad" : "/Warn") + "）");
+                    }
+                }
             }
             catch (Exception e)
             {
@@ -208,12 +229,30 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>这张行表用的是 Panel（进阶日历状态栏）配色还是 Paper（早报）配色。</summary>
+        private static bool IsPanelReport(List<string> lines)
+        {
+            if (lines == null) return false;
+            const string tag = "<color=#";
+            for (int i = 0; i < lines.Count; i++)
+            {
+                string s = lines[i];
+                if (string.IsNullOrEmpty(s)) continue;
+                if (s.StartsWith(tag, StringComparison.Ordinal) && s.Length >= tag.Length + 6
+                    && IsPanelColor(s.Substring(tag.Length, 6)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
 
         // ---------------------------------------------------------------- 早报长行排版
         //
         // 2026-12-21 Frost3820：「状态播报回来了，但字小到看瞎眼，字号还改不了」。
-        // 根因：我们把「零食/吸血鬼」那段拼进《状态播报》的「成瘾：」行（见 Merge），
-        // 该行变长 → `StartOfDayUIManager.InitPanel` 的 `UniformizeLogLineSizes`
+        // 根因：我们把「零食/吸血鬼」段拼进《状态播报》的「成瘾：」行或新增行（见 Merge），
+        // 行表变长（吸血鬼另起一行后行数更多）→ `StartOfDayUIManager.InitPanel` 的 `UniformizeLogLineSizes`
         // 会取所有自动字号行的最小值统一设给全部行（最小可到 fontSizeMin=11）→ 整份早报都变成那一行的字号。
         // 0.9.948 的修法是晚 2 帧给早报所有行硬抬一个 22 号下限。
         // 2026-12-22 夕晖：「现在夜间报告字多了直接全糊在一起了，什么都看不到」。

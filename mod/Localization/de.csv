@@ -591,7 +591,7 @@ dsp_option_jackie_ring_len,Jackie: Vanilla-Klingeldauer
 dsp_option_jackie_ring_len_tooltip,"An: Die Klingeldauer ist wieder Vanilla (1-5 s zufällig, Melodie unverändert). Aus: Standard, feste 7 s. Betrifft nur den Klingelton mit Jackie Chan."
 dsp_option_vanessa_off,Vanessa nicht (KI-Mod-Händlerin)
 dsp_option_vanessa_off_tooltip,"An: Die Händlerin für KI-Mods kommt nicht mehr vorbei. Aus: ""Sie sind Millionen"" bringt sie wie gewohnt. Die eigenen Effekte des Perks (z. B. doppelte Augments) bleiben unberührt."
-dsp_vampire_eat_meat,Rohes Fleisch essen
+dsp_vampire_eat_meat,Blut trinken
 dsp_vampire_ate_meat,"Du isst ein Stück rohes Fleisch."
 
 dsp_ration_branch_name,Rationierungs-Nebenstelle

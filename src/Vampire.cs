@@ -289,16 +289,150 @@ namespace TraitsProbablyFun
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 吸血鬼：吃生肉消耗失败 " + e.Message); }
 
-                LastBloodDay = Today;
-                Cover = level;
-                RescanCounters("吃了生肉");
+                ApplyMeatRelief(id, level, "吃了生肉");
                 StoreUIManager.Instance?.Notify(Txt.Get("dsp_vampire_ate_meat"));
-                DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：吃了 " + id + "（等级 " + level + "），可顶 "
-                          + (ThirstDays + level) + " 天（当前日 " + Today + "）");
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 吸血鬼：吃生肉失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 记一次生肉覆盖（等级见 <see cref="MeatLevels"/>）并刷新场上的惩罚标签。
+        /// 右键「吸血」行与「夜食症」自动进食共用这一处——两边都只做「吃掉一件」，
+        /// 计时与重算逻辑不能各写一份（2026-12-24：夜食自动吃生肉时也要走这里）。
+        /// </summary>
+        private static void ApplyMeatRelief(string id, int level, string reason)
+        {
+            LastBloodDay = Today;
+            Cover = level;
+            RescanCounters(reason);
+            DiagSwitch.Log(Plugin.LogTag + " 吸血鬼：" + reason + " " + id + "（等级 " + level + "），可顶 "
+                      + (ThirstDays + level) + " 天（当前日 " + Today + "）");
+        }
+
+        // ---------------------------------------------------------------- 原版夜食症自动吃生肉（2026-12-24）
+        //
+        // 原版**没有**直接的「吃生肉」激活动作：FoodItemDirectory 里四种生肉只设了 FOOD / MEAT /
+        // CALORIE 标签，没有 onActivateSlotItemFunc（整个文件只有 red_beer 有激活回调）；
+        // ItemContextHandler 的「食用」按钮只会调 GameItem.ActivateSlotItem，MayActivate 无回调即 false。
+        // 所以原版自己会消耗玩家生肉的唯一现成路径是「滥食夜游症」
+        // `StartingPerkContent.HandleNightEating()`（PlayerStore.cs:2026 每晚调用）：
+        // 它从自己拥有的带 CALORIE_VALUE_TAG 的物品里随机挑一件，数量>1 就 SetUnitCount(--)，否则 Destroy ——
+        // 完全不经过我们的 EatMeatFromMenu。此前没接这条 ⇒ 夜里吃了生肉，饥渴/−8% 仍在。
+        //
+        // 做法：只在这一个方法 Prefix 拍下「自己的四种生肉各剩几件」，Postfix 对比 ——
+        // 少了的（被 Destroy 或 unitCount 减少）就是它吃的那件，按 MeatLevels 记覆盖。
+        private sealed class NightMeatEntry
+        {
+            public GameItem Item;
+            public int Count;
+            public string Id;
+        }
+
+        [HarmonyPatch(typeof(StartingPerkContent), nameof(StartingPerkContent.HandleNightEating))]
+        internal static class NightEatingPatch
+        {
+            private static void Prefix(out List<NightMeatEntry> __state)
+            {
+                __state = null;
+                if (!Active) return;
+                try
+                {
+                    // 没选夜食症时原版进来就 return：不要每夜白扫一遍全店。
+                    if (!StartingPerk.IsNightEating()) return;
+                    var owned = HiddenStashHelper.GetAllOwnedItemsWithStash();
+                    if (owned == null) return;
+                    var watch = new List<NightMeatEntry>();
+                    for (int i = 0; i < owned.Count; i++)
+                    {
+                        var it = owned[i];
+                        if (it == null || string.IsNullOrEmpty(it.identifier)) continue;
+                        if (!MeatLevels.ContainsKey(it.identifier)) continue;
+                        watch.Add(new NightMeatEntry { Item = it, Count = it.unitCount, Id = it.identifier });
+                    }
+                    if (watch.Count > 0) __state = watch;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：夜食前拍生肉快照失败 " + e.Message);
+                }
+            }
+
+            private static void Postfix(List<NightMeatEntry> __state)
+            {
+                var before = __state;
+                if (before == null || before.Count == 0 || !Active) return;
+                try
+                {
+                    var after = HiddenStashHelper.GetAllOwnedItemsWithStash();
+                    for (int i = 0; i < before.Count; i++)
+                    {
+                        var entry = before[i];
+                        var item = entry.Item;
+                        if (item == null) continue;
+
+                        bool stillOwned = false;
+                        if (after != null)
+                        {
+                            for (int j = 0; j < after.Count; j++)
+                            {
+                                if (ReferenceEquals(after[j], item)) { stillOwned = true; break; }
+                            }
+                        }
+
+                        // 原版只吃一份：还在但 unitCount 少了 = 从堆里拿了一份；不在了 = 整件被吃。
+                        if (stillOwned && item.unitCount >= entry.Count) continue;
+
+                        int level;
+                        if (!MeatLevels.TryGetValue(entry.Id, out level)) continue;
+                        ApplyMeatRelief(entry.Id, level, "夜食自动吃了生肉");
+                        break;   // 一晚只消耗一件（一份）
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：夜食吃生肉对账失败 " + e.Message);
+                }
+            }
+        }
+
+        // 兜底：任何走「激活/使用」格来吃生肉的路（含别的 mod 给生肉挂的食用回调）都要计数。
+        // 原版四种生肉没有 onActivateSlotItemFunc（见上），所以正常情况下这条不会被触发；
+        // 但它没有副作用——只在物品确实是玩家拥有、特质生效的四种生肉之一时记一次覆盖。
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.ActivateSlotItem))]
+        internal static class ActivateMeatPatch
+        {
+            private static void Prefix(GameItem __instance, out int __state)
+            {
+                __state = -1;   // 负数 = 这次不是「玩家拥有的四种生肉」，不跟踪
+                try
+                {
+                    if (!CanEatMeat(__instance)) return;
+                    __state = __instance.unitCount;
+                }
+                catch { __state = -1; }
+            }
+
+            // ⚠ 必须等原方法跑完、确认真的消耗了才记（不能 Prefix 无条件给）：ActivateSlotItem
+            // 在 onActivateSlotItemFunc == null 时只是空调用，直接调用它（别的 mod 的入口）并不会吃。
+            private static void Postfix(GameItem __instance, int __state)
+            {
+                if (__state < 0) return;
+                try
+                {
+                    // 吃掉了（整件销毁 → parentInventory 已断；或从堆里减一 → unitCount 变小）才计数。
+                    bool consumed = __instance.parentInventory == null || __instance.unitCount < __state;
+                    if (!consumed) return;
+                    int level;
+                    if (!MeatLevels.TryGetValue(__instance.identifier, out level)) return;
+                    ApplyMeatRelief(__instance.identifier, level, "使用生肉");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：食用生肉判定失败 " + e.Message);
+                }
             }
         }
 
@@ -419,6 +553,12 @@ namespace TraitsProbablyFun
             if (!Active) return;
             try
             {
+                // 2026-12-24：原版 `OnRemovedFromWeightedArea` / 背包 `onSlotAddItemFunc` 只清
+                // TemporarySelling（且只清 owned）与 TemporaryBuying，**不保证**把我们挂的
+                // dspVampireBuy/Sell 从「已经离开柜台、进了别的容器」的物品上摘掉。
+                // 只扫前后柜台会把这类陈旧标签漏掉：吃完肉后玩家仍能在别处看到「饥渴 (+8%)」。
+                // 先全店摘一遍（不判 Active，专清自家两个 id），再按当前饥渴状态扫柜台重挂。
+                StripPenaltyFeatures();
                 EnsureBackHook();
                 var entry = EmporiumEntry.Instance;
                 if (entry == null) return;

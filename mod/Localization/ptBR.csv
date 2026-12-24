@@ -584,7 +584,7 @@ dsp_option_jackie_ring_len,Jackie: duração do toque original
 dsp_option_jackie_ring_len_tooltip,Ligado: o toque volta aos 1-5 s aleatórios do vanilla (a melodia continua igual). Desligado: 7 s fixos por padrão. Afeta apenas o toque com Jackie Chan.
 dsp_option_vanessa_off,Sem Vanessa (vendedora de mods de IA)
 dsp_option_vanessa_off_tooltip,"Ligado: a comerciante de mods de IA para de aparecer. Desligado: ""They're Millions"" continua a trazer ela como sempre. Os demais efeitos do traço (como os aumentos dobrados) não mudam."
-dsp_vampire_eat_meat,Comer carne crua
+dsp_vampire_eat_meat,Beber sangue
 dsp_vampire_ate_meat,"Você come um pedaço de carne crua."
 
 dsp_ration_branch_name,Filial do racionamento

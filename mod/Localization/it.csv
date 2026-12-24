@@ -584,7 +584,7 @@ dsp_option_jackie_ring_len,Jackie: durata squillo originale
 dsp_option_jackie_ring_len_tooltip,Attivo: lo squillo torna agli 1-5 s casuali del gioco (la melodia resta uguale). Disattivo: 7 s fissi predefiniti. Riguarda solo lo squillo con Jackie Chan.
 dsp_option_vanessa_off,Niente Vanessa (mercante di mod IA)
 dsp_option_vanessa_off_tooltip,"Attivo: la commerciante di mod IA non passa più. Disattivo: ""Sono milioni"" la porta come al solito. Gli altri effetti del perk (come gli aumenti raddoppiati) restano invariati."
-dsp_vampire_eat_meat,Mangia carne cruda
+dsp_vampire_eat_meat,Bevi sangue
 dsp_vampire_ate_meat,"Mangi un pezzo di carne cruda."
 
 dsp_ration_branch_name,Filiale di razionamento

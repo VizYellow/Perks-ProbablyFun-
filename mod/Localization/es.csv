@@ -591,7 +591,7 @@ dsp_option_jackie_ring_len,Jackie: duración del timbre original
 dsp_option_jackie_ring_len_tooltip,Activado: el timbre vuelve a los 1-5 s aleatorios del juego (la melodía no cambia). Desactivado: 7 s fijos por defecto. Solo afecta al timbre con Jackie Chan.
 dsp_option_vanessa_off,Sin Vanessa (vendedora de mods de IA)
 dsp_option_vanessa_off_tooltip,"Activado: la comerciante de mods de IA deja de venir. Desactivado: ""Son millones"" la sigue trayendo como siempre. Los demás efectos del rasgo (como los aumentos duplicados) no cambian."
-dsp_vampire_eat_meat,Comer carne cruda
+dsp_vampire_eat_meat,Beber sangre
 dsp_vampire_ate_meat,"Te comes un trozo de carne cruda."
 
 dsp_ration_branch_name,Sucursal del Economato

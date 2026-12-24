@@ -582,7 +582,7 @@ dsp_option_jackie_ring_len,成龙：电话响铃用原版长度
 dsp_option_jackie_ring_len_tooltip,开启=响铃时长回到原版的 1~5 秒随机（铃声旋律不变）；关闭=默认的 7 秒固定响铃。只影响有「成龙」特性时的电话铃声。
 dsp_option_vanessa_off,不要梵妮莎（AI 模组商人）
 dsp_option_vanessa_off_tooltip,开启=这位卖 AI 模组的商人不再上门；关闭=「百万大军」照常会让她上门。特性本身的改造体翻倍等效果不受影响。
-dsp_vampire_eat_meat,食用生肉
+dsp_vampire_eat_meat,吸血
 dsp_vampire_ate_meat,你吃下了一块生肉。
 
 dsp_ration_branch_name,配给站分站
