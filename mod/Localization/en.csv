@@ -579,7 +579,9 @@ dsp_perk_chooser_title,Reach for the Stars: choose a perk
 dsp_perk_chooser_confirm,Confirm
 dsp_perk_chooser_skip,Skip this week
 dsp_preset_rename_label,Name:
+dsp_option_jackie_ring_len,Jackie: vanilla ring length
 dsp_option_jackie_ring_len_tooltip,On: the ring length goes back to the vanilla 1-5 s random (the melody stays the same). Off: the default fixed 7 s. Only affects the ringtone while you have Jackie Chan.
+dsp_option_vanessa_off,No Vanessa (AI mod merchant)
 dsp_option_vanessa_off_tooltip,On: the AI-mod merchant stops visiting. Off: They're Millions still brings her as usual. The perk's own effects (such as doubled augments) are unaffected.
 dsp_vampire_eat_meat,Eat raw meat
 dsp_vampire_ate_meat,"You eat a piece of raw meat."

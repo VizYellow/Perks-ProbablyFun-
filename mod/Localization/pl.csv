@@ -587,7 +587,9 @@ dsp_perk_chooser_title,Sięgać gwiazd: wybierz cechę
 dsp_perk_chooser_confirm,Potwierdź
 dsp_perk_chooser_skip,Pomiń ten tydzień
 dsp_preset_rename_label,Nazwa:
+dsp_option_jackie_ring_len,Jackie: oryginalna długość dzwonka
 dsp_option_jackie_ring_len_tooltip,Wł.: czas dzwonka wraca do losowych 1-5 s jak w vanilla (melodia bez zmian). Wył.: domyślne stałe 7 s. Dotyczy tylko dzwonka z Jackie Chanem.
+dsp_option_vanessa_off,Bez Vanessy (handlarka modów AI)
 dsp_option_vanessa_off_tooltip,"Wł.: handlarka modów AI przestaje przychodzić. Wył.: ""Są ich miliony"" nadal ją przysyła. Efekty samej cechy (np. podwojone augmentacje) pozostają bez zmian."
 dsp_vampire_eat_meat,Zjedz surowe mięso
 dsp_vampire_ate_meat,"Zjesz kawałek surowego mięsa."

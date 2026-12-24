@@ -580,7 +580,9 @@ dsp_perk_chooser_title,Décrocher les étoiles : choisir un trait
 dsp_perk_chooser_confirm,Confirmer
 dsp_perk_chooser_skip,Passer cette semaine
 dsp_preset_rename_label,Nom :
+dsp_option_jackie_ring_len,Jackie : durée de sonnerie d'origine
 dsp_option_jackie_ring_len_tooltip,Actif : la sonnerie revient aux 1-5 s aleatoires du jeu (melodie inchangee). Inactif : 7 s fixes par defaut. N'affecte que la sonnerie avec Jackie Chan.
+dsp_option_vanessa_off,Pas de Vanessa (marchande de mods IA)
 dsp_option_vanessa_off_tooltip,"Actif : la marchande de mods IA ne passe plus. Inactif : « Ils sont des millions » la fait venir comme d'habitude. Les autres effets du trait (augmentations doublées, etc.) ne changent pas."
 dsp_vampire_eat_meat,Manger de la viande crue
 dsp_vampire_ate_meat,"Vous mangez un morceau de viande crue."

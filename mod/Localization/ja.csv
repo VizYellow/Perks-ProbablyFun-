@@ -587,7 +587,9 @@ dsp_perk_chooser_title,星を掴め：パークを1つ選ぶ
 dsp_perk_chooser_confirm,決定
 dsp_perk_chooser_skip,今週は飛ばす
 dsp_preset_rename_label,名前：
+dsp_option_jackie_ring_len,ジャッキー：呼び出し音はバニラの長さ
 dsp_option_jackie_ring_len_tooltip,オン：呼び出し音の長さがバニラの1～5秒ランダムに戻ります（旋律は変わりません）。オフ：既定の7秒固定。ジャッキー・チェンの通話にのみ影響します。
+dsp_option_vanessa_off,ヴァネッサ不要（AI MOD商人）
 dsp_option_vanessa_off_tooltip,オン：AI MODを売る商人が来なくなります。オフ：「彼らは数百万」は従来どおり彼女が来ます。パーク自体の効果（改造の倍化など）は変わりません。
 dsp_vampire_eat_meat,生肉を食べる
 dsp_vampire_ate_meat,生肉を食べた。

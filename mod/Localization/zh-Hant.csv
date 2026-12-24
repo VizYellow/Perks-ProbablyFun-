@@ -579,7 +579,9 @@ dsp_perk_chooser_title,雄星壯志：選擇一個特質
 dsp_perk_chooser_confirm,確認選擇
 dsp_perk_chooser_skip,跳過本週
 dsp_preset_rename_label,名字：
+dsp_option_jackie_ring_len,成龍：電話響鈴用原版長度
 dsp_option_jackie_ring_len_tooltip,開啟=響鈴時長回到原版的 1~5 秒隨機（鈴聲旋律不變）；關閉=預設的 7 秒固定響鈴。只影響有「成龍」特質時的電話鈴聲。
+dsp_option_vanessa_off,不要梵妮莎（AI 模組商人）
 dsp_option_vanessa_off_tooltip,開啟=這位賣 AI 模組的商人不再上門；關閉=「百萬大軍」照常會來她。特質本身的改造人翻倍等效果不受影響。
 dsp_vampire_eat_meat,食用生肉
 dsp_vampire_ate_meat,你吃下了一塊生肉。
