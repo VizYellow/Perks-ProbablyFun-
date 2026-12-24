@@ -808,5 +808,53 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(Plugin.LogTag + " 吸血鬼：发血袋失败 " + e.Message);
             }
         }
+
+        // ---------------------------------------------------------------- 血袋右键标签（owner 2026-12-24：也得叫「吸血」）
+
+        /// <summary>
+        /// 原版 `ItemContextHandler.SetButtonColor(buttonActivate, …)` 对带 MEDICAL 标签的物品写死
+        /// `handler_btn_consume`（「食用」）；我们给血袋挂了激活回调（饮血）却没有自定义按钮文字。
+        /// owner 口径：吸血鬼时血袋的右键标签也要叫「吸血」→ Postfix 在 buttonActivate 已设好文字和颜色之后，
+        /// 把它换成本 mod 的 `dsp_vampire_eat_meat`（12 语已统一为「吸血 / Drink blood…」）。
+        /// 只在 Vampire.Active 且物品是 blood_bag / blue_blood_bag 时生效，其它物品照原样。
+        /// </summary>
+        [HarmonyPatch(typeof(ItemContextHandler), "SetButtonColor")]
+        internal static class BloodBagLabelPatch
+        {
+            private static AccessTools.FieldRef<ItemContextHandler, RichTextElement> _buttonActivate;
+            private static AccessTools.FieldRef<ItemContextHandler, GameItem> _currentItem;
+
+            private static void Postfix(ItemContextHandler __instance, RichTextElement button, RichTextElement selectedButton, bool isEnabled)
+            {
+                try
+                {
+                    if (!Active || __instance == null || button == null) return;
+                    if (_buttonActivate == null) _buttonActivate = AccessTools.FieldRefAccess<ItemContextHandler, RichTextElement>("buttonActivate");
+                    if (_currentItem == null) _currentItem = AccessTools.FieldRefAccess<ItemContextHandler, GameItem>("currentItem");
+                    if (!ReferenceEquals(button, _buttonActivate(__instance))) return;
+                    var item = _currentItem(__instance);
+                    if (item == null) return;
+                    string id = item.identifier;
+                    if (id != "blood_bag" && id != "blue_blood_bag") return;
+
+                    bool selected = ReferenceEquals(button, selectedButton);
+                    var tr = Traverse.Create(__instance);
+                    RenderHandler.ColorPalette color;
+                    if (isEnabled)
+                        color = selected
+                            ? tr.Field("textSelectColor").GetValue<RenderHandler.ColorPalette>()
+                            : tr.Field("textColor").GetValue<RenderHandler.ColorPalette>();
+                    else
+                        color = selected
+                            ? tr.Field("textSelectDisabledColor").GetValue<RenderHandler.ColorPalette>()
+                            : tr.Field("textDisabledColor").GetValue<RenderHandler.ColorPalette>();
+                    button.SetText(Txt.Get("dsp_vampire_eat_meat"), 10000, color);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 吸血鬼：血袋右键标签替换失败 " + e.Message);
+                }
+            }
+        }
     }
 }
