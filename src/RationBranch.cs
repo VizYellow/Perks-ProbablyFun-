@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -90,78 +90,85 @@ namespace TraitsProbablyFun
             return week * 7 + 1;
         }
 
-        // ---------------------------------------------------------------- 余额读写
+        // ---------------------------------------------------------------- 配额 / 配给券余额（两个东西）
+        //
+        // ⚠ 2026-12-24 owner：「配给站的配额和配给券余额是两个东西」——
+        //   以前我们把「每週配额」直接加进/扣自 `commissaryData.redeemedCredit`（王尔德配给站时是 wildFavor），
+        //   于是分站买东西只动这个合并数：真实的**配给券余额/信用点分文未扣**（玩家「购买时没有扣配给券余额或者信用点」）。
+        //   现在拆开：
+        //     · 配额 = 本 mod 自己的每週购买额度（存档 ModData 键 dsp_ration_quota）：决定「这周还能买多少」，
+        //       初始 200、每周 +20 + 交易额/商人加成；买东西时扣它，配额不够的档位不显示。
+        //     · 配给券余额 = 原版 `commissaryData.redeemedCredit`（配了王尔德配给站时按原口径用 `wildFavor`）：
+        //       真正的**付款**来源——先扣它，不够的部分扣信用点（playerCash）。
+        //     · 信用点 = `PlayerStore.playerCash`。
 
-        /// <summary>当前可用的「配给余额」：配了王尔德配给站就读王尔德的恩惠，否则读配给券余额。</summary>
-        internal static int GetBalance()
+        private const string QuotaKey = "dsp_ration_quota";
+
+        /// <summary>本周还剩多少「食品配额」（每週购买额度）——本 mod 自己的计数，不动配给券余额。</summary>
+        internal static int GetQuota()
+        {
+            try
+            {
+                int v = ModData.GetInt(QuotaKey, 0);
+                return v > 0 ? v : 0;
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>真正的「配给券余额」：王尔德配给站生效时按原口径读 wildFavor，否则读 redeemedCredit。</summary>
+        internal static int GetVoucher()
         {
             try
             {
                 var store = PlayerStore.Instance;
                 if (store == null) return 0;
-                if (StartingOptions.Has(StartingOptions.PerkWildRation)) return store.wildFavor;
-                return store.commissaryData != null ? store.commissaryData.redeemedCredit : 0;
+                if (StartingOptions.Has(StartingOptions.PerkWildRation)) return Math.Max(0, store.wildFavor);
+                return store.commissaryData != null ? Math.Max(0, store.commissaryData.redeemedCredit) : 0;
             }
             catch { return 0; }
         }
 
-        /// <summary>
-        /// 「余额是否读得回来」的严格版本（2026-12-22 技术债 MD-01/MD-02）：后端没就绪时返回 false。
-        ///
-        /// ⚠ 为什么不能直接用 `GetBalance()` 判断「够不够 / 有没有到账」：
-        ///   `GetBalance()` 在 `PlayerStore` 缺失、或 `commissaryData == null`（未配王尔德配给站时）
-        ///   **会静默返回 0** —— 拿它当「余额是 0」，就会把「读不到」误判成「配额不足」而多发；
-        ///   而同一时刻 `AddBalance` 也是静默 no-op，于是「以为发了、其实没发」。
-        ///   所以发放/补足这类**写账动作**必须先过这一关：读得回来才发，发完再读回来核对差额。
-        /// 读的字段与 `GetBalance()` 完全一致（王尔德配给站读 `wildFavor`，否则读 `redeemedCredit`）。
-        /// </summary>
-        private static bool TryGetBalance(out int balance)
-        {
-            balance = 0;
-            try
-            {
-                var store = PlayerStore.Instance;
-                if (store == null) return false;
-                if (StartingOptions.Has(StartingOptions.PerkWildRation))
-                {
-                    balance = store.wildFavor;
-                    return true;
-                }
-                if (store.commissaryData == null) return false;
-                balance = store.commissaryData.redeemedCredit;
-                return true;
-            }
-            catch { balance = 0; return false; }
-        }
-
-        /// <summary>扣余额（先扣配给余额，不足部分由调用方从信用点补）。返回实际扣掉的余额。</summary>
-        internal static int SpendBalance(int want)
+        /// <summary>扣配额（只动我们自己的每週额度；付钱另做）。返回实际扣掉的配额。</summary>
+        internal static int SpendQuota(int want)
         {
             try
             {
-                var store = PlayerStore.Instance;
-                if (store == null || want <= 0) return 0;
-                int have = GetBalance();
+                if (want <= 0) return 0;
+                int have = GetQuota();
                 int take = Math.Min(have, want);
                 if (take <= 0) return 0;
-                if (StartingOptions.Has(StartingOptions.PerkWildRation)) store.wildFavor -= take;
-                else store.commissaryData.redeemedCredit -= take;
+                ModData.SetInt(QuotaKey, have - take);
                 return take;
             }
             catch { return 0; }
         }
 
-        private static void AddBalance(int amount)
+        private static void AddQuota(int amount)
         {
             try
             {
                 if (amount <= 0) return;
-                var store = PlayerStore.Instance;
-                if (store == null) return;
-                if (StartingOptions.Has(StartingOptions.PerkWildRation)) store.wildFavor += amount;
-                else if (store.commissaryData != null) store.commissaryData.redeemedCredit += amount;
+                ModData.SetInt(QuotaKey, GetQuota() + amount);
             }
             catch { }
+        }
+
+        /// <summary>从「配给券余额」里扣（不足的由调用方从信用点补）。返回扣掉的券额。</summary>
+        internal static int SpendVoucher(int want)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null || want <= 0) return 0;
+                int have = GetVoucher();
+                int take = Math.Min(have, want);
+                if (take <= 0) return 0;
+                if (StartingOptions.Has(StartingOptions.PerkWildRation)) store.wildFavor -= take;
+                else if (store.commissaryData != null) store.commissaryData.redeemedCredit -= take;
+                else return 0;
+                return take;
+            }
+            catch { return 0; }
         }
 
         private static int Cash()
@@ -171,16 +178,13 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 这一档在对话里能不能买：**只看配给配额，配额 ≥ 金额才显示/可选**。
-        /// ⚠ 2026-12-20 owner：「配给站分站在配额不足的情况下仍然显示50/100信用点选项」——
-        ///   旧口径 `GetBalance() + Cash() >= amount` 让配额只有 20、现金很多的玩家也看到 50/100/200/500，
-        ///   等于把「用信用点补差」当成了默认卖法。现在改成只认配额，配额不足就不出现大额档。
-        ///   实际扣款仍走 `SpendBalance`（先扣配额）；正常路径下这里保证余额 ≥ 金额，所以
-        ///   `Buy` 里「配额不够的部分扣现金」只剩显示后余额被别的东西改动的兜底，正常不会走到。
+        /// 这一档在对话里能不能买：
+        ///   ① 配额 ≥ 金额（配额不够不显示大档，owner 2026-12-20 口径）；
+        ///   ② 配给券余额 + 信用点 ≥ 金额（付得起——付款先扣券余额，不足用信用点）。
         /// </summary>
         internal static bool CanAfford(int amount)
         {
-            try { return amount > 0 && GetBalance() >= amount; }
+            try { return amount > 0 && GetQuota() >= amount && GetVoucher() + Cash() >= amount; }
             catch { return false; }
         }
 
@@ -233,7 +237,7 @@ namespace TraitsProbablyFun
                 {
                     SpawnCourier(week);
                     DiagSwitch.Log(Plugin.LogTag + " 配给站分站：[" + reason + "] 第 " + day
-                              + " 天（本周一 " + monday + "）已补排送货员（配额 " + GetBalance() + "）");
+                              + " 天（本周一 " + monday + "）已补排送货员（配额 " + GetQuota() + "）");
                 }
 
                 bool sundayDue = day >= monday + 6;
@@ -303,93 +307,35 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 开局初始化（一次性，存档标记幂等）。
-        /// 2026-12-22 owner：按公式「初始 200，每周 +20」——开局发 200，
-        /// 并把当前周记成已结算，避免首周再叠 +20（否则新档一开就是 220）。
-        /// 老存档（0.9.953 及以前 InitKey 已置、开局没拿到 200）的余额用 BaseTopUpKey 一次性补到 200。
-        ///
-        /// ⚠ 2026-12-22 技术债 MD-01 / MD-02 修（原实现在本函数 :289 / :303「**先落账、后发放**」）：
-        ///   · MD-01（新档）：旧顺序是 `SetBool(InitKey,true)` → `AddBalance(200)`。发放其实会失败：
-        ///     `PlayerStore` 未就绪、或没配王尔德配给站时 `commissaryData == null` 让 `AddBalance` 静默 no-op；
-        ///     而标记已经写死 ⇒ **这 200 永久不发**。另外 `station == null` 时 `TickWeekWeekKey` 没记，
-        ///     下一个时机 `TickWeek` 会把首周当「没结算过」再叠 +20，日志却照样宣称「本周不再叠 +20」（谎报）。
-        ///   · MD-02（老档补足）：同样是 `SetBool(BaseTopUpKey,true)` 在 `GetBalance()` 之前。
-        ///     `GetBalance()` 后端缺失时**假装返回 0** ⇒ 判「不足 200」→ 可能多发；
-        ///     `AddBalance` 又静默 no-op ⇒ 补足永久丢失。
-        ///   现在统一口径：**先做可失败的事（发放），把余额读回来核对差额，确认到账才写「已完成」键**；
-        ///   `StoreStation.Instance` 或余额后端任一未就绪，**一个键都不落**，等下一个时机（开门/读档/换日）重试。
-        ///   写键之后也读回校验，日志只报实际观察到的状态（不再无条件宣称「本周不再叠」）。
+        /// 2026-12-24：配额改成 ModData 自己的键（QuotaKey），不再加进配给券余额。
+        ///   · 新档 / 旧版（把配额混进 redeemedCredit 的版本）第一次到这里：配额设成 200，并记本周已结算（首周不再 +20）。
+        ///   · 老存档：旧版留在 redeemedCredit/wildFavor 里的数原样保留 —— 那现在是「配给券余额」，归玩家自己花。
         /// </summary>
         internal static void EnsureInit()
         {
             try
             {
                 if (!Active) return;
-
-                // 环境就绪检查（MD-01/MD-02 的前提）：这几项缺任一，发放必然落空、周键也没地方记。
-                // 这里直接返回、不落任何「已完成」键 → 下一次 EnsureScheduled 会再试一遍。
                 var station = StoreStation.Instance;
                 if (station == null) return;
-                int balance;
-                if (!TryGetBalance(out balance)) return;
 
-                if (!ModData.GetBool(InitKey, false))
+                int stored = ModData.GetInt(QuotaKey, int.MinValue);
+                if (stored != int.MinValue) return;   // 已有配额键（这个档已经初始化过）
+
+                ModData.SetInt(QuotaKey, BaseQuota);
+                int after = ModData.GetInt(QuotaKey, int.MinValue);
+                if (after != BaseQuota)
                 {
-                    // ① 先发放，② 再读回核对，③ 确认到账才记账（顺序不许倒过来）。
-                    AddBalance(BaseQuota);
-                    int after;
-                    bool readBack = TryGetBalance(out after);
-                    if (!readBack) after = balance;      // 读不回来就别把日志显示成 0（那是「没读到」不是「余额为 0」）
-                    if (!readBack || after - balance < BaseQuota)
-                    {
-                        // 没发到位：**不写 InitKey**，留给下一次重试（宁可重试，也不要「永久不发」）。
-                        DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额发放未到账（余额 " + balance + " → " + after
-                                       + "，应 +" + BaseQuota + "），本次不记账，下次时机重试");
-                        return;
-                    }
-
-                    int week = WeekIndex(station.dayCounter);
-                    ModData.SetInt(TickWeekWeekKey, week);
-                    bool weekMarked = ModData.GetInt(TickWeekWeekKey, int.MinValue) == week;
-                    ModData.SetBool(InitKey, true);
-                    bool initMarked = ModData.GetBool(InitKey, false);
-
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额 " + balance + " → " + after
-                                   + "（+" + (after - balance) + "）"
-                                   + (weekMarked
-                                       ? "，第 " + week + " 周已记为已结算（本周不再叠 +" + WeeklyGrowth + "）"
-                                       : "，⚠ 第 " + week + " 周结算键写入失败：本周可能再叠 +" + WeeklyGrowth)
-                                   + (initMarked ? "" : "，⚠ 开局标记写入失败：下次可能重复发放"));
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额写入未确认（读回 " + after + "），下次时机重试");
                     return;
                 }
 
-                // 老档迁移：0.9.953 的档开局只有 20，补足到 200（只做一次；已超过 200 的不动）。
-                if (ModData.GetBool(BaseTopUpKey, false)) return;
-                if (balance >= BaseQuota)
-                {
-                    // 「无需补足」不涉及发放，可以直接记账（这一步失败也只是下次再判一次，无副作用）。
-                    ModData.SetBool(BaseTopUpKey, true);
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：老档配额已 ≥ " + BaseQuota
-                                   + "（" + balance + "），无需补足");
-                    return;
-                }
-
-                int delta = BaseQuota - balance;
-                AddBalance(delta);
-                int topped;
-                bool toppedReadBack = TryGetBalance(out topped);
-                if (!toppedReadBack) topped = balance;
-                if (!toppedReadBack || topped - balance < delta)
-                {
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：老档补足未到账（余额 " + balance + " → " + topped
-                                   + "，应 +" + delta + "），本次不记账，下次时机重试");
-                    return;
-                }
-
-                ModData.SetBool(BaseTopUpKey, true);
-                bool topUpMarked = ModData.GetBool(BaseTopUpKey, false);
-                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：老档初始配额 " + balance + " → " + topped
-                               + "（按公式补足 " + delta + "，一次性）"
-                               + (topUpMarked ? "" : "，⚠ 补足标记写入失败：下次可能重复补足"));
+                int week = WeekIndex(station.dayCounter);
+                ModData.SetInt(TickWeekWeekKey, week);
+                ModData.SetBool(InitKey, true);
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：开局配额 → " + after
+                               + "（配额与配给券余额是两回事；配给券余额 " + GetVoucher() + "）"
+                               + "，第 " + week + " 周已记为已结算（本周不再叠 +" + WeeklyGrowth + "）");
             }
             catch { }
         }
@@ -430,7 +376,7 @@ namespace TraitsProbablyFun
                 int merchantBonus = (int)Math.Round(merchant * MerchantShare);
 
                 int gain = WeeklyGrowth + salesBonus + merchantBonus;
-                AddBalance(gain);
+                AddQuota(gain);
 
                 // 结算完清零本周计数（merchant 的 10% 就是「上一周」的口径）
                 ModData.SetInt(WeekKey, newWeek);
@@ -444,11 +390,12 @@ namespace TraitsProbablyFun
 
                 DiagSwitch.Log(Plugin.LogTag + " 配给站分站：第 " + newWeek + " 周结算 → 配额 +" + gain
                                + "（固定 " + WeeklyGrowth + " + 交易额5% " + salesBonus + "（封顶 " + cap
-                               + "）+ 上周商人10% " + merchantBonus + "），现有 " + GetBalance());
+                               + "）+ 上周商人10% " + merchantBonus + "），现有配额 " + GetQuota()
+               + "（配给券余额 " + GetVoucher() + "，信用点 " + Cash() + "）");
                 try
                 {
                     PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_ration_week_log")
-                        .Replace("{0}", gain.ToString()).Replace("{1}", GetBalance().ToString()), "8f8a6a");
+                        .Replace("{0}", gain.ToString()).Replace("{1}", GetQuota().ToString()), "8f8a6a");
                 }
                 catch { }
             }
@@ -494,7 +441,7 @@ namespace TraitsProbablyFun
                 if (client == null) return;
                 store.storeClientManager.AddNextClient(client);
                 ModData.SetInt(MondayDayKey, station.dayCounter);
-                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周一，送货员排到队首（配额 " + GetBalance() + "）");
+                DiagSwitch.Log(Plugin.LogTag + " 配给站分站：周一，送货员排到队首（配额 " + GetQuota() + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：派送货员失败 " + e.Message); }
         }
@@ -562,7 +509,7 @@ namespace TraitsProbablyFun
         ///   `plainText`（DialogUIManager.cs:556），所以第一次问候会停在建对象时那笔（如 20）。
         ///   现在给 `ask` 挂 `startAction`：原版 `StartDialogue`（DialogUIManager.cs:275-290）与
         ///   `ContinueConversation`（:427-446）都在读 `plainText` 之前执行它，我们就在这里按**此刻**的
-        ///   `GetBalance()` 重写问候语并按当前余额重建档位 —— 第一次对话和后续每一轮都不会再是旧数。
+        ///   `GetQuota()` 重写问候语并按当前余额重建档位 —— 第一次对话和后续每一轮都不会再是旧数。
         /// </summary>
         private static void AttachDeliveryDialogue(StoreClient client, bool firstRound)
         {
@@ -583,9 +530,9 @@ namespace TraitsProbablyFun
             try
             {
                 if (client == null || ask == null) return;
-                int balance = GetBalance();
+                int quota = GetQuota();
                 string head = Txt.Get(firstRound ? "dsp_ration_courier_hello" : "dsp_ration_courier_again")
-                                   .Replace("{0}", balance.ToString());
+                                   .Replace("{0}", quota.ToString());
                 ask.SetText(client.displayName, head);
 
                 // 档位必须每次按当前余额重算：旧的一批是建造时按旧余额筛出来的，直接清掉。
@@ -612,9 +559,9 @@ namespace TraitsProbablyFun
                 // 「XX 点」= 剩余余额（仅在余额 < 500 时出现，owner 2026-12-07 口径）
                 // ⚠ 2026-12-17 修：**余额正好等于某一档时要跳过**，否则余额 100 会同时出现
                 //   「100」和「100 点」两条一模一样的选项（玩家会以为是 bug，也确实多余）。
-                if (balance > 0 && balance < 500 && !IsFixedAmount(balance))
+                if (quota > 0 && quota < 500 && !IsFixedAmount(quota))
                 {
-                    AddAmountChoice(client, ask, balance);
+                    AddAmountChoice(client, ask, quota);
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：刷新送货对话失败 " + e.Message); }
@@ -641,28 +588,44 @@ namespace TraitsProbablyFun
             catch { }
         }
 
-        /// <summary>买下 amount：扣配额（不足部分兜底从信用点补）→ 给价值 1.25× 的食物 → 还有配额就问「还有需要吗」。</summary>
+        /// <summary>
+        /// 买下 amount：**扣配额**（每週额度）→ **付钱**（先扣配给券余额，不足的从信用点补）→ 给价值 1.25× 的食物
+        /// → 还有买得起的档就问「还有需要吗」。
+        /// 2026-12-24 owner：配额与配给券余额是两个东西——配额只是「这周还能买多少」，钱从券余额/信用点真扣。
+        /// </summary>
         private static void Buy(StoreClient client, int amount, Dialogue clicked)
         {
             try
             {
-                int beforeBalance = GetBalance();
-                int beforeCash = Cash();
-                int tookBalance = SpendBalance(amount);
-                int rest = amount - tookBalance;
-                if (rest > 0)
+                int quotaBefore = GetQuota();
+                int voucherBefore = GetVoucher();
+                int cashBefore = Cash();
+
+                int tookQuota = SpendQuota(amount);
+                if (tookQuota < amount)
+                {
+                    // 进到这里只可能是显示后配额被别的东西改了：按能买的额度放回去，不发货（不白送）。
+                    if (tookQuota > 0) AddQuota(tookQuota);
+                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：购买中止，配额不足（要 " + amount + "，现有 " + quotaBefore + "）");
+                    return;
+                }
+
+                int paidVoucher = SpendVoucher(amount);
+                int paidCash = amount - paidVoucher;
+                if (paidCash > 0)
                 {
                     var store = PlayerStore.Instance;
-                    if (store != null) store.playerCash -= rest;
+                    if (store != null) store.playerCash -= paidCash;
                 }
 
                 int targetValue = (int)Math.Round(amount / DeliveryPrice);   // = amount × 1.25
                 int given = GiveFood(targetValue);
 
                 DiagSwitch.Log(Plugin.LogTag + " 配给站分站：购买 amount=" + amount
-                               + " 配额 " + beforeBalance + "→" + GetBalance()
-                               + " 现金 " + beforeCash + "→" + Cash()
-                               + "（扣余额 " + tookBalance + " + 现金 " + rest + "）"
+                               + " 配额 " + quotaBefore + "→" + GetQuota()
+                               + " 配给券余额 " + voucherBefore + "→" + GetVoucher()
+                               + "（券 " + paidVoucher + " + 信用点 " + paidCash + "）"
+                               + " 现金 " + cashBefore + "→" + Cash()
                                + " 目标价值 " + targetValue + " 实给 " + given);
 
                 // 还有配额就再问一轮（owner：「还有需要吗」→ 回到同一组选项）。
@@ -674,7 +637,7 @@ namespace TraitsProbablyFun
                 //     点档位 → Buy（扣钱发货 + 挂链）→ currentDialog = next → ContinueConversation → next.nextDialogue = 新 ask
                 //   ⇐ 这才是原版「一句接一句」的口径（同 `DistributorSuppliers` 的多轮下单对话）。
                 //   不可再买时**什么都不挂**，原版沿 null 走 EndConversation，自然收尾（不用手动 CurrentClientLeave）。
-                // 下一轮是否挂出：只看还有没有买得起的档（CanAfford 现在只认配额）。没有就让它自然收尾。
+                // 下一轮是否挂出：看还有没有买得起的档（CanAfford = 配额够 + 券余额/信用点够付）。没有就让它自然收尾。
                 if (HasAnyAffordable())
                 {
                     AttachDeliveryDialogue(client, false);      // 重建出一份新的 ask，赋到 client.mainDialogue
@@ -707,7 +670,7 @@ namespace TraitsProbablyFun
         private static bool HasAnyAffordable()
         {
             for (int i = 0; i < Amounts.Length; i++) if (CanAfford(Amounts[i])) return true;
-            int b = GetBalance();
+            int b = GetQuota();
             return b > 0 && b < 500 && CanAfford(b);
         }
 
