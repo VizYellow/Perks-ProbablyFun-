@@ -12,8 +12,8 @@ namespace TraitsProbablyFun
     ///   · 获得当天写入 ModData `dsp_protective_amnesia_start_day`（StoreStation.dayCounter）。
     ///   · 每天 `PlayerStore.BeginDay` Postfix 掷一次；`dsp_protective_amnesia_last_roll_day` 记「今天已掷」，
     ///     同一存档同一天重复进入 BeginDay 也不会多掷（这条会落盘，读回当天也不会重摇）。
-    ///     当天概率 = 5 + (today - start)（已过天数取 0 起、封顶 100）→ `RNG.Roll(int percent)`。
-    ///     注意：开局特质在第一次 BeginDay 跑到时 dayCounter 已是 2（已过 1 天），所以首掷是 6%（见报告）。
+    ///     当天概率 = 5 + (today - start - 1)（BeginDay 时 dayCounter 已 ++，首掷＝第 1 晚的 5%；封顶 100）
+    ///     → `RNG.Roll(int percent)`。
     ///   · 命中：先按当前 `PlayerStore.Instance.startingPerks` 顺序找到自己的下标，记下 index+1 的 id
     ///     （**必须在删自己之前记**，删完下标会前移），`StartingPerk.RemovePerk("dsp_protective_amnesia")`，
     ///     若下一个存在且不是自己，再 `StartingPerk.RemovePerk(nextId)`；没有下一个就只删自己。
