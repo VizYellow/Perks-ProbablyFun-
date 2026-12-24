@@ -177,13 +177,16 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 这一档在对话里能不能买：
-        ///   ① 配额 ≥ 金额（配额不够不显示大档，owner 2026-12-20 口径）；
-        ///   ② 配给券余额 + 信用点 ≥ 金额（付得起——付款先扣券余额，不足用信用点）。
+        /// 这一档在对话里能不能买：**只看本周配额 ≥ 金额**（owner 2026-12-24 定稿）：
+        ///   「余额不够的话，也应该显示所有的配额够的选项，就算配给券余额和信用点不够也要显示，
+        ///     只要本周额度够就都显示。」
+        ///   以前加了 `配给券余额 + 现金 ≥ 金额` 的付款条件 → 钱不够时 50/100 等档位整条消失，
+        ///   而「剩余配额」档（260 之类）却不查付款条件照样出现 → 看起来自相矛盾。
+        ///   现在显示/可选只跟配额走；钱不够时照样能买，付款尽量扣券余额，剩下的记在信用点上（可为负）。
         /// </summary>
         internal static bool CanAfford(int amount)
         {
-            try { return amount > 0 && GetQuota() >= amount && GetVoucher() + Cash() >= amount; }
+            try { return amount > 0 && GetQuota() >= amount; }
             catch { return false; }
         }
 
@@ -775,16 +778,32 @@ namespace TraitsProbablyFun
                 string[] pool = target <= 125 ? LowPool
                               : target <= 250 ? Concat(LowPool, MidPool)
                               : Concat(LowPool, MidPool, HighPool);
-                string best = null; int bestV = -1;
+                // 2026-12-24 owner：「出来的物品没有随机性啊！100/200/50 那几档都没有随机性，一定要随机选」——
+                //   旧实现是「选得下的里面挑**价值最大**的那件」，于是每一档每次都是同一串物品（完全确定）。
+                //   现在：在所有「放得下(v ≤ remain)」的条目里**按价值加权随机**挑一件（大的更容易中，小的也能中）；
+                //   实在没有放得下的才退到最小的那件（轻微超一点，和以前一样）。
+                var fits = new List<string>();
+                int total = 0;
                 string smallest = null; int smallV = int.MaxValue;
                 for (int i = 0; i < pool.Length; i++)
                 {
                     int v = ValueOf(pool[i]);
                     if (v <= 0) continue;
-                    if (v <= remain && v > bestV) { best = pool[i]; bestV = v; }
+                    if (v <= remain) { fits.Add(pool[i]); total += v; }
                     if (v < smallV) { smallest = pool[i]; smallV = v; }
                 }
-                return best ?? smallest;
+                if (fits.Count > 0 && total > 0)
+                {
+                    int roll = UnityEngine.Random.Range(0, total);   // [0, total)
+                    for (int i = 0; i < fits.Count; i++)
+                    {
+                        int v = ValueOf(fits[i]);
+                        if (roll < v) return fits[i];
+                        roll -= v;
+                    }
+                    return fits[fits.Count - 1];
+                }
+                return smallest;
             }
             catch { return null; }
         }
