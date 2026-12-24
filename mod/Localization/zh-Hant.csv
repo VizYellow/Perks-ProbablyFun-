@@ -685,3 +685,8 @@ dsp_option_scav_drone_auto,拾荒無人機：自動拾荒
 dsp_option_scav_drone_auto_tooltip,開啟=在垃圾傾倒場按下面的間隔自動拾荒並壓塊，壓好的塊直接放手上；關閉=無人機完全不動（壓塊也不做）。
 dsp_option_scav_drone_interval,拾荒無人機間隔（秒）
 dsp_option_scav_drone_interval_tooltip,自動拾荒的間隔秒數（1~30，預設 5）。間隔太短會頻繁觸發，消耗拾荒次數。
+dsp_fracture_name,骨折
+dsp_fracture_description,無法進行夜間活動。\n14天後，移除這一特質。
+dsp_fracture_days_description,無法進行夜間活動。\n{0}天後，移除這一特質。
+dsp_protective_amnesia_name,保護性失憶
+dsp_protective_amnesia_description,每天有5%的機率移除這一特質和特質清單中的下一個特質。機率逐日遞增1%。

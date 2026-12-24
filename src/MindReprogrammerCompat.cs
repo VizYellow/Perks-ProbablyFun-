@@ -248,7 +248,7 @@ namespace TraitsProbablyFun
         ///   · 未知 perkId 一律不动（默认 return）；
         ///   · 回滚函数本身不判 `Active`（此刻它一定是 false，判了就白写）。
         /// </summary>
-        private static void RunRemovalRollbacks(string perkId)
+        internal static void RunRemovalRollbacks(string perkId)
         {
             if (string.Equals(perkId, StartingOptions.PerkVampire, StringComparison.Ordinal))
             {

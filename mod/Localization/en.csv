@@ -685,3 +685,8 @@ dsp_option_scav_drone_auto,Scavenger Drone: auto-scavenge
 dsp_option_scav_drone_auto_tooltip,"On = automatically scavenge and compact at the dumping ground at the interval below, with pressed blocks going straight into your hands. Off = the drone does nothing (no compaction either)."
 dsp_option_scav_drone_interval,Scavenger Drone interval (seconds)
 dsp_option_scav_drone_interval_tooltip,"Seconds between auto-scavenges (1-30, default 5). Too short an interval triggers often and burns scavenge uses."
+dsp_fracture_name,Grounded
+dsp_fracture_description,You cannot take part in after-hours activities.\nThis trait is removed after 14 days.
+dsp_fracture_days_description,You cannot take part in after-hours activities.\nThis trait is removed after {0} days.
+dsp_protective_amnesia_name,"Out of Sight, Out of Mind"
+dsp_protective_amnesia_description,"Each day, there is a 5% chance to remove this trait and the next trait in your trait list. The chance increases by 1% each day."

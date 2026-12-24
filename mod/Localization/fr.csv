@@ -686,3 +686,8 @@ dsp_option_scav_drone_auto,Drone de récupération : fouille automatique
 dsp_option_scav_drone_auto_tooltip,Activé = fouille et compacte automatiquement la décharge à l'intervalle ci-dessous ; les blocs compactés vont directement dans les mains. Désactivé = la drone ne fait rien (pas de compactage non plus).
 dsp_option_scav_drone_interval,Drone de récupération : intervalle (secondes)
 dsp_option_scav_drone_interval_tooltip,"Secondes entre deux fouilles automatiques (1-30, par défaut 5). Un intervalle trop court déclenche souvent et consomme des fouilles."
+dsp_fracture_name,Os pété
+dsp_fracture_description,Vous ne pouvez pas faire de sortie nocturne après la fermeture.\nCe trait est retiré dans 14 jours.
+dsp_fracture_days_description,Vous ne pouvez pas faire de sortie nocturne après la fermeture.\nCe trait est retiré dans {0} jours.
+dsp_protective_amnesia_name,Amnésie sélective
+dsp_protective_amnesia_description,"Chaque jour, vous avez 5 % de chances de retirer ce trait et le trait suivant dans la liste des traits. Ce taux augmente de 1 % chaque jour."

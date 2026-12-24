@@ -693,3 +693,8 @@ dsp_option_scav_drone_auto,Schrottdrohne: automatisches Sammeln
 dsp_option_scav_drone_auto_tooltip,An = sammelt und presst auf der Müllhalde im unten eingestellten Intervall; gepresste Blöcke gehen direkt in die Hände. Aus = die Drohne tut nichts (auch kein Pressen).
 dsp_option_scav_drone_interval,Schrottdrohne: Intervall (Sekunden)
 dsp_option_scav_drone_interval_tooltip,"Sekunden zwischen den automatischen Sammelvorgängen (1-30, Standard 5). Zu kurz löst häufig aus und verbraucht Sammelversuche."
+dsp_fracture_name,Hals- und Beinbruch
+dsp_fracture_description,Du kannst nach Feierabend nicht mehr ausgehen.\nNach 14 Tagen wird dieses Merkmal entfernt.
+dsp_fracture_days_description,Du kannst nach Feierabend nicht mehr ausgehen.\nNach {0} Tagen wird dieses Merkmal entfernt.
+dsp_protective_amnesia_name,Schwamm drüber
+dsp_protective_amnesia_description,"Jeden Tag besteht eine 5%ige Chance, dieses Merkmal und das nächste Merkmal in deiner Merkmalsliste zu entfernen. Die Chance steigt täglich um 1%."

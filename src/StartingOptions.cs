@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -217,6 +217,12 @@ namespace TraitsProbablyFun
         /// <summary>特权：-3（花 3 点，POSITIVE 绿框）。开局 +30 上层区/治安部声望；每点上层区声望房租/购房费用 -0.33%（1/300），每点治安部声望证据/调查进度获得 -0.33%（见 Privilege.cs；2026-12-21 晚削弱）。</summary>
         public const string PerkPrivilege = "dsp_privilege";
 
+        // ---- owner 2026-12-24 两条新特质 ----
+        /// <summary>骨折：+1（送 1 点，NEGATIVE 红框）→ cost = -1。无法进行夜间活动，14 天后移除（见 Fracture.cs）。</summary>
+        public const string PerkFracture = "dsp_fracture";
+        /// <summary>保护性失忆：-1（花 1 点，POSITIVE 绿框）→ cost = 1。每天 5% 起、逐日 +1%，命中移除自己与列表中下一个（见 ProtectiveAmnesia.cs）。</summary>
+        public const string PerkProtectiveAmnesia = "dsp_protective_amnesia";
+
         public static readonly string[] PerkIds =
         {
             PerkHawaiiTraining, PerkPaidTraining,
@@ -261,6 +267,8 @@ namespace TraitsProbablyFun
             PerkQuitGambling, PerkCurator, PerkKickTheMonkey,
             // owner 2026-12-21：特权（-3，绿）
             PerkPrivilege,
+            // owner 2026-12-24：骨折（+1，红）/ 保护性失忆（-1，绿）
+            PerkFracture, PerkProtectiveAmnesia,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -742,6 +750,12 @@ namespace TraitsProbablyFun
             // 特权：-3（花 3 点、绿框）→ cost = 3。开局 +30 上层区 / +30 治安部声望；声望按每点 -0.33% 折房租/购房费
             // 与证据/调查进度获得（见 Privilege.cs；只用运行时读取口，没有持久改 rentValue）。
             AddPerk(PerkPrivilege, 3, StartingPerk.StartingPerkType.POSITIVE);
+            // 骨折：+1（红，送 1 点）→ cost = -1；无法夜间活动，满 14 天后移除。
+            // 描述 provider 现算：激活时走 dsp_fracture_days_description（{0}=剩余天数），否则静态文案。
+            AddPerk(PerkFracture, -1, StartingPerk.StartingPerkType.NEGATIVE,
+                description: () => Fracture.Describe());
+            // 保护性失忆：-1（绿，花 1 点）→ cost = 1；每天 5% + 已过天数 × 1% 移除自己与列表中下一个。
+            AddPerk(PerkProtectiveAmnesia, 1, StartingPerk.StartingPerkType.POSITIVE);
             Speculator.ResetSession();
             HarshBargain.ResetSession();
             Silvertongue.ResetSession();
@@ -920,6 +934,10 @@ namespace TraitsProbablyFun
                 if (Has(PerkSnakeOil)) SnakeOil.OnNewGame();          // 蛇油：20 瓶淀粉级梦尘
             // 80天环游地球：第 80 天开局 + 1000 信用点 + 全派系 +15 + 排一周事件
             if (Has(PerkAroundWorld80)) AroundTheWorld80.ApplyAtNewGame();
+            // 骨折 / 保护性失忆：必须放在 80 天环游地球之后记开始日 —— 它会把 dayCounter 拨到 80，
+            // 若先记成开局第 1 天，倒计时会直接过期、失忆概率直接封顶。此时 dayCounter 已是本局真正起始日。
+            if (Has(PerkFracture)) Fracture.MarkStart("开局");
+            if (Has(PerkProtectiveAmnesia)) ProtectiveAmnesia.MarkStart("开局");
             // 万能液体：开局送一瓶努特加（并把工具用法并进去）
             if (Has(PerkUniversalLiquid)) UniversalLiquid.GrantAtStart();
             // 敏锐嗅觉：开局半瓶「同步」神经活性香水（用过两次、剩三次）
@@ -1065,6 +1083,9 @@ namespace TraitsProbablyFun
                     // 特权：局中经雄星壮志/心灵重编程器拿到时同样补发 +30/+30（ModData 幂等；房租/房价/证据等
                     // 被动折扣是读取时按当前声望实时算的，无需额外切换）。
                     case PerkPrivilege: Privilege.OnNewGame(reason); break;
+                    // 骨折 / 保护性失忆：局中经雄星壮志 / 心灵重编程器拿到时，从拿到当天起算（覆盖旧值）。
+                    case PerkFracture: Fracture.MarkStart(reason); break;
+                    case PerkProtectiveAmnesia: ProtectiveAmnesia.MarkStart(reason); break;
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
                     // 礼拜日：钩子已生效（顾客数），这里补一次「当天是不是礼拜日」的对账 ——
                     // 心灵重编程器若在礼拜日当天拿到它，能立刻补上蒙福与葡萄酒（幂等）。
@@ -1689,13 +1710,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
-
-
-
-
-
 
 
 

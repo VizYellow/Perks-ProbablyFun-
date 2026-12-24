@@ -686,3 +686,8 @@ dsp_option_scav_drone_auto,Drone spazzino: ricerca automatica
 dsp_option_scav_drone_auto_tooltip,Attivo = cerca e compatta automaticamente alla discarica con l'intervallo sotto; i blocchi pressati vanno direttamente nelle mani. Spento = il drone non fa nulla (nemmeno la compattazione).
 dsp_option_scav_drone_interval,Drone spazzino: intervallo (secondi)
 dsp_option_scav_drone_interval_tooltip,"Secondi tra una ricerca automatica e l'altra (1-30, predefinito 5). Un intervallo troppo breve scatta spesso e consuma gli usi di ricerca."
+dsp_fracture_name,Ingessato
+dsp_fracture_description,Non puoi fare azioni notturne.\nDopo 14 giorni questo tratto viene rimosso.
+dsp_fracture_days_description,Non puoi fare azioni notturne.\nDopo {0} giorni questo tratto viene rimosso.
+dsp_protective_amnesia_name,Amnesia selettiva
+dsp_protective_amnesia_description,Ogni giorno hai una probabilità del 5% di rimuovere questo tratto e il tratto successivo nell'elenco dei tratti.\nLa probabilità aumenta dell'1% ogni giorno.

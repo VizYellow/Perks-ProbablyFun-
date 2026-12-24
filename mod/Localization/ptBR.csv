@@ -686,3 +686,8 @@ dsp_option_scav_drone_auto,Drone catador: coleta automática
 dsp_option_scav_drone_auto_tooltip,Ativado = coleta e compacta automaticamente no lixão com o intervalo abaixo; os blocos prensados vão direto para as mãos. Desativado = o drone não faz nada (nem compacta).
 dsp_option_scav_drone_interval,Drone catador: intervalo (segundos)
 dsp_option_scav_drone_interval_tooltip,"Segundos entre coletas automáticas (1-30, padrão 5). Um intervalo curto demais dispara com frequência e gasta usos de coleta."
+dsp_fracture_name,Tô de Gesso
+dsp_fracture_description,"Você não pode fazer ações noturnas.\nApós 14 dias, este traço é removido."
+dsp_fracture_days_description,"Você não pode fazer ações noturnas.\nApós {0} dias, este traço é removido."
+dsp_protective_amnesia_name,Memória de Peixe
+dsp_protective_amnesia_description,"Todos os dias, há uma chance de 5% de remover este traço e o próximo traço da sua lista de traços. A chance aumenta em 1% por dia."

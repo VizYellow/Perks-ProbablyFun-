@@ -693,3 +693,8 @@ dsp_option_scav_drone_auto,Dron carroñero: saqueo automático
 dsp_option_scav_drone_auto_tooltip,Activado = saquea y compacta automáticamente el vertedero con el intervalo de abajo; los bloques prensados van directos a las manos. Desactivado = el dron no hace nada (tampoco compacta).
 dsp_option_scav_drone_interval,Dron carroñero: intervalo (segundos)
 dsp_option_scav_drone_interval_tooltip,"Segundos entre saqueos automáticos (1-30, por defecto 5). Un intervalo demasiado corto se activa a menudo y consume usos de saqueo."
+dsp_fracture_name,Escayolado
+dsp_fracture_description,No puedes realizar actividades nocturnas después de cerrar la tienda.\nEste rasgo se elimina dentro de 14 días.
+dsp_fracture_days_description,No puedes realizar actividades nocturnas después de cerrar la tienda.\nEste rasgo se elimina dentro de {0} días.
+dsp_protective_amnesia_name,Memoria de pez
+dsp_protective_amnesia_description,Cada día hay un 5 % de probabilidad de que se eliminen este rasgo y el siguiente de la lista de rasgos.\nLa probabilidad aumenta un 1 % cada día.
