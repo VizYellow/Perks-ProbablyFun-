@@ -605,8 +605,7 @@ dsp_ration_choice_none,"Não, obrigado"
 dsp_ration_courier_ok,Tudo bem.
 dsp_ration_courier_done,Então é isso por esta semana.
 dsp_ration_choice_amount,{0} créditos
-dsp_ration_recycler_intro,"Eu dirijo o banco de alimentos. Compro o excedente de comida da filial do racionamento. Se meu orçamento acabar, doações também são bem-vindas — e ajudam a aumentar sua cota."
-dsp_ration_donate,Doar
+dsp_ration_recycler_intro,"Eu dirijo o banco de alimentos. Compro o excedente de comida da filial do racionamento."
 dsp_ration_week_log,"Filial do racionamento: cota +{0} nesta semana, agora {1}."
 dsp_supplier_order_line,"Certo, até amanhã."
 dsp_supplier_cooldown,Ainda ocupado. Ligue em {0} dia(s).

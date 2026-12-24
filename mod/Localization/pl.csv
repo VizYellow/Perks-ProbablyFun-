@@ -612,8 +612,7 @@ dsp_ration_choice_none,"Nie, dziękuję"
 dsp_ration_courier_ok,Dobrze.
 dsp_ration_courier_done,To by było na tyle w tym tygodniu.
 dsp_ration_choice_amount,{0} kredytów
-dsp_ration_recycler_intro,"Kieruję bankiem żywności. Skupuję nadwyżki jedzenia z filii racjonowania. Gdy budżet się skończy, darowizny też są mile widziane — pomagają podnieść twoją kwotę."
-dsp_ration_donate,Przekaż w darowiźnie
+dsp_ration_recycler_intro,"Kieruję bankiem żywności. Skupuję nadwyżki jedzenia z filii racjonowania."
 dsp_ration_week_log,"Filia racjonowania: kwota +{0} w tym tygodniu, teraz {1}."
 dsp_supplier_order_line,"Dobrze, do jutra."
 dsp_supplier_cooldown,Nadal zajęty. Zadzwoń za {0} dzień(dni).

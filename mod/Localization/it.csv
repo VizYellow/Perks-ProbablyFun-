@@ -605,8 +605,7 @@ dsp_ration_choice_none,"No, grazie"
 dsp_ration_courier_ok,Va bene.
 dsp_ration_courier_done,Allora per questa settimana è tutto.
 dsp_ration_choice_amount,{0} crediti
-dsp_ration_recycler_intro,"Dirigo la banca alimentare. Ricompro il cibo in eccesso della filiale di razionamento. Se il budget finisce, accettiamo anche donazioni: aiutano ad alzare la tua quota."
-dsp_ration_donate,Dona
+dsp_ration_recycler_intro,"Dirigo la banca alimentare. Ricompro il cibo in eccesso della filiale di razionamento."
 dsp_ration_week_log,"Filiale di razionamento: quota +{0} questa settimana, ora {1}."
 dsp_supplier_order_line,"Bene, a domani."
 dsp_supplier_cooldown,Ancora occupato. Richiama tra {0} giorno/i.

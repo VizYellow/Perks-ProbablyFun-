@@ -612,8 +612,7 @@ dsp_ration_choice_none,"No, gracias"
 dsp_ration_courier_ok,De acuerdo.
 dsp_ration_courier_done,Entonces ya está todo por esta semana.
 dsp_ration_choice_amount,{0} créditos
-dsp_ration_recycler_intro,"""Dirijo el banco de alimentos. Recompro el excedente de comida de la sucursal del Economato. Si se acaba mi presupuesto, también aceptamos donaciones, y ayudan a subir tu cuota."""
-dsp_ration_donate,Donar
+dsp_ration_recycler_intro,"Dirijo el banco de alimentos. Recompro el excedente de comida de la sucursal del Economato."
 dsp_ration_week_log,"""Sucursal del Economato: cuota +{0} esta semana, ahora {1}."""
 dsp_supplier_order_line,"Bien, hasta mañana."
 dsp_supplier_cooldown,Aún ocupado. Llama en {0} día(s).

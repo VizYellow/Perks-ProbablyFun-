@@ -605,8 +605,7 @@ dsp_ration_choice_none,Non merci
 dsp_ration_courier_ok,D'accord.
 dsp_ration_courier_done,Ce sera tout pour cette semaine.
 dsp_ration_choice_amount,{0} crédits
-dsp_ration_recycler_intro,"Je dirige la banque alimentaire. Je rachète le surplus de nourriture de la succursale de ravitaillement. Si mon budget est épuisé, les dons sont bienvenus — ils font grimper votre quota."
-dsp_ration_donate,Donner
+dsp_ration_recycler_intro,"Je dirige la banque alimentaire. Je rachète le surplus de nourriture de la succursale de ravitaillement."
 dsp_ration_week_log,"Succursale de ravitaillement : quota +{0} cette semaine, désormais {1}."
 dsp_supplier_order_line,"Bien, a demain."
 dsp_supplier_cooldown,Toujours occupe. Rappelle dans {0} jour(s).

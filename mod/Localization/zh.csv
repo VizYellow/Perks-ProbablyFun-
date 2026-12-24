@@ -603,8 +603,7 @@ dsp_ration_choice_none,不用了
 dsp_ration_courier_ok,好的。
 dsp_ration_courier_done,那么这周就到这里了。
 dsp_ration_choice_amount,{0} 信用点
-dsp_ration_recycler_intro,我是粮站负责人，负责回收配给站分站的多余食物。如果预算用完，我们也欢迎捐赠——而且这会有助于增加你的食品配额。
-dsp_ration_donate,捐赠
+dsp_ration_recycler_intro,"我是粮站负责人，负责回收配给站分站的多余食物。"
 dsp_ration_week_log,配给站分站：本周配额 +{0}，现有 {1}。
 dsp_supplier_order_line,好的，明天见。
 dsp_supplier_cooldown,还在忙，过 {0} 天再打给我。

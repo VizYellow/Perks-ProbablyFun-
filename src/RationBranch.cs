@@ -46,7 +46,6 @@ namespace TraitsProbablyFun
         private const float DeliveryPrice = 0.8f;      // 八折出售
         private const float DeliveryValueFactor = 1.25f;// 给到的食物总价值 = 价格 × 1.25
         private const int RecyclerDiscountPct = -30;   // 回收只吃自带 -30%
-        private const int DonationMultiplier = 3;      // 捐赠亏损 ×3 计入商人交易额
         private const int MondayMod = 1;
         private const int SundayMod = 0;
 
@@ -937,9 +936,8 @@ namespace TraitsProbablyFun
                 client.clientBuyingTagList.Add("WATER_RATION");
                 client.clientBuyingTagList.Add("BREVAGE");
 
-                var donate = new Dialogue().SetText("PLAYER", Txt.Get("dsp_ration_donate"));
+                // 2026-12-24 owner：「配给站回收员删除捐赠键」——回收员只保留原版的回收买卖对话，不再给「捐赠」选项。
                 var last = new Dialogue().SetText(client.displayName, Txt.Get("dsp_ration_recycler_intro"));
-                last.AddChoice(DirectoryMaster.Item("$"), "", "", donate, delegate { DonateAll(); });
                 client.mainDialogue = last;
 
                 client.CompleteClientCreation();
@@ -950,45 +948,6 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(Plugin.LogTag + " 配给站分站：造回收员失败 " + e.Message);
                 return null;
             }
-        }
-
-        /// <summary>捐赠：把柜台上的食物交出去（不换钱），亏损 ×3 计入商人交易额。</summary>
-        internal static void DonateAll()
-        {
-            try
-            {
-                var entry = EmporiumEntry.Instance;
-                if (entry == null) { try { DialogUIManager.Instance.CurrentClientLeave(); } catch { } return; }
-
-                int loss = 0, n = 0;
-                var front = entry.frontInvinvElement;
-                // 柜台（前柜）上的食物：直接销毁（相当于送给对方）
-                var victims = new List<GameItem>();
-                CollectFood(front, victims);
-                for (int i = 0; i < victims.Count; i++)
-                {
-                    var it = victims[i];
-                    if (it == null) continue;
-                    try
-                    {
-                        loss += (int)it.GetCurrentValue();
-                        n++;
-                        it.parentInventory?.Expel(it);
-                        it.Destroy();
-                    }
-                    catch { }
-                }
-
-                if (n > 0)
-                {
-                    int credit = loss * DonationMultiplier;
-                    AddMerchantTrade(credit);
-                    DiagSwitch.Log(Plugin.LogTag + " 配给站分站：捐赠 " + n + " 件食物（亏损 " + loss
-                                   + "，×" + DonationMultiplier + " = " + credit + " 计入商人交易额）");
-                }
-                try { DialogUIManager.Instance.CurrentClientLeave(); } catch { }
-            }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 配给站分站：捐赠失败 " + e.Message); }
         }
 
         /// <summary>是不是「食物 / 水 / 饮料」（四类类型标记，见上方 clientBuyingTagList 的注释）。</summary>
@@ -1002,23 +961,6 @@ namespace TraitsProbablyFun
                        || item.IsGameItemType("WATER_RATION") || item.IsGameItemType("BREVAGE");
             }
             catch { return false; }
-        }
-
-        private static void CollectFood(GameInventory inv, List<GameItem> into)
-        {
-            try
-            {
-                if (inv == null || into == null) return;
-                var items = inv.childItems;   // GameInventory.childItems（GameInventory.cs:17）
-                if (items == null) return;
-                for (int i = 0; i < items.Count; i++)
-                {
-                    var it = items[i];
-                    if (it == null) continue;
-                    try { if (IsFoodish(it)) into.Add(it); } catch { }
-                }
-            }
-            catch { }
         }
 
         // ---------------------------------------------------------------- 交易额统计

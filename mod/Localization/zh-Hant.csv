@@ -604,8 +604,7 @@ dsp_ration_choice_none,不用了
 dsp_ration_courier_ok,好的。
 dsp_ration_courier_done,那麼這週就到這裡了。
 dsp_ration_choice_amount,{0} 信用點
-dsp_ration_recycler_intro,我是糧站負責人，負責回收配給站分站的多餘食物。如果預算用完，我們也歡迎捐贈——而且這會有助於增加你的食品配額。
-dsp_ration_donate,捐贈
+dsp_ration_recycler_intro,"我是糧站負責人，負責回收配給站分站的多餘食物。"
 dsp_ration_week_log,配給站分站：本週配額 +{0}，現有 {1}。
 dsp_supplier_order_line,好的，明天見。
 dsp_supplier_cooldown,還在忙，過 {0} 天再打給我。

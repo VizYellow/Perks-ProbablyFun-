@@ -612,8 +612,7 @@ dsp_ration_choice_none,要らない
 dsp_ration_courier_ok,わかりました。
 dsp_ration_courier_done,では、今週はここまでです。
 dsp_ration_choice_amount,{0} クレジット
-dsp_ration_recycler_intro,私はフードバンクの責任者で、配給所分所の余った食料を回収している。予算が尽きたら寄付も歓迎だ——配給枠の増加にもつながる。
-dsp_ration_donate,寄付する
+dsp_ration_recycler_intro,"私はフードバンクの責任者で、配給所分所の余った食料を回収している。"
 dsp_ration_week_log,配給所分所：今週の配給枠 +{0}、現在 {1}。
 dsp_supplier_order_line,"わかった。また明日。"
 dsp_supplier_cooldown,まだ忙しい。{0} 日後にかけ直してくれ。
