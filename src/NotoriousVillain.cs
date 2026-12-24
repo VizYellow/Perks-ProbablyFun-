@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -81,8 +81,9 @@ namespace TraitsProbablyFun
             {
                 var seen = new HashSet<string>();
                 var counted = new List<string>();
-                CountFrom(PlayerStore.Instance != null ? PlayerStore.Instance.startingPerks : null, seen, counted);
-                CountFrom(NewGameData.Instance != null ? NewGameData.Instance.startingPerks : null, seen, counted);
+                var defs = LoadDefinitionTypes();
+                CountFrom(PlayerStore.Instance != null ? PlayerStore.Instance.startingPerks : null, seen, counted, defs);
+                CountFrom(NewGameData.Instance != null ? NewGameData.Instance.startingPerks : null, seen, counted, defs);
 
                 if (counted.Count > 0)
                 {
@@ -98,15 +99,57 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>从一份列表里收集 NEGATIVE 的特质 id（中性、正面不收；已收过的跳过）。</summary>
-        private static void CountFrom(List<StartingPerk> src, HashSet<string> seen, List<string> into)
+        /// <summary>
+        /// 所有特质**定义**（原版 + 各 mod，`StartingPerkList.AllPerkDefinitionsWithMods` / `Perks`）的 id → type。
+        /// 2026-12-24 玩家反馈「知名恶棍把别的 mod 的特质全当成负面的来结算」+ owner「应该要把特质按照
+        /// 它到底是不是负面判，而不是一个一个看」：
+        ///   以前直接读 `PlayerStore/NewGameData.startingPerks` 里那些**实例**的 `type` 字段算钱；
+        ///   别的 mod 往列表里补的实例不一定是注册时的定义对象（复制/重建后 `type` 可能没带上），
+        ///   所以改成**按 id 去定义表查它到底是哪种类型**（NEGATIVE 才算），查不到才退回实例自己的 type。
+        ///   定义表每次现查（mod 可能在运行期加载/卸载），顺手记下实例与定义不一致的情况。
+        /// </summary>
+        private static Dictionary<string, StartingPerk.StartingPerkType> LoadDefinitionTypes()
+        {
+            var map = new Dictionary<string, StartingPerk.StartingPerkType>();
+            try
+            {
+                var all = StartingPerkList.AllPerkDefinitionsWithMods();
+                if (all != null)
+                    foreach (var d in all)
+                        if (d != null && !string.IsNullOrEmpty(d.id) && !map.ContainsKey(d.id)) map[d.id] = d.type;
+            }
+            catch { }
+            try
+            {
+                var perks = StartingPerkList.Perks;
+                if (perks != null)
+                    foreach (var d in perks)
+                        if (d != null && !string.IsNullOrEmpty(d.id) && !map.ContainsKey(d.id)) map[d.id] = d.type;
+            }
+            catch { }
+            return map;
+        }
+
+        /// <summary>从一份列表里收集「按定义是 NEGATIVE」的特质 id（中性、正面不收；已收过的跳过）。</summary>
+        private static void CountFrom(List<StartingPerk> src, HashSet<string> seen, List<string> into,
+            Dictionary<string, StartingPerk.StartingPerkType> defs)
         {
             if (src == null) return;
             foreach (var perk in src)
             {
                 if (perk == null || string.IsNullOrEmpty(perk.id)) continue;
-                if (perk.type != StartingPerk.StartingPerkType.NEGATIVE) continue;
                 if (!seen.Add(perk.id)) continue;
+
+                var type = perk.type;
+                StartingPerk.StartingPerkType defType;
+                if (defs != null && defs.TryGetValue(perk.id, out defType))
+                {
+                    if (defType != perk.type)
+                        DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：特质 " + perk.id + " 的实例类型 " + perk.type
+                                  + " 与定义 " + defType + " 不一致 → 以定义为准");
+                    type = defType;
+                }
+                if (type != StartingPerk.StartingPerkType.NEGATIVE) continue;
                 into.Add(perk.id);
             }
         }
