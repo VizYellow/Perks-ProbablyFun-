@@ -40,6 +40,7 @@ namespace TraitsProbablyFun
     private static GameSlotInventory _bslot;
     private static MachineryButton _bbtn;
     private static MachineryPanel _bpanel;
+        private static bool _butcherWired;   // SetupHostSlot 只接一次（它会往 onLoaded 追加委托，重复调会累积）
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMagicianPiper);
 
@@ -58,8 +59,15 @@ namespace TraitsProbablyFun
                     return;
                 }
 
-                // 若 window 的 childElement 已是 MachineryContainer（别人/别次装过），不重复改树
-                if (window.childElement is MachineryContainer) return;
+                // 若 window 的 childElement 已是 MachineryContainer（读档还原 / 此前装过）→ 不改树，只把引用接回来。
+                // 2026-12-24：读档后静态引用是 null（新进程）或指向上一局的对象（同进程读档），
+                // 不接管的话 `_slot` 为空 → GetSlottedDispenser 认不到喂食器、补装也与真正的槽无关。
+                if (window.childElement is MachineryContainer)
+                {
+                    AdoptExisting(stash, window);
+                    ApplyState(stash, grid);
+                    return;
+                }
 
                 window.Detach();
 
@@ -94,41 +102,7 @@ namespace TraitsProbablyFun
                 window.Attach(stack);
 
                 _stash = stash; _grid = grid; _slot = slot; _panel = panel; _blend = blend;
-                _bslot = bslot; _bbtn = bbtn; _bpanel = bpanel;
-
-                // 预装喂食器 + 屠宰机（打 IS_OWNED_TAG，和玩家自己买的所有权口径一致；放不进就下次重试）
-                if (Active)
-                {
-                    try
-                    {
-                        if (slot.childItem == null)
-                        {
-                            var feeder = ItemSpawner.Spawn("livestock_feed_dispenser");
-                            if (feeder != null)
-                            {
-                                try { feeder.EnableTag("IS_OWNED_TAG"); } catch { }
-                                try { GraphUtils.TryAcceptAll(slot, feeder); } catch { }
-                            }
-                        }
-                    }
-                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：预装喂食器失败 " + e.Message); }
-
-                    try
-                    {
-                        if (bslot.childItem == null)
-                        {
-                            var butcher = ItemSpawner.Spawn("auto_butcher");
-                            if (butcher != null)
-                            {
-                                try { butcher.EnableTag("IS_OWNED_TAG"); } catch { }
-                                bslot.mayInventoryAddItemFunc = (GameItem it, GameInventory _) => ReferenceEquals(it, butcher);
-                                try { GraphUtils.TryAcceptAll(bslot, butcher); } catch { }
-                            }
-                        }
-                        MachineAutoButcher.SetupHostSlot(stash, bslot, bbtn);
-                    }
-                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：预装屠宰机失败 " + e.Message); }
-                }
+                _bslot = bslot; _bbtn = bbtn; _bpanel = bpanel; _butcherWired = false;
 
                 // 锁定：两个槽都禁止取出（overrideLockRemove → 取出时 parentInventory.IsRemoveLocked() 拦截）
                 try { slot.overrideLockRemove = true; } catch { }
@@ -150,6 +124,7 @@ namespace TraitsProbablyFun
                 // 老存档/读档后 onLoaded 可能再触发，再刷一次按钮
                 try { stash.onLoaded += delegate (GameItem _) { RefreshBlend(); }; } catch { }
 
+                EnsureMachines();
                 ApplyState(stash, grid);
             }
             catch (Exception e)
@@ -184,8 +159,105 @@ namespace TraitsProbablyFun
                     try { stash.ModifyTag("CAGE_MAX_HEALTH_TAG", delegate (TagState state) { state.Enable().SetInt(CageHealth); }); } catch { }
                 }
                 RefreshBlend();
+                if (active) EnsureMachines();   // 幂等补装：第一次安装时若 Active 未就绪/放不进，之后每次 Ensure 都会再试
             }
             catch { }
+        }
+
+        // ---------------------------------------------------------------- 喂食机 / 屠宰机（幂等补装）
+        /// <summary>
+        /// 2026-12-24 玩家 Repulse：「现在好像只有喂食器和屠宰器的栏位，没有机器」。
+        /// 0.975 的预装只在 `Install` 那一刻做一次、且套在 `if (Active)` 里；只要那一刻 Active 还是 false
+        /// （读档/刷新建档的时序：PlayerStore 还没挂上 startingPerks）或者放置失败一次，之后就永远补不回来。
+        /// 现在把预装挪到这里：每次 ApplyState（换天/开门/到达垃圾场/修复/读档 Ensure）都检查一次——
+        /// 槽空着就补；已经放好就直接跳过（幂等）。
+        /// 放置前把该槽的 mayInventoryAddItemFunc 临时放宽成「只认这一个实例」、放完立刻恢复原判据，
+        /// 避免槽位判据（所有权 / 标签 / 别的 mod 改动）让这一次补装又白费。
+        /// </summary>
+        /// <summary>读档后把「已经在窗口里的」槽位对象接回静态引用（不重建树、不动存档内容）。</summary>
+        private static void AdoptExisting(GameItem stash, PixelWindow window)
+        {
+            try
+            {
+                var slots = GraphUtils.FindAllChildrenType<GameSlotInventory>(window);
+                if (slots == null || slots.Count == 0) return;
+                var grids = GraphUtils.FindAllChildrenType<GameGridInventory>(window);
+
+                if (!ReferenceEquals(_stash, stash))
+                {
+                    _stash = stash;
+                    _grid = grids != null && grids.Count > 0 ? grids[0] : null;
+                    _slot = slots[0];
+                    _bslot = slots.Count > 1 ? slots[1] : null;
+                    _panel = null; _bpanel = null; _blend = null; _bbtn = null;
+                    _butcherWired = false;
+                    try { _slot.overrideLockRemove = true; } catch { }
+                    try { if (_bslot != null) _bslot.overrideLockRemove = true; } catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 魔笛手：读档接管已有机床窗口（槽 " + slots.Count + " 个）");
+                }
+            }
+            catch { }
+        }
+
+        private static void EnsureMachines()
+        {
+            try
+            {
+                if (!Active) return;
+                if (_slot == null || _bslot == null || _stash == null) return;
+
+                if (_slot.childItem == null)
+                {
+                    var feeder = ItemSpawner.Spawn("livestock_feed_dispenser");
+                    if (feeder != null) TryPut(_slot, feeder);
+                }
+
+                if (_bslot.childItem == null)
+                {
+                    var butcher = ItemSpawner.Spawn("auto_butcher");
+                    if (butcher != null) TryPut(_bslot, butcher);
+                }
+                if (!_butcherWired && _bslot.childItem != null && _bbtn != null)
+                {
+                    try { MachineAutoButcher.SetupHostSlot(_stash, _bslot, _bbtn); _butcherWired = true; } catch { }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：补装喂食机/屠宰机失败 " + e.Message); }
+        }
+
+        /// <summary>把一台机器放进槽里；放不进就销毁、下次 Ensure 再试。返回是否真的放好（有宿主）。</summary>
+        private static bool TryPut(GameSlotInventory slot, GameItem item)
+        {
+            if (slot == null || item == null) return false;
+            try
+            {
+                try { if (!GeneralHelper.IsItemOwned(item)) GeneralHelper.SetItemOwned(item, true); } catch { }
+
+                Func<GameItem, GameInventory, bool> saved = null;
+                try { saved = slot.mayInventoryAddItemFunc; } catch { }
+                try { slot.mayInventoryAddItemFunc = (it, inv) => ReferenceEquals(it, item); } catch { }
+
+                int left = -1;
+                try { left = GraphUtils.TryAcceptAll(slot, item); } catch { }
+                try { slot.mayInventoryAddItemFunc = saved; } catch { }
+
+                bool ok = left == 0 && item.parentInventory != null;
+                if (ok)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 魔笛手：垃圾场暗格已放入 " + item.identifier + "（槽 " + slot.identifier + "）");
+                }
+                else
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 魔笛手：垃圾场暗格补装失败 " + item.identifier + "（left=" + left + "）");
+                    try { if (item.parentInventory == null) item.Destroy(); } catch { }
+                }
+                return ok;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 魔笛手：放机器失败 " + e.Message);
+                return false;
+            }
         }
 
         // ---------------------------------------------------------------- 一对老鼠
