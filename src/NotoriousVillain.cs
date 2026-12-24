@@ -183,6 +183,14 @@ namespace TraitsProbablyFun
         ///     ROCK_BOTTOM 分支之前那次调用），**不放进 `OnNewGame` 的中段**。
         /// </summary>
         private static bool _rockBottomSettled;
+        /// <summary>
+        /// 一贫如洗新局「等 HandleNewGamePerk 后置再发」的挂起标记（2026-12-24 玩家实测：
+        /// StartNewGamePostfix 跳过 ResetLedger/发放，但 AddStartingItem → StartingOptions.OnNewGame
+        /// 的 `GrantAtStart("OnNewGame 补差")` 先发了一次；随后 HandleNewGamePerkPostfix 又
+        /// `ResetLedger + GrantAtStart` 再发一次 ⇒ 一贫如洗开局知名恶棍钱发两遍）。
+        /// 置位期间 GrantAtStart 一律不发（账本保持未清），等 HandleNewGamePerk 后置清账本再发。
+        /// </summary>
+        private static bool _rockBottomPending;
 
         /// <summary>
         /// 真正的新局起点复位（只在 `PlayerStore.StartNewGame` 后置里调，且在任何发放之前）。
@@ -193,12 +201,14 @@ namespace TraitsProbablyFun
         {
             _grantedN = -1;
             _rockBottomSettled = false;
+            _rockBottomPending = false;
         }
 
         /// <summary>读档 / 换存档只复位内存缓存，**不动** `_rockBottomSettled`（金额账本在存档里）。</summary>
         internal static void OnGameLoaded()
         {
             _grantedN = -1;
+            _rockBottomPending = false;   // 读档不是新局，挂起标记不能留着（否则开门补差永远被挡）
         }
 
         /// <summary>
@@ -212,6 +222,13 @@ namespace TraitsProbablyFun
         internal static void GrantAtStart(string reason = "补差")
         {
             if (!Active) return;
+            // 一贫如洗新局：HandleNewGamePerk 后置（playerCash 已被清零之后）才发；
+            // 这之前 OnNewGame 的补差调用必须跳过，否则会先发一笔、再被后置 ResetLedger 后重发。
+            if (_rockBottomPending)
+            {
+                DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：一贫如洗挂起中，跳过 " + reason + "（等 HandleNewGamePerk 后置）");
+                return;
+            }
             try
             {
                 var store = PlayerStore.Instance;
@@ -226,6 +243,10 @@ namespace TraitsProbablyFun
 
                 int due = n * CreditPerPerk;
                 int paid = ReadPaidCash();
+                // ⚠ 2026-12-24 玩家实测：ReadPaidCash 在「没有账本」时返回 -1 当哨兵，
+                //   GrantAtStart 却拿它算差额：due - (-1) = due + 1 ⇒ **每次首次发钱都多 1**。
+                //   没账本就是「已发 0」，不是「已发 -1」。
+                if (paid < 0) paid = 0;
                 int diff = due - paid;
                 if (diff <= 0)
                 {
@@ -337,6 +358,7 @@ namespace TraitsProbablyFun
                     //   InitialSave（EmporiumEntry.cs:392）之前，仍然满足「早于存档」）。
                     if (NewGameData.Instance != null && NewGameData.Instance.startType == NewGameData.StartType.ROCK_BOTTOM)
                     {
+                        _rockBottomPending = true;   // 2026-12-24：挂起期间 GrantAtStart 一律跳过（包括 OnNewGame 那次）
                         DiagSwitch.Log(Plugin.LogTag + " 知名恶棍：一贫如洗开局，延迟到 HandleNewGamePerk 后发钱");
                         return;   // 不清账本不发钱，让 HandleNewGamePerkPostfix 全权处理
                     }
@@ -395,6 +417,12 @@ namespace TraitsProbablyFun
                     try { rockBottom = NewGameData.Instance != null && NewGameData.Instance.startType == NewGameData.StartType.ROCK_BOTTOM; } catch { }
                     if (rockBottom)
                     {
+                        if (_rockBottomPending)
+                        {
+                            _rockBottomPending = false;   // 挂起解除，下面清账本后正式发这一次
+                            _rockBottomSettled = true;
+                            ResetLedger("HandleNewGamePerk 后置（ROCK_BOTTOM 延迟发放，本局仅一次）");
+                        }
                         // ⚠ 2026-12-15 玩家 Andrea：「一贫如洗开局会导致知名恶棍的资金结算被再结算一次，
                         //   也就是知名恶棍带来的资金变成了两倍」。
                         //   根因：`HandleNewGamePerk` 这条后置**会被调用多次**（每个开局特质结算一次），
