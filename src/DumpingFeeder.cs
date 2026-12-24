@@ -31,6 +31,7 @@ namespace TraitsProbablyFun
         private const int RatAge = 3;                 // 3 = 亚成年（3≤age<5）
         private const int CageHealth = 100;
         private const string RatsGrantedKey = "dsp_magician_piper_stash_rats_granted";
+        private const string VacuumGrantedKey = "dsp_magician_piper_stash_vacuum_granted";
 
         private static GameItem _stash;
         private static GameGridInventory _grid;
@@ -297,6 +298,38 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：发一对老鼠失败 " + e.Message); }
         }
 
+        /// <summary>
+        /// 2026-12-24 owner：「还要发个清洁机器人（放到暗格里就行，不用锁定）」。
+        /// 清洁机器人 = 原版 `vacuum_robot`（退休养鼠人那有卖，`HusbandryDirectory.cs:47` 的 VacuumRobot()）。
+        /// 解锁时（暗格修好，和一对老鼠同一时点）放进暗格那个 8×8 储物格——普通的格子，**不设任何锁**，
+        /// 玩家可以自由取出/挪动。幂等键 dsp_magician_piper_stash_vacuum_granted；放不进就销毁、下次再试。
+        /// </summary>
+        internal static void EnsureVacuumRobot(GameItem stash)
+        {
+            try
+            {
+                if (!Active || stash == null) return;
+                if (!HiddenStashHelper.IsRepaired(stash)) return;
+                if (ModData.GetBool(VacuumGrantedKey, false)) return;
+
+                var inv = stash.contentWindow != null ? stash.contentWindow.child as GameInventory : null;
+                if (inv == null) return;
+
+                var robot = ItemSpawner.Spawn("vacuum_robot");
+                if (robot == null) return;
+
+                bool ok = Place(inv, robot);
+                if (!ok)
+                {
+                    try { if (robot.parentInventory == null) robot.Destroy(); } catch { }
+                    return;
+                }
+                ModData.SetBool(VacuumGrantedKey, true);
+                DiagSwitch.Log(Plugin.LogTag + " 魔笛手：垃圾场暗格解锁 → 发放清洁机器人 vacuum_robot（不锁定）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 魔笛手：发清洁机器人失败 " + e.Message); }
+        }
+
         private static bool Place(GameInventory inv, GameItem rat)
         {
             try
@@ -361,6 +394,7 @@ namespace TraitsProbablyFun
                 }
                 ApplyState(stash, stash.contentWindow != null ? stash.contentWindow.child as GameGridInventory : null);
                 EnsureRats(stash);
+                EnsureVacuumRobot(stash);
             }
             catch { }
         }
@@ -375,6 +409,7 @@ namespace TraitsProbablyFun
                 {
                     Install(stash, window, inventory);
                     EnsureRats(stash);
+                    EnsureVacuumRobot(stash);
                 }
                 catch { }
             }
@@ -389,7 +424,7 @@ namespace TraitsProbablyFun
                 {
                     if (!Active || stash == null) return;
                     if (_stash == null || !ReferenceEquals(_stash, stash)) Ensure("暗格修复");
-                    else { ApplyState(stash, _grid); EnsureRats(stash); }
+                    else { ApplyState(stash, _grid); EnsureRats(stash); EnsureVacuumRobot(stash); }
                 }
                 catch { }
             }
