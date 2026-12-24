@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -96,11 +96,21 @@ namespace TraitsProbablyFun
         /// 哺乳类生肉 → 等级（能顶的天数 = 3 + 等级）。
         /// owner 2026-12-08 直接给的是**天数**：动物下水 3 / 动物脂肪 5 / 生肉（小）7 / 生肉（标准）10，
         /// 换算成等级就是 0 / 2 / 4 / 7（中文名从游戏本地化表核对过）。
-        /// ⚠ 不含 morsel / small_morsel（「一口食物」「一小口食物」，肉培养机的通用口粮）。
+        ///
+        /// 2026-12-24 owner：「对一小口食物怎么没有吸血键？」→ 补上 morsel / small_morsel
+        /// （「一口食物」「一小口食物」；`FoodItemDirectory.Morsel()/SmallMorsel()`，isMeat:true 的哺乳类生肉，
+        /// 肉培养机的通用口粮；以前故意排除，玩家看到它同属生肉却没有右键「吸血」）。
+        /// 这两样 owner 没给天数 → 按 unitValue 排序插进现有阶梯（15 → 3 天；30 → 4 天），
+        /// 天数 = 3 + 等级：
+        ///     meat_scrap 12 → 3 天；small_morsel 15 → 3 天；morsel 30 → 4 天；
+        ///     fat_meat 40 → 5 天；small_raw_meat 65 → 7 天；raw_meat 159 → 10 天。
+        /// 右键「吸血」按钮、夜食症自动吃肉的快照、ActivateSlotItem 兜底都读这张表，补进来三处一起生效。
         /// </summary>
         private static readonly Dictionary<string, int> MeatLevels = new Dictionary<string, int>
         {
             { "meat_scrap",     0 },   // 动物下水      3 天
+            { "small_morsel",   0 },   // 一小口食物    3 天（owner 2026-12-24 补：按价值插入）
+            { "morsel",         1 },   // 一口食物      4 天（同上）
             { "fat_meat",       2 },   // 动物脂肪      5 天
             { "small_raw_meat", 4 },   // 生肉（小）    7 天
             { "raw_meat",       7 },   // 生肉（标准） 10 天
