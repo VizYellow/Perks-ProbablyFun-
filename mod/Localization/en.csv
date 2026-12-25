@@ -441,7 +441,7 @@ dsp_around_world_80_description,You start on day 80. Over the following week you
 dsp_universal_liquid_name,Universal Liquid
 dsp_universal_liquid_description,"You can use Nudka as a screwdriver, plasma cutter, wire cutter, or module extractor, and it fits in a toolbox. You start with 1 bottle of Nudka."
 dsp_beer_hall_orator_name,Beer Hall Orator
-dsp_beer_hall_orator_description,Start with a case of Red Imp Beer. Each bottle of beer you sell grants 0.1 reputation.
+dsp_beer_hall_orator_description,Start with a case of Red Imp Beer.\nEach item with the Alcohol tag that you sell grants 0.2 reputation.
 dsp_manifest_destiny_name,Manifest Destiny
 dsp_manifest_destiny_description,"You gain luck equal to the current day, up to 50. Start with one of every treat."
 dsp_tokyo_3_name,Tokyo-3

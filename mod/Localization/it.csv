@@ -442,7 +442,7 @@ dsp_around_world_80_description,Inizi al giorno 80. Nella settimana seguente aff
 dsp_universal_liquid_name,Liquido universale
 dsp_universal_liquid_description,"Puoi usare Nudka come cacciavite, taglierina al plasma, tronchese o estrattore di moduli, e sta in una cassetta degli attrezzi. Inizi con 1 fiala di Nudka."
 dsp_beer_hall_orator_name,Oratore della birreria
-dsp_beer_hall_orator_description,"Inizi con una cassa di birra Red Imp. Ogni bottiglia di birra venduta garantisce 0,1 reputazione."
+dsp_beer_hall_orator_description,"Inizi con una cassa di birra Red Imp.\nOgni oggetto con il tag «Alcol» che vendi garantisce 0,2 reputazione."
 dsp_manifest_destiny_name,Destino manifesto
 dsp_manifest_destiny_description,"Ottieni fortuna pari al giorno corrente, fino a 50. Inizi con uno di ogni dolce."
 dsp_tokyo_3_name,Tokyo-3

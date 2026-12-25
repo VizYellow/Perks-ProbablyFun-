@@ -442,7 +442,7 @@ dsp_around_world_80_description,Você começa no dia 80. Na semana seguinte voc�
 dsp_universal_liquid_name,Líquido universal
 dsp_universal_liquid_description,"Voce pode usar Nudka como chave de fenda, cortador de plasma, alicate ou extrator de modulos, e ela cabe em uma caixa de ferramentas. Voce comeca com 1 frasco de Nudka."
 dsp_beer_hall_orator_name,Orador da cervejaria
-dsp_beer_hall_orator_description,"Você começa com um engradado de cerveja Red Imp. Cada garrafa de cerveja vendida concede 0,1 de reputação."
+dsp_beer_hall_orator_description,"Você começa com um engradado de cerveja Red Imp.\nCada item com a tag «Álcool» vendido concede 0,2 de reputação."
 dsp_manifest_destiny_name,Destino Manifesto
 dsp_manifest_destiny_description,"Você ganha sorte igual ao dia atual, até 50. Você começa com um de cada doce."
 dsp_tokyo_3_name,Tóquio-3

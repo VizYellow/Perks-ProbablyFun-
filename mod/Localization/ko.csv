@@ -442,7 +442,7 @@ dsp_around_world_80_description,80일차부터 게임이 시작됩니다. 이후
 dsp_universal_liquid_name,만능 액체
 dsp_universal_liquid_description,"누트카를 드라이버·플라즈마 커터·와이어 커터·모듈 추출기로 쓸 수 있고, 공구함에도 넣을 수 있습니다. 시작 시 누트카 1병을 가집니다."
 dsp_beer_hall_orator_name,비어홀 연설가
-dsp_beer_hall_orator_description,시작 시 레드 임프 맥주 한 상자를 소지합니다. 맥주를 한 병 팔 때마다 평판 0.1을 얻습니다.
+dsp_beer_hall_orator_description,시작 시 레드 임프 맥주 한 상자를 소지합니다.\n「알코올」 태그가 붙은 술을 하나 팔 때마다 평판 0.2를 얻습니다.
 dsp_manifest_destiny_name,명백한 운명
 dsp_manifest_destiny_description,현재 일수와 같은 만큼의 행운을 얻습니다(최대 50). 시작 시 모든 단 것을 하나씩 가집니다.
 dsp_tokyo_3_name,제3신도쿄시

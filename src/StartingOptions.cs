@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -546,7 +546,7 @@ namespace TraitsProbablyFun
             new[] { PerkRenovation });
         // 万能液体 -1（绿，花 1 点）：努特加可以当螺丝刀/等离子切割机/剪线钳/模组提取器用，开局送一瓶
         AddPerk(PerkUniversalLiquid, 1, StartingPerk.StartingPerkType.POSITIVE);
-        // 啤酒馆演说家 -1（绿，花 1 点）：初始一箱红魔鬼啤酒，每卖出一瓶红魔鬼啤酒给买家派系 +0.1 声望
+        // 啤酒馆演说家 -1（绿，花 1 点）：初始一箱红魔鬼啤酒；每卖出一件带 ALCOHOL 标签的酒，给买家派系 +0.2 声望
         AddPerk(PerkBeerHallOrator, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 昭昭天命 -2（绿，花 2 点）：幸运=天数（封顶50），初始所有甜食各一份
         AddPerk(PerkManifestDestiny, 2, StartingPerk.StartingPerkType.POSITIVE);
