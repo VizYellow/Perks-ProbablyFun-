@@ -23,7 +23,13 @@ namespace TraitsProbablyFun
         /// 设计上刻意**不重造**任何东西：维修门槛、容量（原版 8×8，本特质只把它扩容为 10×10）、
         /// 放不进去时的原版判定，全部沿用官方。
         ///
-        /// 2026-12-18 owner 定稿：暗格扩容为 **10×10**；文案同步为「初始解锁垃圾场暗格，并使其扩容为 10×10」。
+    /// 2026-12-18 owner 定稿：暗格扩容为 **10×10**；文案同步为「初始解锁垃圾场暗格，并使其扩容为 10×10」。
+    ///
+    /// ⚠ 2026-12-25 玩家反馈（魔笛手 + 垃圾管道 + 小窝特性扩展 Reborn (3853247628) 的「精工扩舱」）：
+    ///   对方 mod 可以把 hidden stash 扩到比垃圾桶更大。我方扩容从此改成「**只涨不缩**」——
+    ///   只把比目标小的暗格扩到目标（垃圾桶库存形状，10×10 或升级后 17×10），绝不把已被别人
+    ///   扩大的暗格缩回去；否则对方的 `GameItem.ValidateShapeState` Postfix 会再恢复它的尺寸，
+    ///   暗格大小就在两边钩子之间来回跳。
     /// </summary>
     internal static class TrashChute
     {
@@ -167,7 +173,17 @@ namespace TraitsProbablyFun
 
                 // 2026-12-22 owner 定稿：「初始解锁垃圾场暗格，且其大小会被扩容至与垃圾桶一致」——
                 // 原版垃圾桶 10×10；买了垃圾场扩容（TRASHCAN_UPGRADE）后是 17×10。
-                // 所以暗格尺寸跟着**当前**垃圾桶的库存形状走（拿不到垃圾桶时退回 10×10）。
+                // 所以暗格目标尺寸跟着**当前**垃圾桶的库存形状走（拿不到垃圾桶时退回 10×10）。
+                //
+                // ⚠ 2026-12-25 玩家反馈（魔笛手 + 垃圾管道 + 小窝特性扩展 Reborn (3853247628) 的
+                //   「精工扩舱」）：对方 mod 的「精工扩舱」能把 hidden stash 扩得比垃圾桶还大
+                //   （暗格被扩到比 10×10/17×10 更大）。以前这里只要 shape != target 就
+                //   SetShape(targetW, targetH)，于是 StartDay/BeginDay/OpenShutter/OnArriveDumpingGround/
+                //   UpgradeTrashcan/InitStash/读档 每一次都会把暗格缩回 10×10；对方的
+                //   `GameItem.ValidateShapeState` Postfix 又恢复成它的尺寸 ⇒ 暗格大小不停变化。
+                //   现在改走 ApplyTargetShape 的「**只涨不缩**」：只有暗格两维都 ≤ 目标、且至少
+                //   一维更小时才扩；任一维已大于目标（说明别的 mod 已经把暗格扩得比垃圾桶更大）
+                //   就什么都不做，只记一条诊断日志。
                 // 幂等：已经一致就不碰；扩容只多出格子，已摆物品位置不变。
                 try
                 {
@@ -177,13 +193,7 @@ namespace TraitsProbablyFun
                     if (inv != null)
                     {
                         GetTargetShape(out int targetW, out int targetH);
-                        var shape = inv.inventoryShape;
-                        if (shape == null || shape.width != targetW || shape.height != targetH)
-                        {
-                            inv.SetShape(targetW, targetH);
-                            DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格已扩容为 "
-                                      + targetW + "×" + targetH + "（与垃圾桶一致，" + reason + "）");
-                        }
+                        ApplyTargetShape(inv, targetW, targetH, reason);
                     }
                 }
                 catch (Exception ex2)
@@ -206,17 +216,78 @@ namespace TraitsProbablyFun
 
         /// <summary>目标尺寸：当前垃圾桶的库存形状（拿不到垃圾桶时退回 10×10）。供 EnsureStashRepaired
         /// 和 InitStashResizePatch 共用，保证两处口径永远一致。</summary>
+        /// <remarks>
+        /// ⚠ 2026-12-25：优先走活的垃圾桶库存 `TrashInv.Live`（活引用优先、缓存兜底）拿 inventoryShape；
+        ///   `EmporiumEntry.trashcanInvElement` 只是造桶那一刻写一次的缓存，读档/重建后可能还指着
+        ///   上一局的旧实例/旧尺寸。取值顺序：Live → trashcanInvElement → 10×10。
+        /// </remarks>
         private static void GetTargetShape(out int targetW, out int targetH)
         {
             targetW = StashWidth;
             targetH = StashHeight;
             try
             {
-                var tc = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.trashcanInvElement : null;
-                var ts = tc != null ? tc.inventoryShape : null;
+                var entry = EmporiumEntry.Instance;
+                // TrashInv.Live 返回的是 GameInventory（不一定是网格库存），这里要 inventoryShape，先转成 GameGridInventory。
+                var live = TrashInv.Live(entry) as GameGridInventory;
+                var ts = live != null ? live.inventoryShape : null;
+                if (ts == null || ts.width <= 0 || ts.height <= 0)
+                {
+                    // Live 拿不到时的兜底：退回造桶时写一次的缓存。
+                    var tc = entry != null ? entry.trashcanInvElement : null;
+                    ts = tc != null ? tc.inventoryShape : null;
+                }
                 if (ts != null && ts.width > 0 && ts.height > 0) { targetW = ts.width; targetH = ts.height; }
             }
             catch { }
+        }
+
+        /// <summary>「暗格已比垃圾桶目标更大」的一次性诊断标记（只记一条，别刷屏）。</summary>
+        private static bool _loggedStashLargerThanTarget;
+
+        /// <summary>
+        /// 把暗格形状对齐到目标尺寸，口径是「**只涨不缩**」（2026-12-25 玩家反馈起）：
+        ///   · shape == null：照旧直接 SetShape(targetW, targetH)；
+        ///   · 两维都 ≤ 目标、且至少一维更小：SetShape 到目标（只多出格子，已摆物品位置不变）；
+        ///   · 两维都等于目标：什么都不做；
+        ///   · 任一维 &gt; 目标：别的 mod（如 Reborn (3853247628) 的「精工扩舱」）已经把 hidden stash
+        ///     扩得比垃圾桶还大 —— **保持原样，绝不缩回去**，只记一条诊断日志。
+        ///
+        /// 以前两处调用都是「只要 shape != 目标就 SetShape」，会把对方的扩容缩回 10×10；对方的
+        /// `GameItem.ValidateShapeState` Postfix 又恢复 → 暗格大小来回跳。现在两处共用本方法，
+        /// 避免口径漂移。返回是否真的调用了 SetShape。
+        /// </summary>
+        private static bool ApplyTargetShape(GameGridInventory inv, int targetW, int targetH, string reason)
+        {
+            if (inv == null) return false;
+            var shape = inv.inventoryShape;
+            if (shape == null)
+            {
+                inv.SetShape(targetW, targetH);
+                DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格已扩容为 "
+                          + targetW + "×" + targetH + "（原 shape 为空，" + reason + "）");
+                return true;
+            }
+            if (shape.width > targetW || shape.height > targetH)
+            {
+                if (!_loggedStashLargerThanTarget)
+                {
+                    _loggedStashLargerThanTarget = true;
+                    DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格 " + shape.width + "×" + shape.height
+                              + " 已大于目标 " + targetW + "×" + targetH
+                              + "（可能被别的 mod 扩容），保持不缩（" + reason + "）");
+                }
+                return false;
+            }
+            if (shape.width == targetW && shape.height == targetH) return false;
+            if (shape.width <= targetW && shape.height <= targetH)
+            {
+                inv.SetShape(targetW, targetH);
+                DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格已扩容为 "
+                          + targetW + "×" + targetH + "（与垃圾桶一致，" + reason + "）");
+                return true;
+            }
+            return false;
         }
 
         /// <summary>玩家可见提示（取不到文案就静默，不影响功能）。</summary>
@@ -358,6 +429,11 @@ namespace TraitsProbablyFun
         /// 任何界面都还没机会读它的那一刻就把 shape 定下来，不依赖"后面还有没有另一次时机来补"，
         /// 不存在时序竞争。StartDay/BeginDay/OpenShutter/OnArriveDumpingGround/UpgradeTrashcan/读档
         /// 那几处 EnsureStashRepaired 调用原样保留，继续兜底维修进度、首次解锁、跟随垃圾桶扩容升级。
+        ///
+        /// ⚠ 2026-12-25：这里的 SetShape 和 EnsureStashRepaired 里的一样，改走 `ApplyTargetShape`
+        ///   的「只涨不缩」口径 —— Reborn (3853247628) 的「精工扩舱」可以把 hidden stash 扩得比
+        ///   垃圾桶更大；若我们仍按「!= 目标就 SetShape」缩回 10×10，对方的 `ValidateShapeState`
+        ///   Postfix 又会改回它的尺寸，暗格大小就会不停变化。现在只要暗格任一维大于目标就不碰它。
         /// </summary>
         [HarmonyPatch(typeof(HiddenStashHelper), nameof(HiddenStashHelper.InitStash))]
         internal static class InitStashResizePatch
@@ -370,13 +446,7 @@ namespace TraitsProbablyFun
                     var inv = inventory as GameGridInventory;
                     if (inv == null) return;
                     GetTargetShape(out int targetW, out int targetH);
-                    var shape = inv.inventoryShape;
-                    if (shape == null || shape.width != targetW || shape.height != targetH)
-                    {
-                        inv.SetShape(targetW, targetH);
-                        DiagSwitch.Log(Plugin.LogTag + " 垃圾管道：垃圾场暗格新建即扩容为 "
-                                  + targetW + "×" + targetH + "（InitStash，新建出口）");
-                    }
+                    ApplyTargetShape(inv, targetW, targetH, "InitStash，新建出口");
                 }
                 catch (Exception e)
                 {
