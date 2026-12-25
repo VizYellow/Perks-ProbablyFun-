@@ -15,7 +15,7 @@ dsp_built_on_dump_description,初始解鎖垃圾場暗格，且其大小會被�
 dsp_tacit_understanding_name,心照不宣
 dsp_tacit_understanding_description,盤查間隔減少一天。只要治安部聲望大於0，進行盤查的總會是腐敗的檢查員。\n小偷、扒手和食物竊賊的造訪機率提高一半。
 dsp_no_trash_name,走私垃圾桶
-dsp_no_trash_description,"垃圾桶被改造為走私暗格。\n地下交易所生效兩次。"
+dsp_no_trash_description,"垃圾桶被改造為走私暗格。其會提供一個側邊欄，用以放置需要丟棄的物品。\n地下交易每晚進行兩次，且你可以選擇是否進行地下交易。"
 dsp_no_trash_discard,"丟棄"
 dsp_former_assistant_name,前助理
 dsp_former_assistant_discount_name,前助理

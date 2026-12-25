@@ -16,7 +16,7 @@ dsp_built_on_dump_description,最初から廃棄場の隠し収納が解放さ�
 dsp_tacit_understanding_name,暗黙の了解
 dsp_tacit_understanding_description,"検査の間隔が1日短くなる。警察の評判が0より上である限り、検査は必ず腐敗した検査官が行う。\n泥棒、スリ、食料泥棒の来店する確率が1.5倍になる。"
 dsp_no_trash_name,密輸ゴミ箱
-dsp_no_trash_description,"ゴミ箱は密輸用の隠し区画に改造されます。\n地下取引が2回発動します。"
+dsp_no_trash_description,"ゴミ箱は密輸用の隠し区画に改造されます。捨てたい物品を入れるサイドパネルが追加されます。\n闇取引は毎晩2回行われ、参加するかどうかは自由に選べます。"
 dsp_no_trash_discard,"廃棄"
 dsp_former_assistant_name,元助手
 dsp_former_assistant_discount_name,元助手
