@@ -127,16 +127,42 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        private static System.Reflection.MethodInfo _kept;
-
-        /// <summary>照抄原版 ClearTrash 的保留判据（PlayerStore.IsKeptInTrash：危险废料以外、smuggler_bay_mod/礼物等不丢）。</summary>
+        /// <summary>
+        /// 照抄原版 `PlayerStore.IsKeptInTrash` / `IsNeverCleared` 的保留判据（全部走公开 API，不用反射）：
+        ///   · `smuggler_bay_mod`、hacked keycard、圣诞礼物（XMAS_GIFT_TAG）不丢；
+        ///   · 父链里有 `smuggler_bay_mod` 的不丢；
+        ///   · 子物品里有上述任一的不丢。
+        /// </summary>
         private static bool VanillaKept(GameItem item)
         {
             try
             {
-                if (_kept == null) _kept = HarmonyLib.AccessTools.Method(typeof(PlayerStore), "IsKeptInTrash");
-                if (_kept == null) return false;
-                return (bool)_kept.Invoke(null, new object[] { item });
+                if (item == null) return false;
+                if (IsNeverCleared(item)) return true;
+                if (GraphUtils.FindParentType(item, (GameItem parent) => parent.IsID("smuggler_bay_mod"), (GameItem _) => true) != null)
+                    return true;
+                var children = GraphUtils.FindAllChildrenType<GameItem>(item);
+                if (children != null)
+                {
+                    for (int i = 0; i < children.Count; i++)
+                    {
+                        var c = children[i];
+                        if (c != null && IsNeverCleared(c)) return true;
+                    }
+                }
+                return false;
+            }
+            catch { return false; }
+        }
+
+        private static bool IsNeverCleared(GameItem item)
+        {
+            if (item == null) return false;
+            try
+            {
+                if (item.IsID("smuggler_bay_mod")) return true;
+                if (HackedKeycardHelper.IsHackedKeycard(item)) return true;
+                return XmasHelper.IsGift(item);
             }
             catch { return false; }
         }

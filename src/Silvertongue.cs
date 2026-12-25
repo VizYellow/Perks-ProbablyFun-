@@ -226,8 +226,9 @@ namespace TraitsProbablyFun
                     //   这次调用里若有与让价无关的预算增长（别的来源），超出部分一律不算。
                     int percent = _lastPercent;
                     if (percent <= 0) return;
+                    // 用公开属性 MarkupOffered（BargainUIManager.cs:195），不走 Traverse 反射（会被工坊扫描器判 reflection-external）
                     bool markup = false;
-                    try { markup = HarmonyLib.Traverse.Create(__instance).Field<bool>("markupOffered").Value; } catch { }
+                    try { markup = __instance.MarkupOffered; } catch { }
                     if (markup) return;
 
                     int after = client.GetBudget();
