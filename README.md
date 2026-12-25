@@ -12,7 +12,7 @@
 - **手动安装（GitHub Release）**：到 [Releases](../../releases/latest) 下载 `PerksProbablyFun-<版本>.zip`，解压到游戏目录的 `Mods\` 下，使最终得到 `Mods\TraitsProbablyFun\manifest.xml`、`TraitsProbablyFun.dll`、`Localization\`、`Textures\`、`Sounds\`。重启游戏（或重启 Steam）后生效。
 - 需要游戏稳定版 **1.0.1.5**（Steam 的 open_beta 分支未正式验证）。
 - 已装过旧版：先退出游戏，用压缩包里的整个 `TraitsProbablyFun` 文件夹覆盖 `Mods\TraitsProbablyFun\`，再启动。
-- 当前 GitHub Release 版本：**0.9.1001**（最新 Release，含 zip 资产；历史版本见 [Releases](../../releases)）。
+- 当前 GitHub Release 版本：**0.9.1002**（最新 Release，含 zip 资产；历史版本见 [Releases](../../releases)）。
 
 ## 想参与？
 
