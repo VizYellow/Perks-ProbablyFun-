@@ -64,11 +64,24 @@ namespace TraitsProbablyFun
         /// <summary>夜间服务：订购报纸（花钱把特质移除，顺带给你几份报纸）。</summary>
         internal static void EnsureService()
         {
-            if (!Active) return;
             try
             {
                 var services = PlayerStore.Instance?.storeService;
                 if (services == null) return;
+                if (!Active)
+                {
+                    // 2026-12-25 审计：特质被摘（保护性失忆 / 心灵重编程器）后，这一行还留在
+                    // 存档的 storeService 里、勾着的话原版每晚照扣 200（而 HandleSubscription
+                    // 开头 !Active 直接 return，什么都不做）→ 收掉。
+                    for (int i = services.Count - 1; i >= 0; i--)
+                    {
+                        var old = services[i];
+                        if (old == null || old.id != ServiceId) continue;
+                        try { services.RemoveAt(i); } catch { }
+                        DiagSwitch.Log(Plugin.LogTag + " 粗心的导师：特质已不在，收掉「订购报纸」夜间服务行");
+                    }
+                    return;
+                }
                 foreach (var s in services)
                 {
                     if (s == null || s.id != ServiceId) continue;

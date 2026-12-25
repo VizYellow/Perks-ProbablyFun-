@@ -86,6 +86,31 @@ namespace TraitsProbablyFun
         /// <summary>与 `Tokyo3.BuyPriceMultiplier` 保持同一常数（那边是 private，这里复述并注明出处）。</summary>
         private const int Tokyo3BuyPriceMultiplier = 2;
 
+        /// <summary>
+        /// 2026-12-25 审计：特质被摘（保护性失忆 / 心灵重编程器）后房贷还在扣 ——
+        /// `isPayingMortgage`、`mortgageWeeklyPayment` 等字段留在存档里，收债人每周照扣 500。
+        /// 这里把房贷状态清干净（不改玩家已付的钱）。幂等。
+        /// </summary>
+        internal static void UndoMortgage()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+                if (!store.isPayingMortgage && store.mortgageWeeklyPayment == 0) return;
+                store.isPayingMortgage = false;
+                store.mortgageWeekLeft = 0;
+                store.mortgageWeeklyPayment = 0;
+                store.mortgageTotalWeeks = 0;
+                store.mortgageDownPaid = 0;
+                DiagSwitch.Log(Plugin.LogTag + " 房贷：特质已摘除，房贷状态已清空（不再每周扣款）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 房贷：撤销失败 " + e.Message);
+            }
+        }
+
         // ---------------------------------------------------------------- 莫问来路：清标签 + 免疫盘查
         internal static bool NoQuestionsActive => StartingOptions.Has(StartingOptions.PerkNoQuestions);
 

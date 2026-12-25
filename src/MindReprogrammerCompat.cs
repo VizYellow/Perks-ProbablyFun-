@@ -328,7 +328,45 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 还原主物品栏形状失败 " + e.Message);
             }
+            return;
         }
+
+        // 2026-12-25 审计（子代理 removal-audit）：下面几项也是「摘了特质但存档/场上的东西没退」，
+        // 保护性失忆能把任意下一个特质摘掉，所以都在这里补齐回滚。
+        if (string.Equals(perkId, StartingOptions.PerkCarelessTutor, StringComparison.Ordinal))
+        {
+            try { CarelessTutor.EnsureService(); }   // !Active 分支会收掉「订购报纸」服务行
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收粗心的导师服务行失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkStablePartnership, StringComparison.Ordinal))
+        {
+            try { StablePartnershipToggle.EnsureSetup("摘除"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收稳定合作开关行失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkMortgage, StringComparison.Ordinal))
+        {
+            try { NewPerks.UndoMortgage(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：撤销房贷失败 " + e.Message); }
+            return;
+        }
+        // 原版 OnPerkRemoved 对成瘾特质的三段计数清零（保护性失忆直接 RemovePerk 时照抄）
+        try
+        {
+            var hd = PlayerStore.Instance != null ? PlayerStore.Instance.healthData : null;
+            if (hd != null)
+            {
+                if (string.Equals(perkId, "nicotine_addiction", StringComparison.Ordinal)) hd.daysSinceNicotineConsumption = 0;
+                if (string.Equals(perkId, "alcohol_addiction", StringComparison.Ordinal)) hd.daysSinceAlcoholConsumption = 0;
+                if (string.Equals(perkId, "narcotic_addiction", StringComparison.Ordinal))
+                {
+                    hd.daysSinceNarcoticConsumption = 0;
+                    hd.daysSinceNarcoticRelief = 999;
+                }
+            }
+        }
+        catch { }
     }
 
         [HarmonyPatch(typeof(MindReprogrammerHelper), "OnPerkRemoved")]
