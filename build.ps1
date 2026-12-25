@@ -108,7 +108,7 @@ $refAudit = Join-Path $root '..\_tools\audit-reflection-gate.py'
 if (Test-Path $refAudit) {
     $refOut = & python $refAudit 2>&1
     $refOut | ForEach-Object { "$_" }
-    if ($LASTEXITCODE -ne 0) { throw "[reflection-gate] 有对值类型字段的 RefAccess，构建中断（上线会被工坊扫描器拒载）" }
+    if ($LASTEXITCODE -ne 0) { throw "[reflection-gate] 反射门禁未通过（见上：值类型 RefAccess / computed type / 框架泛型实参 / GetType() 喂 AccessTools），构建中断（上线会被工坊扫描器拒载）" }
 }
 
 & $dotnet build $project -c Release -nologo -v q
