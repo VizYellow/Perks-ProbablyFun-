@@ -144,10 +144,12 @@ namespace TraitsProbablyFun
                                     __instance.TryAddClient(official, noDuplicate: true);
                                     try { ModData.SetInt(OfficialDayKey, day); } catch { }
 
-                                    // 贿赂也从原版第 45 天挪到第 10 天（BribeStartDay）。
-                                    // 第 45 天往后由原版那段自己累加（`GetBribeAmount` 已被补丁按「等价原版日期」重算），
-                                    // 这里只补原版还不管的那些早日期，避免重复累加。
-                                    if (day >= BribeStartDay && day < VanillaFirstDay)
+                                    // 贿赂累加：**每次官员上门日都累加**（原版第 45 天起就是每次上门日都累加、下限 10；
+                                    //   我们把上门提前到第 3 天后必须同步提前累加，否则第 3 天余额为 0、
+                                    //   第一次捐赠直接把余额打成负数判「已缴够」，第 10 天又被下限钳成 10
+                                    //   —— 玩家太上九九八十一 2026-12-25：「第一次捐赠无效，第二次只算第一件」）。
+                                    //   第 38 天（VanillaFirstDay）之后由原版那段自己累加，这里不再管。
+                                    if (day < VanillaFirstDay)
                                     {
                                         try
                                         {
