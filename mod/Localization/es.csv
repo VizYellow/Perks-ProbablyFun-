@@ -442,7 +442,7 @@ dsp_around_world_80_description,Empiezas en el día 80. Durante la semana siguie
 dsp_universal_liquid_name,Líquido universal
 dsp_universal_liquid_description,"Puedes usar Nudka como destornillador, cortador de plasma, cortaalambres o extractor de modulos, y cabe en una caja de herramientas. Empiezas con 1 frasco de Nudka."
 dsp_beer_hall_orator_name,Orador de la cervecería
-dsp_beer_hall_orator_description,"Empiezas con una caja de cervezas El Diablillo Rojo.\nCada objeto con la etiqueta «Alcohol» que vendas otorga 0,2 de reputación."
+dsp_beer_hall_orator_description,"Empiezas con una caja de cervezas El Diablillo Rojo.\nCada botella de alcohol que vendas otorga 0,2 de reputación."
 dsp_manifest_destiny_name,Destino Manifiesto
 dsp_manifest_destiny_description,"Obtienes suerte igual al día actual, hasta 50. Empiezas con uno de cada dulce."
 dsp_tokyo_3_name,Tokio-3

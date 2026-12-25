@@ -442,7 +442,7 @@ dsp_around_world_80_description,80日目からゲームが始まる。その後�
 dsp_universal_liquid_name,万能液体
 dsp_universal_liquid_description,ヌトカはドライバー・プラズマカッター・ワイヤーカッター・モジュール抽出器として使え、工具箱にも入ります。開始時にヌトカを1本持っています。
 dsp_beer_hall_orator_name,ビアホールの演説家
-dsp_beer_hall_orator_description,開始時にレッド・インプのビールケースを1箱所持。\n「アルコール」タグの付いた酒を1つ売るごとに評判0.2を得る。
+dsp_beer_hall_orator_description,開始時にレッド・インプのビールケースを1箱所持。\n酒を一瓶売るごとに評判0.2を得る。
 dsp_manifest_destiny_name,マニフェスト・デスティニー
 dsp_manifest_destiny_description,現在の日数と同じだけの幸運を得る（最大50）。開始時にすべての甘味を1つずつ所持。
 dsp_tokyo_3_name,第三新東京市

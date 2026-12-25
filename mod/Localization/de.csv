@@ -442,7 +442,7 @@ dsp_around_world_80_description,Du startest an Tag 80. In der folgenden Woche er
 dsp_universal_liquid_name,Universelle Flüssigkeit
 dsp_universal_liquid_description,"Nudka kann als Schraubendreher, Plasmaschneider, Seitenschneider oder Modul-Extraktor dienen und passt in eine Werkzeugkiste. Du startest mit 1 Flasche Nudka."
 dsp_beer_hall_orator_name,Bierkeller-Redner
-dsp_beer_hall_orator_description,"Du beginnst mit einem Kasten Red-Imp-Bier.\nJeder verkaufte Gegenstand mit dem Tag „Alkohol“ bringt 0,2 Ansehen."
+dsp_beer_hall_orator_description,"Du beginnst mit einem Kasten Red-Imp-Bier.\nJede verkaufte Flasche Alkohol bringt 0,2 Ansehen."
 dsp_manifest_destiny_name,Manifest Destiny
 dsp_manifest_destiny_description,"Du erhältst Glück in Höhe des aktuellen Tages, bis zu 50. Du beginnst mit je einem von allen Süßigkeiten."
 dsp_tokyo_3_name,Tokyo-3

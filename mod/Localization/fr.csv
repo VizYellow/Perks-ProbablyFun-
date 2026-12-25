@@ -442,7 +442,7 @@ dsp_around_world_80_description,"Vous commencez au jour 80. La semaine suivante,
 dsp_universal_liquid_name,Liquide universel
 dsp_universal_liquid_description,"Vous pouvez utiliser Nudka comme tournevis, decoupeur plasma, pince coupante ou extracteur de module, et il rentre dans une boite a outils. Vous commencez avec 1 flacon de Nudka."
 dsp_beer_hall_orator_name,Orateur de brasserie
-dsp_beer_hall_orator_description,"Vous commencez avec un pack de bières du Diable carmin.\nChaque objet portant l'étiquette « Alcool » que vous vendez rapporte 0,2 de réputation."
+dsp_beer_hall_orator_description,"Vous commencez avec un pack de bières du Diable carmin.\nChaque bouteille d'alcool vendue rapporte 0,2 de réputation."
 dsp_manifest_destiny_name,Destinée manifeste
 dsp_manifest_destiny_description,"Vous gagnez une chance égale au jour actuel, jusqu'à 50. Vous commencez avec un exemplaire de chaque friandise."
 dsp_tokyo_3_name,Tokyo-3

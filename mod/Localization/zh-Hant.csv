@@ -441,7 +441,7 @@ dsp_around_world_80_description,從第 80 天開始遊戲。接下來你會遭�
 dsp_universal_liquid_name,萬能液體
 dsp_universal_liquid_description,你可以將努特加當做螺絲刀/等離子切割機/剪線鉗/模組提取器使用，它也能放進工具箱。初始攜帶 1 瓶努特加。
 dsp_beer_hall_orator_name,啤酒館演說家
-dsp_beer_hall_orator_description,初始獲得一箱紅魔鬼啤酒。\n每賣出一件帶有「酒精」標籤的酒會獲得0.2聲望。
+dsp_beer_hall_orator_description,初始獲得一箱紅魔鬼啤酒。\n每賣出一瓶酒會獲得0.2聲望。
 dsp_manifest_destiny_name,昭昭天命
 dsp_manifest_destiny_description,獲得和天數相等的幸運，至多50。初始獲得所有甜食各一份。
 dsp_tokyo_3_name,第三新東京市

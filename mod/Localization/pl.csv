@@ -442,7 +442,7 @@ dsp_around_world_80_description,Zaczynasz w 80. dniu. W kolejnym tygodniu przeż
 dsp_universal_liquid_name,Uniwersalny płyn
 dsp_universal_liquid_description,"Nudka moze sluzyc jako wkretak, noz plazmowy, szczypce lub ekstraktor modulow i miesci sie w skrzynce narzedzi. Zaczynasz z 1 butelka Nudki."
 dsp_beer_hall_orator_name,Mówca piwny
-dsp_beer_hall_orator_description,"Zaczynasz z kratką piwa Bordowy Bies.\nKażdy sprzedany przedmiot z tagiem „Alkohol” daje 0,2 reputacji."
+dsp_beer_hall_orator_description,"Zaczynasz z kratką piwa Bordowy Bies.\nKażda sprzedana butelka alkoholu daje 0,2 reputacji."
 dsp_manifest_destiny_name,Przeznaczenie
 dsp_manifest_destiny_description,"Otrzymujesz szczęście równe obecnemu dniowi, do 50. Zaczynasz z jednym egzemplarzem każdego słodycza."
 dsp_tokyo_3_name,Tokyo-3
