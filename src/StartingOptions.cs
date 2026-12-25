@@ -1037,6 +1037,7 @@ namespace TraitsProbablyFun
                         GrantUndergroundExchange(reason);
                         break;
                     case PerkMortgage: NewPerks.ApplyMortgage(); break;
+                    case PerkCarelessTutor: CarelessTutor.EnsureService(); break;   // 2026-12-25 复核 L-3：周中拿到/再拿到时立刻把服务行挂回来
                     case PerkWildFavor: NewPerks.GrantWildFavor(); break;
                     case PerkSelfBuilt: NewPerks.ApplySelfBuilt(); break;
                     case PerkNotoriousVillain: NotoriousVillain.GrantAtStart("单发派发"); break;

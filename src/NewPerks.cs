@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -103,6 +103,10 @@ namespace TraitsProbablyFun
                 store.mortgageWeeklyPayment = 0;
                 store.mortgageTotalWeeks = 0;
                 store.mortgageDownPaid = 0;
+                // 2026-12-25 复核（L-2）：这三个也一并复位，否则摘除后原版房贷入口永远不会再出现
+                store.IsMortgageOfferDeclined = false;
+                store.mortgageInterestRateTaken = 0;
+                store.propertyBoughtAt = 0;
                 DiagSwitch.Log(Plugin.LogTag + " 房贷：特质已摘除，房贷状态已清空（不再每周扣款）");
             }
             catch (Exception e)

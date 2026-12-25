@@ -121,6 +121,7 @@ namespace TraitsProbablyFun
                     }
                     _discard = found;
                     _owner = can;
+                    RestoreMovedAfterLoad();
                     return;
                 }
 
@@ -136,6 +137,7 @@ namespace TraitsProbablyFun
                 _discard = dg;
                 _owner = can;
                 DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃」格已建好（" + Cols + "×" + h + "，在垃圾桶原格右侧）");
+                RestoreMovedAfterLoad();
             }
             catch (Exception e)
             {
@@ -235,10 +237,150 @@ namespace TraitsProbablyFun
                     return true;
                 }
                 // 放不进丢弃格 → 还回原处（主垃圾桶格）
-                try { if (from != null) GraphUtils.TryAcceptAll(from, item); } catch { }
+                try
+                {
+                    if (from != null)
+                    {
+                        try { from.UncheckedAccept(item); } catch { }
+                        if (item.parentInventory == null) { try { GraphUtils.TryAcceptAll(from, item); } catch { } }
+                        if (item.parentInventory == null)
+                            DiagSwitch.Warn(Plugin.LogTag + " 走私垃圾桶：丢弃格放不下且放不回原格，物品成了无主件："
+                                      + (item.identifier ?? "?"));
+                    }
+                }
+                catch { }
                 return false;
             }
             catch { return false; }
+        }
+
+        // ---------------------------------------------------------------- 存档 / 读档：丢弃格物品
+        //
+        // ⚠ 2026-12-25 复核（review-0995-0996 高）：包装后 PixelWindow.children = [主格, 丢弃格]，
+        //   SaveManager.EncodeNode 按 BFS 给节点编号 window=0 / 主格=1 / 丢弃格=2；
+        //   读档时 `DirectoryMaster.Item("trashcan")` 重新工厂创建的是**未包装**的 10×10
+        //   （新树只有 0/1 两个节点）→ 节点 2 上的物品走
+        //   "child item load failure ... Inv ID: 2" 被静默跳过 —— 丢弃格里的东西读档就没了。
+        //   另外 `DecodeSaveItem` 只把 carrier（= 主格）的直接子物品搬进目标库存，丢弃格的也搬不过去。
+        //
+        // 做法：存档前（ModHook.OnGameSaving）把丢弃格里的东西临时并进主格（它们在存档里就是
+        //   普通的主格物品，节点 id=1），把它们的 uniqueId 记进 ModData；存完（OnGameSaved）再放回
+        //   丢弃格；读档后第一次 Ensure() 成功时按 uniqueId 把它们从主格挪回丢弃格。
+        private const string SaveMovedKey = "dsp_no_trash_discard_saved_ids";
+        private static readonly List<int> _movedForSave = new List<int>();
+
+        private static string JoinIds(List<int> ids)
+        {
+            if (ids == null || ids.Count == 0) return "";
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append(ids[i]);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>存档前：把丢弃格物品临时并进主格（节点 id 才不会被读档跳过）。</summary>
+        internal static void OnGameSaving()
+        {
+            try
+            {
+                _movedForSave.Clear();
+                if (!Active) return;
+                var dg = Resolve();
+                var main = MainGrid();
+                if (dg == null || main == null || ReferenceEquals(dg, main)) return;
+                List<GameItem> items;
+                try { items = new List<GameItem>(dg.childItems); } catch { return; }
+                if (items.Count == 0) { ModData.Set(SaveMovedKey, ""); return; }
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var it = items[i];
+                    if (it == null) continue;
+                    try
+                    {
+                        dg.Expel(it);
+                        if (it.parentInventory != null) continue;
+                        try { GraphUtils.TryAcceptAll(main, it); } catch { }
+                        if (ReferenceEquals(it.parentInventory, main))
+                        {
+                            _movedForSave.Add(it.uniqueId);
+                        }
+                        else
+                        {
+                            try { GraphUtils.TryAcceptAll(dg, it); } catch { }
+                        }
+                    }
+                    catch { }
+                }
+                ModData.Set(SaveMovedKey, JoinIds(_movedForSave));
+                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：存档前把「丢弃」格 " + _movedForSave.Count
+                          + " 件临时并进主格（读档后按 uniqueId 放回）");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：存档前搬丢弃格失败 " + e.Message); }
+        }
+
+        /// <summary>存档完成后：把刚才临时并进主格的东西放回「丢弃」格。</summary>
+        internal static void OnGameSaved()
+        {
+            try
+            {
+                if (_movedForSave.Count == 0) return;
+                var main = MainGrid();
+                int moved = 0;
+                if (main != null)
+                {
+                    List<GameItem> items;
+                    try { items = new List<GameItem>(main.childItems); } catch { items = null; }
+                    if (items != null)
+                    {
+                        for (int i = 0; i < items.Count; i++)
+                        {
+                            var it = items[i];
+                            if (it == null) continue;
+                            if (!_movedForSave.Contains(it.uniqueId)) continue;
+                            if (MoveToDiscard(it, "存档后放回丢弃格")) moved++;
+                        }
+                    }
+                }
+                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：存档后把 " + moved + " 件放回「丢弃」格（原 " + _movedForSave.Count + " 件）");
+                _movedForSave.Clear();
+                ModData.Set(SaveMovedKey, "");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：存档后放回丢弃格失败 " + e.Message); }
+        }
+
+        /// <summary>读档后（Ensure 包装好之后）：把存档前临时并进主格的那些 uniqueId 的物件挪回「丢弃」格。</summary>
+        private static void RestoreMovedAfterLoad()
+        {
+            try
+            {
+                string raw = "";
+                try { raw = ModData.Get(SaveMovedKey, ""); } catch { }
+                if (string.IsNullOrEmpty(raw)) return;
+                var ids = new HashSet<int>();
+                foreach (var part in raw.Split(','))
+                {
+                    int v;
+                    if (int.TryParse(part.Trim(), out v)) ids.Add(v);
+                }
+                ModData.Set(SaveMovedKey, "");
+                if (ids.Count == 0) return;
+                var main = MainGrid();
+                if (main == null) return;
+                List<GameItem> items;
+                try { items = new List<GameItem>(main.childItems); } catch { return; }
+                int moved = 0;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var it = items[i];
+                    if (it == null || !ids.Contains(it.uniqueId)) continue;
+                    if (MoveToDiscard(it, "读档还原丢弃格")) moved++;
+                }
+                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：读档后把 " + moved + "/" + ids.Count + " 件从主格放回「丢弃」格");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：读档还原丢弃格失败 " + e.Message); }
         }
 
         /// <summary>

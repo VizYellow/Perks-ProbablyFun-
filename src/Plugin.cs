@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -150,6 +150,9 @@ namespace TraitsProbablyFun
             ModHook.OnCreateTooltipLate += HandleCreateTooltip;
             ModHook.OnGenerateCustomerVeryLate += StablePartnership.OnGenerateCustomerVeryLate;
         ModHook.OnGoingSleepLate += HandleGoingSleepLate;
+            // 走私垃圾桶：存档前把「丢弃」格临时并进主格（读档节点 id 才不丢），存完放回
+            ModHook.OnGameSaving += NoTrashDiscard.OnGameSaving;
+            ModHook.OnGameSaved += NoTrashDiscard.OnGameSaved;
             // 贼不走空：离店/到达地点/回店各记一笔（这一趟物品数没变多 = 空手而归）
             ModHook.OnAfterhourArriveLate += NeverEmptyHanded.OnArrivedAtLocation;
             ModHook.OnReturningStoreLate += NeverEmptyHanded.OnReturnedStore;
@@ -172,6 +175,8 @@ namespace TraitsProbablyFun
             try { ModHook.OnCreateTooltipLate -= HandleCreateTooltip; } catch { }
             try { ModHook.OnGenerateCustomerVeryLate -= StablePartnership.OnGenerateCustomerVeryLate; } catch { }
         try { ModHook.OnGoingSleepLate -= HandleGoingSleepLate; } catch { }
+            try { ModHook.OnGameSaving -= NoTrashDiscard.OnGameSaving; } catch { }
+            try { ModHook.OnGameSaved -= NoTrashDiscard.OnGameSaved; } catch { }
             try { ModHook.OnAfterhourArriveLate -= NeverEmptyHanded.OnArrivedAtLocation; } catch { }
             try { ModHook.OnReturningStoreLate -= NeverEmptyHanded.OnReturnedStore; } catch { }
 
