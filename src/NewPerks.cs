@@ -207,6 +207,10 @@ namespace TraitsProbablyFun
                 var store = PlayerStore.Instance;
                 if (store == null) return;
 
+                // 2026-12-25 审计：摘除回滚要恢复原房租 —— 归零前先把 rentValue / startingRent 存进本存档
+                // 的 ModData（只在没存过时存，重复调用不会拿 0 覆盖原值）。见 UndoSelfBuilt()。
+                SaveSelfBuiltRent(store);
+
                 // 房租归零（「初始拥有店铺」的实际效果），但**不写 IsPropertyPaid**。
                 //
                 // ⚠⚠ 这里踩过坑，别改回去（owner 2026-11-16 定稿，选了「房租 0」而不是「IsPropertyPaid=true」）：
@@ -233,6 +237,161 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 自建房：失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 自建房：摘除回滚（2026-12-25 审计）
+        // 背景：ApplySelfBuilt() 把 rentValue / startingRent 归零后没留原值；特质被「保护性失忆」或
+        // 「心灵重编程器」摘掉后，这两个字段永远停在 0 ⇒ 永久免租。
+        // 现在开局归零前先把原值存进本存档的 ModData，摘除时恢复；老存档没存值就退回原版初始房租。
+        private const string SelfBuiltSavedRentKey = "dsp_selfbuilt_saved_rent";
+        private const string SelfBuiltSavedStartingRentKey = "dsp_selfbuilt_saved_starting_rent";
+        private const string SelfBuiltSavedTokyoScaledKey = "dsp_selfbuilt_saved_tokyo_scaled";
+        private const string SelfBuiltUndoneKey = "dsp_selfbuilt_undone";
+        private const int SelfBuiltMissingRent = int.MinValue;   // = ModData 内部缺失哨兵，不会与合法房租撞
+        private const int SelfBuiltFallbackRent = 200;           // DifficultyRules.startingRent 默认值（DifficultyRules.cs:89）
+        // 第三新东京市（Tokyo3.cs:33 / :44）的 private 常量，这里按同值复述（只用于异常并存时避免重复缩放）。
+        private const string Tokyo3RentScaledKey = "dsp_tokyo_3_rent_scaled";
+        private const float Tokyo3RentMultiplier = 1.5f;
+
+        /// <summary>保存自建房归零前的房租（幂等：本局已存过就不覆盖，防止拿 0 把原值盖掉）。</summary>
+        private static void SaveSelfBuiltRent(PlayerStore store)
+        {
+            try
+            {
+                if (store == null) return;
+                if (ModData.GetInt(SelfBuiltSavedRentKey, SelfBuiltMissingRent) != SelfBuiltMissingRent) return;
+
+                // 归零前两个值就已经是 0：多半是老版本已经归零过（没有存值键）——
+                // 别把 0 当成「原值」存下来；留给 UndoSelfBuilt 的老存档分支按难度初始房租恢复。
+                if (store.rentValue == 0 && store.startingRent == 0)
+                {
+                    // 本次「自建房生效」仍要允许摘除时走老存档分支恢复。
+                    ModData.SetBool(SelfBuiltUndoneKey, false);
+                    return;
+                }
+
+                ModData.SetInt(SelfBuiltSavedRentKey, store.rentValue);
+                ModData.SetInt(SelfBuiltSavedStartingRentKey, store.startingRent);
+
+                // 第三新东京市与自建房开局互斥（StartingOptions.cs:489-490），正常不会并存；
+                // 老版本（互斥之前）/ 第三方强塞的档可能两个都有。记下存 rentValue 的这一刻 Tokyo3 的
+                // ×1.5 是否已经落在房租上（它的标记是 private const，只能按字符串读），回滚时据此避免重复乘。
+                bool tokyoScaled = false;
+                try
+                {
+                    tokyoScaled = StartingOptions.Has(StartingOptions.PerkTokyo3)
+                        && ModData.GetBool(Tokyo3RentScaledKey, false);
+                }
+                catch { }
+                ModData.SetBool(SelfBuiltSavedTokyoScaledKey, tokyoScaled);
+
+                // 新一轮「自建房生效」开始：清掉上一次已回滚的标记。
+                ModData.SetBool(SelfBuiltUndoneKey, false);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 自建房：保存原房租失败 " + e.Message);
+            }
+        }
+
+        /// <summary>清掉存值并标记「已回滚」（幂等用）。</summary>
+        private static void ClearSavedSelfBuiltRent()
+        {
+            try
+            {
+                ModData.SetInt(SelfBuiltSavedRentKey, SelfBuiltMissingRent);
+                ModData.SetInt(SelfBuiltSavedStartingRentKey, SelfBuiltMissingRent);
+                ModData.SetBool(SelfBuiltSavedTokyoScaledKey, false);
+                ModData.SetBool(SelfBuiltUndoneKey, true);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 2026-12-25 审计：自建房被摘除后恢复原房租。
+        ///   · 不判 Active：调用时特质已经不在（`StartingOptions.Has` 为 false）。
+        ///   · 幂等：恢复后清掉存值并置「已回滚」；再调一次直接返回，不会把之后涨过的房租又改回去。
+        ///   · 老存档（没有 `dsp_selfbuilt_saved_rent`）：按 `Difficulty.Rules.startingRent`（默认 200）恢复。
+        ///     开局专精的 +40/+50（NewGameData.cs:196-198 / 208-210 / 246-248 / 363-365）、已经涨过的房租、
+        ///     第三方 mod 的改动都拿不回来 —— 保守按基准值恢复（宁可少收，不凭空多收）。
+        ///   · 已持有房产（IsPropertyPaid，例如点过「处理房产纠纷」）时不恢复：房租本来就该是 0。
+        ///   · 不还原 temporaryRent（自建房期间每日归零，属于该特质的免租效果）。
+        /// </summary>
+        internal static void UndoSelfBuilt()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                if (store == null) return;
+
+                int savedRent = ModData.GetInt(SelfBuiltSavedRentKey, SelfBuiltMissingRent);
+                bool haveSaved = savedRent != SelfBuiltMissingRent;
+                bool alreadyUndone = ModData.GetBool(SelfBuiltUndoneKey, false);
+
+                // 幂等：上一轮已经回滚过，且没有新存的值 → 什么都不做。
+                if (!haveSaved && alreadyUndone) return;
+
+                // 已经拿到房产：房租就该是 0，不能恢复。只清存值/置标记（幂等）。
+                if (store.IsPropertyPaid)
+                {
+                    ClearSavedSelfBuiltRent();
+                    DiagSwitch.Log(Plugin.LogTag + " 自建房：特质已摘除，但已持有房产（IsPropertyPaid），房租保持 0");
+                    return;
+                }
+
+                bool legacy = !haveSaved;
+                if (legacy)
+                {
+                    // 老存档没有存值。只有 startingRent 仍被归零过才动手；否则说明开局效果没跑过 / 已恢复过。
+                    if (store.startingRent != 0)
+                    {
+                        ClearSavedSelfBuiltRent();
+                        return;
+                    }
+                    int baseRent = SelfBuiltFallbackRent;
+                    try
+                    {
+                        int r = Difficulty.Rules.startingRent;
+                        if (r >= 0) baseRent = r;   // 自定义难度可调初始房租（CustomDifficulty.cs:589-591）
+                    }
+                    catch { }
+                    savedRent = baseRent;
+                }
+
+                int savedStartingRent = ModData.GetInt(SelfBuiltSavedStartingRentKey, SelfBuiltMissingRent);
+                if (savedStartingRent == SelfBuiltMissingRent) savedStartingRent = savedRent;
+
+                // 第三新东京市联动：只有「现在它的已缩放标记为真、而存 rentValue 那一刻还没乘上」才补乘 1.5
+                // （开局时 Tokyo3.EnsureRentScaled 会对已经被自建房清零的 rentValue 乘 1.5 ⇒ 0 还是 0，但标记已置真）。
+                // Tokyo3 只缩放 rentValue，不动 startingRent —— 所以只乘 savedRent。
+                try
+                {
+                    if (StartingOptions.Has(StartingOptions.PerkTokyo3)
+                        && ModData.GetBool(Tokyo3RentScaledKey, false)
+                        && !ModData.GetBool(SelfBuiltSavedTokyoScaledKey, false))
+                    {
+                        savedRent = (int)Math.Round(savedRent * Tokyo3RentMultiplier);
+                    }
+                }
+                catch { }
+
+                bool changed = store.rentValue != savedRent || store.startingRent != savedStartingRent;
+                store.rentValue = savedRent;
+                store.startingRent = savedStartingRent;
+
+                ClearSavedSelfBuiltRent();
+
+                if (changed)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 自建房：特质已摘除，房租已恢复 rentValue=" + store.rentValue
+                              + " startingRent=" + store.startingRent
+                              + (legacy ? "（老存档无原值，按原版初始房租恢复）" : "（按开局保存的原值恢复）"));
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 自建房：撤销失败 " + e.Message);
             }
         }
 
@@ -1083,9 +1242,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
-
 
 
 

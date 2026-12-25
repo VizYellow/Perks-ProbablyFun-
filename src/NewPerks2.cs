@@ -479,6 +479,58 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// 摘除回滚（心灵重编程器 / 保护性失忆）：把已经加到当前激活事件上的 +10 个百分点收回。
+        ///
+        /// ⚠ 不能判 `Active`：调用时特质已经被移出 `startingPerks`，`Active == false`。
+        /// ⚠ 不能按 `_scaled` 决定减谁：读档会 `ResetSession()` 清空 `_scaled`，但存档里的 active event
+        ///   数值仍是「已经 +10 过」的；此刻只看 `_scaled` 会一条都不减。
+        ///   所以按 `GetActiveEvents()` 逐条、对每条非 0 的 value 直接 `-= StepPercent`
+        ///   （与 ActivateEventPatch / ApplyLateScale 的加法互逆；0 本来就没加过，保持 0）。
+        /// </summary>
+        internal static void RemoveStepFromActiveEvents(string reason)
+        {
+            try
+            {
+                var mgr = StoreStation.Instance != null ? StoreStation.Instance.storeEventManager : null;
+                var events = mgr != null ? mgr.GetActiveEvents() : null;
+                if (events == null) return;
+
+                int n = 0;
+                int changed = 0;
+                for (int i = 0; i < events.Count; i++)
+                {
+                    var ev = events[i];
+                    if (ev == null) continue;
+                    var datas = ev.negociationDatas;
+                    if (datas == null || datas.Count == 0) continue;
+
+                    int evChanged = 0;
+                    for (int j = 0; j < datas.Count; j++)
+                    {
+                        var d = datas[j];
+                        if (d == null || d.value == 0) continue;   // 0 不是价格修正：没加过，也不该减
+                        d.value -= StepPercent;
+                        evChanged++;
+                    }
+                    if (evChanged > 0) { changed += evChanged; n++; }
+                }
+
+                // 清掉「已经放大过」的标记：以后若重新拿到羊群效应，ApplyLateScale 才会再给这些事件补 +10。
+                // （上面已经把当前 active 的全部事件都减过；不按 _scaled 过滤，理由见方法头。）
+                _scaled.Clear();
+
+                if (changed > 0)
+                {
+                    // 数值变了，物品身上贴死的事件特征仍是旧快照 → 必须重贴（否则实价还带着 +10）。
+                    try { Trait34.ReattachStoreEventFeatures(reason); } catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 羊群效应：" + reason + "，从 " + n + " 个在跑事件收回 "
+                              + changed + " 条 +" + StepPercent + " 个百分点");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 羊群效应：摘除回滚失败 " + e.Message); }
+        }
+
+        /// <summary>
         /// 事件激活时把价格影响数值（NegociationData.value，单位是百分点、含符号）直接 +5。
         /// 该数值是事件价格修正的唯一来源（CommissaryData / GetEventPriceEffect 都实时读它），
         /// 所以这里加完后，结算与报纸显示会一起变。

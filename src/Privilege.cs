@@ -72,6 +72,9 @@ namespace TraitsProbablyFun
 
         /// <summary>开局 +30 声望只发一次（ModData 写进存档；新开局若旧键还在也不重复发）。</summary>
         private const string RepGrantedKey = "dsp_privilege_start_rep_granted";
+        /// <summary>2026-12-25 摘除回滚：发放时两个势力各自的实际增量（可能被 ±200 的夹取截断）。</summary>
+        private const string UpperDeltaKey = "dsp_privilege_start_rep_upper_delta";
+        private const string SecDeltaKey = "dsp_privilege_start_rep_sec_delta";
 
         private const string UpperFactionId = "FACTION_UPPER_LEVEL";
         private const string SecurityFactionId = "FACTION_SECURITY";
@@ -177,6 +180,12 @@ namespace TraitsProbablyFun
                 StoreReputation.ModReputationRaw(UpperFactionId, StartingRep, false);
                 StoreReputation.ModReputationRaw(SecurityFactionId, StartingRep, false);
 
+                // 2026-12-25 摘除回滚：记实际增量（CheckReputation 会夹到 [-200,200]），摘除时按它减回
+                int upperDelta = UpperRep() - beforeUpper;
+                int secDelta = SecurityRep() - beforeSec;
+                ModData.SetInt(UpperDeltaKey, upperDelta);
+                ModData.SetInt(SecDeltaKey, secDelta);
+
                 ModData.SetBool(RepGrantedKey, true);
                 DiagSwitch.Log(Plugin.LogTag + " 特权：开局声望 上层区 " + beforeUpper + " → " + UpperRep()
                           + "，治安部 " + beforeSec + " → " + SecurityRep() + "（+" + StartingRep + " / +"
@@ -185,6 +194,33 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 特权：发放开局声望失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 摘除回滚（2026-12-25 审计）：若开局 +30/+30 已经发过（RepGrantedKey），按发放时记录的实际增量
+        /// 用同一个 ModReputationRaw 入口减回去，并清掉标记，重新拿到特质时还能再发。
+        /// 老存档没有增量键时按 StartingRep(30) 退。不判 Active。
+        /// 注：ModReputationRaw 内部会 CheckReputation 夹在 [-200,200]，极端贴边时可能退不满/退过头。
+        /// </summary>
+        internal static void RollbackStartReputation()
+        {
+            try
+            {
+                if (!ModData.GetBool(RepGrantedKey, false)) return;
+                int upperDelta = ModData.GetInt(UpperDeltaKey, StartingRep);
+                int secDelta = ModData.GetInt(SecDeltaKey, StartingRep);
+                StoreReputation.ModReputationRaw(UpperFactionId, -upperDelta, false);
+                StoreReputation.ModReputationRaw(SecurityFactionId, -secDelta, false);
+                ModData.SetBool(RepGrantedKey, false);
+                ModData.SetInt(UpperDeltaKey, 0);
+                ModData.SetInt(SecDeltaKey, 0);
+                DiagSwitch.Log(Plugin.LogTag + " 特权：特质已不在，开局声望已退回（上层区 -" + upperDelta
+                          + "，治安部 -" + secDelta + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 特权：回滚开局声望失败 " + e.Message);
             }
         }
 

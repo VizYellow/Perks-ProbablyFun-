@@ -328,5 +328,37 @@ namespace TraitsProbablyFun
                 }
             }
         }
+
+        /// <summary>
+        /// 把场上所有物品上的杰克逊大专劣质模组折扣特征摘干净（特质被摘除时用；不看 Active）。
+        /// </summary>
+        internal static void StripAll(string reason)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                var items = entry.GetAllItems();
+                if (items == null) return;
+                int scanned = 0;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    if (item == null) continue;
+                    try
+                    {
+                        item.RemoveItemFeatureByID(DiscountFeatureId);
+                        scanned++;
+                    }
+                    catch { }
+                }
+                DiagSwitch.Log(Plugin.LogTag + " 杰克逊大专：[" + reason + "] 扫描 " + scanned
+                          + " 件并摘除场上的劣质模组折扣特征");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 杰克逊大专：摘除场上劣质模组折扣特征失败 " + e.Message);
+            }
+        }
     }
 }

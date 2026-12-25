@@ -96,6 +96,124 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// **摘除回滚**：`dsp_scav_drone` 被心灵重编程器 / 保护性失忆摘掉后调用。
+        ///
+        /// 债：额外口袋 #3/#4 是「一次性接管构建」出来的持久对象，摘掉特质后没有任何钩子会收它；
+        /// 而且存档标记 WantKey 还是 1 → 重载后 `OnGameReady` 走 `stored == 1` 的「同档重放」分支，
+        /// 把 `_want` 又设回 true → 口袋永远留着（重载也不消失）。
+        ///
+        /// 做法：
+        ///   ① 先写 `ModData.SetInt(WantKey, 0)`、`_want = false`（即使下面收敛失败，重载也不会再当成要口袋）；
+        ///   ② 只对「当前这一档、我们的窗口还活着」的实例动手（静态引用可能指向上一档）；
+        ///   ③ 先搬空 #3/#4 再摘（Detach 只解除父子关系，**不会搬走物品**）：
+        ///      原版 `TryAddToPlayerInv`（背包→主物品栏→展示柜）→ 整叠 `GraphUtils.TryAcceptAll`
+        ///      （原版那个是单件 TryAccept，堆叠可能只搬 1 个）→ 当前夜间地面 `afterhourInventory`
+        ///      （夜里看得见，打烊时原版 `TransferAfterhourToInv` 会 Expel 回玩家）。
+        ///      任一只搬不空 → **不摘口袋**，打真 WARN：宁可口袋多留一会儿，也不让物品失联；
+        ///      ⚠ 不用 `GraphUtils.EmporiumTryAdd(item)` 兜底 —— 它放不下时会 `DestroyIfUnplaced` 销毁物品。
+        ///   ④ 搬空后复用既有收敛路径 `ApplyState()`（= SetAttached(false) + FitColumnHeights + Validate）：
+        ///      #3/#4 从 1×2 列里摘掉，列里只剩原版口袋 1/2（第二格空）。不重建窗口 ——
+        ///      重建会换掉整套容器（原版字段指向新对象），有丢东西的风险，而摘掉后功能上就是原版两口袋。
+        /// </summary>
+        internal static void OnPerkRemoved()
+        {
+            // ① 先清存档标记 + 内存状态，保证即使下面收敛失败/抛异常，重载后也不会把口袋当成还要的。
+            try { ModData.SetInt(WantKey, 0); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：清多口袋存档标记失败 " + e.Message); }
+            _want = false;
+
+            try
+            {
+                // ② 静态引用可能是上一档的：只在「当前窗口确实是我们的」时才动它
+                if (!PocketsAreLive())
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：已摘除，当前没有本模组的多口袋窗口，只清标记");
+                    return;
+                }
+                if (_pocket3 == null && _pocket4 == null)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：已摘除，额外口袋引用已不在，只清标记");
+                    return;
+                }
+
+                // ③ 先搬空 #3/#4（物品安全优先）
+                bool p3Empty = EvacuateExtraPocket(_pocket3);
+                bool p4Empty = EvacuateExtraPocket(_pocket4);
+                if (!p3Empty || !p4Empty)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：已摘除，但额外口袋里的物品没能全部搬出（#3="
+                                     + (p3Empty ? "空" : "有物品") + " #4=" + (p4Empty ? "空" : "有物品")
+                                     + "）→ 暂不摘口袋，避免物品失联；请玩家先把东西拿走");
+                    return;
+                }
+
+                // ④ 复用「没有特质」的既有收敛路径：摘掉 #3/#4 + 重算列高/窗口
+                ApplyState();
+                DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：已摘除，额外口袋 #3/#4 已摘掉，存档标记 WantKey 已清 0");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：摘除收敛多口袋失败 " + e.Message);
+            }
+        }
+
+        /// <summary>当前这档的夜间窗口还是不是我们建/并的那个（静态引用可能是上一档的）。</summary>
+        private static bool PocketsAreLive()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return false;
+                if (_window == null || !Alive(_window)) return false;
+                if (ReferenceEquals(entry.afterhourWindow, _window)) return true;
+                return _row != null && entry.afterhourWindow != null
+                       && ReferenceEquals(entry.afterhourWindow.childElement as MachineryPanelRow, _row);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// 把额外口袋里的物品搬到安全处；返回 true = 槽已空（或本来就空）。
+        /// 每一步都验 `parentInventory` 是否已经离开这个口袋。放不下时**不销毁**，返回 false。
+        /// </summary>
+        private static bool EvacuateExtraPocket(GameSlotInventory pocket)
+        {
+            if (pocket == null) return true;
+            try
+            {
+                var item = pocket.childItem;
+                if (item == null) return true;
+
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return false;
+
+                // 原版口径：背包 → 主物品栏 → 展示柜（内部是单件 TryAccept，堆叠可能只搬 1 个）
+                try { entry.TryAddToPlayerInv(item); } catch { }
+                if (item.parentInventory != pocket) return true;
+
+                // 整叠搬：TryAcceptAll 会循环到搬完或放不下为止，且放不下时不会销毁物品。
+                var targets = new GameInventory[]
+                {
+                    entry.backInvinvElement, entry.invElement, entry.showcaseElement, entry.afterhourInventory
+                };
+                for (int i = 0; i < targets.Length; i++)
+                {
+                    var target = targets[i];
+                    if (target == null) continue;
+                    try { GraphUtils.TryAcceptAll(target, item); } catch { }
+                    if (item.parentInventory != pocket) return true;
+                }
+
+                return false;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 拾荒无人机：搬空额外口袋失败 " + e.Message);
+                return false;
+            }
+        }
+
+        /// <summary>
         /// 我们的夜间面板行是否**还活着**：只有 `_row` 所属窗口的 handler 还在才算
         /// （和 `Alive(PixelWindow)` 同一口径；`_row` 是普通对象，`!= null` 不算存活）。
         /// </summary>

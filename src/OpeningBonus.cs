@@ -141,6 +141,7 @@ namespace TraitsProbablyFun
                 if (BonusPercent > 0) return;    // 还有效果，不动
 
                 StartingPerk.RemovePerk(StartingOptions.PerkOpeningBonus);
+                StripAll(reason + "：效果归零");
                 DiagSwitch.Log(Plugin.LogTag + " 开门红：效果已降到 0（第 " + CurrentDay + " 天），特质移除（" + reason + "）");
 
                 try { PlayerStore.Instance?.AddNightLog(Txt.Get("dsp_opening_bonus_expired"), "5c6f46"); }
@@ -281,6 +282,39 @@ namespace TraitsProbablyFun
             if (item == null) return;
             try { item.RemoveItemFeatureByID(FeatureBuy); } catch { }
             try { item.RemoveItemFeatureByID(FeatureSell); } catch { }
+        }
+
+        /// <summary>
+        /// 把场上所有物品上的开门红交易奖励特征摘干净（特质被摘除或效果归零时用；不看 Active）。
+        /// </summary>
+        internal static void StripAll(string reason)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                var items = entry.GetAllItems();
+                if (items == null) return;
+                int scanned = 0;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    if (item == null) continue;
+                    try
+                    {
+                        item.RemoveItemFeatureByID(FeatureBuy);
+                        item.RemoveItemFeatureByID(FeatureSell);
+                        scanned++;
+                    }
+                    catch { }
+                }
+                DiagSwitch.Log(Plugin.LogTag + " 开门红：[" + reason + "] 扫描 " + scanned
+                          + " 件并摘除场上的交易奖励特征");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 开门红：摘除场上交易奖励特征失败 " + e.Message);
+            }
         }
 
         /// <summary>前面柜台（frontInvinvElement）。</summary>

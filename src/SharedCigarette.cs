@@ -2034,6 +2034,39 @@ namespace TraitsProbablyFun
             catch { }
         }
 
+        /// <summary>
+        /// 把场上所有物品上的有烟同享交易奖励特征摘干净（特质被摘除时用；不看 Active）。
+        /// </summary>
+        internal static void StripAll(string reason)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                var items = entry.GetAllItems();
+                if (items == null) return;
+                int scanned = 0;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    if (item == null) continue;
+                    try
+                    {
+                        item.RemoveItemFeatureByID(FeatureBuy);
+                        item.RemoveItemFeatureByID(FeatureSell);
+                        scanned++;
+                    }
+                    catch { }
+                }
+                DiagSwitch.Log(Plugin.LogTag + " 有烟同享：[" + reason + "] 扫描 " + scanned
+                          + " 件并摘除场上的交易奖励特征");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 有烟同享：摘除场上交易奖励特征失败 " + e.Message);
+            }
+        }
+
         [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToWeightedArea))]
         internal static class WeightedSellBonusPatch
         {

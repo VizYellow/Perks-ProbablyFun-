@@ -41,8 +41,15 @@ namespace TraitsProbablyFun
         public const double BonusRate = 0.25;
 
         // 以 showcaseElement 实例为键：Start 的新实例才加一次；升级 Postfix 则强制按“基础形状 +1”重算。
-        private static readonly ConditionalWeakTable<GameGridInventory, object> _grownShowcases =
-            new ConditionalWeakTable<GameGridInventory, object>();
+        // 值里带一个「已还原」标记：ConditionalWeakTable 不能清单项，摘除回滚后把标记置 true，
+        // 这样同一实例之后若特质又被加回来，Ensure 会重新 Grow，而不是被旧记录挡住。
+        private static readonly ConditionalWeakTable<GameGridInventory, GrowRecord> _grownShowcases =
+            new ConditionalWeakTable<GameGridInventory, GrowRecord>();
+
+        private sealed class GrowRecord
+        {
+            internal bool Restored;
+        }
 
         // ShowcaseHelper.HandleDisplayCase 返回的买家（普通展示柜顾客）。不能只看 attractedType，
         // 因为 ulDiscerningShopper 这类非展示柜来源也会设置 attractedType。
@@ -92,7 +99,8 @@ namespace TraitsProbablyFun
         private static void EnsureFor(EmporiumEntry entry, string reason)
         {
             if (entry == null || entry.showcaseElement == null) return;
-            if (_grownShowcases.TryGetValue(entry.showcaseElement, out _)) return;
+            if (_grownShowcases.TryGetValue(entry.showcaseElement, out var mark)
+                && mark != null && !mark.Restored) return;
             Grow(entry, reason);
         }
 
@@ -109,7 +117,8 @@ namespace TraitsProbablyFun
 
             grid.SetShape(newW, newH);
             // SetShape 成功后立刻记账：后面的 Validate 万一异常，Ensure 重试也不能再加一格。
-            _grownShowcases.GetValue(grid, _ => new object());
+            // 曾经被回滚过的实例重新长起来时，把「已还原」标记清掉。
+            _grownShowcases.GetValue(grid, _ => new GrowRecord()).Restored = false;
             grid.Validate();
             if (entry.showcaseWindow != null) entry.showcaseWindow.Validate();
             try { entry.Validate(); } catch { }
@@ -130,6 +139,145 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 策展人：升级后调整展示柜尺寸失败 " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// **摘除回滚**：特质被心灵重编程器 / 保护性失忆摘掉后，把展示柜还原成
+        /// 「当前已解锁升级对应的基础尺寸」。
+        ///
+        /// 反编译依据（dump EmporiumEntry.cs）：
+        ///   · Start(): showcaseElement = new GameGridInventory(7, 5)；
+        ///   · UpgradeDisplayCaseI(): SetShape(8, 6)；UpgradeDisplayCaseII(): SetShape(9, 7)；
+        ///   · LoadDisplayCaseUpgrade() 按 networkUpgrade["SHOWCASE_II"] / ["SHOWCASE_I"] 的
+        ///     IsUnlocked() 选档；公开入口是 NetworkUpgrade.IsShowcaseIUnlocked() /
+        ///     IsShowcaseIIUnlocked()（dump NetworkUpgrade.cs:1117-1125）。
+        /// 本方法**不判 Active**（调用时特质已经不在，判了就永远不会跑）。
+        /// 只缩不扩：当前形状不比基础大（别的 mod 改小了 / 本来就是基础）就一个格子都不加。
+        ///
+        /// 顺序：先 SetShape 再收拢越界物品（与 HugeStorage.RestoreShape 同口径）——
+        /// SetShape 只换 inventoryShape、物品坐标不动；缩完再搬，空位搜索只会在新网格里找。
+        /// </summary>
+        internal static void RestoreShape(string reason)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                var grid = entry != null ? entry.showcaseElement : null;
+                if (grid == null || grid.inventoryShape == null) return;
+
+                int baseW, baseH;
+                try
+                {
+                    if (NetworkUpgrade.IsShowcaseIIUnlocked()) { baseW = 9; baseH = 7; }
+                    else if (NetworkUpgrade.IsShowcaseIUnlocked()) { baseW = 8; baseH = 6; }
+                    else { baseW = 7; baseH = 5; }
+                }
+                catch (Exception e)
+                {
+                    // 读不到升级状态时宁可不动：按 7×5 猜会把玩家花钱买的升级也砍掉。
+                    Debug.LogWarning(Plugin.LogTag + " 策展人：读不到展示柜升级状态，保守不还原 " + e.Message);
+                    return;
+                }
+
+                int oldW = grid.inventoryShape.width;
+                int oldH = grid.inventoryShape.height;
+
+                if (oldW < baseW || oldH < baseH)
+                {
+                    // 当前比基础还小：不是我们加出来的（多半是别的 mod），不白送格子。
+                    DiagSwitch.Log(Plugin.LogTag + " 策展人：已摘除，但展示柜 " + oldW + "×" + oldH
+                                 + " 不大于当前升级的基础 " + baseW + "×" + baseH + "，不扩（" + reason + "）");
+                }
+                else if (oldW == baseW && oldH == baseH)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 策展人：已摘除，展示柜本来就是基础 " + baseW + "×" + baseH + "（" + reason + "）");
+                }
+                else
+                {
+                    grid.SetShape(baseW, baseH);
+                    grid.Validate();
+                    if (entry.showcaseWindow != null) entry.showcaseWindow.Validate();
+                    try { entry.Validate(); } catch { }
+
+                    int moved = CollectOutOfBounds(grid);
+                    DiagSwitch.Log(Plugin.LogTag + " 策展人：已摘除，展示柜 " + oldW + "×" + oldH
+                                 + " → " + baseW + "×" + baseH
+                                 + (moved > 0 ? "，收拢越界物品 " + moved + " 件" : "")
+                                 + "（" + reason + "）");
+                }
+
+                // 不管这次形状有没有动，都把本实例的「已长过」记录失效：
+                // 以后特质再被加回来（心灵重编程器 / 天赋商店），Ensure 才能重新 +1。
+                _grownShowcases.GetValue(grid, _ => new GrowRecord()).Restored = true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 策展人：还原展示柜尺寸失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 把直接躺在这张网格上、但已超出当前形状范围的物品收拢回可用格（摘除缩格后调用）。
+        /// 返回成功收拢的件数；找不到空位的**保留原格**并记 warning（不销毁、不丢）。
+        /// 只搬直接子物品（childItems 是 items 的拷贝；容器里的子物品属于容器）。
+        /// 口径与 HugeStorage.CollectOutOfBounds 相同。
+        /// </summary>
+        private static int CollectOutOfBounds(GameGridInventory inv)
+        {
+            int moved = 0;
+            try
+            {
+                if (inv == null || inv.inventoryShape == null) return 0;
+                List<GameItem> direct = null;
+                try { direct = inv.childItems; } catch { }
+                if (direct == null || direct.Count == 0) return 0;
+
+                int w = inv.inventoryShape.width;
+                int h = inv.inventoryShape.height;
+                if (w <= 0 || h <= 0) return 0;
+
+                foreach (GameItem item in direct)
+                {
+                    try
+                    {
+                        if (item == null) continue;
+                        if (item.parentInventory != inv) continue;      // 只处理「直接躺在这张网格上」的
+                        if (FitsInside(item.modifiedShape, w, h)) continue;
+
+                        int leftover;
+                        try { leftover = GraphUtils.TryAcceptAll(inv, item); }
+                        catch (Exception e) { leftover = -1; DiagSwitch.Warn(Plugin.LogTag + " 策展人：搬运越界物品异常 " + e.Message); }
+
+                        if (leftover == 0) { moved++; continue; }        // 0 = 一件没剩，全放下了
+
+                        Debug.LogWarning(Plugin.LogTag + " 策展人：还原尺寸时物品 " + SafeId(item)
+                                  + (leftover > 0 ? (" 找不到空位（剩 " + leftover + " 件）") : " 收拢时出错")
+                                  + "，已保留在原格 —— 物品不会丢失，只是暂时不可达");
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 策展人：收拢越界物品失败 " + e.Message);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 策展人：收拢越界物品失败 " + e.Message);
+            }
+            return moved;
+        }
+
+        /// <summary>物品形状是否整个落在 width × height 的网格内（坐标口径与 GridShape.minX/maxX 一致）。</summary>
+        private static bool FitsInside(GridShape shape, int width, int height)
+        {
+            if (shape == null) return true;          // 拿不到形状就不动它
+            return shape.minX >= 0 && shape.minY >= 0 && shape.maxX < width && shape.maxY < height;
+        }
+
+        private static string SafeId(GameItem item)
+        {
+            try { if (item != null && !string.IsNullOrEmpty(item.identifier)) return item.identifier; } catch { }
+            return "?";
         }
 
         private static bool IsSignCustomer(StoreClient client)

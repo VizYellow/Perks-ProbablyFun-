@@ -27,6 +27,13 @@ namespace TraitsProbablyFun
     {
         private const string DoneKey = "dsp_nine_eleven_granted";
 
+        // 2026-12-25 摘除回滚：改卢的日期之前先记原值（NoValue = 还没记过）。
+        private const int NoValue = int.MinValue;
+        private const string OrigFirstKey = "dsp_nine_eleven_lou_orig_first";
+        private const string OrigMetKey = "dsp_nine_eleven_lou_orig_met";
+        private const string OrigArrestedKey = "dsp_nine_eleven_lou_orig_arrested";
+        private const string WrittenArrestedKey = "dsp_nine_eleven_lou_written_arrested";
+
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkNineEleven);
 
         /// <summary>开局 / 开门 / 读档都调：幂等发机器 + 卢的状态。</summary>
@@ -44,9 +51,27 @@ namespace TraitsProbablyFun
                     var data = store.storeClientData;
                     if (data != null)
                     {
-                        if (data.louFirstVisitDay < 0) data.louFirstVisitDay = 0;
-                        if (data.louMetDay < 0) data.louMetDay = 0;
-                        if (data.louArrestedDay < 0) data.louArrestedDay = StoreStation.Instance.dayCounter;
+                        // 2026-12-25 摘除回滚：改之前把原值记进 ModData，摘除时 RestoreLouState 能退回去。
+                        if (data.louFirstVisitDay < 0)
+                        {
+                            if (ModData.GetInt(OrigFirstKey, NoValue) == NoValue)
+                                ModData.SetInt(OrigFirstKey, data.louFirstVisitDay);
+                            data.louFirstVisitDay = 0;
+                        }
+                        if (data.louMetDay < 0)
+                        {
+                            if (ModData.GetInt(OrigMetKey, NoValue) == NoValue)
+                                ModData.SetInt(OrigMetKey, data.louMetDay);
+                            data.louMetDay = 0;
+                        }
+                        if (data.louArrestedDay < 0)
+                        {
+                            int day = StoreStation.Instance.dayCounter;
+                            if (ModData.GetInt(OrigArrestedKey, NoValue) == NoValue)
+                                ModData.SetInt(OrigArrestedKey, data.louArrestedDay);
+                            data.louArrestedDay = day;
+                            ModData.SetInt(WrittenArrestedKey, day);
+                        }
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：设卢的状态失败 " + e.Message); }
@@ -102,6 +127,57 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：开局发放失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 摘除回滚（2026-12-25 审计）：把 Ensure 提前写进去的 louFirstVisitDay / louMetDay / louArrestedDay
+        /// 退回原值。只在「字段还是我们写进去的那个值」时才退，避免覆盖原版后来真的推进过的进度。
+        /// 不判 Active（调用时它已经是 false）。机器/电池属于一次性发放，不在这里回收。
+        /// </summary>
+        internal static void RestoreLouState()
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var data = store != null ? store.storeClientData : null;
+                if (data == null) return;
+
+                int restored = 0;
+
+                int origFirst = ModData.GetInt(OrigFirstKey, NoValue);
+                if (origFirst != NoValue)
+                {
+                    if (data.louFirstVisitDay == 0) { data.louFirstVisitDay = origFirst; restored++; }
+                    ModData.SetInt(OrigFirstKey, NoValue);
+                }
+
+                int origMet = ModData.GetInt(OrigMetKey, NoValue);
+                if (origMet != NoValue)
+                {
+                    if (data.louMetDay == 0) { data.louMetDay = origMet; restored++; }
+                    ModData.SetInt(OrigMetKey, NoValue);
+                }
+
+                int origArrested = ModData.GetInt(OrigArrestedKey, NoValue);
+                if (origArrested != NoValue)
+                {
+                    int written = ModData.GetInt(WrittenArrestedKey, NoValue);
+                    if (written != NoValue && data.louArrestedDay == written)
+                    {
+                        data.louArrestedDay = origArrested;
+                        restored++;
+                    }
+                    ModData.SetInt(OrigArrestedKey, NoValue);
+                    ModData.SetInt(WrittenArrestedKey, NoValue);
+                }
+
+                if (restored > 0)
+                    DiagSwitch.Log(Plugin.LogTag + " 9-ELEVEn：特质已不在，已把卢的日期状态退回 " + restored + " 项");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 9-ELEVEn：还原卢的状态失败 " + e.Message);
             }
         }
 

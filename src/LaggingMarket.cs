@@ -584,5 +584,54 @@ namespace TraitsProbablyFun
                 Debug.LogWarning(Plugin.LogTag + " 迟滞市场：读档对账失败 " + e.Message);
             }
         }
+
+        // ---------------------------------------------------------------- 摘除回滚（心灵重编程器 / 保护性失忆）
+
+        /// <summary>
+        /// 特质被摘除后，把还挂着的减半记录逐条还掉（由 `MindReprogrammerCompat.RunRemovalRollbacks` 调）。
+        ///
+        /// ⚠ 不能复用 `ReconcileAfterLoad()`：它开头 `if (!Active) return`，而摘除回滚是在特质已经从
+        ///   `startingPerks` 移除之后才调的，此刻 `Active == false` ⇒ 走那条路会直接返回、数值永远停在减半。
+        ///   所以这里**不看 Active**，也不看 `currentDay`（首日被摘也要立刻还原，不能等次日）。
+        ///   `Restore` 本身不判 Active，对没有记录/认不出的事件幂等，逐个 active event 调它即可。
+        /// </summary>
+        internal static void RestoreAllPending(string reason)
+        {
+            try
+            {
+                var station = StoreStation.Instance;
+                var mgr = station != null ? station.storeEventManager : null;
+                // `activeEvents` 是 private，走公开的 GetActiveEvents()（StoreEventManager.cs:79-83，返回副本）
+                var events = mgr != null ? mgr.GetActiveEvents() : null;
+                if (events == null) return;
+
+                int fixedCount = 0;
+                for (int i = 0; i < events.Count; i++)
+                {
+                    var ev = events[i];
+                    if (ev == null) continue;
+                    var list = ev.negociationDatas;
+                    if (list == null || list.Count == 0) continue;
+
+                    // 与 ReconcileAfterLoad 同口径：先找前缀下未还的键，找不到再按 startDay/Today 取键。
+                    string key = FindPendingHalfKey(ev);
+                    if (string.IsNullOrEmpty(key)) key = KeyOf(ev, ev.startDay >= 0 ? ev.startDay : Today);
+                    if (string.IsNullOrEmpty(key)) continue;
+                    if (!ModData.GetBool(key, false)) continue;
+
+                    // 复用现有 Restore：内含「羊群效应是否还在」的目标值判断与物品事件特征重贴（reattach 默认 true）。
+                    Restore(ev, reason);
+                    fixedCount++;
+                }
+                if (fixedCount > 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 迟滞市场：" + reason + "，处理了 " + fixedCount + " 个还有减半记录的事件");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 迟滞市场：摘除回滚失败 " + e.Message);
+            }
+        }
     }
 }

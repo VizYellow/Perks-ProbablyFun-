@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -261,6 +261,195 @@ namespace TraitsProbablyFun
             {
                 Debug.LogWarning(Plugin.LogTag + " 肖申克：改尺寸失败 " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// **摘除回滚**：`dsp_shawshank` / `dsp_wall_expansion` 被摘掉后，把墙洞从 4×4 收回原版 2×2，
+        /// 并还原被换掉的洞口贴图（我们造的放大图）。调用时特质已经不在了。
+        ///
+        /// 步骤：
+        ///   ① SyncFlags()：按当前特质持有情况重写两个存档标记（此刻都为 0）；
+        ///      否则 ShouldResize 还会被残留标记拉成 true，下一次 Start 又把墙洞扩回 4×4；
+        ///   ② 另一个墙洞类特质还在（正常互斥，防别的 mod 强塞）→ 保留 4×4，只对账标记；
+        ///   ③ 墙洞格 SetShape(2,2) + hiddenWindow.Validate()；只缩「本模组设的 4×4」，
+        ///      别的形状不抢（别的 mod 改的，缩了可能打乱它的布局）；
+        ///   ④ 缩格后把落在 2×2 外的物品收拢：先在 2×2 里找位，放不下退回玩家背包，
+        ///      再不行保留原格（不销毁、不丢，只是暂时不可达）；
+        ///   ⑤ 洞口贴图：sr.sprite 若还是 _drawnSprite，换回 _baseSprite，再销毁我们造的图/贴图。
+        ///
+        /// 《下城区的救赎》兼容：它的墙洞是 6×8 + capacity mask 的自有容器，
+        /// CompatUndercity 只提供「容量拉到 16」（且明确不缩容）。这里不碰它的形状/容量，
+        /// 只清标记、还原原版贴图；容量回滚需要那边提供缩容 API，本文件无法安全做。
+        /// </summary>
+        internal static void RestoreForRemoval(string reason)
+        {
+            // ① 标记对账（内部自带 try/catch；无论有没有特质都调）
+            SyncFlags();
+
+            // ② 另一个墙洞类特质还在：它还要 4×4，别和它打架
+            if (ShouldResize)
+            {
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：摘除（" + (reason ?? "?")
+                             + "），但另一个墙洞类特质仍在，墙洞保持 " + HoleSize + "×" + HoleSize);
+                return;
+            }
+
+            try
+            {
+                // ⑤ 视觉：不管格子形状有没有动，先把我们画的放大图还原
+                RestoreHoleVisual();
+
+                if (CompatUndercity.Present())
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：已摘除（" + reason
+                                 + "），检测到《下城区的救赎》：不碰它的破洞容器形状/容量，只清标记");
+                    return;
+                }
+
+                var hole = HoleGrid();
+                if (hole == null || hole.inventoryShape == null) return;
+
+                int w = hole.inventoryShape.width;
+                int h = hole.inventoryShape.height;
+                if (w == 2 && h == 2)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 肖申克：已摘除，墙洞本来就是原版 2×2（" + reason + "）");
+                    return;
+                }
+                if (w != HoleSize || h != HoleSize)
+                {
+                    // 不是我们设的 4×4：多半别的 mod 改过，保守不缩
+                    Debug.LogWarning(Plugin.LogTag + " 肖申克：已摘除，但墙洞形状是 " + w + "×" + h
+                                     + "（不是本模组设的 " + HoleSize + "×" + HoleSize + "），保守不缩");
+                    return;
+                }
+
+                hole.SetShape(2, 2);
+                try { EmporiumEntry.Instance?.hiddenWindow?.Validate(); } catch { }
+
+                // ④ 缩格后收拢越界物品：先在 2×2 里找位；放不下再退回玩家背包；再不行保留原格。
+                int moved = 0, returned = 0, stranded = 0;
+                try
+                {
+                    var direct = hole.childItems;
+                    if (direct != null)
+                    {
+                        int hw = hole.inventoryShape.width, hh = hole.inventoryShape.height;
+                        foreach (var item in direct)
+                        {
+                            try
+                            {
+                                if (item == null || item.parentInventory != hole) continue;
+                                if (FitsInside(item.modifiedShape, hw, hh)) continue;
+
+                                int leftover = -1;
+                                try { leftover = GraphUtils.TryAcceptAll(hole, item); } catch { }
+                                if (leftover == 0) { moved++; continue; }
+
+                                // ⚠ 不用 GraphUtils.EmporiumTryAdd(item)：它放不下时会 DestroyIfUnplaced 销毁物品。
+                                bool back = false;
+                                try
+                                {
+                                    var e = EmporiumEntry.Instance;
+                                    if (e != null)
+                                    {
+                                        e.TryAddToPlayerInv(item);
+                                        back = item.parentInventory != hole;
+                                        if (!back)
+                                        {
+                                            // 原版 TryAddToPlayerInv 是单件 TryAccept；整叠再试一次（放不下不销毁）
+                                            var targets = new GameInventory[]
+                                            {
+                                                e.backInvinvElement, e.invElement, e.showcaseElement
+                                            };
+                                            for (int t = 0; t < targets.Length && !back; t++)
+                                            {
+                                                if (targets[t] == null) continue;
+                                                try { GraphUtils.TryAcceptAll(targets[t], item); } catch { }
+                                                back = item.parentInventory != hole;
+                                            }
+                                        }
+                                    }
+                                }
+                                catch { }
+                                if (back) { returned++; continue; }
+
+                                stranded++;
+                                Debug.LogWarning(Plugin.LogTag + " 肖申克：墙洞缩回 2×2 时物品 " + SafeId(item)
+                                                 + " 找不到空位，已保留在原格 —— 不会丢失，只是暂时不可达");
+                            }
+                            catch (Exception e)
+                            {
+                                Debug.LogWarning(Plugin.LogTag + " 肖申克：收拢墙洞越界物品失败 " + e.Message);
+                            }
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 肖申克：收拢墙洞越界物品失败 " + e.Message);
+                }
+
+                DiagSwitch.Log(Plugin.LogTag + " 肖申克：已摘除（" + reason + "），墙洞 "
+                             + HoleSize + "×" + HoleSize + " → 2×2"
+                             + (moved > 0 ? "，2×2 内收拢 " + moved + " 件" : "")
+                             + (returned > 0 ? "，退回玩家背包 " + returned + " 件" : "")
+                             + (stranded > 0 ? "，" + stranded + " 件暂时不可达（见 WARN）" : ""));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 肖申克：摘除还原墙洞失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 还原洞口贴图：GrowHoleVisual 把 HiddenSpace 渲染器的 sprite 换成了我们造的放大图。
+        /// 只有在 sr.sprite 还是我们那张图时才换回缓存的原版底图；绝不销毁 _baseSprite/_baseTex。
+        /// 缓存的 _basePx 保留：特质以后再加回来时 GrowHoleVisual 还能从原版像素重画。
+        /// </summary>
+        private static void RestoreHoleVisual()
+        {
+            try
+            {
+                var drawn = _drawnSprite;
+                var drawnTex = _drawnTex;
+                if (drawn != null)
+                {
+                    var sr = FindHoleRenderer();
+                    if (sr != null && sr.sprite == drawn)
+                    {
+                        if (_baseSprite != null) sr.sprite = _baseSprite;
+                        else Debug.LogWarning(Plugin.LogTag + " 肖申克：找不到原始洞口贴图，无法还原显示");
+                    }
+                }
+
+                _drawnSprite = null;
+                _drawnTex = null;
+                _holeSr = null;
+
+                // 只销毁我们自己造的图/贴图；原版底图 _baseSprite/_baseTex 是游戏资产，绝不能动。
+                if (drawn != null && !ReferenceEquals(drawn, _baseSprite))
+                    UnityEngine.Object.Destroy(drawn);
+                if (drawnTex != null && !ReferenceEquals(drawnTex, _baseTex))
+                    UnityEngine.Object.Destroy(drawnTex);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 肖申克：还原洞口贴图失败 " + e.Message);
+            }
+        }
+
+        /// <summary>物品形状是否整个落在 width × height 的网格内（口径同 HugeStorage.FitsInside）。</summary>
+        private static bool FitsInside(GridShape shape, int width, int height)
+        {
+            if (shape == null) return true;
+            return shape.minX >= 0 && shape.minY >= 0 && shape.maxX < width && shape.maxY < height;
+        }
+
+        private static string SafeId(GameItem item)
+        {
+            try { if (item != null && !string.IsNullOrEmpty(item.identifier)) return item.identifier; } catch { }
+            return "?";
         }
 
         // ---------------------------------------------------------------- 墙洞视觉：把洞口的像素放大 2 倍
@@ -1050,8 +1239,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
 
 
 

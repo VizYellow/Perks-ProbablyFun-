@@ -47,6 +47,8 @@ namespace TraitsProbablyFun
         internal const int BribeStartDay = 45 - ShiftDays;
         /// <summary>上一次安排贸易委员会上门的日期（防止同一天重复安排）。</summary>
         private const string OfficialDayKey = "dsp_unlicensed_official_day";
+        /// <summary>2026-12-25 摘除回滚：我们提前累加进 businessPermitBribeAmount 的总增量。</summary>
+        private const string BribeAddedKey = "dsp_unlicensed_bribe_added";
         /// <summary>导师的警告是否已经提前来过（一局一次）。</summary>
         private const string MentorKey = "dsp_unlicensed_mentor";
 
@@ -156,10 +158,17 @@ namespace TraitsProbablyFun
                                             var data = store.storeClientData;
                                             if (data != null)
                                             {
+                                                int beforeBribe = data.businessPermitBribeAmount;
                                                 data.businessPermitBribeAmount += StoreClientList.GetBribeAmount();
                                                 if (data.businessPermitBribeAmount <= 10)
                                                 {
                                                     data.businessPermitBribeAmount = 10;
+                                                }
+                                                // 2026-12-25 摘除回滚：累计我们提前加进去的实际增量（含 <=10 的保底）
+                                                int deltaBribe = data.businessPermitBribeAmount - beforeBribe;
+                                                if (deltaBribe > 0)
+                                                {
+                                                    try { ModData.SetInt(BribeAddedKey, ModData.GetInt(BribeAddedKey, 0) + deltaBribe); } catch { }
                                                 }
                                                 DiagSwitch.Log(Plugin.LogTag + " 无证经营：贿赂要求累加 → "
                                                           + data.businessPermitBribeAmount + "（第 " + day + " 天，原版第 "
@@ -183,6 +192,32 @@ namespace TraitsProbablyFun
                 {
                     Debug.LogWarning(Plugin.LogTag + " 无证经营：安排贸易委员会失败 " + e.Message);
                 }
+            }
+        }
+
+        /// <summary>
+        /// 摘除回滚（2026-12-25 审计）：把「无证经营」提前上门时累计加进去的贿赂额从
+        /// `storeClientData.businessPermitBribeAmount` 里减掉。只减我们记过账的增量；
+        /// 玩家已经捐过一部分时最多减到 0（不制造负数，也不追回已付的钱）。不判 Active。
+        /// </summary>
+        internal static void RollbackBribeShift()
+        {
+            try
+            {
+                int added = ModData.GetInt(BribeAddedKey, 0);
+                if (added <= 0) return;
+                var store = PlayerStore.Instance;
+                var data = store != null ? store.storeClientData : null;
+                if (data == null) return;            // 存档数据没就绪：保留记录，下次（如有）再退
+                int before = data.businessPermitBribeAmount;
+                data.businessPermitBribeAmount = Math.Max(0, before - added);
+                ModData.SetInt(BribeAddedKey, 0);
+                DiagSwitch.Log(Plugin.LogTag + " 无证经营：特质已不在，贿赂要求 " + before + " → "
+                          + data.businessPermitBribeAmount + "（退回提前累加的 " + added + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 无证经营：回滚提前累加的贿赂额失败 " + e.Message);
             }
         }
 

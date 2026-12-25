@@ -41,6 +41,8 @@ namespace TraitsProbablyFun
 
         /// <summary>已经处理过的 `nextAugSpawnDay`（持久化，读档后不会对同一个值再折半一次）。</summary>
         private const string HalvedNextKey = "dsp_millions_halved_next";
+        /// <summary>折半前的 `nextAugSpawnDay`（2026-12-25 摘除回滚用）。</summary>
+        private const string NextBeforeHalfKey = "dsp_millions_next_before_half";
 
         #region 常量与状态键
         private const string StartKey = "dsp_millions_start_day";   // 狂潮起始天（-1 = 还没触发）
@@ -283,6 +285,41 @@ namespace TraitsProbablyFun
 
         /// <summary>开门时补一次：读档后 `BeginDay` 不会再跑，靠这里把当天的改造体补回队列。</summary>
         internal static void EnsureAtShutterOpen(string reason) { Tick(reason); }
+
+        /// <summary>
+        /// 摘除回滚（2026-12-25 审计）：清掉狂潮进度（StartKey / DoneKey）、把已生效或已排进未来队列的
+        /// 狂潮事件摘掉、并把被折半的 nextAugSpawnDay 还原成折半前的值。
+        /// 不判 Active（调用时它已经是 false）。
+        /// </summary>
+        internal static void UndoOnRemoval()
+        {
+            try
+            {
+                // ① 进度键清掉：重新拿到特质时能从「等改造体出现」重新开始
+                try { ModData.SetInt(StartKey, -1); } catch { }
+                try { ModData.SetInt(DoneKey, 0); } catch { }
+
+                // ② 事件：RemoveFrenzyEvent 会连 futurEvents 里排着的一起摘（RemoveAllEvent 两边都清）
+                RemoveFrenzyEvent("特质被摘除");
+
+                // ③ nextAugSpawnDay：只在当前值仍是我们折半后的那个值时恢复，避免覆盖后来原版/别的改动
+                int before = ModData.GetInt(NextBeforeHalfKey, -1);
+                int halved = ModData.GetInt(HalvedNextKey, -1);
+                var store = PlayerStore.Instance;
+                if (before >= 0 && store != null && halved >= 0 && store.nextAugSpawnDay == halved)
+                {
+                    store.nextAugSpawnDay = before;
+                    DiagSwitch.Log(Plugin.LogTag + " 百万大军：特质已不在，nextAugSpawnDay 已从折半后的第 "
+                              + halved + " 天还原为第 " + before + " 天");
+                }
+                try { ModData.SetInt(NextBeforeHalfKey, -1); } catch { }
+                try { ModData.SetInt(HalvedNextKey, -1); } catch { }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 百万大军：摘除回滚失败 " + e.Message);
+            }
+        }
 
         /// <summary>
         /// 读档 / 新开局：清掉内存里的「今天已塞」快路径（**不清持久化标记**，否则读档会重复刷改造体），
@@ -583,7 +620,9 @@ namespace TraitsProbablyFun
                 var station = StoreStation.Instance;
                 var mgr = station != null ? station.storeEventManager : null;
                 if (mgr == null) return;
-                if (!mgr.IsEventActive(FrenzyEventId)) return;
+                // 2026-12-25：原来只认 IsEventActive —— 事件排在 futurEvents 里还没激活时摘不掉。
+                // RemoveAllEvent 会同时清 futurEvents / futurEventsDay 和 activeEvents，所以改用 FrenzyEventScheduled 判断。
+                if (!FrenzyEventScheduled(mgr)) return;
                 mgr.RemoveAllEvent(FrenzyEventId);
                 DiagSwitch.Log(Plugin.LogTag + " 百万大军：改造体狂潮事件已从日历移除（" + reason + "）");
             }
@@ -706,6 +745,8 @@ namespace TraitsProbablyFun
                     int gap = next - today;
                     if (gap <= 1) return;
                     int half = Math.Max(1, gap / 2);
+                    // 2026-12-25 摘除回滚：折半前先记原值，摘除时 UndoOnRemoval 还原
+                    try { ModData.SetInt(NextBeforeHalfKey, next); } catch { }
                     store.nextAugSpawnDay = today + half;
                     try { ModData.SetInt(HalvedNextKey, store.nextAugSpawnDay); } catch { }
                     DiagSwitch.Log(Plugin.LogTag + " 百万大军：改造体间隔折半 " + gap + " → " + half

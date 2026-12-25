@@ -448,8 +448,26 @@ namespace TraitsProbablyFun
             try
             {
                 var services = PlayerStore.Instance?.storeService;
+                if (services == null) return;
+
+                // 2026-12-25 摘除回滚（审计 removal-audit）：特质被心灵重编程器 / 保护性失忆摘掉后，
+                // 这一行只是 `unlocked = false` 藏起来，仍留在 storeService 存档里（还带着 isMandatory = true）。
+                // 这里在 !Active 时把整行删掉；故意放在取 StoreStation 之前，场景没就绪也能收干净。
+                if (!Active)
+                {
+                    bool removed = false;
+                    for (int i = services.Count - 1; i >= 0; i--)
+                    {
+                        var s = services[i];
+                        if (s != null && s.id == ServiceId) { services.RemoveAt(i); removed = true; }
+                    }
+                    if (removed)
+                        DiagSwitch.Log(Plugin.LogTag + " 付费深造：特质已不在，存档里的隐藏债务行已移除");
+                    return;
+                }
+
                 var station = StoreStation.Instance;
-                if (services == null || station == null) return;
+                if (station == null) return;
 
                 StoreService svc = null;
                 foreach (var s in services)
@@ -458,7 +476,6 @@ namespace TraitsProbablyFun
                 }
                 if (svc == null)
                 {
-                    if (!Active) return;   // 没这个特质就别往存档里塞
                     svc = new StoreService
                     {
                         id = ServiceId,

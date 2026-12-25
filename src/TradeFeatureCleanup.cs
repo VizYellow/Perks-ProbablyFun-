@@ -8,11 +8,11 @@ namespace TraitsProbablyFun
     ///
     /// ⚠ 为什么需要（2026-12-16 深审 B1/B2 系统性排查结论）：
     ///
-    ///   本模组有 6 个模块把「本场交易的加价/让价」挂在物品上，用的都是
+    ///   本模组有 7 个模块把「本场交易的加价/让价」挂在物品上，用的都是
     ///   `ItemFeature.FeatureType.TemporaryBuying`（买入方向）/
     ///   `TemporarySelling`（卖出方向）：
     ///       Byproduct 尾货 / DoubleMinded / OpeningBonus / SharedCigarette /
-    ///       ThousandMiles / Vampire（另有 Vanessa 的友情价）
+    ///       ThousandMiles / JacksonCollege 劣质模组折扣 / Vampire（另有 Vanessa 的友情价）
     ///
     ///   它们的**重算时机**都只有三个：①摆上客户区（`OnAddedToClientArea`）
     ///   ②摆上内柜台（`onSlotAddItemEndFunc`）③换客户（`GetNextClient`/`SetupWaitingClient`）。
@@ -51,6 +51,7 @@ namespace TraitsProbablyFun
             "dspShareCigSellBonus",         // SharedCigarette.FeatureSell
             "dspThousandMilesBuy",          // ThousandMiles.FeatureBuy
             "dspThousandMilesSell",         // ThousandMiles.FeatureSell
+            "dspJacksonCollegeDiscount",    // JacksonCollege.DiscountFeatureId（劣质模组 -20%）
             "dspVampireBuy",                // Vampire.FeatureBuy
             "dspVampireSell",               // Vampire.FeatureSell
         };

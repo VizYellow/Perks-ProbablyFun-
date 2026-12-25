@@ -835,6 +835,38 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
+        /// 把场上所有物品上的「尾货」批发价特征摘干净（特质被摘除时用；不看 Active）。
+        /// </summary>
+        internal static void StripAll(string reason)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                var items = entry.GetAllItems();
+                if (items == null) return;
+                int scanned = 0;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    if (item == null) continue;
+                    try
+                    {
+                        item.RemoveItemFeatureByID(FeatureWholesale);
+                        scanned++;
+                    }
+                    catch { }
+                }
+                DiagSwitch.Log(Plugin.LogTag + " 厂商副业：[" + reason + "] 扫描 " + scanned
+                          + " 件并摘除场上的批发价特征");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 厂商副业：摘除场上批发价特征失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
         /// 老存档清理：旧版（≤0.9.527）会往物品上挂「批发价」特性 / 打 `DSP_WHOLESALE_PCT_INT` 标记，
         /// 现在这两样都不再参与定价了，但留着是脏数据 → 读档时统一清掉，免得以后有人误读。
         /// </summary>

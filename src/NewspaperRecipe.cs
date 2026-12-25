@@ -129,6 +129,9 @@ namespace TraitsProbablyFun
                 if (!Active || __result == null) return;
                 try
                 {
+                    // 2026-12-25 摘除回滚：改造之前先把报纸原本的类型/标签/特征记下来
+                    RememberOriginal(__result);
+
                     // 合成酵母 = 原版物品 wine_yeast_red（中文「合成酵母」/ English "Synthetic Yeast"）。
                     // 直接读原版这个物品实例的酵母身份标签套上去（真复用原版消耗品定义，不自己拼数值）。
                     ApplySyntheticYeastIdentity(__result);
@@ -173,6 +176,190 @@ namespace TraitsProbablyFun
             item.AddItemFeature(feature);
         }
 
+        // ---------------------------------------------------------------- 摘除回滚（2026-12-25 审计）
+        //
+        // 报纸指南被摘掉后钩子不再进来，但「已经改造过的报纸」不会自己变回原样：
+        // FOOD 类型、75 卡、合成酵母身份、plant_taste 特征都会留着。
+        // 这里在改造前给每份报纸拍一份快照（类型 + 我们碰过的标签/特征是否存在），摘除时按快照退回；
+        // 读档后静态表会丢，再扫一遍店里带「我们签名」的报纸兜底。
+        private sealed class OriginalState
+        {
+            internal GameItem item;
+            internal List<string> types;
+            internal bool calorieTag, yeastTag, yeastPowerTag, yeastIllegalTag, yeastReusableTag;
+            internal bool tastePercentTag, tasteDisplayTag, tasteFeature;
+        }
+
+        private static readonly List<OriginalState> Tracked = new List<OriginalState>();
+
+        private static bool SafeTag(GameItem item, string tag)
+        {
+            try { return item != null && item.IsTag(tag); } catch { return false; }
+        }
+
+        private static bool HasTasteFeature(GameItem item)
+        {
+            try
+            {
+                var feats = item != null ? item.itemFeatures : null;
+                if (feats == null) return false;
+                for (int i = 0; i < feats.Count; i++)
+                {
+                    var f = feats[i];
+                    if (f != null && string.Equals(f.identifier, PlantTraitList.TASTE_FEATURE_ID, StringComparison.Ordinal))
+                        return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static void RememberOriginal(GameItem item)
+        {
+            if (item == null) return;
+            try
+            {
+                // 清掉已销毁的旧记录，避免长局里列表只增不减
+                for (int i = Tracked.Count - 1; i >= 0; i--)
+                    if (Tracked[i] == null || Tracked[i].item == null) Tracked.RemoveAt(i);
+                for (int i = 0; i < Tracked.Count; i++)
+                    if (Tracked[i] != null && ReferenceEquals(Tracked[i].item, item)) return;   // 记过就保留第一次的快照
+
+                List<string> types = null;
+                try { var t = item.GetGameItemType(); types = t != null ? new List<string>(t) : new List<string>(); }
+                catch { types = new List<string>(); }
+
+                Tracked.Add(new OriginalState
+                {
+                    item = item,
+                    types = types,
+                    calorieTag = SafeTag(item, "CALORIE_VALUE_TAG"),
+                    yeastTag = SafeTag(item, "WINE_YEAST_TAG"),
+                    yeastPowerTag = SafeTag(item, "WINE_YEAST_POWER_INT"),
+                    yeastIllegalTag = SafeTag(item, "WINE_YEAST_ILLEGAL_TAG"),
+                    yeastReusableTag = SafeTag(item, "WINE_YEAST_REUSABLE_TAG"),
+                    tastePercentTag = SafeTag(item, "PLANT_TASTE_PERCENT_INT"),
+                    tasteDisplayTag = SafeTag(item, "PLANT_TASTE_DISPLAY_STRING"),
+                    tasteFeature = HasTasteFeature(item),
+                });
+            }
+            catch { }
+        }
+
+        /// <summary>按快照把一份报纸退回去。返回是否真的改过。</summary>
+        private static bool RestoreOne(OriginalState st)
+        {
+            var item = st != null ? st.item : null;
+            if (item == null) return false;
+            bool changed = false;
+
+            bool hadFood = st.types != null && st.types.Contains("FOOD");
+            if (!hadFood && item.IsGameItemType("FOOD")) { item.RemoveGameItemType("FOOD"); changed = true; }
+            if (hadFood && !item.IsGameItemType("FOOD")) { item.SetGameItemType("FOOD"); changed = true; }
+
+            if (!st.calorieTag && item.IsTag("CALORIE_VALUE_TAG")) { item.DisableTag("CALORIE_VALUE_TAG"); changed = true; }
+            if (!st.yeastTag && item.IsTag("WINE_YEAST_TAG")) { item.DisableTag("WINE_YEAST_TAG"); changed = true; }
+            if (!st.yeastPowerTag && item.IsTag("WINE_YEAST_POWER_INT")) { item.DisableTag("WINE_YEAST_POWER_INT"); changed = true; }
+            if (!st.yeastIllegalTag && item.IsTag("WINE_YEAST_ILLEGAL_TAG")) { item.DisableTag("WINE_YEAST_ILLEGAL_TAG"); changed = true; }
+            if (!st.yeastReusableTag && item.IsTag("WINE_YEAST_REUSABLE_TAG")) { item.DisableTag("WINE_YEAST_REUSABLE_TAG"); changed = true; }
+            if (!st.tastePercentTag && item.IsTag("PLANT_TASTE_PERCENT_INT")) { item.DisableTag("PLANT_TASTE_PERCENT_INT"); changed = true; }
+            if (!st.tasteDisplayTag && item.IsTag("PLANT_TASTE_DISPLAY_STRING")) { item.DisableTag("PLANT_TASTE_DISPLAY_STRING"); changed = true; }
+            if (!st.tasteFeature && HasTasteFeature(item))
+            {
+                item.RemoveItemFeatureByID(PlantTraitList.TASTE_FEATURE_ID);
+                changed = true;
+            }
+            return changed;
+        }
+
+        /// <summary>
+        /// 摘除回滚：把本特质改造过的报纸退回去（FOOD 类型 / 75 卡 / 酵母身份 / plant_taste 特征）。
+        /// 不判 Active（调用时它已经是 false）。
+        /// </summary>
+        internal static void RestoreItems()
+        {
+            try
+            {
+                int restored = 0;
+                var tracked = new HashSet<GameItem>();
+
+                // ① 有快照的：按快照退
+                for (int i = Tracked.Count - 1; i >= 0; i--)
+                {
+                    var st = Tracked[i];
+                    Tracked.RemoveAt(i);
+                    if (st == null || st.item == null) continue;
+                    tracked.Add(st.item);
+                    try
+                    {
+                        if (RestoreOne(st)) restored++;
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 报纸指南：还原报纸失败 " + e.Message);
+                    }
+                }
+
+                // ② 兜底：读档后静态表没了。扫店里（含随身三格）的报纸，凡带我们签名的都按「原版没有」清掉。
+                var entry = EmporiumEntry.Instance;
+                if (entry != null)
+                {
+                    var all = new List<GameItem>();
+                    try
+                    {
+                        var storeItems = entry.GetAllItems();
+                        if (storeItems != null) foreach (var it in storeItems) if (it != null) all.Add(it);
+                    }
+                    catch { }
+                    try
+                    {
+                        if (entry.afterhourPocketSlotInvLeft != null)
+                            all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvLeft));
+                        if (entry.afterhourPocketSlotInvRight != null)
+                            all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvRight));
+                        if (entry.afterhourPocketSlotInvBackpack != null)
+                            all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvBackpack));
+                    }
+                    catch { }
+
+                    var seen = new HashSet<GameItem>();
+                    foreach (var item in all)
+                    {
+                        if (item == null || !seen.Add(item) || tracked.Contains(item)) continue;
+                        try
+                        {
+                            if (!string.Equals(item.identifier, NewspaperId, StringComparison.Ordinal)) continue;
+                            bool hasSignature = item.IsGameItemType("FOOD") || item.IsTag("WINE_YEAST_TAG") || HasTasteFeature(item);
+                            if (!hasSignature) continue;
+
+                            bool changed = false;
+                            if (item.IsGameItemType("FOOD")) { item.RemoveGameItemType("FOOD"); changed = true; }
+                            if (item.IsTag("CALORIE_VALUE_TAG")) { item.DisableTag("CALORIE_VALUE_TAG"); changed = true; }
+                            if (item.IsTag("WINE_YEAST_TAG")) { item.DisableTag("WINE_YEAST_TAG"); changed = true; }
+                            if (item.IsTag("WINE_YEAST_POWER_INT")) { item.DisableTag("WINE_YEAST_POWER_INT"); changed = true; }
+                            if (item.IsTag("WINE_YEAST_ILLEGAL_TAG")) { item.DisableTag("WINE_YEAST_ILLEGAL_TAG"); changed = true; }
+                            if (item.IsTag("WINE_YEAST_REUSABLE_TAG")) { item.DisableTag("WINE_YEAST_REUSABLE_TAG"); changed = true; }
+                            if (item.IsTag("PLANT_TASTE_PERCENT_INT")) { item.DisableTag("PLANT_TASTE_PERCENT_INT"); changed = true; }
+                            if (item.IsTag("PLANT_TASTE_DISPLAY_STRING")) { item.DisableTag("PLANT_TASTE_DISPLAY_STRING"); changed = true; }
+                            if (HasTasteFeature(item)) { item.RemoveItemFeatureByID(PlantTraitList.TASTE_FEATURE_ID); changed = true; }
+                            if (changed) restored++;
+                        }
+                        catch (Exception e)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 报纸指南：扫描还原报纸失败 " + e.Message);
+                        }
+                    }
+                }
+
+                if (restored > 0)
+                    DiagSwitch.Log(Plugin.LogTag + " 报纸指南：特质已不在，已还原 " + restored + " 份报纸的改造");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 报纸指南：还原报纸失败 " + e.Message);
+            }
+        }
+
         // ---------------------------------------------------------------- ① 熔炉投料口接受报纸
         [HarmonyPatch(typeof(MachineFurnace), nameof(MachineFurnace.Furnace))]
         internal static class FurnaceAcceptPatch
@@ -200,7 +387,9 @@ namespace TraitsProbablyFun
                             var original = orig;
                             inv.mayInventoryAddItemFunc = delegate (GameItem item, GameInventory parent)
                             {
-                                if (item != null && item.identifier == NewspaperId)
+                                // 2026-12-25 摘除回滚：闭包每次调用都判一次 Active，
+                                // 否则特质摘掉后旧熔炉的投料口仍然会收报纸（闭包不随钩子失效）。
+                                if (Active && item != null && item.identifier == NewspaperId)
                                 {
                                     return GeneralHelper.IsItemOwned(item);
                                 }
@@ -342,8 +531,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
 
 
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -349,6 +349,129 @@ namespace TraitsProbablyFun
         {
             try { NewPerks.UndoMortgage(); }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：撤销房贷失败 " + e.Message); }
+            return;
+        }
+        // ================= 2026-12-25 子代理并行审计/回滚（0.9.997）=================
+        // 以下每个分支由对应子代理实现其 trait 文件内的回滚方法，主代理只在此串行合入。
+        if (string.Equals(perkId, StartingOptions.PerkSelfBuilt, StringComparison.Ordinal))
+        {
+            try { NewPerks.UndoSelfBuilt(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：撤销自建房失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkProhibition, StringComparison.Ordinal))
+        {
+            try { Prohibition.RemoveAllContraband(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：撤销禁酒令失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkDoubleMinded, StringComparison.Ordinal))
+        {
+            try { DoubleMinded.StripAll("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回收摇摆交易奖励特征失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkOpeningBonus, StringComparison.Ordinal))
+        {
+            try { OpeningBonus.StripAll("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回收开门红交易奖励特征失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkThousandMiles, StringComparison.Ordinal))
+        {
+            try { ThousandMiles.StripAll("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回收千千静听交易奖励特征失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkShareCigarette, StringComparison.Ordinal))
+        {
+            try { SharedCigarette.StripAll("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回收有烟同享交易奖励特征失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkByproduct, StringComparison.Ordinal))
+        {
+            try { Byproduct.StripAll("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回收厂商副业批发价特征失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkJacksonCollege, StringComparison.Ordinal))
+        {
+            try { JacksonCollege.StripAll("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回收杰克逊大专劣质模组折扣特征失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkLaggingMarket, StringComparison.Ordinal))
+        {
+            try { LaggingMarket.RestoreAllPending("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原迟滞市场的事件价格失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkSpeculator, StringComparison.Ordinal))
+        {
+            try { Speculator.RemoveStepFromActiveEvents("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收回羊群效应的事件价格加价失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkCurator, StringComparison.Ordinal))
+        {
+            try { Curator.RestoreShape("摘除回滚"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原策展人展示柜失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkShawshank, StringComparison.Ordinal) ||
+            string.Equals(perkId, StartingOptions.PerkWallExpansion, StringComparison.Ordinal))
+        {
+            try { Shawshank.RestoreForRemoval("摘除回滚:" + perkId); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原墙洞失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkScavDrone, StringComparison.Ordinal))
+        {
+            try { ScavDronePockets.OnPerkRemoved(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收拣拾荒无人机多口袋失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkPaidTraining, StringComparison.Ordinal))
+        {
+            try { PaidTraining.Refresh("心灵重编程器摘除"); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：收付费深造债务行失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkCharmMushroom, StringComparison.Ordinal))
+        {
+            try { CharmMushroom.RestoreItemTypes(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原蘑菇类型失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkNineEleven, StringComparison.Ordinal))
+        {
+            try { NineEleven.RestoreLouState(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原卢的日期状态失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkTheyreMillions, StringComparison.Ordinal))
+        {
+            try { TheyreMillions.UndoOnRemoval(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回滚百万大军失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkUnlicensed, StringComparison.Ordinal))
+        {
+            try { Unlicensed.RollbackBribeShift(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回滚无证经营贿赂额失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkPrivilege, StringComparison.Ordinal))
+        {
+            try { Privilege.RollbackStartReputation(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：回滚特权开局声望失败 " + e.Message); }
+            return;
+        }
+        if (string.Equals(perkId, StartingOptions.PerkNewspaperRecipe, StringComparison.Ordinal))
+        {
+            try { NewspaperRecipe.RestoreItems(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原报纸改造失败 " + e.Message); }
             return;
         }
         // 原版 OnPerkRemoved 对成瘾特质的三段计数清零（保护性失忆直接 RemovePerk 时照抄）

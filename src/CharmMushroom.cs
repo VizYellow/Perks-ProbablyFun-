@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
@@ -52,9 +53,15 @@ namespace TraitsProbablyFun
             if (!Active || item == null) return;
             try
             {
-                if (!item.IsGameItemType("FOOD")) item.SetGameItemType("FOOD");
+                // 2026-12-25 摘除回滚：加之前先记下有没有这两个类型/标签，摘除时按原样退回去。
+                bool hadFood = item.IsGameItemType("FOOD");
+                bool hadNarcotic = item.IsGameItemType("NARCOTIC");
+                bool hadFoodTag = item.IsTag("FOOD");
+                bool hadNarcoticTag = item.IsTag("NARCOTIC");
+                if (!hadFood) item.SetGameItemType("FOOD");
                 // 设计稿：「具有食物和麻醉品标签」
-                if (!item.IsGameItemType("NARCOTIC")) item.SetGameItemType("NARCOTIC");
+                if (!hadNarcotic) item.SetGameItemType("NARCOTIC");
+                RememberAdded(item, !hadFood, hadFoodTag, !hadNarcotic, hadNarcoticTag);
 
                 // 已经有热量就别覆盖（梦帽菇出厂 97 千卡）
                 bool hasCalories = false;
@@ -159,12 +166,144 @@ namespace TraitsProbablyFun
             if (!Active || item == null) return;
             try
             {
-                if (!item.IsGameItemType("FOOD")) item.SetGameItemType("FOOD");
+                bool hadFood = item.IsGameItemType("FOOD");
+                bool hadNarcotic = item.IsGameItemType("NARCOTIC");
+                bool hadFoodTag = item.IsTag("FOOD");
+                bool hadNarcoticTag = item.IsTag("NARCOTIC");
+                if (!hadFood) item.SetGameItemType("FOOD");
                 // 设计稿：「具有食物和麻醉品标签」
-                if (!item.IsGameItemType("NARCOTIC")) item.SetGameItemType("NARCOTIC");
+                if (!hadNarcotic) item.SetGameItemType("NARCOTIC");
+                RememberAdded(item, !hadFood, hadFoodTag, !hadNarcotic, hadNarcoticTag);
             }
             catch { }
             // 读档回来的梦帽菇：委托不再挂身上，这里只保留占位（总入口 Prefix 自动覆盖读档实例）
+        }
+
+        // ---------------------------------------------------------------- 摘除回滚（2026-12-25 审计）
+        //
+        // 魅惑菇被摘掉后钩子不再进来，但「已经变成 FOOD/NARCOTIC 的蘑菇」不会自己变回去。
+        // 这里记下我们给哪些物品加过类型（以及加之前有没有类型/标签），摘除时原样退回；
+        // 另加一遍店内扫描兜底：读档后静态表会丢，而 dream_cap / nightmare_cap 原版本来就没有这两个类型。
+        private sealed class Touched
+        {
+            internal GameItem item;
+            internal bool addedFood, hadFoodTag;
+            internal bool addedNarcotic, hadNarcoticTag;
+        }
+
+        private static readonly List<Touched> TouchedItems = new List<Touched>();
+
+        private static void RememberAdded(GameItem item, bool addedFood, bool hadFoodTag,
+            bool addedNarcotic, bool hadNarcoticTag)
+        {
+            if (item == null || (!addedFood && !addedNarcotic)) return;
+            try
+            {
+                // 清掉已销毁的旧记录，避免长局里列表只增不减
+                for (int i = TouchedItems.Count - 1; i >= 0; i--)
+                    if (TouchedItems[i] == null || TouchedItems[i].item == null) TouchedItems.RemoveAt(i);
+                for (int i = 0; i < TouchedItems.Count; i++)
+                {
+                    var t = TouchedItems[i];
+                    if (t != null && ReferenceEquals(t.item, item)) return;   // 记过就保留第一次的原始状态
+                }
+                TouchedItems.Add(new Touched
+                {
+                    item = item,
+                    addedFood = addedFood, hadFoodTag = hadFoodTag,
+                    addedNarcotic = addedNarcotic, hadNarcoticTag = hadNarcoticTag,
+                });
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 摘除回滚：把本特质给蘑菇补上的 FOOD / NARCOTIC 退掉。不判 Active（调用时它已经是 false）。
+        /// ① 有记录的按加之前的状态还原；② 店里没记录的（读档丢了静态表）按标识符兜底。
+        /// </summary>
+        internal static void RestoreItemTypes()
+        {
+            int restored = 0;
+            try
+            {
+                var tracked = new HashSet<GameItem>();
+                for (int i = TouchedItems.Count - 1; i >= 0; i--)
+                {
+                    var t = TouchedItems[i];
+                    TouchedItems.RemoveAt(i);
+                    if (t == null) continue;
+                    var item = t.item;
+                    if (item == null) continue;      // Unity 已销毁
+                    tracked.Add(item);
+                    try
+                    {
+                        if (t.addedFood && item.IsGameItemType("FOOD"))
+                        {
+                            item.RemoveGameItemType("FOOD");
+                            if (t.hadFoodTag) item.EnableTag("FOOD");   // 原来只有标签没有类型：把标签还回去
+                        }
+                        if (t.addedNarcotic && item.IsGameItemType("NARCOTIC"))
+                        {
+                            item.RemoveGameItemType("NARCOTIC");
+                            if (t.hadNarcoticTag) item.EnableTag("NARCOTIC");
+                        }
+                        restored++;
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 魅惑菇：还原蘑菇类型失败 " + e.Message);
+                    }
+                }
+
+                // 兜底：读档后静态表没了。dream_cap / nightmare_cap 出厂都没有 FOOD/NARCOTIC（反编译核实）。
+                var entry = EmporiumEntry.Instance;
+                if (entry != null)
+                {
+                    var all = new List<GameItem>();
+                    try
+                    {
+                        var storeItems = entry.GetAllItems();
+                        if (storeItems != null) foreach (var it in storeItems) if (it != null) all.Add(it);
+                    }
+                    catch { }
+                    try
+                    {
+                        if (entry.afterhourPocketSlotInvLeft != null)
+                            all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvLeft));
+                        if (entry.afterhourPocketSlotInvRight != null)
+                            all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvRight));
+                        if (entry.afterhourPocketSlotInvBackpack != null)
+                            all.AddRange(GraphUtils.FindAllChildrenType<GameItem>(entry.afterhourPocketSlotInvBackpack));
+                    }
+                    catch { }
+                    var seen = new HashSet<GameItem>();
+                    foreach (var item in all)
+                    {
+                        if (item == null || !seen.Add(item) || tracked.Contains(item)) continue;
+                        try
+                        {
+                            bool isDream = string.Equals(item.identifier, DreamCapId, StringComparison.Ordinal);
+                            bool isNightmare = string.Equals(item.identifier, NightmareCapId, StringComparison.Ordinal);
+                            if (!isDream && !isNightmare) continue;
+                            bool changed = false;
+                            if (item.IsGameItemType("FOOD")) { item.RemoveGameItemType("FOOD"); changed = true; }
+                            if (item.IsGameItemType("NARCOTIC")) { item.RemoveGameItemType("NARCOTIC"); changed = true; }
+                            if (changed) restored++;
+                        }
+                        catch (Exception e)
+                        {
+                            Debug.LogWarning(Plugin.LogTag + " 魅惑菇：扫描还原蘑菇类型失败 " + e.Message);
+                        }
+                    }
+                }
+
+                if (restored > 0)
+                    DiagSwitch.Log(Plugin.LogTag + " 魅惑菇：特质已不在，已还原 " + restored + " 个蘑菇的 FOOD/NARCOTIC 类型");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 魅惑菇：还原蘑菇类型失败 " + e.Message);
+            }
         }
 
         // ---------------------------------------------------------------- 咖啡豆 → 梦魇帽菇（拖拽）

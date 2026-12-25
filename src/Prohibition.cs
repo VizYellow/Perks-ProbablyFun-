@@ -49,6 +49,14 @@ namespace TraitsProbablyFun
         private static readonly HashSet<string> _blacklist = new HashSet<string>();
         private static readonly HashSet<GameItem> _done = new HashSet<GameItem>();
 
+        // 2026-12-25 审计：摘除回滚要认得「哪些物品是本模组动过的」——
+        // 在物品上留自定义标签（TagSystem 支持任意字符串键，随 GameItem.state 进存档：SaveManager.cs:79/184）。
+        private const string TaggedMarkerTag = "DSP_PROHIBITION_TAGGED";
+        private const string FermentMarkerTag = "DSP_PROHIBITION_FERMENT_TAGGED";
+        private const string FermentSavedValueTag = "DSP_PROHIBITION_FERMENT_SAVED_VALUE";
+        private const long UnknownOriginalValue = -1L;      // 老存档：发酵中酒的原售价未知
+        private const long VanillaWineBottleValue = 12L;    // 原版 wine_bottle 目录价（WineDirectory.cs:73；空瓶重置后是 15，WineHelper.cs:421）
+
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkProhibition);
 
         /// <summary>「发酵中」= WINE_CONTAINER_TAG 且 WINE_CONTAINER_STATE == 1（同 ApplyFermenting）。</summary>
@@ -129,6 +137,8 @@ namespace TraitsProbablyFun
                 }
 
                 Remember(item);
+                // 2026-12-25：留个「本模组打的违禁」记号（随物品进存档），摘除特质时只回滚带记号的物品。
+                try { item.EnableTag(TaggedMarkerTag); } catch { }
                 if (!string.IsNullOrEmpty(id) && _loggedIds.Add(id))
                 {
                     DiagSwitch.Log(Plugin.LogTag + " 禁酒令：酒水判为初级违禁品（" + id + "，同类只记一次）");
@@ -166,6 +176,8 @@ namespace TraitsProbablyFun
             {
                 if (!item.IsTag("WINE_CONTAINER_TAG")) return;
                 if (item.GetTagReadonly("WINE_CONTAINER_STATE").GetInt() != 1) return;
+                // 2026-12-25 审计：摘除回滚要还原发酵中酒的售价/类型 —— 先把原售价记在物品上。
+                RememberFermentOriginal(item);
                 item.unitValue = FermentingValue;
                 // 2026-12-03 owner 定性：只打 ALCOHOL 不够 —— 「烟酒类」在顾客口径里是 SUBSTANCE
                 // （`StoreClientList.cs:135/243/311` 的 `clientBuyingTagList.Add("SUBSTANCE")`），
@@ -179,6 +191,30 @@ namespace TraitsProbablyFun
                           + "、视为烟酒类、非违禁品（" + item.identifier + "）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 禁酒令：发酵酒处理失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 2026-12-25 审计：发酵中的酒被本模组改成 50 元并补了 ALCOHOL/SUBSTANCE —— 摘除特质时要还原，
+        /// 先把改价前的原售价记在物品上（只在第一次改价时记；老存档已经改成 50 的记为 -1 = 未知）。
+        /// </summary>
+        private static void RememberFermentOriginal(GameItem item)
+        {
+            try
+            {
+                // 已记过且现在仍是我们改的 50（读档后重复进 ApplyFermenting）→ 保留第一次记下的原值。
+                if (item.IsTag(FermentMarkerTag) && item.unitValue == FermentingValue) return;
+
+                long original = item.unitValue;
+                if (original == FermentingValue) original = UnknownOriginalValue;
+
+                item.ModifyTag(FermentMarkerTag, delegate(TagState s) { s.Enable(); });
+                item.ModifyTag(FermentSavedValueTag, delegate(TagState s) { s.Enable().SetLong(original); });
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 禁酒令：记录发酵酒原价失败（"
+                                 + (item != null ? item.identifier : "?") + "）" + e.Message);
+            }
         }
 
         /// <summary>读档 / 新开局：把已经在手上的酒补上（老存档兼容）。</summary>
@@ -208,6 +244,119 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 禁酒令：扫描存量酒水失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 2026-12-25 审计：禁酒令被摘除（保护性失忆 / 心灵重编程器）后的回滚。
+        ///   1) 发酵中的酒：还原被本模组改掉的售价（50）与补上的 ALCOHOL/SUBSTANCE 类型；
+        ///   2) 存量酒上的违禁：调原版公开的 `ContrabandHelper.RemoveContrabandStatus(item)`，它清掉
+        ///      CONTRABAND_ITEM_TAG / CONTRABAND_LEVEL 并 RemoveGameItemType("CONTRABAND")（ContrabandHelper.cs:35-44）；
+        ///      同时清掉 `contrabandMarkUp` 加价特征（GameItem.RemoveContrabandFeature，GameItem.cs:2065-2068）。
+        ///
+        /// 只回滚本模组动过的物品：
+        ///   · Apply 真正打标成功后在物品上留了 `DSP_PROHIBITION_TAGGED` 记号（随存档走）；
+        ///   · 老存档（这个记号上线前打标的）没有记号 → 保守判据：
+        ///       - 违禁：只有「ALCOHOL 类型 + 违禁等级 == 1（LOW）」才认。本模组只打 1 级，且 Apply 会跳过
+        ///         已经是违禁品的物品；反编译里唯一的原版「酒 + 违禁」是假酒（FinishCounterfeitWine，2 级，
+        ///         WineHelper.cs:576-591），不在判据里。若第三方 mod 给酒打 1 级违禁，这里会一并摘掉（已知风险）。
+        ///       - 发酵酒：WINE_CONTAINER_STATE == 1 且 unitValue == 50 才认（原版发酵中酒既不是 ALCOHOL/SUBSTANCE，
+        ///         售价也不是 50；原版 wine_bottle 目录价 12，WineDirectory.cs:73）。
+        /// 不判 Active（调用时特质已经不在）。重复调用无害（第一次就把记号摘了、把值还原了）。
+        /// 只扫 `EmporiumEntry.GetAllItems()`（EmporiumEntry.cs:1442-1457：10 个容器）；不在这些容器里的物品不回滚。
+        /// </summary>
+        internal static void RemoveAllContraband()
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                var items = entry.GetAllItems();
+                if (items == null) return;
+
+                int contrabandCleared = 0;
+                int fermentRestored = 0;
+
+                foreach (var item in items)
+                {
+                    if (item == null) continue;
+                    try
+                    {
+                        bool marked = item.IsTag(TaggedMarkerTag);
+                        bool wasAlcohol = item.IsGameItemType("ALCOHOL");
+
+                        // ---- ① 发酵中的酒：还原售价 + 去掉本模组补的类型 ----
+                        if (IsFermentingWine(item))
+                        {
+                            bool fermentOurs = item.IsTag(FermentMarkerTag);
+                            if (!fermentOurs && item.unitValue == FermentingValue
+                                && (wasAlcohol || item.IsGameItemType("SUBSTANCE")))
+                            {
+                                fermentOurs = true;   // 老存档：旧版没留记号
+                            }
+                            if (fermentOurs)
+                            {
+                                long original = VanillaWineBottleValue;
+                                try
+                                {
+                                    if (item.IsTag(FermentSavedValueTag))
+                                        original = item.GetTagReadonly(FermentSavedValueTag).GetLong();
+                                }
+                                catch { }
+                                if (original < 0) original = VanillaWineBottleValue;   // -1 = 老存档原值未知
+
+                                item.unitValue = original;
+                                // 原版 StartFermentation（WineHelper.cs:463-543）不补 ALCOHOL/SUBSTANCE，
+                                // 只去掉 HOUSEHOLD_GOOD；这两个类型是本模组 ApplyFermenting 补的，摘掉即可。
+                                try { item.RemoveGameItemType("ALCOHOL"); } catch { }
+                                try { item.RemoveGameItemType("SUBSTANCE"); } catch { }
+                                fermentRestored++;
+                            }
+                        }
+                        // 发酵结束（state 2）/ 被倒空后，旧记号失效：只清记号，绝不动已经正常陈化好的酒。
+                        try { if (item.IsTag(FermentMarkerTag)) item.DisableTag(FermentMarkerTag); } catch { }
+                        try { if (item.IsTag(FermentSavedValueTag)) item.DisableTag(FermentSavedValueTag); } catch { }
+
+                        // ---- ② 违禁标记 ----
+                        if (ContrabandHelper.IsContraband(item))
+                        {
+                            bool ours = marked;
+                            if (!ours)
+                            {
+                                // 老存档保守判据：酒 + 1 级违禁
+                                int level = 0;
+                                try { level = ContrabandHelper.GetContrabandLevelInInt(item); } catch { }
+                                if (wasAlcohol && level == Level) ours = true;
+                            }
+                            if (ours)
+                            {
+                                ContrabandHelper.RemoveContrabandStatus(item);
+                                try { item.RemoveContrabandFeature(); } catch { }
+                                contrabandCleared++;
+                            }
+                        }
+                        // 记号用完就摘（幂等；下次再拿到禁酒令会重新打标、重新记）。
+                        try { if (item.IsTag(TaggedMarkerTag)) item.DisableTag(TaggedMarkerTag); } catch { }
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 禁酒令：回滚单件酒失败（"
+                                         + (item != null ? item.identifier : "?") + "）" + e.Message);
+                    }
+                }
+
+                if (contrabandCleared > 0 || fermentRestored > 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 禁酒令：特质已摘除，回滚 " + contrabandCleared
+                              + " 件违禁标记、" + fermentRestored + " 件发酵中酒");
+                }
+
+                // 之后若再拿到禁酒令（心灵重编程器 / 雄星壮志），SweepOwned 与后置钩子要能重新处理这些物品。
+                _done.Clear();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 禁酒令：回滚存量酒失败 " + e.Message);
             }
         }
 
