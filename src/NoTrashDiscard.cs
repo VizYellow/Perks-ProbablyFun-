@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -453,7 +454,9 @@ namespace TraitsProbablyFun
             {
                 if (item.IsID("smuggler_bay_mod")) return true;
                 if (HackedKeycardHelper.IsHackedKeycard(item)) return true;
-                return XmasHelper.IsGift(item);
+                // 2026-12-26 老版本游戏（1.0.1 稳定版）兼容：`XmasHelper.IsGift` 只在 12-22 的新 dump 里有；
+                // 原版实现就是 item.IsTag("XMAS_GIFT_TAG")，直接写 tag 字面量（旧版没有这个 const，但 tag 是字符串）。
+                return item.IsTag("XMAS_GIFT_TAG");
             }
             catch { return false; }
         }
@@ -493,5 +496,26 @@ namespace TraitsProbablyFun
             catch (Exception e) { DiagSwitch.Warn(Plugin.LogTag + " 走私垃圾桶：清「丢弃」格失败 " + e.Message); }
             return n;
         }
+    }
+
+    /// <summary>
+    /// 存档前/后的「丢弃格临时并进主格」时机。
+    ///
+    /// 0.9.998 原先订阅 `ModHook.OnGameSaving` / `ModHook.OnGameSaved`；2026-12-26 玩家
+    /// （12 月 11 日的 1.0.1 稳定版）报
+    ///   `MissingMethodException: Method not found: void .ModHook.add_OnGameSaving(System.Action)`
+    /// —— 这两个事件是较新游戏才有的（稳定版 `_dump\game046` 的 ModHook 里没有；新 dump 有
+    ///   OnGameSaving / OnGameSaved / OnStoreDecorationChanged 三个新事件）。在旧版直接 `+=`
+    ///   会让 OnEnable 在 JIT 时就抛 MissingMethodException → 模组页显示「加载错误」。
+    /// 现在改成 Harmony 补 `PlayerStore.SaveGame`（旧版也有、签名一致 `public void SaveGame()`）：
+    ///   · Prefix  → 原版 SaveGame 一进门就 `ModHook.FireOnGameSaving()`，我们抢在它前面；
+    ///   · Postfix → 方法尾（原版 FireOnGameSaved 之后）再放回「丢弃」格。
+    /// 新旧游戏一视同仁，旧版上这个「存档不丢丢弃格物品」的修复也照样生效。
+    /// </summary>
+    [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.SaveGame))]
+    internal static class NoTrashSaveGamePatch
+    {
+        private static void Prefix() { try { NoTrashDiscard.OnGameSaving(); } catch { } }
+        private static void Postfix() { try { NoTrashDiscard.OnGameSaved(); } catch { } }
     }
 }

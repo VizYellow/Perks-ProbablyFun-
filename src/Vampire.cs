@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -341,6 +341,32 @@ namespace TraitsProbablyFun
             public string Id;
         }
 
+        /// <summary>
+        /// 2026-12-26 老版本游戏（1.0.1 稳定版）兼容：`HiddenStashHelper.GetAllOwnedItemsWithStash()`
+        /// 是较新版本才有的（`_dump\game046` / `live1014_all` 都没有；12-18 起才出现）。
+        /// 旧版直接引用它会让夜食钩子一 JIT 就抛 MissingMethodException —— 照它的实现自己拼：
+        /// `EmporiumEntry.GetAllOwnedItems()` + `HiddenStashHelper.GetParkedItems()` 里 own 的那些。
+        /// </summary>
+        private static List<GameItem> AllOwnedWithStash()
+        {
+            try
+            {
+                var list = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.GetAllOwnedItems() : null;
+                if (list == null) list = new List<GameItem>();
+                var parked = HiddenStashHelper.GetParkedItems();
+                if (parked != null)
+                {
+                    for (int i = 0; i < parked.Count; i++)
+                    {
+                        var p = parked[i];
+                        if (p != null && GeneralHelper.IsItemOwned(p)) list.Add(p);
+                    }
+                }
+                return list;
+            }
+            catch { return new List<GameItem>(); }
+        }
+
         [HarmonyPatch(typeof(StartingPerkContent), nameof(StartingPerkContent.HandleNightEating))]
         internal static class NightEatingPatch
         {
@@ -352,7 +378,7 @@ namespace TraitsProbablyFun
                 {
                     // 没选夜食症时原版进来就 return：不要每夜白扫一遍全店。
                     if (!StartingPerk.IsNightEating()) return;
-                    var owned = HiddenStashHelper.GetAllOwnedItemsWithStash();
+                    var owned = AllOwnedWithStash();
                     if (owned == null) return;
                     var watch = new List<NightMeatEntry>();
                     for (int i = 0; i < owned.Count; i++)
@@ -376,7 +402,7 @@ namespace TraitsProbablyFun
                 if (before == null || before.Count == 0 || !Active) return;
                 try
                 {
-                    var after = HiddenStashHelper.GetAllOwnedItemsWithStash();
+                    var after = AllOwnedWithStash();
                     for (int i = 0; i < before.Count; i++)
                     {
                         var entry = before[i];
