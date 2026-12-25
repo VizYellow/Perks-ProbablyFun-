@@ -451,7 +451,8 @@ dsp_double_minded_name,二心
 dsp_double_minded_description,奇数日は女性との取引で5%の取引ボーナス、偶数日は男性との取引で5%の取引ボーナス。
 dsp_double_minded_bonus,性別一致
 dsp_berserker_name,バーサーカー
-dsp_berserker_description,夢の粉を服用すると夜に夢遊する。軽傷は行動を妨げない。
+dsp_berserker_description,麻薬やアルコールを摂取すると、翌日ランダムな場所で目を覚ます。\n軽傷は行動を妨げない。
+dsp_berserker_wake_log,昨夜は気を失い、今朝は{0}で目を覚ました。
 dsp_vampire_name,吸血鬼
 dsp_vampire_description,定期的に血液バッグを飲むか、哺乳類の生肉を食べないと、取引に8%のペナルティを受ける。青い血を飲むと「開店ボーナス」パークを獲得する。この依存症は14日間連続で夜更かししなければ治癒する。
 dsp_vampire_penalty,渇き

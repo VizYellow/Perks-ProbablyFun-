@@ -451,7 +451,8 @@ dsp_double_minded_name,이중적인 마음
 dsp_double_minded_description,"홀수일에는 여성과 거래할 때 5% 거래 보너스, 짝수일에는 남성과 거래할 때 5% 거래 보너스."
 dsp_double_minded_bonus,성별 일치
 dsp_berserker_name,버서커
-dsp_berserker_description,드림 더스트를 복용하면 밤에 몽유합니다. 가벼운 부상은 행동을 방해하지 않습니다.
+dsp_berserker_description,마약이나 알코올을 섭취하면 다음 날 무작위 장소에서 깨어납니다.\n가벼운 부상은 행동을 방해하지 않습니다.
+dsp_berserker_wake_log,어젯밤 정신을 잃고 오늘 아침 깨어난 곳은 {0}입니다.
 dsp_vampire_name,뱀파이어
 dsp_vampire_description,주기적으로 혈액팩을 마시거나 포유류의 생고기를 먹지 않으면 거래에 8% 페널티를 받습니다. 푸른 피를 마시면 '오프닝 보너스' 특성을 얻습니다. 이 중독은 14일 연속 밤을 새지 않으면 치료됩니다.
 dsp_vampire_penalty,갈증

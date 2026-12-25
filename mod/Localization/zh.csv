@@ -450,7 +450,8 @@ dsp_double_minded_name,摇摆
 dsp_double_minded_description,在奇数日和女性交易时获得5%交易收益，在偶数日则改为和男性。
 dsp_double_minded_bonus,性别匹配
 dsp_berserker_name,狂战士
-dsp_berserker_description,服用梦尘会让你在夜间梦游。轻伤不会阻碍你的行动。
+dsp_berserker_description,服用麻醉品或酒精会让你次日在随机地点醒来。\n轻伤不会阻碍你的行动。
+dsp_berserker_wake_log,昨晚醉倒后，你今早在{0}醒来。
 dsp_vampire_name,吸血鬼
 dsp_vampire_description,如果不定期吸取血袋或食用哺乳类动物的生肉，你将承受8%的交易惩罚。吸取蓝血会使你获得开门红特性。此成瘾症会在连续14天不熬夜后被治愈。
 dsp_vampire_penalty,饥渴

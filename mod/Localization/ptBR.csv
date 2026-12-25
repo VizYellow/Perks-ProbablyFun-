@@ -451,7 +451,8 @@ dsp_double_minded_name,Dupla opinião
 dsp_double_minded_description,Nos dias ímpares você ganha 5% de bônus de comércio ao negociar com mulheres; nos dias pares passa para os homens.
 dsp_double_minded_bonus,Gênero compatível
 dsp_berserker_name,Berserker
-dsp_berserker_description,Tomar pó dos sonhos faz você sonambular à noite. Ferimentos leves não atrapalham suas ações.
+dsp_berserker_description,Consumir narcóticos ou álcool faz com que você acorde no dia seguinte em um lugar aleatório.\nFerimentos leves não atrapalham suas ações.
+dsp_berserker_wake_log,Você desmaiou ontem à noite e acordou hoje de manhã em um lugar inesperado: {0}.
 dsp_vampire_name,Vampiro
 dsp_vampire_description,"Se você não beber uma bolsa de sangue ou comer carne crua de mamífero periodicamente, sofre 8% de penalidade de troca. O sangue azul concede o traço Bônus de Abertura. Este vício é curado após 14 dias consecutivos sem virar a noite."
 dsp_vampire_penalty,Sede

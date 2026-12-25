@@ -135,7 +135,7 @@ namespace TraitsProbablyFun
         // 奇数日和女性交易 +5% 交易奖励，偶数日改为和男性
         public const string PerkDoubleMinded = "dsp_double_minded";
         // 狂战士 0（中性，2026-11-21 国家特质设计稿「北欧」）：
-        // 服用梦尘→夜间梦游（2d10+纯度加值，事件池待 owner）；轻伤不阻碍行动
+        // owner 2026-12-25 重做：服用麻醉品或酒精 → 次日开始在随机一个可用的夜间地点醒来；轻伤不阻碍行动
         public const string PerkBerserker = "dsp_berserker";
         // 吸血鬼 1（红，送 1 点，2026-11-21 国家特质设计稿「罗马尼亚」）：
         // 定期吸血袋否则 -8% 交易惩罚；吸蓝血得舌灿莲花直到再次饥渴；与舌灿莲花互斥；开局送血袋
@@ -550,7 +550,7 @@ namespace TraitsProbablyFun
             new[] { PerkRenovation });   // owner 2026-11-27：送点 +3 → +2（削弱）
         // 摇摆 -1（绿，花 1 点）：奇数日和女性交易 +5% 交易奖励，偶数日改为和男性
         AddPerk(PerkDoubleMinded, 1, StartingPerk.StartingPerkType.POSITIVE);
-        // 狂战士 0（中性）：服用梦尘→夜间梦游，轻伤不阻碍行动
+        // 狂战士 0（中性）：服用麻醉品/酒精 → 次日随机夜间地点醒来，轻伤不阻碍行动
         AddPerk(PerkBerserker, 0, StartingPerk.StartingPerkType.NEUTRAL);
         // 吸血鬼 1（红，送 1 点）：定期吸血袋否则 -8% 交易惩罚；吸蓝血得**开门红**（owner 2026-11-30 新稿，
         // 旧版是原版舌灿莲花 diplomatic 且与吸血鬼互斥——新稿换掉奖励后互斥前提消失，故不再列 diplomatic）

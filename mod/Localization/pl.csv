@@ -451,7 +451,8 @@ dsp_double_minded_name,Chwiejność
 dsp_double_minded_description,W dni nieparzyste zyskujesz 5% premii handlowej przy handlu z kobietami; w dni parzyste dotyczy to mężczyzn.
 dsp_double_minded_bonus,Zgodna plec
 dsp_berserker_name,Berserker
-dsp_berserker_description,"Zażycie pyłu snów sprawia, że lunatykujesz nocą. Lekkie rany nie utrudniają twoich działań."
+dsp_berserker_description,"Spożycie narkotyków lub alkoholu sprawia, że następnego dnia budzisz się w losowym miejscu.\nLekkie rany nie utrudniają twoich działań."
+dsp_berserker_wake_log,Zeszłej nocy straciłeś przytomność i dziś rano obudziłeś się w nieoczekiwanym miejscu: {0}.
 dsp_vampire_name,Wampir
 dsp_vampire_description,"Jeśli nie pijesz regularnie worka krwi ani nie jesz surowego mięsa ssaków, ponosisz 8% kary handlowej. Niebieska krew daje ci cechę Premia na otwarcie. Ten nałóg zostaje wyleczony po 14 kolejnych dniach bez zarywania nocy."
 dsp_vampire_penalty,Pragnienie

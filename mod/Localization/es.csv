@@ -451,7 +451,8 @@ dsp_double_minded_name,Doble ánimo
 dsp_double_minded_description,En los días impares obtienes un 5% de bonificación comercial al comerciar con mujeres; en los días pares pasa a los hombres.
 dsp_double_minded_bonus,Genero coincidente
 dsp_berserker_name,Berserker
-dsp_berserker_description,Tomar onírica te hace sonámbulo por la noche. Las heridas leves no obstaculizan tus acciones.
+dsp_berserker_description,Consumir narcóticos o alcohol hace que te despiertes al día siguiente en un lugar aleatorio.\nLas heridas leves no obstaculizan tus acciones.
+dsp_berserker_wake_log,Anoche te desmayaste y esta mañana te despertaste en un lugar inesperado: {0}.
 dsp_vampire_name,Vampiro
 dsp_vampire_description,"Si no bebes una bolsa de sangre o comes carne cruda de mamífero con regularidad, sufres un 8% de penalización comercial. Beber sangre azul te concede el rasgo Bonificación de apertura. Esta adicción se cura tras 14 días consecutivos sin trasnochar."
 dsp_vampire_penalty,Sed

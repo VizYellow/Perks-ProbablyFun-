@@ -451,7 +451,8 @@ dsp_double_minded_name,Wankelmütig
 dsp_double_minded_description,An ungeraden Tagen erhältst du einen Handelsbonus von 5% beim Handel mit Frauen; an geraden Tagen gilt er für Männer.
 dsp_double_minded_bonus,Geschlecht passt
 dsp_berserker_name,Berserker
-dsp_berserker_description,Traumstaub lässt dich nachts schlafwandeln. Leichte Verletzungen behindern deine Handlungen nicht.
+dsp_berserker_description,Der Konsum von Drogen oder Alkohol lässt dich am nächsten Tag an einem zufälligen Ort aufwachen.\nLeichte Verletzungen behindern deine Handlungen nicht.
+dsp_berserker_wake_log,Du bist letzte Nacht ohnmächtig geworden und heute Morgen an einem unerwarteten Ort aufgewacht: {0}.
 dsp_vampire_name,Vampir
 dsp_vampire_description,"Wenn du nicht regelmäßig einen Blutbeutel trinkst oder rohes Fleisch von Säugetieren isst, erleidest du 8% Handelsstrafe. Blaues Blut verleiht dir den Perk Eröffnungsbonus. Diese Sucht wird nach 14 aufeinanderfolgenden Tagen ohne Nachtwache geheilt."
 dsp_vampire_penalty,Durst

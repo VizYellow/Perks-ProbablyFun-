@@ -451,7 +451,8 @@ dsp_double_minded_name,Doppio pensiero
 dsp_double_minded_description,Nei giorni dispari ottieni un bonus commerciale del 5% commerciando con donne; nei giorni pari vale per gli uomini.
 dsp_double_minded_bonus,Sesso corrispondente
 dsp_berserker_name,Berserker
-dsp_berserker_description,La polvere dei sogni ti fa sonnambulare di notte. Le ferite lievi non ostacolano le tue azioni.
+dsp_berserker_description,Assumere stupefacenti o alcol ti fa svegliare il giorno dopo in un luogo casuale.\nLe ferite lievi non ostacolano le tue azioni.
+dsp_berserker_wake_log,Sei svenuto ieri notte e stamattina ti sei svegliato in un luogo inaspettato: {0}.
 dsp_vampire_name,Vampiro
 dsp_vampire_description,"Se non bevi periodicamente una sacca di sangue o non mangi carne cruda di mammifero, subisci 8% di penalità sugli scambi. Il sangue blu ti concede il tratto Bonus di apertura. Questa dipendenza si cura dopo 14 giorni consecutivi senza fare nottata."
 dsp_vampire_penalty,Sete

@@ -450,7 +450,8 @@ dsp_double_minded_name,Double-minded
 dsp_double_minded_description,On odd days you gain a 5% trade bonus when trading with women; on even days it switches to men.
 dsp_double_minded_bonus,Gender Match
 dsp_berserker_name,Berserker
-dsp_berserker_description,Taking dream dust makes you sleepwalk at night. Light injuries do not hinder your actions.
+dsp_berserker_description,Taking narcotics or alcohol makes you wake up at a random location the next day.\nLight injuries do not hinder your actions.
+dsp_berserker_wake_log,You passed out last night and woke up at {0} this morning.
 dsp_vampire_name,Vampire
 dsp_vampire_description,"If you do not periodically drink a blood bag or eat the raw meat of mammals, you suffer an 8% trade penalty. Drinking blue blood grants you the Opening Bonus perk. This addiction is cured after 14 consecutive days without staying up late."
 dsp_vampire_penalty,Thirst

@@ -451,7 +451,8 @@ dsp_double_minded_name,Double jeu
 dsp_double_minded_description,"Les jours impairs, vous gagnez un bonus de commerce de 5% en commerçant avec les femmes ; les jours pairs, il s'applique aux hommes."
 dsp_double_minded_bonus,Sexe correspondant
 dsp_berserker_name,Berserker
-dsp_berserker_description,La poussière de rêve vous fait somnambuler la nuit. Les blessures légères ne gênent pas vos actions.
+dsp_berserker_description,"Après avoir consommé des stupéfiants ou de l'alcool, vous vous réveillez le lendemain dans un lieu aléatoire.\nLes blessures légères n'entravent pas vos actions."
+dsp_berserker_wake_log,Vous avez perdu connaissance hier soir et vous vous êtes réveillé ce matin dans un endroit inattendu : {0}.
 dsp_vampire_name,Vampire
 dsp_vampire_description,"Si vous ne buvez pas régulièrement une poche de sang ou ne mangez pas de la viande crue de mammifère, vous subissez 8% de pénalité d'échange. Le sang bleu vous accorde le trait Bonus d'ouverture. Cette addiction est guérie après 14 jours consécutifs sans nuit blanche."
 dsp_vampire_penalty,Soif
