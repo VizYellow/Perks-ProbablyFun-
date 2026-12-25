@@ -847,18 +847,15 @@ namespace TraitsProbablyFun
                     string id = item.identifier;
                     if (id != "blood_bag" && id != "blue_blood_bag") return;
 
-                    bool selected = ReferenceEquals(button, selectedButton);
-                    var tr = Traverse.Create(__instance);
-                    RenderHandler.ColorPalette color;
-                    if (isEnabled)
-                        color = selected
-                            ? tr.Field("textSelectColor").GetValue<RenderHandler.ColorPalette>()
-                            : tr.Field("textColor").GetValue<RenderHandler.ColorPalette>();
-                    else
-                        color = selected
-                            ? tr.Field("textSelectDisabledColor").GetValue<RenderHandler.ColorPalette>()
-                            : tr.Field("textDisabledColor").GetValue<RenderHandler.ColorPalette>();
-                    button.SetText(Txt.Get("dsp_vampire_eat_meat"), 10000, color);
+                    // 2026-12-25：去掉 Traverse 反射（工坊扫描器判 reflection-external：Traverse.Field）。
+                    //   SetButtonColor 已经按 选中/禁用 状态把按钮文字和颜色设好了；这里只要把文字换成
+                    //   「吸血」并保留原来的颜色：先记住当前文字颜色，SetText 重设文字，再把颜色写回去。
+                    var textNode = button.GetText();
+                    var textComp = textNode != null ? textNode.text : null;
+                    bool hasColor = textComp != null;
+                    var keepColor = hasColor ? textComp.color : UnityEngine.Color.white;
+                    button.SetText(Txt.Get("dsp_vampire_eat_meat"), 10000, RenderHandler.ColorPalette.White);
+                    if (hasColor && textComp != null) textComp.color = keepColor;
                 }
                 catch (Exception e)
                 {
