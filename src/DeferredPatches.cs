@@ -42,6 +42,9 @@ namespace TraitsProbablyFun
             // 「状态播报」（PSBroadcast）兼容：把零食成瘾的戒断/戒除倒计时播报进去。
             // 没装那个 mod 就静静跳过；它不在 PatchAll 阶段挂，避免我们自己的加载被它拖死。
             Try(reason, "Broadcast", () => CompatBroadcast.EnsureInstalled(reason));
+            // 「Pen 的便利性优化」兼容：它的自动丢弃会把废纸丢进垃圾桶主格；
+            // 装了走私垃圾桶时改丢到右侧「丢弃」格（owner 2026-12-25）。
+            Try(reason, "NoTrashPenRedirect", () => NoTrashPenRedirect.EnsureInstalled(reason));
 
             // 污点证人（owner 2026-11-25）：击杀改造体 / 有效举报 → 调查进度 -10。
             // 目标是 `AugHelper`（静态构造碰本地化，绝不能走 PatchAll）→ 同样在这一步懒挂。

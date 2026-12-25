@@ -306,6 +306,29 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 心灵重编程器：还原细致收纳形状失败 " + e.Message); }
             return;
         }
+
+        // 原版形状类特质（保护性失忆直接 RemovePerk 删掉它们、不经过原版 OnPerkRemoved）：
+        // 照抄 MindReprogrammerHelper.OnPerkRemoved（MindReprogrammerHelper.cs:311-320）的还原——
+        // SetShape(24,10) + invElement.Validate() + invWindow.Validate()。幂等，重入无害。
+        if (string.Equals(perkId, "minimalist", StringComparison.Ordinal) ||
+            string.Equals(perkId, "ascetic", StringComparison.Ordinal))
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry != null && entry.invElement != null)
+                {
+                    entry.invElement.SetShape(24, 10);
+                    entry.invElement.Validate();
+                    try { entry.invWindow.Validate(); } catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 主物品栏已还原成 24×10（摘除 " + perkId + " 后，照抄原版 OnPerkRemoved）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 还原主物品栏形状失败 " + e.Message);
+            }
+        }
     }
 
         [HarmonyPatch(typeof(MindReprogrammerHelper), "OnPerkRemoved")]
