@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -423,8 +423,7 @@ namespace TraitsProbablyFun
                     // 2026-12-22 猪皮反馈「报纸没生成在前柜，还在卷帘门后面，重读档后只剩一份」：
                     //   夜里配送时前柜会被 `EndNight` / `OnLeaveStore` 的 `ClearFrontInv()` 清掉，
                     //   而 `frontInvJSON` 也只在「在店内且不在外面」保存 —— 夜里放前柜的报纸天生不保险。
-                    //   现在改成：夜里先放到**会随档保存的主格** `invElement`；第二天早上开门时
-                    //   （`MorningPaperPatch`）再移到前柜。这样读档不丢份数，开门后玩家在前柜看到。
+                    //   现在改成：夜里先放到**会随档保存的主格** `invElement`，第二天早上开门只盖章、**不再搬到前柜**（2026-12-25 玩家反馈：开门瞬间从仓库弹回卷闸门外）。
                     bool placed = false;
                     try
                     {
@@ -434,7 +433,7 @@ namespace TraitsProbablyFun
                         if (placed)
                         {
                             DiagSwitch.Log(Plugin.LogTag + " 报亭：第 " + (i + 1)
-                                       + " 份报纸已放店内主格（随档保存，明早开门移到前柜）");
+                                       + " 份报纸已放店内主格（随档保存，明早留在主物品栏（仓库）里，不再搬到前柜）");
                         }
                     }
                     catch { }
@@ -683,15 +682,12 @@ namespace TraitsProbablyFun
                     var entry = EmporiumEntry.Instance;
                     if (entry == null) return;
                     int n = StampUnmarked(Epoch());
-                    // 2026-12-22：夜里送到主格的报纸，开门时移到前柜（顾客来卖货的那条柜台）。
-                    int moved = MoveTodayPapersToFront(entry);
+                    // 2026-12-25 玩家反馈：「订了报纸第二天早上是先出现在仓库里，开门马上弹回去卷闸门外」。
+                    //   夜里配送的报纸留在主物品栏（仓库）里，开门时**不再**自动搬到前柜（卷闸门外）；
+                    //   玩家想卖时自己在仓库右键「出售」，或自己拖到柜台上。原版每天那 1 份报纸照旧走原版上前柜。
                     if (n > 0)
                     {
-                        DiagSwitch.Log(Plugin.LogTag + " 报亭：开门盖章 " + n + " 份（批次 " + Epoch() + "）");
-                    }
-                    if (moved > 0)
-                    {
-                        DiagSwitch.Log(Plugin.LogTag + " 报亭：开门把 " + moved + " 份当日报纸移到前柜");
+                        DiagSwitch.Log(Plugin.LogTag + " 报亭：开门盖章 " + n + " 份（批次 " + Epoch() + "），报纸留在主物品栏（不再搬去前柜）");
                     }
                 }
                 catch (Exception e)
@@ -699,46 +695,6 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 报亭：标记当日报纸失败 " + e.Message);
                 }
             }
-        }
-
-        /// <summary>把主格里的当日报纸移到前柜（放不下就留在主格，不销毁）。</summary>
-        private static int MoveTodayPapersToFront(EmporiumEntry entry)
-        {
-            int moved = 0;
-            try
-            {
-                var inv = entry.invElement;
-                var front = entry.frontInvinvElement;
-                if (inv == null || front == null || inv.childItems == null) return 0;
-                var papers = new List<GameItem>();
-                for (int i = 0; i < inv.childItems.Count; i++)
-                {
-                    var item = inv.childItems[i];
-                    if (IsPaper(item) && IsTodayPaper(item)) papers.Add(item);
-                }
-                for (int i = 0; i < papers.Count; i++)
-                {
-                    var paper = papers[i];
-                    try
-                    {
-                        if (!GraphUtils.CanAccept(front, paper)) continue;
-                        inv.Expel(paper);
-                        if (!NewspaperStandPlacement.PlaceOnFrontCounter(paper))
-                        {
-                            int left = GraphUtils.TryAcceptAll(inv, paper);   // 失败放回主格
-                            if (left != 0 && paper.parentInventory == null)
-                            {
-                                DiagSwitch.Warn(Plugin.LogTag + " 报亭：开门移前柜失败且放不回主格，报纸丢失，已销毁");
-                                try { paper.Destroy(); } catch { }
-                            }
-                        }
-                        else moved++;
-                    }
-                    catch { }
-                }
-            }
-            catch { }
-            return moved;
         }
 
         /// <summary>
