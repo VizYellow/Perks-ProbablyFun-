@@ -1,6 +1,6 @@
 # 更多特质：可能是神人 / Perks: Probably Fun
 
-《Probably Stolen》（Steam appid 4348910）的社区 mod，为游戏新增 2 个开局专精与 110 个可选特质，以及一个 50 格的特质预设管理器。
+《Probably Stolen》（Steam appid 4348910）的社区 mod，为游戏新增 2 个开局专精与 114 个可选特质，以及一个 50 格的特质预设管理器。
 
 - 创意工坊条目：<https://steamcommunity.com/sharedfiles/filedetails/?id=3834226532>（id `3834226532`）
 - 游戏版本：0.46D
@@ -12,13 +12,13 @@
 - **手动安装（GitHub Release）**：到 [Releases](../../releases/latest) 下载 `PerksProbablyFun-<版本>.zip`，解压到游戏目录的 `Mods\` 下，使最终得到 `Mods\TraitsProbablyFun\manifest.xml`、`TraitsProbablyFun.dll`、`Localization\`、`Textures\`、`Sounds\`。重启游戏（或重启 Steam）后生效。
 - 需要游戏稳定版 **1.0.1.5**（Steam 的 open_beta 分支未正式验证）。
 - 已装过旧版：先退出游戏，用压缩包里的整个 `TraitsProbablyFun` 文件夹覆盖 `Mods\TraitsProbablyFun\`，再启动。
-- 当前 GitHub Release 版本：**0.9.992**（最新 Release，含 zip 资产；历史版本见 [Releases](../../releases)）。
+- 当前 GitHub Release 版本：**0.9.993**（最新 Release，含 zip 资产；历史版本见 [Releases](../../releases)）。
 
 ## 想参与？
 
 欢迎修 bug、加自己的特质、或提反馈：
 
-- **报告问题 / 提特质点子** → 开 [Issue](../../issues)，选对应模板（附 Player.log 能省很多来回）
+- **报告问题 / 提特质点子** → 到 [GitHub Issues](https://github.com/VizYellow/Perks-ProbablyFun-/issues) 开 Issue，选对应模板（附版本号、Player.log 与复现步骤能省很多来回）。标签含义：`P0` 线上事故 / `needs-log` 等补充日志 / `duplicate` 重复 / `fixed-in-next` 已修待发版
 - **自己动手改** → 先看 [CONTRIBUTING.md](CONTRIBUTING.md)：分支约定、新增特质清单、本地构建、自检脚本，照着做即可开 PR
 
 ## 这个仓库是什么
@@ -62,5 +62,5 @@ build.ps1             构建脚本（含多道门禁）
 
 ## 许可 / 使用
 
-代码与文案版权归作者所有。欢迎通过创意工坊页面反馈 bug。
+代码与文案版权归作者所有。欢迎通过[创意工坊页面](https://steamcommunity.com/sharedfiles/filedetails/?id=3834226532)或[GitHub Issues](https://github.com/VizYellow/Perks-ProbablyFun-/issues)反馈 bug。
 如需在其它项目里复用代码片段，请先联系作者。
