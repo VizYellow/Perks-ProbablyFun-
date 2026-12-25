@@ -276,31 +276,48 @@ namespace TraitsProbablyFun
         //   介绍置位见 `AppraisalRankHelper.cs:268`（`isAppraisalIntroduced = true`）。
         // ⚠ 80 天局把 `StoreStation.dayCounter` 直接拨到 80（AroundTheWorld80.ApplyAtNewGame），
         //   原版那场「介绍」事件永远走不到 ⇒ 玩家手里一堆违禁品卖不出去（owner 2026-11-27 拍板要补）。
-        private static bool _appraisalDone;
+        private const string AppraisalBoardKey = "dsp_atw80_appraisal_board_v1";
 
-        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.BeginDay))]
+        // 2026-12-25 owner 定稿：「就应该让原版的事情生效 —— 在开始的那一天让这个鉴定行会的人
+        //   过来，开始原版的这个剧情。」
+        //
+        // 以前的写法是直接置 `isAppraisalIntroduced = true` + `appraiserLevel = 1` +
+        //   AddClient(CreateAppraisal1())：跳过了原版董事会对话（不发 cert1 / hand_guide /
+        //   magnifier / 导师便条、不收 85×难度倍率的入会费），还会让原版
+        //   `StoreShutterButton` 的 `ReissueLostCertificate()` 在第二天开门时凭空补一张证书
+        //   （因为 appraiserLevel 被抬到 1，补出来的是 cert2）。
+        //
+        // 现在照原版 **skipIntro 路线**第 5 天那一条（`StoreClientManager.HandleSkipClient`
+        //   的 `dayCounter == 5` 分支）做：在**开局那天（第 80 天）**把同一个鉴定行会董事会客户
+        //   `StoreClientListStory.CreateStoryAppraisalBoard()` 请来，让玩家走原版对话 ——
+        //   加入（付入会费 → 原版对话动作发 cert1/指南/放大镜/便条，并置 isAppraisalIntroduced）/
+        //   拒绝 / 以后再说（原版会 QueueFuturClient("appraisalBoardIntro2", 7)）。
+        //   加入后把证书摆进展示柜，原版 ShowcaseHelper 的「鉴定证书吸引鉴定客户」机制照常工作
+        //   （不需要我们再补 CreateAppraisal1）。
+        //
+        // 时机：`GenerateClient()` 每次开门（`PlayerStore.OnShutterOpened`）都会调
+        //   `HandleSkipClient()` —— 与第 5 天那条同一条管道，所以补它的 Postfix。
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.HandleSkipClient))]
         internal static class AppraisalGuildPatch
         {
-            private static void Postfix()
+            private static void Postfix(StoreClientManager __instance)
             {
-                if (!Active || _appraisalDone) return;
+                if (!Active || __instance == null) return;
                 try
                 {
                     int day = Day();
-                    if (day < 0 || day > LastDay) return;
+                    if (day != AroundTheWorld80.StartDay) return;   // 只在开局那天（第 80 天）
                     var store = PlayerStore.Instance;
                     if (store == null || store.storeClientManager == null) return;
-                    if (store.isAppraisalIntroduced) { _appraisalDone = true; return; }
-
-                    store.isAppraisalIntroduced = true;
-                    if (store.appraiserLevel < 1) store.appraiserLevel = 1;   // 至少「鉴定师」档，客户池才有货
-                    store.storeClientManager.AddClient(StoreClientListAppraisal.CreateAppraisal1());
-                    _appraisalDone = true;
-                    DiagSwitch.Log(Plugin.LogTag + " 80天补演：第 " + day + " 天 → 鉴定委员会（鉴定行会）首次上门");
+                    if (store.isAppraisalIntroduced) return;         // 已经入过会了
+                    try { if (ModData.GetBool(AppraisalBoardKey, false)) return; } catch { }
+                    __instance.AddClient(StoreClientListStory.CreateStoryAppraisalBoard());
+                    try { ModData.SetBool(AppraisalBoardKey, true); } catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 80天补演：第 " + day + " 天 → 鉴定行会董事会（原版剧情、原版对话）");
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 80天补演：鉴定委员会补演失败 " + e.Message);
+                    Debug.LogWarning(Plugin.LogTag + " 80天补演：鉴定行会董事会补演失败 " + e.Message);
                 }
             }
         }
