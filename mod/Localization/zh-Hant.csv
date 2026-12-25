@@ -244,7 +244,7 @@ dsp_scav_drone_description,你擁有額外兩個口袋。\n在垃圾傾倒場會
 dsp_trust_fund_name,信託基金
 dsp_trust_fund_description,每周四獲得50信用點。
 dsp_snake_oil_name,蛇油
-dsp_snake_oil_description,開局獲得20瓶澱粉夢塵，它們不算作違禁品。（這些夢塵被直接改名為蛇油）
+dsp_snake_oil_description,開局獲得20瓶澱粉夢塵，它們不算作違禁品。
 dsp_charm_mushroom_name,魅惑菇
 dsp_charm_mushroom_description,夢帽菇和夢魘帽菇具有食物和麻醉品標籤。\n對夢帽菇使用咖啡豆會使其變為夢魘帽菇。
 dsp_jane_smith_male_name,陳志明
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,我喜歡你是寂靜的，仿佛你消失了一樣。——
 dsp_admirer_poem_39,綠啊，我多麼愛你這綠色。——洛爾迦《夢遊人謠》，戴望舒 譯
 dsp_admirer_poem_40,我願意是急流，山裡的小河，在崎嶇的路上、巖石上經過。——裴多菲《我願意是急流》，孫用 譯
 dsp_magician_piper_name,魔笛手
-dsp_magician_piper_description,"垃圾場每有一隻老鼠你就可以額外進行一次拾荒。（最多5次）\n垃圾場暗格裝有餵食機和屠宰機且在解鎖時會有一對老鼠。"
+dsp_magician_piper_description,"垃圾場每有一隻老鼠，你就可以額外執行一次搜尋行動（最多5次）。\n垃圾場暗格裝有牲畜飼料分配器、自動屠宰機和清潔機器人，且在解鎖時會有一對老鼠。"
 dsp_careless_tutor_name,粗心的導師
 dsp_careless_tutor_description,導師忘了給你買報紙，儘管他以為自己買了。你不會收到報紙，事件仍然生效但不在日曆中顯示。\n你可以在夜間服務中訂購報紙來移除這一特質。
 dsp_service_newspaper_subscription,訂購報紙
@@ -691,3 +691,8 @@ dsp_fracture_description,無法進行夜間活動。\n14天後，移除這一特
 dsp_fracture_days_description,無法進行夜間活動。\n{0}天後，移除這一特質。
 dsp_protective_amnesia_name,保護性失憶
 dsp_protective_amnesia_description,每天有5%的機率移除這一特質和特質清單中的下一個特質。機率逐日遞增1%。
+
+dsp_pipeline_name,流水線
+dsp_pipeline_description,"開局獲得破舊的儲物協調器和三對破舊的進料斗、出料斗。"
+dsp_the_defect_name,故障機器
+dsp_the_defect_description,"開局獲得帶「自學習演算法」的破舊品質模組、效率模組、性能模組各一件。"

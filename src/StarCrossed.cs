@@ -197,6 +197,7 @@ namespace TraitsProbablyFun
             "dsp_careless_tutor", "dsp_cellar", "dsp_charm_mushroom", "dsp_cold_shop", "dsp_corner_market", "dsp_curator", "dsp_double_minded",
             "dsp_ecommerce",
             "dsp_fifth_republic", "dsp_force_open", "dsp_foreknowledge", "dsp_former_assistant", "dsp_former_geologist", "dsp_fracture", "dsp_protective_amnesia", "dsp_fruit_battery",
+            "dsp_pipeline", "dsp_the_defect",
             "dsp_fresh_produce", "dsp_gathering_storm", "dsp_godzilla", "dsp_harsh_bargain", "dsp_hawaii_training", "dsp_hero_history",
             "dsp_huge_storage", "dsp_hydro_alcohol_smooth",
             "dsp_hydro_question", "dsp_jackson_college", "dsp_jackie_chan", "dsp_jane_smith", "dsp_keen_nose", "dsp_kick_the_monkey", "dsp_labor_cost", "dsp_lagging_market", "dsp_low_interest_loan", "dsp_lucky_supply",

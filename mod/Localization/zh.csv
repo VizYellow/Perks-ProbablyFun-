@@ -244,7 +244,7 @@ dsp_scav_drone_description,你拥有额外两个口袋。\n在垃圾倾倒场会
 dsp_trust_fund_name,信托基金
 dsp_trust_fund_description,每周四获得50信用点。
 dsp_snake_oil_name,蛇油
-dsp_snake_oil_description,开局获得20瓶淀粉梦尘，它们不算作违禁品。（这些梦尘被直接改名为蛇油）
+dsp_snake_oil_description,开局获得20瓶淀粉梦尘，它们不算作违禁品。
 dsp_charm_mushroom_name,魅惑菇
 dsp_charm_mushroom_description,梦帽菇和梦魇帽菇具有食物和麻醉品标签。\n对梦帽菇使用咖啡豆会使其变为梦魇帽菇。
 dsp_jane_smith_male_name,张伟
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,我喜欢你是寂静的，仿佛你消失了一样。——
 dsp_admirer_poem_39,绿啊，我多么爱你这绿色。——洛尔迦《梦游人谣》，戴望舒 译
 dsp_admirer_poem_40,我愿意是急流，山里的小河，在崎岖的路上、岩石上经过。——裴多菲《我愿意是急流》，孙用 译
 dsp_magician_piper_name,魔笛手
-dsp_magician_piper_description,"垃圾场每有一只老鼠你就可以额外进行一次拾荒。（最多5次）\n垃圾场暗格装有喂食机和屠宰机且在解锁时会有一对老鼠。"
+dsp_magician_piper_description,"垃圾场每有一只老鼠，你就可以额外执行一次搜索行动（最多5次）。\n垃圾场暗格装有牲畜饲料分配器、自动屠宰机和清洁机器人，且在解锁时会有一对老鼠。"
 dsp_careless_tutor_name,粗心的导师
 dsp_careless_tutor_description,导师忘了给你买报纸，尽管他以为自己买了。你不会收到报纸，事件仍然生效但不在日历中显示。\n你可以在夜间服务中订购报纸来移除这一特性。
 dsp_service_newspaper_subscription,订购报纸
@@ -690,3 +690,8 @@ dsp_fracture_description,无法进行夜间活动。\n14天后，移除这一特
 dsp_fracture_days_description,无法进行夜间活动。\n{0}天后，移除这一特性。
 dsp_protective_amnesia_name,保护性失忆
 dsp_protective_amnesia_description,每天有5%的概率移除这一特性和特性列表中的下一个特性。概率逐日递增1%。
+
+dsp_pipeline_name,流水线
+dsp_pipeline_description,"开局获得破旧的储物协调器和三对破旧的进料斗、出料斗。"
+dsp_the_defect_name,故障机器
+dsp_the_defect_description,"开局获得带「自学习算法」的破旧质量模组、效率模组、性能模组各一件。"

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace TraitsProbablyFun
@@ -317,6 +317,9 @@ namespace TraitsProbablyFun
                 try { RationBranch.EnsureScheduled("开门"); } catch { }
                 // 9-ELEVEn：开门时补发自动售货机+售水机（开局场景没就绪会延迟到这时，幂等）
                 try { NineEleven.Ensure("开门"); } catch { }
+                // 流水线 / 故障机器：开局发设备；开局那一刻没就绪或没放下 → 开门再补（按已发件数幂等）
+                try { Pipeline.GrantAtStart("开门"); } catch { }
+                try { DefectMachine.GrantAtStart("开门"); } catch { }
             // ⚠ 2026-11-23 bug：这里原来用 `Has(PerkNewWorld)` 把 Ensure 整个挡掉了 ——
             // 没选这个特质的档就再也不会刷新 `NewWorld.ActiveCached`（进程级静态），
             // 同一进程里前面玩过带特质的档，后一个档没选也会继续把治安部叫成仁爱部。
@@ -668,5 +671,4 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 

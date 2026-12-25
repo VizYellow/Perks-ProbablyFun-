@@ -245,7 +245,7 @@ dsp_scav_drone_description,"Masz dwie dodatkowe kieszenie.\nNa wysypisku materia
 dsp_trust_fund_name,Fundacja charytatywna Keystone
 dsp_trust_fund_description,W każdy czwartek otrzymujesz 50 kredytów.
 dsp_snake_oil_name,Olej wężowy
-dsp_snake_oil_description,Zaczynasz z 20 butelkami skrobiowego Proszku Snów; nie liczą się jako kontrabanda. (Proszek Snów zostaje od razu przemianowany na Olej wężowy.)
+dsp_snake_oil_description,Zaczynasz z 20 butelkami skrobiowego Proszku Snów; nie liczą się jako kontrabanda.
 dsp_charm_mushroom_name,Czarujący grzyb
 dsp_charm_mushroom_description,Czapki snu i czapki koszmaru liczą się jako jedzenie i jako narkotyki.\nUżycie ziarna kawy na czapce snu zmienia ją w czapkę koszmaru.
 dsp_jane_smith_male_name,Jan Kowalski
@@ -318,7 +318,7 @@ dsp_admirer_poem_38,"Lubię, gdy milczysz: jakby cię nie było. — P. Neruda, 
 dsp_admirer_poem_39,"Zielona, jak ja cię pragnę, zielona. — F. G. Lorca, Romans lunatyka"
 dsp_admirer_poem_40,"Chciałbym być potokiem, górskim strumieniem, płynącym nad stromą drogą i skałami. — S. Petőfi, Chciałbym być potokiem"
 dsp_magician_piper_name,Szczurołap
-dsp_magician_piper_description,"Za każdego szczura na wysypisku możesz przeszukać je jeszcze raz. (maksymalnie 5 razy)\nKryjówka na wysypisku ma wbudowany karmnik i maszynę do uboju, a po odblokowaniu zawiera parę szczurów."
+dsp_magician_piper_description,"Za każdego szczura na wysypisku możesz wykonać dodatkową akcję przeszukania (maksymalnie 5 razy).\nKryjówka na wysypisku zawiera Podajnik karmy dla zwierząt, Rzeźnika automatycznego i Robota sprzątającego, a po odblokowaniu parę szczurów."
 dsp_careless_tutor_name,Roztargniony mentor
 dsp_careless_tutor_description,"Mentor zapomniał kupić ci gazetę, choć jest pewien, że to zrobił. Gazeta nie przychodzi, wydarzenia nadal mają miejsce, ale nie ma ich w kalendarzu.\nMożesz zamówić gazetę w nocnych usługach, aby usunąć tę cechę."
 dsp_service_newspaper_subscription,Prenumerata gazety
@@ -699,3 +699,8 @@ dsp_fracture_description,Nie możesz opuścić sklepu po godzinach.\nTa cecha zo
 dsp_fracture_days_description,Nie możesz opuścić sklepu po godzinach.\nTa cecha zostanie usunięta. Pozostałe dni: {0}.
 dsp_protective_amnesia_name,Pamięć złotej rybki
 dsp_protective_amnesia_description,"Każdego dnia istnieje 5% szans, że ta cecha i następna cecha na liście cech zostaną usunięte. Szansa ta rośnie z każdym dniem o 1%."
+
+dsp_pipeline_name,Linia produkcyjna
+dsp_pipeline_description,"Zaczynasz ze zniszczonym Koordynatorem schowków i trzema parami zniszczonych Lei wejściowych i wyjściowych."
+dsp_the_defect_name,Usterka
+dsp_the_defect_description,"Zaczynasz ze zniszczonym Modułem jakości, Modułem wydajności i Modułem działania, każdy z efektem „Algorytm uczący się”."

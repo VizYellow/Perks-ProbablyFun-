@@ -245,7 +245,7 @@ dsp_scav_drone_description,"Du hast zwei zusätzliche Taschen.\nAuf der Müllhal
 dsp_trust_fund_name,Keystone-Wohltätigkeitsstiftung
 dsp_trust_fund_description,Jeden Donnerstag bekommst du 50 Credits.
 dsp_snake_oil_name,Schlangenöl
-dsp_snake_oil_description,Du startest mit 20 Flaschen Traumstaub aus Stärke; sie gelten nicht als Schmuggelware. (Diese Traumstaubflaschen werden direkt in Schlangenöl umbenannt.)
+dsp_snake_oil_description,Du startest mit 20 Flaschen Traumstaub aus Stärke; sie gelten nicht als Schmuggelware.
 dsp_charm_mushroom_name,Zauberpilz
 dsp_charm_mushroom_description,"Traumkappen und Albtraumkappen gelten als Nahrung und als Rauschmittel.\nWenn du eine Kaffeebohne auf eine Traumkappe anwendest, wird sie zu einer Albtraumkappe."
 dsp_jane_smith_male_name,Max Mustermann
@@ -318,7 +318,7 @@ dsp_admirer_poem_38,"Ich mag es, wenn du still bist: als wärst du abwesend. —
 dsp_admirer_poem_39,"Grün, wie ich dich will, grün. — F. G. Lorca, Romanze vom Schlafwandler"
 dsp_admirer_poem_40,"Ich wäre gern ein Sturzbach, ein Bergstrom, der über rauen Weg und Felsen fließt. — S. Petőfi, Ich wäre ein Fluss"
 dsp_magician_piper_name,Rattenfänger
-dsp_magician_piper_description,"Für jede Ratte auf der Müllhalde darfst du einmal zusätzlich durchsuchen. (maximal 5-mal)\nDas Versteck auf der Müllhalde enthält einen Futterautomaten und eine Schlachtmaschine und beim Freischalten ein Rattenspaar."
+dsp_magician_piper_description,"Für jede Ratte auf der Müllhalde darfst du eine zusätzliche Suchaktion durchführen (maximal 5-mal).\nDas Versteck auf der Müllhalde enthält einen Futterautomaten, einen Auto-Schlachter und einen Putzroboter und beim Freischalten ein Rattenspaar."
 dsp_careless_tutor_name,Nachlässiger Mentor
 dsp_careless_tutor_description,"Dein Mentor hat die Zeitung nicht für dich gekauft, obwohl er glaubt, es getan zu haben. Du erhältst keine Zeitung; Ereignisse laufen weiter, werden aber nicht im Kalender angezeigt.\nDu kannst in den Nachtdiensten eine Zeitung bestellen, um dieses Merkmal zu entfernen."
 dsp_service_newspaper_subscription,Zeitungsabo
@@ -699,3 +699,8 @@ dsp_fracture_description,Du kannst nach Feierabend nicht mehr ausgehen.\nNach 14
 dsp_fracture_days_description,Du kannst nach Feierabend nicht mehr ausgehen.\nNach {0} Tagen wird dieses Merkmal entfernt.
 dsp_protective_amnesia_name,Schwamm drüber
 dsp_protective_amnesia_description,"Jeden Tag besteht eine 5%ige Chance, dieses Merkmal und das nächste Merkmal in deiner Merkmalsliste zu entfernen. Die Chance steigt täglich um 1%."
+
+dsp_pipeline_name,Fließband
+dsp_pipeline_description,"Du startest mit einem schäbigen Lagerkoordinator und drei Paaren schäbiger Einlauf- und Auslauftrichter."
+dsp_the_defect_name,Der Defekt
+dsp_the_defect_description,"Du startest mit einem schäbigen Qualitätsmodul, Effizienzmodul und Leistungsmodul, jeweils mit dem Effekt „Lernender Algorithmus“."

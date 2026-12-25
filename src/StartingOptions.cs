@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -223,6 +223,12 @@ namespace TraitsProbablyFun
         /// <summary>保护性失忆：-1（花 1 点，POSITIVE 绿框）→ cost = 1。每天 5% 起、逐日 +1%，命中移除自己与列表中下一个（见 ProtectiveAmnesia.cs）。</summary>
         public const string PerkProtectiveAmnesia = "dsp_protective_amnesia";
 
+        // ---- owner 2026-12-25 两条新特质 ----
+        /// <summary>流水线：-2（花 2 点，POSITIVE 绿框）→ cost = 2。开局 1 个破旧的储物协调器 + 3 对破旧的进料斗 / 出料斗（见 Pipeline.cs）。</summary>
+        public const string PerkPipeline = "dsp_pipeline";
+        /// <summary>故障机器（The Defect）：-1（花 1 点，POSITIVE 绿框）→ cost = 1。开局破旧的自学习质量 / 效率 / 性能模组各一件（见 DefectMachine.cs）。</summary>
+        public const string PerkDefectMachine = "dsp_the_defect";
+
         public static readonly string[] PerkIds =
         {
             PerkHawaiiTraining, PerkPaidTraining,
@@ -269,6 +275,8 @@ namespace TraitsProbablyFun
             PerkPrivilege,
             // owner 2026-12-24：骨折（+1，红）/ 保护性失忆（-1，绿）
             PerkFracture, PerkProtectiveAmnesia,
+            // owner 2026-12-25：流水线（-2，绿）/ 故障机器（-1，绿）
+            PerkPipeline, PerkDefectMachine,
             // owner 2026-11-12：两个纪念特质解封（千千静听 2 绿 / 万众一心 0 黄）
             PerkThousandMiles, PerkOneForTenThousand,
             // 3 星纪念：「星」际迷航（与所有特质互斥，开局随机一套强力特质）
@@ -756,6 +764,10 @@ namespace TraitsProbablyFun
                 description: () => Fracture.Describe());
             // 保护性失忆：-1（绿，花 1 点）→ cost = 1；每天 5% + 已过天数 × 1% 移除自己与列表中下一个。
             AddPerk(PerkProtectiveAmnesia, 1, StartingPerk.StartingPerkType.POSITIVE);
+            // 流水线：-2（绿，花 2 点）→ cost = 2；开局 1 个破旧储物协调器 + 3 对破旧进料斗 / 出料斗。
+            AddPerk(PerkPipeline, 2, StartingPerk.StartingPerkType.POSITIVE);
+            // 故障机器：-1（绿，花 1 点）→ cost = 1；开局破旧的自学习质量 / 效率 / 性能模组各一件。
+            AddPerk(PerkDefectMachine, 1, StartingPerk.StartingPerkType.POSITIVE);
             Speculator.ResetSession();
             HarshBargain.ResetSession();
             Silvertongue.ResetSession();
@@ -938,6 +950,9 @@ namespace TraitsProbablyFun
             // 若先记成开局第 1 天，倒计时会直接过期、失忆概率直接封顶。此时 dayCounter 已是本局真正起始日。
             if (Has(PerkFracture)) Fracture.MarkStart("开局");
             if (Has(PerkProtectiveAmnesia)) ProtectiveAmnesia.MarkStart("开局");
+            // 流水线 / 故障机器：开局发设备（内部按「已发件数」幂等；放不下会在开门/换天补发）
+            if (Has(PerkPipeline)) Pipeline.GrantAtStart("开局");
+            if (Has(PerkDefectMachine)) DefectMachine.GrantAtStart("开局");
             // 万能液体：开局送一瓶努特加（并把工具用法并进去）
             if (Has(PerkUniversalLiquid)) UniversalLiquid.GrantAtStart();
             // 敏锐嗅觉：开局半瓶「同步」神经活性香水（用过两次、剩三次）
@@ -1087,6 +1102,9 @@ namespace TraitsProbablyFun
                     // 骨折 / 保护性失忆：局中经雄星壮志 / 心灵重编程器拿到时，从拿到当天起算（覆盖旧值）。
                     case PerkFracture: Fracture.MarkStart(reason); break;
                     case PerkProtectiveAmnesia: ProtectiveAmnesia.MarkStart(reason); break;
+                    // 流水线 / 故障机器：局中经雄星壮志 / 心灵重编程器拿到时同样补发（幂等）。
+                    case PerkPipeline: Pipeline.GrantAtStart(reason); break;
+                    case PerkDefectMachine: DefectMachine.GrantAtStart(reason); break;
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
                     // 礼拜日：钩子已生效（顾客数），这里补一次「当天是不是礼拜日」的对账 ——
                     // 心灵重编程器若在礼拜日当天拿到它，能立刻补上蒙福与葡萄酒（幂等）。
@@ -1713,7 +1731,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 

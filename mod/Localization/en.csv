@@ -244,7 +244,7 @@ dsp_scav_drone_description,"You have two extra pockets.\nAt the Dumping Grounds,
 dsp_trust_fund_name,Keystone Foundation for Charity
 dsp_trust_fund_description,You get 50 credits every Thursday.
 dsp_snake_oil_name,Snake Oil
-dsp_snake_oil_description,Start with 20 bottles of starch dream dust. They do not count as contraband. (These dream dusts are directly renamed Snake Oil.)
+dsp_snake_oil_description,Start with 20 bottles of starch dream dust. They do not count as contraband.
 dsp_charm_mushroom_name,Charming Mushroom
 dsp_charm_mushroom_description,Dream Caps and Nightmare Caps count as both food and narcotics.\nUsing a coffee bean on a Dream Cap turns it into a Nightmare Cap.
 dsp_jane_smith_male_name,John Smith
@@ -317,7 +317,7 @@ dsp_admirer_poem_38,"I like for you to be still: it is as though you were absent
 dsp_admirer_poem_39,"Green, how I want you, green. - Lorca, Romance Sonambulo (tr. Dai Wangshu)"
 dsp_admirer_poem_40,"I would be a torrent, a mountain stream, passing over the rugged road and the rocks. - Petofi, I Would Be a Torrent (tr. Sun Yong)"
 dsp_magician_piper_name,Pied Piper
-dsp_magician_piper_description,"For every rat at the Dumping Grounds you may scavenge one extra time. (up to 5 times)\nThe Dumping Grounds stash is fitted with a feeder and a butcher machine, and unlocking it gives you a pair of rats."
+dsp_magician_piper_description,"For every rat at the Dumping Grounds, you can perform one extra search action (up to 5 times).\nThe Dumping Grounds stash is fitted with a Livestock Feed Dispenser, an Auto Butcher and a Cleaner Robot, and unlocking it gives you a pair of rats."
 dsp_careless_tutor_name,Careless Tutor
 dsp_careless_tutor_description,"Your mentor forgot to buy you a newspaper, though he believes he did. You get no newspaper; events still happen but are not shown on the calendar.\nYou can order a newspaper in the Nightly Service to remove this trait."
 dsp_service_newspaper_subscription,Newspaper Subscription
@@ -691,3 +691,8 @@ dsp_fracture_description,You cannot take part in after-hours activities.\nThis t
 dsp_fracture_days_description,You cannot take part in after-hours activities.\nThis trait is removed after {0} days.
 dsp_protective_amnesia_name,"Out of Sight, Out of Mind"
 dsp_protective_amnesia_description,"Each day, there is a 5% chance to remove this trait and the next trait in your trait list. The chance increases by 1% each day."
+
+dsp_pipeline_name,Assembly Line
+dsp_pipeline_description,"Start with a shabby Storage Coordinator and three pairs of shabby Intake Hoppers and Outlet Hoppers."
+dsp_the_defect_name,The Defect
+dsp_the_defect_description,"Start with a shabby Quality Module, Efficiency Module and Performance Module, each with the Learning Algorithm effect."

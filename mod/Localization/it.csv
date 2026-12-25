@@ -245,7 +245,7 @@ dsp_scav_drone_description,Hai due tasche in più.\nAlla discarica i materiali c
 dsp_trust_fund_name,Fondazione benefica Keystone
 dsp_trust_fund_description,Ogni giovedì ricevi 50 crediti.
 dsp_snake_oil_name,Olio di serpente
-dsp_snake_oil_description,Inizi con 20 flaconi di polvere di sogno all'amido; non contano come contrabbando. (Queste polveri di sogno vengono rinominate direttamente in Olio di serpente.)
+dsp_snake_oil_description,Inizi con 20 flaconi di polvere di sogno all'amido; non contano come contrabbando.
 dsp_charm_mushroom_name,Fungo ammaliatore
 dsp_charm_mushroom_description,I cappelli del sogno e i cappelli dell'incubo valgono sia come cibo sia come stupefacenti.\nUsare un chicco di caffè su un cappello del sogno lo trasforma in cappello dell'incubo.
 dsp_jane_smith_male_name,Mario Rossi
@@ -318,7 +318,7 @@ dsp_admirer_poem_38,"Mi piace che tu taccia: è come se fossi assente. — P. Ne
 dsp_admirer_poem_39,"Verde, come ti voglio, verde. — F. G. Lorca, Romanza del sonnambulo"
 dsp_admirer_poem_40,"Vorrei essere un torrente, un ruscello di montagna, che passa sul sentiero aspro e le rocce. — S. Petőfi, Vorrei essere un torrente"
 dsp_magician_piper_name,Pifferaio
-dsp_magician_piper_description,"Per ogni ratto alla discarica puoi fare una ricerca in più. (fino a 5 volte)\nLa cache della discarica contiene una mangiatoia e una macchina per macellare, e allo sblocco include una coppia di ratti."
+dsp_magician_piper_description,"Per ogni ratto alla discarica puoi effettuare un'azione di ricerca in più (fino a 5 volte).\nLa cache della discarica contiene un Distributore di mangime per bestiame, un Macellatore automatico e un Robot pulitore, e allo sblocco include una coppia di ratti."
 dsp_careless_tutor_name,Tutore distratto
 dsp_careless_tutor_description,"Il tuo tutore ha dimenticato di comprarti il giornale, anche se crede di sì. Non lo ricevi; gli eventi accadono comunque ma non compaiono in calendario.\nPuoi ordinare un giornale nei servizi notturni per rimuovere questo tratto."
 dsp_service_newspaper_subscription,Abbonamento al giornale
@@ -692,3 +692,8 @@ dsp_fracture_description,Non puoi fare azioni notturne.\nDopo 14 giorni questo t
 dsp_fracture_days_description,Non puoi fare azioni notturne.\nDopo {0} giorni questo tratto viene rimosso.
 dsp_protective_amnesia_name,Amnesia selettiva
 dsp_protective_amnesia_description,Ogni giorno hai una probabilità del 5% di rimuovere questo tratto e il tratto successivo nell'elenco dei tratti.\nLa probabilità aumenta dell'1% ogni giorno.
+
+dsp_pipeline_name,Catena di montaggio
+dsp_pipeline_description,"Inizi con un Coordinatore di stoccaggio malandato e tre paia di Tramogge di ingresso e di uscita malandate."
+dsp_the_defect_name,Il difetto
+dsp_the_defect_description,"Inizi con un Modulo di qualità, un Modulo di efficienza e un Modulo di prestazioni malandati, ciascuno con l'effetto «Algoritmo di apprendimento»."

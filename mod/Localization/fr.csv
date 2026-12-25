@@ -245,7 +245,7 @@ dsp_scav_drone_description,"Vous disposez de deux poches supplémentaires.\nÀ l
 dsp_trust_fund_name,Fondation caritative Keystone
 dsp_trust_fund_description,"Chaque jeudi, vous recevez 50 crédits."
 dsp_snake_oil_name,Huile de serpent
-dsp_snake_oil_description,Vous commencez avec 20 flacons de Poussière onirique à base d'amidon ; ils ne comptent pas comme contrebande. (Ces poussières oniriques sont directement renommées en Huile de serpent.)
+dsp_snake_oil_description,Vous commencez avec 20 flacons de Poussière onirique à base d'amidon ; ils ne comptent pas comme contrebande.
 dsp_charm_mushroom_name,Champignon charmeur
 dsp_charm_mushroom_description,Les chapeaux de rêve et les chapeaux de cauchemar comptent à la fois comme nourriture et comme stupéfiants.\nUtiliser un grain de café sur un chapeau de rêve le transforme en chapeau de cauchemar.
 dsp_jane_smith_male_name,Jean Dupont
@@ -318,7 +318,7 @@ dsp_admirer_poem_38,"J'aime que tu te taises : comme si tu étais absente. — P
 dsp_admirer_poem_39,"Vert, comme je te veux, vert. — F. G. Lorca, Romance du sommeil"
 dsp_admirer_poem_40,"Je voudrais être un torrent, un ruisseau de montagne, passant sur le chemin rude et les rochers. — S. Petőfi, Je voudrais être un torrent"
 dsp_magician_piper_name,Joueur de flûte
-dsp_magician_piper_description,"Pour chaque rat à la décharge, vous pouvez fouiller une fois de plus. (jusqu'à 5 fois)\nLa cache de la décharge contient un distributeur de nourriture et une machine à abattre, et renferme une paire de rats au déblocage."
+dsp_magician_piper_description,"Pour chaque rat à la décharge, vous pouvez effectuer une action de recherche supplémentaire (jusqu'à 5 fois).\nLa cache de la décharge contient un Distributeur de nourriture pour animaux, un Boucher automatique et un Robot nettoyeur, et renferme une paire de rats au déblocage."
 dsp_careless_tutor_name,Tuteur négligent
 dsp_careless_tutor_description,"Votre mentor a oublié de vous acheter le journal, même s'il croit l'avoir fait. Vous ne le recevez pas ; les événements ont toujours lieu mais n'apparaissent pas au calendrier.\nVous pouvez commander un journal dans les services nocturnes pour retirer ce trait."
 dsp_service_newspaper_subscription,Abonnement au journal
@@ -692,3 +692,8 @@ dsp_fracture_description,Vous ne pouvez pas faire de sortie nocturne après la f
 dsp_fracture_days_description,Vous ne pouvez pas faire de sortie nocturne après la fermeture.\nCe trait est retiré dans {0} jours.
 dsp_protective_amnesia_name,Amnésie sélective
 dsp_protective_amnesia_description,"Chaque jour, vous avez 5 % de chances de retirer ce trait et le trait suivant dans la liste des traits. Ce taux augmente de 1 % chaque jour."
+
+dsp_pipeline_name,Chaîne de montage
+dsp_pipeline_description,"Vous commencez avec un Coordinateur de rangement délabré et trois paires de Trémies d'entrée et de sortie délabrées."
+dsp_the_defect_name,Le défaut
+dsp_the_defect_description,"Vous commencez avec un Module de qualité, un Module d'efficacité et un Module de performance délabrés, chacun avec l'effet « Algorithme d'apprentissage »."

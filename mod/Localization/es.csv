@@ -245,7 +245,7 @@ dsp_scav_drone_description,"Tienes dos bolsillos adicionales.\nEn el vertedero, 
 dsp_trust_fund_name,Fundación benéfica Keystone
 dsp_trust_fund_description,Cada jueves recibes 50 créditos.
 dsp_snake_oil_name,Aceite de serpiente
-dsp_snake_oil_description,Empiezas con 20 frascos de onírica de almidón; no cuentan como contrabando. (Estas oníricas se renombran directamente como Aceite de serpiente.)
+dsp_snake_oil_description,Empiezas con 20 frascos de onírica de almidón; no cuentan como contrabando.
 dsp_charm_mushroom_name,Champiñón encantador
 dsp_charm_mushroom_description,Las amanitas oníricas y las amanitas sombrías cuentan como comida y como narcóticos.\nUsar un grano de café en una amanita onírica la convierte en una amanita sombría.
 dsp_jane_smith_male_name,Juan Pérez
@@ -318,7 +318,7 @@ dsp_admirer_poem_38,"Me gusta que calles: es como si estuvieras ausente. — P. 
 dsp_admirer_poem_39,"Verde, cuánto te quiero, verde. — F. G. Lorca, Romancero gitano"
 dsp_admirer_poem_40,"Quisiera ser un torrente, un río de montaña, que pasa sobre el camino áspero y las rocas. — S. Petőfi, Quisiera ser un río"
 dsp_magician_piper_name,Flautista
-dsp_magician_piper_description,"Por cada rata en el vertedero, puedes hacer un registro adicional. (hasta 5 veces)\nEl escondite del vertedero incluye un comedero y una máquina de sacrificio, y al desbloquearse trae una pareja de ratas."
+dsp_magician_piper_description,"Por cada rata en el vertedero, puedes realizar una acción de búsqueda adicional (hasta 5 veces).\nEl escondite del vertedero incluye un Dispensador de pienso, un Carnicero automático y un Robot de limpieza, y al desbloquearse trae una pareja de ratas."
 dsp_careless_tutor_name,Tutor descuidado
 dsp_careless_tutor_description,"Tu mentor no te compró el periódico, aunque cree que sí. No lo recibes; los eventos siguen ocurriendo, pero no aparecen en el calendario.\nPuedes suscribirte a un periódico en los servicios nocturnos para quitarte este rasgo."
 dsp_service_newspaper_subscription,Suscripción al periódico
@@ -699,3 +699,8 @@ dsp_fracture_description,No puedes realizar actividades nocturnas después de ce
 dsp_fracture_days_description,No puedes realizar actividades nocturnas después de cerrar la tienda.\nEste rasgo se elimina dentro de {0} días.
 dsp_protective_amnesia_name,Memoria de pez
 dsp_protective_amnesia_description,Cada día hay un 5 % de probabilidad de que se eliminen este rasgo y el siguiente de la lista de rasgos.\nLa probabilidad aumenta un 1 % cada día.
+
+dsp_pipeline_name,Línea de montaje
+dsp_pipeline_description,"Empiezas con un Coordinador de almacenaje destartalado y tres pares de Tolvas de entrada y de salida destartaladas."
+dsp_the_defect_name,El defecto
+dsp_the_defect_description,"Empiezas con un Módulo de calidad, un Módulo de eficiencia y un Módulo de rendimiento destartalados, cada uno con el efecto «Algoritmo de aprendizaje»."

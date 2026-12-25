@@ -245,7 +245,7 @@ dsp_scav_drone_description,"Você tem dois bolsos extras.\nNo lixão, materiais 
 dsp_trust_fund_name,Fundação beneficente Keystone
 dsp_trust_fund_description,Toda quinta-feira você recebe 50 créditos.
 dsp_snake_oil_name,Óleo de cobra
-dsp_snake_oil_description,Começa com 20 frascos de pó de sonho de amido; eles não contam como contrabando. (Esses pós de sonho são renomeados diretamente para Óleo de cobra.)
+dsp_snake_oil_description,Começa com 20 frascos de pó de sonho de amido; eles não contam como contrabando.
 dsp_charm_mushroom_name,Cogumelo encantador
 dsp_charm_mushroom_description,Chapéus de sonho e chapéus de pesadelo contam como comida e como narcóticos.\nUsar um grão de café em um chapéu de sonho o transforma em chapéu de pesadelo.
 dsp_jane_smith_male_name,João da Silva
@@ -318,7 +318,7 @@ dsp_admirer_poem_38,"Gosto que você fique quieta: é como se estivesse ausente.
 dsp_admirer_poem_39,"Verde, como eu te quero, verde. — F. G. Lorca, Romance do sonâmbulo"
 dsp_admirer_poem_40,"Eu queria ser um torrente, um riacho de montanha, passando pelo caminho áspero e pelas rochas. — S. Petőfi, Eu queria ser um torrente"
 dsp_magician_piper_name,Flautista
-dsp_magician_piper_description,"Para cada rato no lixão, você pode fazer uma busca extra. (até 5 vezes)\nO esconderijo do lixão já vem com um comedouro e uma máquina de abate, e ao desbloquear inclui um par de ratos."
+dsp_magician_piper_description,"Para cada rato no lixão, você pode realizar uma ação de busca extra (até 5 vezes).\nO esconderijo do lixão vem com um Distribuidor de ração para gado, um Abatedouro automático e um Robô de limpeza, e ao desbloquear inclui um par de ratos."
 dsp_careless_tutor_name,Tutor descuidado
 dsp_careless_tutor_description,"Seu tutor esqueceu de comprar o jornal para você, embora ache que comprou. Você não o recebe; os eventos continuam acontecendo, mas não aparecem no calendário.\nVocê pode assinar um jornal nos serviços noturnos para remover este traço."
 dsp_service_newspaper_subscription,Assinatura do jornal
@@ -692,3 +692,8 @@ dsp_fracture_description,"Você não pode fazer ações noturnas.\nApós 14 dias
 dsp_fracture_days_description,"Você não pode fazer ações noturnas.\nApós {0} dias, este traço é removido."
 dsp_protective_amnesia_name,Memória de Peixe
 dsp_protective_amnesia_description,"Todos os dias, há uma chance de 5% de remover este traço e o próximo traço da sua lista de traços. A chance aumenta em 1% por dia."
+
+dsp_pipeline_name,Linha de montagem
+dsp_pipeline_description,"Você começa com um Coordenador de armazenamento surrado e três pares de Funis de entrada e saída surrados."
+dsp_the_defect_name,O Defeito
+dsp_the_defect_description,"Você começa com um Módulo de qualidade, um Módulo de eficiência e um Módulo de desempenho surrados, cada um com o efeito «Algoritmo de aprendizagem»."
