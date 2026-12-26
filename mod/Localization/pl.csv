@@ -226,8 +226,8 @@ dsp_blood_donor_daily,Raz dziennie
 dsp_blood_donor_done,"Krew oddana: jedna torba na krew więcej, a jutro ominie cię jeden klient."
 dsp_blood_donor_already,Dziś już oddałeś krew.
 dsp_blood_donor_no_space,Nie ma miejsca na kolejną torbę na krew.
-dsp_revolutionary_influence_name,Wpływ Rewolucji
-dsp_revolutionary_influence_description,"Jeśli twoja reputacja u Rewolucji przekracza 10, Odin po transakcji zaplanuje wydarzenie, które nastąpi trzy dni później, i ci o nim powie."
+dsp_guerrilla_outpost_name,Placówka partyzancka
+dsp_guerrilla_outpost_description,"Każdego dnia przed zamknięciem przychodzi rewolucjonista, by handlować.\nJeśli twoja reputacja u Rewolucji przekracza 20, Odin po transakcji zaplanuje wydarzenie, które nastąpi dwa do czterech dni później, i ci o nim powie."
 dsp_cracker_name,Łamacz skrzyń
 dsp_cracker_description,Podczas szkolenia u Mentora nabrałeś nawyku otwierania skrzyń. Przeważnie się to opłaca — o ile masz czym je otworzyć.
 dsp_cracker_tag,Więcej cech: prawdopodobnie dziwak
@@ -237,8 +237,8 @@ dsp_cracker_supplies_3,3 puste karty dostępu i 1 karta dostępu dowodzenia.
 dsp_cracker_supplies_4,2 różne skrzynie zaopatrzenia i pasujący chip karty dostępu do każdej.
 dsp_cracker_supplies_5,Twój przyjaciel i inni sprzedawcy oferują ci skrzynie zaopatrzenia.
 dsp_cracker_supplies_6,Podstawowa atrakcyjność sklepu spada o 100.
-dsp_revolutionary_influence_slip_title,Informacje Rewolucji
-dsp_revolutionary_influence_slip_body,Odin ściszył głos przed wyjściem: w ciągu trzech dni Rewolucja uderzy — „{0}”. To już jest zaznaczone w kalendarzu.
+dsp_guerrilla_outpost_slip_title,Informacje Rewolucji
+dsp_guerrilla_outpost_slip_body,Odin ściszył głos przed wyjściem: w ciągu dwóch do czterech dni Rewolucja uderzy — „{0}”. To już jest zaznaczone w kalendarzu.
 dsp_service_professional_tooltip,Wendeta nie będzie ci już przeszkadzać.
 dsp_scav_drone_name,Dron złomiarz
 dsp_scav_drone_description,"Masz dwie dodatkowe kieszenie.\nNa wysypisku materiały nadające się do prasowania są prasowane automatycznie, a szansa na znalezienie śmieci podczas przeszukiwania spada o połowę. Automatyczne przeszukiwanie jest domyślnie wyłączone; włącz je w ustawieniach (wtedy działa co 5 sekund)."
@@ -425,8 +425,6 @@ dsp_service_underground_trade_hint,Najpierw włącz usługę sprzątania.
 dsp_service_clear_trash,Opróżnij śmieci
 dsp_service_clear_trash_tooltip,Każdej nocy służba sprzątająca opróżnia kosz na śmieci. Gdy wyłączone zawartość zostaje.
 dsp_service_stable_partnership,Stała współpraca
-dsp_sunday_name,Niedziela
-dsp_sunday_description,"Codziennie o jednego klienta więcej, ale w niedziele nie przychodzą zwykli klienci.\nW niedziele otrzymujesz butelkę wina i cechę Szczęściarz."
 dsp_career_advice_name,Poradnictwo zawodowe
 dsp_career_advice_description,"Limit slotów cech na starcie spada o 1, bo profesjonalny doradca odsunął cię od każdej złej ścieżki w karierze.\nDzięki reklamie sponsora ta cecha jest pokazywana jako pozytywna."
 dsp_millions_event_name,Gorączka augmentowanych
@@ -704,3 +702,6 @@ dsp_pipeline_name,Linia produkcyjna
 dsp_pipeline_description,"Zaczynasz ze zniszczonym Koordynatorem schowków i trzema parami zniszczonych Lei wejściowych i wyjściowych."
 dsp_the_defect_name,Usterka
 dsp_the_defect_description,"Zaczynasz ze zniszczonym Modułem jakości, Modułem wydajności i Modułem działania, każdy z efektem „Algorytm uczący się”."
+dsp_parish_priest_name,Proboszcz dzielnicowy
+dsp_parish_priest_description,"Kliknij prawym na jedzenie, aby rozdawać jałmużnę mieszkańcom Niższych Poziomów i zdobywać reputację zależnie od kalorii.\nPodwaja efekty przywilejów reputacji Niższych Poziomów.\nKażdy punkt reputacji Niższych Poziomów daje codziennie 1 Przysługa Wilda."
+dsp_parish_priest_menu,Jałmużna

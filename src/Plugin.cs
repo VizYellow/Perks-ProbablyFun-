@@ -344,8 +344,7 @@ namespace TraitsProbablyFun
                 Safe("CrackerScenario.RepairEmptyCrates('开门');   // 补装满箱：只补还锁着的空箱子", () => CrackerScenario.RepairEmptyCrates("开门"));   // 补装满箱：只补还锁着的空箱子
                 Safe("WaterVending.Ensure('开门');        // 自动售水机：解锁售货机 + 每格装一颗 20L 水箱", () => WaterVending.Ensure("开门"));        // 自动售水机：解锁售货机 + 每格装一颗 20L 水箱
                 Safe("LuckySupply.Ensure('开门');        // 幸运补给：每周乔治奥带幸运药水 + 杂货上门", () => LuckySupply.Ensure("开门"));        // 幸运补给：每周乔治奥带幸运药水 + 杂货上门
-                Safe("SundayBlessing.Reconcile('开门');", () => SundayBlessing.Reconcile("开门"));
-                Safe("SundayBlessing.EnsureFoodBankBuyer('开门');", () => SundayBlessing.EnsureFoodBankBuyer("开门"));
+                Safe("ParishPriest.DailyFavor('开门');", () => ParishPriest.DailyFavor("开门"));
                 try { Trait34.LogDiag("开门"); } catch { }
                 // 瘾君子（owner 2026-11-28 口径：只在开局生效一次）：开门只打诊断，不再补发
                 try { Addict.LogPointState("开门诊断"); } catch { }
@@ -485,6 +484,7 @@ namespace TraitsProbablyFun
                 Safe("KeenNose.ResetSession();", () => KeenNose.ResetSession());
                 // 有烟同享：按顾客记账的十来个静态集合/字典（无上限、无整体清理）换档复位
                 Safe("SharedCigarette.ResetSession();", () => SharedCigarette.ResetSession());
+                Safe("ParishPriest.ResetSession();", () => ParishPriest.ResetSession());
                 // 千千静听 / 吸血鬼：内柜台回调钩子持有的是上一档的 backInvinvElement 实例
                 Safe("ThousandMiles.ResetSession();", () => ThousandMiles.ResetSession());
                 Safe("Vampire.ResetSession();", () => Vampire.ResetSession());
@@ -666,4 +666,3 @@ namespace TraitsProbablyFun
         }
     }
 }
-

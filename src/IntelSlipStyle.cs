@@ -33,7 +33,7 @@ namespace TraitsProbablyFun
 
                     var title = gameItem.GetTagReadonly("SLIP_TITLE").GetString();
                     if (string.IsNullOrEmpty(title)) return;
-                    if (title != Txt.Get("dsp_revolutionary_influence_slip_title")) return;
+                    if (title != Txt.Get("dsp_guerrilla_outpost_slip_title")) return;
 
                     var font = HandwrittenFont();
                     if (font == null) return;

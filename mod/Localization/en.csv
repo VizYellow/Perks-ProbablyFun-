@@ -225,8 +225,8 @@ dsp_blood_donor_daily,Once per day
 dsp_blood_donor_done,"Donation done: one more blood bag, and you will miss one customer tomorrow."
 dsp_blood_donor_already,You already donated blood today.
 dsp_blood_donor_no_space,No room for another blood bag.
-dsp_revolutionary_influence_name,Revolutionary Influence
-dsp_revolutionary_influence_description,"If Revolutionary reputation is above 10, Odin will, after trading, plan an event that takes place three days later and tell you about it."
+dsp_guerrilla_outpost_name,Guerrilla Outpost
+dsp_guerrilla_outpost_description,"Before closing every day, a Revolutionary comes to trade.\nIf Revolutionary reputation is above 20, Odin will, after trading, plan an event that takes place two to four days later and tell you about it."
 dsp_cracker_name,Cracker
 dsp_cracker_description,During your training under The Mentor you picked up a taste for cracking crates. Most of the time it pays well - as long as you have the means to open them.
 dsp_cracker_tag,Perks: Probably Fun
@@ -236,8 +236,8 @@ dsp_cracker_supplies_3,3 blank access cards and 1 command access card.
 dsp_cracker_supplies_4,2 different supply crates and an access-card chip matching each type.
 dsp_cracker_supplies_5,Your friend and other sellers offer you supply crates.
 dsp_cracker_supplies_6,Base Store Attractiveness is reduced by 100.
-dsp_revolutionary_influence_slip_title,Revolution Intel
-dsp_revolutionary_influence_slip_body,"Odin lowered his voice before leaving: within three days the Revolution moves - ""{0}"". It is already marked on the calendar."
+dsp_guerrilla_outpost_slip_title,Revolution Intel
+dsp_guerrilla_outpost_slip_body,"Odin lowered his voice before leaving: within two to four days the Revolution moves - ""{0}"". It is already marked on the calendar."
 dsp_service_professional_tooltip,Your vendetta will not bother you any more.
 dsp_scav_drone_name,Scavenger Drone
 dsp_scav_drone_description,"You have two extra pockets.\nAt the Dumping Grounds, compactable materials are pressed automatically, and your chance of getting junk while scavenging is halved. Auto-scavenging is off by default; enable it in the settings (it then runs every 5 seconds)."
@@ -424,8 +424,6 @@ dsp_service_underground_trade_hint,Turn on the janitorial service first.
 dsp_service_clear_trash,Clear Trash
 dsp_service_clear_trash_tooltip,Each night the janitorial service empties the trash can. When off its contents are left untouched.
 dsp_service_stable_partnership,Stable Partnership
-dsp_sunday_name,Sunday
-dsp_sunday_description,"One extra customer every day, but no regular customers on Sunday.\nOn Sunday you receive a bottle of wine and gain the Lucky perk."
 dsp_career_advice_name,Career Counseling Service
 dsp_career_advice_description,"Your starting perk slot limit is reduced by 1, because the professional counselor steered you clear of every wrong path in your career.\nThanks to the sponsor's ads, this perk is shown as a positive one."
 dsp_millions_event_name,Aug Frenzy
@@ -696,3 +694,6 @@ dsp_pipeline_name,Assembly Line
 dsp_pipeline_description,"Start with a shabby Storage Coordinator and three pairs of shabby Intake Hoppers and Outlet Hoppers."
 dsp_the_defect_name,The Defect
 dsp_the_defect_description,"Start with a shabby Quality Module, Efficiency Module and Performance Module, each with the Learning Algorithm effect."
+dsp_parish_priest_name,Parish Priest
+dsp_parish_priest_description,"Right-click food to give alms to Lower Level citizens, gaining reputation based on the food's calories.\nDoubles the effects of Lower Level reputation perks.\nEach point of Lower Levels reputation gives 1 Wild's Favor per day."
+dsp_parish_priest_menu,Give Alms

@@ -226,8 +226,8 @@ dsp_blood_donor_daily,1日1回
 dsp_blood_donor_done,献血完了：血液バッグが1つ増えた。明日は客を1人逃す。
 dsp_blood_donor_already,今日はもう献血した。
 dsp_blood_donor_no_space,血液バッグを置く場所がない。
-dsp_revolutionary_influence_name,革命家の影響力
-dsp_revolutionary_influence_description,革命軍の評判が10を超えると、取引のあと、オーディンが3日後に起きるイベントを計画し、それを教えてくれる。
+dsp_guerrilla_outpost_name,ゲリラ拠点
+dsp_guerrilla_outpost_description,毎日閉店前に革命軍が一人、取引にやって来る。\n革命軍の評判が20を超えていると、取引のあと、オーディンが2〜4日後に起きるイベントを計画し、それを教えてくれる。
 dsp_cracker_name,箱開け
 dsp_cracker_description,導師のもとで修業していた頃、あなたは箱を開ける癖がついた。たいていは割に合う——開ける手段さえあれば。
 dsp_cracker_tag,もっとパーク：たぶん変人
@@ -237,8 +237,8 @@ dsp_cracker_supplies_3,空白のアクセスカード3枚と司令アクセス�
 dsp_cracker_supplies_4,種類の異なる補給箱2つと、それぞれに対応するアクセスカードチップ。
 dsp_cracker_supplies_5,友達や他の売り手が補給箱を売ってくれる。
 dsp_cracker_supplies_6,店の基本魅力度が100下がる。
-dsp_revolutionary_influence_slip_title,革命家の情報
-dsp_revolutionary_influence_slip_body,オーディンは去り際に声を落とした。3日以内に革命家が動く——「{0}」。カレンダーにはもう印がついている。
+dsp_guerrilla_outpost_slip_title,革命家の情報
+dsp_guerrilla_outpost_slip_body,オーディンは去り際に声を落とした。2〜4日以内に革命家が動く——「{0}」。カレンダーにはもう印がついている。
 dsp_service_professional_tooltip,仇敵はもうあなたを邪魔しない。
 dsp_scav_drone_name,廃品回収ドローン
 dsp_scav_drone_description,ポケットが2つ増える。\nゴミ捨て場では圧縮可能な素材が自動で圧縮され、探索でゴミを拾う確率が半分になる。自動探索は既定でオフ。設定でオンにすると5秒ごとに実行される。
@@ -425,8 +425,6 @@ dsp_service_underground_trade_hint,先に清掃サービスをオンにしてく
 dsp_service_clear_trash,ゴミ掃除
 dsp_service_clear_trash_tooltip,毎晩清掃サービスがゴミ箱の中身を空にする。オフのときは中身をそのまま残す。
 dsp_service_stable_partnership,安定した取引
-dsp_sunday_name,日曜日
-dsp_sunday_description,毎日お客が1人増えるが、日曜日は通常のお客が来ない。\n日曜日にはワインを1本受け取り、「幸運児」パークを獲得する。
 dsp_career_advice_name,キャリア相談サービス
 dsp_career_advice_description,開始時のパーク枠上限が1つ減る。なぜなら専門のカウンセラーが、あなたのキャリアのあらゆる誤った分岐を遠ざけてくれたからだ。\nスポンサーの広告により、このパークはポジティブとして表示される。
 dsp_millions_event_name,AI人間フィーバー
@@ -704,3 +702,6 @@ dsp_pipeline_name,生産ライン
 dsp_pipeline_description,"ボロボロの収納コーディネーター1個と、ボロボロの投入ホッパー・排出ホッパーを3組持って開始する。"
 dsp_the_defect_name,故障マシン
 dsp_the_defect_description,"ボロボロの品質モジュール・効率モジュール・性能モジュールを各1個、いずれも「学習アルゴリズム」付きで持って開始する。"
+dsp_parish_priest_name,街の司祭
+dsp_parish_priest_description,食べ物を右クリックして下層世界の住民に施しをし、カロリーに応じて評判を得る。\n下層世界の評判特典の効果が2倍になる。\n下層世界の評判1ポイントごとに、毎日ワイルドの好感度を1獲得する。
+dsp_parish_priest_menu,施しをする

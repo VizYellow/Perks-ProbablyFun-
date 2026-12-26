@@ -226,8 +226,8 @@ dsp_blood_donor_daily,Einmal pro Tag
 dsp_blood_donor_done,"Blutspende erledigt: eine Blutkonserve mehr, dafür verpasst du morgen einen Kunden."
 dsp_blood_donor_already,Du hast heute schon Blut gespendet.
 dsp_blood_donor_no_space,Kein Platz für eine weitere Blutkonserve.
-dsp_revolutionary_influence_name,Einfluss der Revolution
-dsp_revolutionary_influence_description,"Wenn dein Ansehen bei der Revolution höher als 10 ist, plant Odin nach einem Handel ein Ereignis, das drei Tage später stattfindet, und verrät es dir."
+dsp_guerrilla_outpost_name,Guerilla-Stützpunkt
+dsp_guerrilla_outpost_description,"Jeden Tag vor Ladenschluss kommt ein Revolutionär zum Handeln.\nWenn dein Ansehen bei der Revolution höher als 20 ist, plant Odin nach einem Handel ein Ereignis, das zwei bis vier Tage später stattfindet, und verrät es dir."
 dsp_cracker_name,Kistenknacker
 dsp_cracker_description,"Während deiner Ausbildung unter dem Mentor hast du dir das Aufbrechen von Kisten angewöhnt. Meistens zahlt es sich aus – solange du die Mittel hast, sie auch zu öffnen."
 dsp_cracker_tag,Mehr Eigenschaften: wahrscheinlich ein Spinner
@@ -237,8 +237,8 @@ dsp_cracker_supplies_3,3 leere Zugangskarten und 1 Kommando-Zugangskarte.
 dsp_cracker_supplies_4,2 verschiedene Versorgungskisten und je ein passender Zugangskarten-Chip.
 dsp_cracker_supplies_5,Dein Freund und andere Verkäufer bieten dir Versorgungskisten an.
 dsp_cracker_supplies_6,Die Grund-Ladenattraktivität sinkt um 100.
-dsp_revolutionary_influence_slip_title,Information der Revolution
-dsp_revolutionary_influence_slip_body,Odin senkte vor dem Gehen die Stimme: Innerhalb von drei Tagen schlägt die Revolution zu – „{0}“. Im Kalender ist es bereits markiert.
+dsp_guerrilla_outpost_slip_title,Information der Revolution
+dsp_guerrilla_outpost_slip_body,Odin senkte vor dem Gehen die Stimme: Innerhalb von zwei bis vier Tagen schlägt die Revolution zu – „{0}“. Im Kalender ist es bereits markiert.
 dsp_service_professional_tooltip,Deine Vendetta stört dich nicht mehr.
 dsp_scav_drone_name,Plünderdrohne
 dsp_scav_drone_description,"Du hast zwei zusätzliche Taschen.\nAuf der Müllhalde werden pressbare Materialien automatisch gepresst, und deine Chance, beim Suchen Müll zu finden, ist halbiert. Automatisches Suchen ist standardmäßig aus; in den Einstellungen aktivierbar (dann alle 5 Sekunden)."
@@ -425,8 +425,6 @@ dsp_service_underground_trade_hint,Schalte zuerst den Hausmeisterservice ein.
 dsp_service_clear_trash,Müll leeren
 dsp_service_clear_trash_tooltip,Jede Nacht leert der Hausmeisterservice den Mülleimer. Ausgeschaltet bleibt der Inhalt unverändert.
 dsp_service_stable_partnership,Stabile Partnerschaft
-dsp_sunday_name,Sonntag
-dsp_sunday_description,"Jeden Tag ein Kunde mehr, aber am Sonntag kommen keine normalen Kunden.\nAm Sonntag erhältst du eine Flasche Wein und den Glückspilz-Perk."
 dsp_career_advice_name,Karriereberatung
 dsp_career_advice_description,"Dein Startlimit für Perkplätze sinkt um 1, weil der professionelle Berater dich von jedem falschen Karriereweg ferngehalten hat.\nDank der Werbung des Sponsors wird dieser Perk als positiv angezeigt."
 dsp_millions_event_name,Aug-Raserei
@@ -704,3 +702,6 @@ dsp_pipeline_name,Fließband
 dsp_pipeline_description,"Du startest mit einem schäbigen Lagerkoordinator und drei Paaren schäbiger Einlauf- und Auslauftrichter."
 dsp_the_defect_name,Der Defekt
 dsp_the_defect_description,"Du startest mit einem schäbigen Qualitätsmodul, Effizienzmodul und Leistungsmodul, jeweils mit dem Effekt „Lernender Algorithmus“."
+dsp_parish_priest_name,Gemeindepfarrer
+dsp_parish_priest_description,"Rechtsklick auf Nahrung, um Unterdecks-Bürgern Almosen zu geben und je nach Kalorien der Nahrung Ansehen zu erhalten.\nVerdoppelt die Effekte der Unterdecks-Rufvorteile.\nJeder Punkt Unterdecks-Ansehen gibt täglich 1 Gefallen von Wild."
+dsp_parish_priest_menu,Almosen geben

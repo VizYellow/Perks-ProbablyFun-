@@ -226,8 +226,8 @@ dsp_blood_donor_daily,Une fois par jour
 dsp_blood_donor_done,"Don effectué : une poche de sang en plus, et un client en moins demain."
 dsp_blood_donor_already,Vous avez déjà donné votre sang aujourd'hui.
 dsp_blood_donor_no_space,Plus de place pour une autre poche de sang.
-dsp_revolutionary_influence_name,Influence de la Révolution
-dsp_revolutionary_influence_description,"Si votre réputation auprès de la Révolution est supérieure à 10, Odin planifie après une transaction un événement qui aura lieu trois jours plus tard et vous en informe."
+dsp_guerrilla_outpost_name,Poste de guérilla
+dsp_guerrilla_outpost_description,"Chaque jour avant la fermeture, un révolutionnaire vient commercer.\nSi votre réputation auprès de la Révolution est supérieure à 20, Odin planifie après une transaction un événement qui aura lieu deux à quatre jours plus tard et vous le fait savoir."
 dsp_cracker_name,Casseur de caisses
 dsp_cracker_description,"Pendant votre formation auprès du Mentor, vous avez pris goût à ouvrir les caisses. La plupart du temps ça rapporte bien — à condition d'avoir de quoi les ouvrir."
 dsp_cracker_tag,Plus de traits : probablement un dingue
@@ -237,8 +237,8 @@ dsp_cracker_supplies_3,3 cartes d'accès vierges et 1 carte d'accès de commande
 dsp_cracker_supplies_4,2 caisses de ravitaillement différentes et une puce de carte d'accès du type correspondant.
 dsp_cracker_supplies_5,Ton ami et les autres vendeurs te proposent des caisses de ravitaillement.
 dsp_cracker_supplies_6,L'attractivité de base de la boutique diminue de 100.
-dsp_revolutionary_influence_slip_title,Renseignements de la Révolution
-dsp_revolutionary_influence_slip_body,"Odin a baissé la voix avant de partir : dans les trois jours, la Révolution passe à l'action — « {0} ». C'est déjà coché sur le calendrier."
+dsp_guerrilla_outpost_slip_title,Renseignements de la Révolution
+dsp_guerrilla_outpost_slip_body,"Odin a baissé la voix avant de partir : dans deux à quatre jours, la Révolution passe à l'action — « {0} ». C'est déjà coché sur le calendrier."
 dsp_service_professional_tooltip,Votre Vendetta ne vous dérangera plus.
 dsp_scav_drone_name,Drone de récupération
 dsp_scav_drone_description,"Vous disposez de deux poches supplémentaires.\nÀ la décharge, les matériaux compactables sont pressés automatiquement et vos chances de trouver des déchets en fouillant sont réduites de moitié. La fouille automatique est désactivée par défaut ; activez-la dans les réglages (elle tourne alors toutes les 5 secondes)."
@@ -425,8 +425,6 @@ dsp_service_underground_trade_hint,Activez d'abord le service de nettoyage.
 dsp_service_clear_trash,Vider la poubelle
 dsp_service_clear_trash_tooltip,Chaque nuit le service de nettoyage vide la poubelle. Désactivé son contenu est conservé.
 dsp_service_stable_partnership,Partenariat stable
-dsp_sunday_name,Dimanche
-dsp_sunday_description,"Un client supplémentaire chaque jour, mais aucun client ordinaire le dimanche.\nLe dimanche, vous recevez une bouteille de vin et le trait Chanceux."
 dsp_career_advice_name,Service d'orientation professionnelle
 dsp_career_advice_description,"Votre limite d'emplacements de traits de départ diminue de 1, car le conseiller professionnel vous a écarté de toutes les mauvaises voies de votre carrière.\nGrâce à la publicité du sponsor, ce trait est présenté comme positif."
 dsp_millions_event_name,Euphorie des augmentés
@@ -697,3 +695,6 @@ dsp_pipeline_name,Chaîne de montage
 dsp_pipeline_description,"Vous commencez avec un Coordinateur de rangement délabré et trois paires de Trémies d'entrée et de sortie délabrées."
 dsp_the_defect_name,Le défaut
 dsp_the_defect_description,"Vous commencez avec un Module de qualité, un Module d'efficacité et un Module de performance délabrés, chacun avec l'effet « Algorithme d'apprentissage »."
+dsp_parish_priest_name,Curé de quartier
+dsp_parish_priest_description,Faites un clic droit sur de la nourriture pour faire l'aumône aux habitants des Strates inférieures et gagner de la réputation selon les calories.\nDouble les effets des privilèges de réputation des Strates inférieures.\nChaque point de réputation des Strates inférieures donne 1 Faveur de Wild par jour.
+dsp_parish_priest_menu,Faire l'aumône

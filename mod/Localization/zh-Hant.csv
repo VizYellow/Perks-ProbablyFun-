@@ -225,8 +225,8 @@ dsp_blood_donor_daily,每日限一次
 dsp_blood_donor_done,捐血完成：多了一個血袋，明天會少一個顧客。
 dsp_blood_donor_already,今天已經捐過血了。
 dsp_blood_donor_no_space,血袋沒地方放了。
-dsp_revolutionary_influence_name,革命軍的影響
-dsp_revolutionary_influence_description,如果革命軍聲望高於10，奧丁會在交易後策劃一起三天後發生的事件並告知你。
+dsp_guerrilla_outpost_name,游擊據點
+dsp_guerrilla_outpost_description,每天打烊前都會有一名革命軍前來交易。\n如果革命軍聲望高於20，奧丁會在交易後策劃一起二至四天後發生的事件並告知你。
 dsp_cracker_name,開箱者
 dsp_cracker_description,在跟隨導師訓練期間，你染上了開箱的癖好。多數時候，開箱收益頗豐——只要你有把物資箱打開的本事。
 dsp_cracker_tag,更多特質：可能是怪咖
@@ -236,8 +236,8 @@ dsp_cracker_supplies_3,3張空白鑰匙卡和1張鑰匙卡（指揮）
 dsp_cracker_supplies_4,2個不同物資箱和對應類型的密碼解序器晶片
 dsp_cracker_supplies_5,你的朋友和其他賣家向你出手箱子
 dsp_cracker_supplies_6,基礎店鋪吸引力降低100
-dsp_revolutionary_influence_slip_title,革命軍的情報
-dsp_revolutionary_influence_slip_body,奧丁臨走前壓低了聲音：三天之內，革命軍會動手——「{0}」。日曆上已經標好了。
+dsp_guerrilla_outpost_slip_title,革命軍的情報
+dsp_guerrilla_outpost_slip_body,奧丁臨走前壓低了聲音：二至四天內，革命軍會動手——「{0}」。日曆上已經標好了。
 dsp_service_professional_tooltip,讓你的仇家不再打擾你。
 dsp_scav_drone_name,拾荒無人機
 dsp_scav_drone_description,你擁有額外兩個口袋。\n在垃圾傾倒場會自動壓塊，且拾荒時獲得垃圾的機率減半。自動拾荒預設關閉，可在設定中開啟（開啟後每 5 秒一次）。
@@ -424,8 +424,6 @@ dsp_service_underground_trade_hint,需要先開啟清潔服務。
 dsp_service_clear_trash,清垃圾
 dsp_service_clear_trash_tooltip,每晚讓清潔服務清空垃圾桶裡的物品。關閉時暗格裡的東西原樣保留。
 dsp_service_stable_partnership,穩定合作
-dsp_sunday_name,禮拜日
-dsp_sunday_description,每天會多一名顧客但禮拜日不會有普通顧客上門。\n在禮拜日，你會收到一瓶葡萄酒並擁有幸運兒特質。
 dsp_career_advice_name,生涯諮詢服務
 dsp_career_advice_description,初始特性槽位上限減少1個，因為專業的諮詢師為您排除了職業生涯的一切岔路。\n由於贊助商的廣告，本特質顯示為正面特質。
 dsp_millions_event_name,改造體狂潮
@@ -696,3 +694,6 @@ dsp_pipeline_name,流水線
 dsp_pipeline_description,"開局獲得破舊的儲物協調器和三對破舊的進料斗、出料斗。"
 dsp_the_defect_name,故障機器
 dsp_the_defect_description,"開局獲得帶「自學習演算法」的破舊品質模組、效率模組、性能模組各一件。"
+dsp_parish_priest_name,街區神父
+dsp_parish_priest_description,右鍵食物可以對下層區民眾施賑，根據食物的熱量獲得聲望。\n下層區聲望特權效果的翻倍。\n每點下層區聲望每日提供1點王爾德的恩惠。
+dsp_parish_priest_menu,施賑

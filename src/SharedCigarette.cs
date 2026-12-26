@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -138,6 +138,7 @@ namespace TraitsProbablyFun
             SnackAddiction.EatButton = null;
             Vampire.MeatButton = null;
             FormerGeologist.SipButton = null;
+            ParishPriest.AlmsButton = null;
             BloodDonor.DonateButton = null;
             NewspaperStand.SellButton = null;
             // 2026-11-27（程序审计）成龙垃圾拼合回归：这两个引用**漏了**没清 —— handler 换实例后别的按钮全 null 重建，
@@ -409,6 +410,7 @@ namespace TraitsProbablyFun
                     bool needVampire = StartingOptions.Has(StartingOptions.PerkVampire);   // 吸血鬼：食用生肉
                     bool needGodzilla = StartingOptions.Has(StartingOptions.PerkGodzilla);
                     bool needSip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
+                    bool needAlms = StartingOptions.Has(StartingOptions.PerkParishPriest);
                     // ⚠ 献血**和兑换**都已经移到配给站窗口，这里两行都不建（`BloodDonorCommissary.cs`
                     //   在配给站里加了两条：献血 `dsp_blood_donor` / 兑换 `dsp_blood_donor_redeem`）。
                     //   2026-12-01 #89 玩家 Roy「血袋无法兑换」根因就是这里恒 false 而配给站只做了献血。
@@ -448,6 +450,7 @@ namespace TraitsProbablyFun
                     if (needVampire) extraRows++;
                     if (needGodzilla) extraRows++;
                     if (needSip) extraRows++;
+                    if (needAlms) extraRows++;
                     if (needDonor) extraRows++;   // 献血
                     if (needDonor) extraRows++;   // 兑换（同一特质两行）
                     if (needPaper) extraRows++;
@@ -568,6 +571,7 @@ namespace TraitsProbablyFun
                     AttachOne(grid, ref Vampire.MeatButton, Vampire.MeatButtonName, Txt.Get(Vampire.MeatTextKey), needVampire, color);
                     AttachOne(grid, ref Godzilla.EatButton, Godzilla.EatButtonName, Txt.Get(Godzilla.ButtonTextKey), needGodzilla, color);
                     AttachOne(grid, ref FormerGeologist.SipButton, FormerGeologist.SipButtonName, Txt.Get(FormerGeologist.ButtonTextKey), needSip, color);
+                    AttachOne(grid, ref ParishPriest.AlmsButton, ParishPriest.AlmsButtonName, Txt.Get(ParishPriest.ButtonTextKey), needAlms, color);
                     AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), needDonor, color);
                     AttachOne(grid, ref BloodDonor.RedeemButton, BloodDonor.RedeemButtonName, Txt.Get(BloodDonor.RedeemTextKey), needDonor, color);
                     AttachOne(grid, ref NewspaperStand.SellButton, NewspaperStand.ButtonName, Txt.Get(NewspaperStand.ButtonTextKey), needPaper, color);
@@ -771,6 +775,8 @@ namespace TraitsProbablyFun
                     if (Alive(_shareButton)) changed |= ApplyRow(_shareButton, IsCigarette(item), Txt.Get("dsp_share_cigarette_menu"));
                     if (Alive(FormerGeologist.SipButton))
                         changed |= ApplyRow(FormerGeologist.SipButton, FormerGeologist.CanSip(item), Txt.Get(FormerGeologist.ButtonTextKey));
+                    if (Alive(ParishPriest.AlmsButton))
+                        changed |= ApplyRow(ParishPriest.AlmsButton, ParishPriest.AlmsRowVisible(item), Txt.Get(ParishPriest.ButtonTextKey), ParishPriest.CanAlms(item));
                     if (Alive(Godzilla.EatButton))
                         changed |= ApplyRow(Godzilla.EatButton, Godzilla.CanEat(item), Txt.Get(Godzilla.ButtonTextKey));
                     if (Alive(SnackAddiction.EatButton))
@@ -1166,7 +1172,7 @@ namespace TraitsProbablyFun
         ///   倾倒行就是这么没的。旧写法只打 `DiagSwitch.Warn`（默认关闭）⇒ 玩家侧完全静默。
         /// 现在用这个常量算空位，并额外留 3 个余量给别的 mod 抢位。
         /// </summary>
-        internal const int OwnRowMax = 11;
+        internal const int OwnRowMax = 12;
 
         /// <summary>挂不上时每个行名只报一次（用真警告，不走 DiagSwitch，否则玩家永远看不到）。</summary>
         private static readonly System.Collections.Generic.HashSet<string> _noCellWarned =
@@ -1288,6 +1294,7 @@ namespace TraitsProbablyFun
                 bool vampire = StartingOptions.Has(StartingOptions.PerkVampire);
                 bool godzilla = StartingOptions.Has(StartingOptions.PerkGodzilla);
                 bool sip = StartingOptions.Has(StartingOptions.PerkFormerGeologist);
+                bool alms = StartingOptions.Has(StartingOptions.PerkParishPriest);
                 bool donor = false;   // 献血/兑换已移到配给站窗口（owner 2026-11-22）
                 bool paper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                 AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName, Txt.Get("dsp_trash_dump_menu"), TrashChute.Active && TrashChute.IsTrashcanItem(CurrentItem(__instance)), color);
@@ -1296,6 +1303,7 @@ namespace TraitsProbablyFun
                 AttachOne(grid, ref Vampire.MeatButton, Vampire.MeatButtonName, Txt.Get(Vampire.MeatTextKey), vampire, color);
                 AttachOne(grid, ref Godzilla.EatButton, Godzilla.EatButtonName, Txt.Get(Godzilla.ButtonTextKey), godzilla, color);
                 AttachOne(grid, ref FormerGeologist.SipButton, FormerGeologist.SipButtonName, Txt.Get(FormerGeologist.ButtonTextKey), sip, color);
+                AttachOne(grid, ref ParishPriest.AlmsButton, ParishPriest.AlmsButtonName, Txt.Get(ParishPriest.ButtonTextKey), alms, color);
                 AttachOne(grid, ref BloodDonor.DonateButton, BloodDonor.ButtonName, Txt.Get(BloodDonor.ButtonTextKey), donor, color);
                 // ⚠ 2026-11-26 owner 实测「血袋右键没有兑换」的真因：这条补挂路径只建了 DonateButton，
                 //   而 `ApplyAllRows`（:545）只在 `Alive(BloodDonor.RedeemButton)` 时才去刷那一行 →
@@ -1347,6 +1355,7 @@ namespace TraitsProbablyFun
                 if (ReferenceEquals(e, Vampire.MeatButton)) return true;
                 if (ReferenceEquals(e, Godzilla.EatButton)) return true;
                 if (ReferenceEquals(e, FormerGeologist.SipButton)) return true;
+                if (ReferenceEquals(e, ParishPriest.AlmsButton)) return true;
                 if (ReferenceEquals(e, BloodDonor.DonateButton)) return true;
                 if (ReferenceEquals(e, BloodDonor.RedeemButton)) return true;   // 2026-11-26 加固
                 if (ReferenceEquals(e, NewspaperStand.SellButton)) return true;
@@ -1369,6 +1378,7 @@ namespace TraitsProbablyFun
             Vampire.MeatButtonName,
             Godzilla.EatButtonName,
             FormerGeologist.SipButtonName,
+            ParishPriest.AlmsButtonName,
             BloodDonor.ButtonName,
             BloodDonor.RedeemButtonName,   // 2026-11-26 加固：兑换行也是我们自己的行
             NewspaperStand.ButtonName,
@@ -1388,6 +1398,7 @@ namespace TraitsProbablyFun
                 if (StartingOptions.Has(StartingOptions.PerkVampire) && !InGrid(grid, Vampire.MeatButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkGodzilla) && !InGrid(grid, Godzilla.EatButton)) return true;
                 if (StartingOptions.Has(StartingOptions.PerkFormerGeologist) && !InGrid(grid, FormerGeologist.SipButton)) return true;
+                if (StartingOptions.Has(StartingOptions.PerkParishPriest) && !InGrid(grid, ParishPriest.AlmsButton)) return true;
                 // 2026-11-27 P0：献血/兑换两行**自 2026-11-22 起就不再建了**（needDonor 写死 false，
                 //   已移到配给站窗口）。这里原来还要求它们「必须在」，导致带「献血者」的存档
                 //   永远判「缺行」→ 每次右键/每次 OnEventInit 都补挂 + 打日志 → 过夜重建界面叠成窗口风暴。
@@ -1473,6 +1484,7 @@ namespace TraitsProbablyFun
                              || ReferenceEquals(e, SnackAddiction.EatButton)
                              || ReferenceEquals(e, Godzilla.EatButton)
                              || ReferenceEquals(e, FormerGeologist.SipButton)
+                             || ReferenceEquals(e, ParishPriest.AlmsButton)
                              || ReferenceEquals(e, BloodDonor.DonateButton)
                              || ReferenceEquals(e, NewspaperStand.SellButton);
                     sb.Append(" [").Append(i).Append("]").Append(nm).Append(act ? "+" : "-").Append(ours ? "*" : "");
@@ -1506,6 +1518,17 @@ namespace TraitsProbablyFun
                         FormerGeologist.SipFromMenu(sipItem);
                     }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 前地质学家：菜单尝一口失败 " + e.Message); }
+                    try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
+                    return false;
+                }
+                if (button != null && ParishPriest.AlmsButton != null && button == ParishPriest.AlmsButton)
+                {
+                    try
+                    {
+                        var almsItem = CurrentItem(__instance);
+                        ParishPriest.AlmsFromMenu(almsItem);
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 街区神父：菜单施赈失败 " + e.Message); }
                     try { AccessTools.Method(typeof(ItemContextHandler), "OnEventReset").Invoke(__instance, null); } catch { }
                     return false;
                 }

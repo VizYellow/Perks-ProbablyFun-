@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -45,7 +45,7 @@ namespace TraitsProbablyFun
             "dsp_scav_drone", "dsp_trust_fund", "dsp_speculator", "dsp_newspaper_stand", "dsp_mutual_choice",
             // 0
             "dsp_byproduct",          // owner 2026-11-12：-1 → 0（绿）
-            "dsp_snake_oil", "dsp_watermelon_merge", "dsp_revolutionary_influence", "dsp_blood_donor",
+            "dsp_snake_oil", "dsp_watermelon_merge", "dsp_guerrilla_outpost", "dsp_blood_donor",
             "dsp_tobacco_tax", "dsp_poet_admirer", "dsp_force_open", "dsp_wanderlust", "dsp_wild_lover",
             "dsp_phone_frugal", "dsp_share_cigarette", "dsp_no_questions", "dsp_cyberpsychosis",
             "dsp_opening_bonus", "dsp_former_geologist", "dsp_magician_piper",

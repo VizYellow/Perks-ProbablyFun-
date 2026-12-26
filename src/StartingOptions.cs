@@ -103,7 +103,7 @@ namespace TraitsProbablyFun
         public const string PerkBloodDonor = "dsp_blood_donor";            // 献血者 0（绿，右键血袋换血袋）
         public const string PerkForceOpen = "dsp_force_open";              // 暴力破拆 0（绿，切割机/撬棍强行开箱）
         public const string PerkVendetta = "dsp_vendetta";                 // 仇家 +1（红，不带武器不能夜间行动）
-        public const string PerkRevolutionaryInfluence = "dsp_revolutionary_influence"; // 革命军的影响 0（绿）
+        public const string PerkGuerrillaOutpost = "dsp_guerrilla_outpost";         // 游击据点 -1（绿：每天打烊前一名革命军；革命军声望>20 时奥丁成交后策划 2~4 天后的事件并告知）
         public const string PerkKeenNose = "dsp_keen_nose";                                 // 敏锐嗅觉 -1（绿）
         public const string PerkLaggingMarket = "dsp_lagging_market";                       // 迟滞市场 -1（绿）
         public const string PerkMoneyLaundering = "dsp_money_laundering";                   // 洗钱 -2（花 2 点）
@@ -189,7 +189,7 @@ namespace TraitsProbablyFun
         // ---- 设计稿 v7（owner 2026-11-11）----
         public const string PerkHawaiiTraining = "dsp_hawaii_training";   // 夏威夷之旅 -1（绿，开局随机 3 个特质，显示点数之和 -2）
         public const string PerkPaidTraining = "dsp_paid_training";       // 付费深造 2（绿：槽位 +3、648 债务按周还）            // 幸运补给 0（绿，乔治奥每周带幸运药水上门）
-        public const string PerkSunday = "dsp_sunday";                     // 礼拜日 -1（绿：每天+1顾客、礼拜日无普通顾客、收到葡萄酒+蒙福幸运+7）
+        public const string PerkParishPriest = "dsp_parish_priest";         // 街区神父 -2（绿：开局 +15 下层区声望；礼拜日额外 13 位客人，其中 1 名改造体）
         public const string PerkCareerAdvice = "dsp_career_advice";        // 生涯咨询服务 +1（绿：初始特性槽位 -1，因赞助商广告显示为正面）
         public const string PerkNoManSky = "dsp_no_man_sky";               // 无人深空 3（红：每天 -2 普通顾客）
         public const string PerkPorcelainDoll = "dsp_porcelain_doll";      // 瓷娃娃 3（红：出门重伤、受伤时交易 -5%）
@@ -243,7 +243,7 @@ namespace TraitsProbablyFun
             PerkStrictCrackdown, PerkNeverEmptyHanded, PerkPatienceLimit,
             PerkHeroHistory, PerkGatheringStorm, PerkFormerGeologist, PerkFruitBattery,
             PerkProhibition, PerkTobaccoTax, PerkBloodDonor, PerkForceOpen, PerkVendetta,
-            PerkRevolutionaryInfluence,
+            PerkGuerrillaOutpost,
             PerkScavDrone, PerkTrustFund, PerkNewspaperStand, PerkWatermelonMerge, PerkHydroQuestion, PerkPoetAdmirer, PerkMagicianPiper, PerkCarelessTutor, PerkSnakeOil, PerkCharmMushroom, PerkJaneSmith,
             PerkAlcoholSmooth,
             PerkAroundWorld80,
@@ -285,8 +285,8 @@ namespace TraitsProbablyFun
             PerkStarCrossed,
             // 5 星纪念：百万大军（改造体出现后一周的改造体狂潮）
             PerkTheyreMillions,
-            // 礼拜日 / 生涯咨询服务（owner 设计稿 2026-11-19）
-            PerkSunday, PerkCareerAdvice,
+            // 街区神父（owner 2026-12-26，替换掉礼拜日）/ 生涯咨询服务（owner 设计稿 2026-11-19）
+            PerkParishPriest, PerkCareerAdvice,
             // owner 2026-12-22：卷烟（0，绿）
             PerkRollCigarette
         };
@@ -642,7 +642,7 @@ namespace TraitsProbablyFun
             // 仇家：+1 红（不带武器不能夜间行动，可雇"专业人士"移除）
             AddPerk(PerkVendetta, -1, StartingPerk.StartingPerkType.NEGATIVE);
             // 革命军的影响：0 点、绿特质（革命军声望 > 20 时，奥丁交易后透露三天内策划的事件）
-            AddPerk(PerkRevolutionaryInfluence, 0, StartingPerk.StartingPerkType.POSITIVE);
+            AddPerk(PerkGuerrillaOutpost, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 敏锐嗅觉 -1（绿，花 1 点）：每个生效事件 +2% 交易奖励；开局半瓶「同步」神经活性香水（剩 3 次）
         AddPerk(PerkKeenNose, 1, StartingPerk.StartingPerkType.POSITIVE);
         // 迟滞市场 -1（绿，花 1 点）：事件多持续一天；事件首日只产生一半效果（次日恢复）
@@ -710,8 +710,8 @@ namespace TraitsProbablyFun
             // 代价仍然在别处：槽位 +3、开局 648 信用点债务、每周还 100。
             AddPerk(PerkPaidTraining, -1, StartingPerk.StartingPerkType.POSITIVE,   // 设计稿 +1（2026-11-18 以稿为准，原 +2）
                 incompatible: null, description: null, extraPerkSlots: 3);
-            // 礼拜日：-1（绿）—— 每天 +1 顾客、礼拜日无普通顾客、收到葡萄酒 + 蒙福（幸运 +7 仅当天）
-            AddPerk(PerkSunday, 1, StartingPerk.StartingPerkType.POSITIVE, incompatible: new[] { "lucky" });   // 与「幸运儿」互斥（owner 2026-11-27）
+            // 街区神父：-2（绿）—— 开局 +15 下层区声望；礼拜日额外 13 位客人（其中 1 名改造体）
+            AddPerk(PerkParishPriest, 2, StartingPerk.StartingPerkType.POSITIVE);
             // 生涯咨询服务：+1（绿）—— 初始特性槽位上限 -1（「专业的咨询师替你排除了职业生涯的一切岔路」），
             // 因赞助商广告而显示为正面。效果由 extraPerkSlots: -1 实现（2026-11-20 定稿，原为无效果纯玩笑）。
             AddPerk(PerkCareerAdvice, -1, StartingPerk.StartingPerkType.POSITIVE, extraPerkSlots: -1);
@@ -775,8 +775,6 @@ namespace TraitsProbablyFun
             PatienceLimit.ResetSession();
             HeroHistory.ResetSession();
 
-            // 礼拜日 ↔ 原版「幸运儿(`lucky`)」双向互斥（原版工厂只写了 unlucky，这里运行期补一条）
-            SundayBlessing.EnsureVanillaExclusion();
             // 瘾君子 ↔ 原版四种成瘾的双向互斥（owner 2026-11-28 口径 a）：原版注册表运行期补 incompatiblePerks
             Addict.EnsureVanillaExclusion();
             // 戒赌 ↔ 原版「赌博成瘾(gambling_addiction)」双向互斥（owner 2026-12-20）：原版定义那侧运行期补 incompatiblePerks
@@ -916,6 +914,8 @@ namespace TraitsProbablyFun
                 // 放在随机注入之后（它们可能把我们自己的特质加进列表），此时 Has() 已能正确判活；
                 // 越早越好，避免后面别的特征抛异常时漏发。
                 Privilege.OnNewGame("开局");
+                // 街区神父：开局按当时的下层区声望结算当天的王尔德恩惠（ModData 按天幂等）。
+                ParishPriest.DailyFavor("开局");
                 if (Has(PerkSmelting)) GrantSmeltingKit();
                 EnsureUnlocks();          // 含电商的市场委托解锁
                 Ecommerce.SetupAtStart(); // 电商：开局就在委托板上放一个
@@ -1106,9 +1106,8 @@ namespace TraitsProbablyFun
                     case PerkPipeline: Pipeline.GrantAtStart(reason); break;
                     case PerkDefectMachine: DefectMachine.GrantAtStart(reason); break;
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
-                    // 礼拜日：钩子已生效（顾客数），这里补一次「当天是不是礼拜日」的对账 ——
-                    // 心灵重编程器若在礼拜日当天拿到它，能立刻补上蒙福与葡萄酒（幂等）。
-                    case PerkSunday: SundayBlessing.Reconcile(reason); break;
+                    // 街区神父：周中拿到时补一次当天的每日恩惠（按天幂等）。
+                    case PerkParishPriest: ParishPriest.DailyFavor(reason); break;
                     // 囤货居奇：效果本身是纯钩子（挂上即生效），但成交价读的是**贴在物品上的** Event 特征，
                     // 而补贴只在读档 / 事件激活时做（Trait34.cs:458 / :467）。周中拿到时，当前已激活的事件
                     // 对已在架商品没有特征 ⇒ 面板价对、成交价没吃满（#42 A 类）。这里补一次全店重贴（幂等）。
@@ -1731,9 +1730,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
-
 
 
 

@@ -226,8 +226,8 @@ dsp_blood_donor_daily,Una volta al giorno
 dsp_blood_donor_done,Donazione completata: una sacca di sangue in più e domani perdi un cliente.
 dsp_blood_donor_already,Oggi hai già donato il sangue.
 dsp_blood_donor_no_space,Non c'è spazio per un'altra sacca di sangue.
-dsp_revolutionary_influence_name,Influenza Rivoluzionaria
-dsp_revolutionary_influence_description,"Se la tua reputazione con la Rivoluzione è superiore a 10, dopo un affare Odin pianificherà un evento che avverrà tre giorni dopo e te lo farà sapere."
+dsp_guerrilla_outpost_name,Avamposto di guerriglia
+dsp_guerrilla_outpost_description,"Ogni giorno prima di chiudere viene un rivoluzionario a commerciare.\nSe la tua reputazione con la Rivoluzione è superiore a 20, dopo un affare Odin pianificherà un evento che avverrà da due a quattro giorni dopo e te lo farà sapere."
 dsp_cracker_name,Scassinatore di casse
 dsp_cracker_description,Durante la formazione sotto Il Mentore ti sei preso il vizio di aprire le casse. Il più delle volte rende bene — purché tu abbia i mezzi per aprirle.
 dsp_cracker_tag,Più tratti: probabilmente un matto
@@ -237,8 +237,8 @@ dsp_cracker_supplies_3,3 tessere di accesso vuote e 1 tessera di accesso di coma
 dsp_cracker_supplies_4,2 casse di rifornimento diverse e un chip tessera di accesso del tipo corrispondente.
 dsp_cracker_supplies_5,Il tuo amico e gli altri venditori ti offrono casse di rifornimento.
 dsp_cracker_supplies_6,L'attrattiva base del negozio scende di 100.
-dsp_revolutionary_influence_slip_title,Informazioni sulla Rivoluzione
-dsp_revolutionary_influence_slip_body,Odin ha abbassato la voce prima di andarsene: entro tre giorni la Rivoluzione si muove — «{0}». È già segnato sul calendario.
+dsp_guerrilla_outpost_slip_title,Informazioni sulla Rivoluzione
+dsp_guerrilla_outpost_slip_body,Odin ha abbassato la voce prima di andarsene: entro due-quattro giorni la Rivoluzione si muove — «{0}». È già segnato sul calendario.
 dsp_service_professional_tooltip,La tua Vendetta non ti darà più fastidio.
 dsp_scav_drone_name,Drone spazzino
 dsp_scav_drone_description,Hai due tasche in più.\nAlla discarica i materiali compattabili vengono pressati automaticamente e la probabilità di trovare spazzatura durante la ricerca è dimezzata. La ricerca automatica è disattivata per impostazione predefinita; attivala nelle impostazioni (poi gira ogni 5 secondi).
@@ -425,8 +425,6 @@ dsp_service_underground_trade_hint,Attiva prima le pulizie.
 dsp_service_clear_trash,Svuota spazzatura
 dsp_service_clear_trash_tooltip,Ogni notte il servizio di pulizia svuota il cestino. Se disattivato il contenuto resta intatto.
 dsp_service_stable_partnership,Partnership stabile
-dsp_sunday_name,Domenica
-dsp_sunday_description,"Un cliente in più ogni giorno, ma la domenica non arrivano clienti normali.\nLa domenica ricevi una bottiglia di vino e il tratto Fortunello."
 dsp_career_advice_name,Servizio di consulenza professionale
 dsp_career_advice_description,"Il limite degli slot dei tratti iniziali si riduce di 1, perché il consulente professionista ti ha allontanato da ogni strada sbagliata della carriera.\nGrazie alla pubblicità dello sponsor, questo tratto viene mostrato come positivo."
 dsp_millions_event_name,Febbre degli aumentati
@@ -697,3 +695,6 @@ dsp_pipeline_name,Catena di montaggio
 dsp_pipeline_description,"Inizi con un Coordinatore di stoccaggio malandato e tre paia di Tramogge di ingresso e di uscita malandate."
 dsp_the_defect_name,Il difetto
 dsp_the_defect_description,"Inizi con un Modulo di qualità, un Modulo di efficienza e un Modulo di prestazioni malandati, ciascuno con l'effetto «Algoritmo di apprendimento»."
+dsp_parish_priest_name,Parroco di quartiere
+dsp_parish_priest_description,"Clic destro sul cibo per fare l'elemosina ai cittadini della Zona Bassa, guadagnando reputazione in base alle calorie.\nRaddoppia gli effetti dei privilegi di reputazione della Zona Bassa.\nOgni punto di reputazione della Zona Bassa dà 1 Favore di Wild al giorno."
+dsp_parish_priest_menu,Fai l'elemosina

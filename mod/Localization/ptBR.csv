@@ -226,8 +226,8 @@ dsp_blood_donor_daily,Uma vez por dia
 dsp_blood_donor_done,Doação concluída: uma bolsa de sangue a mais e você perde um cliente amanhã.
 dsp_blood_donor_already,Você já doou sangue hoje.
 dsp_blood_donor_no_space,Não há espaço para outra bolsa de sangue.
-dsp_revolutionary_influence_name,Influência Revolucionária
-dsp_revolutionary_influence_description,"Se a sua reputação com a Revolução for acima de 10, Odin vai planejar, depois de negociar, um evento que acontece três dias depois e te avisar sobre ele."
+dsp_guerrilla_outpost_name,Posto de guerrilha
+dsp_guerrilla_outpost_description,"Todo dia, antes de fechar, um revolucionário vem negociar.\nSe a sua reputação com a Revolução for acima de 20, Odin vai planejar, depois de negociar, um evento que acontece de dois a quatro dias depois e te avisar sobre ele."
 dsp_cracker_name,Arrombador de Caixas
 dsp_cracker_description,"Durante o seu treinamento sob o Mentor, você pegou o gosto de arrombar caixas. Na maioria das vezes compensa — desde que você tenha como abri-las."
 dsp_cracker_tag,Mais traços: provavelmente um esquisitão
@@ -237,8 +237,8 @@ dsp_cracker_supplies_3,3 cartões de acesso em branco e 1 cartão de acesso de c
 dsp_cracker_supplies_4,2 caixas de suprimentos diferentes e um chip de cartão de acesso de cada tipo.
 dsp_cracker_supplies_5,Seu amigo e outros vendedores te oferecem caixas de suprimentos.
 dsp_cracker_supplies_6,A atratividade base da loja diminui em 100.
-dsp_revolutionary_influence_slip_title,Informações da Revolução
-dsp_revolutionary_influence_slip_body,Odin baixou a voz antes de sair: em até três dias a Revolução age — “{0}”. Já está marcado no calendário.
+dsp_guerrilla_outpost_slip_title,Informações da Revolução
+dsp_guerrilla_outpost_slip_body,Odin baixou a voz antes de sair: em dois a quatro dias a Revolução age — “{0}”. Já está marcado no calendário.
 dsp_service_professional_tooltip,Sua Vingança não vai mais te incomodar.
 dsp_scav_drone_name,Drone catador
 dsp_scav_drone_description,"Você tem dois bolsos extras.\nNo lixão, materiais compactáveis são prensados automaticamente e a chance de encontrar lixo ao coletar é reduzida pela metade. A coleta automática vem desligada por padrão; ative nas configurações (ela então roda a cada 5 segundos)."
@@ -425,8 +425,6 @@ dsp_service_underground_trade_hint,Ligue primeiro o serviço de limpeza.
 dsp_service_clear_trash,Limpar lixo
 dsp_service_clear_trash_tooltip,Toda noite o serviço de limpeza esvazia a lixeira. Se desativado o conteúdo é mantido.
 dsp_service_stable_partnership,Parceria estável
-dsp_sunday_name,Domingo
-dsp_sunday_description,"Um cliente extra por dia, mas aos domingos não vêm clientes normais.\nAos domingos você recebe uma garrafa de vinho e o traço Sortudo."
 dsp_career_advice_name,Serviço de aconselhamento de carreira
 dsp_career_advice_description,"Seu limite de espaços de traços iniciais é reduzido em 1, porque o conselheiro profissional o afastou de todos os caminhos errados da carreira.\nGraças à propaganda do patrocinador, este traço aparece como positivo."
 dsp_millions_event_name,Frenesi dos aumentados
@@ -697,3 +695,6 @@ dsp_pipeline_name,Linha de montagem
 dsp_pipeline_description,"Você começa com um Coordenador de armazenamento surrado e três pares de Funis de entrada e saída surrados."
 dsp_the_defect_name,O Defeito
 dsp_the_defect_description,"Você começa com um Módulo de qualidade, um Módulo de eficiência e um Módulo de desempenho surrados, cada um com o efeito «Algoritmo de aprendizagem»."
+dsp_parish_priest_name,Pároco do bairro
+dsp_parish_priest_description,Clique com o botão direito em comida para dar esmola aos cidadãos dos Níveis Inferiores e ganhar reputação com base nas calorias.\nDobra os efeitos dos privilégios de reputação dos Níveis Inferiores.\nCada ponto de reputação dos Níveis Inferiores concede 1 de Favor de Wild por dia.
+dsp_parish_priest_menu,Dar esmola

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -205,9 +205,9 @@ namespace TraitsProbablyFun
             "dsp_never_empty_handed", "dsp_new_world", "dsp_newspaper_recipe", "dsp_newspaper_stand", "dsp_nine_eleven", "dsp_no_questions",
             "dsp_no_trash", "dsp_notorious_villain", "dsp_one_for_ten_thousand", "dsp_opening_bonus", "dsp_patience_limit",
             "dsp_phone_frugal", "dsp_ration_branch", "dsp_picky_customers",
-            "dsp_poet_admirer", "dsp_privilege", "dsp_prohibition", "dsp_quit_gambling", "dsp_rat_infestation", "dsp_revolutionary_influence", "dsp_roll_cigarette", "dsp_scav_drone", "dsp_self_built",
+            "dsp_poet_admirer", "dsp_privilege", "dsp_prohibition", "dsp_quit_gambling", "dsp_rat_infestation", "dsp_guerrilla_outpost", "dsp_roll_cigarette", "dsp_scav_drone", "dsp_self_built",
             "dsp_share_cigarette", "dsp_shawshank", "dsp_silvertongue", "dsp_smelting", "dsp_snack_addiction", "dsp_snake_oil",
-            "dsp_speculator", "dsp_stable_partnership", "dsp_strict_crackdown", "dsp_summon_anytime", "dsp_sunday",
+            "dsp_speculator", "dsp_stable_partnership", "dsp_strict_crackdown", "dsp_summon_anytime", "dsp_parish_priest",
             "dsp_tacit_understanding", "dsp_tainted_witness",
             "dsp_theyre_millions", "dsp_thousand_miles", "dsp_tobacco_tax", "dsp_tokyo_3", "dsp_trust_fund", "dsp_universal_liquid",
             "dsp_unlicensed", "dsp_vampire", "dsp_vendetta", "dsp_wall_expansion", "dsp_wanderlust", "dsp_water_vending",
