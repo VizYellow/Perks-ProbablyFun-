@@ -257,6 +257,23 @@ namespace TraitsProbablyFun
             try
             {
                 if (_hookedPockets.Contains(pocket)) return;
+                // 旧窗口被复用、ResetSession 清空 _hookedPockets 后，回调其实还挂在槽上；
+                // 先查一下委托链，避免同一件物品入袋触发两遍「多件分发」。
+                // 2026-12-26 玩家 29121821（超级大王花）反馈 + patch。
+                var existing = pocket.onSlotAddItemEndFunc;
+                if (existing != null)
+                {
+                    var calls = existing.GetInvocationList();
+                    foreach (var call in calls)
+                    {
+                        var cb = call as Action<GameItem, GameInventory, SlotMarker>;
+                        if (cb != null && cb.Method == _onPocketItemAdded.Method && cb.Target == _onPocketItemAdded.Target)
+                        {
+                            _hookedPockets.Add(pocket);
+                            return;
+                        }
+                    }
+                }
                 pocket.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(
                     pocket.onSlotAddItemEndFunc, _onPocketItemAdded);
                 _hookedPockets.Add(pocket);
@@ -426,6 +443,9 @@ namespace TraitsProbablyFun
             if (!_want || RowAlive()) return;
             var entry = EmporiumEntry.Instance;
             if (entry == null || entry.afterhourWindow == null) return;
+            // 读档后旧夜间窗口会被复用：如果它已经是本模组上次并好的 1×2 口袋列，
+            // 先把现有列/槽格重新认领回来（ResetSession 清了静态引用，但窗口没重建）。
+            if (TryAdoptExisting(entry)) return;
             if (Alive(_window)) return;      // 我们的窗口还活着，不需要重建
 
             // ⚠ 2026-12-19（玩家「紫含雪」日志：Setup 那一刻 `_decided=False _want=False`）：
@@ -503,6 +523,85 @@ namespace TraitsProbablyFun
             }
         }
 
+
+        /// <summary>
+        /// 读档后旧夜间窗口会被复用（`ResetSession` 清了静态引用，游戏却没有重新调
+        /// `SetupAfterhourInv`）。如果窗口里还留着本模组上次并好的 1×2 口袋列，
+        /// 就把列和四个槽格重新认领回来；否则回店结算只认原版三个容器，额外口袋
+        /// 里的东西会永远留在槽里（2026-12-26 玩家 29121821「超级大王花」反馈）。
+        ///
+        /// 只认结构：pocket1/pocket2 面板 →（MachineryIntake →）GridPixelElement，
+        /// 两个格子里一个是 `entry` 当前引用的原版口袋、另一个是额外口袋。
+        /// 认不出就返回 false，走原来的合并/告警路径。
+        /// </summary>
+        private static bool TryAdoptExisting(EmporiumEntry entry)
+        {
+            if (!(_want || Active)) return false;
+            if (entry == null) entry = EmporiumEntry.Instance;
+            if (entry == null || entry.afterhourWindow == null) return false;
+            if (RowAlive() && ReferenceEquals(_window, entry.afterhourWindow)) return true;
+
+            var row = entry.afterhourWindow.childElement as MachineryPanelRow;
+            if (row == null) return false;
+            MachineryPanel panel1 = null, panel2 = null;
+            var panels = row.Panels;
+            foreach (var p in panels)
+            {
+                if (p == null) continue;
+                if (p.role == "pocket1") panel1 = p;
+                else if (p.role == "pocket2") panel2 = p;
+            }
+            if (panel1 == null || panel2 == null) return false;
+
+            var col1 = UnwrapPocketColumn(panel1.content);
+            var col2 = UnwrapPocketColumn(panel2.content);
+            if (col1 == null || col2 == null) return false;
+
+            var leftA = col1.GetElement(0, 0) as GameSlotInventory;
+            var leftB = col1.GetElement(0, 1) as GameSlotInventory;
+            var rightA = col2.GetElement(0, 0) as GameSlotInventory;
+            var rightB = col2.GetElement(0, 1) as GameSlotInventory;
+            if (leftA == null || leftB == null || rightA == null || rightB == null) return false;
+
+            var p1 = entry.afterhourPocketSlotInvLeft;
+            var p2 = entry.afterhourPocketSlotInvRight;
+            var extra1 = ExtraPocketOf(leftA, leftB, p1);
+            var extra2 = ExtraPocketOf(rightA, rightB, p2);
+            if (extra1 == null || extra2 == null) return false;
+
+            _row = row;
+            _panel1 = panel1; _panel2 = panel2;
+            _col1 = col1; _col2 = col2;
+            _pocket1 = p1; _pocket2 = p2;
+            _pocket3 = extra1; _pocket4 = extra2;
+            _ground = entry.afterhourInventory;
+            _bag = entry.afterhourPocketSlotInvBackpack;
+            _window = entry.afterhourWindow;
+            _mergedWindow = entry.afterhourWindow;
+            _state = -1;
+            HookPocketDistribution();
+            SetAttached(_want || Active);
+            FitColumnHeights();
+            try { entry.afterhourWindow.Validate(); } catch { }
+            DiagSwitch.Log(Plugin.LogTag + " 拾荒无人机：读档后复用旧窗口 —— 重新认领 1×2 口袋列（原版口袋1/2 + 额外口袋#3/#4）");
+            return true;
+        }
+
+        private static GridPixelElement UnwrapPocketColumn(PixelElement content)
+        {
+            if (content == null) return null;
+            var intake = content as MachineryIntake;
+            var inner = intake != null ? intake.content : content;
+            return inner as GridPixelElement;
+        }
+
+        private static GameSlotInventory ExtraPocketOf(GameSlotInventory a, GameSlotInventory b, GameSlotInventory vanilla)
+        {
+            if (vanilla == null) return null;
+            if (ReferenceEquals(a, vanilla)) return ReferenceEquals(b, vanilla) ? null : b;
+            if (ReferenceEquals(b, vanilla)) return a;
+            return null;
+        }
 
         private static GameSlotInventory NewPocket(string label)
         {
@@ -857,6 +956,9 @@ namespace TraitsProbablyFun
             if (entry == null) entry = EmporiumEntry.Instance;
             if (entry == null || entry.afterhourWindow == null) return;
             if (ReferenceEquals(_mergedWindow, entry.afterhourWindow) && _col1 != null) return;  // 同一窗口不重复并
+
+            // 窗口如果已经是上次并好的 1×2 列（读档复用），先认领，不再当“不是槽格”告警。
+            if (TryAdoptExisting(entry)) return;
 
             var row = entry.afterhourWindow.childElement as MachineryPanelRow;
             if (row == null)
