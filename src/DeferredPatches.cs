@@ -45,6 +45,9 @@ namespace TraitsProbablyFun
             // 「Pen 的便利性优化」兼容：它的自动丢弃会把废纸丢进垃圾桶主格；
             // 装了走私垃圾桶时改丢到右侧「丢弃」格（owner 2026-12-25）。
             Try(reason, "NoTrashPenRedirect", () => NoTrashPenRedirect.EnsureInstalled(reason));
+            // 哥斯拉 / 漫游癖 ×《深空密教：神秘学扩展》(occult_expansion)：它的活力/离开地点/读档同步
+            // 会用 `n - AppliedTonight` 覆盖式写回 visitLeftTonight，吃掉哥斯拉的 +3 / 漫游癖的 +1。
+            Try(reason, "CompatOccultVisits", () => CompatOccultVisits.EnsureInstalled(reason));
 
             // 污点证人（owner 2026-11-25）：击杀改造体 / 有效举报 → 调查进度 -10。
             // 目标是 `AugHelper`（静态构造碰本地化，绝不能走 PatchAll）→ 同样在这一步懒挂。

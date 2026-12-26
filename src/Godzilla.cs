@@ -174,6 +174,7 @@ namespace TraitsProbablyFun
                 if (store.storeState == PlayerStore.StoreState.CLOSED)
                 {
                     store.visitLeftTonight += ExtraVisits;
+                    try { CompatOccultVisits.NoteVisitBonus("哥斯拉吃核废料"); } catch { }
                     DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：吃掉核废料，今晚行动次数 +" + ExtraVisits
                               + " → " + store.visitLeftTonight);
                 }
@@ -202,6 +203,7 @@ namespace TraitsProbablyFun
                 if (store == null) return;
                 ClearPendingBonus();
                 store.visitLeftTonight += ExtraVisits;
+                try { CompatOccultVisits.NoteVisitBonus("哥斯拉补夜间行动"); } catch { }
                 DiagSwitch.Log(Plugin.LogTag + " 哥斯拉：补上夜间行动 +" + ExtraVisits + "（" + reason + "）→ "
                           + store.visitLeftTonight);
             }

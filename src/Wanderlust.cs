@@ -65,6 +65,7 @@ namespace TraitsProbablyFun
                 // owner 口径：漫游癖给的是一次「额外」行动（基础 1 次 + 1 = 2 次），
                 // 所以要**累加**而不是赋值 —— 原来写 `= 2` 会把哥斯拉（+3）等其它夜间加成直接覆盖掉。
                 PlayerStore.Instance.visitLeftTonight += 1;
+                try { CompatOccultVisits.NoteVisitBonus("漫游癖"); } catch { }
                 DiagSwitch.Log(Plugin.LogTag + " 漫游癖：今晚可外出 " + PlayerStore.Instance.visitLeftTonight + " 次");
             }
         }
