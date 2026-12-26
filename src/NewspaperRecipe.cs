@@ -7,7 +7,19 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 报纸指南（0 点）：报纸现在被视为催化剂、合成酵母、不可下咽的食物（75KJ）。
+    /// 报纸指南（0 点）：报纸现在被视为催化剂、合成酵母、不可下咽的食物（150KJ）。
+    ///
+    /// 2026-12-26 owner：「报纸可以堆叠且在过夜时不会消失……这个堆叠的报纸也可以完成正常的
+    /// 报纸所有的交互，并且消耗一个对应的份数。然后如果消耗到为一了，那就正常的报纸了呗。」
+    ///   · 堆叠：同 id 且都归玩家所有的报纸可叠（unitCount，原版 GameItemElement 在
+    ///     unitCount>1 时自动显示份数；拖放/合并走原版 SlotMarker.StackItemUnchecked/GetSplitItem）；
+    ///     maxSlotAmountItemFunc 上限 99、只在槽格（GameSlotInventory）里叠（照 KeycardStack 写法，
+    ///     非槽容器=1 不堆）；契约面/商人对面/展示位照常按一件算。
+    ///   · 过夜不消失：原版 Newspaper() 的 onCycleEndSlotItemFunc 是 Destroy()，EndNight 的
+    ///     FindAllNightItems().ForEach(onCycleEndSlotItemFunc) 会烧掉；这里把它清空（保留原回调在
+    ///     OriginalState 里，摘除特质时还原）。报亭自己的「过期报纸」仍按批次判定（报亭不互相冲突）。
+    ///   · 消耗只扣 1 份：unitCount>1 → unitCount--（并 Validate/放回原容器）；==1 → Destroy。
+    ///     降到 1 份时就是普通报纸（原版行为照旧）。熔炉助熔剂、报亭右键卖、卷烟草、酒厂酵母都按这份数扣。
     ///
     /// 已实现：
     ///   · 合成酵母 = WineHelper.InitYeast(item, power)：打上 WINE_YEAST_TAG + WINE_YEAST_POWER_INT，
@@ -31,8 +43,9 @@ namespace TraitsProbablyFun
     {
         private const int YeastPower = 2;      // 兜底用：与原版合成酵母一致
         private const string SyntheticYeastId = "wine_yeast_red";   // 原版「合成酵母 / Synthetic Yeast」
-        private const int Calories = 75;
+        private const int Calories = 150;
         private const string NewspaperId = "newspaper";
+        private const int MaxPaperStack = 99;
 
         /// <summary>在报纸的 tooltip 上补两行"它现在还能当什么用"（原版助熔剂/合成酵母的文案口径）。</summary>
         internal static void AppendTooltipLines(RichTextBuilder builder, GameItem item)
@@ -136,18 +149,50 @@ namespace TraitsProbablyFun
                     // 直接读原版这个物品实例的酵母身份标签套上去（真复用原版消耗品定义，不自己拼数值）。
                     ApplySyntheticYeastIdentity(__result);
                     __result.SetGameItemType("FOOD");
-                    FoodItemHelper.InitFoodItem(__result, Calories, isCanned: false);   // 75 卡
+                    FoodItemHelper.InitFoodItem(__result, Calories, isCanned: false);   // 150 卡
 
                     ApplyTasteTrait(__result);
+                    ApplyStackAndOvernight(__result);
 
                     DiagSwitch.Log(Plugin.LogTag + " 报纸指南：报纸已获得 酵母(功率" + YeastPower + ") + FOOD("
-                              + Calories + "KJ) + " + TasteLabel() + "(" + TastePercent() + "%) 身份");
+                              + Calories + "KJ) + " + TasteLabel() + "(" + TastePercent() + "%) 身份（可堆叠/过夜不消失）");
                 }
                 catch (Exception e)
                 {
                     Debug.LogWarning(Plugin.LogTag + " 报纸指南：改造报纸失败 " + e.Message);
                 }
             }
+        }
+
+        /// <summary>
+        /// 2026-12-26：让报纸可堆叠 + 过夜不消失。
+        ///   · mayStackItemFunc：同 id、双方都归玩家所有才可叠（原版拖放合并走 SlotMarker.StackItemUnchecked）；
+        ///   · maxSlotAmountItemFunc：只在槽格容器（GameSlotInventory）里最多 99 份，其它容器 1（照 KeycardStack 的保守写法）；
+        ///   · onCycleEndSlotItemFunc = null：原版 EndNight 的 FindAllNightItems 逐个调它 → 清空就不烧；
+        ///     原回调保存在 OriginalState.cycleEnd 里，摘除特质时由 RestoreOne 还原。
+        /// </summary>
+        private static void ApplyStackAndOvernight(GameItem item)
+        {
+            if (item == null) return;
+            try
+            {
+                item.mayStackItemFunc = (GameItem a, GameItem b) =>
+                {
+                    try
+                    {
+                        if (a == null || b == null || a.identifier != NewspaperId || b.identifier != NewspaperId) return false;
+                        return GeneralHelper.IsItemOwned(a) && GeneralHelper.IsItemOwned(b);
+                    }
+                    catch { return false; }
+                };
+                item.maxSlotAmountItemFunc = (GameItem it, GameInventory inv, SlotMarker __) =>
+                {
+                    if (it == null || it.identifier != NewspaperId) return 1;
+                    return (inv is GameSlotInventory) ? MaxPaperStack : 1;
+                };
+                item.onCycleEndSlotItemFunc = null;
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报纸指南：设置堆叠/过夜保留失败 " + e.Message); }
         }
 
         /// <summary>把原版「难以下咽」满级（X）的减售价效果挂到物品上，数值与公式完全照原版。</summary>
@@ -188,6 +233,8 @@ namespace TraitsProbablyFun
             internal List<string> types;
             internal bool calorieTag, yeastTag, yeastPowerTag, yeastIllegalTag, yeastReusableTag;
             internal bool tastePercentTag, tasteDisplayTag, tasteFeature;
+            internal Action<GameItem, GameInventory, SlotMarker> cycleEnd;
+            internal bool hadMayStack;
         }
 
         private static readonly List<OriginalState> Tracked = new List<OriginalState>();
@@ -241,6 +288,8 @@ namespace TraitsProbablyFun
                     tastePercentTag = SafeTag(item, "PLANT_TASTE_PERCENT_INT"),
                     tasteDisplayTag = SafeTag(item, "PLANT_TASTE_DISPLAY_STRING"),
                     tasteFeature = HasTasteFeature(item),
+                    cycleEnd = item.onCycleEndSlotItemFunc,
+                    hadMayStack = item.mayStackItemFunc != null,
                 });
             }
             catch { }
@@ -267,6 +316,18 @@ namespace TraitsProbablyFun
             if (!st.tasteFeature && HasTasteFeature(item))
             {
                 item.RemoveItemFeatureByID(PlantTraitList.TASTE_FEATURE_ID);
+                changed = true;
+            }
+            // 2026-12-26：堆叠/过夜保留的回滚 —— 还原原回调；堆叠能力清回原版默认（无）。单位数不动。
+            if (st.cycleEnd != null && !ReferenceEquals(item.onCycleEndSlotItemFunc, st.cycleEnd))
+            {
+                item.onCycleEndSlotItemFunc = st.cycleEnd;
+                changed = true;
+            }
+            if (!st.hadMayStack && item.mayStackItemFunc != null)
+            {
+                item.mayStackItemFunc = null;
+                item.maxSlotAmountItemFunc = null;
                 changed = true;
             }
             return changed;
@@ -342,6 +403,15 @@ namespace TraitsProbablyFun
                             if (item.IsTag("PLANT_TASTE_PERCENT_INT")) { item.DisableTag("PLANT_TASTE_PERCENT_INT"); changed = true; }
                             if (item.IsTag("PLANT_TASTE_DISPLAY_STRING")) { item.DisableTag("PLANT_TASTE_DISPLAY_STRING"); changed = true; }
                             if (HasTasteFeature(item)) { item.RemoveItemFeatureByID(PlantTraitList.TASTE_FEATURE_ID); changed = true; }
+                            if (item.mayStackItemFunc != null) { item.mayStackItemFunc = null; item.maxSlotAmountItemFunc = null; changed = true; }
+                            if (item.onCycleEndSlotItemFunc == null)
+                            {
+                                item.onCycleEndSlotItemFunc = delegate (GameItem curItem, GameInventory curInv, SlotMarker marker)
+                                {
+                                    if (curItem != null) curItem.Destroy();
+                                };
+                                changed = true;
+                            }
                             if (changed) restored++;
                         }
                         catch (Exception e)
@@ -426,6 +496,32 @@ namespace TraitsProbablyFun
         //   于是**整个 PatchAll 失败、整个 mod 不加载**（所有特质一起失效）。
         // 现在改成读档/开门时**手动懒挂**：那时本地化已就绪，再挂就不会炸；
         // 挂不上就下次再试，绝不因为这一个补丁拖垮整包。
+        /// <summary>
+        /// 2026-12-26：报纸消耗只扣 1 份 —— unitCount>1 时减一并放回原容器（Validate），
+        /// ==1 时照原版销毁。调用点：熔炉助熔剂 / 报亭右键卖 / 酒厂酵母。
+        /// </summary>
+        internal static void ConsumeOnePaper(GameItem paper, GameInventory inv)
+        {
+            if (paper == null) return;
+            try
+            {
+                if (paper.unitCount > 1)
+                {
+                    paper.unitCount--;
+                    try { paper.Validate(); } catch { }
+                    try
+                    {
+                        if (paper.parentInventory == null && inv != null)
+                            GraphUtils.TryAcceptAll(inv, paper);
+                    }
+                    catch { }
+                    return;
+                }
+            }
+            catch { }
+            try { paper.Destroy(); } catch { }
+        }
+
         internal static class FurnaceFluxPatch
         {
             private static bool _installed;
@@ -447,6 +543,20 @@ namespace TraitsProbablyFun
                     harmony.Patch(target, prefix: new HarmonyMethod(
                         typeof(FurnaceFluxPatch).GetMethod(nameof(Prefix),
                             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
+                    // 2026-12-26（报纸指南·堆叠）：酒厂 StartFermentation 对每个 WINE_YEAST_TAG 的酵母
+                    // 物品最后都 `item2.Destroy()`（原版 yeast 物品都是 1 份）；报纸叠了 N 份会一锅全被
+                    // 销毁。加一个 Postfix：记录本次起酵酒瓶里被销毁的「报纸酵母」份数并在 StartFermentation
+                    // 结束后把多出来的份数补回（给玩家放回原处/背包）。
+                    var wineTarget = AccessTools.Method(typeof(WineHelper), nameof(WineHelper.StartFermentation));
+                    if (wineTarget != null)
+                    {
+                        harmony.Patch(wineTarget, prefix: new HarmonyMethod(
+                            typeof(FurnaceFluxPatch).GetMethod(nameof(YeastPrefix),
+                                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)),
+                            postfix: new HarmonyMethod(
+                            typeof(FurnaceFluxPatch).GetMethod(nameof(YeastPostfix),
+                                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)));
+                    }
                     _installed = true;
                 }
                 catch (Exception e)
@@ -469,6 +579,85 @@ namespace TraitsProbablyFun
             //   不泄漏、也不会跨熔炼串 flag。
             private static readonly ConditionalWeakTable<object, object> _fluxedBatches =
                 new ConditionalWeakTable<object, object>();
+
+            // 2026-12-26 报纸堆叠：StartFermentation 里被原版 Destroy 的报纸酵母，剩多少份、
+            // 从哪个容器来，在 Postfix 补回。用线程静态（StartFermentation 是单线程调用）。
+            [ThreadStatic] private static Dictionary<int, int> _yeastLeftoverCounts;
+            [ThreadStatic] private static List<GameInventory> _yeastParents;
+
+            private static void YeastPrefix(GameItem __0)
+            {
+                _yeastLeftoverCounts = null;
+                _yeastParents = null;
+                if (!Active || __0 == null) return;
+                try
+                {
+                    var children = GraphUtils.FindAllChildrenType<GameItem>(__0);
+                    if (children == null) return;
+                    for (int i = 0; i < children.Count; i++)
+                    {
+                        var it = children[i];
+                        if (it == null || !string.Equals(it.identifier, NewspaperId, StringComparison.Ordinal)) continue;
+                        if (!it.IsTag("WINE_YEAST_TAG")) continue;
+                        int count = it.unitCount;
+                        if (count <= 1) continue;                     // 1 份照原版直接销毁
+                        if (_yeastLeftoverCounts == null) _yeastLeftoverCounts = new Dictionary<int, int>();
+                        _yeastLeftoverCounts[it.uniqueId] = count - 1;
+                        if (_yeastParents == null) _yeastParents = new List<GameInventory>();
+                        if (it.parentInventory != null && !_yeastParents.Contains(it.parentInventory)) _yeastParents.Add(it.parentInventory);
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报纸指南：酵母堆叠前缀失败 " + e.Message); }
+            }
+
+            private static void YeastPostfix(GameItem __0)
+            {
+                var counts = _yeastLeftoverCounts;
+                var parents = _yeastParents;
+                _yeastLeftoverCounts = null;
+                _yeastParents = null;
+                if (counts == null || counts.Count == 0) return;
+                try
+                {
+                    var entry = EmporiumEntry.Instance;
+                    var fallback = entry != null ? entry.invElement : null;
+                    foreach (var kv in counts)
+                    {
+                        int left = kv.Value;
+                        if (left <= 0) continue;
+                        // 原版把整份报纸 Destroy 了 —— 重建 left 份普通报纸，放回原来的容器（放不下进主格，再不行给玩家）。
+                        for (int n = 0; n < left; n++)
+                        {
+                            var fresh = DirectoryMaster.Item(NewspaperId);
+                            if (fresh == null) break;
+                            bool placed = false;
+                            if (parents != null)
+                            {
+                                for (int i = 0; i < parents.Count && !placed; i++)
+                                {
+                                    try
+                                    {
+                                        var inv = parents[i];
+                                        if (inv == null) continue;
+                                        if (GraphUtils.TryAcceptAll(inv, fresh) == 0 && fresh.parentInventory != null) placed = true;
+                                    }
+                                    catch { }
+                                }
+                            }
+                            if (!placed && fallback != null)
+                            {
+                                try
+                                {
+                                    if (GraphUtils.TryAcceptAll(fallback, fresh) == 0 && fresh.parentInventory != null) placed = true;
+                                }
+                                catch { }
+                            }
+                            if (!placed) { try { fresh.Destroy(); } catch { } }
+                        }
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报纸指南：酵母堆叠后缀失败 " + e.Message); }
+            }
 
             private static void Prefix(List<GameItem> consumedInputs, ref int fluxLevel)
             {
@@ -517,7 +706,7 @@ namespace TraitsProbablyFun
                         return;
                     }
                     fluxLevel = 1;          // 与 flux_agent 完全一致：保底到 1
-                    paper.Destroy();        // 用过即消耗：一炉只烧一份报纸
+                    ConsumeOnePaper(paper, inv);   // 用过即消耗一份（堆叠时减 1，==1 才销毁）
                     _fluxedBatches.Add(consumedInputs, paper);
 
                     DiagSwitch.Log(Plugin.LogTag + " 报纸指南：报纸优先作为助熔剂（fluxLevel " + before

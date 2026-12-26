@@ -35,7 +35,7 @@ dsp_shawshank_name,Shawshank Redemption
 dsp_shawshank_description,You dug straight through while expanding the wall hole.\nThe wall hole becomes 4×4 and counts as a display case instead of a hidden compartment. The display case attracts one extra buyer.
 dsp_wanderlust_nightlog,"Last night's trip made you open late today. Wanderlust meant you lost no customers over it."
 dsp_newspaper_recipe_name,Newspaper Guide
-dsp_newspaper_recipe_description,"Newspapers now count as a flux agent, synthetic yeast, and a hard-to-swallow X food (75 kcal)."
+dsp_newspaper_recipe_description,Newspapers now count as a flux agent, synthetic yeast, and a hard-to-swallow X food (150 kcal). Newspapers can stack and do not disappear overnight.
 dsp_newspaper_recipe_taste,Unappetizing
 dsp_newspaper_recipe_tooltip_flux,"Flux agent (Basic): a practical additive that raises the purity of metal ore when used while smelting. It is consumed in the process."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetic yeast: an illegal substance that can replace yeast to brew slightly carcinogenic wine very cheaply. Water is all it needs."

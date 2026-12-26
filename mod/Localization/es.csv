@@ -36,7 +36,7 @@ dsp_shawshank_name,Cadena perpetua
 dsp_shawshank_description,"Al ampliar el agujero de la pared, cavaste hasta el otro lado.\nEl agujero de la pared pasa a ser de 4×4 y cuenta como expositor en lugar de compartimento oculto. El expositor atrae a un comprador más."
 dsp_wanderlust_nightlog,"La salida de anoche hizo que hoy abrieras tarde. Gracias a Sed de viaje no perdiste clientes por ello."
 dsp_newspaper_recipe_name,Guía de periódico
-dsp_newspaper_recipe_description,"Los periódicos ahora cuentan como agente de flujo, levadura sintética y comida X difícil de tragar (75 kcal)."
+dsp_newspaper_recipe_description,Los periódicos ahora cuentan como agente de flujo, levadura sintética y comida X difícil de tragar (150 kcal). Los periódicos se pueden apilar y no desaparecen durante la noche.
 dsp_newspaper_recipe_taste,Poco apetecible
 dsp_newspaper_recipe_tooltip_flux,"Agente de flujo (básico): un aditivo práctico que aumenta la pureza del mineral metálico al usarlo mientras fundes. Se consume en el proceso."
 dsp_newspaper_recipe_tooltip_yeast,"Levadura sintética: una sustancia ilegal que puede sustituir a la levadura para fermentar vino ligeramente cancerígeno a muy bajo coste. Solo necesita agua."

@@ -36,7 +36,7 @@ dsp_shawshank_name,Die Verurteilten
 dsp_shawshank_description,Du hast dich beim Erweitern des Mauerlochs einfach durchgegraben.\nDas Mauerloch wird 4×4 groß und zählt als Schaufenster statt als Geheimfach. Das Schaufenster zieht einen zusätzlichen Käufer an.
 dsp_wanderlust_nightlog,"Der Ausflug letzte Nacht hat dazu geführt, dass du heute später geöffnet hast. Dank Fernweh hast du dabei keine Kunden verloren."
 dsp_newspaper_recipe_name,Zeitungsratgeber
-dsp_newspaper_recipe_description,"Zeitungen zählen jetzt als Flussmittel, als synthetische Hefe und als schwer zu schluckende X-Nahrung (75 kcal)."
+dsp_newspaper_recipe_description,Zeitungen zählen jetzt als Flussmittel, als synthetische Hefe und als schwer zu schluckende X-Nahrung (150 kcal). Zeitungen lassen sich stapeln und verschwinden nicht über Nacht.
 dsp_newspaper_recipe_taste,Unappetitlich
 dsp_newspaper_recipe_tooltip_flux,"Flussmittel (Basis): ein praktisches Zusatzmittel, das die Reinheit von Metallerz erhöht, wenn man es beim Schmelzen verwendet. Es wird dabei verbraucht."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetische Hefe: eine illegale Substanz, die Hefe ersetzen kann, um sehr billig leicht krebserregenden Wein zu brauen. Sie braucht nur Wasser."

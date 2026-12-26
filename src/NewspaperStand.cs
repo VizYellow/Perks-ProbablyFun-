@@ -647,7 +647,8 @@ namespace TraitsProbablyFun
 
                 store.ModCash(SellPrice);
                 MarkSold(client);
-                try { item.Destroy(); } catch { }
+                // 2026-12-26：堆叠的报纸卖给顾客只扣 1 份；==1 份时照原版销毁。
+                try { NewspaperRecipe.ConsumeOnePaper(item, item.parentInventory); } catch { }
 
                 // Do NOT touch the client blueprint's budget here: the blueprint is shared across
                 // visits, so deducting it permanently drove later customers' budget to 0

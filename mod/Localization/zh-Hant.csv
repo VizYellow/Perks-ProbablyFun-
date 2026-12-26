@@ -35,7 +35,7 @@ dsp_shawshank_name,刺激1995
 dsp_shawshank_description,你在擴建牆洞的時候不小心挖穿了。\n牆洞的大小變為4×4並視為展示櫃而非暗格。展示櫃額外吸引一個買家。
 dsp_wanderlust_nightlog,由於昨晚的夜間活動，你今天開店遲到了。不過漫遊癖讓你沒有因此流失顧客。
 dsp_newspaper_recipe_name,報紙指南
-dsp_newspaper_recipe_description,報紙現在被視為助熔劑、合成酵母、難以下咽X的食物（75千卡）。
+dsp_newspaper_recipe_description,報紙現在被視為助熔劑、合成酵母、難以下咽X的食物（150千卡）。報紙可以堆疊，且在過夜時不會消失。
 dsp_newspaper_recipe_taste,難以下咽
 dsp_newspaper_recipe_tooltip_flux,助熔劑（基礎）：實用的添加劑，在冶煉時使用可提高金屬礦石的純度。會在過程中被消耗。
 dsp_newspaper_recipe_tooltip_yeast,合成酵母：一種非法物質，可以用來代替酵母，以極其廉價的方式生產帶有輕微致癌性的酒。只需加水即可。

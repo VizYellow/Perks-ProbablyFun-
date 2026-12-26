@@ -36,7 +36,7 @@ dsp_shawshank_name,ショーシャンクの空に
 dsp_shawshank_description,壁の穴を広げている最中、向こう側まで掘り抜いてしまった。\n壁の穴は4×4になり、隠し区画ではなくショーケースとして扱われる。ショーケースは買い手を1人多く引き寄せる。
 dsp_wanderlust_nightlog,"昨夜の外出のせいで今日は開店が遅れた。だが放浪癖のおかげで客を失わずに済んだ。"
 dsp_newspaper_recipe_name,新聞ガイド
-dsp_newspaper_recipe_description,"新聞は溶解用フラックス剤（基本）、合成酵母、そして飲み込みにくいXの食べ物（75kcal）として扱われるようになる。"
+dsp_newspaper_recipe_description,新聞は溶解用フラックス剤（基本）、合成酵母、そして飲み込みにくいXの食べ物（150kcal）として扱われるようになる。新聞は積み重ねられ、夜を越しても消えない。
 dsp_newspaper_recipe_taste,飲み込みにくい
 dsp_newspaper_recipe_tooltip_flux,"溶解用フラックス剤（基本）：精錬時に使うと金属鉱石の純度を高める実用的な添加物。使用すると消費される。"
 dsp_newspaper_recipe_tooltip_yeast,"合成酵母：酵母の代わりに使える違法物質。ごく安価に、わずかに発がん性のある酒を造れる。必要なのは水だけ。"

@@ -36,7 +36,7 @@ dsp_shawshank_name,La redenzione di Shawshank
 dsp_shawshank_description,Ampliando il buco nel muro hai scavato dritto da parte a parte.\nIl buco nel muro diventa 4×4 e conta come vetrina invece che come scomparto segreto. La vetrina attira un acquirente in più.
 dsp_wanderlust_nightlog,"L'uscita di ieri notte ti ha fatto aprire in ritardo oggi. Grazie a Irrequietezza non hai perso clienti."
 dsp_newspaper_recipe_name,Guida del giornale
-dsp_newspaper_recipe_description,"I giornali ora contano come agente flussante, lievito sintetico e cibo difficile da ingoiare X (75 kcal)."
+dsp_newspaper_recipe_description,I giornali ora contano come agente flussante, lievito sintetico e cibo difficile da ingoiare X (150 kcal). I giornali si possono impilare e non scompaiono durante la notte.
 dsp_newspaper_recipe_taste,Poco appetitoso
 dsp_newspaper_recipe_tooltip_flux,"Agente flussante (base): un additivo pratico che aumenta la purezza del minerale metallico se usato durante la fusione. Viene consumato nel processo."
 dsp_newspaper_recipe_tooltip_yeast,"Lievito sintetico: una sostanza illegale che può sostituire il lievito per produrre a pochissimo prezzo un vino leggermente cancerogeno. Basta solo acqua."

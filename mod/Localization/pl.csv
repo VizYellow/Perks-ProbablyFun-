@@ -36,7 +36,7 @@ dsp_shawshank_name,Skazani na Shawshank
 dsp_shawshank_description,Podczas powiększania dziury w ścianie przekopałeś się na wylot.\nDziura w ścianie staje się 4×4 i liczy się jako wystawa zamiast skrytki. Wystawa przyciąga jednego dodatkowego kupującego.
 dsp_wanderlust_nightlog,"Po nocnej wyprawie otworzyłeś dziś później. Dzięki Żądzy wędrówki nie straciłeś z tego powodu żadnych klientów."
 dsp_newspaper_recipe_name,Poradnik z gazety
-dsp_newspaper_recipe_description,"Gazety liczą się teraz jako topnik oraz drożdże syntetyczne i ciężkostrawne jedzenie X (75 kcal)."
+dsp_newspaper_recipe_description,Gazety liczą się teraz jako topnik, drożdże syntetyczne i ciężkostrawne jedzenie X (150 kcal). Gazety można układać w stosy i nie znikają przez noc.
 dsp_newspaper_recipe_taste,Niesmaczne
 dsp_newspaper_recipe_tooltip_flux,"Topnik (podstawowy): praktyczny dodatek, który podnosi czystość rudy metalu użyty podczas wytopu. Zużywa się w tym procesie."
 dsp_newspaper_recipe_tooltip_yeast,"Drożdże syntetyczne: nielegalna substancja, która zastępuje drożdże i pozwala bardzo tanio warzyć lekko rakotwórcze wino. Potrzebuje tylko wody."

@@ -36,7 +36,7 @@ dsp_shawshank_name,쇼생크 탈출
 dsp_shawshank_description,벽 구멍을 넓히다가 그대로 뚫고 나갔습니다.\n벽 구멍이 4×4가 되고 은밀한 칸이 아니라 진열장으로 취급됩니다. 진열장은 구매자를 한 명 더 끌어들입니다.
 dsp_wanderlust_nightlog,"어젯밤 외출 때문에 오늘 문을 늦게 열었습니다. 방랑벽 덕분에 손님을 잃지 않았습니다."
 dsp_newspaper_recipe_name,신문 안내서
-dsp_newspaper_recipe_description,"신문이 이제 조제제와 합성 효모 그리고 먹기 힘든 X 음식(75kcal)으로 취급됩니다."
+dsp_newspaper_recipe_description,신문이 이제 조제제와 합성 효모 그리고 먹기 힘든 X 음식(150kcal)으로 취급됩니다. 신문은 겹쳐 쌓을 수 있으며 밤이 지나도 사라지지 않습니다.
 dsp_newspaper_recipe_taste,맛없음
 dsp_newspaper_recipe_tooltip_flux,"조제제(기본): 제련할 때 쓰면 금속 광석의 순도를 높여 주는 실용적인 첨가물입니다. 사용하면 소모됩니다."
 dsp_newspaper_recipe_tooltip_yeast,"합성 효모: 효모 대신 써서 발암성이 약간 있는 술을 아주 싸게 빚을 수 있는 불법 물질입니다. 물만 있으면 됩니다."

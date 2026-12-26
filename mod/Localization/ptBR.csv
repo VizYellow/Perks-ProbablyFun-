@@ -36,7 +36,7 @@ dsp_shawshank_name,Um Sonho de Liberdade
 dsp_shawshank_description,Você cavou direto ao ampliar o buraco na parede.\nO buraco na parede passa a ter 4×4 e conta como vitrine em vez de compartimento oculto. A vitrine atrai um comprador extra.
 dsp_wanderlust_nightlog,"A saída de ontem à noite fez você abrir tarde hoje. Pé na Estrada significa que você não perdeu nenhum cliente por isso."
 dsp_newspaper_recipe_name,Guia do jornal
-dsp_newspaper_recipe_description,"Jornais agora contam como agente de fluxo, levedura sintética e um alimento difícil de engolir X (75 kcal)."
+dsp_newspaper_recipe_description,Jornais agora contam como agente de fluxo, levedura sintética e um alimento difícil de engolir X (150 kcal). Jornais podem ser empilhados e não desaparecem durante a noite.
 dsp_newspaper_recipe_taste,Pouco Apetitoso
 dsp_newspaper_recipe_tooltip_flux,"Agente de fluxo (Básico): um aditivo prático que aumenta a pureza do minério de metal quando usado durante a fundição. É consumido no processo."
 dsp_newspaper_recipe_tooltip_yeast,"Levedura sintética: uma substância ilegal que pode substituir a levedura para produzir vinho levemente cancerígeno a um custo muito baixo. Só precisa de água."

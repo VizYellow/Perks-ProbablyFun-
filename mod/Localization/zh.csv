@@ -35,7 +35,7 @@ dsp_shawshank_name,肖申克的救赎
 dsp_shawshank_description,你在扩建墙洞的时候不小心挖穿了。\n墙洞的大小变为4×4并视为展示柜而非暗格。展示柜额外吸引一个买家。
 dsp_wanderlust_nightlog,由于昨晚的夜间活动，你今天开店迟到了。不过漫游癖让你没有因此流失顾客。
 dsp_newspaper_recipe_name,报纸指南
-dsp_newspaper_recipe_description,报纸现在被视为助熔剂、合成酵母、难以下咽X的食物（75千卡）。
+dsp_newspaper_recipe_description,报纸现在被视为助熔剂、合成酵母、难以下咽X的食物（150千卡）。报纸可以堆叠，且在过夜时不会消失。
 dsp_newspaper_recipe_taste,难以下咽
 dsp_newspaper_recipe_tooltip_flux,助熔剂（基础）：实用的添加剂，在冶炼时使用可提高金属矿石的纯度。会在过程中被消耗。
 dsp_newspaper_recipe_tooltip_yeast,合成酵母：一种非法物质，可以用来代替酵母，以极其廉价的方式生产带有轻微致癌性的酒。只需加水即可。

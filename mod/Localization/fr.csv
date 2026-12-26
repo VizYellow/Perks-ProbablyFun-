@@ -36,7 +36,7 @@ dsp_shawshank_name,La rédemption de Shawshank
 dsp_shawshank_description,Vous avez creusé trop loin en agrandissant le trou dans le mur.\nLe trou passe à 4×4 et compte comme une vitrine au lieu d'une cachette. La vitrine attire un acheteur supplémentaire.
 dsp_wanderlust_nightlog,"Votre sortie d'hier soir vous a fait ouvrir en retard aujourd'hui. Grâce à Envie d'ailleurs, vous n'avez perdu aucun client."
 dsp_newspaper_recipe_name,Guide du journal
-dsp_newspaper_recipe_description,"Les journaux comptent désormais comme fondant, levure synthétique et aliment de fadeur X (75 kcal)."
+dsp_newspaper_recipe_description,Les journaux comptent désormais comme fondant, levure synthétique et aliment de fadeur X (150 kcal). Les journaux peuvent s'empiler et ne disparaissent pas pendant la nuit.
 dsp_newspaper_recipe_taste,Fadeur
 dsp_newspaper_recipe_tooltip_flux,"Fondant (basique) : un additif pratique qui augmente la pureté du minerai métallique lorsqu'il est utilisé pendant la fonte. Il est consommé dans l'opération."
 dsp_newspaper_recipe_tooltip_yeast,"Levure synthétique : une substance illégale qui remplace la levure pour brasser à très bas prix un vin légèrement cancérigène. Il ne lui faut que de l'eau."
