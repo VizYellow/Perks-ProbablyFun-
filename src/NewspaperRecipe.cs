@@ -13,7 +13,7 @@ namespace TraitsProbablyFun
     /// 报纸所有的交互，并且消耗一个对应的份数。然后如果消耗到为一了，那就正常的报纸了呗。」
     ///   · 堆叠：同 id 且都归玩家所有的报纸可叠（unitCount，原版 GameItemElement 在
     ///     unitCount>1 时自动显示份数；拖放/合并走原版 SlotMarker.StackItemUnchecked/GetSplitItem）；
-    ///     maxSlotAmountItemFunc 上限 99、只在槽格（GameSlotInventory）里叠（照 KeycardStack 写法，
+    ///     maxSlotAmountItemFunc 上限 99、网格容器（GameGridInventory）里可叠、槽格容器（GameSlotInventory）1 份（照 KeycardStack 写法，
     ///     非槽容器=1 不堆）；契约面/商人对面/展示位照常按一件算。
     ///   · 过夜不消失：原版 Newspaper() 的 onCycleEndSlotItemFunc 是 Destroy()，EndNight 的
     ///     FindAllNightItems().ForEach(onCycleEndSlotItemFunc) 会烧掉；这里把它清空（保留原回调在
@@ -167,7 +167,7 @@ namespace TraitsProbablyFun
         /// <summary>
         /// 2026-12-26：让报纸可堆叠 + 过夜不消失。
         ///   · mayStackItemFunc：同 id、双方都归玩家所有才可叠（原版拖放合并走 SlotMarker.StackItemUnchecked）；
-        ///   · maxSlotAmountItemFunc：只在槽格容器（GameSlotInventory）里最多 99 份，其它容器 1（照 KeycardStack 的保守写法）；
+        ///   · maxSlotAmountItemFunc：网格容器（GameGridInventory）里最多 99 份、槽格容器（GameSlotInventory）1 份（照 KeycardStack 的保守写法）；
         ///   · onCycleEndSlotItemFunc = null：原版 EndNight 的 FindAllNightItems 逐个调它 → 清空就不烧；
         ///     原回调保存在 OriginalState.cycleEnd 里，摘除特质时由 RestoreOne 还原。
         /// </summary>
@@ -188,7 +188,11 @@ namespace TraitsProbablyFun
                 item.maxSlotAmountItemFunc = (GameItem it, GameInventory inv, SlotMarker __) =>
                 {
                     if (it == null || it.identifier != NewspaperId) return 1;
-                    return (inv is GameSlotInventory) ? MaxPaperStack : 1;
+                    // ⚠ 2026-12-26 玩家报「报纸无法堆叠」：条件写反了。
+                    //   主物品栏/前柜是 GameGridInventory（网格格容器），GameSlotInventory 是
+                    //   手掌/单个槽位那种一格容器。KeycardStack 的写法是 `inv is GameSlotInventory ? 1 : 5`
+                    //   （槽格容器只放 1 份，网格容器才允许叠）；我之前写成反过来 → 主格永远 1 份，叠不上。
+                    return (inv is GameSlotInventory) ? 1 : MaxPaperStack;
                 };
                 item.onCycleEndSlotItemFunc = null;
             }
@@ -720,7 +724,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
 
 
 
