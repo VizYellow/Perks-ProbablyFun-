@@ -36,7 +36,7 @@ dsp_shawshank_name,Cadena perpetua
 dsp_shawshank_description,"Al ampliar el agujero de la pared, cavaste hasta el otro lado.\nEl agujero de la pared pasa a ser de 4×4 y cuenta como expositor en lugar de compartimento oculto. El expositor atrae a un comprador más."
 dsp_wanderlust_nightlog,"La salida de anoche hizo que hoy abrieras tarde. Gracias a Sed de viaje no perdiste clientes por ello."
 dsp_newspaper_recipe_name,Guía de periódico
-dsp_newspaper_recipe_description,Los periódicos ahora cuentan como agente de flujo, levadura sintética y comida X difícil de tragar (150 kcal). Los periódicos se pueden apilar y no desaparecen durante la noche.
+dsp_newspaper_recipe_description,"Los periódicos ahora cuentan como agente de flujo, levadura sintética y comida X difícil de tragar (150 kcal). Los periódicos se pueden apilar y no desaparecen durante la noche."
 dsp_newspaper_recipe_taste,Poco apetecible
 dsp_newspaper_recipe_tooltip_flux,"Agente de flujo (básico): un aditivo práctico que aumenta la pureza del mineral metálico al usarlo mientras fundes. Se consume en el proceso."
 dsp_newspaper_recipe_tooltip_yeast,"Levadura sintética: una sustancia ilegal que puede sustituir a la levadura para fermentar vino ligeramente cancerígeno a muy bajo coste. Solo necesita agua."
@@ -44,7 +44,7 @@ dsp_mortgage_description,Compras la tienda al empezar con una deuda de 7000 cré
 dsp_self_built_name,"Autoconstruida"
 dsp_self_built_description,"La propiedad es tuya desde el principio, pero el coste base de la electricidad y la limpieza pasa a ser de 20 créditos. Necesitas 2000 créditos para resolver la disputa inmobiliaria y obtener la escritura. El coste se ve afectado por la dificultad."
 dsp_privilege_name,Privilegio
-dsp_privilege_description,"Empiezas con 30 puntos extra de reputación de los Niveles superiores y 30 de las Fuerzas de Seguridad.\nCada punto de reputación de los Niveles superiores reduce el alquiler y el coste de compra del inmueble un 0,33%.\nCada punto de reputación de las Fuerzas de Seguridad reduce un 0,33% las pruebas y el progreso de investigación que obtienes."
+dsp_privilege_description,"Empiezas con 15 puntos extra de reputación de los Niveles superiores y 15 de las Fuerzas de Seguridad.\nCada punto de reputación de los Niveles superiores reduce el alquiler y el coste de compra del inmueble un 0,33%.\nCada punto de reputación de las Fuerzas de Seguridad reduce un 0,33% las pruebas y el progreso de investigación que obtienes."
 dsp_selfbuilt_dispute_paid,Aquí tienes {0} créditos. La escritura es mía.
 dsp_selfbuilt_dispute_choice,Resolver la disputa inmobiliaria ({0})
 dsp_selfbuilt_dispute_poor,No tienes suficiente efectivo para resolver la disputa inmobiliaria ({0}).
@@ -259,7 +259,7 @@ dsp_mutual_choice_name,Elección mutua
 dsp_mutual_choice_description,"Dos veces al día, cuando un cliente se va sin comerciar, se añade un nuevo cliente a la cola."
 dsp_snake_oil_item_name,Aceite de serpiente
 dsp_newspaper_stand_name,Quiosco de periódicos
-dsp_newspaper_stand_description,"Paga 10 créditos en los servicios nocturnos para recibir 4 periódicos extra. Puedes vender un periódico a cada cliente por 8 créditos y ganar 0,1 de reputación."
+dsp_newspaper_stand_description,Paga 10 créditos en los servicios nocturnos para recibir 4 periódicos extra. Puedes vender un periódico a cada cliente por 8 créditos.
 dsp_newspaper_stand_menu,Vender
 dsp_service_paper_delivery,Reparto de periódicos
 dsp_service_paper_delivery_tooltip,10 créditos: 4 ejemplares extra del periódico de hoy llegan por la noche

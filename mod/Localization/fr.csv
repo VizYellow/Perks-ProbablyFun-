@@ -36,7 +36,7 @@ dsp_shawshank_name,La rédemption de Shawshank
 dsp_shawshank_description,Vous avez creusé trop loin en agrandissant le trou dans le mur.\nLe trou passe à 4×4 et compte comme une vitrine au lieu d'une cachette. La vitrine attire un acheteur supplémentaire.
 dsp_wanderlust_nightlog,"Votre sortie d'hier soir vous a fait ouvrir en retard aujourd'hui. Grâce à Envie d'ailleurs, vous n'avez perdu aucun client."
 dsp_newspaper_recipe_name,Guide du journal
-dsp_newspaper_recipe_description,Les journaux comptent désormais comme fondant, levure synthétique et aliment de fadeur X (150 kcal). Les journaux peuvent s'empiler et ne disparaissent pas pendant la nuit.
+dsp_newspaper_recipe_description,"Les journaux comptent désormais comme fondant, levure synthétique et aliment de fadeur X (150 kcal). Les journaux peuvent s'empiler et ne disparaissent pas pendant la nuit."
 dsp_newspaper_recipe_taste,Fadeur
 dsp_newspaper_recipe_tooltip_flux,"Fondant (basique) : un additif pratique qui augmente la pureté du minerai métallique lorsqu'il est utilisé pendant la fonte. Il est consommé dans l'opération."
 dsp_newspaper_recipe_tooltip_yeast,"Levure synthétique : une substance illégale qui remplace la levure pour brasser à très bas prix un vin légèrement cancérigène. Il ne lui faut que de l'eau."
@@ -44,7 +44,7 @@ dsp_mortgage_description,Vous achetez le magasin au début contre une dette de 7
 dsp_self_built_name,"Autoconstruit"
 dsp_self_built_description,"Vous êtes propriétaire des lieux dès le départ, mais le coût de base de l'électricité et de l'entretien passe à 20 crédits. Il vous faut 2000 crédits pour régler le litige immobilier et obtenir l'acte de propriété. Les coûts sont influencés par la difficulté."
 dsp_privilege_name,Privilège
-dsp_privilege_description,"Tu commences avec 30 points de réputation supplémentaires dans les Strates supérieures et 30 au Service de sécurité.\nChaque point de réputation des Strates supérieures réduit le loyer et le coût d'achat du bien de 0,33 %.\nChaque point de réputation du Service de sécurité réduit de 0,33 % les preuves et la progression d'enquête que tu obtiens."
+dsp_privilege_description,"Tu commences avec 15 points de réputation supplémentaires dans les Strates supérieures et 15 au Service de sécurité.\nChaque point de réputation des Strates supérieures réduit le loyer et le coût d'achat du bien de 0,33 %.\nChaque point de réputation du Service de sécurité réduit de 0,33 % les preuves et la progression d'enquête que tu obtiens."
 dsp_selfbuilt_dispute_paid,Voici {0} crédits. L'acte est à moi.
 dsp_selfbuilt_dispute_choice,Régler le litige immobilier ({0})
 dsp_selfbuilt_dispute_poor,Pas assez d'argent pour régler le litige immobilier ({0}).
@@ -259,7 +259,7 @@ dsp_mutual_choice_name,Choix mutuel
 dsp_mutual_choice_description,"Deux fois par jour, lorsqu'un client part sans passer de transaction, un nouveau client est ajouté à la file."
 dsp_snake_oil_item_name,Huile de serpent
 dsp_newspaper_stand_name,Kiosque à journaux
-dsp_newspaper_stand_description,"Payez 10 crédits dans les services nocturnes pour obtenir 4 journaux supplémentaires. Vous pouvez vendre un journal à chaque client pour 8 crédits et gagner 0,1 point de réputation."
+dsp_newspaper_stand_description,Payez 10 crédits dans les services nocturnes pour obtenir 4 journaux supplémentaires. Vous pouvez vendre un journal à chaque client pour 8 crédits.
 dsp_newspaper_stand_menu,Vendre
 dsp_service_paper_delivery,Livraison de journaux
 dsp_service_paper_delivery_tooltip,10 crédits : 4 exemplaires supplémentaires du journal du jour arrivent pendant la nuit

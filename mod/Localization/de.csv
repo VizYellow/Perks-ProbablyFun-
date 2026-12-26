@@ -36,7 +36,7 @@ dsp_shawshank_name,Die Verurteilten
 dsp_shawshank_description,Du hast dich beim Erweitern des Mauerlochs einfach durchgegraben.\nDas Mauerloch wird 4×4 groß und zählt als Schaufenster statt als Geheimfach. Das Schaufenster zieht einen zusätzlichen Käufer an.
 dsp_wanderlust_nightlog,"Der Ausflug letzte Nacht hat dazu geführt, dass du heute später geöffnet hast. Dank Fernweh hast du dabei keine Kunden verloren."
 dsp_newspaper_recipe_name,Zeitungsratgeber
-dsp_newspaper_recipe_description,Zeitungen zählen jetzt als Flussmittel, als synthetische Hefe und als schwer zu schluckende X-Nahrung (150 kcal). Zeitungen lassen sich stapeln und verschwinden nicht über Nacht.
+dsp_newspaper_recipe_description,"Zeitungen zählen jetzt als Flussmittel, als synthetische Hefe und als schwer zu schluckende X-Nahrung (150 kcal). Zeitungen lassen sich stapeln und verschwinden nicht über Nacht."
 dsp_newspaper_recipe_taste,Unappetitlich
 dsp_newspaper_recipe_tooltip_flux,"Flussmittel (Basis): ein praktisches Zusatzmittel, das die Reinheit von Metallerz erhöht, wenn man es beim Schmelzen verwendet. Es wird dabei verbraucht."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetische Hefe: eine illegale Substanz, die Hefe ersetzen kann, um sehr billig leicht krebserregenden Wein zu brauen. Sie braucht nur Wasser."
@@ -44,7 +44,7 @@ dsp_mortgage_description,Du kaufst den Laden zu Beginn mit 7000 Kredit Schulden.
 dsp_self_built_name,"Selbst gebaut"
 dsp_self_built_description,"Du besitzt das Grundstück von Anfang an, aber die Grundkosten für Strom und Reinigung betragen 20 Credits. Du brauchst 2000 Credits, um den Immobilienstreit zu klären und die Urkunde zu erhalten. Die Kosten werden durch die Schwierigkeit beeinflusst."
 dsp_privilege_name,Privileg
-dsp_privilege_description,"Zu Beginn erhältst du 30 zusätzliche Punkte Ansehen auf den Oberdecks und 30 Punkte Ansehen bei der Security.\nJeder Punkt Ansehen auf den Oberdecks senkt Miete und Immobilienkaufkosten um 0,33%.\nJeder Punkt Ansehen bei der Security senkt die erhaltenen Beweise und Ermittlungsfortschritte um 0,33%."
+dsp_privilege_description,"Zu Beginn erhältst du 15 zusätzliche Punkte Ansehen auf den Oberdecks und 15 Punkte Ansehen bei der Security.\nJeder Punkt Ansehen auf den Oberdecks senkt Miete und Immobilienkaufkosten um 0,33%.\nJeder Punkt Ansehen bei der Security senkt die erhaltenen Beweise und Ermittlungsfortschritte um 0,33%."
 dsp_selfbuilt_dispute_paid,Hier sind {0} Credits. Die Urkunde gehört mir.
 dsp_selfbuilt_dispute_choice,Immobilienstreit klären ({0})
 dsp_selfbuilt_dispute_poor,"Nicht genug Bargeld, um den Immobilienstreit ({0}) zu klären."
@@ -259,7 +259,7 @@ dsp_mutual_choice_name,Gegenseitige Wahl
 dsp_mutual_choice_description,"Zweimal pro Tag: Wenn ein Kunde ohne Geschäft geht, wird ein neuer Kunde in die Warteschlange aufgenommen."
 dsp_snake_oil_item_name,Schlangenöl
 dsp_newspaper_stand_name,Zeitungsstand
-dsp_newspaper_stand_description,Bezahle 10 Credits in den Nachtdiensten für 4 zusätzliche Zeitungen. Du kannst jedem Kunden eine Zeitung für 8 Credits verkaufen und erhältst 0.1 Ansehen.
+dsp_newspaper_stand_description,Bezahle 10 Credits in den Nachtdiensten für 4 zusätzliche Zeitungen. Du kannst jedem Kunden eine Zeitung für 8 Credits verkaufen.
 dsp_newspaper_stand_menu,Verkaufen
 dsp_service_paper_delivery,Zeitungslieferung
 dsp_service_paper_delivery_tooltip,10 Credits: 4 zusätzliche Ausgaben der heutigen Zeitung kommen über Nacht an

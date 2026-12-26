@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -12,14 +12,14 @@ namespace TraitsProbablyFun
     ///
     /// owner 原文（照抄）：
     ///   特权 -3
-    ///   开局额外获得30点上层区声望和治安部声望。
+    ///   开局获得额外+15点上层区声望和治安部声望。
     ///   每点上层区声望降低0.5%房租和购房费用。
     ///   每点治安部声望降低0.5%证据和调查进度获得。
     ///
     /// 反编译核实（`D:\psmod\_dump\game_20261219\_global`）：
     ///   · 开局声望：模范公民原版就是 `StoreReputation.ModReputationRaw("FACTION_SECURITY", 30)`
     ///     （`StartingPerkContent.cs:36-39`）；这里同样走**Raw**（不吃难度 / 花言巧语倍率），
-    ///     上层区给 +30、治安部给 +30。用 `notify:false` 避免开局 UI 管理器还没就绪时
+    ///     上层区给 +15、治安部给 +15。用 `notify:false` 避免开局 UI 管理器还没就绪时
     ///     `ReputationUIManager.Instance.NotifyReputation` 空引用；`ModData` 标记保证只发一次。
     ///   · 上层区声望：`PlayerStore.storeReputations` 里 `factionId == "FACTION_UPPER_LEVEL"` 的
     ///     `GetReputation()`（=`(int)amount`，`StoreReputation.cs:72-75`）。
@@ -66,11 +66,11 @@ namespace TraitsProbablyFun
     /// </summary>
     internal static class Privilege
     {
-        internal const int StartingRep = 30;
+        internal const int StartingRep = 15;
         /// <summary>每点声望降低/提高的比例：0.33% = 1/300（无限循环小数；owner 2026-12-21 晚削弱）。</summary>
         internal const double PerPoint = 1.0 / 300.0;
 
-        /// <summary>开局 +30 声望只发一次（ModData 写进存档；新开局若旧键还在也不重复发）。</summary>
+        /// <summary>开局 +15 声望只发一次（ModData 写进存档；新开局若旧键还在也不重复发）。</summary>
         private const string RepGrantedKey = "dsp_privilege_start_rep_granted";
         /// <summary>2026-12-25 摘除回滚：发放时两个势力各自的实际增量（可能被 ±200 的夹取截断）。</summary>
         private const string UpperDeltaKey = "dsp_privilege_start_rep_upper_delta";
@@ -158,10 +158,10 @@ namespace TraitsProbablyFun
             catch { return amount; }
         }
 
-        // ---------------------------------------------------------------- 开局 +30 声望
+        // ---------------------------------------------------------------- 开局 +15 声望
 
         /// <summary>
-        /// 开局一次性发 +30 上层区 +30 治安部声望；`ModData` 标记防重入（`OnNewGame` 重试 /
+        /// 开局一次性发 +15 上层区 +15 治安部声望；`ModData` 标记防重入（`OnNewGame` 重试 /
         /// 周中由「雄星壮志」或心灵重编程器走 `ApplySinglePerkStartEffect` 补发，都不会重复）。
         /// 只在本特质激活时发。
         /// </summary>
@@ -198,9 +198,9 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 摘除回滚（2026-12-25 审计）：若开局 +30/+30 已经发过（RepGrantedKey），按发放时记录的实际增量
+        /// 摘除回滚（2026-12-25 审计）：若开局 +15/+15 已经发过（RepGrantedKey），按发放时记录的实际增量
         /// 用同一个 ModReputationRaw 入口减回去，并清掉标记，重新拿到特质时还能再发。
-        /// 老存档没有增量键时按 StartingRep(30) 退。不判 Active。
+        /// 老存档没有增量键时按 StartingRep(15) 退。不判 Active。
         /// 注：ModReputationRaw 内部会 CheckReputation 夹在 [-200,200]，极端贴边时可能退不满/退过头。
         /// </summary>
         internal static void RollbackStartReputation()

@@ -35,7 +35,7 @@ dsp_shawshank_name,Shawshank Redemption
 dsp_shawshank_description,You dug straight through while expanding the wall hole.\nThe wall hole becomes 4×4 and counts as a display case instead of a hidden compartment. The display case attracts one extra buyer.
 dsp_wanderlust_nightlog,"Last night's trip made you open late today. Wanderlust meant you lost no customers over it."
 dsp_newspaper_recipe_name,Newspaper Guide
-dsp_newspaper_recipe_description,Newspapers now count as a flux agent, synthetic yeast, and a hard-to-swallow X food (150 kcal). Newspapers can stack and do not disappear overnight.
+dsp_newspaper_recipe_description,"Newspapers now count as a flux agent, synthetic yeast, and a hard-to-swallow X food (150 kcal). Newspapers can stack and do not disappear overnight."
 dsp_newspaper_recipe_taste,Unappetizing
 dsp_newspaper_recipe_tooltip_flux,"Flux agent (Basic): a practical additive that raises the purity of metal ore when used while smelting. It is consumed in the process."
 dsp_newspaper_recipe_tooltip_yeast,"Synthetic yeast: an illegal substance that can replace yeast to brew slightly carcinogenic wine very cheaply. Water is all it needs."
@@ -43,7 +43,7 @@ dsp_mortgage_description,You buy the store at the start of the run with a 7000 c
 dsp_self_built_name,"Self-Built"
 dsp_self_built_description,"You own the property from the start, but the base cost of power and janitorial services becomes 20 credits. You need 2000 credits to settle the property dispute and obtain the deed. Costs are affected by difficulty."
 dsp_privilege_name,Privilege
-dsp_privilege_description,Start with 30 extra Upper Level reputation and 30 extra Security Department reputation.\nEach point of Upper Level reputation reduces rent and property purchase costs by 0.33%.\nEach point of Security Department reputation reduces the evidence and investigation progress you gain by 0.33%.
+dsp_privilege_description,Start with 15 extra Upper Level reputation and 15 extra Security Department reputation.\nEach point of Upper Level reputation reduces rent and property purchase costs by 0.33%.\nEach point of Security Department reputation reduces the evidence and investigation progress you gain by 0.33%.
 dsp_selfbuilt_dispute_paid,Here are {0} credits. The deed is mine.
 dsp_selfbuilt_dispute_choice,Settle the property dispute ({0})
 dsp_selfbuilt_dispute_poor,Not enough cash to settle the property dispute ({0}).
@@ -258,7 +258,7 @@ dsp_mutual_choice_name,Mutual Choice
 dsp_mutual_choice_description,"Twice a day, when a customer leaves without making a trade, a new customer is added to the queue."
 dsp_snake_oil_item_name,Snake Oil
 dsp_newspaper_stand_name,Newsstand
-dsp_newspaper_stand_description,Pay 10 credits in the Nightly Service to get 4 extra newspapers. You can sell one newspaper to each customer for 8 credits each and gain 0.1 reputation.
+dsp_newspaper_stand_description,Pay 10 credits in the Nightly Service to get 4 extra newspapers. You can sell one newspaper to each customer for 8 credits each.
 dsp_newspaper_stand_menu,Sell
 dsp_service_paper_delivery,Newspaper Delivery
 dsp_service_paper_delivery_tooltip,10 credits: 4 extra copies of today's newspaper arrive overnight

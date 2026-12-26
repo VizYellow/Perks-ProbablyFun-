@@ -36,7 +36,7 @@ dsp_shawshank_name,La redenzione di Shawshank
 dsp_shawshank_description,Ampliando il buco nel muro hai scavato dritto da parte a parte.\nIl buco nel muro diventa 4×4 e conta come vetrina invece che come scomparto segreto. La vetrina attira un acquirente in più.
 dsp_wanderlust_nightlog,"L'uscita di ieri notte ti ha fatto aprire in ritardo oggi. Grazie a Irrequietezza non hai perso clienti."
 dsp_newspaper_recipe_name,Guida del giornale
-dsp_newspaper_recipe_description,I giornali ora contano come agente flussante, lievito sintetico e cibo difficile da ingoiare X (150 kcal). I giornali si possono impilare e non scompaiono durante la notte.
+dsp_newspaper_recipe_description,"I giornali ora contano come agente flussante, lievito sintetico e cibo difficile da ingoiare X (150 kcal). I giornali si possono impilare e non scompaiono durante la notte."
 dsp_newspaper_recipe_taste,Poco appetitoso
 dsp_newspaper_recipe_tooltip_flux,"Agente flussante (base): un additivo pratico che aumenta la purezza del minerale metallico se usato durante la fusione. Viene consumato nel processo."
 dsp_newspaper_recipe_tooltip_yeast,"Lievito sintetico: una sostanza illegale che può sostituire il lievito per produrre a pochissimo prezzo un vino leggermente cancerogeno. Basta solo acqua."
@@ -44,7 +44,7 @@ dsp_mortgage_description,Compri il negozio all'inizio con un debito di 7000 cred
 dsp_self_built_name,"Costruito da sé"
 dsp_self_built_description,"Sei proprietario dell'immobile fin dall'inizio, ma il costo base di elettricità e pulizia diventa di 20 crediti. Ti servono 2000 crediti per risolvere la disputa immobiliare e ottenere l'atto. I costi sono influenzati dalla difficoltà."
 dsp_privilege_name,Privilegio
-dsp_privilege_description,"Inizi con 30 punti extra di reputazione della Zona Alta e 30 del Dipartimento della Sicurezza.\nOgni punto di reputazione della Zona Alta riduce l'affitto e il costo d'acquisto dell'immobile dello 0,33%.\nOgni punto di reputazione del Dipartimento della Sicurezza riduce dello 0,33% le prove e i progressi d'indagine che ottieni."
+dsp_privilege_description,"Inizi con 15 punti extra di reputazione della Zona Alta e 15 del Dipartimento della Sicurezza.\nOgni punto di reputazione della Zona Alta riduce l'affitto e il costo d'acquisto dell'immobile dello 0,33%.\nOgni punto di reputazione del Dipartimento della Sicurezza riduce dello 0,33% le prove e i progressi d'indagine che ottieni."
 dsp_selfbuilt_dispute_paid,Ecco {0} crediti. L'atto è mio.
 dsp_selfbuilt_dispute_choice,Risolvi la disputa immobiliare ({0})
 dsp_selfbuilt_dispute_poor,Contanti insufficienti per risolvere la disputa immobiliare ({0}).
@@ -259,7 +259,7 @@ dsp_mutual_choice_name,Scelta reciproca
 dsp_mutual_choice_description,"Due volte al giorno, quando un cliente esce senza concludere uno scambio, un nuovo cliente viene aggiunto alla coda."
 dsp_snake_oil_item_name,Olio di serpente
 dsp_newspaper_stand_name,Edicola
-dsp_newspaper_stand_description,"Paga 10 crediti nei servizi notturni per 4 giornali extra. Puoi vendere un giornale a ogni cliente per 8 crediti e guadagnare 0,1 di reputazione."
+dsp_newspaper_stand_description,Paga 10 crediti nei servizi notturni per 4 giornali extra. Puoi vendere un giornale a ogni cliente per 8 crediti.
 dsp_newspaper_stand_menu,Vendere
 dsp_service_paper_delivery,Consegna dei giornali
 dsp_service_paper_delivery_tooltip,10 crediti: 4 copie in più del giornale di oggi arrivano durante la notte

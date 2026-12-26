@@ -44,7 +44,7 @@ dsp_mortgage_description,開始時に7000クレジットの借金で店を買い
 dsp_self_built_name,"自前物件"
 dsp_self_built_description,最初から店舗の所有権を持つが、電力と清掃サービスの基本費用は20クレジットになる。不動産紛争を解決して権利書を得るには2000クレジットが必要。費用は難易度の影響を受ける。
 dsp_privilege_name,特権
-dsp_privilege_description,開始時に上層世界の評判と警察の評判を追加で30獲得する。\n上層世界の評判1ポイントにつき、家賃と店舗購入費が0.33%下がる。\n警察の評判1ポイントにつき、得られる証拠と捜査進捗が0.33%減る。
+dsp_privilege_description,開始時に上層世界の評判と警察の評判を追加で15獲得する。\n上層世界の評判1ポイントにつき、家賃と店舗購入費が0.33%下がる。\n警察の評判1ポイントにつき、得られる証拠と捜査進捗が0.33%減る。
 dsp_selfbuilt_dispute_paid,ここに{0}クレジット。権利書はもらった。
 dsp_selfbuilt_dispute_choice,不動産紛争を解決する（{0}）
 dsp_selfbuilt_dispute_poor,現金が足りず、不動産紛争（{0}）を解決できない。
@@ -259,7 +259,7 @@ dsp_mutual_choice_name,相互選択
 dsp_mutual_choice_description,1日2回、客が取引なしで帰ると、行列に新たに1人が加わる。
 dsp_snake_oil_item_name,ヘビ油
 dsp_newspaper_stand_name,新聞スタンド
-dsp_newspaper_stand_description,夜間サービスで10クレジットを払うと新聞が4部増える。各客に新聞を1部8クレジットで売り、0.1の評判を得られる。
+dsp_newspaper_stand_description,夜間サービスで10クレジットを払うと新聞が4部増える。各客に新聞を1部8クレジットで売れる。
 dsp_newspaper_stand_menu,売る
 dsp_service_paper_delivery,新聞配達
 dsp_service_paper_delivery_tooltip,"10クレジット：翌朝、当日の新聞が4部多く届く"

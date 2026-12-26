@@ -44,13 +44,6 @@ namespace TraitsProbablyFun
         internal const string DayTag = "DSP_PAPER_DAY_INT";
 
         private const string SoldKey = "dsp_paper_sold";     // "day:id,id,id"
-        /// <summary>
-        /// 每卖一份报纸的声望（owner 2026-11-27 拍板 A 方案：**0.1**；历史 0.05 已废弃）。
-        /// 走原版 `StoreReputation.ModReputation(double)`，难度加成 / 花言巧语 / 谄媚倍率由原版算。
-        /// （更早以前用「攒 100 个百分位再给 1 点」的累加器 —— 玩家 2026-11-16 报的
-        /// 「卖报纸没加声望」就是它：面板显示 `GetReputationExact().ToString("F2")`，攒着不给界面无变化。）
-        /// </summary>
-        private const double RepPerSale = 0.1;
         private const string ServiceTooltipKey = "dsp_service_paper_delivery_tooltip";
 
         // ---------------- 右键菜单 ----------------
@@ -654,9 +647,6 @@ namespace TraitsProbablyFun
                 // visits, so deducting it permanently drove later customers' budget to 0
                 // (bug reported by player "空", 2026-11-21).
 
-                // owner：卖报纸 **+0.05 声望**（和柜台正常卖出那条路共用这段逻辑）
-                GrantSaleReputation();
-
                 StoreUIManager.Instance?.Notify(Txt.Get("dsp_newspaper_stand_sold"));
                 DiagSwitch.Log(Plugin.LogTag + " 报亭：卖给 " + client.identifier + " 一份当日报纸，+"
                           + SellPrice + " 信用点（今天已卖 " + SoldIdsToday() + "）");
@@ -696,47 +686,6 @@ namespace TraitsProbablyFun
                     Debug.LogWarning(Plugin.LogTag + " 报亭：标记当日报纸失败 " + e.Message);
                 }
             }
-        }
-
-        /// <summary>
-        /// 每卖一份报纸 **+0.05 声望**（右键「出售」和柜台正常卖出两条路共用）。
-        ///
-        /// 做法：找到当前顾客所属势力的 `StoreReputation`，直接调它的
-        /// `ModReputation(double)`（StoreReputation.cs:88-116）—— 原版会自己叠难度系数
-        /// （`reputationGainMultiplier`，舒适 1.5 / 标准 1 …）和花言巧语、谄媚这类特性倍率，
-        /// 并且 `CheckReputation()` 会立刻刷新界面。
-        /// ⚠ 不要再用「攒够 1 点再加」的累加器：界面是两位小数（`F2/200`），攒着不给 = 界面上没变化。
-        /// </summary>
-        private static void GrantSaleReputation()
-        {
-            try
-            {
-                var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
-                if (client == null) return;
-                string faction = client.clientFaction;
-                if (string.IsNullOrEmpty(faction)) return;
-
-                var all = PlayerStore.Instance.storeReputations;
-                if (all == null) return;
-                foreach (var rep in all)
-                {
-                    if (rep == null || !faction.Equals(rep.factionId)) continue;
-
-                    double before = rep.GetReputationExact();
-                    rep.ModReputation(RepPerSale);
-                    double after = rep.GetReputationExact();
-
-                    // 原版那个提示条只显示「声望提升：<势力>」，不带数字，不会骗人
-                    try { ReputationUIManager.Instance?.NotifyReputation(faction, 1); } catch { }
-
-                    DiagSwitch.Log(Plugin.LogTag + " 报亭：声望 " + before.ToString("0.00") + " → "
-                              + after.ToString("0.00") + "（" + faction + "，一份报纸 +"
-                              + RepPerSale.ToString("0.00") + "）");
-                    return;
-                }
-                DiagSwitch.Warn(Plugin.LogTag + " 报亭：找不到势力 " + faction + " 的声望记录，这次没加声望");
-            }
-            catch (Exception re) { Debug.LogWarning(Plugin.LogTag + " 报亭：加声望失败 " + re.Message); }
         }
 
         // 2026-11-29 冗余清查：NotifyAlready() 已删（零调用）
@@ -998,7 +947,6 @@ namespace TraitsProbablyFun
                     var client = PlayerStore.Instance?.currentClientInstance?.GetClientBlueprint();
                     if (client == null || SoldToday(client)) return;
                     MarkSold(client);
-                    GrantSaleReputation();       // 两条卖法给的声望必须一样
                     DiagSwitch.Log(Plugin.LogTag + " 报亭：顾客 " + (client.identifier ?? "?")
                               + " 买走一份当日报纸（今天已卖 " + SoldIdsToday() + "）");
                 }

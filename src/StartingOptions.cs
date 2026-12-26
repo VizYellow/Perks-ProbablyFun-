@@ -214,7 +214,7 @@ namespace TraitsProbablyFun
         public const string PerkKickTheMonkey = "dsp_kick_the_monkey";
 
         // ---- owner 2026-12-21 中午定稿：新特质「特权」 ----
-        /// <summary>特权：-3（花 3 点，POSITIVE 绿框）。开局 +30 上层区/治安部声望；每点上层区声望房租/购房费用 -0.33%（1/300），每点治安部声望证据/调查进度获得 -0.33%（见 Privilege.cs；2026-12-21 晚削弱）。</summary>
+        /// <summary>特权：-3（花 3 点，POSITIVE 绿框）。开局 +15 上层区/治安部声望；每点上层区声望房租/购房费用 -0.33%（1/300），每点治安部声望证据/调查进度获得 -0.33%（见 Privilege.cs；2026-12-21 晚削弱）。</summary>
         public const string PerkPrivilege = "dsp_privilege";
 
         // ---- owner 2026-12-24 两条新特质 ----
