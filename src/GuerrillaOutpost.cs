@@ -139,6 +139,9 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
+        /// <summary>2026-12-26 玩家 Repulse：报亭右键「出售」报纸不走 SellItem / CompleteBusiness，补记成交。</summary>
+        internal static void NoteSale(StoreClient client) { Relay(client); }
+
         private static void Relay(StoreClient client)
         {
             if (!Active) return;

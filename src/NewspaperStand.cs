@@ -640,6 +640,12 @@ namespace TraitsProbablyFun
 
                 store.ModCash(SellPrice);
                 MarkSold(client);
+                // 2026-12-26 玩家 Repulse：报亭右键「出售」是直接改钱，不走原版成交入口（SellItem /
+                //   PerformOnSoldCheck / CompleteBusiness）—— 「店大欺客」「双向选择」「游击据点（奥丁）」
+                //   都会把这位顾客当成「没成交」：叫走后被扣声望 / 白补一名顾客 / 奥丁成交没反应。这里补记。
+                try { HarshBargain.NoteSale(client); } catch { }
+                try { MutualChoice.NoteSale(); } catch { }
+                try { GuerrillaOutpost.NoteSale(client); } catch { }
                 // 2026-12-26：堆叠的报纸卖给顾客只扣 1 份；==1 份时照原版销毁。
                 try { NewspaperRecipe.ConsumeOnePaper(item, item.parentInventory); } catch { }
 

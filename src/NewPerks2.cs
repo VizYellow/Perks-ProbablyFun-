@@ -821,6 +821,17 @@ namespace TraitsProbablyFun
             _punished = null;
         }
 
+        /// <summary>
+        /// 2026-12-26 玩家 Repulse：报亭右键「出售」报纸直接 `ModCash`，不走原版 `SellItem` /
+        /// `CompleteBusiness` / `OnItemTraded`。这里把它按「成交」记给店大欺客 —— 否则卖完报纸
+        /// 再把顾客叫走会被当成「没成交」，扣 1 声望。
+        /// </summary>
+        internal static void NoteSale(StoreClient client)
+        {
+            if (!Active || client == null) return;
+            _traded = client;
+        }
+
         /// <summary>任意一笔买卖成交（卖东西给客人 / 从客人手里买东西）都算「交易过」。</summary>
         [HarmonyPatch(typeof(StoreReputation), nameof(StoreReputation.OnItemTraded))]
         internal static class OnItemTradedPatch

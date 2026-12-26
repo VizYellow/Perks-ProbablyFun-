@@ -93,6 +93,26 @@ namespace TraitsProbablyFun
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkMutualChoice);
 
         /// <summary>
+        /// 2026-12-26 玩家 Repulse：报亭右键「出售」报纸不走 `PerformOnSoldCheck` / `CompleteBusiness` /
+        /// `OnItemBought`，这里补记「当前这位顾客实例已成交」——否则卖完报纸再叫她走会被当成
+        /// 「没成交」而白送一名顾客。
+        /// </summary>
+        internal static void NoteSale()
+        {
+            if (!Active) return;
+            try
+            {
+                var inst = PlayerStore.Instance != null ? PlayerStore.Instance.currentClientInstance : null;
+                if (inst != null && _tradedInstances.Add(inst))
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 双向选择：报亭卖报记一笔成交（按顾客实例；今天已记 "
+                              + _tradedInstances.Count + " 位）");
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>
         /// 按 owner 2026-12-13 的口径补一名客人：
         /// 「在生成这位新客人时，让他购买的类型范围：**从兴趣不包含这些物品类型的客人类型作为可能的客人池子**」。
         ///
