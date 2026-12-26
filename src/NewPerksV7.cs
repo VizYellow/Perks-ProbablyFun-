@@ -42,7 +42,7 @@ namespace TraitsProbablyFun
             "dsp_smelting", "dsp_former_assistant", "dsp_cellar", "dsp_newspaper_recipe", "dsp_wild_favor",
             "dsp_wall_expansion", "dsp_better_broker", "dsp_foreknowledge",
             "dsp_silvertongue", "dsp_hero_history", "dsp_never_empty_handed", "dsp_fruit_battery",
-            "dsp_scav_drone", "dsp_trust_fund", "dsp_speculator", "dsp_newspaper_stand", "dsp_mutual_choice",
+            "dsp_scav_drone", "dsp_crazy_thursday", "dsp_speculator", "dsp_newspaper_stand", "dsp_mutual_choice",
             // 0
             "dsp_byproduct",          // owner 2026-11-12：-1 → 0（绿）
             "dsp_snake_oil", "dsp_watermelon_merge", "dsp_guerrilla_outpost", "dsp_blood_donor",

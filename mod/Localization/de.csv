@@ -242,8 +242,8 @@ dsp_guerrilla_outpost_slip_body,Odin senkte vor dem Gehen die Stimme: Innerhalb 
 dsp_service_professional_tooltip,Deine Vendetta stört dich nicht mehr.
 dsp_scav_drone_name,Plünderdrohne
 dsp_scav_drone_description,"Du hast zwei zusätzliche Taschen.\nAuf der Müllhalde werden pressbare Materialien automatisch gepresst, und deine Chance, beim Suchen Müll zu finden, ist halbiert. Automatisches Suchen ist standardmäßig aus; in den Einstellungen aktivierbar (dann alle 5 Sekunden)."
-dsp_trust_fund_name,Keystone-Wohltätigkeitsstiftung
-dsp_trust_fund_description,Jeden Donnerstag bekommst du 50 Credits.
+dsp_crazy_thursday_name,Verrückter Donnerstag
+dsp_crazy_thursday_description,"Der Markt wird jeden Mittwoch ausgeraubt.\nJeden Donnerstag kommen ein Essensdieb, ein Gelegenheitsdieb und ein Dieb, um ihre Beute zu versetzen."
 dsp_snake_oil_name,Schlangenöl
 dsp_snake_oil_description,Du startest mit 20 Flaschen Traumstaub aus Stärke; sie gelten nicht als Schmuggelware.
 dsp_charm_mushroom_name,Zauberpilz
@@ -252,7 +252,7 @@ dsp_jane_smith_male_name,Max Mustermann
 dsp_jane_smith_name,Erika Mustermann
 dsp_jane_smith_description,Jeder Name wird als Max Mustermann / Erika Mustermann angezeigt.
 dsp_scav_drone_extra,Plünderdrohne: Du hast ein bisschen mehr mitgebracht.
-dsp_trust_fund_paid,Keystone-Wohltätigkeitsstiftung: {0} Credits für Donnerstag eingetroffen.
+dsp_crazy_thursday_burglary_log,"Verrückter Donnerstag: Der Markt wurde am Mittwoch ausgeraubt, {0} Lagereinheiten gestohlen."
 dsp_share_cigarette_not_cig,Diese Option funktioniert nur bei Zigaretten.
 dsp_share_cigarette_not_owned,Diese Packung hast du nicht in der Hand.
 dsp_mutual_choice_name,Gegenseitige Wahl

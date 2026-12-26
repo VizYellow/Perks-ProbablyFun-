@@ -241,8 +241,8 @@ dsp_guerrilla_outpost_slip_body,奥丁临走前压低了声音：二至四天之
 dsp_service_professional_tooltip,让你的仇家不再打扰你。
 dsp_scav_drone_name,拾荒无人机
 dsp_scav_drone_description,你拥有额外两个口袋。\n在垃圾倾倒场会自动压块，且拾荒时获得垃圾的概率减半。自动拾荒默认关闭，可在设置中开启（开启后每 5 秒一次）。
-dsp_trust_fund_name,信托基金
-dsp_trust_fund_description,每周四获得50信用点。
+dsp_crazy_thursday_name,疯狂星期四
+dsp_crazy_thursday_description,配给站总是在周三遭窃。\n每周四，食物窃贼、扒手和小偷会前来销赃。
 dsp_snake_oil_name,蛇油
 dsp_snake_oil_description,开局获得20瓶淀粉梦尘，它们不算作违禁品。
 dsp_charm_mushroom_name,魅惑菇
@@ -251,7 +251,7 @@ dsp_jane_smith_male_name,张伟
 dsp_jane_smith_name,张娟
 dsp_jane_smith_description,所有人的名字都显示为张伟/张娟。
 dsp_scav_drone_extra,拾荒无人机：多带回来一些东西。
-dsp_trust_fund_paid,信托：周四入账{0}信用点。
+dsp_crazy_thursday_burglary_log,疯狂星期四：周三配给站遭窃，库存被偷走{0}件。
 dsp_share_cigarette_not_cig,这个选项只对香烟有效。
 dsp_share_cigarette_not_owned,这包烟不在你手上。
 dsp_mutual_choice_name,双向选择

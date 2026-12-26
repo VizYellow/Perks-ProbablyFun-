@@ -242,8 +242,8 @@ dsp_guerrilla_outpost_slip_body,Odin bajó la voz antes de irse: en dos a cuatro
 dsp_service_professional_tooltip,Tu Venganza ya no te molestará.
 dsp_scav_drone_name,Dron carroñero
 dsp_scav_drone_description,"Tienes dos bolsillos adicionales.\nEn el vertedero, los materiales compactables se prensan automáticamente y la probabilidad de encontrar basura al saquear se reduce a la mitad. El saqueo automático está desactivado por defecto; actívalo en los ajustes (entonces se ejecuta cada 5 segundos)."
-dsp_trust_fund_name,Fundación benéfica Keystone
-dsp_trust_fund_description,Cada jueves recibes 50 créditos.
+dsp_crazy_thursday_name,Jueves loco
+dsp_crazy_thursday_description,"El Economato siempre es saqueado los miércoles.\nCada jueves vienen un Perista de comida, un Perista de poca monta y un Perista a vender sus mercancías robadas."
 dsp_snake_oil_name,Aceite de serpiente
 dsp_snake_oil_description,Empiezas con 20 frascos de onírica de almidón; no cuentan como contrabando.
 dsp_charm_mushroom_name,Champiñón encantador
@@ -252,7 +252,7 @@ dsp_jane_smith_male_name,Juan Pérez
 dsp_jane_smith_name,María Pérez
 dsp_jane_smith_description,Todos los nombres aparecen como Juan Pérez / María Pérez.
 dsp_scav_drone_extra,Dron carroñero: has traído un poco de más.
-dsp_trust_fund_paid,Fundación benéfica Keystone: llegaron {0} créditos del jueves.
+dsp_crazy_thursday_burglary_log,"Jueves loco: el Economato fue saqueado el miércoles, {0} unidades de existencias robadas."
 dsp_share_cigarette_not_cig,Esta opción solo funciona con cigarrillos.
 dsp_share_cigarette_not_owned,Ese paquete no lo tienes en las manos.
 dsp_mutual_choice_name,Elección mutua

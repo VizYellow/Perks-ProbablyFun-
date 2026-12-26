@@ -241,8 +241,8 @@ dsp_guerrilla_outpost_slip_body,"Odin lowered his voice before leaving: within t
 dsp_service_professional_tooltip,Your vendetta will not bother you any more.
 dsp_scav_drone_name,Scavenger Drone
 dsp_scav_drone_description,"You have two extra pockets.\nAt the Dumping Grounds, compactable materials are pressed automatically, and your chance of getting junk while scavenging is halved. Auto-scavenging is off by default; enable it in the settings (it then runs every 5 seconds)."
-dsp_trust_fund_name,Keystone Foundation for Charity
-dsp_trust_fund_description,You get 50 credits every Thursday.
+dsp_crazy_thursday_name,Crazy Thursday
+dsp_crazy_thursday_description,"The Commissary is always robbed on Wednesday.\nEvery Thursday, a Food Thief, a Petty Thief and a Thief come to fence their stolen goods."
 dsp_snake_oil_name,Snake Oil
 dsp_snake_oil_description,Start with 20 bottles of starch dream dust. They do not count as contraband.
 dsp_charm_mushroom_name,Charming Mushroom
@@ -251,7 +251,7 @@ dsp_jane_smith_male_name,John Smith
 dsp_jane_smith_name,Jane Smith
 dsp_jane_smith_description,Every name shows as John Smith / Jane Smith.
 dsp_scav_drone_extra,Scavenger Drone: you brought a little extra back.
-dsp_trust_fund_paid,Keystone Foundation for Charity: {0} credits arrived for Thursday.
+dsp_crazy_thursday_burglary_log,"Crazy Thursday: the Commissary was robbed on Wednesday, {0} items of stock stolen."
 dsp_share_cigarette_not_cig,This option only works on cigarettes.
 dsp_share_cigarette_not_owned,That pack is not in your hands.
 dsp_mutual_choice_name,Mutual Choice

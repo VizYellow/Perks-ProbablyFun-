@@ -242,8 +242,8 @@ dsp_guerrilla_outpost_slip_body,Odin baixou a voz antes de sair: em dois a quatr
 dsp_service_professional_tooltip,Sua Vingança não vai mais te incomodar.
 dsp_scav_drone_name,Drone catador
 dsp_scav_drone_description,"Você tem dois bolsos extras.\nNo lixão, materiais compactáveis são prensados automaticamente e a chance de encontrar lixo ao coletar é reduzida pela metade. A coleta automática vem desligada por padrão; ative nas configurações (ela então roda a cada 5 segundos)."
-dsp_trust_fund_name,Fundação beneficente Keystone
-dsp_trust_fund_description,Toda quinta-feira você recebe 50 créditos.
+dsp_crazy_thursday_name,Quinta-feira maluca
+dsp_crazy_thursday_description,"A estação de rações é sempre assaltada na quarta-feira.\nToda quinta-feira, um ladrão de comida, um batedor de carteiras e um ladrão vêm vender seus produtos roubados."
 dsp_snake_oil_name,Óleo de cobra
 dsp_snake_oil_description,Começa com 20 frascos de pó de sonho de amido; eles não contam como contrabando.
 dsp_charm_mushroom_name,Cogumelo encantador
@@ -252,7 +252,7 @@ dsp_jane_smith_male_name,João da Silva
 dsp_jane_smith_name,Maria Silva
 dsp_jane_smith_description,Todos os nomes aparecem como João da Silva / Maria Silva.
 dsp_scav_drone_extra,Drone catador: você trouxe um pouco a mais.
-dsp_trust_fund_paid,Fundação beneficente Keystone: chegaram {0} créditos da quinta-feira.
+dsp_crazy_thursday_burglary_log,"Quinta-feira maluca: a estação de rações foi assaltada na quarta, {0} unidades de estoque roubadas."
 dsp_share_cigarette_not_cig,Esta opção só funciona com cigarros.
 dsp_share_cigarette_not_owned,Esse maço não está nas suas mãos.
 dsp_mutual_choice_name,Escolha Mútua

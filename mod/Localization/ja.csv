@@ -242,8 +242,8 @@ dsp_guerrilla_outpost_slip_body,オーディンは去り際に声を落とした
 dsp_service_professional_tooltip,仇敵はもうあなたを邪魔しない。
 dsp_scav_drone_name,廃品回収ドローン
 dsp_scav_drone_description,ポケットが2つ増える。\nゴミ捨て場では圧縮可能な素材が自動で圧縮され、探索でゴミを拾う確率が半分になる。自動探索は既定でオフ。設定でオンにすると5秒ごとに実行される。
-dsp_trust_fund_name,キーストーン慈善財団
-dsp_trust_fund_description,毎週木曜日に50クレジットを受け取る。
+dsp_crazy_thursday_name,狂気の木曜日
+dsp_crazy_thursday_description,配給所は毎週水曜日に必ず盗難に遭う。\n毎週木曜日、食品泥棒・コソ泥・泥棒が盗品を売りにやって来る。
 dsp_snake_oil_name,スネークオイル
 dsp_snake_oil_description,デンプン製のドリームダストを20本持って開始する。これらは密輸品として扱われない。
 dsp_charm_mushroom_name,魅惑キノコ
@@ -252,7 +252,7 @@ dsp_jane_smith_male_name,山田太郎
 dsp_jane_smith_name,山田花子
 dsp_jane_smith_description,すべての名前が山田太郎 / 山田花子と表示される。
 dsp_scav_drone_extra,廃品回収ドローン：余分に少し持ち帰った。
-dsp_trust_fund_paid,キーストーン慈善財団：木曜分の{0}クレジットが届いた。
+dsp_crazy_thursday_burglary_log,狂気の木曜日：水曜日に配給所が盗難に遭い、在庫が{0}個盗まれた。
 dsp_share_cigarette_not_cig,この選択肢は煙草にしか使えない。
 dsp_share_cigarette_not_owned,その煙草は手元にない。
 dsp_mutual_choice_name,相互選択

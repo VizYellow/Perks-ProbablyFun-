@@ -139,7 +139,7 @@ internal static readonly Dictionary<string, string[]> OfPerk = new Dictionary<st
     { "dsp_thousand_miles", new[] { "精打细算" } },
     { "dsp_tobacco_tax", new[] { "暗中交易/精打细算" } },
     { "dsp_tokyo_3", new[] { "旧世界/精打细算" } },
-    { "dsp_trust_fund", new[] { "精打细算" } },
+    { "dsp_crazy_thursday", new[] { "精打细算" } },
     { "dsp_universal_liquid", new[] { "口袋工厂" } },
     { "dsp_unlicensed", new[] { "暗中交易/精打细算" } },
     { "dsp_vampire", new[] { "旧世界/精打细算" } },

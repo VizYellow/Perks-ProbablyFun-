@@ -242,8 +242,8 @@ dsp_guerrilla_outpost_slip_body,"Odin a baissé la voix avant de partir : dans d
 dsp_service_professional_tooltip,Votre Vendetta ne vous dérangera plus.
 dsp_scav_drone_name,Drone de récupération
 dsp_scav_drone_description,"Vous disposez de deux poches supplémentaires.\nÀ la décharge, les matériaux compactables sont pressés automatiquement et vos chances de trouver des déchets en fouillant sont réduites de moitié. La fouille automatique est désactivée par défaut ; activez-la dans les réglages (elle tourne alors toutes les 5 secondes)."
-dsp_trust_fund_name,Fondation caritative Keystone
-dsp_trust_fund_description,"Chaque jeudi, vous recevez 50 crédits."
+dsp_crazy_thursday_name,Jeudi de folie
+dsp_crazy_thursday_description,"L'Intendance est toujours cambriolée le mercredi.\nChaque jeudi, un voleur de nourriture, une petite frappe et un voleur viennent écouler leur butin."
 dsp_snake_oil_name,Huile de serpent
 dsp_snake_oil_description,Vous commencez avec 20 flacons de Poussière onirique à base d'amidon ; ils ne comptent pas comme contrebande.
 dsp_charm_mushroom_name,Champignon charmeur
@@ -252,7 +252,7 @@ dsp_jane_smith_male_name,Jean Dupont
 dsp_jane_smith_name,Jeanne Dupont
 dsp_jane_smith_description,Tous les noms s'affichent comme Jean Dupont / Jeanne Dupont.
 dsp_scav_drone_extra,Drone de récupération : vous avez ramené un petit extra.
-dsp_trust_fund_paid,Fondation caritative Keystone : {0} crédits sont arrivés pour jeudi.
+dsp_crazy_thursday_burglary_log,"Jeudi de folie : l'Intendance a été cambriolée mercredi, {0} unités de stock volées."
 dsp_share_cigarette_not_cig,Cette option ne fonctionne que sur les cigarettes.
 dsp_share_cigarette_not_owned,Ce paquet n'est pas dans vos mains.
 dsp_mutual_choice_name,Choix mutuel

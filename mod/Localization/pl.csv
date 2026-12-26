@@ -242,8 +242,8 @@ dsp_guerrilla_outpost_slip_body,Odin ściszył głos przed wyjściem: w ciągu d
 dsp_service_professional_tooltip,Wendeta nie będzie ci już przeszkadzać.
 dsp_scav_drone_name,Dron złomiarz
 dsp_scav_drone_description,"Masz dwie dodatkowe kieszenie.\nNa wysypisku materiały nadające się do prasowania są prasowane automatycznie, a szansa na znalezienie śmieci podczas przeszukiwania spada o połowę. Automatyczne przeszukiwanie jest domyślnie wyłączone; włącz je w ustawieniach (wtedy działa co 5 sekund)."
-dsp_trust_fund_name,Fundacja charytatywna Keystone
-dsp_trust_fund_description,W każdy czwartek otrzymujesz 50 kredytów.
+dsp_crazy_thursday_name,Szalony czwartek
+dsp_crazy_thursday_description,"Kantyna jest zawsze okradana w środę.\nW każdy czwartek złodziej jedzenia, złodziejaszek i złodziej przychodzą sprzedać skradzione towary."
 dsp_snake_oil_name,Olej wężowy
 dsp_snake_oil_description,Zaczynasz z 20 butelkami skrobiowego Proszku Snów; nie liczą się jako kontrabanda.
 dsp_charm_mushroom_name,Czarujący grzyb
@@ -252,7 +252,7 @@ dsp_jane_smith_male_name,Jan Kowalski
 dsp_jane_smith_name,Anna Kowalska
 dsp_jane_smith_description,Wszystkie imiona wyświetlają się jako Jan Kowalski / Anna Kowalska.
 dsp_scav_drone_extra,Dron złomiarz: przyniosłeś trochę więcej.
-dsp_trust_fund_paid,Fundacja charytatywna Keystone: przyszło {0} kredytów za czwartek.
+dsp_crazy_thursday_burglary_log,"Szalony czwartek: w środę okradziono Kantynę, skradziono {0} sztuk zapasów."
 dsp_share_cigarette_not_cig,Ta opcja działa tylko na papierosy.
 dsp_share_cigarette_not_owned,Tej paczki nie masz w rękach.
 dsp_mutual_choice_name,Wzajemny wybór

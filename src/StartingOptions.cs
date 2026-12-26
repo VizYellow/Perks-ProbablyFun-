@@ -152,7 +152,7 @@ namespace TraitsProbablyFun
         public const string PerkMagicianPiper = "dsp_magician_piper";     // 魔笛手 -2（绿，每带一只老鼠多拾荒一次；暗格带喂食机+屠宰机）
         public const string PerkCarelessTutor = "dsp_careless_tutor";     // 粗心的导师 1（负面：收不到报纸、事件不上日历）
 
-        public const string PerkTrustFund = "dsp_trust_fund";                // 信托 -1（绿，每周四 +50）
+        public const string PerkCrazyThursday = "dsp_crazy_thursday";        // 疯狂星期四 -1（绿：周三配给站必遭窃；周四食物窃贼/扒手/小偷来销赃）
         public const string PerkSnakeOil = "dsp_snake_oil";                 // 蛇油 0（绿，开局 20 瓶淀粉级梦尘）
         public const string PerkCharmMushroom = "dsp_charm_mushroom";        // 魅惑菇 0（蘑菇算食物）
         public const string PerkJaneSmith = "dsp_jane_smith";                // 张娟 +1（红，所有人名字变张伟/张娟）
@@ -244,7 +244,7 @@ namespace TraitsProbablyFun
             PerkHeroHistory, PerkGatheringStorm, PerkFormerGeologist, PerkFruitBattery,
             PerkProhibition, PerkTobaccoTax, PerkBloodDonor, PerkForceOpen, PerkVendetta,
             PerkGuerrillaOutpost,
-            PerkScavDrone, PerkTrustFund, PerkNewspaperStand, PerkWatermelonMerge, PerkHydroQuestion, PerkPoetAdmirer, PerkMagicianPiper, PerkCarelessTutor, PerkSnakeOil, PerkCharmMushroom, PerkJaneSmith,
+            PerkScavDrone, PerkCrazyThursday, PerkNewspaperStand, PerkWatermelonMerge, PerkHydroQuestion, PerkPoetAdmirer, PerkMagicianPiper, PerkCarelessTutor, PerkSnakeOil, PerkCharmMushroom, PerkJaneSmith,
             PerkAlcoholSmooth,
             PerkAroundWorld80,
             PerkUniversalLiquid,
@@ -665,8 +665,8 @@ namespace TraitsProbablyFun
             AddPerk(PerkTheyreMillions, 3, StartingPerk.StartingPerkType.NEUTRAL);
             // 拾荒无人机：-1 绿（夜间行动多两只手，拾荒垃圾概率下降）
             AddPerk(PerkScavDrone, 1, StartingPerk.StartingPerkType.POSITIVE);
-            // 信托：-1 绿（每周四 +50 信用点）
-            AddPerk(PerkTrustFund, 1, StartingPerk.StartingPerkType.POSITIVE);
+            // 疯狂星期四：-1 绿（周三配给站必遭窃；周四食物窃贼/扒手/小偷来销赃）—— 替换掉旧的信托基金
+            AddPerk(PerkCrazyThursday, 1, StartingPerk.StartingPerkType.POSITIVE);
             // 蛇油：0 点、绿特质（开局 20 瓶淀粉级梦尘）
             AddPerk(PerkSnakeOil, 0, StartingPerk.StartingPerkType.POSITIVE);
             // 魅惑菇：0 中性（蘑菇具有食物属性）
@@ -980,7 +980,7 @@ namespace TraitsProbablyFun
             if (Has(PerkHydroQuestion)) HydroQuestion.EnsureSlotsAtStart("新开档");   // 水管水培：开局就发说明书（之后不再补发）
             // 拾荒无人机：夜间多两个口袋 —— 特质此刻一定已生效，判一次就定（新局走这里，读档走 OnGameLoadedLate）
             ScavDronePockets.OnGameReady();
-                // 拾荒无人机 / 信托 / 魅惑菇 / 张娟 都是纯 Harmony 钩子，无需开局发货
+                // 拾荒无人机 / 疯狂星期四 / 魅惑菇 / 张娟 都是纯 Harmony 钩子，无需开局发货
                 if (Has(PerkRatInfestation)) RatInfestation.EnsureSetup();
             // 仇家：夜间服务里挂「专业人士」（花钱移除特质）
             if (Has(PerkVendetta)) Vendetta.EnsureSetup();

@@ -242,8 +242,8 @@ dsp_guerrilla_outpost_slip_body,Odin ha abbassato la voce prima di andarsene: en
 dsp_service_professional_tooltip,La tua Vendetta non ti darà più fastidio.
 dsp_scav_drone_name,Drone spazzino
 dsp_scav_drone_description,Hai due tasche in più.\nAlla discarica i materiali compattabili vengono pressati automaticamente e la probabilità di trovare spazzatura durante la ricerca è dimezzata. La ricerca automatica è disattivata per impostazione predefinita; attivala nelle impostazioni (poi gira ogni 5 secondi).
-dsp_trust_fund_name,Fondazione benefica Keystone
-dsp_trust_fund_description,Ogni giovedì ricevi 50 crediti.
+dsp_crazy_thursday_name,Giovedì folle
+dsp_crazy_thursday_description,"La stazione dei razionamenti viene sempre svaligiata il mercoledì.\nOgni giovedì un ladro di cibo, un borseggiatore e un ladro vengono a piazzare la refurtiva."
 dsp_snake_oil_name,Olio di serpente
 dsp_snake_oil_description,Inizi con 20 flaconi di polvere di sogno all'amido; non contano come contrabbando.
 dsp_charm_mushroom_name,Fungo ammaliatore
@@ -252,7 +252,7 @@ dsp_jane_smith_male_name,Mario Rossi
 dsp_jane_smith_name,Maria Rossi
 dsp_jane_smith_description,Tutti i nomi appaiono come Mario Rossi / Maria Rossi.
 dsp_scav_drone_extra,Drone spazzino: hai portato a casa qualcosa in più.
-dsp_trust_fund_paid,Fondazione benefica Keystone: arrivati {0} crediti per giovedì.
+dsp_crazy_thursday_burglary_log,"Giovedì folle: la stazione dei razionamenti è stata svaligiata mercoledì, {0} unità di scorte rubate."
 dsp_share_cigarette_not_cig,Questa opzione funziona solo con le sigarette.
 dsp_share_cigarette_not_owned,Quel pacchetto non è nelle tue mani.
 dsp_mutual_choice_name,Scelta reciproca

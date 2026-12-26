@@ -242,8 +242,8 @@ dsp_guerrilla_outpost_slip_body,오딘은 떠나기 전 목소리를 낮췄습�
 dsp_service_professional_tooltip,원한이 더 이상 당신을 괴롭히지 않습니다.
 dsp_scav_drone_name,고물 수집 드론
 dsp_scav_drone_description,"주머니가 두 개 더 많습니다.\n쓰레기장에서는 압축 가능한 재료가 자동으로 압축되고, 탐색할 때 쓰레기를 얻을 확률이 절반이 됩니다. 자동 수집은 기본적으로 꺼져 있으며 설정에서 켜면 5초마다 실행됩니다."
-dsp_trust_fund_name,키스톤 자선 재단
-dsp_trust_fund_description,매주 목요일에 50 크레딧을 받습니다.
+dsp_crazy_thursday_name,미친 목요일
+dsp_crazy_thursday_description,"배급소는 매주 수요일마다 반드시 도난을 당합니다.\n매주 목요일, 음식 도둑·소매치기·도둑이 장물을 팔러 옵니다."
 dsp_snake_oil_name,뱀기름
 dsp_snake_oil_description,전분 계열 드림 더스트 20병을 가지고 시작합니다. 이들은 밀수품으로 취급되지 않습니다.
 dsp_charm_mushroom_name,매혹 버섯
@@ -252,7 +252,7 @@ dsp_jane_smith_male_name,홍길동
 dsp_jane_smith_name,홍길순
 dsp_jane_smith_description,모든 이름이 홍길동 / 홍길순으로 표시됩니다.
 dsp_scav_drone_extra,고물 수집 드론: 조금 더 챙겨 왔습니다.
-dsp_trust_fund_paid,키스톤 자선 재단: 목요일 몫 {0} 크레딧이 도착했다.
+dsp_crazy_thursday_burglary_log,미친 목요일: 수요일에 배급소가 도난당해 재고 {0}개를 도둑맞았습니다.
 dsp_share_cigarette_not_cig,이 선택지는 담배에만 쓸 수 있습니다.
 dsp_share_cigarette_not_owned,그 담배는 지금 손에 없습니다.
 dsp_mutual_choice_name,상호 선택

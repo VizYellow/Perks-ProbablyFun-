@@ -209,7 +209,7 @@ namespace TraitsProbablyFun
             "dsp_share_cigarette", "dsp_shawshank", "dsp_silvertongue", "dsp_smelting", "dsp_snack_addiction", "dsp_snake_oil",
             "dsp_speculator", "dsp_stable_partnership", "dsp_strict_crackdown", "dsp_summon_anytime", "dsp_parish_priest",
             "dsp_tacit_understanding", "dsp_tainted_witness",
-            "dsp_theyre_millions", "dsp_thousand_miles", "dsp_tobacco_tax", "dsp_tokyo_3", "dsp_trust_fund", "dsp_universal_liquid",
+            "dsp_theyre_millions", "dsp_thousand_miles", "dsp_tobacco_tax", "dsp_tokyo_3", "dsp_crazy_thursday", "dsp_universal_liquid",
             "dsp_unlicensed", "dsp_vampire", "dsp_vendetta", "dsp_wall_expansion", "dsp_wanderlust", "dsp_water_vending",
             "dsp_watermelon_merge", "dsp_wild_favor", "dsp_wild_lover", "dsp_wild_ration", "dsp_zero_cost",
             "agoraphobia", "alcohol_addiction", "alert", "ascetic", "awful_negotiator", "banned_commissary",
