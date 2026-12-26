@@ -97,6 +97,7 @@ namespace TraitsProbablyFun
                 RegisterDialogFuncs(reason);
                 RegisterCourierFactories(reason);
                 ApplyOpeningCooldownsOnce(reason);
+                MarkFirstMeetingsSkipped(reason);
             }
             catch (Exception e)
             {
@@ -913,6 +914,9 @@ namespace TraitsProbablyFun
                     }
                     data.liNextVisit = 1;                                    // 第 1 次（supply）
                     data.liNextVisitDay = StoreStation.Instance.dayCounter + 1;
+                    // 2026-12-26：跳过原版 wanted6 初见面 → 补上「已经见过他」的账，
+                    //   否则随机通缉池以后还会再抽到他（玩家 Cheeray：拿完配方第 15 天又「初次见面」）。
+                    MarkWantedMet("wanted6", reason);
                     ModData.SetBool(key, true);
                     DiagSwitch.Log(Plugin.LogTag + " 李北文：首次叫货 → 已安排个人剧情（次日，" + reason + "）");
                 }
@@ -930,30 +934,136 @@ namespace TraitsProbablyFun
                         DiagSwitch.Log(Plugin.LogTag + " 屠夫：原版剧情已在进行中（butcherMetDay=" + metDay + "）→ 不重播，只标记");
                         return;
                     }
-                    // ⚠ owner 2026-12-13：「如果没有相关特质的话，屠夫应该也是次日达」。
-                    //   以前这里是 `mgr.AddNextClient(CreateWanted2())`（= clientStack.Insert(0)），
-                    //   所以屠夫的个人剧情**当天就插队上门**，跟「电话叫来 → 次日达」的节奏不一致。
-                    //   现在：
-                    //     · 有「随叫随到」（`dsp_summon_anytime`）⇒ 保持立刻上门；
-                    //     · 没有 ⇒ 走原版未来队列 `QueueFuturClient("wanted2", 1)`（次日），
-                    //       "wanted2" 在原版 `StoreClientListDict.storeClientDict` 里已注册（CreateWanted2），
-                    //       所以明天由原版自己把人送来，不用我们造对象。
-                    if (SummonAnytime.Active)
+                    // 2026-12-26 owner：「自媒体商家开局后，那 4 位初始角色中有本身有剧情的三位，
+                    //   第一次见面事件都要跳过 —— 视为第一次见面已通过并成功（成功结识），而不是失败的第一次见面。」
+                    //   原来这里是把原版 `wanted2`（通缉犯「初次见面」）排进队列。
+                    //   现在不再排初见，直接落「成功结识」的原版状态：
+                    //     · `butcherMetDay` = 今天 —— 原版 CreateWanted2 的主对话一开始就写这个字段
+                    //        (StoreClientListWanted.cs:147-150)；之后 `CanButcherReturn` 按
+                    //        (day - butcherMetDay) % 7 == 0 让他回访卖肉，剧情继续。
+                    //     · `arrestedClients` 加 "wanted2" —— 原版通缉犯到场时 `OnCriminalVisit` 记的账，
+                    //        随机通缉池 `GetRandomValidWantedClient` 因此不再抽屠夫。
+                    if (d != null && d.butcherMetDay < 0)
                     {
-                        mgr.AddNextClient(StoreClientListWanted.CreateWanted2());
-                        DiagSwitch.Log(Plugin.LogTag + " 屠夫：首次到场 → 已排入个人剧情（随叫随到 → 立刻上门）");
+                        d.butcherMetDay = StoreStation.Instance.dayCounter;
                     }
-                    else
-                    {
-                        store.QueueFuturClient("wanted2", 1);
-                        DiagSwitch.Log(Plugin.LogTag + " 屠夫：首次到场 → 已排入个人剧情（次日达）");
-                    }
+                    MarkWantedMet("wanted2", reason);
                     ModData.SetBool(key, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 屠夫：首次到场 → 已按「成功结识」落账"
+                              + "（butcherMetDay=" + (d != null ? d.butcherMetDay : -999)
+                              + "，不再排 wanted2 初见；7 天后原版照常回访）");
                 }
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 经销商供货商：触发个人剧情失败 " + e.Message);
+            }
+        }
+
+        // ---------------------------------------------------------------- 跳过初见 / 视为成功结识
+        //
+        // 2026-12-26 owner：自媒体商家开局后，4 位初始角色里「本身有剧情」的 3 位 —— 屠夫 / 李北文 /
+        // 乔治奥 —— 的**第一次见面事件**都要跳过，视为第一次见面已经通过并且成功了（成功结识），
+        // 而不是失败的第一次见面。玩家 Cheeray 报：开局订购李北文 → 跑完剧情拿到配方后，第 15 天
+        // 他又以「通缉犯初次见面」的形式出现。
+        //
+        // 原版这三位的初见：
+        //   · 屠夫   wanted2  = CreateWanted2；主对话一开始就把 `storeClientData.butcherMetDay` 记成当天
+        //   · 李北文 wanted6  = CreateWanted6；离开时 ScheduleLiVisit(1,3) 进 supply→finale
+        //   · 乔治奥 georgio1 = CreateGeorgioIntro；`StorylineSchedule.StartDay("georgio")` 当天由
+        //                       `StoreClientManager.CheckStoryLineGeorgio()` 无条件 AddClient
+        //
+        // 原版「这个通缉犯已经被见过」的账 = `storeClientManager.arrestedClients`：
+        //   · 通缉犯**到场**时 `PlayerStore.OnCriminalVisit` 执行 `arrestedClients.Add(identifier)`；
+        //   · `StoreClientManager.GetRandomValidWantedClient` 随后把 arrestedClients 里的 id 从
+        //     possibleRandomWantedClient 里 RemoveAll 掉 —— 随机通缉池就不会再抽到他。
+        // 我们跳过了初见、没走 OnCriminalVisit → 这条账没落 → 随机通缉池以后还能抽到他们。
+        // （屠夫 / 李北文被抽到的就是 wanted2 / wanted6 的「通缉犯初次见面」。）
+        //
+        // 所以：● 开局就把 wanted2 / wanted6 记进 arrestedClients（随机通缉池此后永远不抽他们）；
+        //       ● 屠夫首次订货到场时，直接把 butcherMetDay 记成当天（= 原版 wanted2 成功对话后的状态，
+        //         之后 CanButcherReturn 每 7 天让他回访卖肉，剧情照常继续）；
+        //       ● 李北文仍走现有的 liNextVisit=1（次日 supply）直接进后续剧情（同时补 arrestedClients 账）；
+        //       ● 乔治奥：`SkipGeorgioIntroPatch` 拦掉 georgio1 这个初见事件（后续日锚事件照旧）。
+        private const string FirstMeetSkipKey = "dsp_supplier_first_meet_skipped";
+
+        /// <summary>把一位通缉犯记进原版「已见过」名单（arrestedClients）。返回是否新增。</summary>
+        private static bool AddArrestedClient(string posterId)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var mgr = store != null ? store.storeClientManager : null;
+                if (mgr == null) return false;
+                if (mgr.arrestedClients == null) mgr.arrestedClients = new List<string>();
+                if (mgr.arrestedClients.Contains(posterId)) return false;
+                mgr.arrestedClients.Add(posterId);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：记「已结识」失败 " + posterId + "：" + e.Message);
+                return false;
+            }
+        }
+
+        private static void MarkWantedMet(string posterId, string reason)
+        {
+            if (AddArrestedClient(posterId))
+            {
+                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：跳过 " + posterId
+                          + " 初见 → 已记「成功结识」（arrestedClients；" + reason + "）");
+            }
+        }
+
+        /// <summary>
+        /// 开局/读档/开门都会走 EnsureRegistered —— 由此把 wanted2 / wanted6 的「已见过」账补上。
+        /// 幂等，只记一次日志。对「已经跑过李北文剧情的老档」同样生效（修 Cheeray 的第 15 天重复初见）。
+        /// </summary>
+        private static void MarkFirstMeetingsSkipped(string reason)
+        {
+            if (!Active) return;
+            try
+            {
+                bool a = AddArrestedClient("wanted2");
+                bool b = AddArrestedClient("wanted6");
+                if ((a || b) && !ModData.GetBool(FirstMeetSkipKey, false))
+                {
+                    ModData.SetBool(FirstMeetSkipKey, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：自媒体商家开局 → 跳过屠夫/李北文初见"
+                              + "（arrestedClients 补 wanted2/wanted6，随机通缉池不再抽；" + reason + "）");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：补「已见过」账失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 乔治奥的初见事件：原版 `CheckStoryLineGeorgio()` 在 `StartDay("georgio")` 当天
+        /// 无条件 `AddClient(CreateGeorgioIntro())`（identifier = "georgio1"）。
+        /// 自媒体商家开局后 player 已经通过电话/订货「结识」了他 → 这个初见跳过（视为成功结识）；
+        /// 后续 day anchor 事件（georgio1_1 等）不受影响，照原版日程来。
+        /// </summary>
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.AddClient))]
+        internal static class SkipGeorgioIntroPatch
+        {
+            private static bool Prefix(StoreClient storeClient)
+            {
+                try
+                {
+                    if (!Active || storeClient == null) return true;
+                    if (!string.Equals(storeClient.identifier, "georgio1", StringComparison.Ordinal)) return true;
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：自媒体商家开局已结识乔治奥 → "
+                              + "跳过原版初见事件 georgio1（后续剧情照旧）");
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 经销商供货商：跳过乔治奥初见失败 " + e.Message);
+                    return true;
+                }
             }
         }
 
