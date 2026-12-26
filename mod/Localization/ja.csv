@@ -361,7 +361,7 @@ dsp_phone_bill_half_2,残りの半分だ。
 dsp_buddy_end_choice_yes,いいよ、俺が開ける。
 dsp_buddy_end_choice_no,なんで俺が開けるんだ？
 dsp_hawaii_training_name,ハワイで学んだこと
-dsp_hawaii_training_description,開始時にパークポイント合計-2のランダムなパークを3つ獲得する。\nTraits: Probably Fun 以外のパークが優先される。
+dsp_hawaii_training_description,開始時に特性ポイント合計-2のランダムな特性を3つ獲得する。\nPerks: Probably Fun 以外の特性が優先される。
 dsp_hawaii_announce,ハワイで学んだこと：{0}を獲得
 dsp_paid_training_name,有料研修
 dsp_paid_training_description,開始時のパーク枠上限が3つ増える。開始時に648クレジットの進学前ローンを負う。\nスポンサーの広告により、このパークはポジティブとして表示される。
@@ -605,7 +605,7 @@ dsp_quit_gambling_description,くじの内容を削除する。\n幸運を5獲�
 dsp_curator_name,キュレーター
 dsp_curator_description,ショーケースが1行1列増える。\n看板とショーケースに引き寄せられた客の予算と商品が25%増える。
 dsp_kick_the_monkey_name,猿を蹴る
-dsp_kick_the_monkey_description,ネガティブな特性が1つ外れるたびに、ワイルドの好感度100と取引ボーナス1%（最大5%）を獲得する。
+dsp_kick_the_monkey_description,特性が1つ外れるたびに、ワイルドの好感度100を獲得する。ネガティブな特性なら、取引ボーナス1%（最大5%）も獲得する。
 dsp_ration_courier_hello,今週の食料配給が届きました。残りの配給枠は{0}です。いくつ買いますか？
 dsp_ration_courier_again,まだ必要ですか？残りの配給枠は{0}です。
 dsp_ration_choice_none,要らない
@@ -703,5 +703,5 @@ dsp_pipeline_description,"ボロボロの収納コーディネーター1個と�
 dsp_the_defect_name,故障マシン
 dsp_the_defect_description,"ボロボロの品質モジュール・効率モジュール・性能モジュールを各1個、いずれも「学習アルゴリズム」付きで持って開始する。"
 dsp_parish_priest_name,街の司祭
-dsp_parish_priest_description,食べ物を右クリックして下層世界の住民に施しをし、カロリーに応じて評判を得る。\n下層世界の評判特典の効果が2倍になる。\n下層世界の評判1ポイントごとに、毎日ワイルドの好感度を1獲得する。
+dsp_parish_priest_description,食べ物を右クリックして下層世界の住民に施しをし、カロリーに応じて評判を得る。\n下層世界の評判特典の効果が2倍になる。下層世界の評判1ポイントごとに、毎日ワイルドの好感度を1獲得する。
 dsp_parish_priest_menu,施しをする

@@ -361,7 +361,7 @@ dsp_phone_bill_half_2,Ecco l'altra metà.
 dsp_buddy_end_choice_yes,"Va bene, lo apro io."
 dsp_buddy_end_choice_no,E perché dovrei essere io?
 dsp_hawaii_training_name,Quello che ho imparato alle Hawaii
-dsp_hawaii_training_description,Inizi con 3 tratti casuali il cui costo totale è -2.\nVengono preferiti i tratti non di Traits: Probably Fun.
+dsp_hawaii_training_description,Inizi con 3 tratti casuali il cui costo totale è -2.\nVengono preferiti i tratti non di Perks: Probably Fun.
 dsp_hawaii_announce,Quello che ho imparato alle Hawaii: hai ottenuto {0}
 dsp_paid_training_name,Formazione a pagamento
 dsp_paid_training_description,"Il limite degli slot dei tratti iniziali aumenta di 3. Inizi con un prestito pre-studio di 648 crediti.\nGrazie alla pubblicità dello sponsor, questo tratto viene mostrato come positivo."
@@ -598,7 +598,7 @@ dsp_quit_gambling_description,Rimuove il contenuto della lotteria.\nOttieni 5 di
 dsp_curator_name,Curatore
 dsp_curator_description,La vetrina guadagna una riga e una colonna in più.\nI clienti attratti da insegne e dalla vetrina hanno il 25% in più di budget e merci.
 dsp_kick_the_monkey_name,Scacciare la scimmia
-dsp_kick_the_monkey_description,"Ogni volta che un tratto negativo viene rimosso, ottieni 100 di favore di Wilde e un 1% di bonus commerciale (massimo 5%)."
+dsp_kick_the_monkey_description,"Ogni volta che un tratto viene rimosso, ottieni 100 di favore di Wilde. Se è un tratto negativo, ottieni un 1% di bonus commerciale (massimo 5%)."
 dsp_ration_courier_hello,La razione di cibo di questa settimana è arrivata. Ti restano {0} di quota. Quanto vuoi comprare?
 dsp_ration_courier_again,Altro? Ti restano ancora {0} di quota.
 dsp_ration_choice_none,"No, grazie"
@@ -696,5 +696,5 @@ dsp_pipeline_description,"Inizi con un Coordinatore di stoccaggio malandato e tr
 dsp_the_defect_name,Il difetto
 dsp_the_defect_description,"Inizi con un Modulo di qualità, un Modulo di efficienza e un Modulo di prestazioni malandati, ciascuno con l'effetto «Algoritmo di apprendimento»."
 dsp_parish_priest_name,Parroco di quartiere
-dsp_parish_priest_description,"Clic destro sul cibo per fare l'elemosina ai cittadini della Zona Bassa, guadagnando reputazione in base alle calorie.\nRaddoppia gli effetti dei privilegi di reputazione della Zona Bassa.\nOgni punto di reputazione della Zona Bassa dà 1 Favore di Wild al giorno."
+dsp_parish_priest_description,"Clic destro sul cibo per fare l'elemosina ai cittadini della Zona Bassa, guadagnando reputazione in base alle calorie.\nRaddoppia gli effetti dei privilegi di reputazione della Zona Bassa. Ogni punto di reputazione della Zona Bassa dà 1 Favore di Wild al giorno."
 dsp_parish_priest_menu,Fai l'elemosina

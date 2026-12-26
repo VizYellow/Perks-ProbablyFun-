@@ -360,7 +360,7 @@ dsp_phone_bill_half_2,这是剩下的一半。
 dsp_buddy_end_choice_yes,行啊，我来开。
 dsp_buddy_end_choice_no,凭什么是我开？
 dsp_hawaii_training_name,在夏威夷学的
-dsp_hawaii_training_description,开局获得3个随机特性，它们的特性点数总和为-2。\n优先获得不属于本模组的特性。
+dsp_hawaii_training_description,开局时获得3个随机特质，它们的特性点数总和为-2。\n优先获得不属于更多特质：可能是神人的特质。
 dsp_hawaii_announce,在夏威夷学的：获得 {0}
 dsp_paid_training_name,付费深造
 dsp_paid_training_description,初始特性槽位上限增加3个。开局获得648信用点学前贷。\n由于赞助商的广告，本特性显示为正面特性。
@@ -542,7 +542,7 @@ dsp_addict_description,只要特性点数不低于-3，你就可以开始游戏�
 dsp_lagging_market_name,迟滞市场
 dsp_lagging_market_description,事件多持续一天。\n事件在首日只会产生一半效果。
 dsp_keen_nose_name,敏锐嗅觉
-dsp_keen_nose_description,正在生效的每个事件提供2%交易收益。开局获得半瓶“同步”神经活性香水。
+dsp_keen_nose_description,每个生效中的事件提供2%交易奖励。开局获得半瓶“同步”神经活性香水。
 dsp_money_laundering_name,洗钱
 dsp_money_laundering_description,在夜间服务中花费信用点会消除等额犯罪嫌疑度。\n作为一项夜间服务，你可以花费15信用点（随时间增加）来获得两倍的王尔德的恩惠。
 dsp_perk_tab_all,全部
@@ -596,7 +596,7 @@ dsp_quit_gambling_description,移除彩票内容。\n获得5点幸运。
 dsp_curator_name,策展人
 dsp_curator_description,展示柜额外增加一行一列。\n霓虹灯牌和展示柜吸引的顾客预算和货物增加25%。
 dsp_kick_the_monkey_name,康复
-dsp_kick_the_monkey_description,每当一个负面特性被移除，获得100点王尔德的恩惠和1%交易收益（最多5%）。
+dsp_kick_the_monkey_description,每当一个特质被移除，获得100点王尔德的恩惠。如果是负面特质，获得1%交易奖励（最多5%）。
 dsp_ration_courier_hello,这周的食品配给到了，您还有{0}食品配额。请问你要购买多少？
 dsp_ration_courier_again,还有需要吗？您还有{0}食品配额。
 dsp_ration_choice_none,不用了
@@ -694,5 +694,5 @@ dsp_pipeline_description,"开局获得破旧的储物协调器和三对破旧的
 dsp_the_defect_name,故障机器
 dsp_the_defect_description,"开局获得带「自学习算法」的破旧质量模组、效率模组、性能模组各一件。"
 dsp_parish_priest_name,街区神父
-dsp_parish_priest_description,右键食物可以对下层区民众施赈，根据食物的热量获得声望。\n下层区声望特权效果的翻倍。\n每点下层区声望每日提供1点王尔德的恩惠。
+dsp_parish_priest_description,右键食物以对下层区民众施赈，根据食物的热量获得声望。\n下层区声望特权效果翻倍。每点下层区声望每日提供1点王尔德的恩惠。
 dsp_parish_priest_menu,施赈

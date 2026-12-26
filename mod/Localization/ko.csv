@@ -361,7 +361,7 @@ dsp_phone_bill_half_2,나머지 절반이다.
 dsp_buddy_end_choice_yes,"좋아, 내가 열지."
 dsp_buddy_end_choice_no,왜 내가 열어야 해?
 dsp_hawaii_training_name,하와이에서 배운 것
-dsp_hawaii_training_description,시작 시 특성 포인트 합계가 -2인 무작위 특성 3개를 얻습니다.\nTraits: Probably Fun 이외의 특성이 우선됩니다.
+dsp_hawaii_training_description,시작 시 특성 포인트 합계가 -2인 무작위 특성 3개를 얻습니다.\nPerks: Probably Fun 이외의 특성이 우선됩니다.
 dsp_hawaii_announce,하와이에서 배운 것: {0} 습득
 dsp_paid_training_name,유료 진학
 dsp_paid_training_description,시작 특성 슬롯 상한이 3개 늘어납니다. 시작 시 648 크레딧의 진학 전 대출을 집니다.\n후원사의 광고 덕분에 이 특성은 긍정 특성으로 표시됩니다.
@@ -605,7 +605,7 @@ dsp_quit_gambling_description,복권 콘텐츠를 제거합니다.\n행운을 5 
 dsp_curator_name,큐레이터
 dsp_curator_description,진열장이 한 행과 한 열 더 늘어납니다.\n간판과 진열장이 끌어들인 손님의 예산과 상품이 25% 증가합니다.
 dsp_kick_the_monkey_name,원숭이 걷어차기
-dsp_kick_the_monkey_description,부정 특성이 하나 제거될 때마다 와일드의 호의 100과 거래 보너스 1%를 얻습니다(최대 5%).
+dsp_kick_the_monkey_description,특성이 하나 제거될 때마다 와일드의 호의 100을 얻습니다. 부정 특성이면 거래 보너스 1%도 얻습니다(최대 5%).
 dsp_ration_courier_hello,이번 주 식품 배급이 도착했습니다. 남은 식품 할당량은 {0}입니다. 얼마나 구매하시겠습니까?
 dsp_ration_courier_again,더 필요하신가요? 남은 식품 할당량은 {0}입니다.
 dsp_ration_choice_none,필요 없습니다
@@ -703,5 +703,5 @@ dsp_pipeline_description,"낡은 수납 코디네이터 1개와 낡은 투입 �
 dsp_the_defect_name,결함 기계
 dsp_the_defect_description,"낡은 품질 모듈·효율 모듈·성능 모듈을 각 1개씩, 모두 「학습 알고리즘」 효과가 붙은 상태로 가지고 시작합니다."
 dsp_parish_priest_name,동네 신부
-dsp_parish_priest_description,음식을 우클릭해 하층구 주민에게 시주하면 칼로리에 따라 평판을 얻습니다.\n하층구 평판 특권 효과가 2배가 됩니다.\n하층구 평판 1점당 매일 와일드의 호감도 1을 얻습니다.
+dsp_parish_priest_description,음식을 우클릭해 하층구 주민에게 시주하면 칼로리에 따라 평판을 얻습니다.\n하층구 평판 특권 효과가 2배가 됩니다. 하층구 평판 1점당 매일 와일드의 호감도 1을 얻습니다.
 dsp_parish_priest_menu,시주하기

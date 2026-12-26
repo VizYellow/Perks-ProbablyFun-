@@ -361,7 +361,7 @@ dsp_phone_bill_half_2,Aquí está la otra mitad.
 dsp_buddy_end_choice_yes,"Vale, lo abro yo."
 dsp_buddy_end_choice_no,¿Y por qué yo?
 dsp_hawaii_training_name,Lo que aprendí en Hawái
-dsp_hawaii_training_description,Empiezas con 3 rasgos aleatorios cuyo coste total es -2.\nSe prefieren los rasgos que no son de Traits: Probably Fun.
+dsp_hawaii_training_description,Empiezas con 3 rasgos aleatorios cuyo coste total es -2.\nSe prefieren los rasgos que no son de Perks: Probably Fun.
 dsp_hawaii_announce,Lo que aprendí en Hawái: has obtenido {0}
 dsp_paid_training_name,Formación de pago
 dsp_paid_training_description,"Tu límite de espacios de rasgo inicial aumenta en 3. Empiezas con un préstamo pre-estudios de 648 créditos.\nGracias a la publicidad del patrocinador, este rasgo se muestra como positivo."
@@ -551,7 +551,7 @@ dsp_addict_description,"Mientras tus puntos de rasgo no bajen de -3, puedes empe
 dsp_lagging_market_name,Mercado rezagado
 dsp_lagging_market_description,Los eventos duran un día más.\nLos eventos solo producen la mitad de su efecto el primer día.
 dsp_keen_nose_name,Olfato fino
-dsp_keen_nose_description,Cada evento activo otorga un 2 % de bonificación comercial. Empiezas con medio frasco de Perfume neuroactivador SYNC.
+dsp_keen_nose_description,Cada evento activo otorga un 2% de bonificación comercial. Empiezas con medio frasco de Perfume neuroactivador SYNC.
 dsp_money_laundering_name,Blanqueo de dinero
 dsp_money_laundering_description,"Los créditos gastados en servicios nocturnos eliminan la misma cantidad de sospecha criminal.\nComo servicio nocturno, puedes gastar 15 créditos (aumenta con el tiempo) para obtener el doble en Favor de Wild."
 dsp_perk_tab_all,Todos
@@ -605,7 +605,7 @@ dsp_quit_gambling_description,Elimina el contenido de lotería.\nGanas 5 de suer
 dsp_curator_name,Curador
 dsp_curator_description,El expositor gana una fila y una columna adicionales.\nLos clientes atraídos por los letreros y por el expositor tienen un 25% más de presupuesto y mercancías.
 dsp_kick_the_monkey_name,Dejar el mono
-dsp_kick_the_monkey_description,"Siempre que se elimine un rasgo negativo, ganas 100 de Favor de Wild y un 1% de bonificación comercial (máximo 5%)."
+dsp_kick_the_monkey_description,"Siempre que se elimine un rasgo, ganas 100 de Favor de Wild. Si es un rasgo negativo, ganas un 1% de bonificación comercial (máximo 5%)."
 dsp_ration_courier_hello,La ración de comida de esta semana ha llegado. Te quedan {0} de cuota. ¿Cuánto quieres comprar?
 dsp_ration_courier_again,¿Algo más? Aún te quedan {0} de cuota.
 dsp_ration_choice_none,"No, gracias"
@@ -703,5 +703,5 @@ dsp_pipeline_description,"Empiezas con un Coordinador de almacenaje destartalado
 dsp_the_defect_name,El defecto
 dsp_the_defect_description,"Empiezas con un Módulo de calidad, un Módulo de eficiencia y un Módulo de rendimiento destartalados, cada uno con el efecto «Algoritmo de aprendizaje»."
 dsp_parish_priest_name,Párroco
-dsp_parish_priest_description,Haz clic derecho en la comida para dar limosna a los ciudadanos de los Niveles inferiores y ganar reputación según sus calorías.\nDuplica los efectos de los privilegios de reputación de los Niveles inferiores.\nCada punto de reputación de los Niveles inferiores otorga 1 de Favor de Wild al día.
+dsp_parish_priest_description,Haz clic derecho en la comida para dar limosna a los ciudadanos de los Niveles inferiores y ganar reputación según sus calorías.\nDuplica los efectos de los privilegios de reputación de los Niveles inferiores. Cada punto de reputación de los Niveles inferiores otorga 1 de Favor de Wild al día.
 dsp_parish_priest_menu,Dar limosna

@@ -361,7 +361,7 @@ dsp_phone_bill_half_2,A to druga połowa.
 dsp_buddy_end_choice_yes,"No dobra, ja to otworzę."
 dsp_buddy_end_choice_no,Czemu niby ja?
 dsp_hawaii_training_name,Czego nauczyłem się na Hawajach
-dsp_hawaii_training_description,Zaczynasz z 3 losowymi cechami o łącznej wartości -2 punktów.\nPreferowane są cechy spoza Traits: Probably Fun.
+dsp_hawaii_training_description,Zaczynasz z 3 losowymi cechami o łącznej wartości -2 punktów.\nPreferowane są cechy spoza Perks: Probably Fun.
 dsp_hawaii_announce,Czego nauczyłem się na Hawajach: zdobywasz {0}
 dsp_paid_training_name,Płatne szkolenie
 dsp_paid_training_description,Limit slotów cech na starcie rośnie o 3. Zaczynasz z pożyczką przedstudyjną w wysokości 648 kredytów.\nDzięki reklamie sponsora ta cecha jest pokazywana jako pozytywna.
@@ -605,7 +605,7 @@ dsp_quit_gambling_description,Usuwa treści loterii.\nZyskujesz 5 szczęścia.
 dsp_curator_name,Kurator
 dsp_curator_description,Wystawa zyskuje dodatkowy wiersz i kolumnę.\nKlienci przyciągnięci przez szyldy i wystawę mają o 25% większy budżet i zapas towarów.
 dsp_kick_the_monkey_name,Kopnij nałóg
-dsp_kick_the_monkey_description,"Za każdym razem, gdy usunięta zostanie negatywna cecha, zyskujesz 100 Przysług Wilda i 1% bonusu handlowego (maksymalnie 5%)."
+dsp_kick_the_monkey_description,"Za każdym razem, gdy cecha zostanie usunięta, zyskujesz 100 Przysług Wilda. Jeśli to cecha negatywna, zyskujesz też 1% bonusu handlowego (maksymalnie 5%)."
 dsp_ration_courier_hello,Przydział jedzenia na ten tydzień dotarł. Masz jeszcze {0} kwoty. Ile chcesz kupić?
 dsp_ration_courier_again,Coś jeszcze? Masz jeszcze {0} kwoty.
 dsp_ration_choice_none,"Nie, dziękuję"
@@ -703,5 +703,5 @@ dsp_pipeline_description,"Zaczynasz ze zniszczonym Koordynatorem schowków i trz
 dsp_the_defect_name,Usterka
 dsp_the_defect_description,"Zaczynasz ze zniszczonym Modułem jakości, Modułem wydajności i Modułem działania, każdy z efektem „Algorytm uczący się”."
 dsp_parish_priest_name,Proboszcz dzielnicowy
-dsp_parish_priest_description,"Kliknij prawym na jedzenie, aby rozdawać jałmużnę mieszkańcom Niższych Poziomów i zdobywać reputację zależnie od kalorii.\nPodwaja efekty przywilejów reputacji Niższych Poziomów.\nKażdy punkt reputacji Niższych Poziomów daje codziennie 1 Przysługa Wilda."
+dsp_parish_priest_description,"Kliknij prawym na jedzenie, aby rozdawać jałmużnę mieszkańcom Niższych Poziomów i zdobywać reputację zależnie od kalorii.\nPodwaja efekty przywilejów reputacji Niższych Poziomów. Każdy punkt reputacji Niższych Poziomów daje codziennie 1 Przysługa Wilda."
 dsp_parish_priest_menu,Jałmużna

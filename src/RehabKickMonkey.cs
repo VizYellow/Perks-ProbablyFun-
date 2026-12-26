@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -18,10 +18,12 @@ namespace TraitsProbablyFun
     ///     心灵重编程器/侦探的移除分支（MindReprogrammerHelper.Apply :245-280 → RemovePerk）、
     ///     被逮捕后移除勒索（StoreClientListSpec.TriggerBlackmailerCapture :1154-1163）。
     ///     只改 NewGameData.startingPerks 的新档选择页（PerkUIController.cs:163）不是局内移除，不记。
-    ///   · 被移除者是不是负面特质，以**移除前**那份 `StartingPerk.type == NEGATIVE` 为准。
+    ///   · owner 2026-12-26 改稿：「每当一个特质被移除，获得100点王尔德的恩惠。如果是负面特质，
+    ///     获得1%交易奖励（最多5%）。」→ **任何**特质被移除都给 100 恩惠；只有负面特质才另给 1% 交易奖励。
+    ///     被移除者是不是负面特质，以**移除前**那份 `StartingPerk.type == NEGATIVE` 为准。
     ///     前缀在移除前快照此结果、通过 Harmony `__state` 交给后缀；所以别的 mod 的 NEGATIVE
     ///     特质也会计入（游戏原本就按 type 判正/负面，而不是按 cost 的正负）。
-    ///     「康复」自身是 POSITIVE，不会给自己发奖。
+    ///     例外：被移除的是「康复」自己 → 只摘交易奖励，不发恩惠（它已经不在了）。
     ///   · 每移除一个符合条件的负面特质：`PlayerStore.Instance.wildFavor += 100`，并把
     ///     「交易奖励百分点」+1（0→1→…→5，超过 5 不再涨，但恩惠仍然每次 +100）。
     ///   · 百分点存进本存档的 ModData（key 见 PercentKey）。`ModHelper.SetModDataInt` 写的是
@@ -95,20 +97,20 @@ namespace TraitsProbablyFun
             {
                 try
                 {
-                    if (__state && Active)
+                    // 被拿走的就是「康复」自己：不发恩惠，只立刻把货上还挂着的奖励摘掉。
+                    if (string.Equals(perkId, PerkId, StringComparison.Ordinal))
                     {
-                        OnNegativeTraitRemoved(perkId);
+                        if (Active)
+                        {
+                            StripAll("康复被移除");
+                            DiagSwitch.Log(Plugin.LogTag + " 康复：特质被移除，已停止交易奖励（累计 "
+                                      + BonusPercent + "% 保留在存档）");
+                        }
                         return;
                     }
 
-                    // 自己（或另一个正/中性特质）被移除：没有奖励。但若被拿走的就是「康复」，
-                    // 要立刻把货上还挂着的奖励摘掉，不能等它再被摆一次。
-                    if (string.Equals(perkId, PerkId, StringComparison.Ordinal))
-                    {
-                        StripAll("康复被移除");
-                        DiagSwitch.Log(Plugin.LogTag + " 康复：特质被移除，已停止交易奖励（累计 "
-                                  + BonusPercent + "% 保留在存档）");
-                    }
+                    // owner 2026-12-26：任何特质被移除都给 100 恩惠；负面特质才另给 1% 交易奖励。
+                    if (Active) OnTraitRemoved(perkId, __state);
                 }
                 catch (Exception e)
                 {
@@ -117,8 +119,8 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>一个负面特质刚被移除且「康复」仍在生效：+100 王尔德恩惠、百分点 +1（封顶 5）。</summary>
-        private static void OnNegativeTraitRemoved(string removedPerkId)
+        /// <summary>一个特质刚被移除且「康复」仍在生效：+100 王尔德恩惠；若是负面特质再 +1% 交易奖励（封顶 5%）。</summary>
+        private static void OnTraitRemoved(string removedPerkId, bool wasNegative)
         {
             if (!Active) return;
 
@@ -126,14 +128,18 @@ namespace TraitsProbablyFun
             if (store == null) return;
 
             int before = BonusPercent;
-            int after = before + PercentPerRemoval;
-            if (after > MaxPercent) after = MaxPercent;
+            int after = before;
+            if (wasNegative)
+            {
+                after = before + PercentPerRemoval;
+                if (after > MaxPercent) after = MaxPercent;
+            }
 
             // 恩惠是「每次」都给，即使百分点已经到 5 了。
             store.wildFavor += FavorPerRemoval;
             if (after != before) ModData.SetInt(PercentKey, after);
 
-            DiagSwitch.Log(Plugin.LogTag + " 康复：移除负面特质 " + removedPerkId
+            DiagSwitch.Log(Plugin.LogTag + " 康复：移除" + (wasNegative ? "负面" : "正面/中性") + "特质 " + removedPerkId
                       + " → 王尔德恩惠 +" + FavorPerRemoval + "（现 " + store.wildFavor + "），交易奖励 "
                       + before + "% → " + after + "%（上限 " + MaxPercent + "%）");
 

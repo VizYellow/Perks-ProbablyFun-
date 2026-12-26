@@ -361,7 +361,7 @@ dsp_phone_bill_half_2,Voici l'autre moitié.
 dsp_buddy_end_choice_yes,"Bon, je l'ouvre."
 dsp_buddy_end_choice_no,Pourquoi ce serait moi ?
 dsp_hawaii_training_name,Ce que j'ai appris à Hawaï
-dsp_hawaii_training_description,Commencez avec 3 traits aléatoires dont le coût total est de -2.\nLes traits ne venant pas de Traits: Probably Fun sont privilégiés.
+dsp_hawaii_training_description,Commencez avec 3 traits aléatoires dont le coût total est de -2.\nLes traits ne venant pas de Perks: Probably Fun sont privilégiés.
 dsp_hawaii_announce,Ce que j'ai appris à Hawaï : vous gagnez {0}
 dsp_paid_training_name,Formation payante
 dsp_paid_training_description,"Votre limite d'emplacements de traits de départ augmente de 3. Vous commencez avec un prêt pré-études de 648 crédits.\nGrâce à la publicité du sponsor, ce trait est présenté comme positif."
@@ -598,7 +598,7 @@ dsp_quit_gambling_description,Supprime le contenu de la loterie.\nVous gagnez 5 
 dsp_curator_name,Conservateur
 dsp_curator_description,La vitrine gagne une ligne et une colonne supplémentaires.\nLes clients attirés par les enseignes et la vitrine ont 25 % de budget et de marchandises en plus.
 dsp_kick_the_monkey_name,Décrocher
-dsp_kick_the_monkey_description,"Chaque fois qu'un trait négatif est retiré, vous gagnez 100 faveurs de Wild et 1% de bonus commercial (maximum 5%)."
+dsp_kick_the_monkey_description,"Chaque fois qu'un trait est retiré, vous gagnez 100 faveurs de Wild. S'il est négatif, vous gagnez 1% de bonus commercial (maximum 5%)."
 dsp_ration_courier_hello,La ration de nourriture de cette semaine est arrivée. Il vous reste {0} de quota. Combien voulez-vous acheter ?
 dsp_ration_courier_again,Autre chose ? Il vous reste {0} de quota.
 dsp_ration_choice_none,Non merci
@@ -696,5 +696,5 @@ dsp_pipeline_description,"Vous commencez avec un Coordinateur de rangement déla
 dsp_the_defect_name,Le défaut
 dsp_the_defect_description,"Vous commencez avec un Module de qualité, un Module d'efficacité et un Module de performance délabrés, chacun avec l'effet « Algorithme d'apprentissage »."
 dsp_parish_priest_name,Curé de quartier
-dsp_parish_priest_description,Faites un clic droit sur de la nourriture pour faire l'aumône aux habitants des Strates inférieures et gagner de la réputation selon les calories.\nDouble les effets des privilèges de réputation des Strates inférieures.\nChaque point de réputation des Strates inférieures donne 1 Faveur de Wild par jour.
+dsp_parish_priest_description,Faites un clic droit sur de la nourriture pour faire l'aumône aux habitants des Strates inférieures et gagner de la réputation selon les calories.\nDouble les effets des privilèges de réputation des Strates inférieures. Chaque point de réputation des Strates inférieures donne 1 Faveur de Wild par jour.
 dsp_parish_priest_menu,Faire l'aumône

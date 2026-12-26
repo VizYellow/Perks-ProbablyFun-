@@ -360,7 +360,7 @@ dsp_phone_bill_half_2,Here is the other half.
 dsp_buddy_end_choice_yes,"Fine, I will open it."
 dsp_buddy_end_choice_no,Why should I be the one?
 dsp_hawaii_training_name,What I Learned in Hawaii
-dsp_hawaii_training_description,Start with 3 random perks whose total point cost is -2.\nPerks not from Traits: Probably Fun are preferred.
+dsp_hawaii_training_description,Start with 3 random traits whose total point cost is -2.\nTraits not from Perks: Probably Fun are preferred.
 dsp_hawaii_announce,What I Learned in Hawaii: gained {0}
 dsp_paid_training_name,Paid Training
 dsp_paid_training_description,"Your starting perk slot limit is increased by 3. You start with a 648-credit pre-study loan.\nThanks to the sponsor's ads, this perk is shown as a positive one."
@@ -597,7 +597,7 @@ dsp_quit_gambling_description,Removes lottery content.\nGain 5 luck.
 dsp_curator_name,Curator
 dsp_curator_description,The display case gains an extra row and column.\nCustomers attracted by signs and the display case have 25% more budget and goods.
 dsp_kick_the_monkey_name,Kick the Monkey
-dsp_kick_the_monkey_description,"Whenever a negative trait is removed, gain 100 Wild's Favor and a 1% trade bonus (up to 5%)."
+dsp_kick_the_monkey_description,"Whenever a trait is removed, gain 100 Wild's Favor. If it is a negative trait, gain a 1% trade bonus (up to 5%)."
 dsp_ration_courier_hello,This week's food ration has arrived. You have {0} food quota left. How much would you like to buy?
 dsp_ration_courier_again,Anything else? You still have {0} food quota.
 dsp_ration_choice_none,"No, thanks"
@@ -695,5 +695,5 @@ dsp_pipeline_description,"Start with a shabby Storage Coordinator and three pair
 dsp_the_defect_name,The Defect
 dsp_the_defect_description,"Start with a shabby Quality Module, Efficiency Module and Performance Module, each with the Learning Algorithm effect."
 dsp_parish_priest_name,Parish Priest
-dsp_parish_priest_description,"Right-click food to give alms to Lower Level citizens, gaining reputation based on the food's calories.\nDoubles the effects of Lower Level reputation perks.\nEach point of Lower Levels reputation gives 1 Wild's Favor per day."
+dsp_parish_priest_description,"Right-click food to give alms to Lower Level citizens, gaining reputation based on the food's calories.\nDoubles the effects of Lower Level reputation perks. Each point of Lower Levels reputation gives 1 Wild's Favor per day."
 dsp_parish_priest_menu,Give Alms

@@ -543,7 +543,7 @@ dsp_addict_description,只要特質點數不低於-3，你就可以開始遊戲�
 dsp_lagging_market_name,遲滯市場
 dsp_lagging_market_description,事件多持續一天。\n事件在首日只會產生一半效果。
 dsp_keen_nose_name,敏銳嗅覺
-dsp_keen_nose_description,正在生效的每個事件提供2%交易獎勵。開局獲得半瓶「同步」神經活性香水。
+dsp_keen_nose_description,每個生效中的事件提供2%交易獎勵。開局獲得半瓶「同步」神經活性香水。
 dsp_money_laundering_name,洗錢
 dsp_money_laundering_description,在夜間服務中花費信用點會消除等額犯罪嫌疑度。\n作為一項夜間服務，你可以花費15信用點（隨時間增加）來獲得兩倍的王爾德的恩惠。
 dsp_perk_tab_all,全部
@@ -597,7 +597,7 @@ dsp_quit_gambling_description,移除彩票內容。\n獲得5點幸運。
 dsp_curator_name,策展人
 dsp_curator_description,展示櫃額外增加一行一列。\n燈牌和展示櫃吸引的顧客預算和貨物增加25%。
 dsp_kick_the_monkey_name,康復
-dsp_kick_the_monkey_description,每當一個負面特質被移除，獲得100點王爾德的恩惠和1%交易獎勵（最多5%）。
+dsp_kick_the_monkey_description,每當一個特質被移除，獲得100點王爾德的恩惠。如果是負面特質，獲得1%交易獎勵（最多5%）。
 dsp_ration_courier_hello,這週的食品配給到了，您還有{0}食品配額。請問你要購買多少？
 dsp_ration_courier_again,還有需要嗎？您還有{0}食品配額。
 dsp_ration_choice_none,不用了
@@ -695,5 +695,5 @@ dsp_pipeline_description,"開局獲得破舊的儲物協調器和三對破舊的
 dsp_the_defect_name,故障機器
 dsp_the_defect_description,"開局獲得帶「自學習演算法」的破舊品質模組、效率模組、性能模組各一件。"
 dsp_parish_priest_name,街區神父
-dsp_parish_priest_description,右鍵食物可以對下層區民眾施賑，根據食物的熱量獲得聲望。\n下層區聲望特權效果的翻倍。\n每點下層區聲望每日提供1點王爾德的恩惠。
+dsp_parish_priest_description,右鍵食物以對下層區民眾施賑，根據食物的熱量獲得聲望。\n下層區聲望特權效果翻倍。每點下層區聲望每日提供1點王爾德的恩惠。
 dsp_parish_priest_menu,施賑

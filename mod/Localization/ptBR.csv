@@ -361,7 +361,7 @@ dsp_phone_bill_half_2,Aqui está a outra metade.
 dsp_buddy_end_choice_yes,"Tá bom, eu abro."
 dsp_buddy_end_choice_no,Por que eu?
 dsp_hawaii_training_name,O que aprendi no Havaí
-dsp_hawaii_training_description,Você começa com 3 traços aleatórios cujo custo total é -2.\nTraços que não são de Traits: Probably Fun são preferidos.
+dsp_hawaii_training_description,Você começa com 3 traços aleatórios cujo custo total é -2.\nTraços que não são de Perks: Probably Fun são preferidos.
 dsp_hawaii_announce,O que aprendi no Havaí: você ganhou {0}
 dsp_paid_training_name,Treinamento pago
 dsp_paid_training_description,"Seu limite de espaços de traços iniciais aumenta em 3. Você começa com um empréstimo pré-estudo de 648 créditos.\nGraças à propaganda do patrocinador, este traço aparece como positivo."
@@ -598,7 +598,7 @@ dsp_quit_gambling_description,Remove o conteúdo de loteria.\nVocê ganha 5 de s
 dsp_curator_name,Curador
 dsp_curator_description,A vitrine ganha uma linha e uma coluna adicionais.\nOs clientes atraídos por placas e pela vitrine têm 25% mais orçamento e mercadorias.
 dsp_kick_the_monkey_name,Chutar o macaco
-dsp_kick_the_monkey_description,"Sempre que um traço negativo for removido, você ganha 100 de Favor do Wild e 1% de bônus comercial (máximo de 5%)."
+dsp_kick_the_monkey_description,"Sempre que um traço for removido, você ganha 100 de Favor do Wild. Se for um traço negativo, ganha 1% de bônus comercial (máximo de 5%)."
 dsp_ration_courier_hello,A ração de comida desta semana chegou. Você tem {0} de cota restante. Quanto quer comprar?
 dsp_ration_courier_again,Mais alguma coisa? Ainda restam {0} de cota.
 dsp_ration_choice_none,"Não, obrigado"
@@ -696,5 +696,5 @@ dsp_pipeline_description,"Você começa com um Coordenador de armazenamento surr
 dsp_the_defect_name,O Defeito
 dsp_the_defect_description,"Você começa com um Módulo de qualidade, um Módulo de eficiência e um Módulo de desempenho surrados, cada um com o efeito «Algoritmo de aprendizagem»."
 dsp_parish_priest_name,Pároco do bairro
-dsp_parish_priest_description,Clique com o botão direito em comida para dar esmola aos cidadãos dos Níveis Inferiores e ganhar reputação com base nas calorias.\nDobra os efeitos dos privilégios de reputação dos Níveis Inferiores.\nCada ponto de reputação dos Níveis Inferiores concede 1 de Favor de Wild por dia.
+dsp_parish_priest_description,Clique com o botão direito em comida para dar esmola aos cidadãos dos Níveis Inferiores e ganhar reputação com base nas calorias.\nDobra os efeitos dos privilégios de reputação dos Níveis Inferiores. Cada ponto de reputação dos Níveis Inferiores concede 1 de Favor de Wild por dia.
 dsp_parish_priest_menu,Dar esmola
