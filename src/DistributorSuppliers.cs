@@ -1236,10 +1236,14 @@ namespace TraitsProbablyFun
                 //   · 原版可化学合成（ChemFinisherRecipe）且是违禁品（CONTRABAND_ITEM_TAG）的药：
                 //     dream_dust / nightmare_dust / fanta_pill / zyanide_pill —— 这里卖前三种（数量沿用
                 //     owner 12-11 的口径：梦尘占大多数）；zyanide_pill 同属这一档，要加也可以。
-                //   · 纯度改到 90~99：下限 90 =「制药级（药用级）」≥ 近药用 80，平均 ~94.5 接近实验室纯度 99。
-                for (int i = 0; i < Bill(10); i++) SpawnDrug("dream_dust", 90, 99);
-                for (int i = 0; i < Bill(2); i++) SpawnDrug("fanta_pill", 90, 99);
-                SpawnDrug("nightmare_dust", 90, 99);
+                // 2026-12-27 owner 又改口径：「卡特尔在第一周出近药用，随后慢慢提高到药用级和实验室，
+                //   但是最后也不会稳定出实验室，还是有可能少量出药用」＋「卡特尔也出售咖啡片」。
+                //   → 纯度按周走 SpawnCartelDrug（见 CartelPurityMin/Max）；另加 caffeine_pill（化学合成、
+                //     合法药；以前只有李北文卖）。数量：梦尘 10 为主，奶片 2 / 噩梦尘 1 / 咖啡片 2。
+                for (int i = 0; i < Bill(10); i++) SpawnCartelDrug("dream_dust");
+                for (int i = 0; i < Bill(2); i++) SpawnCartelDrug("fanta_pill");
+                SpawnCartelDrug("nightmare_dust");
+                for (int i = 0; i < Bill(2); i++) SpawnCartelDrug("caffeine_pill");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：卡特尔上货失败 " + e.Message); }
         }
@@ -1257,6 +1261,32 @@ namespace TraitsProbablyFun
                 store.AddDirectSellingItemToTable(item);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：造药失败 " + id + " " + e.Message); }
+        }
+
+        /// <summary>
+        /// 2026-12-27 owner：卡特尔药品纯度按周上升 —— 第 1 周近药用（80~90），随后慢慢提高到
+        /// 药用级（90~99）与实验室纯（99~100）；但**最后也不会稳定出实验室**，仍有可能少量出药用级。
+        ///   · 第 1 周 80~90 / 第 2 周 84~94 / 第 3 周 88~98 / 第 4 周 90~99 / 第 5 周 94~100；
+        ///   · 第 6 周起：70% 实验室纯（99~100）＋ 30% 药用级（90~99）。
+        /// </summary>
+        private static readonly int[] CartelPurityMin = { 80, 84, 88, 90, 94 };
+        private static readonly int[] CartelPurityMax = { 90, 94, 98, 99, 100 };
+
+        private static void SpawnCartelDrug(string id)
+        {
+            try
+            {
+                int week = WeekIndex();
+                if (week >= CartelPurityMin.Length)
+                {
+                    // 最后：多数实验室纯，仍有少量药用级（不会「稳定出实验室」）
+                    if (UnityEngine.Random.Range(0, 100) < 70) SpawnDrug(id, 99, 100);
+                    else SpawnDrug(id, 90, 99);
+                    return;
+                }
+                SpawnDrug(id, CartelPurityMin[week], CartelPurityMax[week]);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：卡特尔造药失败 " + id + " " + e.Message); }
         }
 
         /// <summary>
@@ -1484,7 +1514,7 @@ namespace TraitsProbablyFun
             //   提升逐渐提高品质，最后不会低于药用级。」
             //   · 合法（非违禁品）且化学可合成：pink_alt_injector（奥克莫吸）、caffeine_pill（咖啡片）。
             //   · 每周升一档：第1周 掺兑级 45~60 → … → 第6周起 药用级 90~99（不会低于药用级）。
-            int week = LiWeekIndex();
+            int week = WeekIndex();
             int min, max;
             LiPurityRange(week, out min, out max);
             for (int i = 0; i < Bill(10); i++) SpawnDrug("pink_alt_injector", min, max);
@@ -1494,7 +1524,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>当前是第几周（从 0 起）：第 1 周 = 0。`dayCounter` 从 1 起。</summary>
-        private static int LiWeekIndex()
+        private static int WeekIndex()
         {
             int day = 1;
             try { if (StoreStation.Instance != null) day = StoreStation.Instance.dayCounter; } catch { }
