@@ -372,7 +372,7 @@ dsp_star_crossed_name,星を掴め
 dsp_star_crossed_description,毎週の開始時、4週間にわたって200クレジットを得て、ランダムな3つのパークから1つを選ぶ。提示されるパークは0から-3ポイントの順で毎週1段ずつ進む。
 dsp_star_crossed_week,星を掴め：第{0}週、+{1}クレジット、{2}を獲得
 dsp_theyre_millions_name,彼らは何百万
-dsp_theyre_millions_description,改造体の数が倍になるが、改造体を倒して得られる治安部の評判とクレジットの報酬は半減する。\n改造体が現れた翌日から、1週間の改造体フィーバーが始まる。\n2026/11/7 に本作が100万本販売された記念。
+dsp_theyre_millions_description,AI人間の数が倍になるが、AI人間を倒して得られる治安部の評判とクレジットの報酬は半減する。\nAI人間が現れた翌日から、1週間のAI人間フィーバーが始まる。\n2026/11/7 に本作が100万本販売された記念。
 dsp_millions_start,AI人間フィーバー開始：今週は武器・弾薬・装甲 +25%、モジュール +50%、AI人間が毎日来る。
 dsp_millions_end,AI人間フィーバーが終わった。
 dsp_vanessa_name,ヴァネッサ
