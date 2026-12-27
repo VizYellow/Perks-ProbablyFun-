@@ -385,6 +385,72 @@ namespace TraitsProbablyFun
             }
         }
 
+        /// <summary>
+        /// 2026-12-28「报纸指南（可堆叠）+ 报亭」夜配数量修复：
+        /// `GraphUtils.TryAcceptAll` 把报纸合并进已有的一堆时，`SlotMarker.StackItemUnchecked` 会把源物品
+        /// 的 unitCount 扣到 0 并 Expel（parentInventory=null）。旧判据 `TryAcceptAll(...) == 0 &&
+        /// paper.parentInventory != null` 把「已并堆」误判为失败 → 接着退后柜/前柜、最后 Destroy + break，
+        /// 后面几份不再发、报告也只算 0/1 份。
+        /// 正确判据：返回 0（没有剩下没塞的份数）且「有宿主（新的一堆）」或「unitCount≤0（已并堆）」。
+        /// </summary>
+        private static bool Accepted(GameItem paper, int leftover)
+        {
+            return leftover == 0 && paper != null && (paper.parentInventory != null || paper.unitCount <= 0);
+        }
+
+        /// <summary>快照容器里各堆报纸的份数（按 uniqueId），用来在并堆后找出份数变多的那一堆。</summary>
+        private static Dictionary<int, int> SnapshotPapers(GraphNodeStorage node)
+        {
+            var before = new Dictionary<int, int>();
+            if (node == null) return before;
+            try
+            {
+                foreach (var it in GraphUtils.FindAllChildrenType<GameItem>(node))
+                {
+                    if (it == null || !IsPaper(it)) continue;
+                    before[it.uniqueId] = it.unitCount;
+                }
+            }
+            catch { }
+            return before;
+        }
+
+        /// <summary>
+        /// 把今晚送到的报纸并进已有的一堆后，那一堆的 DayTag 仍是旧批次（StackItemUnchecked 只加 unitCount，不搬 tag）。
+        /// 明早 BeginNewPaperDay 只给「没标记/待盖章」的报纸盖章 → 不处理的话整堆被当成旧报，卖不出去。
+        /// 这里把「份数变多」的那一堆盖回 Pending，明早换批时整堆就是当日报纸。
+        /// </summary>
+        private static void MarkMergedPending(GraphNodeStorage node, Dictionary<int, int> before)
+        {
+            if (node == null) return;
+            try
+            {
+                foreach (var it in GraphUtils.FindAllChildrenType<GameItem>(node))
+                {
+                    if (it == null || !IsPaper(it) || it.unitCount <= 0) continue;
+                    int was;
+                    if (before == null || !before.TryGetValue(it.uniqueId, out was)) was = 0;
+                    if (it.unitCount > was) MarkPending(it);
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>把一份今晚送到的报纸放进容器；成功（含并堆）时返回 true。</summary>
+        private static bool TryAcceptDelivered(GraphNodeStorage node, GameItem paper)
+        {
+            if (node == null || paper == null) return false;
+            try
+            {
+                var before = SnapshotPapers(node);
+                int left = GraphUtils.TryAcceptAll(node, paper);
+                if (!Accepted(paper, left)) return false;
+                if (paper.parentInventory == null) MarkMergedPending(node, before);   // 并堆：目标那一堆要重新盖「待盖章」
+                return true;
+            }
+            catch { return false; }
+        }
+
         /// <summary>发 n 份当日报纸（先放前柜/外柜台，放不下再用店内主格兜底），返回**真正落地**的份数。</summary>
         internal static int GrantPapers(int n)
         {
@@ -421,8 +487,7 @@ namespace TraitsProbablyFun
                     try
                     {
                         var inv = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.invElement : null;
-                        placed = inv != null && GraphUtils.TryAcceptAll(inv, paper) == 0
-                                 && paper.parentInventory != null;
+                        placed = TryAcceptDelivered(inv, paper);
                         if (placed)
                         {
                             DiagSwitch.Log(Plugin.LogTag + " 报亭：第 " + (i + 1)
@@ -437,8 +502,7 @@ namespace TraitsProbablyFun
                         {
                             var back = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.backInvinvElement : null;
                             placed = back != null && GraphUtils.CanAccept(back, paper)
-                                     && GraphUtils.TryAcceptAll(back, paper) == 0
-                                     && paper.parentInventory != null;
+                                     && TryAcceptDelivered(back, paper);
                             if (placed)
                             {
                                 DiagSwitch.Warn(Plugin.LogTag + " 报亭：第 " + (i + 1)
@@ -452,7 +516,13 @@ namespace TraitsProbablyFun
                         // 最后才退前柜（夜里可能被 ClearFrontInv 清掉）
                         try
                         {
+                            var front = EmporiumEntry.Instance != null ? EmporiumEntry.Instance.frontInvinvElement : null;
+                            var frontBefore = SnapshotPapers(front);
                             placed = NewspaperStandPlacement.PlaceOnFrontCounter(paper);
+                            // 前柜已有报纸堆时，原版 TryAddDirectSellingItemToTable → TryAcceptAllOrDestroy 会并堆成功但
+                            // DestroyIfUnplaced 对 unitCount=0 返回 false。PlaceOnFrontCounter 已把这种「并堆成功」算 true；
+                            // 这里补上「目标那一堆改回待盖章」，否则明早同样会被判成旧批次。
+                            if (placed && paper.parentInventory == null) MarkMergedPending(front, frontBefore);
                             if (placed)
                             {
                                 DiagSwitch.Warn(Plugin.LogTag + " 报亭：第 " + (i + 1)
@@ -495,7 +565,8 @@ namespace TraitsProbablyFun
                     if (!IsPaper(it)) continue;
                     try
                     {
-                        if (it.IsTag(DayTag) && it.GetTagReadonly(DayTag).GetInt() == PendingDay) n++;
+                        // 2026-12-28：报纸可堆叠后一份 item 可能是 N 份，诊断的「份数」要加 unitCount。
+                        if (it.IsTag(DayTag) && it.GetTagReadonly(DayTag).GetInt() == PendingDay) n += it.unitCount;
                     }
                     catch { }
                 }

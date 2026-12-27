@@ -643,7 +643,7 @@ namespace TraitsProbablyFun
                                     {
                                         var inv = parents[i];
                                         if (inv == null) continue;
-                                        if (GraphUtils.TryAcceptAll(inv, fresh) == 0 && fresh.parentInventory != null) placed = true;
+                                        if (PlacedPaper(fresh, GraphUtils.TryAcceptAll(inv, fresh))) placed = true;
                                     }
                                     catch { }
                                 }
@@ -652,7 +652,7 @@ namespace TraitsProbablyFun
                             {
                                 try
                                 {
-                                    if (GraphUtils.TryAcceptAll(fallback, fresh) == 0 && fresh.parentInventory != null) placed = true;
+                                    if (PlacedPaper(fresh, GraphUtils.TryAcceptAll(fallback, fresh))) placed = true;
                                 }
                                 catch { }
                             }
@@ -661,6 +661,16 @@ namespace TraitsProbablyFun
                     }
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 报纸指南：酵母堆叠后缀失败 " + e.Message); }
+            }
+
+            /// <summary>
+            /// 2026-12-28：报纸可堆叠后，TryAcceptAll 返回 0（全收下）还不够——并堆时源物品 unitCount 被扣到 0
+            /// 并 Expel（parentInventory=null）。旧判据「== 0 && parentInventory != null」会把已经并进报纸堆的
+            /// 那份返还在下面 Destroy 掉。新宿主或已并堆（unitCount≤0）都算放下。
+            /// </summary>
+            private static bool PlacedPaper(GameItem paper, int leftover)
+            {
+                return leftover == 0 && paper != null && (paper.parentInventory != null || paper.unitCount <= 0);
             }
 
             private static void Prefix(List<GameItem> consumedInputs, ref int fluxLevel)
@@ -724,8 +734,6 @@ namespace TraitsProbablyFun
         }
     }
 }
-
-
 
 
 

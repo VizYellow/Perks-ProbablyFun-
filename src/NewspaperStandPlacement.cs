@@ -54,10 +54,12 @@ namespace TraitsProbablyFun
 
                 // 复用原版入口：自带归属 / 热值等设置。
                 bool ok = store.TryAddDirectSellingItemToTable(paper, isOwend: true);
-                if (!ok && paper.parentInventory == null) return false;
-
                 // 同 §60 口径：只有「真的有了宿主」才算放下（不信返回值）。
-                return paper.parentInventory != null;
+                if (paper.parentInventory != null) return true;
+                // 2026-12-28（报纸指南可堆叠）：原版 TryAcceptAllOrDestroy 并堆成功后，DestroyIfUnplaced 对
+                // unitCount=0 返回 false → 本方法曾把「已并进前柜那堆」误判成失败。unitCount≤0 = 全部并堆成功。
+                if (paper.unitCount <= 0) return true;
+                return false;
             }
             catch (Exception e)
             {
