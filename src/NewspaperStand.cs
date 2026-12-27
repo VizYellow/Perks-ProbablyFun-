@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -419,6 +419,9 @@ namespace TraitsProbablyFun
         /// 把今晚送到的报纸并进已有的一堆后，那一堆的 DayTag 仍是旧批次（StackItemUnchecked 只加 unitCount，不搬 tag）。
         /// 明早 BeginNewPaperDay 只给「没标记/待盖章」的报纸盖章 → 不处理的话整堆被当成旧报，卖不出去。
         /// 这里把「份数变多」的那一堆盖回 Pending，明早换批时整堆就是当日报纸。
+        /// ⚠ 已知取舍（2026-12-28 独立复核指出）：DayTag 是整堆一份，堆内旧报也会随这一盖变成新批次
+        /// （即旧报随新配送“刷新”为当日报纸）。这是按 owner 2026-12-26「堆叠的报纸可完成正常报纸的
+        /// 所有交互」保留的整堆口径；若只允许新份可卖，必须按批次拆堆，或者禁止不同 DayTag 并堆。
         /// </summary>
         private static void MarkMergedPending(GraphNodeStorage node, Dictionary<int, int> before)
         {
