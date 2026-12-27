@@ -728,3 +728,8 @@ dsp_forger_label_reinforce,reinforcement
 dsp_forger_label_unreinforce,removed reinforcement
 dsp_forger_label_screw,exposed screw
 dsp_forger_label_crack,wear and cracks
+dsp_renovate_name,Refurbish
+dsp_renovate_description,"You can spend detergent to remove an item's Shabby, Damaged or Corrupted labels; spend the marking pen to “repair” a counterfeit or expired item into a genuine one.\nYou start with a bottle of 4-in-1 detergent and a marking pen."
+dsp_renovate_label_pristine,pristine
+dsp_renovate_label_genuine,genuine
+dsp_renovate_unusable,An unusable immunity injector cannot be refurbished with the marker.

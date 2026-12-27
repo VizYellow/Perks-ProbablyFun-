@@ -736,3 +736,8 @@ dsp_forger_label_reinforce,Verstärkung
 dsp_forger_label_unreinforce,entfernte Verstärkung
 dsp_forger_label_screw,freiliegende Schraube
 dsp_forger_label_crack,Verschleiß und Risse
+dsp_renovate_name,Aufbereitung
+dsp_renovate_description,"Du kannst mit Reinigungsmittel die Merkmale „Abgenutzt“, „Beschädigt“ oder „Defekt“ von Gegenständen entfernen; mit dem Markierstift kannst du Fälschungen oder abgelaufene Gegenstände zu Originalen „reparieren“.\nDu startest mit einer Flasche 4-in-1-Reinigungsmittel und einem Markierstift."
+dsp_renovate_label_pristine,einwandfrei
+dsp_renovate_label_genuine,original
+dsp_renovate_unusable,Ein unbrauchbarer Immunitätsinjektor kann nicht mit dem Markierstift aufbereitet werden.

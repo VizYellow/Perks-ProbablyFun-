@@ -729,3 +729,8 @@ dsp_forger_label_reinforce,renfort
 dsp_forger_label_unreinforce,renfort retiré
 dsp_forger_label_screw,vis apparente
 dsp_forger_label_crack,usure et fissures
+dsp_renovate_name,Rénovation
+dsp_renovate_description,"Vous pouvez dépenser du détergent pour retirer les étiquettes « Usé », « Endommagé » ou « Corrompu » d'un objet ; dépensez le marqueur pour « réparer » un objet contrefait ou périmé et le rendre authentique.\nVous commencez avec une bouteille de détergent 4 en 1 et un marqueur."
+dsp_renovate_label_pristine,impeccable
+dsp_renovate_label_genuine,authentique
+dsp_renovate_unusable,Un injecteur d'immunité inutilisable ne peut pas être rénové avec le marqueur.

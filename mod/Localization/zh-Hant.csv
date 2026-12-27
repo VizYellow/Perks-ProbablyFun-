@@ -728,3 +728,8 @@ dsp_forger_label_reinforce,加固
 dsp_forger_label_unreinforce,移除加固
 dsp_forger_label_screw,螺絲外露
 dsp_forger_label_crack,磨損和裂紋
+dsp_renovate_name,翻新
+dsp_renovate_description,你可以消耗洗滌劑移除物品的破舊、受損、損壞標籤；消耗標記筆將贗品或過期品「修復」為正品。\n開局自帶一瓶四合一洗滌劑和一支標記筆。
+dsp_renovate_label_pristine,完好
+dsp_renovate_label_genuine,正品
+dsp_renovate_unusable,不可用的免疫寧不能用標記筆翻新。

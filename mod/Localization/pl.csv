@@ -736,3 +736,8 @@ dsp_forger_label_reinforce,wzmocnienie
 dsp_forger_label_unreinforce,usunięte wzmocnienie
 dsp_forger_label_screw,odsłonięta śruba
 dsp_forger_label_crack,zużycie i pęknięcia
+dsp_renovate_name,Odświeżenie
+dsp_renovate_description,"Możesz zużyć detergent, aby usunąć etykiety „Wytarty”, „Uszkodzony” lub „Zepsuty”; zużyj pisak, aby „naprawić” podróbkę lub przeterminowany przedmiot i zmienić go w oryginał.\nZaczynasz z butelką detergentu 4 w 1 i pisakiem."
+dsp_renovate_label_pristine,idealny
+dsp_renovate_label_genuine,oryginał
+dsp_renovate_unusable,Niezdatny wstrzykiwacz odporności nie da się odświeżyć pisakiem.

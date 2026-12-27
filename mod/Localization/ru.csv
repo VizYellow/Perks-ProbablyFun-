@@ -736,3 +736,8 @@ dsp_forger_label_reinforce,усиление
 dsp_forger_label_unreinforce,усиление снято
 dsp_forger_label_screw,оголённый винт
 dsp_forger_label_crack,износ и трещины
+dsp_renovate_name,Обновление
+dsp_renovate_description,"Вы можете потратить моющее средство, чтобы снять метки «Потрёпанный», «Повреждённый» или «Испорченный»; потратьте маркер, чтобы «починить» подделку или просроченный предмет и превратить его в оригинал.\nВы начинаете с бутылкой средства 4-в-1 и маркером."
+dsp_renovate_label_pristine,идеальный
+dsp_renovate_label_genuine,оригинал
+dsp_renovate_unusable,Непригодный инъектор иммунитета нельзя обновить маркером.

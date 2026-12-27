@@ -736,3 +736,8 @@ dsp_forger_label_reinforce,강화
 dsp_forger_label_unreinforce,강화 해제
 dsp_forger_label_screw,노출된 나사
 dsp_forger_label_crack,마모와 균열
+dsp_renovate_name,보수
+dsp_renovate_description,세제를 소비해 아이템의 「낡음」·「손상」·「파손」 라벨을 제거할 수 있다. 마커를 소비해 위조품이나 만료품을 「수리」해 정품으로 만들 수 있다.\n시작 시 4in1 세제 한 병과 마커 한 자루를 가진다.
+dsp_renovate_label_pristine,정상
+dsp_renovate_label_genuine,정품
+dsp_renovate_unusable,사용 불가 상태의 면역 주사기는 마커로 보수할 수 없습니다.

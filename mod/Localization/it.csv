@@ -729,3 +729,8 @@ dsp_forger_label_reinforce,rinforzo
 dsp_forger_label_unreinforce,rinforzo rimosso
 dsp_forger_label_screw,vite scoperta
 dsp_forger_label_crack,usura e crepe
+dsp_renovate_name,Rinnovamento
+dsp_renovate_description,"Puoi spendere detergente per rimuovere le etichette «Logoro», «Danneggiato» o «Corrotto» da un oggetto; spendi il pennarello per «riparare» un oggetto contraffatto o scaduto e renderlo autentico.\nInizi con una bottiglia di detergente 4 in 1 e un pennarello."
+dsp_renovate_label_pristine, impeccabile
+dsp_renovate_label_genuine,autentico
+dsp_renovate_unusable,Un iniettore di immunità inutilizzabile non può essere rinnovato con il pennarello.

@@ -736,3 +736,8 @@ dsp_forger_label_reinforce,refuerzo
 dsp_forger_label_unreinforce,refuerzo retirado
 dsp_forger_label_screw,tornillo al descubierto
 dsp_forger_label_crack,desgaste y grietas
+dsp_renovate_name,Renovación
+dsp_renovate_description,"Puedes gastar detergente para quitar las etiquetas «Gastado», «Dañado» o «Estropeado» de un objeto; gasta el rotulador para «reparar» un objeto falsificado o caducado y convertirlo en auténtico.\nEmpiezas con una botella de detergente 4 en 1 y un rotulador."
+dsp_renovate_label_pristine,impecable
+dsp_renovate_label_genuine,auténtico
+dsp_renovate_unusable,Un inyector de inmunidad inservible no puede renovarse con el rotulador.

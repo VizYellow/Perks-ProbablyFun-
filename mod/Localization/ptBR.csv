@@ -729,3 +729,8 @@ dsp_forger_label_reinforce,reforço
 dsp_forger_label_unreinforce,reforço removido
 dsp_forger_label_screw,parafuso exposto
 dsp_forger_label_crack,desgaste e rachaduras
+dsp_renovate_name,Revitalização
+dsp_renovate_description,"Você pode gastar detergente para remover as etiquetas «Gasto», «Danificado» ou «Corrompido»; gaste a caneta marcadora para «consertar» um item falsificado ou vencido e torná-lo genuíno.\nVocê começa com uma garrafa de detergente 4 em 1 e uma caneta marcadora."
+dsp_renovate_label_pristine,impecável
+dsp_renovate_label_genuine,genuíno
+dsp_renovate_unusable,Um injetor de imunidade inutilizável não pode ser revitalizado com a caneta.
