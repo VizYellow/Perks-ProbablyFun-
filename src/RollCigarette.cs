@@ -5,8 +5,11 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 卷烟（0，绿；owner 2026-12-22）：
-    ///   「填料草可以和报纸组合为价格减半的赝品烟。出售这种烟会涉嫌危害消费者安全。」
+    /// 卷烟（0，绿；owner 2026-12-22 / 2026-12-27 改稿）：
+    ///   「填料草可以和文档、报纸、卷纸或厕纸组合为价格减半的赝品烟。出售这种烟会涉嫌危害消费者安全。」
+    ///   owner 2026-12-27：「改动并加强。」→ 材料从「只有报纸」扩到 **文档 / 报纸 / 卷纸 / 厕纸**；
+    ///   处罚加强：每包 ENDANGERMENT 25 → 50，并给赝品烟打上原版 `ENDANGERMENT_ITEM_TAG`
+    ///   （原版 PerformOnSoldCheck → CheckSoldEndangermentItem 按成交价累计 endangermentItemTracker）。
     ///
     /// 交互（owner 2026-12-23）：**拖动合成**——把报纸拖到填料草上（和玻璃刀/线缆钳那类「拖到目标物品上用」同一套
     /// `GameItem.MayTarget/CanTarget/Target` 路径），不再用右键「激活」。原版拖放逻辑：
@@ -25,6 +28,8 @@ namespace TraitsProbablyFun
     {
         private const string FillerId = "fillerweed";
         private const string NewspaperId = "newspaper";
+        private const string PaperTowelId = "paper_towel";   // 卷纸（原版 Roll of Paper Towels）
+        private const string ToiletPaperId = "toilet_paper";  // 厕纸（原版 Roll of Toilet Paper）
         private const string CigaretteTag = "CIGARETTE_TAG";
         private const string GenuineCategory = "CATEGORY_GENUINE_CIGARETTE";
         private const string CounterfeitCondition = "counterfeitCigarette";
@@ -33,7 +38,7 @@ namespace TraitsProbablyFun
         private const string MakeshiftType = "MAKESHIFT";
         private const int CrudePercent = -50;
         private const string CrimeId = "ENDANGERMENT";
-        private const int CrimePerPack = 25;
+        private const int CrimePerPack = 50;   // 2026-12-27「加强」：25 → 50
 
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkRollCigarette);
 
@@ -43,21 +48,31 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        private static bool IsNewspaper(GameItem item)
+        /// <summary>
+        /// 2026-12-27 owner：「填料草可以和**文档、报纸、卷纸或厕纸**组合为价格减半的赝品烟。」
+        ///   · 报纸 = newspaper；卷纸 = paper_towel；厕纸 = toilet_paper；
+        ///   · 文档 = 原版 DOCUMENT 类（tag 或 game type；说明书/手册/纸张文件等）——报纸本来也是 DOCUMENT，
+        ///     上面的 id 判断先覆盖它。
+        ///   · 仍然拒收被锁住的（ITEM_BEHIND_LOCK_TAG，剧情关键文档不能拿来卷烟）。
+        /// </summary>
+        private static bool IsPaperMaterial(GameItem item)
         {
             try
             {
-                if (item == null || item.identifier != NewspaperId) return false;
+                if (item == null) return false;
                 if (item.IsTag("ITEM_BEHIND_LOCK_TAG")) return false;
-                return true;
+                if (item.identifier == NewspaperId || item.identifier == PaperTowelId
+                    || item.identifier == ToiletPaperId) return true;
+                if (item.IsTag("DOCUMENT") || item.IsGameItemType("DOCUMENT")) return true;
+                return false;
             }
             catch { return false; }
         }
 
-        /// <summary>拖动合成的前置：两者在同一个容器里，且报纸还在（没被别的东西吃掉）。</summary>
+        /// <summary>拖动合成的前置：两者在同一个容器里，且纸质材料还在（没被别的东西吃掉）。</summary>
         private static bool CanCombine(GameItem filler, GameItem paper)
         {
-            if (!Active || !IsFiller(filler) || !IsNewspaper(paper)) return false;
+            if (!Active || !IsFiller(filler) || !IsPaperMaterial(paper)) return false;
             if (filler.parentInventory == null) return false;
             if (!ReferenceEquals(filler.parentInventory, paper.parentInventory)) return false;
             return true;
@@ -103,7 +118,7 @@ namespace TraitsProbablyFun
             }
         }
 
-        /// <summary>消耗 1 填料草 + 1 报纸，产出一包赝品烟（放回填料草所在容器）。</summary>
+        /// <summary>消耗 1 填料草 + 1 纸质材料（文档/报纸/卷纸/厕纸），产出一包赝品烟（放回填料草所在容器）。</summary>
         private static bool Roll(GameItem filler, GameItem paper)
         {
             try
@@ -126,6 +141,9 @@ namespace TraitsProbablyFun
 
                 try { cig.SetGameItemType(MakeshiftType); } catch { }   // 「简易自制」
                 AddCrudeFeature(cig);                                    // 「土制」-50%
+                // 2026-12-27「加强」：也挂原版「危害消费者安全物品」标签 —— 原版 PerformOnSoldCheck 的
+                //   CheckSoldEndangermentItem 会按成交价往 endangermentItemTracker 累加（每 300 → ENDANGERMENT）。
+                try { cig.EnableTag("ENDANGERMENT_ITEM_TAG"); } catch { }
 
                 int left = 1;
                 try { left = GraphUtils.TryAcceptAll(inv, cig); } catch { left = 1; }
