@@ -727,35 +727,28 @@ namespace TraitsProbablyFun
         /// 这样「任何卖家」都覆盖到了，也不用逐个去改十几种卖家的库存生成函数。
         /// </summary>
         /// <summary>
-        /// owner 定稿（2026-12-11）的出货概率：
-        ///   · **普通买家 2%**（固定）；
-        ///   · **小偷 / 食物窃贼 / 扒手（劫匪这一类）/ 革命军 5%**。
-        /// 「普通买家」= 其它所有会往柜台上摆货卖给你的客人。
+        /// owner 2026-12-27 改稿的出货概率：
+        ///   · **所有人 1%**；
+        ///   · **黑市（FACTION_BLACK_MARKET）2%**；
+        ///   · **治安部（FACTION_SECURITY / isSecurity）不因开箱者卖箱子 → 0%**（不再是 2%，也不再掷骰）。
+        /// 「所有人」= 别的所有会往柜台上摆货卖给你的客人（小偷等黑市客人按派系归到 2% 那一档）。
         /// </summary>
-        internal const int SellerCrateChanceNormal = 2;
-        internal const int SellerCrateChanceShady = 5;
+        internal const int SellerCrateChanceNormal = 1;
+        internal const int SellerCrateChanceBlackMarket = 2;
 
-        /// <summary>走 5% 那一档的客人（按 id 精确匹配，见反编译 StoreClientListDict.cs）。</summary>
-        private static readonly string[] ShadyClientIds =
+        private static int CrateChanceFor(StoreClient client)
         {
-            "thief",                     // 小偷
-            "pettyThief",                // 扒手
-            "foodThief",                 // 食物窃贼
-            "criminalBuyerThief",        // 劫匪这一类（会抢东西的买家）
-            "revRaider",                 // 革命军游击队
-            "revQuartermaster",          // 革命军军需官
-            "revolutionaryBuyer",        // 革命军买家
-            "revSupplyBuyerTrailer",     // 革命军补给买家
-        };
-
-        private static int CrateChanceFor(string clientId)
-        {
-            if (string.IsNullOrEmpty(clientId)) return SellerCrateChanceNormal;
-            foreach (var id in ShadyClientIds)
+            if (client == null) return 0;
+            try
             {
-                if (id == clientId) return SellerCrateChanceShady;
+                // 2026-12-27 owner：「现在要让治安部不因为这个卖箱子。」
+                if (client.isSecurity) return 0;
+                if (string.Equals(client.clientFaction, "FACTION_SECURITY", StringComparison.Ordinal)) return 0;
+                if (string.Equals(client.clientFaction, "FACTION_BLACK_MARKET", StringComparison.Ordinal))
+                    return SellerCrateChanceBlackMarket;
+                return SellerCrateChanceNormal;
             }
-            return SellerCrateChanceNormal;
+            catch { return 0; }
         }
 
         private static bool _rollingCrate;
@@ -791,7 +784,15 @@ namespace TraitsProbablyFun
                 // 本身已经带箱子的卖家不再叠（原版小偷那条路已经给过）
                 try { if (item.IsTag("LOOT_CRATE_ID_STRING")) return; } catch { }
 
-                if (!RNG.Roll(CrateChanceFor(client.identifier))) return;
+                // 2026-12-27 owner：治安部的客人不因开箱者卖箱子（0% 直接不掷）。
+                int chance = CrateChanceFor(client);
+                if (chance <= 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 开箱者：客人 " + (client.identifier ?? "?")
+                              + " 是治安部 → 不因开箱者卖箱子");
+                    return;
+                }
+                if (!RNG.Roll(chance)) return;
 
                 var crate = RandomLootCrate();
                 if (crate == null) return;
@@ -802,7 +803,7 @@ namespace TraitsProbablyFun
                     store.AddDirectSellingItemToTable(crate, false, true);   // 和原版偷货箱子同口径
                     DiagSwitch.Log(Plugin.LogTag + " 开箱者：卖家 " + (client.identifier ?? "?")
                               + " 额外出手一个物资箱 " + crate.identifier
-                              + "（" + CrateChanceFor(client.identifier) + "% 判定命中）");
+                              + "（" + chance + "% 判定命中）");
                 }
                 finally { _rollingCrate = false; }
             }
