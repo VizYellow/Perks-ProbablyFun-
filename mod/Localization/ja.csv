@@ -705,3 +705,10 @@ dsp_the_defect_description,"ボロボロの品質モジュール・効率モジ�
 dsp_parish_priest_name,街の司祭
 dsp_parish_priest_description,食べ物を右クリックして下層世界の住民に施しをし、カロリーに応じて評判を得る。\n下層世界の評判特典の効果が2倍になる。下層世界の評判1ポイントごとに、毎日ワイルドの好感度を1獲得する。
 dsp_parish_priest_menu,施しをする
+dsp_ashish_greet,こんにちは、アシシュです。
+dsp_ashish_greet2,薬はいりますか？
+dsp_ashish_order_option,薬を注文する（翌日配送）
+dsp_ashish_ready,いいでしょう。この薬が多くの人を救えるといいですね。
+dsp_ashish_cooldown1,こんにちは、アシシュです。
+dsp_ashish_cooldown2,原料を集めて薬を作るには時間がかかります。今は手持ちの薬がありません。
+dsp_ashish_cooldown3,必要なら、{0}日後にまた声をかけてください。その頃には十分な薬を用意しておきます。

@@ -98,6 +98,7 @@ namespace TraitsProbablyFun
                 RegisterCourierFactories(reason);
                 ApplyOpeningCooldownsOnce(reason);
                 MarkFirstMeetingsSkipped(reason);
+                ApplyLiTakeover(reason);   // 2026-12-27：李北文剧情完成（老档）→ 阿希什接手显示名
             }
             catch (Exception e)
             {
@@ -585,6 +586,15 @@ namespace TraitsProbablyFun
                     var sc = cur != null ? cur.GetClientBlueprint() : null;
                     if (sc == null || string.IsNullOrEmpty(sc.identifier)) return;
 
+                    // 2026-12-27 owner：李北文完成剧情里的「配方研究」之后要离开、改和阿希什交易
+                    //   （原版 finale 事件 `wanted6_finale` 到场时发配方 `CreateLiFormulaNote()`）。
+                    //   到这里说明配方研究剧情已经走完 → 记 LiStoryDoneKey。
+                    if (string.Equals(sc.identifier, "wanted6_finale", StringComparison.Ordinal))
+                    {
+                        MarkLiStoryDone("wanted6_finale 到场");
+                        return;
+                    }
+
                     foreach (var cid in new[]
                     {
                         ButcherClientId, LiClientId, CartelClientId, GeorgioClientId,
@@ -631,12 +641,18 @@ namespace TraitsProbablyFun
             // 李北文：剧情结束后由阿希什顶替（台词见本地化 dsp_ashish_takeover_1/2）
             if (LiReplacedByAshish())
             {
-                var d = new Dialogue();
-                d.SetText(LocHelper.GetLocalizedClientName("name_ashish"),
-                          Txt.Get("dsp_ashish_takeover_1"));
-                d.NextDialogue().SetText(LocHelper.GetLocalizedClientName("name_ashish"),
-                          Txt.Get("dsp_ashish_takeover_2"));
-                return d;
+                // 2026-12-27 owner：「李北文完成配方研究后离开，转为和阿希什交易」的剧情实装。
+                //   顶替后第一次打通：两句接手台词（只播一次）；之后照常走下单对话（用阿希什的口径）。
+                if (!ModData.GetBool(AshishIntroSeenKey, false))
+                {
+                    ModData.SetBool(AshishIntroSeenKey, true);
+                    string ashish = LocHelper.GetLocalizedClientName("name_ashish");
+                    var t1 = new Dialogue().SetText(ashish, Txt.Get("dsp_ashish_takeover_1"));
+                    var t2 = new Dialogue().SetText(ashish, Txt.Get("dsp_ashish_takeover_2"));
+                    t1.SetNextDialogue(t2);
+                    return t1;
+                }
+                return MakeOrderDialog(client, "dsp_ashish", LiClientId);
             }
             return MakeOrderDialog(client, "dsp_li", LiClientId);
         }
@@ -721,23 +737,83 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 李北文是否已被阿希什顶替（剧情结束 / 被举报 / 被击杀）。
-        ///
-        /// **原版就有判据**，不用我们自造标记：
-        ///   `PlayerStore.wantedStatus["wanted6"] == 1` 表示这个通缉角色「已经处理完了」
-        ///   —— 写入点是 `PlayerStore.cs:3397`（`wantedStatus[storeClient.wantedPosterId] = 1`），
-        ///   读取点是 `StoreClientManager.cs:978`（用同一个判据决定还要不要排李北文的后续剧情）。
-        ///   李北文的 wantedPosterId 就是 `"wanted6"`（`StoreClientListWanted.cs:1074-1078`）。
+        /// 2026-12-27 owner：李北文的「配方研究」剧情走完（原版 finale 拿到配方）之后，他就离开，
+        /// 电话联系人 / 送货改由阿希什接手 —— 之前只有 `wantedStatus["wanted6"]==1`（被举报/被抓/被射杀）
+        /// 才认「顶替」，而 finish 剧情（拿配方）不会写这个字段 ⇒ 阿希什的剧情一直没实装。
+        /// 现在补上「剧情完成」判据：
+        ///   · `dsp_li_story_done`（我们在 `wanted6_finale` 到场时落的 ModData 标记，跨存档持久）；
+        ///   · 原版状态机的等价形态：`liNextVisit == 2 && liNextVisitDay < 0`（finale 已派发完）。
         /// </summary>
+        private const string LiStoryDoneKey = "dsp_li_story_done";
+        private const string AshishIntroSeenKey = "dsp_ashish_intro_seen";
+
+        internal static bool LiStoryComplete()
+        {
+            try
+            {
+                if (ModData.GetBool(LiStoryDoneKey, false)) return true;
+                var d = PlayerStore.Instance != null ? PlayerStore.Instance.storeClientData : null;
+                if (d != null && d.liNextVisit == 2 && d.liNextVisitDay < 0) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>李北文是否已被阿希什顶替（剧情完成 / 被举报 / 被击杀）。</summary>
         internal static bool LiReplacedByAshish()
         {
             try
             {
                 var store = PlayerStore.Instance;
-                if (store?.wantedStatus == null) return false;
-                return store.wantedStatus.TryGetValue("wanted6", out int v) && v == 1;
+                if (store?.wantedStatus != null
+                    && store.wantedStatus.TryGetValue("wanted6", out int v) && v == 1) return true;
+                return LiStoryComplete();
             }
             catch { return false; }
+        }
+
+        /// <summary>李北文配方研究剧情完成（wanted6_finale 到场）→ 落标记并立即切到阿希什的口径。</summary>
+        private static void MarkLiStoryDone(string reason)
+        {
+            try
+            {
+                if (!ModData.GetBool(LiStoryDoneKey, false))
+                {
+                    ModData.SetBool(LiStoryDoneKey, true);
+                    DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：李北文的配方研究剧情完成（" + reason
+                              + "）→ 他离开，电话/送货改由阿希什接手");
+                }
+                ApplyLiTakeover(reason);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：记李北文剧情完成失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 阿希什顶替后把电话联系人（李北文号码）的显示名换成阿希什（`locID` 决定电话簿/对话里喊谁）。
+        /// 幂等；只在 LiReplacedByAshish() 为真时动手。
+        /// </summary>
+        private static void ApplyLiTakeover(string reason)
+        {
+            try
+            {
+                if (!LiReplacedByAshish()) return;
+                var store = PlayerStore.Instance;
+                var dict = store != null ? store.PhoneClientDict : null;
+                if (dict == null) return;
+                if (!dict.TryGetValue(LiBeiWenNumber, out var pc) || pc == null) return;
+                if (string.Equals(pc.locID, "name_ashish", StringComparison.Ordinal)) return;
+                pc.locID = "name_ashish";
+                pc.displayName = "name_ashish";
+                DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：李北文号码已由阿希什接手（电话显示名改成 name_ashish；"
+                          + reason + "）");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 经销商供货商：阿希什接手改名失败 " + e.Message);
+            }
         }
 
         // ---------------------------------------------------------------- 送货客户
@@ -1075,9 +1151,18 @@ namespace TraitsProbablyFun
                 ButcherNumber, DeliverButcherStock);
         }
 
+        /// <summary>阿希什的立绘名（原版 SpriteDict.GetAshishSpriteName() → "maleBM3"；取不到就退回李北文立绘）。</summary>
+        private static string AshishSpriteName()
+        {
+            try { return SpriteDict.GetAshishSpriteName(); } catch { return "wanted6"; }
+        }
+
         private static StoreClient CreateLiCourier()
         {
-            var c = MakeCourier(LiClientId, "name_li_bei_wen", "wanted6",
+            // 2026-12-27：李北文完成配方研究剧情后离开 → 由阿希什接手（名字/立绘换成阿希什）。
+            bool ashish = LiReplacedByAshish();
+            var c = MakeCourier(LiClientId, ashish ? "name_ashish" : "name_li_bei_wen",
+                ashish ? AshishSpriteName() : "wanted6",
                 "dsp_li_deliver_1", "dsp_li_deliver_2", "dsp_li_done",
                 LiBeiWenNumber, DeliverLiStock);
             // owner 2026-12-19：李北文卖的是自己制作的化学药品；像原版阿希什
@@ -1146,9 +1231,15 @@ namespace TraitsProbablyFun
                 //   · nightmare_dust  ×1 （75~95%，少量）
                 //   ⚠ 不再用 MedPool() 随机池：里面混着 pink_injector / black_injector /
                 //     large_purple_injector / nudka，那些不属于卡特尔的货。
-                for (int i = 0; i < Bill(10); i++) SpawnDrug("dream_dust", 80, 95);
-                for (int i = 0; i < Bill(2); i++) SpawnDrug("fanta_pill", 75, 95);
-                SpawnDrug("nightmare_dust", 75, 95);
+                // 2026-12-27 owner：卡特尔「不应该出售任何低于近药用的品质的药物；平均药物质量应该在
+                //   药用级，接近实验室纯度」「所有药物应当是通过化学体系能合成出来的，并且只售卖违禁品类」。
+                //   · 原版可化学合成（ChemFinisherRecipe）且是违禁品（CONTRABAND_ITEM_TAG）的药：
+                //     dream_dust / nightmare_dust / fanta_pill / zyanide_pill —— 这里卖前三种（数量沿用
+                //     owner 12-11 的口径：梦尘占大多数）；zyanide_pill 同属这一档，要加也可以。
+                //   · 纯度改到 90~99：下限 90 =「制药级（药用级）」≥ 近药用 80，平均 ~94.5 接近实验室纯度 99。
+                for (int i = 0; i < Bill(10); i++) SpawnDrug("dream_dust", 90, 99);
+                for (int i = 0; i < Bill(2); i++) SpawnDrug("fanta_pill", 90, 99);
+                SpawnDrug("nightmare_dust", 90, 99);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：卡特尔上货失败 " + e.Message); }
         }
@@ -1388,26 +1479,41 @@ namespace TraitsProbablyFun
         {
             var store = PlayerStore.Instance;
             if (store == null) return;
-            // 奥克莫吸 ×10，按street standard（60~80%）铺纯度
-            for (int i = 0; i < Bill(10); i++)
-            {
-                try { store.AddDirectSellingItemToTable(MakeStreetDrug("pink_alt_injector")); } catch { }
-            }
-            // 咖啡片 ×10（非化学成品，直接上货）
-            for (int i = 0; i < Bill(10); i++)
-            {
-                try { store.AddDirectSellingItemToTable("caffeine_pill"); } catch { }
-            }
-            DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：李北文上货 20 件（奥克莫吸 ×10 街售标准 / 咖啡片 ×10）");
+
+            // 2026-12-27 owner：「自媒体开局的李北文联系人，应当在早期出售掺兑级合法药物，然后随着周数
+            //   提升逐渐提高品质，最后不会低于药用级。」
+            //   · 合法（非违禁品）且化学可合成：pink_alt_injector（奥克莫吸）、caffeine_pill（咖啡片）。
+            //   · 每周升一档：第1周 掺兑级 45~60 → … → 第6周起 药用级 90~99（不会低于药用级）。
+            int week = LiWeekIndex();
+            int min, max;
+            LiPurityRange(week, out min, out max);
+            for (int i = 0; i < Bill(10); i++) SpawnDrug("pink_alt_injector", min, max);
+            for (int i = 0; i < Bill(10); i++) SpawnDrug("caffeine_pill", min, max);
+            DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：李北文上货 " + (Bill(10) * 2)
+                      + " 件（奥克莫吸 ×10 + 咖啡片 ×10，第 " + (week + 1) + " 周，纯度 " + min + "~" + max + "%）");
         }
 
-        /// <summary>造一份「街售标准」纯度的药（60~80%，走原版 `SetCompositionStreetStandard`）。</summary>
-        private static GameItem MakeStreetDrug(string id)
+        /// <summary>当前是第几周（从 0 起）：第 1 周 = 0。`dayCounter` 从 1 起。</summary>
+        private static int LiWeekIndex()
         {
-            var item = DirectoryMaster.Item(id);
-            if (item == null) return null;
-            try { ChemFinisherRecipe.SetCompositionStreetStandard(item, id); } catch { }
-            return item;
+            int day = 1;
+            try { if (StoreStation.Instance != null) day = StoreStation.Instance.dayCounter; } catch { }
+            if (day < 1) day = 1;
+            return Math.Max(0, (day - 1) / 7);
+        }
+
+        /// <summary>
+        /// 李北文药品纯度随周数上升（owner 2026-12-27）：第 1 周掺兑级（45~60），每周往上抬，
+        /// 第 6 周起 90~99（药用级 → 实验室纯）。两列都到第 6 周封顶。
+        /// </summary>
+        private static readonly int[] LiPurityMin = { 45, 55, 65, 75, 85, 90 };
+        private static readonly int[] LiPurityMax = { 60, 70, 80, 90, 95, 99 };
+
+        private static void LiPurityRange(int week, out int min, out int max)
+        {
+            int i = Math.Max(0, Math.Min(week, LiPurityMin.Length - 1));
+            min = LiPurityMin[i];
+            max = LiPurityMax[i];
         }
 
         private static void DeliverButcherStock()

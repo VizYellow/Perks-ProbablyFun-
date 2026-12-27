@@ -705,3 +705,10 @@ dsp_the_defect_description,"Zaczynasz ze zniszczonym Modułem jakości, Modułem
 dsp_parish_priest_name,Proboszcz dzielnicowy
 dsp_parish_priest_description,"Kliknij prawym na jedzenie, aby rozdawać jałmużnę mieszkańcom Niższych Poziomów i zdobywać reputację zależnie od kalorii.\nPodwaja efekty przywilejów reputacji Niższych Poziomów. Każdy punkt reputacji Niższych Poziomów daje codziennie 1 Przysługa Wilda."
 dsp_parish_priest_menu,Jałmużna
+dsp_ashish_greet,"Cześć, tu Ashish."
+dsp_ashish_greet2,Potrzebujesz leków?
+dsp_ashish_order_option,Zamów leki (dostawa następnego dnia)
+dsp_ashish_ready,"Dobrze. Mam nadzieję, że te leki uratują sporo ludzi."
+dsp_ashish_cooldown1,"Cześć, tu Ashish."
+dsp_ashish_cooldown2,Zbieranie składników i robienie leków trochę trwa. Na razie nie mam leków.
+dsp_ashish_cooldown3,"Jeśli ich potrzebujesz, odezwij się za {0} dzień/dni. Do tego czasu przygotuję wystarczającą ilość leków."

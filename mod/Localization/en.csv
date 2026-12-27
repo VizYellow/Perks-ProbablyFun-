@@ -697,3 +697,10 @@ dsp_the_defect_description,"Start with a shabby Quality Module, Efficiency Modul
 dsp_parish_priest_name,Parish Priest
 dsp_parish_priest_description,"Right-click food to give alms to Lower Level citizens, gaining reputation based on the food's calories.\nDoubles the effects of Lower Level reputation perks. Each point of Lower Levels reputation gives 1 Wild's Favor per day."
 dsp_parish_priest_menu,Give Alms
+dsp_ashish_greet,"Hello, I'm Ashish."
+dsp_ashish_greet2,Do you need medicine?
+dsp_ashish_order_option,Order medicine (next-day delivery)
+dsp_ashish_ready,Good. I hope this medicine saves a lot of people.
+dsp_ashish_cooldown1,"Hello, I'm Ashish."
+dsp_ashish_cooldown2,Collecting ingredients and making medicine takes some time. I'm out of medicine for now.
+dsp_ashish_cooldown3,"If you need some, come to me again in {0} day(s). I should have plenty of medicine ready by then."

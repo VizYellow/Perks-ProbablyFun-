@@ -705,3 +705,10 @@ dsp_the_defect_description,"Du startest mit einem schäbigen Qualitätsmodul, Ef
 dsp_parish_priest_name,Gemeindepfarrer
 dsp_parish_priest_description,"Rechtsklick auf Nahrung, um Unterdecks-Bürgern Almosen zu geben und je nach Kalorien der Nahrung Ansehen zu erhalten.\nVerdoppelt die Effekte der Unterdecks-Rufvorteile. Jeder Punkt Unterdecks-Ansehen gibt täglich 1 Gefallen von Wild."
 dsp_parish_priest_menu,Almosen geben
+dsp_ashish_greet,"Hallo, ich bin Ashish."
+dsp_ashish_greet2,Brauchst du Medikamente?
+dsp_ashish_order_option,Medikamente bestellen (Lieferung am nächsten Tag)
+dsp_ashish_ready,Gut. Hoffentlich rettet dieses Medikament noch so manchen.
+dsp_ashish_cooldown1,"Hallo, ich bin Ashish."
+dsp_ashish_cooldown2,Rohstoffe zu sammeln und Medikamente herzustellen braucht etwas Zeit. Ich habe gerade keine Medikamente mehr.
+dsp_ashish_cooldown3,"Wenn du was brauchst, melde dich in {0} Tag(en) wieder. Dann habe ich genug Medikamente vorrätig."

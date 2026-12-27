@@ -705,3 +705,10 @@ dsp_the_defect_description,"낡은 품질 모듈·효율 모듈·성능 모듈�
 dsp_parish_priest_name,동네 신부
 dsp_parish_priest_description,음식을 우클릭해 하층구 주민에게 시주하면 칼로리에 따라 평판을 얻습니다.\n하층구 평판 특권 효과가 2배가 됩니다. 하층구 평판 1점당 매일 와일드의 호감도 1을 얻습니다.
 dsp_parish_priest_menu,시주하기
+dsp_ashish_greet,"안녕, 나는 Ashish이다."
+dsp_ashish_greet2,약이 필요한가?
+dsp_ashish_order_option,약 주문(다음 날 배달)
+dsp_ashish_ready,좋아. 이 약이 많은 사람을 구할 수 있길 바란다.
+dsp_ashish_cooldown1,"안녕, 나는 Ashish이다."
+dsp_ashish_cooldown2,원료를 모으고 약을 만드는 데는 시간이 좀 걸린다. 지금은 약이 없다.
+dsp_ashish_cooldown3,약이 필요하면 {0}일 후에 다시 찾아와라. 그때쯤이면 충분한 약을 준비해 두겠다.

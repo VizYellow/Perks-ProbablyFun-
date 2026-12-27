@@ -696,3 +696,10 @@ dsp_the_defect_description,"开局获得带「自学习算法」的破旧质量�
 dsp_parish_priest_name,街区神父
 dsp_parish_priest_description,右键食物以对下层区民众施赈，根据食物的热量获得声望。\n下层区声望特权效果翻倍。每点下层区声望每日提供1点王尔德的恩惠。
 dsp_parish_priest_menu,施赈
+dsp_ashish_greet,你好，我是阿希什。
+dsp_ashish_greet2,需要药品吗？
+dsp_ashish_order_option,订购药品（次日送达）
+dsp_ashish_ready,好的，希望这次药品能拯救不少人。
+dsp_ashish_cooldown1,你好，我是阿希什。
+dsp_ashish_cooldown2,收集原料和制作药品需要一些时间，我暂时没有药品了。
+dsp_ashish_cooldown3,如果你有需要，那{0}天后再找我吧，到时候我就能准备好充足的药品。

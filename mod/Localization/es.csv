@@ -705,3 +705,10 @@ dsp_the_defect_description,"Empiezas con un Módulo de calidad, un Módulo de ef
 dsp_parish_priest_name,Párroco
 dsp_parish_priest_description,Haz clic derecho en la comida para dar limosna a los ciudadanos de los Niveles inferiores y ganar reputación según sus calorías.\nDuplica los efectos de los privilegios de reputación de los Niveles inferiores. Cada punto de reputación de los Niveles inferiores otorga 1 de Favor de Wild al día.
 dsp_parish_priest_menu,Dar limosna
+dsp_ashish_greet,"Hola, soy Ashish."
+dsp_ashish_greet2,¿Necesitas medicinas?
+dsp_ashish_order_option,Pedir medicinas (entrega al día siguiente)
+dsp_ashish_ready,Bien. Espero que esta medicina salve a mucha gente.
+dsp_ashish_cooldown1,"Hola, soy Ashish."
+dsp_ashish_cooldown2,Recolectar ingredientes y preparar medicinas lleva algo de tiempo. Por ahora no tengo medicinas.
+dsp_ashish_cooldown3,"Si necesitas algo, búscame dentro de {0} día(s). Para entonces tendré medicinas suficientes."

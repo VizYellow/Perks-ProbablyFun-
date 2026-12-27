@@ -698,3 +698,10 @@ dsp_the_defect_description,"Inizi con un Modulo di qualità, un Modulo di effici
 dsp_parish_priest_name,Parroco di quartiere
 dsp_parish_priest_description,"Clic destro sul cibo per fare l'elemosina ai cittadini della Zona Bassa, guadagnando reputazione in base alle calorie.\nRaddoppia gli effetti dei privilegi di reputazione della Zona Bassa. Ogni punto di reputazione della Zona Bassa dà 1 Favore di Wild al giorno."
 dsp_parish_priest_menu,Fai l'elemosina
+dsp_ashish_greet,"Ciao, sono Ashish."
+dsp_ashish_greet2,Ti servono medicine?
+dsp_ashish_order_option,Ordina medicine (consegna il giorno dopo)
+dsp_ashish_ready,Bene. Spero che queste medicine salvino molte persone.
+dsp_ashish_cooldown1,"Ciao, sono Ashish."
+dsp_ashish_cooldown2,Raccogliere ingredienti e preparare medicine richiede un po' di tempo. Al momento non ho medicine.
+dsp_ashish_cooldown3,"Se ti servono, torna a cercarmi tra {0} giorno/i. Per allora avrò medicine a sufficienza."

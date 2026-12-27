@@ -698,3 +698,10 @@ dsp_the_defect_description,"Vous commencez avec un Module de qualité, un Module
 dsp_parish_priest_name,Curé de quartier
 dsp_parish_priest_description,Faites un clic droit sur de la nourriture pour faire l'aumône aux habitants des Strates inférieures et gagner de la réputation selon les calories.\nDouble les effets des privilèges de réputation des Strates inférieures. Chaque point de réputation des Strates inférieures donne 1 Faveur de Wild par jour.
 dsp_parish_priest_menu,Faire l'aumône
+dsp_ashish_greet,"Bonjour, c'est Ashish."
+dsp_ashish_greet2,Tu as besoin de médicaments ?
+dsp_ashish_order_option,Commander des médicaments (livraison le lendemain)
+dsp_ashish_ready,Bien. J'espère que ces médicaments sauveront pas mal de monde.
+dsp_ashish_cooldown1,"Bonjour, c'est Ashish."
+dsp_ashish_cooldown2,Rassembler les ingrédients et fabriquer les médicaments prend du temps. Je n'ai plus de médicaments pour le moment.
+dsp_ashish_cooldown3,"Si tu en as besoin, reviens me voir dans {0} jour(s). J'aurai alors assez de médicaments prêts."
