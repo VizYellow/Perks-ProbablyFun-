@@ -11,7 +11,7 @@ namespace TraitsProbablyFun
     ///     行数比垃圾桶的行数少两行的框框，里面的东西会按照原版清洁服务的代码丢弃，
     ///     但不触发地下交易，然后这个框直接命名为丢弃。」
     ///   · 原垃圾桶（10×10 的走私暗格）仍然照旧——里面的东西**不**被清洁服务丢，照常被地下交易所检索；
-    ///   · 右边的「丢弃」格（4 列 × 原行数−2 = 4×8）才是夜里清洁服务要清的东西；
+    ///   · 右边的「丢弃&交易」格（2026-12-27 owner：4 列 → 5 列；5 列 × 原行数−2）才是夜里清洁服务要清的东西；
     ///   · 只有清洁服务勾了（`HandleJanitorial` 走到 `ClearTrash`）才会清；不勾就原样留着。
     ///
     /// 显示做法学 DumpingFeeder：垃圾桶窗口的 child 原本是 10×10 的 grid；
@@ -23,7 +23,7 @@ namespace TraitsProbablyFun
     {
         internal const string TitleKey = "dsp_no_trash_discard";
         internal const string Role = "trash_discard";
-        internal const int Cols = 4;
+        internal const int Cols = 5;   // 2026-12-27 owner：右侧栏 4 → 5 列
         internal const int RowsLess = 2;
 
         private static GameGridInventory _discard;
@@ -128,26 +128,33 @@ namespace TraitsProbablyFun
                     //   · 只涨不缩：丢弃格里的东西是按格子坐标摆的，缩小会盖住 / 挤掉已有物品；而且
                     //     别的 mod 可能已经扩过它。所以只在 高度 < wantH 时 SetShape，够高就跳过
                     //     （幂等，不写日志）。宽度取 max(当前宽, Cols)：宽度也只会涨不会缩，
-                    //     绝不因为 Cols=4 更窄就把别人加宽的格子改窄。
+                    //     绝不因为 Cols 更窄就把别人加宽的格子改窄。
                     //   · 绝不动主格 orig：这里只读 orig.inventoryShape.height，从不 SetShape 主格。
                     if (found != null && found.inventoryShape != null && orig.inventoryShape != null)
                     {
                         int wantH = Math.Max(1, orig.inventoryShape.height - RowsLess);
-                        if (found.inventoryShape.height < wantH)
+                        // 2026-12-27 owner：「将走私垃圾桶右边的侧边栏从三列变成5列」——Cᴏʟs 4→5；
+                        //   老存档里已建好的 4 列丢弃格也要补宽：上面原来只按「高度不够」触发，
+                        //   宽度不够时不会 SetShape → 老存档读进来还是 4 列。现在高度或宽度任一不够就扩。
+                        int oldH0 = found.inventoryShape.height;
+                        int oldW0 = found.inventoryShape.width;
+                        bool needH = oldH0 < wantH;
+                        bool needW = oldW0 < Cols;
+                        if (needH || needW)
                         {
-                            int oldH = found.inventoryShape.height;
-                            int oldW = found.inventoryShape.width;
+                            int oldH = oldH0;
+                            int oldW = oldW0;
                             int w = Math.Max(Cols, oldW);
+                            int h2 = Math.Max(wantH, oldH);   // 只涨不缩：高度不够才抬，绝不少于原高
                             try
                             {
-                                found.SetShape(w, wantH);
+                                found.SetShape(w, h2);
                                 // 同原版 UpgradeFixtureGrid 的做法：SetShape 后要让父级面板 / 窗口重新排版，
                                 // 否则格子变高了，MachineryPanel / MachineryStack 仍缓存着旧高度。
                                 try { win.Validate(); }
                                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：扩「丢弃」格后窗口重新排版失败 " + e.Message); }
-                                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：主格已变高（" + orig.inventoryShape.height
-                                          + " 行），「丢弃」格跟着从 " + oldW + "×" + oldH + " 涨到 " + w + "×" + wantH
-                                          + "（只涨不缩）");
+                                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃&交易」格从 " + oldW + "×" + oldH
+                                          + " 涨到 " + w + "×" + h2 + "（5列化 / 主格变高，只涨不缩）");
                             }
                             catch (Exception e)
                             {

@@ -1286,7 +1286,7 @@ namespace TraitsProbablyFun
             try
             {
                 ContainerHelper.InitSmugglerBay(liveInv, entry.trashcan);
-                NoTrashDiscard.Ensure();   // 2026-12-25：右边 4 列 ×（行数−2）的「丢弃」格
+                NoTrashDiscard.Ensure();   // 2026-12-25：右边 5 列 ×（行数−2）的「丢弃&交易」格（2026-12-27 4→5 列）
 
                 // ⚠ 玩家反馈（2026-11-11，233）：「选了没有垃圾之后，地下交易所的夜间交易失效了。」
                 // 原版地下交易是**按垃圾桶内容物**结算的（exchangeManager.HandleExchange →
