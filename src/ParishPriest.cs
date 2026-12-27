@@ -197,9 +197,23 @@ namespace TraitsProbablyFun
                 }
 
                 _served.Add(ci);
-                try { item.Destroy(); } catch { }
-                DiagSwitch.Log(Plugin.LogTag + " 街区神父：施赈 " + item.identifier + "（热量 " + cal
-                          + "）→ 下层区声望 +" + gain.ToString("0.####"));
+                // 2026-12-27 owner：「用这个右键捐赠了酒之后，会返回一个酒瓶到原位置。」
+                //   酒（荧光莓果酿/阴光莓果酿）施赈后不走 Destroy —— 走原版「喝完酒」同款
+                //   `WineHelper.ResetToEmptyBottle(item)`：同一件物品就地变回空酒瓶（state=0、
+                //   去掉酒精度/品质/违禁/危害标签、名字/立绘/价值回到酒瓶），留在原来的容器原位；
+                //   其它食物仍 Destroy。
+                bool wasWine = false;
+                try { double wr; wasWine = TryGetAlmsWine(item, out wr); } catch { wasWine = false; }
+                if (wasWine)
+                {
+                    try { WineHelper.ResetToEmptyBottle(item); } catch (Exception we) { Debug.LogWarning(Plugin.LogTag + " 街区神父：施赈后返回空酒瓶失败 " + we.Message); }
+                }
+                else
+                {
+                    try { item.Destroy(); } catch { }
+                }
+                DiagSwitch.Log(Plugin.LogTag + " 街区神父：施赈 " + item.identifier + "（" + (wasWine ? "酒" : ("热量 " + cal))
+                          + "）→ 下层区声望 +" + gain.ToString("0.####") + (wasWine ? "（返空酒瓶）" : ""));
             }
             catch (Exception e)
             {
