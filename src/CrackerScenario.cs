@@ -727,25 +727,43 @@ namespace TraitsProbablyFun
         /// 这样「任何卖家」都覆盖到了，也不用逐个去改十几种卖家的库存生成函数。
         /// </summary>
         /// <summary>
-        /// owner 2026-12-27 改稿的出货概率：
-        ///   · **所有人 1%**；
-        ///   · **黑市（FACTION_BLACK_MARKET）2%**；
-        ///   · **治安部（FACTION_SECURITY / isSecurity）不因开箱者卖箱子 → 0%**（不再是 2%，也不再掷骰）。
-        /// 「所有人」= 别的所有会往柜台上摆货卖给你的客人（小偷等黑市客人按派系归到 2% 那一档）。
+        /// owner 定稿（2026-12-11）的出货概率（owner 2026-12-27 确认「普通 2% / 指定 8 种劫匪 5% 是对的」）：
+        ///   · **普通买家 2%**（固定）；
+        ///   · **小偷 / 食物窃贼 / 扒手（劫匪这一类）/ 革命军 5%**。
+        /// 「普通买家」= 其它所有会往柜台上摆货卖给你的客人。
+        /// 2026-12-27 owner 追加：「现在要让治安部不因为这个卖箱子」「治安部不再发箱子」
+        ///   → 治安部客人（isSecurity 或 FACTION_SECURITY）直接 0%（不掷骰）。
         /// </summary>
-        internal const int SellerCrateChanceNormal = 1;
-        internal const int SellerCrateChanceBlackMarket = 2;
+        internal const int SellerCrateChanceNormal = 2;
+        internal const int SellerCrateChanceShady = 5;
+
+        /// <summary>走 5% 那一档的客人（按 id 精确匹配，见反编译 StoreClientListDict.cs）。</summary>
+        private static readonly string[] ShadyClientIds =
+        {
+            "thief",                     // 小偷
+            "pettyThief",                // 扒手
+            "foodThief",                 // 食物窃贼
+            "criminalBuyerThief",        // 劫匪这一类（会抢东西的买家）
+            "revRaider",                 // 革命军游击队
+            "revQuartermaster",          // 革命军军需官
+            "revolutionaryBuyer",        // 革命军买家
+            "revSupplyBuyerTrailer",     // 革命军补给买家
+        };
 
         private static int CrateChanceFor(StoreClient client)
         {
             if (client == null) return 0;
             try
             {
-                // 2026-12-27 owner：「现在要让治安部不因为这个卖箱子。」
+                // 2026-12-27 owner：治安部客人不因开箱者卖箱子（0%）。
                 if (client.isSecurity) return 0;
                 if (string.Equals(client.clientFaction, "FACTION_SECURITY", StringComparison.Ordinal)) return 0;
-                if (string.Equals(client.clientFaction, "FACTION_BLACK_MARKET", StringComparison.Ordinal))
-                    return SellerCrateChanceBlackMarket;
+                string clientId = client.identifier;
+                if (string.IsNullOrEmpty(clientId)) return SellerCrateChanceNormal;
+                foreach (var id in ShadyClientIds)
+                {
+                    if (id == clientId) return SellerCrateChanceShady;
+                }
                 return SellerCrateChanceNormal;
             }
             catch { return 0; }
