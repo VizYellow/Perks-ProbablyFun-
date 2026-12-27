@@ -712,3 +712,27 @@ dsp_ashish_ready,Gut. Hoffentlich rettet dieses Medikament noch so manchen.
 dsp_ashish_cooldown1,"Hallo, ich bin Ashish."
 dsp_ashish_cooldown2,Rohstoffe zu sammeln und Medikamente herzustellen braucht etwas Zeit. Ich habe gerade keine Medikamente mehr.
 dsp_ashish_cooldown3,"Wenn du was brauchst, melde dich in {0} Tag(en) wieder. Dann habe ich genug Medikamente vorrätig."
+dsp_forger_name,Fälscher
+dsp_forger_description,"Du kannst 3D-Druck-Filament, Altmetall, Metallbarren und Elektronikbauteile verwenden, um an einer mechanischen Hand Schäden und Verschleiß zu reparieren oder Panzerung, eine Klinge oder eine neurale Schnittstelle einzubauen; mit rohem Fleisch, Füllerblatt und Traumstaub fügst du einem Ribwich ein Patty, Gurken und Sesam hinzu; mit Metallbarren, Plasmaschneider, Schraubendreher und Glasscherben verstärkst du eine Treibstoffzelle, entfernst die Verstärkung, reparierst eine freiliegende Schraube und reparierst Verschleiß und Risse.\nDer Gutachter zahlt für die Materialien. Nach jeder dieser Reparaturen werden Etikett- und Verpackungsmerkmale der wertvollsten Merkmalskombination angepasst.\nDu beginnst im Prüfungsausschuss und erhältst die zugehörigen Gegenstände."
+dsp_forger_already,{0} ist schon {1}.
+dsp_forger_praise_1,Was für ein gutes Händchen.
+dsp_forger_praise_2,Wie hast du das bloß gemacht?
+dsp_forger_praise_3,"Gut, gut, gut!"
+dsp_forger_praise_4,Wenn ich das nur auch könnte.
+dsp_forger_praise_5,Zu dir zu kommen war die richtige Wahl.
+dsp_forger_praise_6,Ich werde nie wieder woanders hingehen.
+dsp_forger_praise_7,Beim nächsten Mal komme ich wieder zu dir.
+dsp_forger_praise_8,So ist's recht.
+dsp_forger_praise_9,Was ist das jetzt wohl wert?
+dsp_forger_praise_10,Ein echter Fachmann.
+dsp_forger_label_repair,Schaden und Verschleiß
+dsp_forger_label_armor,Panzerung
+dsp_forger_label_blade,Klinge
+dsp_forger_label_neural,neuronale Schnittstelle
+dsp_forger_label_meat,Patty
+dsp_forger_label_pickles,Gurken
+dsp_forger_label_sesame,Sesam
+dsp_forger_label_reinforce,Verstärkung
+dsp_forger_label_unreinforce,entfernte Verstärkung
+dsp_forger_label_screw,freiliegende Schraube
+dsp_forger_label_crack,Verschleiß und Risse

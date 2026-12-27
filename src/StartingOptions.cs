@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -100,6 +100,7 @@ namespace TraitsProbablyFun
         public const string PerkTobaccoTax = "dsp_tobacco_tax";            // 烟草税 0（香烟 +50% 零售，加价部分抽 90% 税 → 玩家只拿加价的 10%）
         /// <summary>卷烟 0（绿，owner 2026-12-22）：填料草 + 报纸 → 赝品烟（土制 -50% / 简易自制），出售这种烟记 ENDANGERMENT（见 RollCigarette.cs）。</summary>
         public const string PerkRollCigarette = "dsp_roll_cigarette";
+        public const string PerkForger = "dsp_forger";
         public const string PerkBloodDonor = "dsp_blood_donor";            // 献血者 0（绿，右键血袋换血袋）
         public const string PerkForceOpen = "dsp_force_open";              // 暴力破拆 0（绿，切割机/撬棍强行开箱）
         public const string PerkVendetta = "dsp_vendetta";                 // 仇家 +1（红，不带武器不能夜间行动）
@@ -288,7 +289,9 @@ namespace TraitsProbablyFun
             // 街区神父（owner 2026-12-26，替换掉礼拜日）/ 生涯咨询服务（owner 设计稿 2026-11-19）
             PerkParishPriest, PerkCareerAdvice,
             // owner 2026-12-22：卷烟（0，绿）
-            PerkRollCigarette
+            PerkRollCigarette,
+            // owner 2026-12-27：造赝师（-2，绿）
+            PerkForger
         };
 
         /// <summary>
@@ -481,6 +484,8 @@ namespace TraitsProbablyFun
             AddPerk(PerkShareCigarette, 0, StartingPerk.StartingPerkType.POSITIVE);   // 设计稿 0，绿框
             // 卷烟：owner 2026-12-22 逐字需求（cost 0 / 绿）。与「有烟同享」不互斥：一个产烟、一个散烟。
             AddPerk(PerkRollCigarette, 0, StartingPerk.StartingPerkType.POSITIVE);
+            // 造赝师：-2，绿（owner 2026-12-27）
+            AddPerk(PerkForger, 2, StartingPerk.StartingPerkType.POSITIVE);
             AddPerk(PerkNoQuestions, 0, StartingPerk.StartingPerkType.NEUTRAL,
                 new[] { PerkTacit });
             // 房贷（背着贷款）与「自建房」（没房租）互斥
@@ -957,6 +962,8 @@ namespace TraitsProbablyFun
             if (Has(PerkUniversalLiquid)) UniversalLiquid.GrantAtStart();
             // 敏锐嗅觉：开局半瓶「同步」神经活性香水（用过两次、剩三次）
             if (Has(PerkKeenNose)) KeenNose.GrantAtStart("开局");
+            // 造赝师：开局入鉴定委员会 + 相关物品（证书 / 指南 / 放大镜 / 材料与工具）
+            if (Has(PerkForger)) Forger.GrantAtStart("开局");
             // 洗钱：开局 +210 现金、+2100 债务（ModData 账本，幂等）
             if (Has(PerkMoneyLaundering)) MoneyLaundering.GrantAtStart("开局");
             // 啤酒馆演说家：开局送一箱红魔鬼啤酒
@@ -1108,6 +1115,8 @@ namespace TraitsProbablyFun
                     case PerkScavDrone: ScavDronePockets.OnGameReady(); break;
                     // 街区神父：周中拿到时补一次当天的每日恩惠（按天幂等）。
                     case PerkParishPriest: ParishPriest.DailyFavor(reason); break;
+                    // 造赝师：周中拿到时同样入会并发相关物品（ModData 幂等）。
+                    case PerkForger: Forger.GrantAtStart(reason); break;
                     // 囤货居奇：效果本身是纯钩子（挂上即生效），但成交价读的是**贴在物品上的** Event 特征，
                     // 而补贴只在读档 / 事件激活时做（Trait34.cs:458 / :467）。周中拿到时，当前已激活的事件
                     // 对已在架商品没有特征 ⇒ 面板价对、成交价没吃满（#42 A 类）。这里补一次全店重贴（幂等）。

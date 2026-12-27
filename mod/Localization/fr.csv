@@ -705,3 +705,27 @@ dsp_ashish_ready,Bien. J'espère que ces médicaments sauveront pas mal de monde
 dsp_ashish_cooldown1,"Bonjour, c'est Ashish."
 dsp_ashish_cooldown2,Rassembler les ingrédients et fabriquer les médicaments prend du temps. Je n'ai plus de médicaments pour le moment.
 dsp_ashish_cooldown3,"Si tu en as besoin, reviens me voir dans {0} jour(s). J'aurai alors assez de médicaments prêts."
+dsp_forger_name,Faussaire
+dsp_forger_description,"Tu peux utiliser du filament d'imprimante 3D, de la ferraille, des lingots de métal et des composants électroniques pour réparer les dommages et l'usure d'une main mécanique, ou y installer une armure, une lame ou une interface neuronale ; utiliser de la viande crue, de l'herbe de remplissage et de la poussière de rêve pour ajouter à un Ribwich un steak, des cornichons et du sésame ; utiliser des lingots de métal, un coupeur à plasma, un tournevis et du verre brisé pour renforcer une cellule de carburant, retirer le renfort, réparer une vis apparente et réparer l'usure et les fissures.\nL'expert paie les matériaux. Après chacune de ces réparations, les caractéristiques d'étiquette et d'emballage sont ajustées à la combinaison de caractéristiques la plus précieuse.\nTu débutes au Comité d'expertise et reçois les objets associés."
+dsp_forger_already,{0} est déjà {1}.
+dsp_forger_praise_1,Vous avez la main heureuse.
+dsp_forger_praise_2,Comment avez-vous fait ?
+dsp_forger_praise_3,"Bien, bien, bien !"
+dsp_forger_praise_4,J'aimerais savoir faire ça.
+dsp_forger_praise_5,Venir chez vous était le bon choix.
+dsp_forger_praise_6,Je n'irai plus jamais ailleurs.
+dsp_forger_praise_7,"Pour la prochaine expertise, je reviens chez vous."
+dsp_forger_praise_8,"Comme ça, c'est parfait."
+dsp_forger_praise_9,Combien vaut cette chose maintenant ?
+dsp_forger_praise_10,Un vrai artisan.
+dsp_forger_label_repair,dommages et usure
+dsp_forger_label_armor,armure
+dsp_forger_label_blade,lame
+dsp_forger_label_neural,interface neuronale
+dsp_forger_label_meat,steak
+dsp_forger_label_pickles,cornichons
+dsp_forger_label_sesame,sésame
+dsp_forger_label_reinforce,renfort
+dsp_forger_label_unreinforce,renfort retiré
+dsp_forger_label_screw,vis apparente
+dsp_forger_label_crack,usure et fissures

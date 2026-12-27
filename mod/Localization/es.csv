@@ -712,3 +712,27 @@ dsp_ashish_ready,Bien. Espero que esta medicina salve a mucha gente.
 dsp_ashish_cooldown1,"Hola, soy Ashish."
 dsp_ashish_cooldown2,Recolectar ingredientes y preparar medicinas lleva algo de tiempo. Por ahora no tengo medicinas.
 dsp_ashish_cooldown3,"Si necesitas algo, búscame dentro de {0} día(s). Para entonces tendré medicinas suficientes."
+dsp_forger_name,Falsificador
+dsp_forger_description,"Puedes usar filamento de impresora 3D, chatarra, lingotes de metal y componentes electrónicos para reparar los daños y el desgaste de una mano mecánica o instalarle blindaje, una hoja o una interfaz neural; usar carne cruda, hierba de relleno y polvo de sueños para añadir a un Ribwich una hamburguesa, pepinillos y sésamo; usar lingotes de metal, un cortador de plasma, un destornillador y vidrio roto para reforzar una celda de combustible, quitar el refuerzo, reparar un tornillo al descubierto y reparar desgaste y grietas.\nEl tasador paga los materiales. Tras cualquiera de estas reparaciones, las características de etiqueta y embalaje se ajustan a la combinación de características de mayor valor.\nEmpiezas en el Comité de Tasación y recibes los objetos relacionados."
+dsp_forger_already,{0} ya es {1}.
+dsp_forger_praise_1,Qué buena mano tienes.
+dsp_forger_praise_2,¿Cómo demonios lo has hecho?
+dsp_forger_praise_3,"¡Bien, bien, bien!"
+dsp_forger_praise_4,Ojalá yo supiera hacer eso.
+dsp_forger_praise_5,Venir a ti fue la decisión correcta.
+dsp_forger_praise_6,No volveré a otro tasador.
+dsp_forger_praise_7,Para la próxima tasación te busco a ti.
+dsp_forger_praise_8,Así queda bien.
+dsp_forger_praise_9,¿Cuánto vale esto ahora?
+dsp_forger_praise_10,Un buen oficio.
+dsp_forger_label_repair,daño y desgaste
+dsp_forger_label_armor,blindaje
+dsp_forger_label_blade,hoja
+dsp_forger_label_neural,interfaz neural
+dsp_forger_label_meat,hamburguesa
+dsp_forger_label_pickles,pepinillos
+dsp_forger_label_sesame,sésamo
+dsp_forger_label_reinforce,refuerzo
+dsp_forger_label_unreinforce,refuerzo retirado
+dsp_forger_label_screw,tornillo al descubierto
+dsp_forger_label_crack,desgaste y grietas

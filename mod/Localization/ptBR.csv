@@ -705,3 +705,27 @@ dsp_ashish_ready,Ótimo. Espero que esses remédios salvem bastante gente.
 dsp_ashish_cooldown1,"Olá, aqui é Ashish."
 dsp_ashish_cooldown2,Coletar ingredientes e fazer remédios leva algum tempo. Por enquanto estou sem remédios.
 dsp_ashish_cooldown3,"Se você precisar, fale comigo de novo daqui a {0} dia(s). Até lá vou ter remédios suficientes preparados."
+dsp_forger_name,Falsificador
+dsp_forger_description,"Você pode usar filamento de impressora 3D, sucata, barras de metal e componentes eletrônicos para consertar danos e desgaste de uma mão mecânica ou instalar blindagem, lâmina ou interface neural; usar carne crua, capim de recheio e poeira de sonho para adicionar a um Ribwich um hambúrguer, picles e gergelim; usar barras de metal, cortador de plasma, chave de fenda e vidro quebrado para reforçar uma célula de combustível, remover o reforço, consertar um parafuso exposto e consertar desgaste e rachaduras.\nO avaliador paga pelos materiais. Após qualquer um desses reparos, as características de rótulo e embalagem são ajustadas à combinação de características de maior valor.\nVocê começa na Comissão de Avaliação e recebe os itens relacionados."
+dsp_forger_already,{0} já é {1}.
+dsp_forger_praise_1,Que mão boa você tem.
+dsp_forger_praise_2,Como diabos você fez isso?
+dsp_forger_praise_3,"Bom, bom, bom!"
+dsp_forger_praise_4,Queria eu saber fazer isso.
+dsp_forger_praise_5,Vir até você foi a escolha certa.
+dsp_forger_praise_6,Nunca mais vou a outro avaliador.
+dsp_forger_praise_7,Da próxima avaliação eu volto aqui.
+dsp_forger_praise_8,Assim fica bom.
+dsp_forger_praise_9,Quanto isso vale agora?
+dsp_forger_praise_10,Muito bom ofício.
+dsp_forger_label_repair,danos e desgaste
+dsp_forger_label_armor,blindagem
+dsp_forger_label_blade,lâmina
+dsp_forger_label_neural,interface neural
+dsp_forger_label_meat,hambúrguer
+dsp_forger_label_pickles,picles
+dsp_forger_label_sesame,gergelim
+dsp_forger_label_reinforce,reforço
+dsp_forger_label_unreinforce,reforço removido
+dsp_forger_label_screw,parafuso exposto
+dsp_forger_label_crack,desgaste e rachaduras

@@ -712,3 +712,27 @@ dsp_ashish_ready,"Dobrze. Mam nadzieję, że te leki uratują sporo ludzi."
 dsp_ashish_cooldown1,"Cześć, tu Ashish."
 dsp_ashish_cooldown2,Zbieranie składników i robienie leków trochę trwa. Na razie nie mam leków.
 dsp_ashish_cooldown3,"Jeśli ich potrzebujesz, odezwij się za {0} dzień/dni. Do tego czasu przygotuję wystarczającą ilość leków."
+dsp_forger_name,Fałszerz
+dsp_forger_description,"Możesz użyć filamentu do drukarki 3D, złomu, sztabek metalu i podzespołów elektronicznych, by naprawić uszkodzenia i zużycie mechanicznej dłoni albo zamontować pancerz, ostrze lub interfejs neuronowy; użyć surowego mięsa, wypełniacza i pyłu snów, by dodać do Ribwich kotlet, ogórki i sezam; użyć sztabek metalu, przecinarki plazmowej, śrubokręta i stłuczonego szkła, by wzmocnić ogniwo paliwowe, usunąć wzmocnienie, naprawić odsłoniętą śrubę oraz naprawić zużycie i pęknięcia.\nRzeczoznawca płaci za materiały. Po każdej z powyższych napraw cechy etykiety i opakowania są dopasowywane do najcenniejszego zestawu cech.\nZaczynasz w Komisji Rzeczoznawczej i otrzymujesz powiązane przedmioty."
+dsp_forger_already,{0} już jest {1}.
+dsp_forger_praise_1,Ale masz sprawną rękę.
+dsp_forger_praise_2,"Jak, u licha, to zrobiłeś?"
+dsp_forger_praise_3,"Dobrze, dobrze, dobrze!"
+dsp_forger_praise_4,Chciałbym umieć to samo.
+dsp_forger_praise_5,Przyjście do ciebie to był dobry wybór.
+dsp_forger_praise_6,Nigdy więcej nie pójdę do innego rzeczoznawcy.
+dsp_forger_praise_7,Na następną ocenę znowu przyjdę do ciebie.
+dsp_forger_praise_8,"No, tak jest dobrze."
+dsp_forger_praise_9,Ile to teraz jest warte?
+dsp_forger_praise_10,Niezły fachowiec.
+dsp_forger_label_repair,uszkodzenia i zużycie
+dsp_forger_label_armor,pancerz
+dsp_forger_label_blade,ostrze
+dsp_forger_label_neural,interfejs neuronowy
+dsp_forger_label_meat,kotlet
+dsp_forger_label_pickles,ogórki
+dsp_forger_label_sesame,sezam
+dsp_forger_label_reinforce,wzmocnienie
+dsp_forger_label_unreinforce,usunięte wzmocnienie
+dsp_forger_label_screw,odsłonięta śruba
+dsp_forger_label_crack,zużycie i pęknięcia

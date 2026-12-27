@@ -712,3 +712,27 @@ dsp_ashish_ready,좋아. 이 약이 많은 사람을 구할 수 있길 바란다
 dsp_ashish_cooldown1,"안녕, 나는 Ashish이다."
 dsp_ashish_cooldown2,원료를 모으고 약을 만드는 데는 시간이 좀 걸린다. 지금은 약이 없다.
 dsp_ashish_cooldown3,약이 필요하면 {0}일 후에 다시 찾아와라. 그때쯤이면 충분한 약을 준비해 두겠다.
+dsp_forger_name,위조사
+dsp_forger_description,"3D 프린터 필라멘트, 고철, 금속 주괴, 전자 부품을 사용해 기계 손의 손상과 마모를 수리하거나 장갑·칼날·신경 인터페이스를 장착할 수 있습니다. 생고기, 필러풀, 꿈먼지로 리브위치에 고기 패티·피클·참깨를 추가할 수 있습니다. 금속 주괴, 플라즈마 절단기, 드라이버, 깨진 유리로 연료함을 강화하거나 강화를 해제하고, 노출된 나사를 수리하며, 마모와 균열을 수리할 수 있습니다.\n감정자가 재료비를 지불합니다. 위의 수리를 마치면 라벨과 포장 특징이 가장 높은 가치의 특징 조합에 맞춰집니다.\n시작 시 감정 위원회에 가입하고 관련 물품을 받습니다."
+dsp_forger_already,{0}은(는) 이미 {1}입니다.
+dsp_forger_praise_1,손씨가 참 좋으시네요.
+dsp_forger_praise_2,대체 어떻게 하신 거죠?
+dsp_forger_praise_3,"잘했어, 잘했어, 잘했어!"
+dsp_forger_praise_4,저도 이 기술을 배울 수 있으면 좋겠어요.
+dsp_forger_praise_5,당신에게 온 건 정말 잘한 선택이었어요.
+dsp_forger_praise_6,다른 감정소에는 다시 안 갈래요.
+dsp_forger_praise_7,다음에 감정 일이 있으면 또 올게요.
+dsp_forger_praise_8,이러면 됐어요.
+dsp_forger_praise_9,이거 지금 얼마쯤 하나요?
+dsp_forger_praise_10,정말 솜씨가 좋네요.
+dsp_forger_label_repair,손상과 마모
+dsp_forger_label_armor,장갑
+dsp_forger_label_blade,칼날
+dsp_forger_label_neural,신경 인터페이스
+dsp_forger_label_meat,고기 패티
+dsp_forger_label_pickles,피클
+dsp_forger_label_sesame,참깨
+dsp_forger_label_reinforce,강화
+dsp_forger_label_unreinforce,강화 해제
+dsp_forger_label_screw,노출된 나사
+dsp_forger_label_crack,마모와 균열

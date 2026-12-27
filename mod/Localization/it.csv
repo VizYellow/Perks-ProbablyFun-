@@ -705,3 +705,27 @@ dsp_ashish_ready,Bene. Spero che queste medicine salvino molte persone.
 dsp_ashish_cooldown1,"Ciao, sono Ashish."
 dsp_ashish_cooldown2,Raccogliere ingredienti e preparare medicine richiede un po' di tempo. Al momento non ho medicine.
 dsp_ashish_cooldown3,"Se ti servono, torna a cercarmi tra {0} giorno/i. Per allora avrò medicine a sufficienza."
+dsp_forger_name,Falsario
+dsp_forger_description,"Puoi usare filamento per stampante 3D, rottami metallici, lingotti di metallo e componenti elettronici per riparare danni e usura di una mano meccanica oppure aggiungervi un'armatura, una lama o un'interfaccia neurale; usare carne cruda, erba da riempimento e polvere di sogni per aggiungere a un Ribwich una polpetta, sottaceti e sesamo; usare lingotti di metallo, una taglierina al plasma, un cacciavite e vetro rotto per rinforzare una cella di combustibile, rimuovere il rinforzo, riparare una vite scoperta e riparare usura e crepe.\nIl perito paga i materiali. Dopo ciascuna di queste riparazioni, le caratteristiche di etichetta e imballaggio vengono allineate alla combinazione di caratteristiche di maggior valore.\nInizi nella Commissione di perizia e ricevi gli oggetti correlati."
+dsp_forger_already,{0} è già {1}.
+dsp_forger_praise_1,Che mano che sei.
+dsp_forger_praise_2,Come diavolo ci sei riuscito?
+dsp_forger_praise_3,"Bene, bene, bene!"
+dsp_forger_praise_4,Vorrei sapere anch'io quest'arte.
+dsp_forger_praise_5,Venire da te è stata la scelta giusta.
+dsp_forger_praise_6,Non andrò mai più da nessun altro.
+dsp_forger_praise_7,Per la prossima perizia tornerò da te.
+dsp_forger_praise_8,Così va bene.
+dsp_forger_praise_9,Quanto vale adesso questa roba?
+dsp_forger_praise_10,Un vero artigiano.
+dsp_forger_label_repair,danni e usura
+dsp_forger_label_armor,armatura
+dsp_forger_label_blade,lama
+dsp_forger_label_neural,interfaccia neurale
+dsp_forger_label_meat,polpetta
+dsp_forger_label_pickles,sottaceti
+dsp_forger_label_sesame,sesamo
+dsp_forger_label_reinforce,rinforzo
+dsp_forger_label_unreinforce,rinforzo rimosso
+dsp_forger_label_screw,vite scoperta
+dsp_forger_label_crack,usura e crepe

@@ -704,3 +704,27 @@ dsp_ashish_ready,Good. I hope this medicine saves a lot of people.
 dsp_ashish_cooldown1,"Hello, I'm Ashish."
 dsp_ashish_cooldown2,Collecting ingredients and making medicine takes some time. I'm out of medicine for now.
 dsp_ashish_cooldown3,"If you need some, come to me again in {0} day(s). I should have plenty of medicine ready by then."
+dsp_forger_name,Forger
+dsp_forger_description,"You can use 3D-printer filament, scrap metal, metal ingots and electronic components to repair a mechanical hand's damage and wear or install armor, a blade or a neural interface; use raw meat, fillerweed and dream dust to add a patty, pickles and sesame to a Ribwich; use metal ingots, a plasma cutter, a screwdriver and broken glass to reinforce a fuel cell, remove reinforcement, repair an exposed screw and repair wear and cracks.\nThe appraiser pays for the materials. After any of the above repairs, the label and packaging features are matched to the highest-value feature combination.\nYou start in the Appraisal Committee with the related items."
+dsp_forger_already,{0} is already {1}.
+dsp_forger_praise_1,What a fine hand you have.
+dsp_forger_praise_2,How on earth did you do that?
+dsp_forger_praise_3,"Great, great, great!"
+dsp_forger_praise_4,I wish I could learn that trick.
+dsp_forger_praise_5,Coming to you was the right choice.
+dsp_forger_praise_6,I'll never go to another appraiser.
+dsp_forger_praise_7,I'll come to you for my next appraisal job.
+dsp_forger_praise_8,That'll do it.
+dsp_forger_praise_9,How much is this worth now?
+dsp_forger_praise_10,Now that's a craftsman.
+dsp_forger_label_repair,damage and wear
+dsp_forger_label_armor,armor
+dsp_forger_label_blade,blade
+dsp_forger_label_neural,neural interface
+dsp_forger_label_meat,patty
+dsp_forger_label_pickles,pickles
+dsp_forger_label_sesame,sesame
+dsp_forger_label_reinforce,reinforcement
+dsp_forger_label_unreinforce,removed reinforcement
+dsp_forger_label_screw,exposed screw
+dsp_forger_label_crack,wear and cracks
