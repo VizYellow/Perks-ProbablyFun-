@@ -695,7 +695,7 @@ dsp_pipeline_description,"開局獲得破舊的儲物協調器和三對破舊的
 dsp_the_defect_name,故障機器
 dsp_the_defect_description,"開局獲得帶「自學習演算法」的破舊品質模組、效率模組、性能模組各一件。"
 dsp_parish_priest_name,街區神父
-dsp_parish_priest_description,右鍵食物以對下層區民眾施賑，根據食物的熱量獲得聲望。\n下層區聲望特權效果翻倍。每點下層區聲望每日提供1點王爾德的恩惠。
+dsp_parish_priest_description,"右鍵食物以對下層區民眾施賑，根據食物的熱量獲得聲望。特別地，螢光莓果釀也可以用於施賑。\n下層區聲望特權效果翻倍。每點下層區聲望每日提供1點王爾德的恩惠。"
 dsp_parish_priest_menu,施賑
 dsp_ashish_greet,你好，我是阿希什。
 dsp_ashish_greet2,需要藥品嗎？

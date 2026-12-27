@@ -703,7 +703,7 @@ dsp_pipeline_description,"낡은 수납 코디네이터 1개와 낡은 투입 �
 dsp_the_defect_name,결함 기계
 dsp_the_defect_description,"낡은 품질 모듈·효율 모듈·성능 모듈을 각 1개씩, 모두 「학습 알고리즘」 효과가 붙은 상태로 가지고 시작합니다."
 dsp_parish_priest_name,동네 신부
-dsp_parish_priest_description,음식을 우클릭해 하층구 주민에게 시주하면 칼로리에 따라 평판을 얻습니다.\n하층구 평판 특권 효과가 2배가 됩니다. 하층구 평판 1점당 매일 와일드의 호감도 1을 얻습니다.
+dsp_parish_priest_description,"음식을 우클릭해 하층구 주민에게 시주하면 칼로리에 따라 평판을 얻습니다. 블룸베리 와인도 시주할 수 있습니다.\n하층구 평판 특권 효과가 2배가 됩니다. 하층구 평판 1점당 매일 와일드의 호감도 1을 얻습니다."
 dsp_parish_priest_menu,시주하기
 dsp_ashish_greet,"안녕, 나는 Ashish이다."
 dsp_ashish_greet2,약이 필요한가?

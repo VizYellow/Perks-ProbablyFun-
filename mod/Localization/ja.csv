@@ -703,7 +703,7 @@ dsp_pipeline_description,"ボロボロの収納コーディネーター1個と�
 dsp_the_defect_name,故障マシン
 dsp_the_defect_description,"ボロボロの品質モジュール・効率モジュール・性能モジュールを各1個、いずれも「学習アルゴリズム」付きで持って開始する。"
 dsp_parish_priest_name,街の司祭
-dsp_parish_priest_description,食べ物を右クリックして下層世界の住民に施しをし、カロリーに応じて評判を得る。\n下層世界の評判特典の効果が2倍になる。下層世界の評判1ポイントごとに、毎日ワイルドの好感度を1獲得する。
+dsp_parish_priest_description,"食べ物を右クリックして下層世界の住民に施しをし、カロリーに応じて評判を得る。ブルームベリーワインも施しに使える。\n下層世界の評判特典の効果が2倍になる。下層世界の評判1ポイントごとに、毎日ワイルドの好感度を1獲得する。"
 dsp_parish_priest_menu,施しをする
 dsp_ashish_greet,こんにちは、アシシュです。
 dsp_ashish_greet2,薬はいりますか？

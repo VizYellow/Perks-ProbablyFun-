@@ -695,7 +695,7 @@ dsp_pipeline_description,"Start with a shabby Storage Coordinator and three pair
 dsp_the_defect_name,The Defect
 dsp_the_defect_description,"Start with a shabby Quality Module, Efficiency Module and Performance Module, each with the Learning Algorithm effect."
 dsp_parish_priest_name,Parish Priest
-dsp_parish_priest_description,"Right-click food to give alms to Lower Level citizens, gaining reputation based on the food's calories.\nDoubles the effects of Lower Level reputation perks. Each point of Lower Levels reputation gives 1 Wild's Favor per day."
+dsp_parish_priest_description,"Right-click food to give alms to Lower Level citizens, gaining reputation based on the food's calories. BloomBerry Wine can also be given as alms.\nDoubles the effects of Lower Level reputation perks. Each point of Lower Levels reputation gives 1 Wild's Favor per day."
 dsp_parish_priest_menu,Give Alms
 dsp_ashish_greet,"Hello, I'm Ashish."
 dsp_ashish_greet2,Do you need medicine?

@@ -8,9 +8,10 @@ namespace TraitsProbablyFun
     /// <summary>
     /// 街区神父（-2，绿，花 2 点）—— owner 2026-12-26 定稿（替换掉旧的「礼拜日」）：
     ///   街区神父 -2
-    ///   右键食物可以对下层区民众施赈，根据食物的热量获得声望。
+    ///   右键食物可以对下层区民众施赈，根据食物的热量获得声望。特别地，荧光莓果酿也可以用于施赈。
     ///   下层区声望特权效果的翻倍。
-    ///   每点下层区声望每日提供0.5王尔德的恩惠。
+    ///   每点下层区声望每日提供1点王尔德的恩惠。
+    ///   2026-12-27 owner：「荧光莓果酿提供1点对应声望，阴光莓果酿0.5」「前者有多个变体，都是一样的，提供一点」。
     ///
     /// 实现：
     ///   · **施赈**：右键菜单多一行「施赈」（只在 FOOD 且自己的物品上显示）。点它时要求
@@ -58,13 +59,53 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 施赈
 
-        /// <summary>这一行显不显示：是 FOOD、且是自己的物品（还要求特质在身）。</summary>
+        /// <summary>
+        /// 2026-12-27 owner：荧光莓果酿/阴光莓果酿也能用于施赈 ——
+        ///   · 荧光莓果酿（多个品质档变体，都一样）→ **1 点**下层区声望；
+        ///   · 阴光莓果酿（掺合成酵母的假酒）→ **0.5 点**。
+        /// 原版成品酒的 identifier 都是 `wine_bottle`（完成发酵后 WINE_CONTAINER_STATE=2，名字/立绘随品质变），
+        /// 所以先按物品名字（和原版同一套 LocHelper 本地化名）认，认不到再用完成态 + WINE_COUNTERFEIT_TAG 兜底。
+        /// </summary>
+        private static bool TryGetAlmsWine(GameItem item, out double rep)
+        {
+            rep = 0;
+            try
+            {
+                if (item == null || !string.Equals(item.identifier, "wine_bottle", StringComparison.Ordinal)) return false;
+                bool bloom = false, gloom = false;
+                try
+                {
+                    string bloomName = LocHelper.GetLocalizedItem("item_wine_bloomberry_name");
+                    string gloomName = LocHelper.GetLocalizedItem("item_wine_gloomberry_name");
+                    if (!string.IsNullOrEmpty(bloomName) && item.name == bloomName) bloom = true;
+                    else if (!string.IsNullOrEmpty(gloomName) && item.name == gloomName) gloom = true;
+                }
+                catch { }
+                if (!bloom && !gloom)
+                {
+                    bool finished = false;
+                    try { finished = item.IsTag("WINE_CONTAINER_STATE") && item.GetTagReadonly("WINE_CONTAINER_STATE").GetInt() == 2; } catch { }
+                    if (!finished) return false;
+                    bool counterfeit = false;
+                    try { counterfeit = item.IsTag("WINE_COUNTERFEIT_TAG"); } catch { }
+                    if (counterfeit) gloom = true; else bloom = true;
+                }
+                if (bloom) { rep = 1.0; return true; }
+                if (gloom) { rep = 0.5; return true; }
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>这一行显不显示：是 FOOD 或成品莓果酿、且是自己的物品（还要求特质在身）。</summary>
         internal static bool AlmsRowVisible(GameItem item)
         {
             if (!Active || item == null) return false;
             try
             {
                 if (!GeneralHelper.IsItemOwned(item)) return false;
+                double wineRep;
+                if (TryGetAlmsWine(item, out wineRep)) return true;
                 return item.IsGameItemType("FOOD");
             }
             catch { return false; }
@@ -90,6 +131,9 @@ namespace TraitsProbablyFun
 
         internal static double AlmsRepFor(GameItem item)
         {
+            // 2026-12-27：荧光莓果酿 1 点 / 阴光莓果酿 0.5 点（先于热量公式）。
+            double wineRep;
+            if (TryGetAlmsWine(item, out wineRep)) return wineRep;
             int cal = 0;
             try
             {

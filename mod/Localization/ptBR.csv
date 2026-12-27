@@ -696,7 +696,7 @@ dsp_pipeline_description,"Você começa com um Coordenador de armazenamento surr
 dsp_the_defect_name,O Defeito
 dsp_the_defect_description,"Você começa com um Módulo de qualidade, um Módulo de eficiência e um Módulo de desempenho surrados, cada um com o efeito «Algoritmo de aprendizagem»."
 dsp_parish_priest_name,Pároco do bairro
-dsp_parish_priest_description,Clique com o botão direito em comida para dar esmola aos cidadãos dos Níveis Inferiores e ganhar reputação com base nas calorias.\nDobra os efeitos dos privilégios de reputação dos Níveis Inferiores. Cada ponto de reputação dos Níveis Inferiores concede 1 de Favor de Wild por dia.
+dsp_parish_priest_description,"Clique com o botão direito em comida para dar esmola aos cidadãos dos Níveis Inferiores e ganhar reputação com base nas calorias. O BloomBerry Wine também pode ser dado como esmola.\nDobra os efeitos dos privilégios de reputação dos Níveis Inferiores. Cada ponto de reputação dos Níveis Inferiores concede 1 de Favor de Wild por dia."
 dsp_parish_priest_menu,Dar esmola
 dsp_ashish_greet,"Olá, aqui é Ashish."
 dsp_ashish_greet2,Você precisa de remédios?
