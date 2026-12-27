@@ -214,11 +214,34 @@ namespace TraitsProbablyFun
                 }
                 DiagSwitch.Log(Plugin.LogTag + " 街区神父：施赈 " + item.identifier + "（" + (wasWine ? "酒" : ("热量 " + cal))
                           + "）→ 下层区声望 +" + gain.ToString("0.####") + (wasWine ? "（返空酒瓶）" : ""));
+                SayAlmsThanks();
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 街区神父：施赈失败 " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 2026-12-27 owner：为受到捐赠的人写 6 句台词，随机抽一句（顾客说，`CLIENT` 气泡）。
+        /// 文本键 dsp_parish_priest_thanks_1..6。
+        /// </summary>
+        private static void SayAlmsThanks()
+        {
+            try
+            {
+                int n = UnityEngine.Random.Range(1, 7);
+                string key = "dsp_parish_priest_thanks_" + n;
+                string text = Txt.Get(key);
+                if (string.IsNullOrEmpty(text) || text == key) return;
+                var d = new Dialogue();
+                d.priority = Dialogue.DEFAULT_PRIORITY + 1;
+                d.SetText("CLIENT", text);
+                try { DialogUIManager.Instance.StartDialogue(d); }
+                catch (Exception de) { Debug.LogWarning(Plugin.LogTag + " 街区神父：施赈台词播放失败 " + de.Message); }
+                DiagSwitch.Log(Plugin.LogTag + " 街区神父：受赈者台词 " + key + " → " + text);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 街区神父：施赈台词失败 " + e.Message); }
         }
 
         // ---------------------------------------------------------------- 下层区声望特权效果翻倍
