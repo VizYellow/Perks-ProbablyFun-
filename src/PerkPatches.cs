@@ -483,19 +483,14 @@ namespace TraitsProbablyFun
         {
             private static bool Prefix()
             {
-                if (UndergroundTradeService.EnabledNow())
+                // 2026-12-27 owner：地下交易不再看我们这个开关 —— 由原版 HandleJanitorial 的时间节点与
+                // 判断（清洁服务勾选 + isExchangeUnlocked + 未 BM_DISTRUSTED）决定跑不跑。
+                // 这里只在它真的跑时开「交易作用域」：材料/成品只认右侧「丢弃&交易」格。
+                if (StartingOptions.Has(StartingOptions.PerkNoTrash))
                 {
-                    // 2026-12-27：交易作用域 —— 这一步里把「地下交易的材料来源」限成右侧「丢弃&交易」格
-                    // （不在丢弃格里的物品，IsItemValid / IsHackedKeycard 一律不认）。
-                    try
-                    {
-                        if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashDiscard.EnterTradeScope();
-                    }
-                    catch { }
-                    return true;
+                    try { NoTrashDiscard.EnterTradeScope(); } catch { }
                 }
-                DiagSwitch.Log(Plugin.LogTag + " 地下交易：开关没开（或清洁服务没开），跳过硬垃圾桶换货");
-                return false;
+                return true;
             }
 
             private static void Postfix()
@@ -516,10 +511,6 @@ namespace TraitsProbablyFun
                 if (!StartingOptions.Has(StartingOptions.PerkNoTrash))
                 {
                     return true;                              // 没带这个特质：照原版（垃圾桶主格）
-                }
-                if (!UndergroundTradeService.EnabledNow())
-                {
-                    return false;                             // 开关没开：不交付
                 }
                 // 2026-12-27 owner：「然后交易改在右边这边栏来而不是左边」—— 地下交易的成品
                 //   （itemsBuffer）原先 GraphUtils.TryAcceptAllOrDestroy(trashcan, …) 会先塞进
@@ -564,7 +555,6 @@ namespace TraitsProbablyFun
                 {
                     if (_secondPass) return;
                     if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return;
-                    if (!UndergroundTradeService.EnabledNow()) return;
                     _secondPass = true;
                     try
                     {
@@ -626,7 +616,6 @@ namespace TraitsProbablyFun
 
     }
 }
-
 
 
 

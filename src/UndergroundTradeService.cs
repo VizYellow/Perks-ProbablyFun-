@@ -5,18 +5,16 @@ using UnityEngine;
 namespace TraitsProbablyFun
 {
     /// <summary>
-    /// 「没有垃圾 / 走私垃圾桶」专属的夜间服务：**地下交易**（owner 2026-11-15 定稿）。
+    /// 「没有垃圾 / 走私垃圾桶」的**旧「地下交易」夜间开关**（已退役，2026-12-27）。
     ///
-    /// 背景：原版 `PlayerStore.HandleJanitorial()` 在用清洁服务时会顺带跑地下交易
-    /// （`ExchangeManager.HandleExchange()`），而 `ExchangeBarter.GetRequiredItems()`
-    /// **只从 `emporium.trashcan` 里挑交换材料**、`Accept()` 直接销毁；`TransferBuffer()`
-    /// 又把成品塞回垃圾桶、满了 `TryAcceptAllOrDestroy` 销毁。
-    /// 这个特质把垃圾桶变成了玩家的**暗格/存货**，于是每晚存货被吃、成品把它挤爆。
-    ///
-    /// owner 的裁决：不要一刀切关掉，而是给一个**开关**——
-    ///   · 只有带这个特质时才出现；
-    ///   · 只有「打开清洁服务」才能打开（地下交易本来就在清洁服务那一段里跑）；
-    ///   · 默认关（暗格安全），玩家想用再自己开。
+    /// 历史：2026-11-15 owner 定稿给了一个夜间服务开关（「地下交易」，默认关）；
+    /// 2026-12-27 owner 改稿：「地下交易不再因为这个特质而选开了，回归到原版的时间节点的逻辑和判断。」
+    ///   ⇒ 服务开关行整个退役（`EnsureSetup` 只负责把存档里残留的旧行摘掉，不再新增），
+    ///     地下交易跑不跑完全由原版 `PlayerStore.HandleJanitorial()` 决定：
+    ///     清洁服务解锁且勾选 + `exchangeManager.isExchangeUnlocked` + 未被 `BM_DISTRUSTED` 禁；
+    ///   ⇒ 交易材料/成品现在走右侧「丢弃&交易」格（见 `NoTrashDiscard` 的交易作用域），
+    ///     左侧主暗格里的存货不再被吃 —— 所以不需要开关了；
+    ///   ⇒ 「每晚会生效两轮」由 `PerkPatches.NoTrashDoubleExchangePatch` 保证。
     /// </summary>
     internal static class UndergroundTradeService
     {
@@ -69,13 +67,25 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        /// <summary>今晚到底跑不跑原版那条地下交易。</summary>
+        /// <summary>
+        /// 2026-12-27 owner：「地下交易不再因为这个特质而选开了，回归到原版的时间节点的逻辑和判断。」
+        /// 不再有我们这个「地下交易」开关 —— 跑不跑回原版的时间节点和判断
+        /// （`PlayerStore.HandleJanitorial`：清洁服务已解锁且已勾选 + `exchangeManager.isExchangeUnlocked`
+        ///  + 黑市没拉黑 `BM_DISTRUSTED`）。
+        /// 这个方法现在只给 `NoTrashFilter` 的「走私暗格只收自己的东西（交易能跑的那晚例外）」问一句。
+        /// </summary>
         internal static bool EnabledNow()
         {
-            if (!Active) return true;          // 没这个特质 = 原版行为，照跑
-            if (!JanitorialOn()) return false; // 清洁服务没开 = 那段根本不执行
-            var svc = Find();
-            return svc != null && svc.isUsing;
+            try
+            {
+                if (!JanitorialOn()) return false;
+                var store = PlayerStore.Instance;
+                if (store == null) return false;
+                var em = store.exchangeManager;
+                if (em == null || !em.isExchangeUnlocked) return false;
+                return !StoreReputation.IsPerkUnlocked("BM_DISTRUSTED");
+            }
+            catch { return false; }
         }
 
         /// <summary>
@@ -119,52 +129,25 @@ namespace TraitsProbablyFun
                 }
                 catch { }
 
-                var existing = Find();
-                var clearExisting = FindClearTrash();
-                if (!Active)
+                // 2026-12-27 owner：「地下交易不再因为这个特质而选开了，回归到原版的时间节点的逻辑和判断。」
+                //   ⇒ 我们这个「地下交易」夜间服务开关退役（连同更早的「清垃圾」/旧地下交易服务行），
+                //     无论特质在不在、存档里有没有残留，都直接从服务表里摘掉。以后由原版
+                //     `PlayerStore.HandleJanitorial()` 自己判断：清洁服务开着 + `isExchangeUnlocked`
+                //     + 未 `BM_DISTRUSTED` → `exchangeManager.Reset(); HandleExchange();`。
+                int removed = 0;
+                for (int i = services.Count - 1; i >= 0; i--)
                 {
-                    if (existing != null)
+                    var svc = services[i];
+                    if (svc == null) continue;
+                    if (svc.id == ServiceId || svc.id == ClearTrashServiceId || svc.id == LegacyTrashClearServiceId)
                     {
-                        services.Remove(existing);
-                        DiagSwitch.Log(Plugin.LogTag + " 地下交易：特质已不在，收掉这条夜间服务（" + reason + "）");
+                        services.RemoveAt(i);
+                        removed++;
                     }
-                    if (clearExisting != null)
-                    {
-                        services.Remove(clearExisting);
-                        DiagSwitch.Log(Plugin.LogTag + " 清垃圾：特质已不在，收掉这条夜间服务（" + reason + "）");
-                    }
-                    return;
                 }
-
-                if (existing == null)
-                {
-                    services.Add(new StoreService
-                    {
-                        id = ServiceId,
-                        displayName = Txt.Get("dsp_service_underground_trade"),
-                        cost = 0,               // 只是开关，不收费
-                        unlocked = true,
-                        isUsing = false,        // 默认关：暗格里的东西不动
-                        isMandatory = false,
-                        tooltip = "dsp_service_underground_trade_tooltip",
-                    });
-                    DiagSwitch.Log(Plugin.LogTag + " 地下交易：夜间服务里挂上「地下交易」开关（默认关，需开启清洁服务）"
-                              + "（" + reason + "）");
-                    existing = Find();
-                }
-
-                // 2026-12-25：旧的「清垃圾」服务行（DSP_CLEAR_TRASH_TOGGLE）已退役 —— 存档里残留的直接清掉。
-                if (clearExisting != null)
-                {
-                    services.Remove(clearExisting);
-                }
-
-                // 清洁服务没开 → 这个开关不许保留为开
-                if (existing != null && existing.isUsing && !JanitorialOn())
-                {
-                    existing.isUsing = false;
-                    DiagSwitch.Log(Plugin.LogTag + " 地下交易：清洁服务没开，开关自动关掉（" + reason + "）");
-                }
+                if (removed > 0)
+                    DiagSwitch.Log(Plugin.LogTag + " 地下交易：服务表里的旧开关行已摘除 " + removed
+                              + " 条（回归原版节点/判断，" + reason + "）");
             }
             catch (Exception e)
             {
