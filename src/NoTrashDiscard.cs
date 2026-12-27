@@ -244,6 +244,29 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
+        // ---------------------------------------------------------------- 2026-12-27：地下交易改从右侧「丢弃&交易」格取材料 / 返成品
+        //
+        // 玩家 Alpacalypse（Steam 留言）：走私垃圾桶当仓库用时会被地下交易把机器里价值高的模组、
+        // 只想藏着的违禁弹药也卖掉；「如果交易从丢弃池（右侧）出而不是垃圾桶本体（左侧）出，
+        // 用起来就没那么难受了」。
+        // owner 2026-12-27 定稿：右侧侧边栏改名叫「丢弃&交易」；地下交易改在右边这一栏，而不是左边主暗格。
+        //
+        // 原版 `ExchangeBarter.GetRequiredItems / FindPayment / IsRequiredItemPresent / GetRequiredItemsOld`
+        // 都从 `GraphUtils.FindAllChildrenType<GameItem>(EmporiumEntry.Instance.trashcan)` 里找材料；
+        // 窗口被 `Ensure()` 包成 MachineryStack[主格, 丢弃格] 后，这个遍历会**同时**看到左右两格。
+        // 做法：交易作用域（HandleExchange 的 Prefix 进入、Postfix 退出）内，把候选物品限成
+        // 「只在右侧丢弃&交易格里的物品」：
+        //   · `BarterCondition.IsItemValid` 对不在丢弃格里的物品返回 false（左边主暗格里的存货不会
+        //     再被当交换材料吃掉）；丢弃格里的物品照原版条件判定；
+        //   · `HackedKeycardHelper.IsHackedKeycard`（FindStoredAccess 直接遍历列表不经过 IsItemValid）
+        //     同样只认丢弃格里的卡；
+        //   · 成品交付 `ExchangeManager.TransferBuffer` 改投右侧格（见 PerkPatches）。
+        private static int _tradeScopeDepth;
+        internal static bool InTradeScope { get { return _tradeScopeDepth > 0; } }
+        internal static void EnterTradeScope() { _tradeScopeDepth++; }
+        internal static void ExitTradeScope() { if (_tradeScopeDepth > 0) _tradeScopeDepth--; }
+        internal static void ResetTradeScope() { _tradeScopeDepth = 0; }
+
         /// <summary>
         /// 把一件（在主垃圾桶格里的）东西挪进「丢弃」格。给 Pen 自动丢弃兼容用：
         /// 它会把前台废纸塞进 `trashcan.contentWindow.child`（= 主格）。返回是否挪成功。

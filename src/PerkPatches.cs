@@ -483,18 +483,68 @@ namespace TraitsProbablyFun
         {
             private static bool Prefix()
             {
-                if (UndergroundTradeService.EnabledNow()) return true;
+                if (UndergroundTradeService.EnabledNow())
+                {
+                    // 2026-12-27：交易作用域 —— 这一步里把「地下交易的材料来源」限成右侧「丢弃&交易」格
+                    // （不在丢弃格里的物品，IsItemValid / IsHackedKeycard 一律不认）。
+                    try
+                    {
+                        if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashDiscard.EnterTradeScope();
+                    }
+                    catch { }
+                    return true;
+                }
                 DiagSwitch.Log(Plugin.LogTag + " 地下交易：开关没开（或清洁服务没开），跳过硬垃圾桶换货");
                 return false;
+            }
+
+            private static void Postfix()
+            {
+                try
+                {
+                    if (StartingOptions.Has(StartingOptions.PerkNoTrash)) NoTrashDiscard.ExitTradeScope();
+                }
+                catch { }
             }
         }
 
         [HarmonyPatch(typeof(ExchangeManager), nameof(ExchangeManager.TransferBuffer))]
         internal static class NoTrashSkipExchangeDeliveryPatch
         {
-            private static bool Prefix()
+            private static bool Prefix(ExchangeManager __instance)
             {
-                return UndergroundTradeService.EnabledNow();
+                if (!StartingOptions.Has(StartingOptions.PerkNoTrash))
+                {
+                    return true;                              // 没带这个特质：照原版（垃圾桶主格）
+                }
+                if (!UndergroundTradeService.EnabledNow())
+                {
+                    return false;                             // 开关没开：不交付
+                }
+                // 2026-12-27 owner：「然后交易改在右边这边栏来而不是左边」—— 地下交易的成品
+                //   （itemsBuffer）原先 GraphUtils.TryAcceptAllOrDestroy(trashcan, …) 会先塞进
+                //   左边主暗格（甚至会挤满）。现在改投右侧「丢弃&交易」格；投不进才按原版销毁。
+                try
+                {
+                    var grid = NoTrashDiscard.Grid;
+                    var buf = __instance != null ? __instance.itemsBuffer : null;
+                    if (grid == null || buf == null) return true;    // 右侧格还没建好 → 退回原版，别丢东西
+                    for (int i = 0; i < buf.Count; i++)
+                    {
+                        var it = buf[i];
+                        if (it == null) continue;
+                        try { GraphUtils.TryAcceptAllOrDestroy(grid, it, "exchange delivery, discard&trade full"); }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：成品投进「丢弃&交易」格失败 " + e.Message); }
+                    }
+                    buf.Clear();
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：地下交易成品已投进右侧「丢弃&交易」格（不是左边主暗格）");
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：改投右侧「丢弃&交易」格失败（退回原版） " + e.Message);
+                    return true;
+                }
             }
         }
 
@@ -532,7 +582,10 @@ namespace TraitsProbablyFun
             }
         }
 
-        // 「丢弃」格里的东西不触发地下交易：barter 的 IsItemValid 在「丢弃」格物品上直接 false。
+        // 2026-12-27 owner：地下交易改成**只从右侧「丢弃&交易」格**取材料（左边主暗格里的存货不动）。
+        //   只在交易作用域（HandleExchange 进行中）限制：丢弃格里的物品照原版 BarterCondition 条件判定；
+        //   不在丢弃格里的（主暗格 / 其它地方）一律不作数。
+        //   ⚠ 不能在作用域外也动 IsItemValid —— 那会影响普通顾客的物物交换（BarterOffer）。
         [HarmonyPatch(typeof(BarterCondition), nameof(BarterCondition.IsItemValid))]
         internal static class NoTrashDiscardNotForExchangePatch
         {
@@ -541,18 +594,18 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
-                    if (NoTrashDiscard.IsDiscardItem(gameItem))
-                    {
-                        __result = false;
-                        return false;
-                    }
+                    if (!NoTrashDiscard.InTradeScope) return true;
+                    if (gameItem != null && NoTrashDiscard.IsDiscardItem(gameItem)) return true;
+                    __result = false;
+                    return false;
                 }
                 catch { }
                 return true;
             }
         }
 
-        //  hacked keycard（FindStoredAccess 会直接遍历垃圾桶 list，不经过 IsItemValid）也把丢弃格排除掉。
+        //  hacked keycard（FindStoredAccess 会直接遍历垃圾桶 list，不经过 IsItemValid）：
+        //  交易作用域内只认右侧「丢弃&交易」格里的卡。
         [HarmonyPatch(typeof(HackedKeycardHelper), nameof(HackedKeycardHelper.IsHackedKeycard))]
         internal static class NoTrashDiscardNotHackedKeyPatch
         {
@@ -561,11 +614,10 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
-                    if (NoTrashDiscard.IsDiscardItem(item))
-                    {
-                        __result = false;
-                        return false;
-                    }
+                    if (!NoTrashDiscard.InTradeScope) return true;
+                    if (item != null && NoTrashDiscard.IsDiscardItem(item)) return true;
+                    __result = false;
+                    return false;
                 }
                 catch { }
                 return true;
@@ -574,7 +626,6 @@ namespace TraitsProbablyFun
 
     }
 }
-
 
 
 

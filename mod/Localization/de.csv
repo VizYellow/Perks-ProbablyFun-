@@ -17,7 +17,7 @@ dsp_tacit_understanding_name,Ungeschriebenes Einverständnis
 dsp_tacit_understanding_description,"Das Kontrollintervall wird um einen Tag verringert. Solange dein Ansehen bei der Security über 0 liegt, führen immer die korrupten Inspektoren die Kontrolle durch.\nDiebe, Taschendiebe und Essensdiebe kommen um 50% häufiger."
 dsp_no_trash_name,Schmuggel-Mülleimer
 dsp_no_trash_description,"Die Mülltonne wird zu einem Schmugglerfach umgebaut. Sie bietet eine Seitenleiste für Gegenstände, die entsorgt werden sollen.\nDer Untergrundhandel findet jede Nacht zweimal statt, und du kannst selbst entscheiden, ob du teilnimmst."
-dsp_no_trash_discard,"Entsorgen"
+dsp_no_trash_discard,"Entsorgen & Handeln"
 dsp_former_assistant_name,Ehemaliger Assistent
 dsp_former_assistant_discount_name,Ehemaliger Assistent
 dsp_former_assistant_description,"Schaltet Jackson-Investition I von Anfang an frei. Beim Handel mit Dr. Jackson bekommst du 10% Handelsbonus.\nAlle 3 Tage kannst du ihn anrufen, damit er kommt und mit deinem Laden handelt."
