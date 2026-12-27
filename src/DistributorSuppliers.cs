@@ -872,6 +872,18 @@ namespace TraitsProbablyFun
                 {
                     try { deliver(); }
                     catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：上货失败 " + e.Message); }
+                    // 2026-12-27 Repulse：四个特殊供应商「没有翻页功能」→ 放不下的货堆到前台、没法批发。
+                    //   原版 StockPageHelper 对「非自有、SELL/SELLNBUY」的货是自动分页的（IsPagingFor 为 true），
+                    //   但页面要 AdoptPages(client) 才会绑定到这位客户并打开页选择器（原版 DrJacksonLocation 的用法）。
+                    try
+                    {
+                        StockPageHelper.AdoptPages(c);   // pages.Count==0 时内部直接返回；>1 时会打开面板
+                        int pc = StockPageHelper.GetPageCount(c);
+                        if (pc >= 2)
+                            DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：" + c.identifier
+                                      + " 的货超过前台容量 → 已启用库存分页（" + pc + " 页）");
+                    }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：启用库存分页失败 " + e.Message); }
                 });
 
             c.allDoneDialogue = new Dialogue().SetText(c.displayName,
