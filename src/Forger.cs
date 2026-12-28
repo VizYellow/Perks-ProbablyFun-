@@ -227,6 +227,35 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ---------------------------------------------------------------- 2026-12-28 玩家「添加芝麻时贴图没加芝麻」
+        // 原版 `RibwichUI.OnInit`（鉴定窗口的肋明治剖面图）先按 RIBWICH_BUN_TAG 打开 topBun[index]、
+        // 按 RIBWICH_PICKLES_TAG 打开 pickles[index]，但随后 `switch(meat)` 在 RIBWICH_MEAT_TAG==1（双层肉饼）时
+        // 会把 topBun 和 pickles 整个 DisableList —— 于是我们用造赝师给肋明治「加芝麻」（BUN_TAG=1）后，
+        // 如果这件肋明治同时是双层肉饼（先加肉 或 原版随机到双层肉），芝麻面包顶/酸黄瓜永远不显示（重新打开鉴定窗口也一样）。
+        // Postfix 在原版逻辑之后把带芝麻（及酸黄瓜）的部件按 tag 重新打开。
+        [HarmonyPatch(typeof(RibwichUI), nameof(RibwichUI.OnInit))]
+        internal static class RibwichSesameVisualPatch
+        {
+            private static void Postfix(RibwichUI __instance, GameItem gameItem)
+            {
+                try
+                {
+                    if (!Active || __instance == null || gameItem == null || !gameItem.IsTag("RIBWICH_TAG")) return;
+                    int meat = TagInt(gameItem, "RIBWICH_MEAT_TAG");
+                    int bun = TagInt(gameItem, "RIBWICH_BUN_TAG");
+                    int pickles = TagInt(gameItem, "RIBWICH_PICKLES_TAG");
+                    // 只在原版 double-meat 分支会隐藏 topBun/pickles 的情况下补回；正常肉饼时原版本来就显示了。
+                    if (meat != 1) return;
+                    if (bun >= 0 && __instance.topBun != null && bun < __instance.topBun.Count && __instance.topBun[bun] != null)
+                        __instance.topBun[bun].SetActive(true);
+                    if (pickles > 0 && __instance.pickles != null && pickles < __instance.pickles.Count && __instance.pickles[pickles] != null)
+                        __instance.pickles[pickles].SetActive(true);
+                    DiagSwitch.Log(Plugin.LogTag + " 造赝师：肋明治剖面图补回芝麻/配料显示（meat=" + meat + " bun=" + bun + " pickles=" + pickles + "）");
+                }
+                catch { }
+            }
+        }
+
         // ---------------------------------------------------------------- 拖拽：材料 → 鉴定物品
 
         private static bool CanUse(GameItem src, GameItem tgt)
