@@ -1060,7 +1060,12 @@ namespace TraitsProbablyFun
                     //     玩家就只拿到免费清洁、没有地下交易。
                     //   这里补一次：特性生效且交易所还没解锁 → 直接 unlocked（不依赖天数）。
                     case SawyerCrewPerkId:
-                        GrantUndergroundExchange(reason);
+                        // 2026-12-29 owner：「雄星壮志拿到索耶的伙计没有正确地在次日触发索耶来访事件」——
+                        //   不再直接解锁地下交易所，而是登记「次日索耶来访」（vanilla HandleSawyerCrewClient 只认
+                        //   dayCounter == 1 && !skipIntro，周中拿到永远来不了）。次日 GenerateClient 末尾
+                        //   SawyerVisitPatch 用原版 CreateJanitorUndergroundExchangeIntroductionFence 补上这场来访；
+                        //   来访对话结束原版动作自己解锁交易所并发 exchange_directive（与开局索耶的伙计完全一致）。
+                        ScheduleSawyerVisit(reason);
                         break;
                     case PerkMortgage: NewPerks.ApplyMortgage(); break;
                     case PerkCarelessTutor: CarelessTutor.EnsureService(); break;   // 2026-12-25 复核 L-3：周中拿到/再拿到时立刻把服务行挂回来
@@ -1412,31 +1417,117 @@ namespace TraitsProbablyFun
         // ---------------- 特质：索耶的伙计 ----------------
 
         /// <summary>
-        /// 周中拿到「索耶的伙计」时补上「地下交易所解锁」。
-        ///
-        /// 原版这个效果只有两条入口、且都是**开局那一刻**判定的：
-        ///   · `StoreClientManager.cs:795` HandleSawyerCrewClient —— `dayCounter == 1 &amp;&amp; !skipIntro`；
-        ///   · `StoreClientManager.cs:816` HandleAlwayClient —— `dayCounter == 25`（任何人都会走，但只在当天判一次）。
-        /// 所以周中（雄星壮志 / 心灵重编程器）拿到它时：清洁免费（`StoreService.cs:246/253` 纯看特性，会自动生效），
-        /// 但「地下交易清单」补不上 —— 玩家「无无」2026-12-07 报的就是这个。
-        ///
-        /// 这里直接置解锁位（原版自己的写法，见 `NewGameData.cs:187` / `StartType.cs:187`）：
-        /// `PlayerStore.Instance.exchangeManager.isExchangeUnlocked = true;`
-        /// 不去伪造那个介绍客户（那样会额外弹一段剧情、还要处理 isSawyerDead 分支），只把「能不能用」补齐。
+        /// 2026-12-29 owner：「雄星壮志拿到索耶的伙计没有正确地在次日触发索耶来访事件」。
+        /// 原版「索耶的伙计」的地下交易所介绍只有两条入口、都绑死开局日：
+        ///   · `StoreClientManager.HandleSawyerCrewClient` —— `dayCounter == 1 && !skipIntro`（索耶的伙计）；
+        ///   · `HandleAlwayClient` —— `dayCounter == 25`（任何人都行）。
+        /// 周中（雄星壮志 / 心灵重编程器）拿到 sawyer_crew 时 day1 早过了 → 原版永不安排索耶来访。
+        /// （旧版本这里直接置 `isExchangeUnlocked = true` 补解锁，但那样玩家只拿到功能、没看到索耶来访的
+        ///  剧情事件；owner 要的是次日一场原版来访。）
+        /// 现在：登记 pending 日期（当前天 + 1，写 ModData 随档）→ 次日在 `HandleSawyerCrewClient` Postfix
+        /// 用原版 `StoreClientListStory.CreateJanitorUndergroundExchangeIntroductionFence()` 把索耶加进当天队列；
+        /// 对话结束时原版 SetEndAction 自己解锁交易所并发 exchange_directive。
+        /// 索耶已死 / 交易所已解锁 / 已无 sawyer_crew → 清掉 pending，不补来访（同原版守卫）。
         /// </summary>
+        private const string SawyerVisitDayKey = "dsp_sawyer_crew_visit_day";
+
+        internal static void ScheduleSawyerVisit(string reason)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var station = StoreStation.Instance;
+                if (store == null || station == null) return;
+                int day = station.dayCounter;
+                if (day <= 0) return;
+                if (store.exchangeManager != null && store.exchangeManager.isExchangeUnlocked)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：" + reason + " → 交易所已解锁，无需安排来访");
+                    return;
+                }
+                try
+                {
+                    if (store.storeClientData != null && store.storeClientData.isSawyerDead)
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：" + reason + " → 索耶已死，不安排来访");
+                        return;
+                    }
+                }
+                catch { }
+                ModData.SetInt(SawyerVisitDayKey, day + 1);
+                DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：" + reason + " → 已登记次日（第 " + (day + 1) + " 天）索耶来访事件");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 索耶的伙计：登记次日来访失败 " + e.Message);
+            }
+        }
+
+        /// <summary>兼容旧调用（其它地方若还引用）：只补交易所解锁。</summary>
         internal static void GrantUndergroundExchange(string reason)
         {
             try
             {
                 var store = PlayerStore.Instance;
                 if (store == null || store.exchangeManager == null) return;
-                if (store.exchangeManager.isExchangeUnlocked) return;   // 已经解锁，无事可做
+                if (store.exchangeManager.isExchangeUnlocked) return;
                 store.exchangeManager.isExchangeUnlocked = true;
-                DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：" + reason + " → 地下交易所已解锁（周中补发）");
+                DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：" + reason + " → 地下交易所已解锁（直接补）");
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 索耶的伙计：补解锁地下交易所失败 " + e.Message);
+            }
+        }
+
+        [HarmonyLib.HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.HandleSawyerCrewClient))]
+        internal static class SawyerVisitPatch
+        {
+            private static void Postfix(StoreClientManager __instance)
+            {
+                try
+                {
+                    if (__instance == null) return;
+                    int want = -1;
+                    try { want = ModData.GetInt(SawyerVisitDayKey, -1); } catch { }
+                    if (want <= 0) return;
+                    var store = PlayerStore.Instance;
+                    var station = StoreStation.Instance;
+                    if (store == null || station == null) return;
+                    int day = station.dayCounter;
+                    if (day < want) return;               // 还没到次日
+                    // 到了（或读档时已过）：先清 pending，再决定是否补来访
+                    try { ModData.SetInt(SawyerVisitDayKey, -1); } catch { }
+                    if (day != want)
+                    {
+                        // 已经过了那天（例如读档后 day 已前进很久）：仍补一次，不丢 owner 要的来访
+                    }
+                    if (!StartingPerk.IsSawyerCrew())
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：待补来访时特质已不在 → 取消");
+                        return;
+                    }
+                    try
+                    {
+                        if (store.storeClientData != null && store.storeClientData.isSawyerDead)
+                        {
+                            DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：索耶已死 → 取消来访");
+                            return;
+                        }
+                    }
+                    catch { }
+                    if (store.exchangeManager != null && store.exchangeManager.isExchangeUnlocked)
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：交易所已解锁 → 不再补来访");
+                        return;
+                    }
+                    __instance.AddClient(StoreClientListStory.CreateJanitorUndergroundExchangeIntroductionFence());
+                    DiagSwitch.Log(Plugin.LogTag + " 索耶的伙计：第 " + day + " 天补上原版索耶来访事件（地下交易所介绍）");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 索耶的伙计：补来访事件失败 " + e.Message);
+                }
             }
         }
 
