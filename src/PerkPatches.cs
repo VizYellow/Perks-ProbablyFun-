@@ -528,7 +528,7 @@ namespace TraitsProbablyFun
                 try
                 {
                     var buf = __instance != null ? __instance.itemsBuffer : null;
-                    if (buf == null) return true;
+                    if (buf == null) return false;   // 缓冲为空/未初始化：不跑原版 foreach（原版对 null 会抛异常）
                     if (!NoTrashDiscard.DeliverExchangeBuffer(buf))
                         return true;    // 右侧格还没建好 → 退回原版，别丢东西
                     return false;
@@ -620,5 +620,4 @@ namespace TraitsProbablyFun
 
     }
 }
-
 

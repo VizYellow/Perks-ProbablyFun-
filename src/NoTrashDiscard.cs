@@ -376,11 +376,16 @@ namespace TraitsProbablyFun
             try
             {
                 if (ReferenceEquals(item.parentInventory, target)) return true;
+                int before = item.unitCount;
+                if (before <= 0) return true;            // 数量已全部并进目标格的已有堆（0.9.1018 口径）
                 bool can;
                 try { can = GraphUtils.CanAccept(target, item); } catch { can = false; }
                 if (!can) return false;
                 try { GraphUtils.TryAcceptAll(target, item); } catch { }
-                return ReferenceEquals(item.parentInventory, target) || item.unitCount <= 0;
+                // 成功 = 整件进了目标格，或整件并进了目标格里的已有堆（源件扣到 0、无父级）。
+                // 只并进一部分（0 < unitCount < before 且仍无父级）不算成功：剩余数量交给调用方继续放。
+                if (ReferenceEquals(item.parentInventory, target)) return true;
+                return item.parentInventory == null && item.unitCount <= 0;
             }
             catch { return false; }
         }
@@ -597,6 +602,20 @@ namespace TraitsProbablyFun
             {
                 _movedForSave.Clear();
                 if (!Active) return;
+                // 2026-12-28：把当前右格尺寸同步进 ModData（按需扩容后的尺寸要随档走，读档 Ensure 才能还原到同样大）。
+                //   只在比记录值大时写，只涨不缩。
+                try
+                {
+                    var live = Resolve();
+                    if (live != null && live.inventoryShape != null)
+                    {
+                        int wNow = live.inventoryShape.width;
+                        int hNow = live.inventoryShape.height;
+                        if (wNow > ModData.GetInt(GrownColsKey, 0)) ModData.SetInt(GrownColsKey, wNow);
+                        if (hNow > ModData.GetInt(GrownRowsKey, 0)) ModData.SetInt(GrownRowsKey, hNow);
+                    }
+                }
+                catch { }
                 // 上一次存档/读档没来得及放回、仍留在主格/后柜的物品 id：先并进本次清单（幂等，防重复加）。
                 try
                 {
