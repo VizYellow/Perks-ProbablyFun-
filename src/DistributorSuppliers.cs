@@ -1270,6 +1270,11 @@ namespace TraitsProbablyFun
                 var item = DirectoryMaster.Item(id);
                 if (item == null) return;
                 try { ChemFinisherRecipe.SetCompositionByPurity(item, minPurity, maxPurity, id); } catch { }
+                // 2026-12-28 玩家反馈：卡特尔街头人卖的货标签一直显示「街头标准」，实际纯度却不是。
+                // 根因：SetCompositionByPurity 只写成分，不刷新纯度特征；物品出厂时 DirectoryMaster.Item(id)
+                // 走的是原版街售标准（60~80%，purity 特征=street_standard）——我们改完成分没调 GradeProduct，
+                // 纯度特征就还停在 street_standard。补一次原版 GradeProduct 重新判定（与 Byproduct/SnakeOil 同款）。
+                try { ChemicalProductHelper.GradeProduct(item); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：药品纯度评级刷新失败 " + id + " " + e.Message); }
                 store.AddDirectSellingItemToTable(item);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：造药失败 " + id + " " + e.Message); }
