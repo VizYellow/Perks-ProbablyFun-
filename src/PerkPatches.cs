@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -450,13 +450,17 @@ namespace TraitsProbablyFun
                 if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
                 // 2026-12-25 owner 定稿（走私垃圾桶重做）：
                 //   · 原垃圾桶 = 走私暗格 → 清洁服务**不再**清里面的东西（整段改由我们接手，返回 false）；
-                //   · 右边新增的「丢弃」格 → 清洁服务（勾了才走到这里）清它，口径照原版 ClearTrash；
-                //   · 「清垃圾」那条夜间服务开关 / 旧 ClearTrashEnabledNow 判断已删掉。
+                //   · 右边新增的「丢弃&交易」格 → **2026-12-28 起不再自动清空**。
+                // 玩家反馈（秋华夏叶）：放在右侧格准备交易的东西，次日早上打开垃圾箱突然消失。
+                // 根因：原版 HandleJanitorial 勾了清洁服务时先 HandleExchange（只销毁匹配上的材料，
+                // 未匹配的留在右侧格），随后调 ClearTrash → 本 Prefix 的 DiscardAll 把右侧格内
+                // **所有**非危险废料物品一起销毁。该格现在同时承担「交易」用途，自动清空会连
+                // 交易材料/没匹配上的成品一起清掉。现在只把 garbageLevel 归零并拦截原版销毁，
+                // 格内物品原样保留（玩家要丢的垃圾不会在夜里被吞）。
                 try
                 {
                     if (__instance != null) __instance.garbageLevel = 0;
-                    int n = NoTrashDiscard.DiscardAll();
-                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：清洁服务只清「丢弃」格（" + n + " 件），原垃圾桶（暗格）物品原样保留");
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：夜间清洁已拦截，右侧「丢弃&交易」格与主暗格物品均原样保留（不再自动清空）");
                 }
                 catch { }
                 return false;
@@ -616,7 +620,6 @@ namespace TraitsProbablyFun
 
     }
 }
-
 
 
 
