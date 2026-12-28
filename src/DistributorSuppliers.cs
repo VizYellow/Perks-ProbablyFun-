@@ -1253,7 +1253,10 @@ namespace TraitsProbablyFun
                 //   → 纯度按周走 SpawnCartelDrug（见 CartelPurityMin/Max）；另加 caffeine_pill（化学合成、
                 //     合法药；以前只有李北文卖）。数量：梦尘 10 为主，奶片 2 / 噩梦尘 1 / 咖啡片 2。
                 for (int i = 0; i < Bill(10); i++) SpawnCartelDrug("dream_dust");
-                for (int i = 0; i < Bill(2); i++) SpawnCartelDrug("fanta_pill");
+                // 2026-12-29 owner：「卡特尔出售的芬太只会是街头级别，改为这个样子，不然容易吃死人」——
+                //   芬太片（fanta_pill）不走按周升纯度的 SpawnCartelDrug，固定原版街售标准（60~80%，street_standard），
+                //   避免高纯度芬太致死；其它货照旧按周升纯度。
+                for (int i = 0; i < Bill(2); i++) SpawnDrug("fanta_pill", 60, 80);
                 SpawnCartelDrug("nightmare_dust");
                 for (int i = 0; i < Bill(2); i++) SpawnCartelDrug("caffeine_pill");
             }
