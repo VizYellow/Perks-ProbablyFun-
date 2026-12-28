@@ -234,7 +234,11 @@ namespace TraitsProbablyFun
             var op = OpFor(src, k);
             if (op == Op.None) return false;
             if (src.parentInventory == null) return false;
-            if (!ReferenceEquals(src.parentInventory, tgt.parentInventory)) return false;
+            // 2026-12-28 玩家「造赝师无法对鉴定物品改造」：不能要求 src/tgt 在同一个库存。
+            // 材料在玩家物品栏 invElement，顾客的鉴定物品在前柜 frontInvinvElement（两个独立
+            // GameGridInventory）→ 旧判据恒 false。原版放大镜也是跨容器拖到非自有鉴定物品上的
+            // （ToolDirectory.cs:285 CAN_USE_ON_NON_OWNED_TAG）；拖放系统本身支持跨窗口命中。
+            // 这里只保留源必须有宿主（否则不是可拖的实体）。
             return true;
         }
 
@@ -293,7 +297,8 @@ namespace TraitsProbablyFun
                 return true;   // 吃掉这次拖放（不消耗材料）
             }
 
-            var inv = tgt != null ? tgt.parentInventory : null;
+            // 2026-12-28：被消耗的材料在 src 自己的容器里（之前拿的是 tgt 的前柜，堆叠剩料会被搬进顾客的柜台）。
+            var inv = src != null ? src.parentInventory : null;
             int price = 0;
             try { price = (int)src.unitValue; } catch { }
 
@@ -333,7 +338,10 @@ namespace TraitsProbablyFun
                 if (item.unitCount > 1 && inv != null)
                 {
                     item.unitCount--;
-                    try { GraphUtils.TryAcceptAll(inv, item); } catch { }
+                    // 堆叠剩料留在原容器：减量后 Validate（与 SharedCigarette 的 unitCount-- + Validate 一致），
+                    // 只有 Validate 把物品从宿主踢掉时才尝试放回 src 的原容器。
+                    try { item.Validate(); } catch { }
+                    try { if (item.parentInventory == null) GraphUtils.TryAcceptAll(inv, item); } catch { }
                     return;
                 }
             }
