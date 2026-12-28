@@ -481,6 +481,14 @@ namespace TraitsProbablyFun
         [HarmonyPatch(typeof(StoreUIManager), "TryTrashHoveredItem")]
         internal static class NoTrashTrashKeyPatch
         {
+            // 2026-12-28 玩家「走私垃圾桶右侧侧边，无法丢弃物品」：
+            //   · Ensure() 把垃圾桶窗口 child 包成了 MachineryStack（不是 GameInventory）→ 原版 TryTrashHoveredItem 里
+            //     `trashcan.contentWindow?.child is GameInventory` 恒 false → 原版整段空转（外面按 Delete 丢不进、里面按也不管）；
+            //   · 旧 Prefix 还先问 MayRemove()/MaxNumRemove()（挂在我们包出来的右格/垃圾桶 fixture 下会被原版持有权/
+            //     可移除判据挡掉）→ 也不成立。
+            // 现在这里完全接管（只在 NoTrash）：悬停拥有物 → 已在桶内（左/右格）按 Delete 直接销毁（DestroyIfInTrash 内已做
+            // 危险废料/原版保留物豁免）；在桶外按 Delete → 自己 TryAcceptAll 进「丢弃&交易」右格（满则主格），并 MarkForDiscard，
+            // 让当晚清洁销毁（ClearMarkedDiscards 只销毁带标记的；手动拖入右格做交易的不带标记，原样保留）。
             private static bool Prefix()
             {
                 try
@@ -488,24 +496,89 @@ namespace TraitsProbablyFun
                     if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
                     var store = PlayerStore.Instance;
                     if (store == null || store.playerLocation != PlayerStore.PlayerLocation.IN_STORE) return true;
+                    if (MapUIManager.Instance != null && MapUIManager.Instance.isOutside) return true;
                     var entry = EmporiumEntry.Instance;
                     if (entry == null || entry.trashcan == null) return true;
                     if (ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem) return true;
+                    if (UIDragHandler.isDraggingAnyUI) return true;
                     var hovered = RenderHandler.RaycastElement<GameItem>(UnityEngine.Input.mousePosition);
                     if (hovered == null || ReferenceEquals(hovered, entry.trashcan)) return true;
-                    if (!NoTrashDiscard.IsInsideSmugglerTrash(hovered)) return true;   // 在桶外：走原版扔进桶
-                    if (!GeneralHelper.IsItemOwned(hovered)) return true;
-                    bool ok = hovered.MayRemove();
-                    if (!ok) return true;
-                    try { if (hovered.MaxNumRemove() < 1) return true; } catch { }
-                    NoTrashDiscard.DestroyIfInTrash(hovered);
-                    return false;   // 无论是否被豁免（危险废料等），桶内物品都不再走原版 TryAcceptAll(主格) 的无用尝试
+                    if (!GeneralHelper.IsItemOwned(hovered)) return true;   // 只处理自己的东西（与原版一致）
+
+                    if (NoTrashDiscard.IsInsideSmugglerTrash(hovered))
+                    {
+                        // 已在桶内：按 Delete 直接销毁（不依赖 MayRemove：原版对垃圾桶 fixture 下的包装格会误判不可移除）
+                        NoTrashDiscard.DestroyIfInTrash(hovered);
+                        return false;
+                    }
+
+                    // 桶外：不靠原版（它的 contentWindow.child 检查已因包装失效）——自己塞进右边「丢弃&交易」格（优先）或主格
+                    var target = NoTrashDiscard.Grid;
+                    if (target == null) target = NoTrashDiscard.MainGridSafe();
+                    if (target == null) return true;
+                    string id0 = hovered.identifier;
+                    var before = SnapshotStacks(target, id0);
+                    int left = GraphUtils.TryAcceptAll(target, hovered);
+                    bool accepted = left == 0 && (hovered.parentInventory != null || hovered.unitCount <= 0);
+                    GameInventory used = target;
+                    if (!accepted)
+                    {
+                        // 右格放不下（例如没有合法槽位）：换主格再试（并堆成功时源物品会被扣到 0）
+                        var main = NoTrashDiscard.MainGridSafe();
+                        if (main != null && !ReferenceEquals(main, target))
+                        {
+                            before = SnapshotStacks(main, id0);
+                            left = GraphUtils.TryAcceptAll(main, hovered);
+                            accepted = left == 0 && (hovered.parentInventory != null || hovered.unitCount <= 0);
+                            used = main;
+                        }
+                    }
+                    if (!accepted) return false;   // 吞掉：原版在包装桶下是空转，别让它再乱跑
+                    // 并堆时源物品 uniqueId 会变成 0 份的空壳（被 Expel）——要标记的是被并进去的那一堆。
+                    bool merged = hovered.parentInventory == null || hovered.unitCount <= 0;
+                    if (merged)
+                    {
+                        GameItem host = null;
+                        try
+                        {
+                            foreach (var it in GraphUtils.FindAllChildrenType<GameItem>(used))
+                            {
+                                if (it == null || it.identifier != id0) continue;
+                                int was;
+                                if (!before.TryGetValue(it.uniqueId, out was) || it.unitCount > was) { host = it; break; }
+                            }
+                        }
+                        catch { }
+                        if (host != null) hovered = host;
+                    }
+                    NoTrashDiscard.MarkForDiscard(hovered);
+                    try { AudioManager.Instance.TryPlayOne(hovered.soundDragEnd, hovered.soundDragStart); } catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：Delete 把桶外物品放进「丢弃&交易」格并打「待丢弃」标记（夜间清洁销毁） " + (hovered.identifier ?? "?"));
+                    return false;
                 }
-                catch { return true; }
+                catch (Exception e)
+                {
+                    try { DiagSwitch.Warn(Plugin.LogTag + " 走私垃圾桶：Delete 丢弃处理失败 " + e.Message); } catch { }
+                    return true;
+                }
+            }
+
+            private static Dictionary<int, int> SnapshotStacks(GameInventory inv, string id)
+            {
+                var map = new Dictionary<int, int>();
+                try
+                {
+                    if (inv == null || string.IsNullOrEmpty(id)) return map;
+                    var all = GraphUtils.FindAllChildrenType<GameItem>(inv);
+                    if (all != null) foreach (var it in all) if (it != null && it.identifier == id) map[it.uniqueId] = it.unitCount;
+                }
+                catch { }
+                return map;
             }
 
             private static void Postfix()
             {
+                // 兼容：万一原版路径还能跑（没被包装/其它情况），落进桶里的仍补标记。
                 try
                 {
                     if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return;
@@ -513,11 +586,7 @@ namespace TraitsProbablyFun
                     if (entry == null || entry.trashcan == null) return;
                     var hovered = RenderHandler.RaycastElement<GameItem>(UnityEngine.Input.mousePosition);
                     if (hovered == null || ReferenceEquals(hovered, entry.trashcan)) return;
-                    if (NoTrashDiscard.IsInsideSmugglerTrash(hovered))
-                    {
-                        NoTrashDiscard.MarkForDiscard(hovered);
-                        DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：Delete 扔进桶内的物品已打「待丢弃」标记（夜间清洁销毁） " + (hovered.identifier ?? "?"));
-                    }
+                    if (NoTrashDiscard.IsInsideSmugglerTrash(hovered)) NoTrashDiscard.MarkForDiscard(hovered);
                 }
                 catch { }
             }

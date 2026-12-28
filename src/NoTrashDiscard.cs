@@ -88,6 +88,9 @@ namespace TraitsProbablyFun
             return null;
         }
 
+        /// <summary>主垃圾桶格（暴露给 Delete 键处理做目标兜底）。</summary>
+        internal static GameGridInventory MainGridSafe() { return MainGrid(); }
+
         /// <summary>主垃圾桶格（原 10×10 暗格）——任何「清空」都不允许动它。</summary>
         private static GameGridInventory MainGrid()
         {
