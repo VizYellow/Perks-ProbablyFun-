@@ -768,6 +768,144 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
+        // ---------------------------------------------------------------- 2026-12-28：玩家「垃圾桶清不掉」修复
+        // 0.9.1020 起 NoTrashClearTrashPatch 把原版 ClearTrash 整段拦截（garbageLevel=0 + return false），
+        // 原版「Delete 扔进垃圾桶 → 夜间清洁销毁」的唯一通道没了，左右两边什么也销毁不了。
+        // 现在改成：**只有玩家用「丢弃」热键（默认 Delete）扔进走私垃圾桶的物品**会被销毁 ——
+        //   · 扔进时由 `NoTrashTrashKeyPatch` 打标记（uniqueId 存 ModData，随档；只认这个开关）；
+        //   · 物品已在桶里（无论左侧主格还是右侧「丢弃&交易」格）再按 Delete → 当场销毁（同样豁免危险废料/原版保留物）；
+        //   · 夜里 ClearTrash（清洁服务勾了才跑到）只销毁**带标记**的物品，手动拖进右格准备交易的
+        //     材料/成品没有标记 → 0.9.1020 修的「交易物次日消失」不回归；
+        //   · 标记物品一旦离开走私垃圾桶（被卖/被交易吃掉/玩家拿回）就自动去掉标记，过期 id 定期清理。
+        private const string MarkedKey = "dsp_no_trash_discard_marked_ids";
+
+        private static HashSet<int> LoadMarkedIds()
+        {
+            var set = new HashSet<int>();
+            try
+            {
+                string raw = ModData.Get(MarkedKey, "");
+                if (string.IsNullOrEmpty(raw)) return set;
+                foreach (var part in raw.Split(','))
+                {
+                    int v;
+                    if (int.TryParse(part.Trim(), out v)) set.Add(v);
+                }
+            }
+            catch { }
+            return set;
+        }
+
+        private static void SaveMarkedIds(HashSet<int> set)
+        {
+            try
+            {
+                if (set == null || set.Count == 0) { ModData.Set(MarkedKey, ""); return; }
+                var ids = new List<int>(set);
+                ModData.Set(MarkedKey, JoinIds(ids));
+            }
+            catch { }
+        }
+
+        /// <summary>给刚被「丢弃」热键扔进走私垃圾桶的物品打标记（夜间清洁销毁它）。</summary>
+        internal static void MarkForDiscard(GameItem item)
+        {
+            try
+            {
+                if (item == null) return;
+                int id = item.uniqueId;
+                if (id == 0) return;
+                var set = LoadMarkedIds();
+                if (set.Add(id)) SaveMarkedIds(set);
+            }
+            catch { }
+        }
+
+        /// <summary>这件东西是否在走私垃圾桶作用域内（主格 + 「丢弃&交易」格，含子容器里的东西都算桶内）。</summary>
+        internal static bool IsInsideSmugglerTrash(GameItem item)
+        {
+            try
+            {
+                if (item == null) return false;
+                var entry = EmporiumEntry.Instance;
+                if (entry == null || entry.trashcan == null) return false;
+                if (ReferenceEquals(item, entry.trashcan)) return false;
+                var main = MainGrid();
+                var g = Resolve();
+                var inv = item.parentInventory;
+                int guard = 0;
+                while (inv != null && guard++ < 32)
+                {
+                    if (ReferenceEquals(inv, main)) return true;
+                    if (g != null && !ReferenceEquals(g, main) && ReferenceEquals(inv, g)) return true;
+                    GameItem owner = null;
+                    try { owner = inv.GetParentItem(); } catch { }
+                    inv = owner != null ? owner.parentInventory : null;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>把已在桶里的这件物品直接销毁（按 Delete 的第二下）；危险废料 / 原版保留物不销毁。返回是否销毁。</summary>
+        internal static bool DestroyIfInTrash(GameItem item)
+        {
+            try
+            {
+                if (item == null || !IsInsideSmugglerTrash(item)) return false;
+                bool hazardous = false;
+                try { hazardous = GeneralHelper.IsHazardousWaste(item); } catch { }
+                if (hazardous) return false;
+                if (VanillaKept(item)) return false;
+                try { item.CloseContentWindow(includeChildren: true); } catch { }
+                try { item.Destroy(); } catch { return false; }
+                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：Delete 直接销毁桶内物品 " + (item.identifier ?? "?"));
+                return true;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// 夜间 ClearTrash 时调用：只销毁**带丢弃标记**且此刻仍在走私垃圾桶里的物品（危险废料/原版保留物豁免）。
+        /// 同时清理已离开垃圾桶（被交易吃掉/卖出/拿走）的过期标记。返回销毁件数。
+        /// </summary>
+        internal static int ClearMarkedDiscards()
+        {
+            int n = 0;
+            try
+            {
+                var set = LoadMarkedIds();
+                if (set.Count == 0) return 0;
+                var entry = EmporiumEntry.Instance;
+                var can = entry != null ? entry.trashcan : null;
+                if (can == null) return 0;
+                var all = GraphUtils.FindAllChildrenType<GameItem>(can);
+                var alive = new HashSet<int>();
+                if (all != null)
+                {
+                    for (int i = all.Count - 1; i >= 0; i--)
+                    {
+                        var it = all[i];
+                        if (it == null) continue;
+                        int id = it.uniqueId;
+                        if (!set.Contains(id)) continue;
+                        alive.Add(id);
+                        try { if (GeneralHelper.IsHazardousWaste(it)) continue; } catch { continue; }
+                        if (VanillaKept(it)) continue;
+                        try { it.CloseContentWindow(includeChildren: true); it.Destroy(); n++; } catch { }
+                    }
+                }
+                // 只保留仍存在桶里的标记（被卖/被交易吃掉/被玩家拿走的不再销毁）
+                var keep = new HashSet<int>();
+                foreach (var id in alive) keep.Add(id);
+                if (keep.Count != set.Count) SaveMarkedIds(keep);
+                if (n > 0)
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：夜间清洁销毁带「丢弃」标记的物品 " + n + " 件（手动放入的交易物不受影响）");
+            }
+            catch (Exception e) { DiagSwitch.Warn(Plugin.LogTag + " 走私垃圾桶：清理标记丢弃物失败 " + e.Message); }
+            return n;
+        }
+
         /// <summary>清空「丢弃」格：销毁口径照原版 ClearTrash（跳过危险废料与 IsKeptInTrash）。返回销毁件数。</summary>
         internal static int DiscardAll()
         {

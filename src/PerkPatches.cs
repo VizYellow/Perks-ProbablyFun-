@@ -460,10 +460,66 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (__instance != null) __instance.garbageLevel = 0;
-                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：夜间清洁已拦截，右侧「丢弃&交易」格与主暗格物品均原样保留（不再自动清空）");
+                    // 2026-12-28 玩家「垃圾桶无法销毁物品，无论哪边」：恢复原版「夜间清洁销毁垃圾」的通道，
+                    // 但只销毁**玩家用 Discard 热键（默认 Delete）扔进垃圾桶**的带标记物品（见 NoTrashDiscard.MarkedKey）；
+                    // 手动拖进右格准备交易的材料/成品不带标记，原样保留（0.9.1020 修复不回归）。
+                    int n = NoTrashDiscard.ClearMarkedDiscards();
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：夜间清洁销毁「丢弃」标记物品 " + n + " 件；其余（含交易物）原样保留");
                 }
                 catch { }
                 return false;
+            }
+        }
+
+        // ---------------------------------------------------------------- 2026-12-28：Delete 热键在走私垃圾桶内的销毁语义
+        // 原版 StoreUIManager.Update 里 `KeyBindHelper.GetKeyDown("trash_item")`（默认 Delete）调 private TryTrashHoveredItem：
+        // 把鼠标悬停的拥有物 TryAcceptAll(trashcan.contentWindow.child) —— 只「扔进垃圾桶」，从来不会当场销毁。
+        // 走私垃圾桶（NoTrash）里左侧主格=暗格、右侧=丢弃&交易，夜间原版 ClearTrash 又被我们拦截成只清标记物，
+        // 所以玩家在桶内按 Delete 什么都不发生（「无论哪边」）。这里补两件事（只在 NoTrash 生效）：
+        //   ① 悬停的物品**已在走私垃圾桶里**（左/右格）→ Prefix 当场销毁（危险废料/原版保留物除外），吃掉原版拖入；
+        //   ② 悬停的物品在外面 → 让原版把它 TryAcceptAll 进主格，Postfix 给落进桶里的这件打「待丢弃」标记 → 夜里销毁。
+        [HarmonyPatch(typeof(StoreUIManager), "TryTrashHoveredItem")]
+        internal static class NoTrashTrashKeyPatch
+        {
+            private static bool Prefix()
+            {
+                try
+                {
+                    if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return true;
+                    var store = PlayerStore.Instance;
+                    if (store == null || store.playerLocation != PlayerStore.PlayerLocation.IN_STORE) return true;
+                    var entry = EmporiumEntry.Instance;
+                    if (entry == null || entry.trashcan == null) return true;
+                    if (ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem) return true;
+                    var hovered = RenderHandler.RaycastElement<GameItem>(UnityEngine.Input.mousePosition);
+                    if (hovered == null || ReferenceEquals(hovered, entry.trashcan)) return true;
+                    if (!NoTrashDiscard.IsInsideSmugglerTrash(hovered)) return true;   // 在桶外：走原版扔进桶
+                    if (!GeneralHelper.IsItemOwned(hovered)) return true;
+                    bool ok = hovered.MayRemove();
+                    if (!ok) return true;
+                    try { if (hovered.MaxNumRemove() < 1) return true; } catch { }
+                    NoTrashDiscard.DestroyIfInTrash(hovered);
+                    return false;   // 无论是否被豁免（危险废料等），桶内物品都不再走原版 TryAcceptAll(主格) 的无用尝试
+                }
+                catch { return true; }
+            }
+
+            private static void Postfix()
+            {
+                try
+                {
+                    if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return;
+                    var entry = EmporiumEntry.Instance;
+                    if (entry == null || entry.trashcan == null) return;
+                    var hovered = RenderHandler.RaycastElement<GameItem>(UnityEngine.Input.mousePosition);
+                    if (hovered == null || ReferenceEquals(hovered, entry.trashcan)) return;
+                    if (NoTrashDiscard.IsInsideSmugglerTrash(hovered))
+                    {
+                        NoTrashDiscard.MarkForDiscard(hovered);
+                        DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：Delete 扔进桶内的物品已打「待丢弃」标记（夜间清洁销毁） " + (hovered.identifier ?? "?"));
+                    }
+                }
+                catch { }
             }
         }
 
