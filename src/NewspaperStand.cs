@@ -439,6 +439,34 @@ namespace TraitsProbablyFun
             catch { }
         }
 
+        /// <summary>
+        /// 2026-12-28 玩家 Repulse：「堆叠的报纸好像没法出售」。
+        /// 根因：`SlotMarker.StackItemUnchecked(item, targetItem)`（原版合并只 `targetItem.unitCount += amount`）**不搬 DayTag**。
+        /// 当一份新报纸（今早原版发的那份 / 玩家手中的新报纸）并进已有的一堆时，目标堆仍带着旧批次的 DayTag
+        /// → `IsTodayPaper` 判过期 → 顾客不收（PaperWantedPatch 直接 return）、右键「出售」也直接静默返回
+        /// → 整堆「没法出售」。报亭夜间配送路径的 MarkMergedPending 只覆盖了配送这一条；
+        /// 原版早报并堆 / 玩家手动把新报纸叠到旧堆上 两条路都没刷新。
+        /// 现在只要两件都是报纸，并堆后就按既有口径（8a7f309：整堆随新报刷新）把目标堆改回「待盖章」：
+        ///   · 白天：Pending 视为当日 → 可以卖；
+        ///   · 夜里：下一次换天由 StampUnmarked 统一盖成新批次；
+        ///   · 不与任何新报纸并堆的旧堆仍是旧批次（过期报纸照旧不卖）。
+        /// </summary>
+        [HarmonyPatch(typeof(SlotMarker), nameof(SlotMarker.StackItemUnchecked))]
+        internal static class NewspaperStackTagPatch
+        {
+            private static void Postfix(GameItem item, GameItem targetItem)
+            {
+                try
+                {
+                    if (!IsPaper(item) || !IsPaper(targetItem)) return;
+                    if (!Active) return;
+                    MarkPending(targetItem);
+                    DiagSwitch.Log(Plugin.LogTag + " 报亭：报纸并堆后目标堆改回「待盖章」（整堆算当日，可出售/可交易）");
+                }
+                catch { }
+            }
+        }
+
         /// <summary>把一份今晚送到的报纸放进容器；成功（含并堆）时返回 true。</summary>
         private static bool TryAcceptDelivered(GraphNodeStorage node, GameItem paper)
         {
@@ -796,7 +824,9 @@ namespace TraitsProbablyFun
                 try
                 {
                     if (!IsTodayPaper(__instance)) return;      // 过期报纸没有价值
-                    __result = SellPrice;
+                    // 2026-12-28 堆叠修正：原版把一整堆当作一个 item 的 GetNegociatedValue（不乘份数），
+                    // 不乘的话顾客买走一整堆只付 8 信用点。按份计价：8 × unitCount。
+                    __result = (long)SellPrice * Math.Max(1, __instance.unitCount);
                 }
                 catch { }
             }
