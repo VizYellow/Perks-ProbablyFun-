@@ -431,5 +431,36 @@ namespace TraitsProbablyFun
             try { ModData.SetBool(GrantedKey, true); } catch { }
             DiagSwitch.Log(Plugin.LogTag + " 造赝师：开局入鉴定委员会并发相关物品（" + reason + "）");
         }
+
+        // ---------------------------------------------------------------- 已入会 → 不再让鉴定委员会「初次到访」剧情上门
+        // 玩家 2026-12-28 反馈：造赝师开局已由 SetRank(0) 直接入会（isAppraisalIntroduced=true、cert1/放大镜/手指导已发），
+        // 但原版 `StoreClientManager.HandleClientFromIntro()` 在 dayCounter==8 仍无条件 `AddClient(CreateStoryAppraisalBoard())`
+        // （skipIntro 档在 HandleSkipClient day==5 同样无条件），于是鉴定委员会成员仍会来演一遍「初次到访/邀请入会」对话。
+        // 修法：AddClient Prefix 拦掉 identifier=="appraisalBoardIntro"（初次到访）——仅在造赝师生效且已入会时。
+        // `appraisalBoardIntro2`（当初选了「晚点再来」才排的回访）与后续 `scavAppraisal` 鉴定顾客不受影响。
+        [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.AddClient))]
+        internal static class SkipAppraisalIntroPatch
+        {
+            private static bool Prefix(StoreClient storeClient)
+            {
+                try
+                {
+                    if (!Active || storeClient == null) return true;
+                    string id = null;
+                    try { id = storeClient.identifier; } catch { return true; }
+                    if (!string.Equals(id, "appraisalBoardIntro", StringComparison.Ordinal)) return true;
+                    bool introduced = false;
+                    try { introduced = PlayerStore.Instance != null && PlayerStore.Instance.isAppraisalIntroduced; } catch { }
+                    if (!introduced) return true;   // 没入会（理论上不会）就照原版走
+                    DiagSwitch.Log(Plugin.LogTag + " 造赝师：开局已入鉴定委员会 → 跳过原版「鉴定委员会初次到访」appraisalBoardIntro");
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 造赝师：跳过鉴定委员会初见到访失败 " + e.Message);
+                    return true;
+                }
+            }
+        }
     }
 }
