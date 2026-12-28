@@ -246,11 +246,23 @@ namespace TraitsProbablyFun
                     int pickles = TagInt(gameItem, "RIBWICH_PICKLES_TAG");
                     // 只在原版 double-meat 分支会隐藏 topBun/pickles 的情况下补回；正常肉饼时原版本来就显示了。
                     if (meat != 1) return;
+                    // 2026-12-29 owner 追加：只 SetActive 不够 —— prefab 里 Top_Bun / Pickles 是 DoubleMeat 之前的兄弟层，
+                    // DoubleMeat 精灵把后面（x 轴右侧 = 画在上层）整个盖住，重新启用后依然看不见！
+                    // 把对应的父层挪到 DoubleMeat 之后（Wrap 之前），芝麻面包顶/加量酸黄瓜才会真正画在双层肉饼上方。
+                    Transform anchor = __instance.meatDouble != null ? __instance.meatDouble.transform : null;
                     if (bun >= 0 && __instance.topBun != null && bun < __instance.topBun.Count && __instance.topBun[bun] != null)
+                    {
                         __instance.topBun[bun].SetActive(true);
+                        if (anchor != null && __instance.topBun[bun].transform.parent != null)
+                            __instance.topBun[bun].transform.parent.SetSiblingIndex(anchor.GetSiblingIndex() + 1);
+                    }
                     if (pickles > 0 && __instance.pickles != null && pickles < __instance.pickles.Count && __instance.pickles[pickles] != null)
+                    {
                         __instance.pickles[pickles].SetActive(true);
-                    DiagSwitch.Log(Plugin.LogTag + " 造赝师：肋明治剖面图补回芝麻/配料显示（meat=" + meat + " bun=" + bun + " pickles=" + pickles + "）");
+                        if (anchor != null && __instance.pickles[pickles].transform.parent != null)
+                            __instance.pickles[pickles].transform.parent.SetSiblingIndex(anchor.GetSiblingIndex() + 1);
+                    }
+                    DiagSwitch.Log(Plugin.LogTag + " 造赝师：肋明治剖面图补回芝麻/配料显示并置顶到双层肉饼之上（meat=" + meat + " bun=" + bun + " pickles=" + pickles + "）");
                 }
                 catch { }
             }

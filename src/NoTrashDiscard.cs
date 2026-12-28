@@ -477,7 +477,7 @@ namespace TraitsProbablyFun
                     {
                         Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：成品放进「丢弃&交易」格出错（转溢出兜底） " + e.Message);
                     }
-                    if (placed) { toRight++; buf[i] = null; continue; }
+                    if (placed) { toRight++; try { MarkDelivered(it); } catch { } buf[i] = null; continue; }
 
                     // ② 右格放不下 → 溢出到不会自动被卖掉/清掉的容器
                     GraphNodeStorage[] spill = { inv, main };
@@ -906,6 +906,125 @@ namespace TraitsProbablyFun
                     DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：夜间清洁销毁带「丢弃」标记的物品 " + n + " 件（手动放入的交易物不受影响）");
             }
             catch (Exception e) { DiagSwitch.Warn(Plugin.LogTag + " 走私垃圾桶：清理标记丢弃物失败 " + e.Message); }
+            return n;
+        }
+
+        // ---------------------------------------------------------------- 2026-12-29：右侧「丢弃&交易」格真正能丢弃
+        // 玩家反馈「右侧区域依然只能交易不能丢弃」：之前只有按丢弃键（Delete）入通的物品带标记才会被夜清，
+        // 手动拖进右格的垃圾永远留在那。现在夜里 ClearTrash（清洁服务生效时）除了清标记物，还会把
+        // 右侧格里**既不匹配任何地下交易条件、也不是交易交付成品**的物品按原版丢弃。 
+        // 保护：① 匹配 ExchangeManager.activeBarter / promotionalBarter 任一 BarterCondition 的材料保留（供交易）；
+        //       ② 每晚 TransferBuffer 交付的成品按 uniqueId 记入 DeliveredKey，离开垃圾桶（收走/卖掉）后清理保护。
+        private const string DeliveredKey = "dsp_no_trash_delivered_ids";
+
+        private static HashSet<int> LoadDeliveredIds()
+        {
+            var set = new HashSet<int>();
+            try
+            {
+                string raw = ModData.Get(DeliveredKey, "");
+                if (string.IsNullOrEmpty(raw)) return set;
+                foreach (var part in raw.Split(','))
+                {
+                    int v;
+                    if (int.TryParse(part.Trim(), out v)) set.Add(v);
+                }
+            }
+            catch { }
+            return set;
+        }
+
+        private static void SaveDeliveredIds(HashSet<int> set)
+        {
+            try
+            {
+                if (set == null || set.Count == 0) { ModData.Set(DeliveredKey, ""); return; }
+                var ids = new List<int>(set);
+                ModData.Set(DeliveredKey, JoinIds(ids));
+            }
+            catch { }
+        }
+
+        internal static void MarkDelivered(GameItem item)
+        {
+            try
+            {
+                if (item == null || item.uniqueId == 0) return;
+                var set = LoadDeliveredIds();
+                if (set.Add(item.uniqueId)) SaveDeliveredIds(set);
+            }
+            catch { }
+        }
+
+        /// <summary>这件东西是否匹配当前任一条地下交易条件（交易材料，不能被夜间丢弃清掉）。</summary>
+        private static bool IsExchangeRelevant(GameItem item)
+        {
+            try
+            {
+                var store = PlayerStore.Instance;
+                var em = store != null ? store.exchangeManager : null;
+                if (em == null || item == null) return false;
+                if (em.activeBarter != null)
+                {
+                    foreach (var barter in em.activeBarter)
+                    {
+                        if (barter == null || barter.conditions == null) continue;
+                        foreach (var cond in barter.conditions)
+                            if (cond != null && cond.IsItemValid(item)) return true;
+                    }
+                }
+                if (em.promotionalBarter != null)
+                {
+                    foreach (var barter in em.promotionalBarter)
+                    {
+                        if (barter == null || barter.conditions == null) continue;
+                        foreach (var cond in barter.conditions)
+                            if (cond != null && cond.IsItemValid(item)) return true;
+                    }
+                }
+            }
+            catch { return true; }   // 判定炸了就当成交易物保护（宁可不删，不能误删）
+            return false;
+        }
+
+        /// <summary>
+        /// 夜间（清潔服务生效的 ClearTrash 里）调用：销毁右侧「丢弃&交易」格里**非交易、非交付成品**的物品
+        /// （危险废料/原版保留物豁免）；交易材料（匹配任一 barter 条件）和 DeliveredKey 保护的成品保留。
+        /// 返回销毁件数。
+        /// </summary>
+        internal static int ClearRightUnprotected()
+        {
+            int n = 0;
+            try
+            {
+                var g = Resolve();
+                if (g == null || ReferenceEquals(g, MainGrid())) return 0;
+                var delivered = LoadDeliveredIds();
+                var keepDelivered = new HashSet<int>();
+                var list = g.childItems != null ? new List<GameItem>(g.childItems) : new List<GameItem>();
+                for (int i = list.Count - 1; i >= 0; i--)
+                {
+                    var it = list[i];
+                    if (it == null) continue;
+                    try { if (GeneralHelper.IsHazardousWaste(it)) continue; } catch { continue; }
+                    if (VanillaKept(it)) continue;
+                    if (delivered.Contains(it.uniqueId)) { keepDelivered.Add(it.uniqueId); continue; }
+                    if (IsExchangeRelevant(it)) continue;
+                    try { it.CloseContentWindow(includeChildren: true); it.Destroy(); n++; } catch { }
+                }
+                // 已离开垃圾桶的成品保护记录清掉（被拿走/卖掉后不再保护）
+                if (delivered.Count > 0)
+                {
+                    var entry = EmporiumEntry.Instance;
+                    var can = entry != null ? entry.trashcan : null;
+                    var all = can != null ? GraphUtils.FindAllChildrenType<GameItem>(can) : null;
+                    var alive = new HashSet<int>();
+                    if (all != null) foreach (var a in all) if (a != null && delivered.Contains(a.uniqueId)) alive.Add(a.uniqueId);
+                    if (alive.Count != delivered.Count) SaveDeliveredIds(alive);
+                }
+                if (n > 0) DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：夜间清洁丢弃右侧「丢弃&交易」格中的非交易物品 " + n + " 件（交易材料与成品保留）");
+            }
+            catch (Exception e) { DiagSwitch.Warn(Plugin.LogTag + " 走私垃圾桶：清右侧非交易丢弃物失败 " + e.Message); }
             return n;
         }
 

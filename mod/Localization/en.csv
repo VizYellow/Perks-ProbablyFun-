@@ -733,7 +733,7 @@ dsp_forger_already_armor,Armor component is already attached.
 dsp_forger_already_blade,Blade component is already attached.
 dsp_forger_already_neural,Control interface is already a neural interface.
 dsp_forger_already_meat,Topping is already a patty.
-dsp_forger_already_pickles,Topping is already pickles.
+dsp_forger_already_pickles,Topping is already extra pickles.
 dsp_forger_already_sesame,Topping is already sesame.
 dsp_forger_already_reinforce,Casing is already reinforced.
 dsp_forger_already_unreinforce,Casing is already unreinforced.

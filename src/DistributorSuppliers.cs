@@ -1278,6 +1278,26 @@ namespace TraitsProbablyFun
                 // 走的是原版街售标准（60~80%，purity 特征=street_standard）——我们改完成分没调 GradeProduct，
                 // 纯度特征就还停在 street_standard。补一次原版 GradeProduct 重新判定（与 Byproduct/SnakeOil 同款）。
                 try { ChemicalProductHelper.GradeProduct(item); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：药品纯度评级刷新失败 " + id + " " + e.Message); }
+                // 2026-12-29 owner：卡特尔卖的芬太纯度高于街头级。
+                // 为杜绝任何成分/评级漂移：芬太片生成后实测纯度，不在街头标准档（60~80）就重新掷一次更窄的区间并刷新评级；
+                // 并把实测值记入诊断日志，便于玩家日志核对。
+                if (id == "fanta_pill")
+                {
+                    try
+                    {
+                        double p0 = ChemicalProductHelper.GetPurity(item);
+                        if (p0 < 60.0 || p0 >= 80.0)
+                        {
+                            try { ChemFinisherRecipe.SetCompositionByPurity(item, 60, 79, id); } catch { }
+                            try { ChemicalProductHelper.GradeProduct(item); } catch { }
+                            p0 = ChemicalProductHelper.GetPurity(item);
+                        }
+                        string grade0 = "";
+                        try { grade0 = ChemicalProductHelper.GetCurrentChemicalConditionId(item); } catch { }
+                        DiagSwitch.Log(Plugin.LogTag + " 经销商供货商：卡特尔芬太片纯度 " + p0.ToString("0.##") + "% 评级 " + grade0 + "（要求街头标准 60~80）");
+                    }
+                    catch { }
+                }
                 store.AddDirectSellingItemToTable(item);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 经销商供货商：造药失败 " + id + " " + e.Message); }

@@ -741,7 +741,7 @@ dsp_forger_already_armor,装甲パーツはもう取り付け済みだ。
 dsp_forger_already_blade,刃パーツはもう取り付け済みだ。
 dsp_forger_already_neural,制御インターフェースはもう神経インターフェースだ。
 dsp_forger_already_meat,具材はもうパティだ。
-dsp_forger_already_pickles,具材はもうピクルスだ。
+dsp_forger_already_pickles,具材はもうダブルピクルスだ。
 dsp_forger_already_sesame,具材はもうゴマだ。
 dsp_forger_already_reinforce,外装はもう補強済みだ。
 dsp_forger_already_unreinforce,外装はもう補強されていない。

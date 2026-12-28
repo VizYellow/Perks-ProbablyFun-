@@ -464,7 +464,9 @@ namespace TraitsProbablyFun
                     // 但只销毁**玩家用 Discard 热键（默认 Delete）扔进垃圾桶**的带标记物品（见 NoTrashDiscard.MarkedKey）；
                     // 手动拖进右格准备交易的材料/成品不带标记，原样保留（0.9.1020 修复不回归）。
                     int n = NoTrashDiscard.ClearMarkedDiscards();
-                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：夜间清洁销毁「丢弃」标记物品 " + n + " 件；其余（含交易物）原样保留");
+                    // 2026-12-29：右侧「丢弃&交易」格也能丢弃 —— 清掉非交易（不匹配任何 barter 条件）且非交付成品的物品。
+                    int n2 = NoTrashDiscard.ClearRightUnprotected();
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：夜间清洁销毁「丢弃」标记物品 " + n + " 件、右侧非交易丢弃物 " + n2 + " 件；交易材料与成品保留");
                 }
                 catch { }
                 return false;
