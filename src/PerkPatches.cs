@@ -471,24 +471,18 @@ namespace TraitsProbablyFun
             }
         }
 
-        // ---------------------------------------------------------------- 2026-12-28：Delete 热键在走私垃圾桶内的销毁语义
-        // 原版 StoreUIManager.Update 里 `KeyBindHelper.GetKeyDown("trash_item")`（默认 Delete）调 private TryTrashHoveredItem：
-        // 把鼠标悬停的拥有物 TryAcceptAll(trashcan.contentWindow.child) —— 只「扔进垃圾桶」，从来不会当场销毁。
-        // 走私垃圾桶（NoTrash）里左侧主格=暗格、右侧=丢弃&交易，夜间原版 ClearTrash 又被我们拦截成只清标记物，
-        // 所以玩家在桶内按 Delete 什么都不发生（「无论哪边」）。这里补两件事（只在 NoTrash 生效）：
-        //   ① 悬停的物品**已在走私垃圾桶里**（左/右格）→ Prefix 当场销毁（危险废料/原版保留物除外），吃掉原版拖入；
-        //   ② 悬停的物品在外面 → 让原版把它 TryAcceptAll 进主格，Postfix 给落进桶里的这件打「待丢弃」标记 → 夜里销毁。
+        // ---------------------------------------------------------------- 2026-12-28（owner）：丢弃键按原版语义 = 只把物品放进垃圾桶，不直接销毁
+        // 原版 StoreUIManager.Update → `KeyBindHelper.GetKeyDown("trash_item")`（默认 Delete）→ private TryTrashHoveredItem：
+        //   把鼠标悬停的拥有物 GraphUtils.TryAcceptAll 进垃圾桶窗口的 child 格 —— **只「扔进垃圾桶」，从来不销毁**；
+        //   真正销毁发生在晚上清洁服务生效时：PlayerStore.HandleJanitorial → ClearTrash（Destroy）。
+        // 走私垃圾桶把窗口 child 包成了 MachineryStack（不是 GameInventory），原版 TryTrashHoveredItem 的
+        //   `trashcan.contentWindow?.child is GameInventory` 恒 false → 按键空转。
+        // 这里按原版语义补回「按键只入桶」：桶外拥有物 → 放进右侧「丢弃&交易」格（满则主格）；已在桶内则什么都不做（同原版）。
+        // 同时给入桶的这一件打「待丢弃」标记（uniqueId 存 ModData）→ 当晚 ClearTrash 被 NoTrashClearTrashPatch 接管后，
+        // 只销毁带标记的（ClearMarkedDiscards，危险废料/原版保留物豁免）；手动拖进右格做交易的不带标记 → 原样保留。
         [HarmonyPatch(typeof(StoreUIManager), "TryTrashHoveredItem")]
         internal static class NoTrashTrashKeyPatch
         {
-            // 2026-12-28 玩家「走私垃圾桶右侧侧边，无法丢弃物品」：
-            //   · Ensure() 把垃圾桶窗口 child 包成了 MachineryStack（不是 GameInventory）→ 原版 TryTrashHoveredItem 里
-            //     `trashcan.contentWindow?.child is GameInventory` 恒 false → 原版整段空转（外面按 Delete 丢不进、里面按也不管）；
-            //   · 旧 Prefix 还先问 MayRemove()/MaxNumRemove()（挂在我们包出来的右格/垃圾桶 fixture 下会被原版持有权/
-            //     可移除判据挡掉）→ 也不成立。
-            // 现在这里完全接管（只在 NoTrash）：悬停拥有物 → 已在桶内（左/右格）按 Delete 直接销毁（DestroyIfInTrash 内已做
-            // 危险废料/原版保留物豁免）；在桶外按 Delete → 自己 TryAcceptAll 进「丢弃&交易」右格（满则主格），并 MarkForDiscard，
-            // 让当晚清洁销毁（ClearMarkedDiscards 只销毁带标记的；手动拖入右格做交易的不带标记，原样保留）。
             private static bool Prefix()
             {
                 try
@@ -505,14 +499,10 @@ namespace TraitsProbablyFun
                     if (hovered == null || ReferenceEquals(hovered, entry.trashcan)) return true;
                     if (!GeneralHelper.IsItemOwned(hovered)) return true;   // 只处理自己的东西（与原版一致）
 
-                    if (NoTrashDiscard.IsInsideSmugglerTrash(hovered))
-                    {
-                        // 已在桶内：按 Delete 直接销毁（不依赖 MayRemove：原版对垃圾桶 fixture 下的包装格会误判不可移除）
-                        NoTrashDiscard.DestroyIfInTrash(hovered);
-                        return false;
-                    }
+                    // 原版：已经在垃圾桶内（parentInventory == 垃圾桶格）→ 不做任何事（TryAcceptAll 同格无效）。
+                    if (NoTrashDiscard.IsInsideSmugglerTrash(hovered)) return false;
 
-                    // 桶外：不靠原版（它的 contentWindow.child 检查已因包装失效）——自己塞进右边「丢弃&交易」格（优先）或主格
+                    // 桶外：按原版「放进垃圾桶」——优先放右侧「丢弃&交易」格，满则主格。
                     var target = NoTrashDiscard.Grid;
                     if (target == null) target = NoTrashDiscard.MainGridSafe();
                     if (target == null) return true;
@@ -523,7 +513,6 @@ namespace TraitsProbablyFun
                     GameInventory used = target;
                     if (!accepted)
                     {
-                        // 右格放不下（例如没有合法槽位）：换主格再试（并堆成功时源物品会被扣到 0）
                         var main = NoTrashDiscard.MainGridSafe();
                         if (main != null && !ReferenceEquals(main, target))
                         {
@@ -533,8 +522,9 @@ namespace TraitsProbablyFun
                             used = main;
                         }
                     }
-                    if (!accepted) return false;   // 吞掉：原版在包装桶下是空转，别让它再乱跑
-                    // 并堆时源物品 uniqueId 会变成 0 份的空壳（被 Expel）——要标记的是被并进去的那一堆。
+                    if (!accepted) return false;   // 没地方放：不吞（照原版一样留着物品）；原版在包装桶下本来空转
+
+                    // 并堆时源物品 uniqueId 会被扣到 0 份并 Expel —— 要标记的是被并进去的那一堆。
                     bool merged = hovered.parentInventory == null || hovered.unitCount <= 0;
                     if (merged)
                     {
@@ -553,12 +543,12 @@ namespace TraitsProbablyFun
                     }
                     NoTrashDiscard.MarkForDiscard(hovered);
                     try { AudioManager.Instance.TryPlayOne(hovered.soundDragEnd, hovered.soundDragStart); } catch { }
-                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：Delete 把桶外物品放进「丢弃&交易」格并打「待丢弃」标记（夜间清洁销毁） " + (hovered.identifier ?? "?"));
+                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：丢弃键把物品放进「丢弃&交易」格（未销毁，今晚清洁服务生效时销毁） " + (hovered.identifier ?? "?"));
                     return false;
                 }
                 catch (Exception e)
                 {
-                    try { DiagSwitch.Warn(Plugin.LogTag + " 走私垃圾桶：Delete 丢弃处理失败 " + e.Message); } catch { }
+                    try { DiagSwitch.Warn(Plugin.LogTag + " 走私垃圾桶：丢弃键处理失败 " + e.Message); } catch { }
                     return true;
                 }
             }
@@ -574,21 +564,6 @@ namespace TraitsProbablyFun
                 }
                 catch { }
                 return map;
-            }
-
-            private static void Postfix()
-            {
-                // 兼容：万一原版路径还能跑（没被包装/其它情况），落进桶里的仍补标记。
-                try
-                {
-                    if (!StartingOptions.Has(StartingOptions.PerkNoTrash)) return;
-                    var entry = EmporiumEntry.Instance;
-                    if (entry == null || entry.trashcan == null) return;
-                    var hovered = RenderHandler.RaycastElement<GameItem>(UnityEngine.Input.mousePosition);
-                    if (hovered == null || ReferenceEquals(hovered, entry.trashcan)) return;
-                    if (NoTrashDiscard.IsInsideSmugglerTrash(hovered)) NoTrashDiscard.MarkForDiscard(hovered);
-                }
-                catch { }
             }
         }
 
