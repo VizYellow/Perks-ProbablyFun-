@@ -727,6 +727,17 @@ dsp_forger_label_reinforce,加固
 dsp_forger_label_unreinforce,移除加固
 dsp_forger_label_screw,螺丝外露
 dsp_forger_label_crack,磨损和裂纹
+dsp_forger_already_repair,品相已经是修复了。
+dsp_forger_already_armor,装甲组件已经被附加了。
+dsp_forger_already_blade,刀刃组件已经被附加了。
+dsp_forger_already_neural,控制接口已经是神经接口了。
+dsp_forger_already_meat,配料已经是肉饼了。
+dsp_forger_already_pickles,配料已经是酸黄瓜了。
+dsp_forger_already_sesame,配料已经是芝麻了。
+dsp_forger_already_reinforce,外壳已经是加固状态了。
+dsp_forger_already_unreinforce,外壳已经没有加固了。
+dsp_forger_already_screw,外壳螺丝已经修好了。
+dsp_forger_already_crack,品相已经是修复了。
 dsp_renovate_name,翻新
 dsp_renovate_description,你可以消耗洗涤剂移除物品的破旧、受损、损坏标签；消耗标记笔将赝品或过期品“修复”为正品。\n开局自带一瓶四合一洗涤剂和一支标记笔。
 dsp_renovate_label_pristine,完好

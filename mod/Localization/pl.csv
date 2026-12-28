@@ -736,6 +736,17 @@ dsp_forger_label_reinforce,wzmocnienie
 dsp_forger_label_unreinforce,usunięte wzmocnienie
 dsp_forger_label_screw,odsłonięta śruba
 dsp_forger_label_crack,zużycie i pęknięcia
+dsp_forger_already_repair,Stan jest już naprawiony.
+dsp_forger_already_armor,Komponent pancerza jest już zamontowany.
+dsp_forger_already_blade,Komponent ostrza jest już zamontowany.
+dsp_forger_already_neural,Interfejs sterowania to już interfejs neuronowy.
+dsp_forger_already_meat,Dodatek to już kotlet.
+dsp_forger_already_pickles,Dodatek to już ogórki.
+dsp_forger_already_sesame,Dodatek to już sezam.
+dsp_forger_already_reinforce,Obudowa jest już wzmocniona.
+dsp_forger_already_unreinforce,Obudowa nie jest już wzmocniona.
+dsp_forger_already_screw,Śruba obudowy jest już naprawiona.
+dsp_forger_already_crack,Stan jest już naprawiony.
 dsp_renovate_name,Odświeżenie
 dsp_renovate_description,"Możesz zużyć detergent, aby usunąć etykiety „Wytarty”, „Uszkodzony” lub „Zepsuty”; zużyj pisak, aby „naprawić” podróbkę lub przeterminowany przedmiot i zmienić go w oryginał.\nZaczynasz z butelką detergentu 4 w 1 i pisakiem."
 dsp_renovate_label_pristine,idealny

@@ -729,6 +729,17 @@ dsp_forger_label_reinforce,reforço
 dsp_forger_label_unreinforce,reforço removido
 dsp_forger_label_screw,parafuso exposto
 dsp_forger_label_crack,desgaste e rachaduras
+dsp_forger_already_repair,O estado já está reparado.
+dsp_forger_already_armor,O componente de blindagem já está instalado.
+dsp_forger_already_blade,O componente de lâmina já está instalado.
+dsp_forger_already_neural,A interface de controle já é uma interface neural.
+dsp_forger_already_meat,O recheio já é hambúrguer.
+dsp_forger_already_pickles,O recheio já é picles.
+dsp_forger_already_sesame,O recheio já é gergelim.
+dsp_forger_already_reinforce,A carcaça já está reforçada.
+dsp_forger_already_unreinforce,A carcaça já não está reforçada.
+dsp_forger_already_screw,O parafuso da carcaça já está reparado.
+dsp_forger_already_crack,O estado já está reparado.
 dsp_renovate_name,Revitalização
 dsp_renovate_description,"Você pode gastar detergente para remover as etiquetas «Gasto», «Danificado» ou «Corrompido»; gaste a caneta marcadora para «consertar» um item falsificado ou vencido e torná-lo genuíno.\nVocê começa com uma garrafa de detergente 4 em 1 e uma caneta marcadora."
 dsp_renovate_label_pristine,impecável

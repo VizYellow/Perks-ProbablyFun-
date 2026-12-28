@@ -21,7 +21,7 @@ namespace TraitsProbablyFun
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkForger);
 
-        private const string AlreadyKey = "dsp_forger_already";
+        private const string AlreadyKey = "dsp_forger_already_";   // 2026-12-28 owner：改成「大类 + 状态」的整句（dsp_forger_already_<op>）；旧 dsp_forger_already 留给修理工
         private const string PraisePrefix = "dsp_forger_praise_";
         private const string GrantedKey = "dsp_forger_started_v1";
 
@@ -34,22 +34,24 @@ namespace TraitsProbablyFun
             FuelReinforce, FuelUnreinforce, FuelScrew, FuelCrack
         }
 
-        // 操作 → 已有该特征时提示里用的标签 key
-        private static string LabelKey(Op op)
+        // 操作 → 已有该修饰时提示的**大类**文案 key（owner 2026-12-28：不再说「该修饰已经是该修饰」，
+        //   而是「大类已经是某某了 / 某某组件已经被附加了」，如 品相已经是修复了、控制接口已经是神经接口了、
+        //   装甲组件已经被附加了、刀刃组件已经被附加了）。整句在 CSV 的 dsp_forger_already_<op> 里。
+        private static string AlreadyKeyFor(Op op)
         {
             switch (op)
             {
-                case Op.HandRepair: return "dsp_forger_label_repair";
-                case Op.HandArmor: return "dsp_forger_label_armor";
-                case Op.HandBlade: return "dsp_forger_label_blade";
-                case Op.HandNeural: return "dsp_forger_label_neural";
-                case Op.RibMeat: return "dsp_forger_label_meat";
-                case Op.RibPickles: return "dsp_forger_label_pickles";
-                case Op.RibSesame: return "dsp_forger_label_sesame";
-                case Op.FuelReinforce: return "dsp_forger_label_reinforce";
-                case Op.FuelUnreinforce: return "dsp_forger_label_unreinforce";
-                case Op.FuelScrew: return "dsp_forger_label_screw";
-                case Op.FuelCrack: return "dsp_forger_label_crack";
+                case Op.HandRepair: return AlreadyKey + "repair";
+                case Op.HandArmor: return AlreadyKey + "armor";
+                case Op.HandBlade: return AlreadyKey + "blade";
+                case Op.HandNeural: return AlreadyKey + "neural";
+                case Op.RibMeat: return AlreadyKey + "meat";
+                case Op.RibPickles: return AlreadyKey + "pickles";
+                case Op.RibSesame: return AlreadyKey + "sesame";
+                case Op.FuelReinforce: return AlreadyKey + "reinforce";
+                case Op.FuelUnreinforce: return AlreadyKey + "unreinforce";
+                case Op.FuelScrew: return AlreadyKey + "screw";
+                case Op.FuelCrack: return AlreadyKey + "crack";
                 default: return "";
             }
         }
@@ -292,8 +294,11 @@ namespace TraitsProbablyFun
             {
                 try
                 {
-                    string label = Txt.Get(LabelKey(op));
-                    StoreUIManager.Instance?.Notify(Txt.Fmt(AlreadyKey, label, label));
+                    string key = AlreadyKeyFor(op);
+                    string msg = Txt.Get(key);
+                    if (string.IsNullOrEmpty(msg) || msg == key)
+                        msg = Txt.Get("dsp_forger_already");   // 极端兜底（缺键时）
+                    if (!string.IsNullOrEmpty(msg)) StoreUIManager.Instance?.Notify(msg);
                 }
                 catch { }
                 return true;   // 吃掉这次拖放（不消耗材料）
@@ -317,19 +322,51 @@ namespace TraitsProbablyFun
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 造赝师：加信用点失败 " + e.Message); }
             }
 
-            // 顾客随机称赞一句
-            try
-            {
-                int n = UnityEngine.Random.Range(1, 11);
-                string line = Txt.Get(PraisePrefix + n);
-                if (!string.IsNullOrEmpty(line) && line != PraisePrefix + n)
-                    StoreUIManager.Instance?.Notify(line);
-            }
-            catch { }
+            // 顾客随机称赞一句（2026-12-28 owner：不是弹窗，是让对面说出来的话 → 走对话气泡）
+            try { SayPraise(); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 造赝师：顾客称赞说话失败 " + e.Message); }
 
             DiagSwitch.Log(Plugin.LogTag + " 造赝师：" + (src != null ? src.identifier : "?") + " → " + op
                            + "（" + (IsTool(op) ? "工具不消耗" : "消耗 1，付 " + price + "）"));
             return true;
+        }
+
+        /// <summary>
+        /// 顾客随机称赞一句：用 `DialogUIManager.PlayQuickDialogue` 让顾客本人在对话气泡里说出来
+        /// （原版黑针奖励等台词就是这么说的）；不再用右下角 Notify 弹窗。
+        /// 拿不到当前顾客/对话管理器就退回 Notify，不让赞美丢失。
+        /// </summary>
+        private static void SayPraise()
+        {
+            int n = UnityEngine.Random.Range(1, 11);
+            string line = Txt.Get(PraisePrefix + n);
+            if (string.IsNullOrEmpty(line) || line == PraisePrefix + n) return;
+            string speaker = null;
+            try
+            {
+                var store = PlayerStore.Instance;
+                var c = store != null ? store.currentClientInstance : null;
+                if (c != null)
+                {
+                    try { var bp = c.GetClientBlueprint(); if (bp != null) speaker = bp.displayName; } catch { }
+                }
+            }
+            catch { }
+            if (string.IsNullOrEmpty(speaker)) speaker = LocHelper.GetLocalizedClientName("name_appraiser_board_member");
+            bool said = false;
+            try
+            {
+                if (DialogUIManager.Instance != null && !string.IsNullOrEmpty(speaker))
+                {
+                    DialogUIManager.PlayQuickDialogue(5, speaker, line);
+                    said = true;
+                }
+            }
+            catch { said = false; }
+            if (!said)
+            {
+                try { StoreUIManager.Instance?.Notify(line); } catch { }
+            }
         }
 
         private static void ConsumeOne(GameInventory inv, GameItem item)
@@ -438,6 +475,37 @@ namespace TraitsProbablyFun
         // （skipIntro 档在 HandleSkipClient day==5 同样无条件），于是鉴定委员会成员仍会来演一遍「初次到访/邀请入会」对话。
         // 修法：AddClient Prefix 拦掉 identifier=="appraisalBoardIntro"（初次到访）——仅在造赝师生效且已入会时。
         // `appraisalBoardIntro2`（当初选了「晚点再来」才排的回访）与后续 `scavAppraisal` 鉴定顾客不受影响。
+        /// <summary>
+        /// 2026-12-28 owner：造赝师 + 跳过序章 → 第 5 天（skipIntro 档）原版委员会照样来。
+        /// 根因：新局顺序是 `StartNewGame → AddStartingItem(触发 OnNewGameStarted → GrantAtStart → SetRank(0) 置 isAppraisalIntroduced=true)
+        /// → HandleSkipIntro()`；而原版 `PlayerStore.HandleSkipIntro` 在 skipIntro 档会把 `isAppraisalIntroduced = false`
+        /// （PlayerStore.cs:4071-4082），于是我们 AddClient Prefix 的 introduced 判定为 false 而放行。
+        /// 这里在 `HandleSkipIntro` 之后只把被清掉的入会标志改回 true（不重调 SetRank，免销毁/重造证书；只对造赝师生效，其它特质不碰）。
+        /// </summary>
+        [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.HandleSkipIntro))]
+        internal static class ReassertAfterSkipIntroPatch
+        {
+            private static void Postfix()
+            {
+                try
+                {
+                    if (!Active) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null) return;
+                    if (!store.skipIntro) return;                 // 非跳过序章：原版本来就不重置
+                    if (!ModData.GetBool(GrantedKey, false)) return;   // 本局还没发过造赝师开局内容：交给 GrantAtStart
+                    if (!store.isAppraisalIntroduced)
+                    {
+                        // 只把被 HandleSkipIntro 清掉的入会标志改回来；**不**重调 SetRank（那会销毁并重造证书、可能清掉鉴定进度/放大镜），
+                        // 证书/指南/放大镜已在 GrantAtStart 发过并留着了。
+                        store.isAppraisalIntroduced = true;
+                        DiagSwitch.Log(Plugin.LogTag + " 造赝师：跳过序章会把入会标志清掉 → HandleSkipIntro 后已恢复鉴定委员会成员状态（isAppraisalIntroduced=true）");
+                    }
+                }
+                catch { }
+            }
+        }
+
         [HarmonyPatch(typeof(StoreClientManager), nameof(StoreClientManager.AddClient))]
         internal static class SkipAppraisalIntroPatch
         {

@@ -729,6 +729,17 @@ dsp_forger_label_reinforce,renfort
 dsp_forger_label_unreinforce,renfort retiré
 dsp_forger_label_screw,vis apparente
 dsp_forger_label_crack,usure et fissures
+dsp_forger_already_repair,L'état est déjà réparé.
+dsp_forger_already_armor,Le composant d'armure est déjà fixé.
+dsp_forger_already_blade,Le composant de lame est déjà fixé.
+dsp_forger_already_neural,L'interface de contrôle est déjà une interface neuronale.
+dsp_forger_already_meat,La garniture est déjà un steak.
+dsp_forger_already_pickles,La garniture est déjà des cornichons.
+dsp_forger_already_sesame,La garniture est déjà du sésame.
+dsp_forger_already_reinforce,Le boîtier est déjà renforcé.
+dsp_forger_already_unreinforce,Le boîtier n'est déjà plus renforcé.
+dsp_forger_already_screw,La vis du boîtier est déjà réparée.
+dsp_forger_already_crack,L'état est déjà réparé.
 dsp_renovate_name,Rénovation
 dsp_renovate_description,"Vous pouvez dépenser du détergent pour retirer les étiquettes « Usé », « Endommagé » ou « Corrompu » d'un objet ; dépensez le marqueur pour « réparer » un objet contrefait ou périmé et le rendre authentique.\nVous commencez avec une bouteille de détergent 4 en 1 et un marqueur."
 dsp_renovate_label_pristine,impeccable

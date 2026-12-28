@@ -736,6 +736,17 @@ dsp_forger_label_reinforce,강화
 dsp_forger_label_unreinforce,강화 해제
 dsp_forger_label_screw,노출된 나사
 dsp_forger_label_crack,마모와 균열
+dsp_forger_already_repair,상태는 이미 수리되었습니다.
+dsp_forger_already_armor,장갑 부품은 이미 부착되었습니다.
+dsp_forger_already_blade,칼날 부품은 이미 부착되었습니다.
+dsp_forger_already_neural,제어 인터페이스는 이미 신경 인터페이스입니다.
+dsp_forger_already_meat,토핑은 이미 고기 패티입니다.
+dsp_forger_already_pickles,토핑은 이미 피클입니다.
+dsp_forger_already_sesame,토핑은 이미 참깨입니다.
+dsp_forger_already_reinforce,외장은 이미 강화되었습니다.
+dsp_forger_already_unreinforce,외장은 이미 강화가 해제되었습니다.
+dsp_forger_already_screw,외장 나사는 이미 수리되었습니다.
+dsp_forger_already_crack,상태는 이미 수리되었습니다.
 dsp_renovate_name,보수
 dsp_renovate_description,세제를 소비해 아이템의 「낡음」·「손상」·「파손」 라벨을 제거할 수 있다. 마커를 소비해 위조품이나 만료품을 「수리」해 정품으로 만들 수 있다.\n시작 시 4in1 세제 한 병과 마커 한 자루를 가진다.
 dsp_renovate_label_pristine,정상

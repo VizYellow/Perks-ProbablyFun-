@@ -736,6 +736,17 @@ dsp_forger_label_reinforce,усиление
 dsp_forger_label_unreinforce,усиление снято
 dsp_forger_label_screw,оголённый винт
 dsp_forger_label_crack,износ и трещины
+dsp_forger_already_repair,Состояние уже отремонтировано.
+dsp_forger_already_armor,Броневой модуль уже установлен.
+dsp_forger_already_blade,Лезвийный модуль уже установлен.
+dsp_forger_already_neural,Интерфейс управления — уже нейроинтерфейс.
+dsp_forger_already_meat,Начинка — уже котлета.
+dsp_forger_already_pickles,Начинка — уже соленья.
+dsp_forger_already_sesame,Начинка — уже кунжут.
+dsp_forger_already_reinforce,Корпус уже усилен.
+dsp_forger_already_unreinforce,Корпус уже без усиления.
+dsp_forger_already_screw,Винт корпуса уже отремонтирован.
+dsp_forger_already_crack,Состояние уже отремонтировано.
 dsp_renovate_name,Обновление
 dsp_renovate_description,"Вы можете потратить моющее средство, чтобы снять метки «Потрёпанный», «Повреждённый» или «Испорченный»; потратьте маркер, чтобы «починить» подделку или просроченный предмет и превратить его в оригинал.\nВы начинаете с бутылкой средства 4-в-1 и маркером."
 dsp_renovate_label_pristine,идеальный

@@ -736,6 +736,17 @@ dsp_forger_label_reinforce,Verstärkung
 dsp_forger_label_unreinforce,entfernte Verstärkung
 dsp_forger_label_screw,freiliegende Schraube
 dsp_forger_label_crack,Verschleiß und Risse
+dsp_forger_already_repair,Der Zustand ist bereits repariert.
+dsp_forger_already_armor,Die Panzerungskomponente ist bereits angebracht.
+dsp_forger_already_blade,Die Klingenkomponente ist bereits angebracht.
+dsp_forger_already_neural,Die Steuerschnittstelle ist bereits eine neuronale Schnittstelle.
+dsp_forger_already_meat,Die Beilage ist bereits ein Patty.
+dsp_forger_already_pickles,Die Beilage sind bereits Gurken.
+dsp_forger_already_sesame,Die Beilage ist bereits Sesam.
+dsp_forger_already_reinforce,Das Gehäuse ist bereits verstärkt.
+dsp_forger_already_unreinforce,Das Gehäuse ist bereits unverstärkt.
+dsp_forger_already_screw,Die Gehäuseschraube ist bereits repariert.
+dsp_forger_already_crack,Der Zustand ist bereits repariert.
 dsp_renovate_name,Aufbereitung
 dsp_renovate_description,"Du kannst mit Reinigungsmittel die Merkmale „Abgenutzt“, „Beschädigt“ oder „Defekt“ von Gegenständen entfernen; mit dem Markierstift kannst du Fälschungen oder abgelaufene Gegenstände zu Originalen „reparieren“.\nDu startest mit einer Flasche 4-in-1-Reinigungsmittel und einem Markierstift."
 dsp_renovate_label_pristine,einwandfrei

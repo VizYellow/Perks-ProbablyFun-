@@ -736,6 +736,17 @@ dsp_forger_label_reinforce,refuerzo
 dsp_forger_label_unreinforce,refuerzo retirado
 dsp_forger_label_screw,tornillo al descubierto
 dsp_forger_label_crack,desgaste y grietas
+dsp_forger_already_repair,El estado ya está reparado.
+dsp_forger_already_armor,El componente de blindaje ya está colocado.
+dsp_forger_already_blade,El componente de hoja ya está colocado.
+dsp_forger_already_neural,La interfaz de control ya es una interfaz neural.
+dsp_forger_already_meat,El acompañamiento ya es hamburguesa.
+dsp_forger_already_pickles,El acompañamiento ya son pepinillos.
+dsp_forger_already_sesame,El acompañamiento ya es sésamo.
+dsp_forger_already_reinforce,La carcasa ya está reforzada.
+dsp_forger_already_unreinforce,La carcasa ya no está reforzada.
+dsp_forger_already_screw,El tornillo de la carcasa ya está reparado.
+dsp_forger_already_crack,El estado ya está reparado.
 dsp_renovate_name,Renovación
 dsp_renovate_description,"Puedes gastar detergente para quitar las etiquetas «Gastado», «Dañado» o «Estropeado» de un objeto; gasta el rotulador para «reparar» un objeto falsificado o caducado y convertirlo en auténtico.\nEmpiezas con una botella de detergente 4 en 1 y un rotulador."
 dsp_renovate_label_pristine,impecable

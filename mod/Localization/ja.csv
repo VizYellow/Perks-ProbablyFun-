@@ -736,6 +736,17 @@ dsp_forger_label_reinforce,補強
 dsp_forger_label_unreinforce,補強解除
 dsp_forger_label_screw,ネジの露出
 dsp_forger_label_crack,摩耗とひび
+dsp_forger_already_repair,状態はもう修復済みだ。
+dsp_forger_already_armor,装甲パーツはもう取り付け済みだ。
+dsp_forger_already_blade,刃パーツはもう取り付け済みだ。
+dsp_forger_already_neural,制御インターフェースはもう神経インターフェースだ。
+dsp_forger_already_meat,具材はもうパティだ。
+dsp_forger_already_pickles,具材はもうピクルスだ。
+dsp_forger_already_sesame,具材はもうゴマだ。
+dsp_forger_already_reinforce,外装はもう補強済みだ。
+dsp_forger_already_unreinforce,外装はもう補強されていない。
+dsp_forger_already_screw,外装のネジはもう修理済みだ。
+dsp_forger_already_crack,状態はもう修復済みだ。
 dsp_renovate_name,補修
 dsp_renovate_description,洗剤を消費して物品の「古びた」「破損」「破壊」ラベルを取り除ける。マーカーを消費して、偽物や期限切れの物品を「修復」して本物にできる。\n開始時に4in1洗剤1本とマーカー1本を持つ。
 dsp_renovate_label_pristine,新品同様

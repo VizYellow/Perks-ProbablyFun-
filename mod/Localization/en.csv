@@ -728,6 +728,17 @@ dsp_forger_label_reinforce,reinforcement
 dsp_forger_label_unreinforce,removed reinforcement
 dsp_forger_label_screw,exposed screw
 dsp_forger_label_crack,wear and cracks
+dsp_forger_already_repair,Condition is already repaired.
+dsp_forger_already_armor,Armor component is already attached.
+dsp_forger_already_blade,Blade component is already attached.
+dsp_forger_already_neural,Control interface is already a neural interface.
+dsp_forger_already_meat,Topping is already a patty.
+dsp_forger_already_pickles,Topping is already pickles.
+dsp_forger_already_sesame,Topping is already sesame.
+dsp_forger_already_reinforce,Casing is already reinforced.
+dsp_forger_already_unreinforce,Casing is already unreinforced.
+dsp_forger_already_screw,Casing screw is already repaired.
+dsp_forger_already_crack,Condition is already repaired.
 dsp_renovate_name,Refurbish
 dsp_renovate_description,"You can spend detergent to remove an item's Shabby, Damaged or Corrupted labels; spend the marking pen to “repair” a counterfeit or expired item into a genuine one.\nYou start with a bottle of 4-in-1 detergent and a marking pen."
 dsp_renovate_label_pristine,pristine

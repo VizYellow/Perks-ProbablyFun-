@@ -729,6 +729,17 @@ dsp_forger_label_reinforce,rinforzo
 dsp_forger_label_unreinforce,rinforzo rimosso
 dsp_forger_label_screw,vite scoperta
 dsp_forger_label_crack,usura e crepe
+dsp_forger_already_repair,Le condizioni sono già riparate.
+dsp_forger_already_armor,Il componente armatura è già montato.
+dsp_forger_already_blade,Il componente lama è già montato.
+dsp_forger_already_neural,L'interfaccia di controllo è già un'interfaccia neurale.
+dsp_forger_already_meat,Il ripieno è già una polpetta.
+dsp_forger_already_pickles,Il ripieno è già sottaceti.
+dsp_forger_already_sesame,Il ripieno è già sesamo.
+dsp_forger_already_reinforce,L'involucro è già rinforzato.
+dsp_forger_already_unreinforce,L'involucro è già non rinforzato.
+dsp_forger_already_screw,La vite dell'involucro è già riparata.
+dsp_forger_already_crack,Le condizioni sono già riparate.
 dsp_renovate_name,Rinnovamento
 dsp_renovate_description,"Puoi spendere detergente per rimuovere le etichette «Logoro», «Danneggiato» o «Corrotto» da un oggetto; spendi il pennarello per «riparare» un oggetto contraffatto o scaduto e renderlo autentico.\nInizi con una bottiglia di detergente 4 in 1 e un pennarello."
 dsp_renovate_label_pristine, impeccabile
