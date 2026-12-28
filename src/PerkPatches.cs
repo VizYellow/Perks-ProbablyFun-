@@ -518,27 +518,27 @@ namespace TraitsProbablyFun
                 }
                 // 2026-12-27 owner：「然后交易改在右边这边栏来而不是左边」—— 地下交易的成品
                 //   （itemsBuffer）原先 GraphUtils.TryAcceptAllOrDestroy(trashcan, …) 会先塞进
-                //   左边主暗格（甚至会挤满）。现在改投右侧「丢弃&交易」格；投不进才按原版销毁。
+                //   左边主暗格（甚至会挤满）。现在改投右侧「丢弃&交易」格。
+                // 2026-12-28 玩家「消防酸」：「交易区域太小了，交易项目多了换出来的物品会直接卡掉」。
+                //   根因：上面那句 TryAcceptAllOrDestroy 在右格（5×8=40 格）放不下时会直接 Destroy 成品；
+                //   「地下交易所生效两次」又让产出翻倍，一晚多笔成交必然溢出。
+                //   现改走 NoTrashDiscard.DeliverExchangeBuffer：右格按需**只涨不缩**地扩容（尺寸记档），
+                //   到上限仍放不下就溢出到玩家主物品栏 → 左主暗格；都满才留在 itemsBuffer
+                //   等下一晚重试 —— 全程不销毁任何成品，也不再无条件 buf.Clear()。
                 try
                 {
-                    var grid = NoTrashDiscard.Grid;
                     var buf = __instance != null ? __instance.itemsBuffer : null;
-                    if (grid == null || buf == null) return true;    // 右侧格还没建好 → 退回原版，别丢东西
-                    for (int i = 0; i < buf.Count; i++)
-                    {
-                        var it = buf[i];
-                        if (it == null) continue;
-                        try { GraphUtils.TryAcceptAllOrDestroy(grid, it, "exchange delivery, discard&trade full"); }
-                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：成品投进「丢弃&交易」格失败 " + e.Message); }
-                    }
-                    buf.Clear();
-                    DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：地下交易成品已投进右侧「丢弃&交易」格（不是左边主暗格）");
+                    if (buf == null) return true;
+                    if (!NoTrashDiscard.DeliverExchangeBuffer(buf))
+                        return true;    // 右侧格还没建好 → 退回原版，别丢东西
                     return false;
                 }
                 catch (Exception e)
                 {
-                    Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：改投右侧「丢弃&交易」格失败（退回原版） " + e.Message);
-                    return true;
+                    // ⚠ 绝不退回原版 TransferBuffer：它会对放不下的成品调 DestroyIfUnplaced 直接销毁。
+                    //   这里出错时宁可让成品留在 itemsBuffer 里（下晚 TransferBuffer 再试），也不吞掉。
+                    Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：成品交付出错，成品保留在交付缓冲不销毁（下晚重试） " + e.Message);
+                    return false;
                 }
             }
         }
@@ -620,9 +620,5 @@ namespace TraitsProbablyFun
 
     }
 }
-
-
-
-
 
 

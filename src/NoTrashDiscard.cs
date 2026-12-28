@@ -25,6 +25,15 @@ namespace TraitsProbablyFun
         internal const string Role = "trash_discard";
         internal const int Cols = 5;   // 2026-12-27 owner：右侧栏 4 → 5 列
         internal const int RowsLess = 2;
+        // 2026-12-28 玩家「消防酸」反馈：「走私垃圾桶」的交易区域太小了，交易项目多了换出来的物品会直接卡掉。
+        //   · 默认仍是 owner 定稿的 5 列 ×（主格行数−2）；
+        //   · 地下交易成品放不下时，按需把「丢弃&交易」格**只涨不缩**地加高（上限 MaxRows），
+        //     加出来的行数记在 ModData，读档重建后仍保留；成品过大超过 5 列时兜底加宽（上限 MaxCols）。
+        //   · 绝不销毁：右格实在放不下就依次溢出到玩家主物品栏 / 后柜，最后才加宽右格。
+        internal const int MaxRows = 32;
+        internal const int MaxCols = 12;
+        private const string GrownRowsKey = "dsp_no_trash_discard_rows";
+        private const string GrownColsKey = "dsp_no_trash_discard_cols";
 
         private static GameGridInventory _discard;
         private static GameItem _owner;
@@ -132,19 +141,22 @@ namespace TraitsProbablyFun
                     //   · 绝不动主格 orig：这里只读 orig.inventoryShape.height，从不 SetShape 主格。
                     if (found != null && found.inventoryShape != null && orig.inventoryShape != null)
                     {
-                        int wantH = Math.Max(1, orig.inventoryShape.height - RowsLess);
+                        int wantH = DesiredRows(orig.inventoryShape.height);
                         // 2026-12-27 owner：「将走私垃圾桶右边的侧边栏从三列变成5列」——Cᴏʟs 4→5；
                         //   老存档里已建好的 4 列丢弃格也要补宽：上面原来只按「高度不够」触发，
                         //   宽度不够时不会 SetShape → 老存档读进来还是 4 列。现在高度或宽度任一不够就扩。
+                        // 2026-12-28：wantH / wantW 还会带上「按需扩容」后记在 ModData 里的尺寸（只涨不缩），
+                        //   这样读档重建出来的右格和存档前一样大，RestoreMovedAfterLoad 才放得回原处。
+                        int wantW = DesiredCols();
                         int oldH0 = found.inventoryShape.height;
                         int oldW0 = found.inventoryShape.width;
                         bool needH = oldH0 < wantH;
-                        bool needW = oldW0 < Cols;
+                        bool needW = oldW0 < wantW;
                         if (needH || needW)
                         {
                             int oldH = oldH0;
                             int oldW = oldW0;
-                            int w = Math.Max(Cols, oldW);
+                            int w = Math.Max(wantW, oldW);
                             int h2 = Math.Max(wantH, oldH);   // 只涨不缩：高度不够才抬，绝不少于原高
                             try
                             {
@@ -154,7 +166,7 @@ namespace TraitsProbablyFun
                                 try { win.Validate(); }
                                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：扩「丢弃」格后窗口重新排版失败 " + e.Message); }
                                 DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃&交易」格从 " + oldW + "×" + oldH
-                                          + " 涨到 " + w + "×" + h2 + "（5列化 / 主格变高，只涨不缩）");
+                                          + " 涨到 " + w + "×" + h2 + "（5列化 / 主格变高 / 按需扩容，只涨不缩）");
                             }
                             catch (Exception e)
                             {
@@ -169,8 +181,9 @@ namespace TraitsProbablyFun
                 }
 
                 win.Detach();
-                int h = Math.Max(1, orig.inventoryShape.height - RowsLess);
-                var dg = new GameGridInventory(Cols, h);
+                int h = DesiredRows(orig.inventoryShape.height);
+                int w0 = DesiredCols();
+                var dg = new GameGridInventory(w0, h);
                 try { ContainerHelper.AllowOnlyTaggedItem(dg, "IS_OWNED_TAG"); } catch { }
                 var panel = MachineHelper.Panel(Txt.Get(TitleKey), dg, Role);   // 原版面板：内容自动包 MachineryIntake
                 var stack = MachineryStack.Horizontal();
@@ -179,7 +192,7 @@ namespace TraitsProbablyFun
                 win.Attach(stack);
                 _discard = dg;
                 _owner = can;
-                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃」格已建好（" + Cols + "×" + h + "，在垃圾桶原格右侧）");
+                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃」格已建好（" + w0 + "×" + h + "，在垃圾桶原格右侧）");
                 RestoreMovedAfterLoad();
             }
             catch (Exception e)
@@ -318,6 +331,229 @@ namespace TraitsProbablyFun
                 return false;
             }
             catch { return false; }
+        }
+
+        // ---------------------------------------------------------------- 2026-12-28：地下交易成品交付（不再销毁 + 按需扩容）
+        //
+        // 玩家「消防酸」反馈：「走私垃圾桶」的交易区域太小了，交易项目多了换出来的物品会直接卡掉。
+        // 反编译核实（ExchangeManager.TransferBuffer / GraphUtils.TryAcceptAllOrDestroy）：
+        //   · 原版交付是逐件 `TryAcceptAllOrDestroy(trashcan, item, "exchange delivery, trashcan full")`；
+        //     `TryAcceptAllOrDestroy` = `TryAcceptAll` + `DestroyIfUnplaced` —— **放不下就 Destroy()**。
+        //   · 我们的 `NoTrashSkipExchangeDeliveryPatch` 把目标改成了右侧「丢弃&交易」格（5×8=40 格，
+        //     且只收 IS_OWNED_TAG），比主暗格 100 格小得多；「地下交易所生效两次」又让产出翻倍，
+        //     一晚多笔成交的成品很容易超过 40 格 → 超出的直接被静默销毁（玩家看到的就是「卡掉」）。
+        // 修法（两步，都不销毁任何成品）：
+        //   ① 右侧格装不下时**只涨不缩**地加高（成品过宽时加宽），上限 MaxRows×MaxCols；
+        //      扩出来的尺寸记进 ModData，读档重建右格时 Ensure() 按 DesiredRows/DesiredCols 还原；
+        //   ② 右格到上限仍放不下 → 依次溢出到玩家主物品栏 → 左主暗格（都是会随档保存、不会自动
+        //      卖掉或清掉的容器；先玩家主物品栏是为了不违背 owner「成品不挤左主暗格」的定稿，
+        //      左主暗格只是最后兜底；后柜/柜台/展示柜会被顾客议价或买走，地面 afterhourInventory
+        //      回店会被清，隐藏格是藏违禁品用的、不往里塞）；都满才留在 itemsBuffer 里等下一晚重试（绝不 Destroy）。
+        // 默认几何仍是 owner 定稿的 5 列 ×（主格行数−2）；只有真的装不下时才长高。
+        private static int DesiredRows(int mainHeight)
+        {
+            int baseRows = Math.Max(1, mainHeight - RowsLess);
+            int grown = 0;
+            try { grown = ModData.GetInt(GrownRowsKey, 0); } catch { }
+            // 只对「按需长出来的行数」封顶；主格本身被别的 mod 扩得更高时，默认的 baseRows 不受 MaxRows 限制
+            return Math.Max(baseRows, Math.Min(MaxRows, grown));
+        }
+
+        private static int DesiredCols()
+        {
+            int grown = 0;
+            try { grown = ModData.GetInt(GrownColsKey, 0); } catch { }
+            return Math.Max(Cols, Math.Min(MaxCols, grown));
+        }
+
+        /// <summary>
+        /// 把一件无主成品放进 target（**不销毁**）。成功判据含「并堆成功」：源 item 被并进已有堆时
+        /// `unitCount` 会扣到 0、`parentInventory` 仍是 null（0.9.1018 教训）。
+        /// </summary>
+        private static bool TryPlaceNoDestroy(GraphNodeStorage target, GameItem item)
+        {
+            if (target == null || item == null) return false;
+            try
+            {
+                if (ReferenceEquals(item.parentInventory, target)) return true;
+                bool can;
+                try { can = GraphUtils.CanAccept(target, item); } catch { can = false; }
+                if (!can) return false;
+                try { GraphUtils.TryAcceptAll(target, item); } catch { }
+                return ReferenceEquals(item.parentInventory, target) || item.unitCount <= 0;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>把右格改成 w×h（只涨不缩），并让父级面板/窗口重新排版；尺寸记进 ModData 供读档还原。</summary>
+        private static bool Reshape(GameGridInventory g, int w, int h)
+        {
+            if (g == null || g.inventoryShape == null) return false;
+            int oldW = g.inventoryShape.width;
+            int oldH = g.inventoryShape.height;
+            w = Math.Min(MaxCols, Math.Max(w, oldW));
+            h = Math.Min(MaxRows, Math.Max(h, oldH));
+            if (w <= oldW && h <= oldH) return false;
+            try { g.SetShape(w, h); }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：成品溢出时扩「丢弃&交易」格失败 " + e.Message);
+                return false;
+            }
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                var win = entry != null && entry.trashcan != null ? entry.trashcan.contentWindow : null;
+                if (win != null) win.Validate();   // 同 Ensure：SetShape 后必须让面板/窗口重新排版
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：扩「丢弃&交易」格后窗口重新排版失败 " + e.Message);
+            }
+            try
+            {
+                if (h > ModData.GetInt(GrownRowsKey, 0)) ModData.SetInt(GrownRowsKey, h);
+                if (w > ModData.GetInt(GrownColsKey, 0)) ModData.SetInt(GrownColsKey, w);
+            }
+            catch { }
+            DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：交易成品放不下，「丢弃&交易」格按需从 " + oldW + "×" + oldH
+                      + " 扩到 " + w + "×" + h + "（只涨不缩，读档保留）");
+            return true;
+        }
+
+        /// <summary>在右格里给 item 腾地方：尺寸不够就长高/加宽，满了就加高；最多试 8 次。成功后把 item 放进右格。</summary>
+        private static bool GrowAndPlace(GameGridInventory g, GameItem item)
+        {
+            if (g == null || item == null || g.inventoryShape == null) return false;
+            // 右格挂了 AllowOnlyTaggedItem("IS_OWNED_TAG")：不是自有物品的话再扩也放不进，直接走溢出兜底，
+            // 别为了放不进的东西白白把格子撑大。
+            bool owned = false;
+            try { owned = item.IsTag("IS_OWNED_TAG"); } catch { }
+            if (!owned) return false;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                if (TryPlaceNoDestroy(g, item)) return true;
+                int w = g.inventoryShape.width;
+                int h = g.inventoryShape.height;
+                int iw = 1, ih = 1;
+                try
+                {
+                    if (item.modifiedShape != null)
+                    {
+                        iw = Math.Max(1, item.modifiedShape.width);
+                        ih = Math.Max(1, item.modifiedShape.height);
+                    }
+                }
+                catch { }
+                if (iw > MaxCols || ih > MaxRows) return false;
+                int newW = w;
+                int newH = h;
+                // 成品比当前宽度还宽（两个朝向都放不下）→ 先把宽度加到能放下它较小的那一边
+                if (iw > newW && ih > newW)
+                    newW = Math.Min(MaxCols, Math.Max(newW, Math.Min(iw, ih)));
+                bool fitsShape = (iw <= newW && ih <= newH) || (ih <= newW && iw <= newH);
+                if (!fitsShape)
+                {
+                    // 先把高度抬到能容纳成品（必要时再加宽）
+                    newH = Math.Min(MaxRows, Math.Max(newH, Math.Max(iw, ih)));
+                    if (!((iw <= newW && ih <= newH) || (ih <= newW && iw <= newH)))
+                        newW = Math.Min(MaxCols, Math.Max(newW, Math.Max(iw, ih)));
+                }
+                else
+                {
+                    // 尺寸够但放不下 = 剩余空间不够（碎片/满了）→ 至少加高成品高度 + 1 行缓冲
+                    newH = Math.Min(MaxRows, Math.Max(newH + 1, h + Math.Min(iw, ih)));
+                }
+                if (newH <= h && newW <= w) return false;   // 已到上限
+                if (!Reshape(g, newW, newH)) return false;
+            }
+            return TryPlaceNoDestroy(g, item);
+        }
+
+        /// <summary>
+        /// 交付 ExchangeManager.itemsBuffer 里的全部成品。返回 false 仅表示「右侧格不可用，调用方应退回原版」；
+        /// 返回 true 表示已接管：能放的全放好并从 buf 里移除，实在放不下的留在 buf 里（绝不销毁）。
+        /// </summary>
+        internal static bool DeliverExchangeBuffer(List<GameItem> buf)
+        {
+            if (buf == null) return true;                  // 没东西要交
+            GameGridInventory g = null;
+            try { g = Resolve(); } catch { }
+            var main = MainGrid();
+            if (ReferenceEquals(g, main)) g = null;        // 防御：绝不把主暗格当交易格
+            var entry = EmporiumEntry.Instance;
+            var inv = entry != null ? entry.invElement : null;
+            bool anyTarget = g != null || main != null || inv != null;
+            if (!anyTarget)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：地下交易成品暂无处可放，保留在交付缓冲（不销毁），下晚重试");
+                return true;   // 已接管：绝不退回原版 TryAcceptAllOrDestroy（那会销毁）
+            }
+            int total = 0, toRight = 0, toSpill = 0, failed = 0;
+            var spillLog = new System.Text.StringBuilder();
+            try
+            {
+                // 顺序：玩家主物品栏（不占 owner 定稿「成品不挤左主暗格」的左格）→ 左主暗格（最后兜底，仍是玩家自己的暗格，不会丢）
+                var spillNames = new[] { "玩家主物品栏", "左主暗格" };
+                for (int i = 0; i < buf.Count; i++)
+                {
+                    var it = buf[i];
+                    if (it == null) continue;
+                    total++;
+                    bool placed = false;
+                    try
+                    {
+                        // ① 先按当前大小直接放右格（不扩容）
+                        if (g != null) placed = TryPlaceNoDestroy(g, it);
+                        // ② 右格放不下 → 只涨不缩地扩右格再放
+                        if (!placed && g != null) placed = GrowAndPlace(g, it);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：成品放进「丢弃&交易」格出错（转溢出兜底） " + e.Message);
+                    }
+                    if (placed) { toRight++; buf[i] = null; continue; }
+
+                    // ③ 右格到上限仍放不下 → 溢出到不会自动被卖掉/清掉的容器
+                    GraphNodeStorage[] spill = { inv, main };
+                    for (int s = 0; s < spill.Length; s++)
+                    {
+                        try
+                        {
+                            if (spill[s] == null) continue;
+                            if (ReferenceEquals(spill[s], g)) continue;
+                            if (TryPlaceNoDestroy(spill[s], it))
+                            {
+                                placed = true;
+                                toSpill++;
+                                spillLog.Append(spillNames[s]).Append(':').Append(it.identifier ?? "?").Append(" x").Append(it.unitCount).Append("; ");
+                                buf[i] = null;
+                                break;
+                            }
+                        }
+                        catch { }
+                    }
+                    if (!placed)
+                    {
+                        failed++;
+                        Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：地下交易成品在所有容器都放不下，暂留待交付缓冲（不销毁），下晚重试："
+                                   + (it.identifier ?? "?") + " x" + it.unitCount);
+                    }
+                }
+                // 移除已交付的（buf[i] = null），未交付的原样留在 buf 里
+                for (int i = buf.Count - 1; i >= 0; i--)
+                    if (buf[i] == null) buf.RemoveAt(i);
+
+                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：地下交易成品交付 " + total + " 件 → 右侧「丢弃&交易」格 "
+                          + toRight + " 件（当前 " + (g != null && g.inventoryShape != null ? g.inventoryShape.width + "×" + g.inventoryShape.height : "未建好") + "）"
+                          + (toSpill > 0 ? "；右格到上限后溢出 " + toSpill + " 件（" + spillLog + "）" : "")
+                          + (failed > 0 ? "；仍放不下 " + failed + " 件（留缓冲下晚重试）" : ""));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：成品交付过程出错（已交付的不再回退，其余留在缓冲、不销毁） " + e.Message);
+            }
+            return true;
         }
 
         // ---------------------------------------------------------------- 存档 / 读档：丢弃格物品
