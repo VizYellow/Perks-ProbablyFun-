@@ -91,7 +91,9 @@ namespace TraitsProbablyFun
                         if (id == "metal_ingot") return Op.FuelReinforce;
                         if (id == "welder") return Op.FuelUnreinforce;
                         if (id == "screwdriver") return Op.FuelScrew;
-                        if (id == "glass_shard") return Op.FuelCrack;
+                        // 2026-12-28 owner：材料要求里的「碎玻璃料」是 glass_cullet（玻璃料/Glass Cullet），
+                        // 不是 glass_shard（碎玻璃，可缠绷带做玻璃刀的那个武器材料）——两者是两个物品。
+                        if (id == "glass_cullet") return Op.FuelCrack;
                         break;
                 }
             }
@@ -364,44 +366,67 @@ namespace TraitsProbablyFun
             }
             catch { }
 
-            // 鉴定指南（三种）+ 放大镜
+            // 2026-12-28 owner 定稿：开局不再发其它鉴定指南、材料和工具——只发三件「相关物品」：
+            //   ① 鉴定委员会证书（等级 0 的 cert1）② 放大镜 magnifier ③ 仿生手鉴定指南 hand_guide，
+            //   并且三件都放进主物品栏 invElement（不是前柜，也不发 ribwich_guide / fuel_guide——
+            //   后两种是以后等级提高时鉴定委员会自己发的）。
             try
             {
-                var store = PlayerStore.Instance;
-                if (store != null)
+                var entry = EmporiumEntry.Instance;
+                var inv = entry != null ? entry.invElement : null;
+                if (entry != null && inv != null)
                 {
-                    foreach (var g in new[] { "hand_guide", "ribwich_guide", "fuel_guide", "magnifier" })
+                    // ① 证书：SetRank(0) 的 ReplaceCertificate 已放进主物品栏；若此前已入会但没证书则补一张。
+                    bool hasCert = false;
+                    foreach (var it in entry.GetAllItems())
+                    {
+                        if (it != null && AppraisalRankHelper.IsCertificate(it) && GeneralHelper.IsItemOwned(it)) { hasCert = true; break; }
+                    }
+                    if (!hasCert)
                     {
                         try
                         {
-                            if (EmporiumEntry.Instance != null && EmporiumEntry.Instance.GetItemCountById(g) <= 0)
-                                store.AddDirectSellingItemToTable(g, isOwend: true);
+                            var cert = AppraisalRankHelper.CreateCertificate(0);
+                            if (cert != null) GraphUtils.TryAcceptAll(inv, cert);
                         }
-                        catch { }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 造赝师：补发证书失败 " + e.Message); }
                     }
-                }
-            }
-            catch { }
 
-            // 相关物品：材料 + 工具（各一份/若干）
-            try
-            {
-                string[] mats = { "printer_plastic", "scrap_metal", "metal_ingot", "common_electronic",
-                                  "raw_meat", "fillerweed", "dream_dust", "glass_shard",
-                                  "welder", "screwdriver" };
-                foreach (var id in mats)
-                {
-                    try
+                    // ② 仿生手鉴定指南 hand_guide：SetRank(0) 会把它放到前柜，这里统一挪进主物品栏；没有就造一个。
+                    GameItem guide = null;
+                    foreach (var it in entry.GetAllItems())
                     {
-                        var it = DirectoryMaster.Item(id);
-                        if (it == null) continue;
-                        try { ModHelper.MoveItemToInventory(it); } catch { }
-                        if (it.parentInventory == null) { try { GraphUtils.EmporiumTryAdd(it); } catch { } }
+                        if (it != null && it.identifier == "hand_guide") { guide = it; break; }
                     }
-                    catch { }
+                    if (guide == null)
+                    {
+                        guide = DirectoryMaster.Item("hand_guide");
+                        if (guide != null) { try { GeneralHelper.SetItemOwned(guide); } catch { } }
+                    }
+                    if (guide != null && !ReferenceEquals(guide.parentInventory, inv))
+                    {
+                        try { if (guide.parentInventory != null) guide.parentInventory.Expel(guide); } catch { }
+                        try { GraphUtils.TryAcceptAll(inv, guide); } catch { }
+                    }
+
+                    // ③ 放大镜 magnifier：只补这一件，主物品栏已有就不再发。
+                    bool hasMag = false;
+                    foreach (var it in entry.GetAllItems())
+                    {
+                        if (it != null && it.identifier == "magnifier") { hasMag = true; break; }
+                    }
+                    if (!hasMag)
+                    {
+                        var mag = DirectoryMaster.Item("magnifier");
+                        if (mag != null)
+                        {
+                            try { GeneralHelper.SetItemOwned(mag); } catch { }
+                            try { GraphUtils.TryAcceptAll(inv, mag); } catch { }
+                        }
+                    }
                 }
             }
-            catch { }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 造赝师：发放开局三件相关物品失败 " + e.Message); }
 
             try { ModData.SetBool(GrantedKey, true); } catch { }
             DiagSwitch.Log(Plugin.LogTag + " 造赝师：开局入鉴定委员会并发相关物品（" + reason + "）");
