@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -430,21 +431,29 @@ namespace TraitsProbablyFun
         /// 2026-12-28 玩家反馈（销赃人开局 + 特权）：日历里房租显示的是折后价，但房东上门时还是原价。
         /// 查实：房东的「支付租金（{0}）」以及付完后的「你下周的租金是{0}」都是
         /// `StoreClientList.CreateLandlordClient` 在创建客户 / 点击支付时调 `GetRentValue()` 算出来、
-        /// 写进 `Dialogue.plainText` 的。`GetRentValue()` 只有 `return rentValue + temporaryRent;` 一句，
-        /// 属于 Mono JIT 会内联的极小方法 —— 调用点一旦被内联，挂在 GetRentValue 上的 Postfix 就不会跑
-        /// （Harmony 文档「Inlining」明示：被内联的方法不再是方法，Patch 不生效）。
+        /// 写进 `Dialogue.plainText` 的。`GetRentValue()` 只有 `return rentValue + temporaryRent;` 一句
+        /// （稳定版实测 IL 14 字节），属于 Mono JIT 会内联的极小方法 —— 调用点一旦被内联，挂在
+        /// GetRentValue 上的 Postfix 就不会跑（Harmony 文档「Inlining」明示：被内联的方法不再是方法）。
         ///   · 日历 / 早报不经过 GetRentValue：它们是直接把 rentValue 临时换成折后值再读 → 照常显示折后；
         ///   · 房东对话走被内联的 GetRentValue → 读到原版裸值 → 显示原价。
-        /// 修法：不再指望小方法上的 Postfix，改在**不会内联的大方法** `CreateLandlordClient` 的 Postfix 里
-        /// 把该客户的租金选项 / 付款后的「下周租金」文本按 `ScaleRent(rentValue + temporaryRent)` 重写；
-        /// 可点判据也换成折后价（并把低息贷款的 +500 现金下限一并算上，保持两个特质可叠加）。
+        /// 修法：不再指望小方法上的 Postfix，改在**不会内联的大方法** `CreateLandlordClient`（IL 362 B）
+        /// 的 Postfix 里把该客户的租金选项 / 付款后的「下周租金」文本按
+        /// `ScaleRent(rentValue + temporaryRent)` 重写；可点判据也换成折后价
+        /// （并把低息贷款的 +500 现金下限一并算上，保持两个特质可叠加）。
+        /// 实扣仍由 `RentPaidPatch` 的 Prefix 负责：`OnRentPaid` 的 IL 71 字节（远大于内联阈值），
+        /// 不会被内联，所以**不在 action 里做「扣完再退」**（那会把 RunStats.rentPaid /
+        /// closestCallCredits 记成原价，结算页与现金对不上）。若 OnRentPaid 也命中不了，问题会
+        /// 出现在别的路径上，另行处理，不在这里用退款掩盖。
         /// 幂等：选项是原版 startAction 第一次显示时才 AddChoice，所以把纠正串在它的 startAction 之后；
-        ///   每个收租 Dialogue 只包一次 action / isDisabledFunc（静态 list 引用比较）。
+        ///   每个收租 Dialogue 只包一次 action / isDisabledFunc（ConditionalWeakTable 引用比较，弱引用不泄漏）。
+        /// 可点判据：`DialogUIManager.SelectChoice` 点击时会**重新**调 `IsChoiceEnabledAt(index)`
+        /// （DialogUIManager.cs:524），所以用我们的 `isDisabledFunc` 在点击瞬间判定即可，不需要在 action 里复检。
         /// </summary>
         [HarmonyPatch(typeof(StoreClientList), nameof(StoreClientList.CreateLandlordClient))]
         internal static class LandlordRentQuotePatch
         {
-            private static readonly List<Dialogue> WrappedPays = new List<Dialogue>();
+            private static readonly ConditionalWeakTable<Dialogue, object> WrappedPays =
+                new ConditionalWeakTable<Dialogue, object>();
 
             private static void Postfix(StoreClient __result)
             {
@@ -453,85 +462,81 @@ namespace TraitsProbablyFun
                     if (!Active || __result == null) return;
                     var main = __result.mainDialogue;
                     if (main == null) return;
+                    string landlordName = __result.displayName;
                     var prev = main.startAction;
                     main.startAction = delegate
                     {
                         try { if (prev != null) prev(); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特权：房东原版 startAction 失败 " + e.Message); }
-                        try { FixPayChoice(main); }
+                        try { FixPayChoice(main, landlordName); }
                         catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特权：房东租金报价纠正失败 " + e.Message); }
                     };
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特权：包装房东对话失败 " + e.Message); }
             }
 
-            private static void FixPayChoice(Dialogue main)
+            private static void FixPayChoice(Dialogue main, string landlordName)
             {
                 var store = PlayerStore.Instance;
                 if (main == null || store == null) return;
                 int scaled = ScaleRent(store.rentValue + store.temporaryRent);
-                var choices = main.choices;
-                if (choices == null) return;
-                for (int i = 0; i < choices.Count; i++)
+                // 收租日房东的 mainDialogue 是单格；沿 nextDialogue 链找一遍只是防御（别的 mod 若在前面插格）。
+                Dialogue node = main;
+                for (int depth = 0; node != null && depth < 8; depth++, node = node.nextDialogue)
                 {
-                    var c = choices[i];
-                    var pay = c.Item2;
-                    if (pay == null) continue;
-                    // AddChoice 会把 choiceItem.name 设成传进去的 name（收租选项是 "pay rent choice"）。
-                    if (c.Item1 == null || !string.Equals(c.Item1.name, "pay rent choice", StringComparison.Ordinal)) continue;
-                    // 每次进节点都按当前声望重写（声望会变）。
-                    try
+                    var choices = node.choices;
+                    if (choices == null) continue;
+                    for (int i = 0; i < choices.Count; i++)
                     {
-                        string text = LocHelper.GetLocalizedDialogue("dialog_landlord_player_pay", scaled);
-                        if (!string.Equals(pay.plainText, text, StringComparison.Ordinal))
+                        var c = choices[i];
+                        var pay = c.Item2;
+                        if (pay == null) continue;
+                        // AddChoice 会把 choiceItem.name 设成传进去的 name（收租选项是 "pay rent choice"）。
+                        if (c.Item1 == null || !string.Equals(c.Item1.name, "pay rent choice", StringComparison.Ordinal)) continue;
+                        // 每次进节点都按当前声望重写（声望会变）。
+                        try
                         {
-                            DiagSwitch.Log(Plugin.LogTag + " 特权：房东收租选项按折后价重写 → " + scaled
-                                       + "（原文本：" + (pay.plainText ?? "") + "）");
-                            pay.SetText("PLAYER", text);
-                        }
-                    }
-                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特权：重写房东收租文本失败 " + e.Message); }
-                    if (WrappedPays.Contains(pay)) continue;
-                    WrappedPays.Add(pay);
-                    pay.isDisabledFunc = delegate { return !CanAffordRent(PlayerStore.Instance); };
-                    var origAction = c.Item3;
-                    if (origAction != null)
-                    {
-                        Action wrapped = delegate
-                        {
-                            var st = PlayerStore.Instance;
-                            int beforeCash = st != null ? st.playerCash : 0;
-                            int beforeRaw = st != null ? st.rentValue + st.temporaryRent : 0;
-                            int expect = ScaleRent(beforeRaw);
-                            try { origAction(); }
-                            finally
+                            string text = LocHelper.GetLocalizedDialogue("dialog_landlord_player_pay", scaled);
+                            if (!string.Equals(pay.plainText, text, StringComparison.Ordinal))
                             {
-                                try
-                                {
-                                    var st2 = PlayerStore.Instance;
-                                    if (st2 != null)
-                                    {
-                                        // 兜底：若 OnRentPaid 的 Prefix 也没命中（同样是短方法，可能被内联），
-                                        // 实际扣了原价 → 把多扣的差额退回，保证净扣款 = 折后价。
-                                        int charged = beforeCash - st2.playerCash;
-                                        if (expect >= 0 && charged > expect)
-                                        {
-                                            st2.playerCash += charged - expect;
-                                            DiagSwitch.Log(Plugin.LogTag + " 特权：收租实扣 " + charged + " 是原价，已退回差额 "
-                                                       + (charged - expect) + " → 实扣 " + expect);
-                                        }
-                                    }
-                                    FixNextWeekRent(pay);
-                                }
-                                catch { }
+                                DiagSwitch.Log(Plugin.LogTag + " 特权：房东收租选项按折后价重写 → " + scaled
+                                           + "（原文本：" + (pay.plainText ?? "") + "）");
+                                pay.SetText("PLAYER", text);
                             }
-                        };
-                        choices[i] = (c.Item1, pay, wrapped);
+                        }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 特权：重写房东收租文本失败 " + e.Message); }
+                        object dummy;
+                        if (WrappedPays.TryGetValue(pay, out dummy)) continue;
+                        WrappedPays.Add(pay, new object());
+                        pay.isDisabledFunc = delegate { return !CanAffordRent(PlayerStore.Instance); };
+                        var origAction = c.Item3;
+                        if (origAction != null)
+                        {
+                            Action wrapped = delegate
+                            {
+                                bool ok = false;
+                                try { origAction(); ok = true; }
+                                finally
+                                {
+                                    // 付完后原版会写「那么，你下周的租金是{0}」—— 那时 rentValue 已经 RentIncrease()，
+                                    // 这里按新值折后重写。只在原 action 正常跑完时改。
+                                    if (ok)
+                                    {
+                                        try { FixNextWeekRent(pay, landlordName); } catch { }
+                                    }
+                                }
+                            };
+                            choices[i] = (c.Item1, pay, wrapped);
+                        }
                     }
                 }
             }
 
-            /// <summary>收租选项可点判据：折后价；若选了低息贷款，同样享受其「现金下限 -500」（playerCash 可视作 +500）。</summary>
+            /// <summary>
+            /// 收租选项可点判据：折后价；若选了低息贷款，同样享受其「现金下限 -500」（playerCash 可视作 +500）。
+            /// 这是本选项专用的权威判据（不走 CanPayRent 这个 25 B 的短方法：它也可能被内联，且
+            /// `RentAffordabilityPatch` 与 `LowInterestLoan.CanPayRentPatch` 两个 Prefix 的先后不确定）。
+            /// </summary>
             private static bool CanAffordRent(PlayerStore store)
             {
                 if (store == null) return false;
@@ -541,7 +546,7 @@ namespace TraitsProbablyFun
             }
 
             /// <summary>付款后原版会写「那么，你下周的租金是{0}」—— 那时 rentValue 已经 RentIncrease()，按新值折后重写。</summary>
-            private static void FixNextWeekRent(Dialogue pay)
+            private static void FixNextWeekRent(Dialogue pay, string landlordName)
             {
                 if (pay == null) return;
                 var next = pay.nextDialogue;
@@ -549,7 +554,7 @@ namespace TraitsProbablyFun
                 if (next == null || store == null) return;
                 int due = ScaleRent(store.rentValue + store.temporaryRent);
                 string title = next.title;
-                if (string.IsNullOrEmpty(title)) title = "PLAYER";
+                if (string.IsNullOrEmpty(title)) title = landlordName;
                 next.SetText(title, LocHelper.GetLocalizedDialogue("dialog_landlord_rent_paid_1", due));
             }
         }
