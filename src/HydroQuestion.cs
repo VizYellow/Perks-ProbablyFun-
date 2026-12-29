@@ -9,7 +9,7 @@ namespace TraitsProbablyFun
     /// 水管水培（-2，绿）：在水管上种 2 株植物，开局给 2 颗随机种子。
     ///
     /// 窗口：做成一件**真物品**（`dsp_hydro_manual`，一张纸条「水管水培之秘诀」），
-    ///   窗口 `contentWindow` 挂在这件物品身上（两个种子槽 + 12×10 作物输出斗，`MachineHelper.CreateMachineryWindow`）。
+    ///   窗口 `contentWindow` 挂在这件物品身上（两个种子槽 + 初始 10×12 作物输出斗，`MachineHelper.CreateMachineryWindow`）。
     ///   纸条放在**主储藏区**（`EmporiumEntry.backInvinvElement`，owner 2026-11-19 定稿：不再放档案箱）里，
     ///   储藏区（backInv）由原版存档编码（`backInvJSON = EncodeSaveItem(backInvinvElement)` → `EncodeNodes` BFS），
     ///   于是槽里的种子/产出斗**由游戏自己存**。打开方式：双击纸条、或右键纸条选「打开」，也支持点水管后按热键弹出。
@@ -30,17 +30,18 @@ namespace TraitsProbablyFun
     {
         internal const int SlotCount = 2;      // 开局种子槽数（基础值）
 
-        /// <summary>作物输出区尺寸：原版水培仪是 9×6，这里给 12×10（owner 定稿）。</summary>
-        private const int OutputWidth = 12;
-        private const int OutputHeight = 10;
+        /// <summary>作物输出区初始尺寸：10 列 × 12 行（原版水培仪是 9×6；owner 2026-12-30 改为 10×12）。</summary>
+        private const int OutputWidth = 10;
+        private const int OutputHeight = 12;
 
-        // ---- 改造（owner 2026-11-14）：废金属 +2 输出列；种子槽两条独立轨道（电子元件 3 个/槽、金属锭 2 个/槽） ----
+        // ---- 改造（owner 2026-12-30：输出区改 10×12 开始，每个废金属 +1 列 +1 行，最多 8 个到顶 18×20） ----
         internal const int MaxSeedSlots = 6;         // 种子槽上限（开局 2 + 电子元件 +2 + 金属锭 +2）
-        internal const int MaxOutputExtraCols = 12;  // 输出列额外上限（开局 12，废金属改造到顶 +12 → 24）
+        internal const int MaxOutputLevels = 8;      // 废金属改造级数上限（每份废金属 +1 列 +1 行；8 级 → 18×20）
         internal const int ElecSlotsMax = 2;         // 电子元件轨道最高 +2 槽（3 个/槽 → 共 6 个元件）
         internal const int IngotSlotsMax = 2;        // 金属锭轨道最高 +2 槽（2 个/槽 → 共 4 个锭）
 
-        private const string OutExtraKey = "dsp_hydro_out_extra";           // 已加输出列数 0..12
+        private const string OutExtraKey = "dsp_hydro_out_extra";           // 旧键（0.9.1046 之前）：已加输出列数，每级 +2 列，0..12（只用于迁移）
+        private const string OutLevelKey = "dsp_hydro_out_level";           // 新键：废金属改造级数 0..8（每级 +1 列 +1 行）
         private const string ElecExtraKey = "dsp_hydro_seed_elec_extra";    // 电子元件已加槽 0..2
         private const string ElecCounterKey = "dsp_hydro_seed_elec";        // 电子元件进度 0..2（满 3 加一槽）
         private const string IngotExtraKey = "dsp_hydro_seed_ingot_extra";  // 金属锭已加槽 0..2
@@ -138,10 +139,36 @@ namespace TraitsProbablyFun
             return Math.Min(MaxSeedSlots, SlotCount + e + i);
         }
 
+        /// <summary>当前废金属改造级数（0..8）。旧档从 OutExtraKey（旧：每级 +2 列，0..12）换算为 /2 级并写入新键。</summary>
+        private static int OutputLevel()
+        {
+            try
+            {
+                int lvl = ModData.GetInt(OutLevelKey, -1);
+                if (lvl < 0)
+                {
+                    int old = 0;
+                    try { old = ModData.GetInt(OutExtraKey, 0); } catch { }
+                    lvl = Math.Max(0, Math.Min(MaxOutputLevels, old / 2));
+                    try { ModData.SetInt(OutLevelKey, lvl); } catch { }
+                }
+                return Math.Max(0, Math.Min(MaxOutputLevels, lvl));
+            }
+            catch
+            {
+                try { return Math.Max(0, Math.Min(MaxOutputLevels, ModData.GetInt(OutExtraKey, 0) / 2)); }
+                catch { return 0; }
+            }
+        }
+
         internal static int OutputCols()
         {
-            int extra = Math.Max(0, Math.Min(MaxOutputExtraCols, ModData.GetInt(OutExtraKey, 0)));
-            return OutputWidth + extra;
+            return OutputWidth + OutputLevel();
+        }
+
+        internal static int OutputRows()
+        {
+            return OutputHeight + OutputLevel();
         }
 
         /// <summary>
@@ -162,7 +189,7 @@ namespace TraitsProbablyFun
         /// 直接返回，什么都没发生 —— 玩家看到的就是「显示能用、其实不能用」的假提示
         /// （玩家 伊尔果 2026-11-20 截图报的就是这条）。
         /// </summary>
-        internal static bool CanUpgradeOutput() => PerkOn && ModData.GetInt(OutExtraKey, 0) < MaxOutputExtraCols;
+        internal static bool CanUpgradeOutput() => PerkOn && OutputLevel() < MaxOutputLevels;
         /// <summary>一件「标准废金属」的基准价（`scrap_metal` 的 unitValue = 10）。</summary>
         private const int ScrapBaseValue = 10;
 
@@ -726,7 +753,7 @@ namespace TraitsProbablyFun
             catch { return false; }
         }
 
-        /// <summary>废金属改造：+2 输出列（照 AnimalCage.UpgradeSize → ConsumeUpgradeMaterial + SetShape）。</summary>
+        /// <summary>废金属改造：每份废金属 +1 输出列 +1 输出行（2026-12-30），到顶 8 级 → 18×20（照 AnimalCage.UpgradeSize → ConsumeUpgradeMaterial + SetShape）。</summary>
         internal static void UpgradeOutput(GameItem scrap)
         {
             try
@@ -736,13 +763,15 @@ namespace TraitsProbablyFun
                 //   以前这里**按件**一律 +2 列，与物品价值无关；压块（45）比废金属（10）贵 4 倍多，
                 //   却同样只 +2 列。改成按**价值折算件数**：unitValue / 废金属基准价。
                 int units = ScrapUnits(scrap);
-                int extra = Math.Min(MaxOutputExtraCols, ModData.GetInt(OutExtraKey, 0) + 2 * units);
-                ModData.SetInt(OutExtraKey, extra);
+                int lvl = Math.Min(MaxOutputLevels, OutputLevel() + units);
+                ModData.SetInt(OutLevelKey, lvl);
+                // 旧键若还残留则同步减半以免被旧逻辑误读（同一局内只读新键；仅清旧键避免下次误迁移）
+                try { ModData.SetInt(OutExtraKey, lvl * 2); } catch { }
                 StartingPerkContent.ConsumeUpgradeMaterial(scrap);
                 ApplyOutputShape();
                 PlayUpgradeSound();
                 DiagSwitch.Log(Plugin.LogTag + " 水管水培：废金属改造（" + units + " 件份）→ 输出区 "
-                          + OutputCols() + " 列");
+                          + OutputCols() + " 列 × " + OutputRows() + " 行");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：废金属改造失败 " + e.Message); }
         }
@@ -812,10 +841,10 @@ namespace TraitsProbablyFun
             try { EmporiumAudioPlayer.Instance?.ratchet?.Play(); } catch { }
         }
 
-        /// <summary>把输出斗重设到当前改造后的列数（非破坏：只改形状，不动已有产物）。</summary>
+        /// <summary>把输出斗重设到当前改造后的列数/行数（非破坏：只改形状，不动已有产物）。</summary>
         private static void ApplyOutputShape()
         {
-            try { if (_output != null) _output.SetShape(OutputCols(), OutputHeight); }
+            try { if (_output != null) _output.SetShape(OutputCols(), OutputRows()); }
             catch { }
         }
 
@@ -1519,8 +1548,7 @@ namespace TraitsProbablyFun
                 builder.AddLine(" ");
                 builder.AddLine(Txt.Get(TtUpHeaderKey), ignoreEmpty: true, color: color);
                 builder.AddLine(UpgradeLine(TtUpOutputKey, "item_scrap_metal_name", "Scrap Metal",
-                                            ModData.GetInt(OutExtraKey, 0) / 2,
-                                            MaxOutputExtraCols / 2), ignoreEmpty: true, color: color);
+                                            OutputLevel(), MaxOutputLevels), ignoreEmpty: true, color: color);
                 // 种子槽两条独立轨道：电子元件 3 个/槽（共 6 个）、金属锭 2 个/槽（共 4 个）
                 builder.AddLine(UpgradeLine(TtUpSeedsKey, "item_common_electronic_name", "Electronic Parts",
                                             ModData.GetInt(ElecExtraKey, 0) * 3 + ModData.GetInt(ElecCounterKey, 0),
@@ -2407,7 +2435,7 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：加生长前缀失败 " + e.Message); }
         }
 
-        /// <summary>造窗口（2 个种子槽 + 12×10 产出斗）。工厂和兜底都用它。</summary>
+        /// <summary>造窗口（2 个种子槽 + 初始 10×12、最高 18×20 产出斗）。工厂和兜底都用它。</summary>
         /// <summary>
         /// 造一张水培窗口。
         /// ⚠ `bindAsCurrent` 必须能关：`CreateManual()`（存档系统解码纸条时走的工厂）也会调这里，
@@ -2433,7 +2461,7 @@ namespace TraitsProbablyFun
             }
             try { seedGrid.Validate(); } catch { }
 
-            var output = new GameGridInventory(OutputCols(), OutputHeight);
+            var output = new GameGridInventory(OutputCols(), OutputRows());
             try { output.mayInventoryAddItemFunc = (GameItem _1, GameInventory _2) => false; } catch { }
 
             // 「清空」按钮（玩家 2026-11-11，dakesdealer：「怎么把多年生的植物去掉？希望能在水培界面加一个按键强制清除所有种子」）。
@@ -4253,7 +4281,7 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 作物外溢监控（只打日志，不改行为）：开门时数一遍「玩家物品栏 / 后仓 / 柜台」里的作物。
-        /// 按理说这些地方一件作物都不该有（产物只该在 12×10 产出斗里），
+        /// 按理说这些地方一件作物都不该有（产物只该在产出斗里：开局 10×12、最高 18×20），
         /// 有的话就是又从哪里溢出来了，日志能直接定位是哪一格。
         /// </summary>
         internal static void AuditSpilledCrops(string reason)
