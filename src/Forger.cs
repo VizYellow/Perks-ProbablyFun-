@@ -91,8 +91,12 @@ namespace TraitsProbablyFun
                         break;
                     case Kind.Fuel:
                         if (id == "metal_ingot") return Op.FuelReinforce;
-                        if (id == "welder") return Op.FuelUnreinforce;
-                        if (id == "screwdriver") return Op.FuelScrew;
+                        // 2026-12-29 owner：新增可用工具——「等离子切割机或废料压块机」「螺丝刀或零件整理器」。
+                        //   两者都是原版工具（scrap_compactor = 废料压块机、parts_organizer = 零件整理器，ToolDirectory），
+                        //   按原版等价关系处理：切割机/压块机都可以移除加固；螺丝刀/零件整理器都可以修螺丝外露。
+                        //   工具不消耗（IsTool 仍按 op 判）。
+                        if (id == "welder" || id == "scrap_compactor") return Op.FuelUnreinforce;
+                        if (id == "screwdriver" || id == "parts_organizer") return Op.FuelScrew;
                         // 2026-12-28 owner：材料要求里的「碎玻璃料」是 glass_cullet（玻璃料/Glass Cullet），
                         // 不是 glass_shard（碎玻璃，可缠绷带做玻璃刀的那个武器材料）——两者是两个物品。
                         if (id == "glass_cullet") return Op.FuelCrack;
