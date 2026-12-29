@@ -177,19 +177,6 @@ namespace TraitsProbablyFun
 
         // ---------------------------------------------------------------- 成功后的「最高价值特征组合」
         // 「标签和包装特征」：机械手=印记；肋明治=包装/日期/工厂/标志；燃料匣=颜色/封条。
-        /// <summary>封条对应配方在原版 PlasmaHelper.GetCorrectValue 里的潜在加成档：点火实验室 +750 最高。</summary>
-        private static int SealPotential(string seal)
-        {
-            switch (seal)
-            {
-                case "IGNITION_LAB": return 3;
-                case "ZHONGHUA":
-                case "REPUBLIC": return 2;
-                case "LL": return 1;
-                default: return 0;
-            }
-        }
-
         private static void ApplyBestIdentity(GameItem t, Kind k)
         {
             try
@@ -214,38 +201,45 @@ namespace TraitsProbablyFun
                 }
                 else if (k == Kind.Fuel)
                 {
-                    // 颜色 × 封条 穷举，取 GetCorrectValue 最高的组合（其余特征不动）。
-                    // 2026-12-29 owner：修燃料匣时自动匹配偏向王尔德（LL）而忽视点火实验室（IGNITION_LAB）。
-                    // 原因：当品相还带缺陷（加固/磨损/裂纹/螺丝外露）时，点火实验室的条件加成（+750，要求
-                    // 无缺陷 + HIGH_QUALITY）拿不到，它与 LL 等组合的当前 GetCorrectValue 打平；旧代码平手时
-                    // 按 seals 数组顺序取先遍历到的 LL → 看起来永远偏王尔德。
-                    // 修：仍以原版 GetCorrectValue 为第一排序（不虚增价值），平手时按「配方潜在加成」选：
-                    //   IGNITION_LAB(+750) > ZHONGHUA/REPUBLIC(+120) > LL(+60) > NONE(0)；
-                    // 同配方下再优先 HIGH_QUALITY（+150 颜色）。这样只要条件允许就会选点火实验室；
-                    // 品相仍有缺陷时也先把封条/颜色配成点火实验室配方（价值仍按原版规则，不虚高）。
-                    string[] colors = { "STANDARD", "HIGH_QUALITY", "POOR1", "POOR2" };
-                    string[] seals = { "LL", "ZHONGHUA", "REPUBLIC", "IGNITION_LAB", "NONE" };
-                    int best = -1, bestPotential = -1;
-                    string bc = null, bs = null;
-                    foreach (var c in colors)
+                    // 2026-12-29 owner 澄清：「每次修复之后，按当前情况做一轮匹配，能匹配触发到的厂商中
+                    //   选择收益最高那个」。即按当前品相状态（磨损/裂纹/螺丝外露/加固）判断哪些厂商配方
+                    //   能真正触发加成，在其中选加成最高者，并把颜色配成该配方需要的颜色：
+                    //     IGNITION_LAB：+750，要求 无磨损/无裂纹/无外露/未加固 + 颜色 HIGH_QUALITY
+                    //     ZHONGHUA    ：+120，要求 无磨损/无裂纹/无外露 + 颜色 STANDARD
+                    //     REPUBLIC    ：+120，要求 无裂纹 + 颜色 STANDARD
+                    //     LL          ：+60 ，颜色 STANDARD（或低级色；标准色价值最高）
+                    //   用原版 GetCorrectValue 实测「同颜色、封条 NONE」与「该封条」的差值作为加成，
+                    //   加成 > 0 才算触发；不触发加成的高价值颜色组合不参与（避免配成不存在的厂商配方）。
+                    //   同加成（ZHONGHUA vs REPUBLIC 都是 +120）时取 GetCorrectValue 更高者。
+                    string[][] recipes =
                     {
-                        foreach (var s in seals)
+                        new[] { "HIGH_QUALITY", "IGNITION_LAB" },
+                        new[] { "STANDARD", "ZHONGHUA" },
+                        new[] { "STANDARD", "REPUBLIC" },
+                        new[] { "STANDARD", "LL" },
+                    };
+                    int bestBonus = 0, bestVal = -1;
+                    string bc = null, bs = null;
+                    foreach (var rec in recipes)
+                    {
+                        string c = rec[0], s = rec[1];
+                        SetStr(t, "PLASMA_COLOR", c);
+                        SetStr(t, "PLASMA_SEAL", "NONE");
+                        int baseVal = 0;
+                        try { baseVal = PlasmaHelper.GetCorrectValue(t); } catch { }
+                        SetStr(t, "PLASMA_SEAL", s);
+                        int v = 0;
+                        try { v = PlasmaHelper.GetCorrectValue(t); } catch { }
+                        int bonus = v - baseVal;
+                        if (bonus > bestBonus || (bonus == bestBonus && v > bestVal))
                         {
-                            SetStr(t, "PLASMA_COLOR", c);
-                            SetStr(t, "PLASMA_SEAL", s);
-                            int v = 0;
-                            try { v = PlasmaHelper.GetCorrectValue(t); } catch { }
-                            int potential = SealPotential(s) * 100 + (c == "HIGH_QUALITY" ? 1 : 0);
-                            if (v > best || (v == best && potential > bestPotential))
-                            {
-                                best = v; bestPotential = potential; bc = c; bs = s;
-                            }
+                            bestBonus = bonus; bestVal = v; bc = c; bs = s;
                         }
                     }
                     if (bc != null) SetStr(t, "PLASMA_COLOR", bc);
                     if (bs != null) SetStr(t, "PLASMA_SEAL", bs);
-                    DiagSwitch.Log(Plugin.LogTag + " 造赝师：燃料匣自动匹配标签 → 颜色 " + (bc ?? "?") + " / 封条 " + (bs ?? "?")
-                                   + "（原版正确价值 " + best + "）");
+                    DiagSwitch.Log(Plugin.LogTag + " 造赝师：燃料匣按当前品相匹配触发厂商 → 颜色 " + (bc ?? "?") + " / 封条 " + (bs ?? "?")
+                                   + "（触发加成 +" + bestBonus + "，原版正确价值 " + bestVal + "）");
                 }
             }
             catch (Exception e)
