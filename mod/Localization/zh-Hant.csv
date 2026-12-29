@@ -752,3 +752,6 @@ dsp_parish_priest_thanks_5,"謝謝您陪伴我們度過這段日子。"
 dsp_parish_priest_thanks_6,"神父，謝謝您的降福。"
 dsp_option_ration_water_weight,配給站分站：水的權重
 dsp_option_ration_water_weight_tooltip,配給站分站送貨員給的食物裡，水的抽取權重（0~100%，預設 10%）。越低水越少、食物越多；0% = 不抽水。
+dsp_hydro_tt_up_filter,濾芯：{1}/{2}
+dsp_hydro_tt_up_modules,模組槽位（電子元件）：{1}/{2}
+dsp_hydro_module_slot_label,模組槽位

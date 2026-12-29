@@ -760,3 +760,6 @@ dsp_parish_priest_thanks_5,"Dziękuję, że byłeś z nami przez te dni."
 dsp_parish_priest_thanks_6,"Ojcze, dziękuję za twoje błogosławieństwo."
 dsp_option_ration_water_weight,Filia zaopatrzenia: waga wody
 dsp_option_ration_water_weight_tooltip,Jaką wagę ma woda w jedzeniu dostawcy filii zaopatrzenia (0-100%, domyślnie 10%). Niżej = mniej wody, więcej jedzenia; 0% = brak wody.
+dsp_hydro_tt_up_filter,Wkłady filtrujące: {1}/{2}
+dsp_hydro_tt_up_modules,Gniazda modułów (części elektroniczne): {1}/{2}
+dsp_hydro_module_slot_label,Gniazdo modułu

@@ -760,3 +760,6 @@ dsp_parish_priest_thanks_5,"Danke, dass du diese Tage bei uns geblieben bist."
 dsp_parish_priest_thanks_6,"Vater, danke für deinen Segen."
 dsp_option_ration_water_weight,Rationsfiliale: Gewicht von Wasser
 dsp_option_ration_water_weight_tooltip,Wie stark Wasser bei der Nahrung des Rationsfilialen-Boten gewichtet wird (0-100 %, Standard 10 %). Niedriger = weniger Wasser, mehr Essen; 0 % = kein Wasser.
+dsp_hydro_tt_up_filter,Filterpatronen: {1}/{2}
+dsp_hydro_tt_up_modules,Modulsteckplätze (Elektronikteile): {1}/{2}
+dsp_hydro_module_slot_label,Modulsteckplatz

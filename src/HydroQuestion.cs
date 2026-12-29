@@ -35,10 +35,18 @@ namespace TraitsProbablyFun
         private const int OutputHeight = 12;
 
         // ---- 改造（owner 2026-12-30：输出区改 10×12 开始，每个废金属 +1 列 +1 行，最多 8 个到顶 18×20） ----
-        internal const int MaxSeedSlots = 6;         // 种子槽上限（开局 2 + 电子元件 +2 + 金属锭 +2）
+        internal const int MaxSeedSlots = 6;         // 种子槽上限（开局 2 + 金属锭 2 级 × 2 槽 = 6；电子元件不再给种子槽）
         internal const int MaxOutputLevels = 8;      // 废金属改造级数上限（每份废金属 +1 列 +1 行；8 级 → 18×20）
-        internal const int ElecSlotsMax = 2;         // 电子元件轨道最高 +2 槽（3 个/槽 → 共 6 个元件）
-        internal const int IngotSlotsMax = 2;        // 金属锭轨道最高 +2 槽（2 个/槽 → 共 4 个锭）
+        internal const int IngotSlotsMax = 2;        // 金属锭轨道最高 2 级（每级 2 个锭；每级 +2 种子槽，翻倍后 +4 → 共 6 槽）
+        internal const int MaxModuleSlots = 4;       // 电子元件轨道：每 3 个元件 +1 个「模组槽位」（1 列 × 5 行），最多 4 个
+        internal const int ModuleSlotWidth = 1;      // 单个模组槽位棋盘：1 列
+        internal const int ModuleSlotHeight = 5;     // × 5 行（五格长，能竖放原版 1×4 的作物修改模组）
+        internal const int FilterMaxCount = 6;       // 滤芯轨道上限：最多投入 6 个
+        internal const int FilterDamageReductionPctPer = 15; // 每个滤芯 -15% 污染伤害
+        internal const int FilterMinDamagePct = 10;  // 6 个后伤害降到原来的 10%（下限）
+        private const string FilterCountKey = "dsp_hydro_filter_count";
+        // 原版三种滤芯（owner 2026-12-30：滤芯包括滤芯、芦苇滤芯、高级滤芯）
+        private static readonly string[] FilterItemIds = { "water_filter", "hydroreed_filter", "water_filter_adv" };
 
         private const string OutExtraKey = "dsp_hydro_out_extra";           // 旧键（0.9.1046 之前）：已加输出列数，每级 +2 列，0..12（只用于迁移）
         private const string OutLevelKey = "dsp_hydro_out_level";           // 新键：废金属改造级数 0..8（每级 +1 列 +1 行）
@@ -46,11 +54,11 @@ namespace TraitsProbablyFun
         private const string ElecCounterKey = "dsp_hydro_seed_elec";        // 电子元件进度 0..2（满 3 加一槽）
         private const string IngotExtraKey = "dsp_hydro_seed_ingot_extra";  // 金属锭已加槽 0..2
 
-        // ---- 生长速度轨道（owner 2026-11-27 定稿）：基础速度 4，每 **10** 张营养片 +1，**80** 张封顶 12 ----
-        internal const int NutrientPerLevel = 10;     // 每 10 张加一级（owner 2026-11-27 定稿：原 6 张改 10 张）
+        // ---- 生长速度轨道（owner 2026-12-30：上限 40 张，最高速度 8）：基础速度 4，每 10 张 +1，4 级封顶 8 ----
+        internal const int NutrientPerLevel = 10;     // 每 10 张加一级
         internal const int SpeedBase = 4;             // 初始生长速度
-        internal const int SpeedMaxLevels = 8;        // 8 级（8×10 = 80 张）
-        internal const int NutrientTotal = NutrientPerLevel * SpeedMaxLevels;   // 80（owner：总计 80 张）
+        internal const int SpeedMaxLevels = 4;        // 4 级（4×10 = 40 张）→ 速度 8
+        internal const int NutrientTotal = NutrientPerLevel * SpeedMaxLevels;   // 40（owner：上限 40 个）
         private const string NutrientLevelKey = "dsp_hydro_nutrient_level";     // 已完成级数 0..8
         private const string NutrientCounterKey = "dsp_hydro_nutrient";         // 当前级进度 0..9
         private const string SeedIngotKey = "dsp_hydro_seed_ingots";        // 金属锭进度 0..1（满 2 加一槽）
@@ -61,6 +69,9 @@ namespace TraitsProbablyFun
         private const string TtUpOutputKey = "dsp_hydro_tt_up_output";
         private const string TtUpSeedsKey = "dsp_hydro_tt_up_seeds";
         private const string TtUpSpeedKey = "dsp_hydro_tt_up_speed";
+        private const string TtUpFilterKey = "dsp_hydro_tt_up_filter";
+        private const string TtUpModulesKey = "dsp_hydro_tt_up_modules";
+        private const string ModuleSlotLabelKey = "dsp_hydro_module_slot_label";
 
 
         internal const string WindowMarker = "DSP_HYDRO_WINDOW";
@@ -109,6 +120,8 @@ namespace TraitsProbablyFun
 
         private static PixelWindow _window;
         private static GameGridInventory _output;
+        private static GameGridInventory _moduleBay;                                // 基础模组舱（和原版水培仪器同尺寸/同形状，可用原版模组舱扩建套件扩容）
+        private static GameGridInventory[] _moduleSlots = new GameGridInventory[MaxModuleSlots]; // 电子元件解锁的独立 1×5 模组槽位（最多4）
         private static GameSlotInventory[] _slots = new GameSlotInventory[MaxSeedSlots];
 
         /// <summary>
@@ -134,9 +147,30 @@ namespace TraitsProbablyFun
 
         internal static int SeedSlotCount()
         {
-            int e = Math.Max(0, Math.Min(ElecSlotsMax, ModData.GetInt(ElecExtraKey, 0)));
+            // 2026-12-30：种子槽只由金属锭增加；每级（2 个锭）翻倍给 +2 个槽（原 +1），2 级 → 共 6 槽。
             int i = Math.Max(0, Math.Min(IngotSlotsMax, ModData.GetInt(IngotExtraKey, 0)));
-            return Math.Min(MaxSeedSlots, SlotCount + e + i);
+            return Math.Min(MaxSeedSlots, SlotCount + i * 2);
+        }
+
+        /// <summary>电子元件升级次数（= 已获得的「模组槽位」数，0..4）。复用旧键 ElecExtraKey，旧档已升级的电子元件顺延为模组槽位数。</summary>
+        internal static int ModuleSlotCount()
+        {
+            try { return Math.Max(0, Math.Min(MaxModuleSlots, ModData.GetInt(ElecExtraKey, 0))); } catch { return 0; }
+        }
+
+        /// <summary>已投入的滤芯数（0..6）。</summary>
+        internal static int FilterCount()
+        {
+            try { return Math.Max(0, Math.Min(FilterMaxCount, ModData.GetInt(FilterCountKey, 0))); } catch { return 0; }
+        }
+
+        /// <summary>当前污染伤害倍率：每投入一个滤芯 -15%，下限 10%（6 个时 1-0.9=0.10）。</summary>
+        internal static float FilterDamageMultiplier()
+        {
+            int n = FilterCount();
+            float m = 1f - (FilterDamageReductionPctPer / 100f) * n;
+            float floor = FilterMinDamagePct / 100f;
+            return Math.Max(floor, Math.Min(1f, m));
         }
 
         /// <summary>当前废金属改造级数（0..8）。旧档从 OutExtraKey（旧：每级 +2 列，0..12）换算为 /2 级并写入新键。</summary>
@@ -211,10 +245,11 @@ namespace TraitsProbablyFun
             catch { return 1; }
         }
 
-        internal static bool CanUpgradeSeedsByElec() => PerkOn && ModData.GetInt(ElecExtraKey, 0) < ElecSlotsMax;
+        internal static bool CanUpgradeModuleSlots() => PerkOn && ModuleSlotCount() < MaxModuleSlots;
         internal static bool CanUpgradeSeedsByIngot() => PerkOn && ModData.GetInt(IngotExtraKey, 0) < IngotSlotsMax;
+        internal static bool CanUpgradeFilter() => PerkOn && FilterCount() < FilterMaxCount;
 
-        /// <summary>当前生长速度 = 4 + 已完成级数（0..8 → 4..12）。</summary>
+        /// <summary>当前生长速度 = 4 + 已完成级数（0..4 → 4..8）。</summary>
         internal static int GrowthSpeed()
         {
             int level = 0;
@@ -224,7 +259,7 @@ namespace TraitsProbablyFun
             return SpeedBase + level;
         }
 
-        /// <summary>营养片用掉的总张数（0..80，用于 `0/80` 那行）。</summary>
+        /// <summary>营养片用掉的总张数（0..40，用于 `已用/40` 那行）。</summary>
         internal static int NutrientUsed()
         {
             int level = 0, counter = 0;
@@ -236,12 +271,12 @@ namespace TraitsProbablyFun
             catch { }
             if (level < 0) level = 0; if (level > SpeedMaxLevels) level = SpeedMaxLevels;
             if (counter < 0) counter = 0; if (counter >= NutrientPerLevel) counter = NutrientPerLevel - 1;
-            return level * NutrientPerLevel + counter;
+            return Math.Min(NutrientTotal, level * NutrientPerLevel + counter);
         }
 
-        internal static bool CanUpgradeSpeed() => PerkOn && ModData.GetInt(NutrientLevelKey, 0) < SpeedMaxLevels;   // 满 80 张后不再吃片
+        internal static bool CanUpgradeSpeed() => PerkOn && ModData.GetInt(NutrientLevelKey, 0) < SpeedMaxLevels;   // 满 40 张（速度 8）后不再吃片
 
-        /// <summary>营养片改造：**每 10 张 +1 级**（照金属锭/电子元件同一套「材料用在龙头上」；总计 80 张）。</summary>
+        /// <summary>营养片改造：**每 10 张 +1 级**（照金属锭/电子元件同一套「材料用在龙头上」；总计 40 张，速度最高 8）。</summary>
         internal static void OnNutrientUsed(GameItem tablet)
         {
             try
@@ -607,6 +642,121 @@ namespace TraitsProbablyFun
         }
 
         internal const string NutrientTabletId = "nutrient_tablet";
+        // ================= 2026-12-30：模组舱 / 模组槽位 =================
+        private static string ModuleBayStageTag = "MODULE_UPGRADE_STAGE_INT";
+        private const string ModuleBayShape0 = "10000010001000001110000010001000001"; // 原版 MachineHelper.DEFAULT_MODULE_BAY_CONFIG（7×5，26 格可用）
+        private const string ModuleBayShape1 = "10000010000000000000000000001000001"; // 原版 MODULE_BAY_1_CONFIG（7×5，31 格可用）
+        private const string ModuleBayShape2 = "00000000000000000000000000000000000"; // 原版扩建二级（7×5 全开，35 格可用）
+        private static readonly string[] BaseBayTypes = { "MODULE_TYPE_UNIVERSAL", "MODULE_TYPE_HYDROPONIC" };
+        private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
+
+        private static void SetupModuleGrid(GameGridInventory grid, string[] allowedTypes, string role)
+        {
+            try
+            {
+                if (grid == null) return;
+                ContainerHelper.AllowOnlyTaggedItemsOr(grid, allowedTypes, ownedOnly: true);
+                try { grid.SetMachineryStyle(); } catch { }
+                try { grid.mayInventoryRemoveItemFunc = null; } catch { }   // 模块被放进槽里后可正常取出（原版模块自己的 mayInventoryRemoveItemFunc 仍生效）
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：初始化模组格失败(" + role + ") " + e.Message); }
+        }
+
+        /// <summary>新建一个 1×5 的电子元件模组槽位棋盘。</summary>
+        private static GameGridInventory NewModuleStrip()
+        {
+            var g = new GameGridInventory(ModuleSlotWidth, ModuleSlotHeight);
+            SetupModuleGrid(g, CropModuleTypes, "strip");
+            return g;
+        }
+
+        private static string ModuleSlotRole(int i) { return "dsp_module_slot_" + i; }
+
+        /// <summary>收集本水培仪全部模组格里的模组（基础模组舱 + 电子元件模组槽位），供收获上下文与原版钩子使用。</summary>
+        internal static List<GameItem> CollectModules()
+        {
+            var list = new List<GameItem>();
+            try
+            {
+                var bay = _moduleBay;
+                if (bay != null && bay.childItems != null)
+                {
+                    for (int i = 0; i < bay.childItems.Count; i++)
+                    {
+                        var it = bay.childItems[i];
+                        if (it != null) list.Add(it);
+                    }
+                }
+                for (int i = 0; i < _moduleSlots.Length; i++)
+                {
+                    var g = _moduleSlots[i];
+                    if (g == null || g.childItems == null) continue;
+                    for (int j = 0; j < g.childItems.Count; j++)
+                    {
+                        var it = g.childItems[j];
+                        if (it != null) list.Add(it);
+                    }
+                }
+            }
+            catch { }
+            return list;
+        }
+
+        /// <summary>把基础模组舱的棋盘形状同步到 MODULE_UPGRADE_STAGE_INT（0/1/2 级，原版模组舱同款形状）。</summary>
+        private static void ApplyModuleBayShape()
+        {
+            try
+            {
+                var bay = _moduleBay;
+                if (bay == null) return;
+                int stage = 0;
+                try { if (_manual != null) stage = _manual.GetTagReadonly(ModuleBayStageTag).GetInt(); } catch { }
+                stage = Math.Max(0, Math.Min(2, stage));
+                string shape = stage == 0 ? ModuleBayShape0 : (stage == 1 ? ModuleBayShape1 : ModuleBayShape2);
+                try { bay.SetShape(shape, 7); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组舱 SetShape 失败 " + e.Message); }
+                try { bay.Validate(); } catch { }
+            }
+            catch { }
+        }
+
+        /// <summary>按当前电子元件改造进度（ModuleSlotCount）确保独立的 1×5「模组槽位」面板已在窗口里；已有格子复用，不清空内容。</summary>
+        internal static void ApplyModuleSlots()
+        {
+            try
+            {
+                var w = _window;
+                if (w == null) return;
+                var row = w.childElement as MachineryPanelRow;
+                if (row == null) return;
+                int want = ModuleSlotCount();
+                bool changed = false;
+                for (int i = 0; i < MaxModuleSlots; i++)
+                {
+                    if (i >= want) break;
+                    var grid = _moduleSlots[i];
+                    if (grid == null)
+                    {
+                        grid = NewModuleStrip();
+                        _moduleSlots[i] = grid;
+                    }
+                    if (row.GetPanel(ModuleSlotRole(i)) == null)
+                    {
+                        string label;
+                        try { label = Txt.Get(ModuleSlotLabelKey); } catch { label = null; }
+                        if (string.IsNullOrEmpty(label) || label == ModuleSlotLabelKey) label = "模组槽位";
+                        var panel = MachineHelper.Panel(label, grid, ModuleSlotRole(i));
+                        try { row.Add(panel); changed = true; } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：添加模组槽位面板失败 " + e.Message); }
+                    }
+                }
+                // 排版：3 列；第 1 行 = 种子槽 / 模组舱 / 输出区，后面每个模组槽位独占小格，自动换行
+                try { row.SetColumns(3); } catch { }
+                try { ApplyModuleBayShape(); } catch { }
+                try { row.Validate(); w.Validate(); } catch { }
+                if (changed) DiagSwitch.Log(Plugin.LogTag + " 水管水培：模组槽位面板已同步 → " + want + "/" + MaxModuleSlots);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：同步模组槽位失败 " + e.Message); }
+        }
+
 
         /// <summary>
         /// 营养片**瓶子**（`AmenitiesItemDirectory.NutrientTabletContainer()`：`CreateInventoryWindow(1, 9)`
@@ -791,14 +941,14 @@ namespace TraitsProbablyFun
                     StartingPerkContent.ConsumeUpgradeMaterial(ingot);
                     ApplySeedSlots();
                     PlayUpgradeSound();
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：2 金属锭改造 → 种子槽 " + SeedSlotCount() + " 个");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：2 金属锭改造 → 种子槽 +2，共 " + SeedSlotCount() + " 个");
                 }
                 else
                 {
                     ModData.SetInt(SeedIngotKey, n);
                     StartingPerkContent.ConsumeUpgradeMaterial(ingot);
                     PlayUpgradeSound();
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：金属锭 " + n + "/2（再 1 个加一槽）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：金属锭 " + n + "/2（再 1 个加 2 个种子槽）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：金属锭改造失败 " + e.Message); }
@@ -809,27 +959,104 @@ namespace TraitsProbablyFun
         {
             try
             {
-                if (!Active || !CanUpgradeSeedsByElec()) return;
+                if (!Active || !CanUpgradeModuleSlots()) return;
                 int n = ModData.GetInt(ElecCounterKey, 0) + 1;
                 if (n >= 3)
                 {
-                    int extra = Math.Min(ElecSlotsMax, ModData.GetInt(ElecExtraKey, 0) + 1);
+                    int extra = Math.Min(MaxModuleSlots, ModData.GetInt(ElecExtraKey, 0) + 1);
                     ModData.SetInt(ElecExtraKey, extra);
                     ModData.SetInt(ElecCounterKey, 0);
                     StartingPerkContent.ConsumeUpgradeMaterial(part);
-                    ApplySeedSlots();
+                    ApplyModuleSlots();
                     PlayUpgradeSound();
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：3 电子元件改造 → 种子槽 " + SeedSlotCount() + " 个");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：3 电子元件改造 → 模组槽位 " + ModuleSlotCount() + "/" + MaxModuleSlots);
                 }
                 else
                 {
                     ModData.SetInt(ElecCounterKey, n);
                     StartingPerkContent.ConsumeUpgradeMaterial(part);
                     PlayUpgradeSound();
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：电子元件 " + n + "/3（再 " + (3 - n) + " 个加一槽）");
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：电子元件 " + n + "/3（再 " + (3 - n) + " 个加 1 个模组槽位）");
                 }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：电子元件改造失败 " + e.Message); }
+        }
+
+        /// <summary>是不是三种可投入的滤芯之一（water_filter / hydroreed_filter / water_filter_adv）。</summary>
+        internal static bool IsFilterItem(GameItem item)
+        {
+            if (item == null) return false;
+            try
+            {
+                string id = item.identifier;
+                if (string.IsNullOrEmpty(id)) return false;
+                for (int i = 0; i < FilterItemIds.Length; i++)
+                    if (string.Equals(id, FilterItemIds[i], StringComparison.Ordinal)) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>滤芯能否拖到水龙头（特质在身、目标水龙头、还有次数）。</summary>
+        private static bool CanUseFilter(GameItem src, GameItem tgt)
+        {
+            try
+            {
+                if (!Active || src == null || tgt == null) return false;
+                if (!IsFaucet(tgt)) return false;
+                if (!IsFilterItem(src)) return false;
+                return CanUpgradeFilter();
+            }
+            catch { return false; }
+        }
+
+        /// <summary>投入一个滤芯：消耗 1 个滤芯道具，滤芯计数 +1（最多 6），每次减 15% 污染伤害。</summary>
+        internal static void OnFilterUsed(GameItem filter)
+        {
+            try
+            {
+                if (!Active || filter == null || !IsFilterItem(filter)) return;
+                if (!CanUpgradeFilter()) return;
+                int n = Math.Min(FilterMaxCount, FilterCount() + 1);
+                ModData.SetInt(FilterCountKey, n);
+                StartingPerkContent.ConsumeUpgradeMaterial(filter);
+                PlayUpgradeSound();
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：投入滤芯 " + filter.identifier + " → 滤芯 " + n + "/" + FilterMaxCount
+                          + "，污染伤害 ×" + FilterDamageMultiplier().ToString("0.00"));
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：滤芯改造失败 " + e.Message); }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayTarget), new[] { typeof(GameItem) })]
+        internal static class FilterMayTargetPatch
+        {
+            private static void Postfix(GameItem __instance, GameItem targetItem, ref bool __result)
+            {
+                try { if (!__result && CanUseFilter(__instance, targetItem)) __result = true; } catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.CanTarget), new[] { typeof(GameItem) })]
+        internal static class FilterCanTargetPatch
+        {
+            private static void Postfix(GameItem __instance, GameItem targetItem, ref bool __result)
+            {
+                try { if (!__result && CanUseFilter(__instance, targetItem)) __result = true; } catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.Target), new[] { typeof(GameItem) })]
+        internal static class FilterTargetPatch
+        {
+            private static bool Prefix(GameItem __instance, GameItem targetItem)
+            {
+                try
+                {
+                    if (CanUseFilter(__instance, targetItem)) { OnFilterUsed(__instance); return false; }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：滤芯投入失败 " + e.Message); }
+                return true;
+            }
         }
 
         /// <summary>
@@ -1547,18 +1774,29 @@ namespace TraitsProbablyFun
                 var color = RenderHandler.ColorPalette.LightCyan;
                 builder.AddLine(" ");
                 builder.AddLine(Txt.Get(TtUpHeaderKey), ignoreEmpty: true, color: color);
-                builder.AddLine(UpgradeLine(TtUpOutputKey, "item_scrap_metal_name", "Scrap Metal",
-                                            OutputLevel(), MaxOutputLevels), ignoreEmpty: true, color: color);
-                // 种子槽两条独立轨道：电子元件 3 个/槽（共 6 个）、金属锭 2 个/槽（共 4 个）
-                builder.AddLine(UpgradeLine(TtUpSeedsKey, "item_common_electronic_name", "Electronic Parts",
-                                            ModData.GetInt(ElecExtraKey, 0) * 3 + ModData.GetInt(ElecCounterKey, 0),
-                                            ElecSlotsMax * 3), ignoreEmpty: true, color: color);
-                builder.AddLine(UpgradeLine(TtUpSeedsKey, "item_metal_ingot_name", "Metal Ingot",
-                                            ModData.GetInt(IngotExtraKey, 0) * 2 + ModData.GetInt(SeedIngotKey, 0),
-                                            IngotSlotsMax * 2), ignoreEmpty: true, color: color);
-                // 生长速度（水培营养片）：0/80 … 80/80（owner 2026-11-27 定稿：基础速度 4、每 10 张 +1、封顶 12）
-                builder.AddLine(UpgradeLine(TtUpSpeedKey, "item_hydroponic_nutrient_tablet_name", "Nutrient Tablet",
-                                            NutrientUsed(), NutrientTotal), ignoreEmpty: true, color: color);
+                // 2026-12-30 owner：升满的项目会隐藏。
+                // 输出区（废金属）：0..8
+                if (OutputLevel() < MaxOutputLevels)
+                    builder.AddLine(UpgradeLine(TtUpOutputKey, "item_scrap_metal_name", "Scrap Metal",
+                                                OutputLevel(), MaxOutputLevels), ignoreEmpty: true, color: color);
+                // 模组槽位（电子元件）：3 个/个，最多 4 个 = 12 个元件
+                int elecUsed = ModuleSlotCount() * 3 + ModData.GetInt(ElecCounterKey, 0);
+                if (ModuleSlotCount() < MaxModuleSlots)
+                    builder.AddLine(UpgradeLine(TtUpModulesKey, "item_common_electronic_name", "Electronic Parts",
+                                                elecUsed, MaxModuleSlots * 3), ignoreEmpty: true, color: color);
+                // 种子槽（金属锭）：2 个锭一级，每级 +2 槽，2 级 = 4 个锭；满 6 槽隐藏
+                int ingotUsed = ModData.GetInt(IngotExtraKey, 0) * 2 + ModData.GetInt(SeedIngotKey, 0);
+                if (ingotUsed < IngotSlotsMax * 2)
+                    builder.AddLine(UpgradeLine(TtUpSeedsKey, "item_metal_ingot_name", "Metal Ingot",
+                                                ingotUsed, IngotSlotsMax * 2), ignoreEmpty: true, color: color);
+                // 滤芯（任意三种滤芯）：0..6，每个 -15% 污染伤害
+                if (FilterCount() < FilterMaxCount)
+                    builder.AddLine(UpgradeLine(TtUpFilterKey, "item_water_filter_name", "Water Filter",
+                                                FilterCount(), FilterMaxCount), ignoreEmpty: true, color: color);
+                // 生长速度（营养片）：0..40，速度最高 8
+                if (NutrientUsed() < NutrientTotal)
+                    builder.AddLine(UpgradeLine(TtUpSpeedKey, "item_hydroponic_nutrient_tablet_name", "Nutrient Tablet",
+                                                NutrientUsed(), NutrientTotal), ignoreEmpty: true, color: color);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：tooltip 追加失败 " + e.Message); }
         }
@@ -1645,6 +1883,81 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ---- 2026-12-30：原版「模组舱扩建套件」(module_bay_expansion_kit) 对我们的纸条机器扩容 ----
+        // 原版套件只接受带 STANDARD_MACHINE_TAG 的机器；纸条是文档机器、故意不带该标签（会被当普通机器显示耗电）。
+        // 因此由我们在 GameItem 目标判定上放行：套件 → 本模组纸条（还差 MODULE_UPGRADE_STAGE_INT 可扩）。
+        private static bool CanExpandNoteByKit(GameItem kit, GameItem target)
+        {
+            try
+            {
+                if (kit == null || target == null) return false;
+                if (kit.identifier != "module_bay_expansion_kit") return false;
+                if (!IsHydroManual(target)) return false;
+                if (!Active) return false;
+                int stage = 0;
+                try { stage = target.GetTagReadonly("MODULE_UPGRADE_STAGE_INT").GetInt(); } catch { }
+                return stage < 2;
+            }
+            catch { return false; }
+        }
+
+        internal static void ExpandNoteModuleBay(GameItem target, GameItem kit)
+        {
+            try
+            {
+                if (target == null) return;
+                int stage = 0;
+                try { stage = target.GetTagReadonly("MODULE_UPGRADE_STAGE_INT").GetInt(); } catch { }
+                if (stage >= 2) return;
+                string shape = stage == 0 ? "10000010000000000000000000001000001" : "00000000000000000000000000000000000";
+                int next = stage + 1;
+                target.ModifyTag("MODULE_UPGRADE_STAGE_INT", st => st.Enable().SetInt(next));
+                var bay = _moduleBay;
+                if (bay != null)
+                {
+                    try { bay.SetShape(shape, 7); bay.Validate(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组舱扩容 SetShape 失败 " + e.Message); }
+                }
+                try { if (kit != null) StartingPerkContent.ConsumeUpgradeMaterial(kit); } catch { }
+                try { if (target != null) target.unitValue += 100L; } catch { }
+                try { EmporiumAudioPlayer.Instance?.ratchet?.Play(); } catch { }
+                try { if (_window != null) _window.Validate(); } catch { }
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：模组舱扩建套件 → 模组舱阶段 " + next + "/2");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组舱扩容失败 " + e.Message); }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayTarget), new[] { typeof(GameItem) })]
+        internal static class KitMayTargetPatch
+        {
+            private static void Postfix(GameItem __instance, GameItem targetItem, ref bool __result)
+            {
+                try { if (!__result && CanExpandNoteByKit(__instance, targetItem)) __result = true; } catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.CanTarget), new[] { typeof(GameItem) })]
+        internal static class KitCanTargetPatch
+        {
+            private static void Postfix(GameItem __instance, GameItem targetItem, ref bool __result)
+            {
+                try { if (!__result && CanExpandNoteByKit(__instance, targetItem)) __result = true; } catch { }
+            }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.Target), new[] { typeof(GameItem) })]
+        internal static class KitTargetPatch
+        {
+            private static bool Prefix(GameItem __instance, GameItem targetItem)
+            {
+                try
+                {
+                    if (CanExpandNoteByKit(__instance, targetItem)) { ExpandNoteModuleBay(targetItem, __instance); return false; }
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组舱扩建套件使用失败 " + e.Message); }
+                return true;
+            }
+        }
+
         // ---- 电子元件（普通）：`MaterialDirectory.Electronic()` 的 onThisTargetItemFunc 走 ModuleHelper，
         //      所以这里挂 ModuleHelper 的两个方法（src\HydroQuestion.cs 顶部有说明）。
 
@@ -1654,7 +1967,7 @@ namespace TraitsProbablyFun
             private static void Postfix(GameItem electronicPart, GameItem target, ref bool __result)
             {
                 if (__result) return;
-                if (IsFaucet(target) && CanUpgradeSeedsByElec()) __result = true;
+                if (IsFaucet(target) && CanUpgradeModuleSlots()) __result = true;
             }
         }
 
@@ -2490,18 +2803,38 @@ namespace TraitsProbablyFun
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：水槽造不出来 " + e.Message); }
 
-            var panels = new MachineryPanel[]
+            // 2026-12-30：新增模组舱（和原版水培仪器同尺寸/同形状，可用原版模组舱扩建套件）；电子元件解锁的 1×5 模组槽位由 ApplyModuleSlots 动态添面板。
+            var moduleBay = new GameGridInventory(ModuleBayShape0, 7);
+            SetupModuleGrid(moduleBay, BaseBayTypes, "module");
+            var moduleSlotGrids = new GameGridInventory[MaxModuleSlots];
+            var panelList = new List<MachineryPanel>
             {
                 // 种子面板里有「槽 + 按钮」，照原版 AnimalCage 的写法**直接**用 MachineryPanel
-                //（不经 MachineHelper.Panel 的 MachineryIntake 包装，否则按钮会被当成内容格一起套框）。
                 new MachineryPanel(Loc.Mechanic("mech_hydroponic_label_seed", "Seeds"), seedGrid, "seed"),
+                MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_module", "Module"), moduleBay, "module"),
                 MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_output", "Harvest"), output, "output"),
             };
-            // 面板顺序就按数组顺序排：**种子输入在左、作物输出在右**
-            //（owner 2026-11-11 定稿：「种子输入框改到左边」）。
+            int existingStrips = ModuleSlotCount();
+            string stripLabel;
+            try { stripLabel = Txt.Get(ModuleSlotLabelKey); } catch { stripLabel = null; }
+            if (string.IsNullOrEmpty(stripLabel) || stripLabel == ModuleSlotLabelKey) stripLabel = "模组槽位";
+            for (int i = 0; i < existingStrips; i++)
+            {
+                var g = NewModuleStrip();
+                moduleSlotGrids[i] = g;
+                panelList.Add(MachineHelper.Panel(stripLabel, g, ModuleSlotRole(i)));
+            }
+            var panels = panelList.ToArray();
+            // 面板顺序：种子输入 / 模组舱 / 输出区；电子元件的「模组槽位」依次排在后面换行。
             // 注：`CreateMachineryWindow(canMove, int[] displayOrder, …)` 的数组是「第 i 列放第几块面板」，
             // 不传就按 panels 的声明顺序，最省事也最不容易再搞反。
             var w = MachineHelper.CreateMachineryWindow(true, panels);
+            try
+            {
+                var row0 = w.childElement as MachineryPanelRow;
+                if (row0 != null) row0.SetColumns(3);   // 美观排版：3 列网格，小面板在下面自然换行
+            }
+            catch { }
             try { w.Validate(); } catch { }
             try { w.Hide(); } catch { }
 
@@ -2510,7 +2843,10 @@ namespace TraitsProbablyFun
                 _window = w;
                 _slots = slots;
                 _output = output;
+                _moduleBay = moduleBay;
+                _moduleSlots = moduleSlotGrids;
                 ApplySeedSlots();   // 改造前多出的槽先隐藏
+                ApplyModuleSlots();
             }
             try
             {
@@ -2568,8 +2904,26 @@ namespace TraitsProbablyFun
                     }
                 }
                 _output = PanelContent(row, "output") as GameGridInventory;
+
+                // 2026-12-30：接管模组舱 & 电子元件的「模组槽位」；旧档窗口没有模组面板时补建并保持原内容。
+                _moduleBay = PanelContent(row, "module") as GameGridInventory;
+                if (_moduleBay == null)
+                {
+                    // 旧档（0.9.1046 及以前）窗口没有模组舱：补一个原版同形的模组舱面板放在输出区之后
+                    _moduleBay = new GameGridInventory(ModuleBayShape0, 7);
+                    SetupModuleGrid(_moduleBay, BaseBayTypes, "module");
+                    try { row.Add(MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_module", "Module"), _moduleBay, "module")); }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：旧档补建模组舱失败 " + e.Message); }
+                }
+                for (int i = 0; i < MaxModuleSlots; i++) _moduleSlots[i] = null;
+                for (int i = 0; i < MaxModuleSlots; i++)
+                {
+                    var g = PanelContent(row, ModuleSlotRole(i)) as GameGridInventory;
+                    if (g != null) _moduleSlots[i] = g;
+                }
                 ApplySeedSlots();     // 读档后按改造进度重新显示/隐藏槽
                 ApplyOutputShape();   // 读档后按改造进度重设输出列（SetShape 非破坏）
+                ApplyModuleSlots();   // 按电子元件进度补齐模组槽位；列数排版；模组舱形状同步
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：接管窗口失败 " + e.Message); }
         }
@@ -2945,6 +3299,8 @@ namespace TraitsProbablyFun
             _lastPassiveTry = -999f;
             _window = null;
             _output = null;
+            _moduleBay = null;
+            try { for (int i = 0; i < _moduleSlots.Length; i++) _moduleSlots[i] = null; } catch { }
             _manual = null;
             // ⚠ 审计 MEDIUM-1：不清 `_factoryLast` —— 它由工厂在每次读档时**覆盖**成当前存档那张纸条；
             //   清掉它会让「纸条被玩家塞进扫不到的容器」时 FindExistingManual 扑空、再造一张。
@@ -2993,6 +3349,8 @@ namespace TraitsProbablyFun
                 _window = null;
                 for (int i = 0; i < _slots.Length; i++) _slots[i] = null;
                 _output = null;
+                _moduleBay = null;
+                for (int i = 0; i < _moduleSlots.Length; i++) _moduleSlots[i] = null;
                 _manual = null;
                 _restored = false;
 
@@ -4529,6 +4887,22 @@ namespace TraitsProbablyFun
                 {
                     _output = outp;
                     changed = true;
+                }
+                // 2026-12-30：模组舱 / 模组槽位也可能被读档重建过窗口 → 重新接管引用
+                var bayNow = PanelContent(row, "module") as GameGridInventory;
+                if (bayNow != null && !ReferenceEquals(bayNow, _moduleBay))
+                {
+                    _moduleBay = bayNow;
+                    changed = true;
+                }
+                for (int i = 0; i < MaxModuleSlots; i++)
+                {
+                    var gs = PanelContent(row, ModuleSlotRole(i)) as GameGridInventory;
+                    if (gs != null && !ReferenceEquals(gs, _moduleSlots[i]))
+                    {
+                        _moduleSlots[i] = gs;
+                        changed = true;
+                    }
                 }
                 if (changed)
                 {

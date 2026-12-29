@@ -753,3 +753,6 @@ dsp_parish_priest_thanks_5,"Grazie per essere rimasto con noi in questi giorni."
 dsp_parish_priest_thanks_6,"Padre, grazie per la tua benedizione."
 dsp_option_ration_water_weight,Filiale razioni: peso dell'acqua
 dsp_option_ration_water_weight_tooltip,Quanto peso ha l'acqua tra il cibo del fattorino della Filiale razioni (0-100%, predefinito 10%). Più basso = meno acqua, più cibo; 0% = nessuna acqua.
+dsp_hydro_tt_up_filter,Cartucce filtranti: {1}/{2}
+dsp_hydro_tt_up_modules,Slot modulo (componenti elettronici): {1}/{2}
+dsp_hydro_module_slot_label,Slot modulo

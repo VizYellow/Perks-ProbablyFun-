@@ -760,3 +760,6 @@ dsp_parish_priest_thanks_5,"この日々を共に過ごしてくださりあり�
 dsp_parish_priest_thanks_6,"神父様、祝福をありがとうございます。"
 dsp_option_ration_water_weight,配給所支店：水の重み
 dsp_option_ration_water_weight_tooltip,配給所支店の配達員が渡す食料の中で水に与える重み（0～100%、既定 10%）。低いほど水が減り食料が増えます。0% = 水なし。
+dsp_hydro_tt_up_filter,フィルターカートリッジ：{1}/{2}
+dsp_hydro_tt_up_modules,モジュールスロット（電子部品）：{1}/{2}
+dsp_hydro_module_slot_label,モジュールスロット

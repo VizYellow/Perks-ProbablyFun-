@@ -760,3 +760,6 @@ dsp_parish_priest_thanks_5,"Спасибо, что были с нами эти �
 dsp_parish_priest_thanks_6,"Отец, спасибо за ваше благословение."
 dsp_option_ration_water_weight,Отдел пайков: вес воды
 dsp_option_ration_water_weight_tooltip,Какой вес имеет вода среди еды курьера отдела пайков (0-100%, по умолчанию 10%). Ниже = меньше воды, больше еды; 0% = без воды.
+dsp_hydro_tt_up_filter,Фильтрующие картриджи: {1}/{2}
+dsp_hydro_tt_up_modules,Слоты модулей (электронные детали): {1}/{2}
+dsp_hydro_module_slot_label,Слот модуля

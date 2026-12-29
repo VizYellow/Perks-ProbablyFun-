@@ -253,9 +253,32 @@ namespace TraitsProbablyFun
             //   同一瓶「当天的水」连判两次 = 双倍扣血；仍然只降档、不杀植物，血量照旧钳在 1%。
             //   生长进度仍是 +8，与扣血解耦。
             try { HydroQuestion.RefillWaterForVanillaChecks("机器结算"); } catch { }
-            for (int check = 0; check < ContaminantChecksPerNight; check++)
+            // 2026-12-30 owner：「水质伤害按原版结算，每个生长进度结算一次」。
+            //   原版 ContinueGrowing(progress) 每个进度 tick 调一次 HandleContaminant；我们这里一次推进 speed 点
+            //   → 按原版做 speed 次，每次结算后再乘【滤芯减伤】（每个滤芯 -15%，6 个下限 10%）。
+            float dmgMult = 1f;
+            try { dmgMult = HydroQuestion.FilterDamageMultiplier(); } catch { }
+            for (int tick = 0; tick < speed; tick++)
             {
+                int hpBefore = 0;
+                try { hpBefore = seed.GetTagReadonly("PLANT_HEALTH_INT").GetInt(); } catch { }
                 try { HydroponicHelper.HandleContaminant(seed); } catch { }
+                if (dmgMult < 0.999f)
+                {
+                    try
+                    {
+                        int hpAfter = seed.GetTagReadonly("PLANT_HEALTH_INT").GetInt();
+                        int loss = Math.Max(0, hpBefore - hpAfter);
+                        if (loss > 0)
+                        {
+                            int newLoss = (int)Math.Round(loss * dmgMult, MidpointRounding.AwayFromZero);
+                            if (newLoss < 0) newLoss = 0;
+                            int newHp = hpBefore - newLoss;
+                            seed.ModifyTag("PLANT_HEALTH_INT", st => st.Enable().SetInt(newHp));
+                        }
+                    }
+                    catch { }
+                }
             }
             // owner 定稿：污染物只降档、不杀植物 → 血量钳在 1%（100）
             try
@@ -447,6 +470,27 @@ namespace TraitsProbablyFun
             return true;
         }
 
+        // ---------------------------------------------------------------- 2026-12-30：纸条机器的模组读取
+        /// <summary>
+        /// 原版 `MachineHelper.GetModules(machine)` 只取身体第 1 个存储格（原版水培机的模组舱）。
+        /// 我们的纸条多了电子元件解锁的独立 1×5「模组槽位」→ 对纸条直接返回所有模组格的合集
+        /// （基础模组舱 + 模组槽位）。原版 `TickDreamCap` 等按 identifier 查模块的钩子即可照常生效。
+        /// </summary>
+        [HarmonyPatch(typeof(MachineHelper), nameof(MachineHelper.GetModules))]
+        internal static class GetModulesNotePatch
+        {
+            private static bool Prefix(GameItem machine, ref List<GameItem> __result)
+            {
+                try
+                {
+                    if (!IsNoteMachine(machine)) return true;
+                    __result = HydroQuestion.CollectModules();
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
         // ---------------------------------------------------------------- 让原版工具提示/产量在「纸条机器」上安全
 
         /// <summary>
@@ -581,7 +625,7 @@ namespace TraitsProbablyFun
                 seed = seed,
                 hydroponic = machine,
                 output = output,
-                modules = new List<GameItem>(),
+                modules = HydroQuestion.CollectModules(),   // 2026-12-30：基础模组舱 + 电子元件的 1×5 模组槽位里的原版作物修改模组
                 health = HydroponicHelper.GetHealthPercent(seed),
                 harvestCount = Math.Max(1, HydroponicHelper.GetHarvestCount(seed)),
             };
