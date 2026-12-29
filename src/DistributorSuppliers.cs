@@ -659,6 +659,22 @@ namespace TraitsProbablyFun
 
         private static Dialogue CartelPhoneDialog(StorePhoneClient client)
         {
+            // 2026-12-29 玩家 Repulse：「卡特尔接头人和废料拆解工的CD失效了，冷却中也可以叫」。
+            //   卡特尔走的是这条独立对话，没经过 MakeOrderDialog 的冷却闸 → 补上（与其它供货商同口径）：
+            //   Cooldown 只放"还在忙…过 N 天再打"的单句，不挂下单选项；NotResponding 保留无应答。
+            string who = client != null ? client.GetLocalizedDisplayName() : "???";
+            var pstate = client != null ? client.phoneState : StorePhoneClient.PhoneState.Regular;
+            if (pstate == StorePhoneClient.PhoneState.Cooldown)
+            {
+                int left = 0;
+                try { left = Math.Max(0, client.currentCooldown); } catch { }
+                var cd = new Dialogue().SetText(who, Txt.Fmt(Txt.Get("dsp_supplier_cooldown"), left));
+                cd.SetEndAction(delegate { try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { } });
+                return cd;
+            }
+            if (pstate == StorePhoneClient.PhoneState.NotResponding)
+                return new Dialogue().SetText(who, Txt.Get("dsp_supplier_no_answer"));
+
             // owner 2026-12-09：「13区卡特尔**首次登场**对话」——这三句只在第一次打通时说，
             //   之后就只留「下单」那一句（否则每次订货都要听一遍三句开场白）。
             bool firstTime = !ModData.GetBool(CartelIntroSeenKey, false);

@@ -47,7 +47,11 @@ namespace TraitsProbablyFun
         {
             if (!Active || src == null || tgt == null) return false;
             if (ReferenceEquals(src, tgt)) return false;
-            if (src.parentInventory == null || !ReferenceEquals(src.parentInventory, tgt.parentInventory)) return false;
+            if (src.parentInventory == null) return false;
+            // 2026-12-29 玩家 Waaaaagh：「翻新的洗涤剂没法使用」。
+            //   旧判据要求 src/tgt 在同一个库存——和 0.9.1018 造赝师「无法对鉴定物品改造」同一个坑：
+            //   洗涤剂在玩家物品栏 invElement，鉴定/待售物品在前柜 frontInvinvElement 等其它容器，
+            //   两个 GameGridInventory 不同 → CanUse 恒 false，拖上去没反应。只保留「源必须有宿主」。
             string id = src.identifier;
             if (id == ShampooId)
                 return HasShabby(tgt) || IsDamagedCassette(tgt)
@@ -141,7 +145,7 @@ namespace TraitsProbablyFun
                 return true;   // 拖了但不消耗
             }
 
-            ConsumeOne(tgt.parentInventory, src);
+            ConsumeOne(src.parentInventory, src);   // 2026-12-29：跨容器拖拽后必须从洗涤剂自己的宿主扣，不能记到目标物所在格子
             DiagSwitch.Log(Plugin.LogTag + " 翻新：洗涤剂 洗掉了 " + tgt.name);
             return true;
         }
@@ -192,7 +196,7 @@ namespace TraitsProbablyFun
                         try { InsCigaretteHelper.SetGenuine(tgt); } catch { }
                         try { ClearCigIssues(tgt); } catch { }
                         try { f.SetConditions(ItemConditionList.CreateGenuineCigarette(), ItemConditionList.CreateGenuineCigarette()); f.isFeatureMatch = true; } catch { }
-                        ConsumeOne(tgt.parentInventory, src);
+                        ConsumeOne(src.parentInventory, src);   // 2026-12-29：跨容器拖拽后必须从洗涤剂自己的宿主扣，不能记到目标物所在格子
                         DiagSwitch.Log(Plugin.LogTag + " 翻新：标记笔 把赝品烟 改成 正品");
                         return true;
                     }
@@ -222,7 +226,7 @@ namespace TraitsProbablyFun
                     {
                         try { InsInjectorHelper.SetGenuine(tgt); } catch { }
                         try { f.SetConditions(ItemConditionList.CreateGenuineInjector(), ItemConditionList.CreateGenuineInjector()); f.isFeatureMatch = true; } catch { }
-                        ConsumeOne(tgt.parentInventory, src);
+                        ConsumeOne(src.parentInventory, src);   // 2026-12-29：跨容器拖拽后必须从洗涤剂自己的宿主扣，不能记到目标物所在格子
                         DiagSwitch.Log(Plugin.LogTag + " 翻新：标记笔 把免疫宁 改成 正品（" + cid + "）");
                         return true;
                     }

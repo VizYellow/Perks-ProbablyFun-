@@ -267,6 +267,22 @@ namespace TraitsProbablyFun
             var d = new Dialogue();
             string who = client != null ? client.GetLocalizedDisplayName() : "???";
 
+            // 2026-12-29 玩家 Repulse：「卡特尔接头人和废料拆解工的CD失效了，冷却中也可以叫」。
+            //   职业电话的 BuildDialog 从来没有检查 phoneState（原版 PhoneUIManager 也不拦 Cooldown），
+            //   所以冷却中依然显示下单选项。这里按原版「对话工厂自己表达冷却」的惯例补上：
+            //   Cooldown → 只给一句"还在忙，过 {0} 天再打"；NotResponding → 无应答。
+            var pstate = client != null ? client.phoneState : StorePhoneClient.PhoneState.Regular;
+            if (pstate == StorePhoneClient.PhoneState.Cooldown)
+            {
+                int left = 0;
+                try { left = Math.Max(0, client.currentCooldown); } catch { }
+                var cd = new Dialogue().SetText(who, Txt.Fmt(Txt.Get("dsp_supplier_cooldown"), left));
+                cd.SetEndAction(delegate { try { PhoneUIManager.Instance.OnPhoneDialogEnd(); } catch { } });
+                return cd;
+            }
+            if (pstate == StorePhoneClient.PhoneState.NotResponding)
+                return new Dialogue().SetText(who, Txt.Get("dsp_supplier_no_answer"));
+
             var yes = new Dialogue().SetText("PLAYER", Txt.Get("dsp_job_phone_order"));
             var ready = new Dialogue().SetText(who, Txt.Get("dsp_job_phone_ready"));
             ready.SetEndAction(delegate
