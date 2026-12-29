@@ -19,7 +19,7 @@ namespace TraitsProbablyFun
     ///   RETIRED_CHEMIST         退休化学家      → shadyFarmer           可疑的农场主
     ///   AQUACULTURE             水产养殖        → retired_aquafarmer    退休水产养殖户
     ///   AQUACULTURE_II          水产养殖 II     → 不给（owner 明确）
-    ///   RUINED_MACHINE_UNLOCK   废弃机器拆解    → machine_scrapper      废料拆解工
+    ///   RUINED_MACHINE_UNLOCK   废弃机器拆解    → rm_scav（原版灯牌访客；2026-12-29 owner 改：带废弃机器，按等级） 废料拆解工
     ///   WINEMAKER               退休酿酒师      → retired_winemaker     退休酿酒师
     ///   WATER_TRADER            水资源交易      → retired_water_merchant 退休水商（2026-12-21 owner 改回）
     ///   HYPERTECH_SMUGGLER / PLANT_DNA          → 不给（owner：不是职业）
@@ -58,7 +58,13 @@ namespace TraitsProbablyFun
             NewRow("RETIRED_GUNSMITH",      "name_retired_gunsmith",   "retired_gunsmith",   "退休枪匠"),
             NewRow("RETIRED_CHEMIST",       "name_shady_farmer",       "shadyFarmer",        "可疑的农场主"),
             NewRow("AQUACULTURE",           "name_retired_aquafarmer", "retired_aquafarmer", "退休水产养殖户"),
-            NewRow("RUINED_MACHINE_UNLOCK", "name_scrapper",           "machine_scrapper",   "废料拆解工"),
+            // 2026-12-29 owner：电话叫来的「废料拆解工」应像原版「废料回收灯牌」（sign_ruined_machine）招来的
+            //   rm_scav 一样携带废弃机器，并随废料回收等级提高（RUINED_MACHINE1/2/3）按原版 RM_SCAV_MACHINES 给货。
+            //   旧映射 machine_scrapper → StoreClientList.CreateScrapper 带的是 broken_alarm/broken_furnace/
+            //   broken_moisture_farm（熔炉等），对废料拆解没用，owner 报 bug。改成 rm_scav →
+            //   StoreClientList.CreateRuinedMachineScav（原版按 NetworkUpgrade.GetRuinedMachineTier() 给
+            //   ruined_machine_small/medium/large：I=2小；II=1小1中；III=1小1中1大）。
+            NewRow("RUINED_MACHINE_UNLOCK", "name_scrapper",           "rm_scav",            "废料拆解工"),
             NewRow("WINEMAKER",             "name_retired_winemaker",  "retired_winemaker",  "退休酿酒师"),
             // 2026-12-21 owner 改回「退休水商」：原版 `StoreClientListSpec.CreateRetiredWaterMerchant`
             //   的 identifier 是 retired_water_merchant，显示名键 name_retired_water_merchant，
