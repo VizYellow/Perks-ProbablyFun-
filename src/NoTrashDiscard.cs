@@ -23,8 +23,9 @@ namespace TraitsProbablyFun
     {
         internal const string TitleKey = "dsp_no_trash_discard";
         internal const string Role = "trash_discard";
-        internal const int Cols = 6;   // 2026-12-28 owner：右侧栏 5 → 6 列（不要再自动加高/加宽）
-        internal const int RowsLess = 2;
+        // 2026-12-29 owner：「边栏改为放到下侧。和走私垃圾桶本体的宽度一样宽，也就是会随着垃圾桶升级而变宽，然后行数是6行。」
+        //   下方「丢弃&交易」格：列数 = 主桶格当前列数（10 默认 / 17 垃圾桶扩容后），行数固定 6。
+        internal const int DiscardRows = 6;
         // 2026-12-28 玩家「消防酸」反馈：「走私垃圾桶」的交易区域太小了，交易项目多了换出来的物品会直接卡掉。
         //   · 0.9.1024 owner 定稿：「不要让这玩意加高加宽，别搞。再多加一列。」——
         //     右侧格固定 6 列 ×（主格行数−2），**不再**按需加高/加宽，也不读写旧的扩容 ModData 键；
@@ -130,46 +131,52 @@ namespace TraitsProbablyFun
                             }
                         }
                     }
-                    // 2026-12-25 / 2026-12-28 owner：
-                    //   主格被别的 mod（小窝 Reborn「精工扩舱」）或原版 TRASHCAN_UPGRADE 改大后，右格跟随主格高度；
-                    //   右格始终是固定公式 6 列 × max(1, 主格行数−2)，**不按需加高/加宽**。
-                    //   老存档（0.9.1023 的 5 列 / 曾按需撑大的右格）遇到新公式时按 FixedRowsKey 只回正一次：
-                    //   SetShape 会把右格里已有物品按新格重排（放不下的由交付溢出兜底接住）。
-                    //   · 绝不动主格 orig：这里只读 orig.inventoryShape.height，从不 SetShape 主格。
+                    // 2026-12-29：旧档是 Horizontal 侧边栏 → 迁成 Vertical 下方栏（保留原格与丢弃格实例，物品不动）。
+                    var root = win.childElement as MachineryStack;
+                    if (root != null && !root.vertical)
+                    {
+                        try
+                        {
+                            var oldEls = new List<PixelElement>(root.elements);
+                            win.Detach();
+                            var vstack = MachineryStack.Vertical();
+                            for (int i = 0; i < oldEls.Count; i++)
+                            {
+                                var el = oldEls[i];
+                                if (el == null) continue;
+                                try { root.Detach(el); } catch { }
+                                vstack.Add(el);
+                            }
+                            win.Attach(vstack);
+                            DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃&交易」栏已从右侧迁移到垃圾桶本体下方");
+                        }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：迁移下方栏失败 " + e.Message); }
+                    }
                     if (found != null && found.inventoryShape != null && orig.inventoryShape != null)
                     {
-                        // 2026-12-28 owner：「不要把右侧格加高加宽。再多加一列。」——尺寸只用固定公式
-                        //   6 列 × max(1, 主格行数−2)；老存档的 5 列 / 曾被按需撑大的右格按新公式回正一次
-                        //   （记 FixedRowsKey，只做一次；之后别的 mod 再扩大的格子不再回缩）。
-                        int wantH = FixedRows(orig.inventoryShape.height);
-                        int wantW = Cols;
+                        // 尺寸：列 = 主桶格当前列数（随 TRASHCAN_UPGRADE 10→17 变宽），行 = 固定 6 行。
+                        int wantW = Math.Max(1, orig.inventoryShape.width);
+                        int wantH = DiscardRows;
                         int oldH0 = found.inventoryShape.height;
                         int oldW0 = found.inventoryShape.width;
-                        bool legacy = IsLegacyGrown();
-                        bool needH = oldH0 < wantH || (legacy && oldH0 > wantH);
-                        bool needW = oldW0 < wantW || (legacy && oldW0 > wantW);
-                        if (needH || needW)
+                        if (oldH0 != wantH || oldW0 != wantW)
                         {
-                            int oldH = oldH0;
-                            int oldW = oldW0;
-                            int w = legacy ? wantW : Math.Max(wantW, oldW);   // 只有老 eXpand 存档才允许缩回
-                            int h2 = legacy ? wantH : Math.Max(wantH, oldH);
                             try
                             {
-                                found.SetShape(w, h2);
+                                found.SetShape(wantW, wantH);
                                 // 同原版 UpgradeFixtureGrid 的做法：SetShape 后要让父级面板 / 窗口重新排版。
                                 try { win.Validate(); }
                                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：调整「丢弃」格后窗口重新排版失败 " + e.Message); }
-                                if (legacy) { ReflowOutOfBounds(found, w, h2, orig, win); MarkFixed(); }
-                                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃&交易」格从 " + oldW + "×" + oldH
-                                          + " 改为 " + w + "×" + h2 + "（固定 6 列 × 主格行数−2，不再按需加高/加宽）");
+                                // 缩小时可能把物品落在新形状之外：挪去玩家主物品栏/主暗格（不销毁）。
+                                ReflowOutOfBounds(found, wantW, wantH, orig, win);
+                                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃&交易」格从 " + oldW0 + "×" + oldH0
+                                          + " 改为 " + wantW + "×" + wantH + "（下方，与主桶同宽，固定 " + DiscardRows + " 行）");
                             }
                             catch (Exception e)
                             {
                                 Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：调整「丢弃」格尺寸失败 " + e.Message);
                             }
                         }
-                        else if (legacy) MarkFixed();
                     }
                     _discard = found;
                     _owner = can;
@@ -178,18 +185,18 @@ namespace TraitsProbablyFun
                 }
 
                 win.Detach();
-                int h = FixedRows(orig.inventoryShape.height);
-                int w0 = Cols;
-                var dg = new GameGridInventory(w0, h);
+                int w0 = Math.Max(1, orig.inventoryShape.width);
+                int h0 = DiscardRows;
+                var dg = new GameGridInventory(w0, h0);
                 try { ContainerHelper.AllowOnlyTaggedItem(dg, "IS_OWNED_TAG"); } catch { }
                 var panel = MachineHelper.Panel(Txt.Get(TitleKey), dg, Role);   // 原版面板：内容自动包 MachineryIntake
-                var stack = MachineryStack.Horizontal();
+                var stack = MachineryStack.Vertical();                           // 2026-12-29 owner：栏放到垃圾桶本体下方
                 stack.Add(new MachineryIntake(orig));
                 stack.Add(panel);
                 win.Attach(stack);
                 _discard = dg;
                 _owner = can;
-                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃」格已建好（" + w0 + "×" + h + "，在垃圾桶原格右侧）");
+                DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：「丢弃」格已建好（" + w0 + "×" + h0 + "，在垃圾桶原格下方，与主桶同宽）");
                 RestoreMovedAfterLoad();
             }
             catch (Exception e)
@@ -346,10 +353,7 @@ namespace TraitsProbablyFun
         //      左主暗格只是最后兜底；后柜/柜台/展示柜会被顾客议价或买走，地面 afterhourInventory
         //      回店会被清，隐藏格是藏违禁品用的、不往里塞）；都满才留在 itemsBuffer 里等下一晚重试（绝不 Destroy）。
         // 固定几何：6 列 × max(1, 主格行数−2)，由主格行数唯一决定；与主格默认 10 行时为 6×8=48 格。
-        private static int FixedRows(int mainHeight)
-        {
-            return Math.Max(1, mainHeight - RowsLess);
-        }
+        // 2026-12-29：固定行数 6（DiscardRows）；列数跟主桶宽度走（见 Ensure）。
 
         /// <summary>老存档是否还是 0.9.1023 的「按需扩容」版本（需一次性回正到固定尺寸）。</summary>
         private static bool IsLegacyGrown()
@@ -360,6 +364,37 @@ namespace TraitsProbablyFun
         private static void MarkFixed()
         {
             try { ModData.SetInt(FixedRowsKey, 1); } catch { }
+        }
+
+        /// <summary>2026-12-29：原版垃圾桶扩容（TRASHCAN_UPGRADE，10→17 列）后立刻把下方「丢弃&交易」格同步拉宽到同宽。</summary>
+        [HarmonyPatch(typeof(EmporiumEntry), nameof(EmporiumEntry.UpgradeTrashcan))]
+        internal static class UpgradeTrashcanResizeDiscardPatch
+        {
+            private static void Postfix()
+            {
+                try
+                {
+                    // 原版 UpgradeFixtureGrid 要求 `contentWindow.child is GameGridInventory`；我们把 child 包成
+                    // MachineryStack 后这个条件恒 false → 原版扩容不会生效，主桶永远停在 10 列。
+                    // 所以这里按原版同款尺寸（17×10）亲自把主桶格扩宽，再 Ensure() 把下方丢弃栏同步到同宽。
+                    var entry = EmporiumEntry.Instance;
+                    var orig = TrashInv.Live(entry) as GameGridInventory;
+                    if (orig != null && orig.inventoryShape != null && orig.inventoryShape.width < 17)
+                    {
+                        try
+                        {
+                            orig.SetShape(17, 10);
+                            orig.Validate();
+                            if (entry.trashcan != null && entry.trashcan.contentWindow != null)
+                                entry.trashcan.contentWindow.Validate();
+                            DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：TRASHCAN_UPGRADE 生效 → 主桶格扩到 17×10（原版 UpgradeFixtureGrid 因 child 被包成 MachineryStack 而跳过）");
+                        }
+                        catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：主桶格扩容失败 " + e.Message); }
+                    }
+                    Ensure();
+                }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：扩容后同步下方栏失败 " + e.Message); }
+            }
         }
 
         /// <summary>
