@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -93,13 +94,49 @@ namespace TraitsProbablyFun
             private static void Postfix() { MarkDrank("麻醉品"); }
         }
 
+        /// <summary>
+        /// 兜底：直接盯「物品真的被消耗掉」的 GameItem.ActivateSlotItem。原版所有药品/酒都由自己的
+        /// onActivateSlotItemFunc 处理，正常会经过 HealthData.ConsumeNarcotic/ConsumeAlcohol；这里再按
+        /// 物品标签与份数变化兜一层，防止某些路径（其它 mod 改写激活、特殊药）绕过 HealthData 导致漏记。
+        /// </summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.ActivateSlotItem))]
+        internal static class ConsumeActivatePatch
+        {
+            private static void Prefix(GameItem __instance, out int __state)
+            {
+                __state = -1;
+                try
+                {
+                    if (!Active || __instance == null) return;
+                    if (!__instance.IsTag("NARCOTIC_VALUE") && !__instance.IsTag("ALCOHOL_VALUE")) return;
+                    __state = __instance.unitCount;
+                }
+                catch { __state = -1; }
+            }
+
+            private static void Postfix(GameItem __instance, int __state)
+            {
+                if (__state < 0) return;
+                try
+                {
+                    bool consumed = __instance == null || __instance.parentInventory == null || __instance.unitCount < __state;
+                    if (!consumed) return;
+                    MarkDrank(__instance != null && __instance.IsTag("ALCOHOL_VALUE") ? "酒精" : "麻醉品");
+                }
+                catch { }
+            }
+        }
+
         private static void MarkDrank(string what)
         {
             try
             {
                 if (!Active) return;
                 if (!ModData.GetBool(DrankKey, false))
-                    DiagSwitch.Log(Plugin.LogTag + " 狂战士：服用了" + what + "，今晚过夜后会在随机夜间地点醒来");
+                {
+                    // 2026-12-29 玩家反馈「连磕14天梦尘每天还是在店里」：保留一条常开日志，便于核对服用是否被记到。
+                    Debug.Log(Plugin.LogTag + " 狂战士：服用了" + what + "，今晚过夜后会在随机夜间地点醒来");
+                }
                 ModData.SetBool(DrankKey, true);
             }
             catch (Exception e)
@@ -163,17 +200,20 @@ namespace TraitsProbablyFun
             AfterhourLocation picked = PickRandomLocation();
             if (picked == null)
             {
-                DiagSwitch.Log(Plugin.LogTag + " 狂战士：昨晚醉倒，但当前没有可用的夜间地点，照常在店里醒来");
+                Debug.Log(Plugin.LogTag + " 狂战士：昨晚醉倒，但当前没有可用的夜间地点，照常在店里醒来");
                 return;
             }
 
             string title = SafeTitle(picked);
             ModData.Set(WakeLocKey, picked.Id);
             ModData.SetInt(WakeDayKey, Today);
+            _morningDismissed = false;
 
             try { store.AddNightLog(Txt.Fmt("dsp_berserker_wake_log", title)); } catch { }
 
-            DiagSwitch.Log(Plugin.LogTag + " 狂战士：昨晚醉倒，今早在 '" + picked.Id + "'（" + title + "）醒来");
+            Debug.Log(Plugin.LogTag + " 狂战士：昨晚醉倒，今早将在 '" + picked.Id + "'（" + title + "）醒来（已登记）");
+            // 2026-12-29：不再只依赖 HideUI 那一下——协程兜底：等早报窗口真正关闭后再 Travel，失败持续重试。
+            try { DspRunner.Run(EnsureWakeAfterMorning()); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 狂战士：启动醒来兜底协程失败 " + e.Message); }
         }
 
         /// <summary>当前可去的夜间地点：已解锁（IsDiscovered 已含「被特质禁掉」判定）且未被事件关闭。</summary>
@@ -224,60 +264,127 @@ namespace TraitsProbablyFun
 
         // ------------------------------------------------------------ 点掉早报 → 到那个地点醒来
 
+        private static bool _morningDismissed;
+
         [HarmonyPatch(typeof(StartOfDayUIManager), nameof(StartOfDayUIManager.HideUI))]
         internal static class HideUIPatch
         {
             private static void Postfix()
             {
-                try { WakeUpAtLocation(); }
+                try
+                {
+                    _morningDismissed = true;
+                    // 早报按钮点了：立即尝试一次（Travel 被挡住时由协程继续重试，不再清掉待醒地点）
+                    TryTravelNow("早报按钮");
+                }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 狂战士：醒来传送失败 " + e.Message); }
             }
         }
 
-        private static void WakeUpAtLocation()
+        /// <summary>
+        /// 兜底协程：每天登记待醒地点后启动。等早报面板曾经出现又关闭（或 HideUI 被调用）再 Travel；
+        /// map 暂时不可用 / 正在转场 / Travel 没被接受 → 每帧重试，直到成功或过了当天。这样即使
+        /// HideUI 的 Postfix 没跑（早报被别的路径关掉）、或 Travel 当时恰好被 inTransit 挡住，也不会静默留在店里。
+        /// </summary>
+        private static IEnumerator EnsureWakeAfterMorning()
         {
-            string id = ModData.Get(WakeLocKey, "");
-            if (string.IsNullOrEmpty(id)) return;
-            ModData.Set(WakeLocKey, "");
-
-            if (!Active) return;
-            if (ModData.GetInt(WakeDayKey, int.MinValue) != Today) return;   // 不是今早选的地点
-
-            var map = MapUIManager.Instance;
-            if (map == null || map.IsInTransit) return;
-
-            AfterhourLocation loc = null;
-            try { loc = AfterhourLocation.Get(id); } catch { }
-            if (loc == null)
+            bool sawMorningOpen = false;
+            int frames = 0;
+            while (true)
             {
-                Debug.LogWarning(Plugin.LogTag + " 狂战士：待醒地点 '" + id + "' 已不存在，留在店里");
-                return;
-            }
+                frames++;
+                string id = "";
+                try { id = ModData.Get(WakeLocKey, ""); } catch { }
+                if (string.IsNullOrEmpty(id)) yield break;                     // 已消费或已被清掉
+                if (!Active) { try { ModData.Set(WakeLocKey, ""); } catch { } yield break; }
+                int day = Today;
+                if (ModData.GetInt(WakeDayKey, int.MinValue) != day) yield break;   // 过了那天
 
-            bool ok = false;
-            try { ok = loc.IsDiscovered() && loc.IsAvailable(); } catch { }
-            if (!ok)
-            {
-                DiagSwitch.Log(Plugin.LogTag + " 狂战士：待醒地点 '" + id + "' 此刻不可用，留在店里");
-                return;
-            }
+                bool open = false;
+                try
+                {
+                    var ui = StartOfDayUIManager.Instance;
+                    open = ui != null && ui.UIPanel != null && ui.UIPanel.activeInHierarchy;
+                }
+                catch { }
 
-            // 记录 Travel 前的「昨晚是否主动外出」状态，到达后还原（见 RestoreOutingFlags）。
-            bool prevWent = false;
-            int prevDay = -1;
+                if (open) sawMorningOpen = true;
+
+                // 早报已经关闭（HideUI 触发，或其它的面板关闭路径），或兜底：等了 60 秒早报一直没出现。
+                bool ready = _morningDismissed || (sawMorningOpen && !open) || (!sawMorningOpen && frames > 1800);
+                if (ready && !open)
+                {
+                    if (TryTravelNow("早报关闭")) yield break;                 // 成功或已失效
+                }
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// 尝试把待醒地点兑现为真正的 Travel。返回 true = 已处理完（成功 / 地点失效 / 特质不在了），
+        /// false = 暂时不能走（map 忙或在转场），调用方稍后重试。
+        /// 旧实现先清 WakeLocKey 再 Travel 且不检查 Travel 是否接受，inTransit / loc 不可用时会静默留在店里。
+        /// </summary>
+        private static bool TryTravelNow(string reason)
+        {
             try
             {
-                var hd = PlayerStore.Instance != null ? PlayerStore.Instance.healthData : null;
-                if (hd != null) prevWent = hd.wentToAfterhoursLastNight;
-                prevDay = PlayerStore.Instance.lastAfterhourOutingDay;
+                string id = ModData.Get(WakeLocKey, "");
+                if (string.IsNullOrEmpty(id)) return true;
+                if (!Active) { ModData.Set(WakeLocKey, ""); return true; }
+                if (ModData.GetInt(WakeDayKey, int.MinValue) != Today) return true;
+
+                var map = MapUIManager.Instance;
+                if (map == null || map.IsInTransit) return false;
+
+                AfterhourLocation loc = null;
+                try { loc = AfterhourLocation.Get(id); } catch { }
+                if (loc == null)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 狂战士：待醒地点 '" + id + "' 已不存在，留在店里");
+                    ModData.Set(WakeLocKey, "");
+                    return true;
+                }
+
+                bool ok = false;
+                try { ok = loc.IsDiscovered() && loc.IsAvailable(); } catch { }
+                if (!ok)
+                {
+                    Debug.Log(Plugin.LogTag + " 狂战士：待醒地点 '" + id + "' 此刻不可用，留在店里");
+                    ModData.Set(WakeLocKey, "");
+                    return true;
+                }
+
+                bool prevWent = false;
+                int prevDay = -1;
+                try
+                {
+                    var hd = PlayerStore.Instance != null ? PlayerStore.Instance.healthData : null;
+                    if (hd != null) prevWent = hd.wentToAfterhoursLastNight;
+                    prevDay = PlayerStore.Instance.lastAfterhourOutingDay;
+                }
+                catch { }
+
+                ModData.Set(WakeLocKey, "");          // 先消费，防止重复触发
+                Debug.Log(Plugin.LogTag + " 狂战士：今早在 '" + id + "' 醒来 → Travel（" + reason + "）");
+                map.Travel(loc);
+
+                if (map.IsInTransit)
+                {
+                    try { DspRunner.Run(RestoreOutingFlags(loc, prevWent, prevDay)); }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 狂战士：还原外出标记失败 " + e.Message); }
+                    return true;
+                }
+
+                // Travel 拒绝了（例如 inTransit 被别处抢先置位）：放回待醒地点，下一帧再试。
+                ModData.Set(WakeLocKey, id);
+                return false;
             }
-            catch { }
-
-            DiagSwitch.Log(Plugin.LogTag + " 狂战士：今早在 '" + id + "' 醒来（Travel）");
-            map.Travel(loc);
-
-            try { DspRunner.Run(RestoreOutingFlags(loc, prevWent, prevDay)); }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 狂战士：还原外出标记失败 " + e.Message); }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 狂战士：醒来 Travel 尝试异常 " + e.Message);
+                return false;
+            }
         }
 
         /// <summary>
