@@ -205,6 +205,83 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ---------------------------------------------------------------- 2026-12-30 原版设置「将报纸送入垃圾桶」× 走私垃圾桶
+        // 反馈：设置开启后晨报被放进「暗格部分」（主桶 10×10 走私暗格），而不是下方「丢弃&交易」栏。
+        // 根因：原版 `StoreShutterButton.OnShutterDoorOpenMorning` 取 `trashcan.contentWindow.child as GameInventory`；
+        //   PixelWindow.child = ChildStorage()[0]，而我们的 MachineryStack 第一个元素是 MachineryIntake(原主格)，
+        //   所以拿到的是主暗格（还会被 IsKeptInTrash 永久保留、夜间清洁不清理）。
+        // 修：仅当 [走私垃圾桶生效] 且 [原版 NewspapersToTrash 设置开启] 且 [原本有晨报] 时：
+        //   Prefix 临时把 isNewspaperUnlocked 置 false 让原版报纸块跳过（升华在 Finalizer/Postfix 还原），
+        //   Postfix（Priority.High，先于报亭盖章 Postfix）把清晨这一份报纸送进丢弃格；放不下才照原版兜底走去柜台。
+        //   没有开该设置时完全不干预（原版报纸照常去柜台）。`Grid` 未就绪时先 Ensure()。
+        [HarmonyPatch(typeof(StoreShutterButton), nameof(StoreShutterButton.OnShutterDoorOpenMorning))]
+        internal static class MorningNewspaperToDiscardPatch
+        {
+            private static void Prefix(ref int __state)
+            {
+                __state = 0;
+                try
+                {
+                    if (!Active) return;
+                    var store = PlayerStore.Instance;
+                    var entry = EmporiumEntry.Instance;
+                    if (store == null || entry == null || entry.trashcan == null) return;
+                    if (!store.isNewspaperUnlocked || StartingPerk.IsUnsubscribed()) return;
+                    if (!EmporiumOption.NewspaperToTrash) return;
+                    var dg = Grid;
+                    if (dg == null) { try { Ensure(); } catch { } dg = Grid; }
+                    if (dg == null) return;                      // 丢弃格没准备好：不拦原版
+                    store.isNewspaperUnlocked = false;            // 让原版报纸块本轮跳过
+                    __state = 1;
+                }
+                catch { __state = 0; }
+            }
+
+            [HarmonyPriority(Priority.High)]
+            private static void Postfix(int __state)
+            {
+                if (__state != 1) return;
+                try { if (PlayerStore.Instance != null) PlayerStore.Instance.isNewspaperUnlocked = true; } catch { }
+                DeliverNewspaperToDiscard();
+            }
+
+            private static void Finalizer(int __state)
+            {
+                if (__state != 1) return;
+                try { if (PlayerStore.Instance != null) PlayerStore.Instance.isNewspaperUnlocked = true; } catch { }
+            }
+        }
+
+        /// <summary>把清晨这一份报纸放进下方「丢弃&交易」格；放不下（或丢弃格意外消失）才照原版兜底放柜台。</summary>
+        private static void DeliverNewspaperToDiscard()
+        {
+            try
+            {
+                var dg = Grid;
+                if (dg == null) { try { Ensure(); } catch { } dg = Grid; }
+                GameItem paper = null;
+                try { paper = DirectoryMaster.Item("newspaper"); } catch { }
+                if (paper != null && dg != null)
+                {
+                    try { GeneralHelper.SetItemOwned(paper, true); } catch { }
+                    int placed = 0;
+                    try { placed = GraphUtils.TryAcceptAll(dg, paper); } catch { placed = 0; }
+                    if (placed > 0)
+                    {
+                        DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：晨报按原版设置送入下方「丢弃&交易」格（不再进主暗格）");
+                        return;
+                    }
+                    try { GraphUtils.DestroyIfUnplaced(paper); } catch { }
+                }
+                // 丢弃格已满/不可用：照原版兜底放柜台（原版报道是 owned 放柜台）
+                try { PlayerStore.Instance?.AddDirectSellingItemToTable("newspaper", isOwend: true); } catch { }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 走私垃圾桶：晨报送入丢弃格失败 " + e.Message);
+            }
+        }
+
         /// <summary>拿当前的「丢弃」格（静态引用没有就现查窗口里非原格的那张）。</summary>
         private static GameGridInventory Resolve()
         {
