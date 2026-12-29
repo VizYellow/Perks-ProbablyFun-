@@ -418,32 +418,18 @@ namespace TraitsProbablyFun
                     bool needPaper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
                     bool needJackie = StartingOptions.Has(StartingOptions.PerkJackieChan);   // 成龙：垃圾拼合
                     bool needHydro = NeedHydroRow();                                         // 水培（选了水培特质才有这一行；显示时还
-                    // 垃圾管道：倾倒 —— **只在右键垃圾桶这一个实体时出现**（owner 2026-12-14 指正：绑定到实体）
-                    bool needDump = TrashChute.Active && TrashChute.IsTrashcanItem(CurrentItem(__instance));
+                    // 2026-12-29 修复「垃圾桶 + 垃圾管道却没有倾倒键」：
+                    //   「倾倒」行必须和别的扩展行一样按「特质在身」就建进网格（默认隐藏），不能按当前
+                    //   右键物品决定是否建行。旧代码 needDump 要求 CurrentItem 已是垃圾桶，但本函数挂在
+                    //   OnEventInit（菜单初始化，此时 currentItem 还是 null）→ 初始菜单根本不建 DumpButton；
+                    //   之后只能靠缺行补挂碰运气（又受 StoreNotOpen / 2 秒节流 / 上次右键物品影响）。
+                    //   显示与否由 ApplyAllRows 的 IsTrashcanItem(item) 决定：只在右键垃圾桶时显示。
+                    bool needDump = TrashChute.Active;
 
                     // ⚠ 2026-12-14 玩家「牢大」：「垃圾桶没有倾倒键」。这条是最常见的误判来源：
                     //   特质在身、但**右键的对象不是垃圾桶本身**（例如右键箱子里的一件垃圾、或别的 mod
                     //   换掉了垃圾桶实体），倾倒行就按设计不出现。打一条真警告把现场 id 记下来，
                     //   这样“到底是没特质 / 右键错了东西 / 格子不够”能一眼分清（每会话只报一次）。
-                    if (TrashChute.Active && !needDump)
-                    {
-                        var cur = CurrentItem(__instance);
-                        if (_dumpTargetWarned.Add("dump-target"))
-                        {
-                            string trashId = "?";
-                            try
-                            {
-                                var ent = EmporiumEntry.Instance;
-                                if (ent != null && ent.trashcan != null) trashId = ent.trashcan.identifier;
-                            }
-                            catch { }
-                            Debug.LogWarning(Plugin.LogTag + " 垃圾管道：特质在身，但这次右键的物品不是垃圾桶实体（id="
-                                             + (cur != null && !string.IsNullOrEmpty(cur.identifier) ? cur.identifier : "null")
-                                             + "）；垃圾桶实体的 id 是 " + trashId
-                                             + " → 倾倒行不会出现（这是设计：只绑垃圾桶实体）");
-                        }
-                    }
-
                     int extraRows = 0;
                     if (needShare) extraRows++;
                     if (needSnack) extraRows++;
@@ -1297,7 +1283,7 @@ namespace TraitsProbablyFun
                 bool alms = StartingOptions.Has(StartingOptions.PerkParishPriest);
                 bool donor = false;   // 献血/兑换已移到配给站窗口（owner 2026-11-22）
                 bool paper = StartingOptions.Has(StartingOptions.PerkNewspaperStand);
-                AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName, Txt.Get("dsp_trash_dump_menu"), TrashChute.Active && TrashChute.IsTrashcanItem(CurrentItem(__instance)), color);
+                AttachOne(grid, ref TrashChute.DumpButton, TrashChute.DumpButtonName, Txt.Get("dsp_trash_dump_menu"), TrashChute.Active, color);
                 AttachOne(grid, ref _shareButton, ButtonName, Txt.Get("dsp_share_cigarette_menu"), share, color);
                 AttachOne(grid, ref SnackAddiction.EatButton, SnackAddiction.EatButtonName, Txt.Get(SnackAddiction.ButtonTextKey), snack, color);
                 AttachOne(grid, ref Vampire.MeatButton, Vampire.MeatButtonName, Txt.Get(Vampire.MeatTextKey), vampire, color);
@@ -1411,9 +1397,8 @@ namespace TraitsProbablyFun
                 //   右键任何**非垃圾桶**的东西时都会判「缺行」，而补挂又因为 need=false 不挂
                 //   ⇒ 永远缺行 ⇒ `_repairFailed` 被误封 ⇒ 之后真被别的 mod 顶掉也不修。
                 //   所以这里同样要求「当前物品是垃圾桶」（当前物品从缓存取，见 _lastDiagItem 一带）。
-                if (TrashChute.Active
-                    && TrashChute.IsTrashcanItem(CachedCurrentItem())
-                    && !InGrid(grid, TrashChute.DumpButton)) return true;
+                // 2026-12-29：倾倒行改为「特质在身就建」后，缺行判据也按同一口径（不再依赖当前右键物品）。
+                if (TrashChute.Active && !InGrid(grid, TrashChute.DumpButton)) return true;
                 return false;
             }
             catch { return true; }
