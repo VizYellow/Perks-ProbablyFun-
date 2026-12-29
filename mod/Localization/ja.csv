@@ -759,4 +759,4 @@ dsp_parish_priest_thanks_4,"いつもあなたのために祈ります。"
 dsp_parish_priest_thanks_5,"この日々を共に過ごしてくださりありがとうございます。"
 dsp_parish_priest_thanks_6,"神父様、祝福をありがとうございます。"
 dsp_option_ration_water_weight,配給所支店：水の重み
-dsp_option_ration_water_weight_tooltip,配給所支店の配達員が渡す食料の中で水に与える重み（0～100%、既定 30%）。低いほど水が減り食料が増えます。0% = 水なし。
+dsp_option_ration_water_weight_tooltip,配給所支店の配達員が渡す食料の中で水に与える重み（0～100%、既定 10%）。低いほど水が減り食料が増えます。0% = 水なし。

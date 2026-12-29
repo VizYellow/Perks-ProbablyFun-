@@ -752,4 +752,4 @@ dsp_parish_priest_thanks_4,"Vou rezar por você com frequência."
 dsp_parish_priest_thanks_5,"Obrigado por ficar conosco nestes dias."
 dsp_parish_priest_thanks_6,"Padre, obrigado pela sua bênção."
 dsp_option_ration_water_weight,Filial de rações: peso da água
-dsp_option_ration_water_weight_tooltip,Quanto peso a água tem entre a comida do entregador do Filial de rações (0-100%, padrão 30%). Menor = menos água, mais comida; 0% = sem água.
+dsp_option_ration_water_weight_tooltip,Quanto peso a água tem entre a comida do entregador do Filial de rações (0-100%, padrão 10%). Menor = menos água, mais comida; 0% = sem água.

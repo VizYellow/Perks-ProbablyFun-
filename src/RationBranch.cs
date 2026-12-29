@@ -57,10 +57,10 @@ namespace TraitsProbablyFun
         //   其他全是优质水，建议弄个权重可以调整……降低水权重」
         // 旧逻辑：PickForRemain 按价值加权（水价值高 → 权重高），BigPool 均匀随机（水占一半）。
         // 现在给所有「水」条目（灌装瓶装水 + 密封水配给包）的权重乘以这个百分比：
-        //   100% = 旧口径（按价值全额权重）；默认 30% = 明显降低水权重；0% = 完全不抽水（除非只剩水可选）。
+        //   100% = 旧口径（按价值全额权重）；默认 10%（2026-12-29 owner：默认10%）；0% = 完全不抽水（除非只剩水可选）。
         // 设置项在 ModOptions.Register 注册成 0~100 的滑条，存 SaveFiles 全局索引（跨存档生效）。
         internal const string WaterWeightKey = "dsp_ration_water_weight";
-        private const int DefaultWaterWeightPercent = 30;
+        private const int DefaultWaterWeightPercent = 10;
         private static bool _waterWeightLoaded;
         private static int _waterWeightPercent = DefaultWaterWeightPercent;
 

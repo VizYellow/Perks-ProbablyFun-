@@ -759,4 +759,4 @@ dsp_parish_priest_thanks_4,"늘 신부님을 위해 기도하겠습니다."
 dsp_parish_priest_thanks_5,"이런 날들을 함께해 주셔서 감사합니다."
 dsp_parish_priest_thanks_6,"신부님, 축복해 주셔서 감사합니다."
 dsp_option_ration_water_weight,배급소 지점: 물 가중치
-dsp_option_ration_water_weight_tooltip,배급소 지점 배달원이 주는 식량 중 물에 부여하는 가중치(0~100%, 기본 30%). 낮을수록 물이 줄고 식량이 늘어납니다. 0% = 물 없음.
+dsp_option_ration_water_weight_tooltip,배급소 지점 배달원이 주는 식량 중 물에 부여하는 가중치(0~100%, 기본 10%). 낮을수록 물이 줄고 식량이 늘어납니다. 0% = 물 없음.
