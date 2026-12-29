@@ -52,6 +52,65 @@ namespace TraitsProbablyFun
         /// <summary>可选购买档位（owner：50 / 100 / 200 / 500 + 剩余配额档）。</summary>
         private static readonly int[] Amounts = { 50, 100, 200, 500 };
 
+        // ---------------------------------------------------------------- 2026-12-29 owner：水的权重可调
+        // 「配给站分站这个特质里供货员工卖的水的权重太高了，有一次买了400块的物品只有一个吃的，
+        //   其他全是优质水，建议弄个权重可以调整……降低水权重」
+        // 旧逻辑：PickForRemain 按价值加权（水价值高 → 权重高），BigPool 均匀随机（水占一半）。
+        // 现在给所有「水」条目（灌装瓶装水 + 密封水配给包）的权重乘以这个百分比：
+        //   100% = 旧口径（按价值全额权重）；默认 30% = 明显降低水权重；0% = 完全不抽水（除非只剩水可选）。
+        // 设置项在 ModOptions.Register 注册成 0~100 的滑条，存 SaveFiles 全局索引（跨存档生效）。
+        internal const string WaterWeightKey = "dsp_ration_water_weight";
+        private const int DefaultWaterWeightPercent = 30;
+        private static bool _waterWeightLoaded;
+        private static int _waterWeightPercent = DefaultWaterWeightPercent;
+
+        internal static int WaterWeightPercent
+        {
+            get { EnsureWaterWeightLoaded(); return _waterWeightPercent; }
+        }
+
+        private static void EnsureWaterWeightLoaded()
+        {
+            if (_waterWeightLoaded) return;
+            _waterWeightLoaded = true;
+            try
+            {
+                int n;
+                if (int.TryParse(Persist.LoadString(WaterWeightKey, DefaultWaterWeightPercent.ToString()), out n))
+                    _waterWeightPercent = Mathf.Clamp(n, 0, 100);
+                else _waterWeightPercent = DefaultWaterWeightPercent;
+            }
+            catch { _waterWeightPercent = DefaultWaterWeightPercent; }
+        }
+
+        internal static void SetWaterWeightPercent(float percent)
+        {
+            EnsureWaterWeightLoaded();
+            int n = Mathf.Clamp(Mathf.RoundToInt(percent), 0, 100);
+            _waterWeightPercent = n;
+            try { Persist.SaveString(WaterWeightKey, n.ToString()); } catch { }
+            DiagSwitch.Log(Plugin.LogTag + " 配给站分站：水的权重 = " + n + "%");
+        }
+
+        /// <summary>是不是「水」条目（灌装瓶装水或密封水配给包）。</summary>
+        private static bool IsWaterEntry(string entry)
+        {
+            if (string.IsNullOrEmpty(entry)) return false;
+            if (entry.StartsWith(WaterPrefix, StringComparison.Ordinal)) return true;
+            return entry == "water_ration" || entry == "water_ration_small";
+        }
+
+        /// <summary>条目抽取权重：普通条目 = 价值；水条目 = 价值 × 水权重百分比。</summary>
+        private static int EntryWeight(string entry, int value)
+        {
+            if (value <= 0) return 0;
+            if (!IsWaterEntry(entry)) return value;
+            int pct = WaterWeightPercent;
+            if (pct <= 0) return 0;
+            int w = (int)Math.Round(value * (pct / 100.0));
+            return Mathf.Max(1, w);
+        }
+
         // ---------------------------------------------------------------- 存档键
         private const string InitKey = "dsp_ration_init";           // 是否已经给过初始配额
         private const string BaseTopUpKey = "dsp_ration_base200";    // 老档补足到初始 200 的一次性迁移
@@ -756,7 +815,7 @@ namespace TraitsProbablyFun
                     int bigRolls = 2;
                     for (int roll = 0; roll < bigRolls && given < targetValue; roll++)
                     {
-                        string big = Pick(BigPool);
+                        string big = PickWeighted(BigPool);
                         if (big == null) break;
                         int v = AddEntry(big);
                         if (v <= 0) break;
@@ -797,7 +856,11 @@ namespace TraitsProbablyFun
                 {
                     int v = ValueOf(pool[i]);
                     if (v <= 0) continue;
-                    if (v <= remain) { fits.Add(pool[i]); total += v; }
+                    if (v <= remain)
+                    {
+                        fits.Add(pool[i]);
+                        total += EntryWeight(pool[i], v);   // 2026-12-29：水按可调权重打折
+                    }
                     if (v < smallV) { smallest = pool[i]; smallV = v; }
                 }
                 if (fits.Count > 0 && total > 0)
@@ -805,9 +868,9 @@ namespace TraitsProbablyFun
                     int roll = UnityEngine.Random.Range(0, total);   // [0, total)
                     for (int i = 0; i < fits.Count; i++)
                     {
-                        int v = ValueOf(fits[i]);
-                        if (roll < v) return fits[i];
-                        roll -= v;
+                        int w = EntryWeight(fits[i], ValueOf(fits[i]));
+                        if (roll < w) return fits[i];
+                        roll -= w;
                     }
                     return fits[fits.Count - 1];
                 }
@@ -828,6 +891,34 @@ namespace TraitsProbablyFun
         private static string Pick(string[] pool)
         {
             try { return pool != null && pool.Length > 0 ? pool[UnityEngine.Random.Range(0, pool.Length)] : null; }
+            catch { return null; }
+        }
+
+        /// <summary>按 EntryWeight 加权抽一件（BigPool 原来均匀随机，水占一半；2026-12-29 改成同样吃水权重）。</summary>
+        private static string PickWeighted(string[] pool)
+        {
+            try
+            {
+                if (pool == null || pool.Length == 0) return null;
+                int total = 0;
+                for (int i = 0; i < pool.Length; i++)
+                {
+                    int v = ValueOf(pool[i]);
+                    if (v <= 0) continue;
+                    total += EntryWeight(pool[i], v);
+                }
+                if (total <= 0) return Pick(pool);
+                int roll = UnityEngine.Random.Range(0, total);
+                for (int i = 0; i < pool.Length; i++)
+                {
+                    int v = ValueOf(pool[i]);
+                    if (v <= 0) continue;
+                    int w = EntryWeight(pool[i], v);
+                    if (roll < w) return pool[i];
+                    roll -= w;
+                }
+                return pool[pool.Length - 1];
+            }
             catch { return null; }
         }
 

@@ -175,6 +175,19 @@ namespace TraitsProbablyFun
                 delegate { return Text("dsp_option_scav_drone_interval_tooltip", "自动拾荒的间隔秒数（1~30，默认 5）。间隔太短会频繁触发，消耗拾荒次数。"); },
                 delegate (float v) { return Mathf.RoundToInt(v) + "s"; });
 
+            // 2026-12-29 owner（玩家「大壮」反馈）：配给站分站送货员卖的水权重太高（400 块几乎全是优质水），
+            //   给一个 0~100% 的「水的权重」滑条：水条目按价值加权后 × 这个百分比，默认 30%；0% = 完全不抽水。
+            ModHelper.AddGameOptionSlider(
+                Plugin.ModId,
+                GameOptionRegistry.SECTION_DISPLAY,
+                RationBranch.WaterWeightKey,
+                delegate { return Text("dsp_option_ration_water_weight", "配给站分站：水的权重"); },
+                delegate { return RationBranch.WaterWeightPercent; },
+                delegate (float v) { RationBranch.SetWaterWeightPercent(v); },
+                0f, 100f, true,
+                delegate { return Text("dsp_option_ration_water_weight_tooltip", "配给站分站送货员给的食物里，水的抽取权重（0~100%，默认 30%）。越低水越少、食物越多；0% = 不抽水。"); },
+                delegate (float v) { return Mathf.RoundToInt(v) + "%"; });
+
         }
             catch (Exception e)
             {

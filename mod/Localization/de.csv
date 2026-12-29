@@ -758,3 +758,5 @@ dsp_parish_priest_thanks_3,"Möge Gott dir Gesundheit und Frieden schenken."
 dsp_parish_priest_thanks_4,"Ich werde oft für dich beten."
 dsp_parish_priest_thanks_5,"Danke, dass du diese Tage bei uns geblieben bist."
 dsp_parish_priest_thanks_6,"Vater, danke für deinen Segen."
+dsp_option_ration_water_weight,Rationsfiliale: Gewicht von Wasser
+dsp_option_ration_water_weight_tooltip,Wie stark Wasser bei der Nahrung des Rationsfilialen-Boten gewichtet wird (0-100 %, Standard 30 %). Niedriger = weniger Wasser, mehr Essen; 0 % = kein Wasser.

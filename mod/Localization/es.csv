@@ -758,3 +758,5 @@ dsp_parish_priest_thanks_3,"Que Dios te conceda salud y paz."
 dsp_parish_priest_thanks_4,"Rezaré por ti a menudo."
 dsp_parish_priest_thanks_5,"Gracias por acompañarnos durante estos días."
 dsp_parish_priest_thanks_6,"Padre, gracias por tu bendición."
+dsp_option_ration_water_weight,Sucursal de raciones: peso del agua
+dsp_option_ration_water_weight_tooltip,Cuánto peso tiene el agua entre la comida del repartidor de la Sucursal de raciones (0-100 %, por defecto 30 %). Menos = menos agua, más comida; 0 % = sin agua.

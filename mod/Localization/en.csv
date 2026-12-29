@@ -750,3 +750,5 @@ dsp_parish_priest_thanks_3,"May God grant you health and peace."
 dsp_parish_priest_thanks_4,"I will pray for you often."
 dsp_parish_priest_thanks_5,"Thank you for staying with us through these days."
 dsp_parish_priest_thanks_6,"Father, thank you for your blessing."
+dsp_option_ration_water_weight,Ration Branch: water weight
+dsp_option_ration_water_weight_tooltip,How much weight water gets among the Ration Branch courier's food (0-100%, default 30%). Lower = less water, more food; 0% = no water.

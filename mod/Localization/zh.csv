@@ -749,3 +749,5 @@ dsp_parish_priest_thanks_3,"愿天主赐您健康与平安。"
 dsp_parish_priest_thanks_4,"我会常为您祈祷。"
 dsp_parish_priest_thanks_5,"谢谢您陪伴我们度过这段日子。"
 dsp_parish_priest_thanks_6,"神父，谢谢您的降福。"
+dsp_option_ration_water_weight,配给站分站：水的权重
+dsp_option_ration_water_weight_tooltip,配给站分站送货员给的食物里，水的抽取权重（0~100%，默认 30%）。越低水越少、食物越多；0% = 不抽水。

@@ -751,3 +751,5 @@ dsp_parish_priest_thanks_3,"Que Dieu vous accorde santé et paix."
 dsp_parish_priest_thanks_4,"Je prierai souvent pour vous."
 dsp_parish_priest_thanks_5,"Merci d'être resté à nos côtés ces jours-ci."
 dsp_parish_priest_thanks_6,"Père, merci pour votre bénédiction."
+dsp_option_ration_water_weight,Succursale de rations : poids de l'eau
+dsp_option_ration_water_weight_tooltip,Poids de l'eau parmi la nourriture du livreur de la Succursale de rations (0-100 %, 30 % par défaut). Plus bas = moins d'eau, plus de nourriture ; 0 % = pas d'eau.
