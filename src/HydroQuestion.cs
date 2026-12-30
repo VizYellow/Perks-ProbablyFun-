@@ -1461,6 +1461,63 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：同步模组区失败 " + e.Message); }
         }
 
+        // ---------------------------------------------------------------- 模组栏高度
+        // 2026-12-30 玩家反馈：「模组这个栏位为什么顶的那么长？明明上下没有东西，却占用了层高。」
+        // 根因：原版 `MachineryPanelRow.Validate` 会把同一行的三栏（种子 / 模组 / 输出）都撑到行内最高栏
+        //   （输出斗 10×12 是最高的那栏）；模组栏内容（原版舱 + 各独立槽位）比它矮，多出来的高度被
+        //   `MachineryStack` 分给第一个 `MachineryIntake`（原版模组舱）→ 舱上下变成一大片空透气条纹，
+        //   看起来就是「上下没有东西却占了层高」。
+        // 修：在本窗口的行 Validate 之后，把「模组」栏按自身内容高度收回（宽度不动，其它栏不动）。
+        //   放在 Postfix 里，是因为游戏中每次物品进出都会再调 row.Validate 把高度重新撑开。
+        [HarmonyPatch(typeof(MachineryPanelRow), nameof(MachineryPanelRow.Validate))]
+        internal static class ModuleColumnNaturalHeightPatch
+        {
+            private static bool _busy;
+
+            private static void Postfix(MachineryPanelRow __instance)
+            {
+                if (_busy) return;
+                try
+                {
+                    if (__instance == null || _window == null) return;
+                    if (!ReferenceEquals(_window.childElement, __instance)) return;
+                    var panel = __instance.GetPanel("module");
+                    if (panel == null) return;
+                    _busy = true;
+                    ShrinkModulePanelToContent(panel);
+                }
+                catch { }
+                finally { _busy = false; }
+            }
+        }
+
+        /// <summary>把「模组」栏的 requested 高度清零，让 MachineryPanel/Stack/Intake 回到各自的内容高度。</summary>
+        private static void ShrinkModulePanelToContent(MachineryPanel panel)
+        {
+            try
+            {
+                if (panel == null) return;
+                int before = panel.heightPixels;
+                var stack = panel.content as MachineryStack;
+                if (stack != null)
+                {
+                    var els = stack.elements;
+                    for (int i = 0; i < els.Count; i++)
+                    {
+                        var el = els[i];
+                        if (el == null) continue;
+                        if (el is MachineryIntake || el is MachineryPanel)
+                            el.ResizePixels(el.widthPixels, 0);
+                    }
+                    stack.ResizePixels(stack.widthPixels, 0);
+                }
+                panel.ResizePixels(panel.widthPixels, 0);
+                if (before != panel.heightPixels)
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：模组栏按内容高度收回 " + before + " → " + panel.heightPixels);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组栏高度收回失败 " + e.Message); }
+        }
+
 
         /// <summary>
         /// 营养片**瓶子**（`AmenitiesItemDirectory.NutrientTabletContainer()`：`CreateInventoryWindow(1, 9)`
