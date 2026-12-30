@@ -38,10 +38,13 @@ namespace TraitsProbablyFun
         internal const int MaxSeedSlots = 6;         // 种子槽上限（开局 2 + 金属锭 2 级 × 2 槽 = 6；电子元件不再给种子槽）
         internal const int MaxOutputLevels = 8;      // 废金属改造级数上限（每份废金属 +1 列 +1 行；8 级 → 18×20）
         internal const int IngotSlotsMax = 2;        // 金属锭轨道最高 2 级（每级 2 个锭；每级 +2 种子槽，翻倍后 +4 → 共 6 槽）
-        internal const int MaxModuleSlots = 4;       // 电子元件轨道：每 3 个元件 +1 条「模组行」（5 格一行），最多 4 条
-        private const int ModuleZoneWidth = 7;       // 模组分区网格宽度 = 原版模组舱的 7 格宽（额外行不得超出这一栏）
-        private const string ModuleRowShape = "1000001";   // 7 格宽里居中 5 格可用（两端各留 1 格，行宽 5 格）
-        private const string ModuleRowGap = "1111111";     // 原版模组舱与额外模组行之间的实心分隔行
+        internal const int MaxModuleSlots = 4;       // 电子元件轨道：每 3 个元件 +1 个「独立的额外模组槽位」，最多 4 个
+        private const int ModuleZoneWidth = 7;       // 原版模组舱宽度（7 格）；额外槽位数 5 格，居中放在这一栏里
+        private const int ModuleSlotWidth = 5;       // 每个额外模组槽位 = 独立的一张 1 行 × 5 列网格（横向 1×5 条，和 0.9.1048 认可的总体布局一致）
+        private const int ModuleSlotHeight = 1;
+        private const string ModuleSlotLabelKey = "dsp_hydro_module_slot_label";
+        private const string ModuleLayoutKey = "dsp_hydro_module_layout_v";
+        private const int ModuleLayoutVersion = 3;   // 3 = 0.9.1049 起：原版舱 + 每个额外槽位各自独立的 5 格网格
         internal const int FilterMaxCount = 6;       // 滤芯轨道上限：最多投入 6 个
         internal const int FilterDamageReductionPctPer = 15; // 每个滤芯 -15% 污染伤害
         internal const int FilterMinDamagePct = 10;  // 6 个后伤害降到原来的 10%（下限）
@@ -120,7 +123,11 @@ namespace TraitsProbablyFun
 
         private static PixelWindow _window;
         private static GameGridInventory _output;
-        private static GameGridInventory _moduleBay;                                // 模组分区：一张 7 格宽网格，上部原版模组舱 + 下方电子元件解锁的 5 格模组行（同一栏内）
+        private static GameGridInventory _moduleBay;                                // 原版同形的模组舱（独立的 7 格宽网格，随阶段 0/1/2 扩形）
+        private static GameGridInventory[] _moduleSlots = new GameGridInventory[MaxModuleSlots];   // 电子元件解锁的额外槽位：每个都是独立的 5 格一行网格
+        private static MachineryStack _moduleZoneStack;                             // 「模组」面板里的纵向堆叠：原版舱在上，各独立槽位在下
+        private static MachineryPanel[] _moduleSlotBoxes = new MachineryPanel[MaxModuleSlots];    // 每个额外槽位自己的小面板（标题栏 + 外框 + intake）
+        private static PixelElement _moduleZoneRoot;                                // 「模组」面板当前内容（新布局是 MachineryStack，旧布局是那格网格）
         private static GameSlotInventory[] _slots = new GameSlotInventory[MaxSeedSlots];
 
         /// <summary>
@@ -293,13 +300,12 @@ namespace TraitsProbablyFun
             try
             {
                 if (machine == null) machine = _manual;
-                var bay = _moduleBay;
-                if (machine == null || bay == null) return;
-                var mods = bay.childItems;
-                if (mods == null) return;
+                if (machine == null || _moduleBay == null) return;
+                // 2026-12-30：原版大模组舱和每个额外槽位现在是各自独立的网格，汇总时要把它们里面的模组全部加进来
+                var mods = CollectModules();
                 try { ModuleEffectHelper.ComputeAllModuleTempStat(mods); }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组临时属性计算失败 " + e.Message); }
-                try { ModuleHelper.ComputeModuleEffect(bay, null, machine); }
+                try { ModuleHelper.ComputeModuleEffect(mods, machine); }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组加成汇总失败 " + e.Message); }
                 try { machine.ModifyTag("MACHINE_PERFORMANCE_RATIO_INT", st => st.Enable().SetInt(2)); } catch { }
                 try { machine.ModifyTag("MACHINE_QUALITY_RATIO_INT", st => st.Enable().SetInt(2)); } catch { }
@@ -696,9 +702,9 @@ namespace TraitsProbablyFun
         private const string ModuleBayShape1 = "10000010000000000000000000001000001"; // 原版 MODULE_BAY_1_CONFIG（7×5，31 格可用）
         private const string ModuleBayShape2 = "00000000000000000000000000000000000"; // 原版扩建二级（7×5 全开，35 格可用）
         private static readonly string[] BaseBayTypes = { "MODULE_TYPE_UNIVERSAL", "MODULE_TYPE_HYDROPONIC" };
-        private static readonly string[] LegacyStripTypes = { "MODULE_TYPE_HYDROPONIC" };   // 0.9.1047 的独立槽位只收作物修改模组
+private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };   // 额外模组槽位只收作物修改模组（和 0.9.1047 的独立槽位口径一致）
 
-        private static void SetupModuleGrid(GameGridInventory grid, string[] allowedTypes, string role)
+        private static void SetupModuleGrid(GameGridInventory grid, string[] allowedTypes, string role, bool singleModule = false)
         {
             try
             {
@@ -706,38 +712,73 @@ namespace TraitsProbablyFun
                 ContainerHelper.AllowOnlyTaggedItemsOr(grid, allowedTypes, ownedOnly: true);
                 try { grid.SetMachineryStyle(); } catch { }
                 try { grid.mayInventoryRemoveItemFunc = null; } catch { }   // 模块被放进槽里后可正常取出（原版模块自己的 mayInventoryRemoveItemFunc 仍生效）
+                if (singleModule)
+                {
+                    // 每个额外槽位只接受一个模组：槽里已有模组时不再接受新物品（5 格一行本来也放不下第二个 1×4/1×5 模组，这里把小模组也一起挡住）
+                    try
+                    {
+                        var prev = grid.mayInventoryAddItemFunc;
+                        grid.mayInventoryAddItemFunc = (GameItem it, GameInventory inv) =>
+                        {
+                            try
+                            {
+                                // 已经在这个槽里的模组允许在槽内挪位/旋转（不是新插入第二个）
+                                if (it != null && ReferenceEquals(it.parentInventory, grid))
+                                    return prev == null || prev.InvokeAllReduce(it, inv, InvokeFuncExtensions.BoolReduceOR);
+                                if (grid.childItems == null || grid.childItems.Count > 0) return false;
+                                return prev == null || prev.InvokeAllReduce(it, inv, InvokeFuncExtensions.BoolReduceOR);
+                            }
+                            catch { return false; }
+                        };
+                    }
+                    catch { }
+                }
                 // 2026-12-30：模组的性能/品质加成要像原版模组舱一样，在放入/取出时立刻重算（原版 SetupModuleBay 的回调做的就是这个）
                 try
                 {
                     grid.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(grid.onSlotAddItemEndFunc,
-                        (Action<GameItem, GameInventory, SlotMarker>)((it, inv, slot) => { try { RefreshModuleBonuses(); } catch { } }));
+                        (Action<GameItem, GameInventory, SlotMarker>)((it, inv, slot) => { OnModuleGridChanged(grid); }));
                     grid.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(grid.onSlotRemoveItemEndFunc,
-                        (Action<GameItem, GameInventory, SlotMarker>)((it, inv, slot) => { try { RefreshModuleBonuses(); } catch { } }));
+                        (Action<GameItem, GameInventory, SlotMarker>)((it, inv, slot) => { OnModuleGridChanged(grid); }));
                 }
                 catch { }
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：初始化模组格失败(" + role + ") " + e.Message); }
         }
 
-        /// <summary>
-        /// 模组分区的棋盘形状：上面是原版同形的模组舱（随 MODULE_UPGRADE_STAGE_INT 0/1/2 级变化），
-        /// 隔一行后在下方按电子元件进度加「模组行」（每行 5 格、居中放在 7 格宽的模组栏里，最多 4 行）。
-        /// 原版模组舱和额外模组行都在**同一张网格**里 ⇒ 它仍是窗口的第 1 个模组存储格，
-        /// 原版 `GetModules` / `GetModuleInv` 直接拿到全部模组，不需要拆成多个面板。
-        /// </summary>
-        private static string ModuleZoneShape(int stage, int extraRows)
+        /// <summary>只有属于当前纸条窗口的模组格（原版舱 / 额外槽位）增删模组时才重算标签，避免工厂解码别的窗口时误改当前机器。</summary>
+        private static void OnModuleGridChanged(GameGridInventory grid)
         {
-            string baseShape = stage <= 0 ? ModuleBayShape0 : (stage == 1 ? ModuleBayShape1 : ModuleBayShape2);
-            int rows = Math.Max(0, Math.Min(MaxModuleSlots, extraRows));
-            if (rows <= 0) return baseShape;
-            var sb = new System.Text.StringBuilder(baseShape.Length + ModuleRowGap.Length + rows * ModuleRowShape.Length);
-            sb.Append(baseShape);
-            sb.Append(ModuleRowGap);                       // 原版模组舱 与 额外模组行 之间的实心分隔行
-            for (int i = 0; i < rows; i++) sb.Append(ModuleRowShape);
-            return sb.ToString();
+            try
+            {
+                if (grid == null) return;
+                bool ours = ReferenceEquals(grid, _moduleBay);
+                if (!ours)
+                {
+                    for (int i = 0; i < MaxModuleSlots; i++)
+                        if (ReferenceEquals(grid, _moduleSlots[i])) { ours = true; break; }
+                }
+                if (ours) RefreshModuleBonuses();
+            }
+            catch { }
         }
 
-        private static string ModuleSlotRole(int i) { return "dsp_module_slot_" + i; }   // 仅用于清理 0.9.1047 旧档的独立槽位面板
+        private static string ModuleBayShapeForStage(int stage)
+        {
+            return stage <= 0 ? ModuleBayShape0 : (stage == 1 ? ModuleBayShape1 : ModuleBayShape2);
+        }
+
+        private static string ModuleSlotRole(int i) { return "dsp_module_slot_" + i; }
+
+        private static int ModuleSlotIndexOfRole(string role)
+        {
+            if (string.IsNullOrEmpty(role)) return -1;
+            const string prefix = "dsp_module_slot_";
+            if (!role.StartsWith(prefix, StringComparison.Ordinal)) return -1;
+            int idx;
+            if (int.TryParse(role.Substring(prefix.Length), out idx) && idx >= 0 && idx < MaxModuleSlots) return idx;
+            return -1;
+        }
 
         private static bool IsModuleItem(GameItem it)
         {
@@ -757,40 +798,46 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 0.9.1047 的独立 1×5 模组槽位格子（隐藏）：只做「存档存储格下标」的兼容占位，
-        /// 不显示、不参与布局；真正可见的额外模组行现在是模组分区网格里下方的 5 格一行。
+        /// 每个额外模组槽位 = **独立的一张** 5 格宽 × 1 行网格（不是原版模组舱那张网格的一部分）。
+        /// 只收作物修改模组（MODULE_TYPE_HYDROPONIC），且只允许放一个模组。
         /// </summary>
+        private static GameGridInventory NewModuleSlotGrid(int i)
+        {
+            var g = new GameGridInventory(ModuleSlotWidth, ModuleSlotHeight);
+            SetupModuleGrid(g, CropModuleTypes, ModuleSlotRole(i), singleModule: true);
+            return g;
+        }
+
+        /// <summary>额外槽位自己的小面板：标题栏（「模组槽位」本地化文本）+ 外框 + 独立 intake + 5 格网格。</summary>
+        private static MachineryPanel NewModuleSlotPanel(int i, GameGridInventory g)
+        {
+            string label = null;
+            try { label = Txt.Get(ModuleSlotLabelKey); } catch { label = null; }
+            if (string.IsNullOrEmpty(label) || label == ModuleSlotLabelKey) label = "Module Slot";
+            return MachineHelper.Panel(label, g, ModuleSlotRole(i));
+        }
+
+        /// <summary>0.9.1047/1048 旧档解码兼容用的 1×5 竖槽（隐藏）：只在「旧布局存档」的工厂窗口里保留在输出面板之后，
+        /// 让旧存档的存储格下标对得上；Adopt 迁移时把里面的模组搬进新的独立 5 格槽位并把这个面板摘掉。</summary>
         private static MachineryPanel NewLegacyCompatStrip(int i)
         {
             var g = new GameGridInventory(1, 5);
-            SetupModuleGrid(g, LegacyStripTypes, "legacy-compat");
+            SetupModuleGrid(g, CropModuleTypes, "legacy-compat");
             var p = MachineHelper.Panel("", g, ModuleSlotRole(i));
             try { p.SetHidden(true); } catch { }
             return p;
         }
 
-        /// <summary>补足隐藏兼容存储格：数量 = ModuleSlotCount（0.9.1047 存档里的旧独立槽位数），新升级时也要补。</summary>
-        private static void EnsureLegacyCompatStrips(MachineryPanelRow row)
+        private static bool HasNewModuleLayout()
         {
-            try
-            {
-                if (row == null) return;
-                int n = Math.Min(MaxModuleSlots, Math.Max(0, ModuleSlotCount()));
-                for (int i = 0; i < n; i++)
-                {
-                    if (row.GetPanel(ModuleSlotRole(i)) != null) continue;
-                    var p = NewLegacyCompatStrip(i);
-                    try { row.Add(p); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：补旧槽位兼容格失败 " + e.Message); }
-                }
-            }
-            catch { }
+            try { return ModData.GetInt(ModuleLayoutKey, 0) >= ModuleLayoutVersion; } catch { return false; }
         }
 
         /// <summary>
-        /// 0.9.1046 及以前的窗口只有「种子 / 输出」两块面板。0.9.1047 起工厂重建出来的窗口在中间插了模组分区，
-        /// SaveManager 按存储格 BFS 下标还原物品 → 老档的产出会落进模组格、种子槽的工作格会落进产出格/旧槽位格。
-        /// 特征：模组分区里出现不是模组的东西，或旧独立槽位（隐藏兼容格）里出现不是模组的东西。
-        /// 正常的 0.9.1047/1048 存档只有模块会在这两种格里 → 不会误触发。
+        /// 0.9.1046 及以前的窗口只有「种子 / 输出」两块面板。0.9.1047 起工厂重建出来的窗口在中间插了模组舱，
+        /// SaveManager 按存储格 BFS 下标还原物品 → 老档的产出会落进模组舱、种子槽的工作格会落进产出格/旧槽位格。
+        /// 特征：原版模组舱里出现不是模组的东西，或旧独立槽位（隐藏兼容格）里出现不是模组的东西。
+        /// 正常的 0.9.1047/1048 存档只有模组会在这两种格里 → 不会误触发。
         /// </summary>
         private static bool LegacyWindowShifted(MachineryPanelRow row)
         {
@@ -814,7 +861,7 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 老布局存档的存档下标错位修复（只在 LegacyWindowShifted 为真时跑）：把窗口里的物品按类别重新归位 ——
-        /// 模组 → 模组分区；种子 → 种子槽（原来的槽优先）；其余（产出）→ 输出斗。全部都只是搬位置，不销毁；
+        /// 模组 → 原版模组舱；种子 → 种子槽（空槽按顺序）；其余（产出）→ 输出斗。全部都只是搬位置，不销毁；
         /// 真放不进去的退回玩家物品栏（ModHelper.MoveItemToInventory）。
         /// </summary>
         private static void RepairLegacyWindowLayout(MachineryPanelRow row)
@@ -903,7 +950,7 @@ namespace TraitsProbablyFun
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：旧布局归位失败 " + e.Message); }
         }
 
-        /// <summary>本水培仪全部模组（原版模组舱 + 额外模组行都在同一张网格里），供收获上下文与原版钩子使用。</summary>
+        /// <summary>本水培仪全部模组：原版大模组舱 + 各个独立的额外模组槽位。供收获上下文与原版钩子使用。</summary>
         internal static List<GameItem> CollectModules()
         {
             var list = new List<GameItem>();
@@ -918,12 +965,22 @@ namespace TraitsProbablyFun
                         if (it != null) list.Add(it);
                     }
                 }
+                for (int s = 0; s < MaxModuleSlots; s++)
+                {
+                    var g = _moduleSlots[s];
+                    if (g == null || g.childItems == null) continue;
+                    for (int i = 0; i < g.childItems.Count; i++)
+                    {
+                        var it = g.childItems[i];
+                        if (it != null) list.Add(it);
+                    }
+                }
             }
             catch { }
             return list;
         }
 
-        /// <summary>把模组分区棋盘形状同步到「模组舱扩建阶段 + 电子元件模组行数」（原版舱在上，5 格一行在下方分区）。</summary>
+        /// <summary>把原版大模组舱的形状同步到它的扩建阶段（0/1/2 级，始终是独立的 7×5 网格；额外槽位不在这张网格里）。</summary>
         private static void ApplyModuleBayShape()
         {
             try
@@ -933,64 +990,383 @@ namespace TraitsProbablyFun
                 int stage = 0;
                 try { if (_manual != null) stage = _manual.GetTagReadonly(ModuleBayStageTag).GetInt(); } catch { }
                 stage = Math.Max(0, Math.Min(2, stage));
-                string shape = ModuleZoneShape(stage, ModuleSlotCount());
-                try { bay.SetShape(shape, ModuleZoneWidth); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组分区 SetShape 失败 " + e.Message); }
+                try { bay.SetShape(ModuleBayShapeForStage(stage), ModuleZoneWidth); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组舱 SetShape 失败 " + e.Message); }
                 try { bay.Validate(); } catch { }
             }
             catch { }
         }
 
+        /// <summary>模组是否整块都落在原版大模组舱的 5 行形状内（旧 0.9.1048 单网格里的额外行是 y≥5 的）。</summary>
+        private static bool ModuleInsideBaseBay(GameItem it)
+        {
+            try
+            {
+                var sh = it.modifiedShape;
+                if (sh == null) return false;
+                return sh.minY >= 0 && sh.minY + sh.height <= 5;
+            }
+            catch { return false; }
+        }
+
+        private static bool TryAcceptModuleIntoSlot(GameGridInventory slot, GameItem it)
+        {
+            try
+            {
+                if (slot == null || it == null) return false;
+                if (slot.childItems != null && slot.childItems.Count > 0) return false;
+                return GraphUtils.TryAcceptAll(slot, it) == 0;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>发现窗口里的模组区引用：新布局的「模组」面板内容是一个纵向 MachineryStack（原版舱 + 各独立槽位）；旧布局是一张网格。</summary>
+        private static void DiscoverModuleZone(MachineryPanelRow row)
+        {
+            _moduleBay = null;
+            _moduleZoneStack = null;
+            _moduleZoneRoot = null;
+            _moduleSlotBoxes = new MachineryPanel[MaxModuleSlots];
+            _moduleSlots = new GameGridInventory[MaxModuleSlots];
+            try
+            {
+                if (row == null) return;
+                var content = PanelContent(row, "module");
+                _moduleZoneRoot = content;
+                if (content is MachineryStack)
+                {
+                    var stack = (MachineryStack)content;
+                    _moduleZoneStack = stack;
+                    var els = stack.elements;
+                    for (int k = 0; k < els.Count; k++)
+                    {
+                        var el = els[k];
+                        if (_moduleBay == null)
+                        {
+                            var intake = el as MachineryIntake;
+                            if (intake != null && intake.content is GameGridInventory)
+                            {
+                                _moduleBay = (GameGridInventory)intake.content;
+                                continue;
+                            }
+                        }
+                        var mp = el as MachineryPanel;
+                        if (mp == null) continue;
+                        int idx = ModuleSlotIndexOfRole(mp.role);
+                        if (idx < 0) continue;
+                        PixelElement inner = mp.content;
+                        var intake2 = inner as MachineryIntake;
+                        if (intake2 != null) inner = intake2.content;
+                        var sg = inner as GameGridInventory;
+                        if (sg != null) { _moduleSlots[idx] = sg; _moduleSlotBoxes[idx] = mp; }
+                    }
+                }
+                else if (content is MachineryIntake)
+                {
+                    var mi = (MachineryIntake)content;
+                    _moduleBay = mi.content as GameGridInventory;
+                }
+                else if (content is GameGridInventory)
+                {
+                    _moduleBay = (GameGridInventory)content;
+                }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：识别模组区失败 " + e.Message); }
+        }
+
+        /// <summary>把当前窗口的模组区改成新布局：一个「模组」面板里纵向堆叠 —— 上面是原版模组舱（带 intake），下面每个额外槽位是独立的小面板（标题栏 + 外框 + 自己的 5 格网格）。</summary>
+        private static void BuildModuleStack(MachineryPanelRow row)
+        {
+            if (row == null || _moduleBay == null) return;
+            int want = Math.Min(MaxModuleSlots, Math.Max(0, ModuleSlotCount()));
+            var stack = new MachineryStack(true, 8);
+            try { stack.SetAlign(MachineryStack.Align.Center); } catch { }
+            stack.Add(new MachineryIntake(_moduleBay));
+            var boxes = new MachineryPanel[MaxModuleSlots];
+            var grids = new GameGridInventory[MaxModuleSlots];
+            for (int i = 0; i < want; i++)
+            {
+                var g = _moduleSlots[i];
+                if (g == null) g = NewModuleSlotGrid(i);
+                grids[i] = g;
+                var box = NewModuleSlotPanel(i, g);
+                boxes[i] = box;
+                stack.Add(box);
+            }
+            var panel = row.GetPanel("module");
+            if (panel == null)
+            {
+                panel = MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_module", "Module"), stack, "module");
+                try { row.Add(panel); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：补建模组面板失败 " + e.Message); }
+            }
+            else
+            {
+                try { panel.SetContent(stack); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：替换模组面板内容失败 " + e.Message); }
+            }
+            _moduleZoneStack = stack;
+            _moduleZoneRoot = stack;
+            for (int i = 0; i < MaxModuleSlots; i++) { _moduleSlots[i] = grids[i]; _moduleSlotBoxes[i] = boxes[i]; }
+            try { stack.Validate(); } catch { }
+        }
+
         /// <summary>
-        /// 0.9.1047 的旧窗口给每条电子元件模组行单独加了 1×5 的竖条面板（role = dsp_module_slot_i）。
-        /// 0.9.1048 把它们并入模组分区网格：先把每个旧槽里的模组按原版放置逻辑（自动旋转/翻转）搬进分区，
-        /// 然后把这些面板**隐藏**（不摘除：它们还要作为存档下标兼容的隐藏存储格留在 row 里）。
-        /// 只搬模组；旧档错位放进来的种子等非模组留给 RepairLegacyWindowLayout 按类别归位，绝不销毁玩家物品。
-        /// 幂等：旧槽位已经空了就只确保它隐藏。
+        /// 0.9.1047/1048 旧存档的模组区迁移（Adopt 里调用一次）：
+        ///  - 旧独立 1×5 竖槽里的模组、旧输出斗里错位的模组、旧 0.9.1048 单网格下方额外行（y≥5）里的模组 → 搬进新的独立 5 格槽位；
+        ///  - 原版大模组舱里原本就在 5 行之内的模组保持不动；形状设回原版阶段形状；
+        ///  - 摘掉旧的隐藏兼容槽位面板，把「模组」面板内容换成新的纵向堆叠；然后写入布局版本号，之后按新顺序存档。
+        /// 只搬模组；非模组留给 RepairLegacyWindowLayout，绝不销毁玩家物品。
         /// </summary>
-        private static void MigrateLegacyModuleStrips(MachineryPanelRow row)
+        private static void MigrateModuleLayout(MachineryPanelRow row)
         {
             try
             {
                 if (row == null || _moduleBay == null) return;
+                if (PanelContent(row, "module") is MachineryStack) { DiscoverModuleZone(row); return; }
+                int want = Math.Min(MaxModuleSlots, Math.Max(0, ModuleSlotCount()));
+                var moved = new List<GameItem>();
+                var origin = new List<int>();
+
+                // 1) 旧独立槽位（0.9.1047 是显示着的 1×5 竖槽；0.9.1048 是隐藏的兼容格）
                 for (int i = 0; i < MaxModuleSlots; i++)
                 {
                     var panel = row.GetPanel(ModuleSlotRole(i));
                     if (panel == null) continue;
-                    var old = PanelContent(row, ModuleSlotRole(i)) as GameGridInventory;
-                    int leftover = 0;
-                    if (old != null && old.childItems != null)
+                    var g = PanelContent(row, ModuleSlotRole(i)) as GameGridInventory;
+                    bool stripLeftover = false;
+                    if (g != null && g.childItems != null)
                     {
-                        var mods = new List<GameItem>(old.childItems);
-                        for (int j = 0; j < mods.Count; j++)
+                        var snapshot = new List<GameItem>(g.childItems);
+                        for (int j = 0; j < snapshot.Count; j++)
                         {
-                            var it = mods[j];
-                            if (it == null) continue;
-                            if (!IsModuleItem(it)) continue;      // 非模组（旧档错位放进来）不动，等 Repair 归位
-                            bool placed = false;
-                            try { placed = GraphUtils.TryAcceptAll(_moduleBay, it) == 0; } catch { placed = false; }
-                            if (placed) continue;
-                            try { ModHelper.MoveItemToInventory(it); } catch { }
+                            var it = snapshot[j];
+                            if (it == null || !IsModuleItem(it)) continue;
+                            bool ok = false;
+                            try { ok = g.Expel(it); } catch { ok = false; }
+                            if (ok) { moved.Add(it); origin.Add(i); }
                         }
-                        leftover = old.childItems.Count;       // 仍留在旧槽里的（退回物品栏后旧槽应清空）
+                        stripLeftover = g.childItems.Count > 0;   // 还有非模组/搬不动的：面板先保留（隐藏），绝不把物品带出窗口存储
                     }
-                    if (old == null)
+                    if (stripLeftover)
                     {
                         try { panel.SetHidden(true); } catch { }
-                        continue;
+                        DiagSwitch.Log(Plugin.LogTag + " 水管水培：旧模组槽位 " + i + " 还有 " + g.childItems.Count + " 件未搬走，面板先保留");
                     }
-                    if (leftover == 0)
+                    else { try { row.Detach(panel); } catch { } }
+                }
+
+                // 2) 输出斗里的模组（0.9.1047 最后一条额外槽位在旧下标下会解到输出斗）
+                if (_output != null && _output.childItems != null)
+                {
+                    var snapshot = new List<GameItem>(_output.childItems);
+                    for (int j = 0; j < snapshot.Count; j++)
                     {
-                        try { panel.SetHidden(true); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：隐藏旧模组槽位面板失败 " + e.Message); }
+                        var it = snapshot[j];
+                        if (it == null || !IsModuleItem(it)) continue;
+                        bool ok = false;
+                        try { ok = _output.Expel(it); } catch { ok = false; }
+                        if (ok) { moved.Add(it); origin.Add(-1); }
                     }
-                    else DiagSwitch.Log(Plugin.LogTag + " 水管水培：旧模组槽位 → 模组分区迁移，有 " + leftover + " 件未搬走（旧槽先保留）");
+                }
+
+                // 3) 旧 0.9.1048 单网格：位于下方额外行（y≥5）的模组要挪出来，原版舱 5 行内的保持不动
+                if (_moduleBay.childItems != null)
+                {
+                    var snapshot = new List<GameItem>(_moduleBay.childItems);
+                    for (int j = 0; j < snapshot.Count; j++)
+                    {
+                        var it = snapshot[j];
+                        if (it == null || !IsModuleItem(it)) continue;
+                        if (ModuleInsideBaseBay(it)) continue;
+                        bool ok = false;
+                        try { ok = _moduleBay.Expel(it); } catch { ok = false; }
+                        if (ok) { moved.Add(it); origin.Add(-1); }
+                    }
+                }
+
+                // 4) 按当前电子元件进度建独立的 5 格槽位
+                for (int i = 0; i < MaxModuleSlots; i++) _moduleSlots[i] = null;
+                for (int i = 0; i < want; i++) _moduleSlots[i] = NewModuleSlotGrid(i);
+
+                // 5) 放回：优先放回原来的第 i 个槽位；否则任意空槽；再不行退回原版舱；最后退物品栏
+                int inSlots = 0, inBay = 0, inInv = 0;
+                for (int k = 0; k < moved.Count; k++)
+                {
+                    var it = moved[k];
+                    int target = origin[k];
+                    bool placed = false;
+                    if (target >= 0 && target < want) placed = TryAcceptModuleIntoSlot(_moduleSlots[target], it);
+                    if (!placed)
+                        for (int i = 0; i < want && !placed; i++)
+                            placed = TryAcceptModuleIntoSlot(_moduleSlots[i], it);
+                    if (placed) { inSlots++; continue; }
+                    try { placed = GraphUtils.TryAcceptAll(_moduleBay, it) == 0; } catch { placed = false; }
+                    if (placed) { inBay++; continue; }
+                    inInv++;
+                    try { ModHelper.MoveItemToInventory(it); } catch { }
+                }
+
+                // 6) 换成新布局
+                BuildModuleStack(row);
+                if (_moduleZoneStack != null)
+                {
+                    try { ModData.SetInt(ModuleLayoutKey, ModuleLayoutVersion); } catch { }
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：模组区迁移到独立槽位布局：额外槽位 " + want + " 个，搬入槽位 " + inSlots
+                              + " 件、退回原版舱 " + inBay + " 件、退回物品栏 " + inInv + " 件");
                 }
             }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：迁移旧模组槽位失败 " + e.Message); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：迁移旧模组区失败 " + e.Message); }
+        }
+
+        private static bool StackHasElement(MachineryStack stack, PixelElement el)
+        {
+            try
+            {
+                if (stack == null || el == null) return false;
+                var els = stack.elements;
+                for (int i = 0; i < els.Count; i++) if (ReferenceEquals(els[i], el)) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool WindowItemsMisplaced(MachineryPanelRow row)
+        {
+            try
+            {
+                if (_moduleBay != null && _moduleBay.childItems != null)
+                    for (int i = 0; i < _moduleBay.childItems.Count; i++)
+                        if (!IsModuleItem(_moduleBay.childItems[i])) return true;
+                for (int s = 0; s < MaxModuleSlots; s++)
+                {
+                    var g = _moduleSlots[s];
+                    if (g == null || g.childItems == null) continue;
+                    for (int i = 0; i < g.childItems.Count; i++)
+                        if (!IsModuleItem(g.childItems[i])) return true;
+                }
+                if (_output != null && _output.childItems != null)
+                    for (int i = 0; i < _output.childItems.Count; i++)
+                        if (IsModuleItem(_output.childItems[i])) return true;
+                if (_slots != null)
+                    for (int i = 0; i < _slots.Length; i++)
+                    {
+                        var sl = _slots[i];
+                        if (sl != null && sl.childItem != null && !IsSeedItem(sl.childItem)) return true;
+                    }
+                return false;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>新布局下的安全网：只在发现物品明显落错格时（例如旧版本残留）按类别挪回：模组 → 槽位/原版舱，产出 → 输出斗，绝不销毁。</summary>
+        private static void RepairWindowMisplacement(MachineryPanelRow row)
+        {
+            try
+            {
+                if (row == null || _moduleBay == null || _output == null) return;
+                if (!WindowItemsMisplaced(row)) return;
+
+                var moved = new List<GameItem>();
+                var origin = new List<int>();   // >=0: 来自槽位 s；-2: 来自原版舱；-1: 来自输出斗
+                if (_moduleBay.childItems != null)
+                {
+                    var snapshot = new List<GameItem>(_moduleBay.childItems);
+                    for (int j = 0; j < snapshot.Count; j++)
+                    {
+                        var it = snapshot[j];
+                        if (it == null) continue;
+                        bool ok = false;
+                        try { ok = _moduleBay.Expel(it); } catch { ok = false; }
+                        if (ok) { moved.Add(it); origin.Add(-2); }
+                    }
+                }
+                for (int s = 0; s < MaxModuleSlots; s++)
+                {
+                    var g = _moduleSlots[s];
+                    if (g == null || g.childItems == null) continue;
+                    var snapshot = new List<GameItem>(g.childItems);
+                    for (int j = 0; j < snapshot.Count; j++)
+                    {
+                        var it = snapshot[j];
+                        if (it == null) continue;
+                        bool ok = false;
+                        try { ok = g.Expel(it); } catch { ok = false; }
+                        if (ok) { moved.Add(it); origin.Add(s); }
+                    }
+                }
+                if (_output.childItems != null)
+                {
+                    var snapshot = new List<GameItem>(_output.childItems);
+                    for (int j = 0; j < snapshot.Count; j++)
+                    {
+                        var it = snapshot[j];
+                        if (it == null || !IsModuleItem(it)) continue;
+                        bool ok = false;
+                        try { ok = _output.Expel(it); } catch { ok = false; }
+                        if (ok) { moved.Add(it); origin.Add(-1); }
+                    }
+                }
+
+                var failed = new List<GameItem>();
+                int want = Math.Min(MaxModuleSlots, Math.Max(0, ModuleSlotCount()));
+                for (int k = 0; k < moved.Count; k++)
+                {
+                    var it = moved[k];
+                    int from = origin[k];
+                    bool placed = false;
+                    if (IsSeedItem(it))
+                    {
+                        // 种子绝不进产出斗：先放回空种子槽（原槽位优先）
+                        if (from >= 0 && from < _slots.Length && _slots[from] != null && _slots[from].childItem == null)
+                        {
+                            try { placed = GraphUtils.TryAcceptAll(_slots[from], it) == 0; } catch { placed = false; }
+                        }
+                        for (int i = 0; i < _slots.Length && !placed; i++)
+                        {
+                            var sl = _slots[i];
+                            if (sl == null || sl.childItem != null) continue;
+                            try { placed = GraphUtils.TryAcceptAll(sl, it) == 0; } catch { placed = false; }
+                        }
+                    }
+                    else if (IsModuleItem(it))
+                    {
+                        bool crop = false;
+                        try { crop = it.IsTag("MODULE_TYPE_HYDROPONIC"); } catch { }
+                        if (from == -2)
+                        {
+                            // 原本就在原版大模组舱里的：先放回原版舱（保持原版舱的模组不被挤到额外槽位）
+                            try { placed = GraphUtils.TryAcceptAll(_moduleBay, it) == 0; } catch { placed = false; }
+                        }
+                        if (!placed && crop && from >= 0 && from < want) placed = TryAcceptModuleIntoSlot(_moduleSlots[from], it);
+                        if (!placed && from != -2)
+                        {
+                            try { placed = GraphUtils.TryAcceptAll(_moduleBay, it) == 0; } catch { placed = false; }
+                        }
+                        if (!placed && crop)
+                            for (int i = 0; i < want && !placed; i++)
+                                placed = TryAcceptModuleIntoSlot(_moduleSlots[i], it);
+                    }
+                    else
+                    {
+                        var oldFilter = _output.mayInventoryAddItemFunc;
+                        try
+                        {
+                            _output.mayInventoryAddItemFunc = (GameItem _a, GameInventory _b) => true;
+                            placed = GraphUtils.TryAcceptAll(_output, it) == 0;
+                        }
+                        catch { placed = false; }
+                        finally { try { _output.mayInventoryAddItemFunc = oldFilter; } catch { } }
+                    }
+                    if (!placed) failed.Add(it);
+                }
+                for (int j = 0; j < failed.Count; j++) { try { ModHelper.MoveItemToInventory(failed[j]); } catch { } }
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：窗口物品错位 → 已归位，搬动 " + moved.Count + " 件，退回物品栏 " + failed.Count + " 件");
+                try { _window.Validate(); } catch { }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：窗口物品归位失败 " + e.Message); }
         }
 
         /// <summary>
-        /// 按电子元件进度（ModuleSlotCount）重设模组分区的棋盘形状：原版模组舱在上、隔一行后在下方排 5 格一行的
-        /// 额外模组行（全部在 7 格宽的模组栏内）。0.9.1047 旧档的独立槽位面板会先并入这一张网格再摘掉。
+        /// 按电子元件进度（ModuleSlotCount）同步模组区：原版大模组舱（独立 7×5 网格，按阶段扩形）在上，
+        /// 每个额外槽位是独立的 5 格一行网格，各自一个小面板，用纵向堆叠排在原版舱下方、仍在模组栏这一列里。
         /// </summary>
         internal static void ApplyModuleSlots()
         {
@@ -1000,16 +1376,77 @@ namespace TraitsProbablyFun
                 if (w == null) return;
                 var row = w.childElement as MachineryPanelRow;
                 if (row == null) return;
-                try { ApplyModuleBayShape(); } catch { } // ⚠ 必须先把形状撑到「原版舱 + N 行」，否则旧槽位的模组没地方搬
-                try { RepairLegacyWindowLayout(row); } catch { }   // 0.9.1046 及以前：存档下标错位 → 按类别归位
-                MigrateLegacyModuleStrips(row);          // 0.9.1047 旧档：把独立 1×5 模组槽位并回模组分区（面板隐藏保留）
-                EnsureLegacyCompatStrips(row);           // 新升级也补隐藏兼容格，保持存档下标顺序稳定
-                // 排版：整窗 3 列（种子 / 模组分区 / 输出）；额外模组行在模组分区内，不再另占面板
+                if (_moduleBay == null) DiscoverModuleZone(row);
+
+                bool legacy = _moduleZoneStack == null;
+                if (legacy)
+                {
+                    if (_moduleBay == null) return;
+                    try { RepairLegacyWindowLayout(row); } catch { }   // 0.9.1046 及以前：存档下标错位 → 按类别归位
+                    MigrateModuleLayout(row);                           // 0.9.1047/1048 旧模组区 → 独立槽位新布局
+                }
+                try { ApplyModuleBayShape(); } catch { }                // 只设原版大模组舱的阶段形状（不再合并额外行）
+
+                int want = Math.Min(MaxModuleSlots, Math.Max(0, ModuleSlotCount()));
+                if (_moduleZoneStack != null)
+                {
+                    var stack = _moduleZoneStack;
+                    // 升级后补新槽位：每多 3 个电子元件就多一个独立的 5 格槽位小面板
+                    for (int i = 0; i < want; i++)
+                    {
+                        bool missing = _moduleSlots[i] == null || _moduleSlotBoxes[i] == null || !StackHasElement(stack, _moduleSlotBoxes[i]);
+                        if (!missing) continue;
+                        if (_moduleSlots[i] == null) _moduleSlots[i] = NewModuleSlotGrid(i);
+                        var box = NewModuleSlotPanel(i, _moduleSlots[i]);
+                        _moduleSlotBoxes[i] = box;
+                        try { stack.Add(box); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：添加额外模组槽位失败 " + e.Message); }
+                    }
+                    // 正常情况下槽位数只增不减；若有超出当前进度的槽位盒子，摘掉（保留网格对象，不销毁物品）
+                    for (int i = want; i < MaxModuleSlots; i++)
+                    {
+                        var box = _moduleSlotBoxes[i];
+                        if (box != null && StackHasElement(stack, box)) { try { stack.Detach(box); } catch { } }
+                        _moduleSlotBoxes[i] = null;
+                        _moduleSlots[i] = null;
+                    }
+                    try { stack.Validate(); } catch { }
+                }
+                else
+                {
+                    // 新结构没建成（迁移失败）：按当前进度创建新的堆叠（不写布局版本号）
+                    if (_moduleBay != null) { try { BuildModuleStack(row); } catch { } }
+                }
+
+                // 新布局下若仍发现物品落错格，按类别归位（只在确实错位时动手）
+                if (_moduleZoneStack != null && _moduleSlots != null)
+                {
+                    try { RepairWindowMisplacement(row); } catch { }
+                }
+
                 try { row.SetColumns(3); } catch { }
+                try
+                {
+                    // 保证视觉顺序始终是 种子 / 模组 / 输出（面板声明顺序可能与显示顺序不同，例如极老窗口补建的模组面板）
+                    var panels = row.Panels;
+                    int si = -1, mi = -1, oi = -1;
+                    for (int i = 0; i < panels.Count; i++)
+                    {
+                        var rr = panels[i].role;
+                        if (rr == "seed") si = i;
+                        else if (rr == "module") mi = i;
+                        else if (rr == "output") oi = i;
+                    }
+                    if (si >= 0 && mi >= 0 && oi >= 0) row.SetDisplayOrder(si, mi, oi);
+                }
+                catch { }
                 try { row.Validate(); w.Validate(); } catch { }
-                try { RefreshModuleBonuses(); } catch { }   // 读档/旧档补建模组格后立刻把模组加成汇总到纸条机器
+                try { RefreshModuleBonuses(); } catch { }   // 读档/旧档迁移后立刻把模组加成汇总到纸条机器
+                if (_moduleZoneStack != null && _manual != null)
+                {
+                    try { ModData.SetInt(ModuleLayoutKey, ModuleLayoutVersion); } catch { }
+                }
             }
-            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：同步模组分区失败 " + e.Message); }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：同步模组区失败 " + e.Message); }
         }
 
 
@@ -2169,12 +2606,13 @@ namespace TraitsProbablyFun
                 var bay = _moduleBay;
                 if (bay != null)
                 {
-                    // 扩容只放大原版模组舱那 5 行的形状；电子元件的额外模组行（下方 5 格一行）保留在同一张网格里
-                    try { bay.SetShape(ModuleZoneShape(next, ModuleSlotCount()), ModuleZoneWidth); bay.Validate(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组舱扩容 SetShape 失败 " + e.Message); }
+                    // 0.9.1049：扩建套件只放大原版大模组舱自己的 7×5 形状；电子元件的额外槽位是另外的独立网格，不受影响
+                    try { bay.SetShape(ModuleBayShapeForStage(next), ModuleZoneWidth); bay.Validate(); } catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组舱扩容 SetShape 失败 " + e.Message); }
                 }
                 try { if (kit != null) StartingPerkContent.ConsumeUpgradeMaterial(kit); } catch { }
                 try { if (target != null) target.unitValue += 100L; } catch { }
                 try { EmporiumAudioPlayer.Instance?.ratchet?.Play(); } catch { }
+                try { if (_moduleZoneStack != null) _moduleZoneStack.Validate(); } catch { }
                 try { if (_window != null) _window.Validate(); } catch { }
                 DiagSwitch.Log(Plugin.LogTag + " 水管水培：模组舱扩建套件 → 模组舱阶段 " + next + "/2");
             }
@@ -3058,26 +3496,39 @@ namespace TraitsProbablyFun
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：水槽造不出来 " + e.Message); }
 
-            // 2026-12-30：模组分区（一个面板一张网格）——上部原版同形的模组舱（可用原版模组舱扩建套件）；
-            // 电子元件解锁的模组行（每行 5 格）由 ApplyModuleSlots 按进度排在这张网格的下方，不再另加面板。
+            // 2026-12-30（0.9.1049）：原版大模组舱是**独立的一张 7×5 网格**（按阶段 0/1/2 扩形）；
+            // 电子元件解锁的额外槽位每个都是**独立的一张 5 格一行网格**，各自一个小面板，纵向排在原版舱下方。
+            // 旧布局存档（0.9.1047/1048）的工厂窗口仍按旧存储顺序搭（含隐藏兼容竖槽），解码后由 Adopt 迁移成新布局。
             var moduleBay = new GameGridInventory(ModuleBayShape0, ModuleZoneWidth);
             SetupModuleGrid(moduleBay, BaseBayTypes, "module");
+            bool legacyDecode = !bindAsCurrent && !HasNewModuleLayout() && ModuleSlotCount() > 0;
             var panelList = new List<MachineryPanel>
             {
                 // 种子面板里有「槽 + 按钮」，照原版 AnimalCage 的写法**直接**用 MachineryPanel
                 new MachineryPanel(Loc.Mechanic("mech_hydroponic_label_seed", "Seeds"), seedGrid, "seed"),
-                MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_module", "Module"), moduleBay, "module"),
-                MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_output", "Harvest"), output, "output"),
             };
-            // 0.9.1047 的独立 1×5 模组槽位面板：新布局不再显示它们，但 SaveManager 是按 BFS 顺序给
-            // 「窗口 → row → 各存储格」编号还原物品的（childItemInventoryNode）。旧档要在同一位置
-            // 有同样数目的存储格才能把模组/种子解回正确的格；少一个都会让后面的下标整体前移、错位甚至丢失。
-            // 所以把旧槽位做成**隐藏的兼容存储格**留在输出面板之后（内容会在 Adopt → ApplyModuleSlots 迁进模组分区）。
-            for (int i = 0; i < ModuleSlotCount(); i++) panelList.Add(NewLegacyCompatStrip(i));
+            if (legacyDecode)
+            {
+                // 旧存储顺序：种子 / 模组舱 / 输出 / 隐藏的旧独立槽位（让旧档的 BFS 存储格下标对得上）
+                panelList.Add(MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_module", "Module"), moduleBay, "module"));
+                panelList.Add(MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_output", "Harvest"), output, "output"));
+                for (int i = 0; i < ModuleSlotCount(); i++) panelList.Add(NewLegacyCompatStrip(i));
+            }
+            else
+            {
+                // 新布局：模组面板内容 = 纵向堆叠（原版舱 + 每个额外槽位的独立小面板）
+                var stack = new MachineryStack(true, 8);
+                try { stack.SetAlign(MachineryStack.Align.Center); } catch { }
+                stack.Add(new MachineryIntake(moduleBay));
+                for (int i = 0; i < ModuleSlotCount(); i++)
+                {
+                    var g = NewModuleSlotGrid(i);
+                    stack.Add(NewModuleSlotPanel(i, g));
+                }
+                panelList.Add(MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_module", "Module"), stack, "module"));
+                panelList.Add(MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_output", "Harvest"), output, "output"));
+            }
             var panels = panelList.ToArray();
-            // 面板顺序：种子输入 / 模组分区 / 输出区。额外模组行在模组分区内部，不再作为面板另起一行。
-            // 注：`CreateMachineryWindow(canMove, int[] displayOrder, …)` 的数组是「第 i 列放第几块面板」，
-            // 不传就按 panels 的声明顺序，最省事也最不容易再搞反。
             var w = MachineHelper.CreateMachineryWindow(true, panels);
             try
             {
@@ -3093,7 +3544,7 @@ namespace TraitsProbablyFun
                 _window = w;
                 _slots = slots;
                 _output = output;
-                _moduleBay = moduleBay;
+                try { DiscoverModuleZone(w.childElement as MachineryPanelRow); } catch { }
                 ApplySeedSlots();   // 改造前多出的槽先隐藏
                 ApplyModuleSlots();
             }
@@ -3154,11 +3605,12 @@ namespace TraitsProbablyFun
                 }
                 _output = PanelContent(row, "output") as GameGridInventory;
 
-                // 2026-12-30：接管模组分区（原版模组舱 + 电子元件模组行都在这同一张网格里）；旧档窗口没有模组面板时补建。
-                _moduleBay = PanelContent(row, "module") as GameGridInventory;
+                // 2026-12-30（0.9.1049）：模组区可能是新布局（「模组」面板内容 = 纵向堆叠：原版舱 + 各独立槽位），
+                // 也可能是 0.9.1048 及以前的单网格；DiscoverModuleZone 两种都能认。没有模组面板（0.9.1046 及以前）就补建。
+                DiscoverModuleZone(row);
                 if (_moduleBay == null)
                 {
-                    // 旧档（0.9.1046 及以前）窗口没有模组面板：补一个原版同形的模组分区面板
+                    // 旧档（0.9.1046 及以前）窗口没有模组面板：补一个原版同形的模组舱面板（下面 ApplyModuleSlots 会换成新布局）
                     _moduleBay = new GameGridInventory(ModuleBayShape0, ModuleZoneWidth);
                     SetupModuleGrid(_moduleBay, BaseBayTypes, "module");
                     try { row.Add(MachineHelper.Panel(Loc.Mechanic("mech_hydroponic_label_module", "Module"), _moduleBay, "module")); }
@@ -3166,7 +3618,7 @@ namespace TraitsProbablyFun
                 }
                 ApplySeedSlots();     // 读档后按改造进度重新显示/隐藏槽
                 ApplyOutputShape();   // 读档后按改造进度重设输出列（SetShape 非破坏）
-                ApplyModuleSlots();   // 旧 0.9.1047 独立槽位并入分区；按进度重设棋盘（原版舱 + 下方 5 格一行）
+                ApplyModuleSlots();   // 旧布局迁移成独立槽位；按电子元件进度同步各槽位
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：接管窗口失败 " + e.Message); }
         }
@@ -3543,6 +3995,9 @@ namespace TraitsProbablyFun
             _window = null;
             _output = null;
             _moduleBay = null;
+            _moduleZoneStack = null;
+            _moduleZoneRoot = null;
+            try { for (int i = 0; i < MaxModuleSlots; i++) { _moduleSlots[i] = null; _moduleSlotBoxes[i] = null; } } catch { }
             _manual = null;
             // ⚠ 审计 MEDIUM-1：不清 `_factoryLast` —— 它由工厂在每次读档时**覆盖**成当前存档那张纸条；
             //   清掉它会让「纸条被玩家塞进扫不到的容器」时 FindExistingManual 扑空、再造一张。
@@ -3592,6 +4047,9 @@ namespace TraitsProbablyFun
                 for (int i = 0; i < _slots.Length; i++) _slots[i] = null;
                 _output = null;
                 _moduleBay = null;
+                _moduleZoneStack = null;
+                _moduleZoneRoot = null;
+                for (int i = 0; i < MaxModuleSlots; i++) { _moduleSlots[i] = null; _moduleSlotBoxes[i] = null; }
                 _manual = null;
                 _restored = false;
 
@@ -5130,13 +5588,13 @@ namespace TraitsProbablyFun
                     _output = outp;
                     changed = true;
                 }
-                // 2026-12-30：模组分区（原版模组舱 + 额外模组行同一张网格）也可能被读档重建过窗口 → 重新接管引用
-                var bayNow = PanelContent(row, "module") as GameGridInventory;
-                if (bayNow != null && !ReferenceEquals(bayNow, _moduleBay))
+                // 2026-12-30（0.9.1049）：模组区（新布局 = 纵向堆叠，旧布局 = 单网格）也可能被读档重建过窗口 → 重新接管引用
+                var zoneNow = PanelContent(row, "module");
+                if (zoneNow != null && !ReferenceEquals(zoneNow, _moduleZoneRoot))
                 {
-                    _moduleBay = bayNow;
+                    try { DiscoverModuleZone(row); } catch { }
                     changed = true;
-                    try { ApplyModuleSlots(); } catch { }   // 旧 0.9.1047 独立槽位面板并回分区 + 同步棋盘形状
+                    try { ApplyModuleSlots(); } catch { }   // 旧布局迁移成独立槽位 + 同步各槽位
                 }
                 if (changed)
                 {
