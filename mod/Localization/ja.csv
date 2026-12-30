@@ -149,7 +149,7 @@ dsp_foreknowledge_log,予定イベント：情報通：明日のイベント：X
 dsp_foreknowledge_odds,通常イベント：明日X%の確率で発生
 dsp_foreknowledge_none,"現在予定されているイベントはない。情報通：明日の予定はない。"
 dsp_speculator_name,群集心理
-dsp_speculator_description,イベントによる価格修正が1件ごとに10%の固定値で増える。
+dsp_speculator_description,イベントによる価格修正の幅が10パーセントポイント固定で強まる（値上がり +10 / 値下がり -10）。
 dsp_picky_customers_name,目移りする品揃え
 dsp_picky_customers_description,客はより珍しい要求を出してくる。
 dsp_harsh_bargain_name,客を泣かせる

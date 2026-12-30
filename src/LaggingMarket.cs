@@ -404,24 +404,28 @@ namespace TraitsProbablyFun
                     bool spec = Speculator.Active;
                     int nowStep = Speculator.StepPercent;
 
-                    // 目标值：还有羊群效应 → v+nowStep（v==0 保持 0）；已经摘掉 → 回到原值 v。
+                    // 目标值：还有羊群效应 → 按符号放大（v>0 加 nowStep，v<0 减 nowStep；v==0 保持 0）；
+                    // 已经摘掉 → 回到原值 v。
                     // 2026-12-22 债 R3：以前摘掉后停在 halved+step 是因为「+N 后」的分支全挂在 Active 上。
-                    int fullTarget = spec ? (v == 0 ? 0 : v + nowStep) : v;
+                    // 2026-12-30：羊群效应改为按符号放大（负数也 +10 会把降价削弱甚至翻正），
+                    //   这里同时认「新口径（AddStep）」和「旧口径（一律 +step）」的已放大值。
+                    int fullTarget = spec ? Speculator.AddStep(v, nowStep) : v;
 
                     bool matched = false;
-                    // ① 已加过 step 的口径：先当前 step，再旧值 5（0.9.946 前的老档）
+                    // ① 已放大过的口径：先当前 step，再旧值 5（0.9.946 前的老档）。
+                    //    每一档同时认「按符号放大」和「旧版一律 +step」两种写法。
                     for (int pass = 0; pass < 2 && !matched; pass++)
                     {
                         int step = pass == 0 ? nowStep : 5;
                         if (pass == 1 && step == nowStep) continue;
-                        if (halved != 0 && nd.value == halved + step)
+                        if (halved != 0 && (nd.value == Speculator.AddStep(halved, step) || nd.value == halved + step))
                         {
                             nd.value = fullTarget;
                             restored++; matched = true; break;
                         }
-                        if (v != 0 && nd.value == v + step)
+                        if (v != 0 && (nd.value == Speculator.AddStep(v, step) || nd.value == v + step))
                         {
-                            // 已是次日值：有羊群效应则对齐到 v+nowStep；摘掉则回原值 v。
+                            // 已是次日值：有羊群效应则对齐到 fullTarget；摘掉则回原值 v。
                             if (nd.value != fullTarget) { nd.value = fullTarget; restored++; }
                             else aligned++;
                             matched = true; break;

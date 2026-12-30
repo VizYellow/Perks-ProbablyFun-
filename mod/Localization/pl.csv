@@ -149,7 +149,7 @@ dsp_foreknowledge_log,Zaplanowane wydarzenia: Dobrze poinformowany: wydarzenia n
 dsp_foreknowledge_odds,"Zwykłe wydarzenie: X% szans, że jutro się pojawi"
 dsp_foreknowledge_none,"Brak zaplanowanych wydarzeń. Dobrze poinformowany: na jutro nic nie zaplanowano."
 dsp_speculator_name,Mentalność stada
-dsp_speculator_description,Każda modyfikacja ceny z wydarzenia jest zwiększana o stałe 10%.
+dsp_speculator_description,Każda modyfikacja ceny z wydarzenia jest wzmacniana o stałe 10 punktów procentowych (wzrost +10 / spadek -10).
 dsp_picky_customers_name,Oszałamiający wybór
 dsp_picky_customers_description,Klienci mają więcej nietypowych wymagań.
 dsp_harsh_bargain_name,Zastraszanie klientów

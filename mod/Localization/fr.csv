@@ -149,7 +149,7 @@ dsp_foreknowledge_log,Bien informé : événements prévus demain : X
 dsp_foreknowledge_odds,Événement ordinaire : X % de chances qu'il en survienne un demain
 dsp_foreknowledge_none,"Aucun événement prévu pour le moment. Bien informé : rien de prévu demain."
 dsp_speculator_name,Effet moutonnier
-dsp_speculator_description,Chaque modification de prix d'un événement est augmentée d'un montant fixe de 10 %.
+dsp_speculator_description,Chaque modification de prix d'un événement est renforcée de 10 points de pourcentage fixes (hausse +10 / baisse -10).
 dsp_picky_customers_name,Étalage éblouissant
 dsp_picky_customers_description,Les clients font davantage de demandes inhabituelles.
 dsp_harsh_bargain_name,Malmener les clients

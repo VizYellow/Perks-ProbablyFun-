@@ -149,7 +149,7 @@ dsp_foreknowledge_log,Eventos agendados: Bem Informado: eventos de amanhã: X
 dsp_foreknowledge_odds,Evento comum: X% de chance de acontecer um amanhã
 dsp_foreknowledge_none,"Nenhum evento agendado agora. Bem Informado: nada agendado para amanhã."
 dsp_speculator_name,Efeito Manada
-dsp_speculator_description,Cada modificação de preço dos eventos aumenta em um valor fixo de 10%.
+dsp_speculator_description,Cada modificação de preço dos eventos é reforçada em 10 pontos percentuais fixos (alta +10 / queda -10).
 dsp_picky_customers_name,Variedade Deslumbrante
 dsp_picky_customers_description,Os clientes fazem mais pedidos incomuns.
 dsp_harsh_bargain_name,Intimidar os Clientes

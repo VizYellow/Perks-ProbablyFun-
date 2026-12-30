@@ -265,19 +265,31 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static int GrowthSpeed()
         {
+            try { if (_manual != null) RefreshModuleBonuses(); } catch { }
+            return ApplyPerformanceToSpeed(BaseGrowthSpeed(), _manual);
+        }
+
+        /// <summary>营养片改造给出的基础作业速度（4..8）；不含模组性能加成。</summary>
+        private static int BaseGrowthSpeed()
+        {
             int level = 0;
             try { level = ModData.GetInt(NutrientLevelKey, 0); } catch { }
             if (level < 0) level = 0;
             if (level > SpeedMaxLevels) level = SpeedMaxLevels;
-            int speed = SpeedBase + level;
+            return SpeedBase + level;
+        }
+
+        /// <summary>原版 `ModuleHelper.ApplyBasicModuleEffect` 的作业速度公式：基础 + 基础×性能加成/比率/100。</summary>
+        private static int ApplyPerformanceToSpeed(int baseSpeed, GameItem machine)
+        {
+            int speed = baseSpeed;
             try
             {
-                if (_manual != null)
+                if (machine != null)
                 {
-                    RefreshModuleBonuses();
                     int perf = 0, ratio = 2;
-                    try { perf = _manual.GetTagReadonly("TOTAL_PERCENTAGE_PERFORMANCE_BONUS_INT").GetInt(); } catch { perf = 0; }
-                    try { ratio = _manual.GetTagReadonly("MACHINE_PERFORMANCE_RATIO_INT").GetInt(); } catch { ratio = 2; }
+                    try { perf = machine.GetTagReadonly("TOTAL_PERCENTAGE_PERFORMANCE_BONUS_INT").GetInt(); } catch { perf = 0; }
+                    try { ratio = machine.GetTagReadonly("MACHINE_PERFORMANCE_RATIO_INT").GetInt(); } catch { ratio = 2; }
                     if (ratio <= 0) ratio = 2;
                     if (perf != 0) speed = (int)((float)speed + (float)(speed * perf / ratio) / 100f);
                 }

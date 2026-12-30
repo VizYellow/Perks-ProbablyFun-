@@ -149,7 +149,7 @@ dsp_foreknowledge_log,Eventos programados: Bien informado: eventos de mañana: X
 dsp_foreknowledge_odds,Evento común: X% de probabilidad de que ocurra uno mañana
 dsp_foreknowledge_none,"Ahora mismo no hay eventos programados. Bien informado: mañana no hay nada programado."
 dsp_speculator_name,Mentalidad de rebaño
-dsp_speculator_description,Cada modificación de precio de los eventos aumenta un 10 % fijo.
+dsp_speculator_description,Cada modificación de precio de los eventos se refuerza en 10 puntos porcentuales fijos (subida +10 / bajada -10).
 dsp_picky_customers_name,Surtido deslumbrante
 dsp_picky_customers_description,Los clientes hacen más peticiones inusuales.
 dsp_harsh_bargain_name,Intimidar a los clientes

@@ -149,7 +149,7 @@ dsp_foreknowledge_log,Geplante Ereignisse: Gut informiert: Ereignisse von morgen
 dsp_foreknowledge_odds,"Normales Ereignis: X% Chance, dass morgen eines eintritt"
 dsp_foreknowledge_none,"Derzeit keine geplanten Ereignisse. Gut informiert: für morgen ist nichts geplant."
 dsp_speculator_name,Herdenverhalten
-dsp_speculator_description,Jede Preisänderung durch Ereignisse wird um feste 10 % erhöht.
+dsp_speculator_description,Jede Preisänderung durch Ereignisse wird um feste 10 Prozentpunkte verstärkt (Preisanstieg +10 / Preisrückgang -10).
 dsp_picky_customers_name,Verlockende Auswahl
 dsp_picky_customers_description,Kunden stellen mehr ungewöhnliche Forderungen.
 dsp_harsh_bargain_name,Kunden unter Druck setzen

@@ -149,7 +149,7 @@ dsp_foreknowledge_log,예정된 이벤트: 정보통: 내일 이벤트: X
 dsp_foreknowledge_odds,일반 이벤트: 내일 X% 확률로 발생
 dsp_foreknowledge_none,"지금 예정된 이벤트가 없습니다. 정보통: 내일 예정된 일은 없습니다."
 dsp_speculator_name,군중 심리
-dsp_speculator_description,이벤트로 인한 각 가격 수정이 10%의 고정값만큼 증가합니다.
+dsp_speculator_description,이벤트로 인한 각 가격 수정의 폭이 10퍼센트포인트 고정으로 강해집니다(상승 +10 / 하락 -10).
 dsp_picky_customers_name,화려한 진열
 dsp_picky_customers_description,손님들이 더 특이한 요구를 내놓습니다.
 dsp_harsh_bargain_name,손님 괴롭히기

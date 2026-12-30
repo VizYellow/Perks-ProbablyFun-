@@ -148,7 +148,7 @@ dsp_foreknowledge_log,消息灵通：已知的排期事件：X
 dsp_foreknowledge_odds,普通事件：明天有 X% 的概率出现一件
 dsp_foreknowledge_none,"消息灵通：目前没有排期事件。"
 dsp_speculator_name,羊群效应
-dsp_speculator_description,事件带来的每条价格修正增加10%的定值。
+dsp_speculator_description,事件带来的每条价格修正幅度固定增强10个百分点（涨价 +10 / 降价 -10）。
 dsp_picky_customers_name,琳琅满目
 dsp_picky_customers_description,顾客会提出更多偏门要求。
 dsp_harsh_bargain_name,店大欺客

@@ -417,24 +417,35 @@ namespace TraitsProbablyFun
     }
 
     /// <summary>
-    /// 羊群效应（0，中性；代码里沿用旧名 Speculator）：事件带来的每条价格修正值**直接 +10 个百分点**
-    /// （owner 2026-12-22 定稿；不是 ×1.05，也不是原来的 ×1.5）。
+    /// 羊群效应（0，中性；代码里沿用旧名 Speculator）：事件带来的每条价格修正**幅度固定增强 10 个百分点**
+    /// （不是 ×1.05，也不是原来的 ×1.5）。
     /// `NegociationData.value` 是含符号的百分比整数（-20% 表示压价 20 个百分点）：
-    ///   · 每条 value != 0 的修正做 `value += 10`（带符号直接加：-20 → -10，+20 → +30）；
-    ///   · value == 0 的条目本来就不是「价格修正」（原版事件也不产生 0 值条目），保持 0，不能凭空造出 +10%。
-    /// 与迟滞市场的联动见 `LaggingMarket.Restore`（那里按 halved+10 / full+10 的口径还原）。
+    ///   · 正向修正 +10（+20 → +30，涨价更涨）；
+    ///   · 负向修正 -10（-20 → -30，降价更降）—— **不能**对负数也 +10，否则降价被削弱甚至翻成正数
+    ///     （owner 2026-12-30 报：「羊群效应 +10% 怎么把负的也变成 +10% 了」；旧实现 -20 → -10，
+    ///     叠迟滞市场首日减半时 -15 → -7 → +3 直接变涨）；
+    ///   · value == 0 的条目本来就不是「价格修正」（原版事件也不产生 0 值条目），保持 0。
+    /// 与迟滞市场的联动见 `LaggingMarket.Restore`（那里按 halved±10 / full±10 的口径还原，
+    /// 并兼容旧口径的 halved+10 / full+10 存档）。
     /// </summary>
     internal static class Speculator
     {
         internal static bool Active => StartingOptions.Has(StartingOptions.PerkSpeculator);
 
-        /// <summary>每条价格修正直接增加的百分点数（含符号，直接加）。</summary>
+        /// <summary>每条价格修正幅度增加的百分点数（按原符号放大）。</summary>
         internal const int StepPercent = 10;
 
-        /// <summary>给一条价格修正 +10 个百分点；value==0（本来就没有修正）保持 0。</summary>
+        /// <summary>把一条价格修正的幅度增加 step 个百分点：正数 +step、负数 -step；0 保持 0。</summary>
         internal static int AddStep(int value)
         {
-            return value == 0 ? 0 : value + StepPercent;
+            return AddStep(value, StepPercent);
+        }
+
+        /// <summary>按指定步长放大（旧档兼容/迟滞市场还原会传旧步长 5 或当前步长）。</summary>
+        internal static int AddStep(int value, int step)
+        {
+            if (value == 0) return 0;
+            return value > 0 ? value + step : value - step;
         }
 
         /// <summary>已经放大过的事件实例（同一实例只放大一次，防止重复激活越翻越大）。</summary>
@@ -479,13 +490,13 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 摘除回滚（心灵重编程器 / 保护性失忆）：把已经加到当前激活事件上的 +10 个百分点收回。
+        /// 摘除回滚（心灵重编程器 / 保护性失忆）：把已经加到当前激活事件上的 10 个百分点收回。
         ///
         /// ⚠ 不能判 `Active`：调用时特质已经被移出 `startingPerks`，`Active == false`。
         /// ⚠ 不能按 `_scaled` 决定减谁：读档会 `ResetSession()` 清空 `_scaled`，但存档里的 active event
         ///   数值仍是「已经 +10 过」的；此刻只看 `_scaled` 会一条都不减。
-        ///   所以按 `GetActiveEvents()` 逐条、对每条非 0 的 value 直接 `-= StepPercent`
-        ///   （与 ActivateEventPatch / ApplyLateScale 的加法互逆；0 本来就没加过，保持 0）。
+        ///   所以按 `GetActiveEvents()` 逐条、对每条非 0 的 value 做 AddStep 的**逆运算**
+        ///   （正数 -10、负数 +10；与 ActivateEventPatch / ApplyLateScale 的按符号放大互逆；0 保持 0）。
         /// </summary>
         internal static void RemoveStepFromActiveEvents(string reason)
         {
@@ -509,7 +520,7 @@ namespace TraitsProbablyFun
                     {
                         var d = datas[j];
                         if (d == null || d.value == 0) continue;   // 0 不是价格修正：没加过，也不该减
-                        d.value -= StepPercent;
+                        d.value = d.value > 0 ? d.value - StepPercent : d.value + StepPercent;
                         evChanged++;
                     }
                     if (evChanged > 0) { changed += evChanged; n++; }
@@ -531,7 +542,7 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 事件激活时把价格影响数值（NegociationData.value，单位是百分点、含符号）直接 +5。
+        /// 事件激活时把价格影响数值（NegociationData.value，单位是百分点、含符号）按符号放大 10。
         /// 该数值是事件价格修正的唯一来源（CommissaryData / GetEventPriceEffect 都实时读它），
         /// 所以这里加完后，结算与报纸显示会一起变。
         /// </summary>
