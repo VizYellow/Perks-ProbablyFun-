@@ -211,8 +211,8 @@ namespace TraitsProbablyFun
             try { cur = seed.GetTagReadonly("GROWING_PROGRESS").GetInt(); } catch { }
             try { max = Mathf.Max(1, seed.GetTagReadonly("REQUIRED_PROGRESS").GetInt()); } catch { }
 
-            // ⚠ 2026-11-27 owner：生长速度改走「营养片改造轨」——基础 4，每 10 张营养片 +1，80 张封顶 12。
-            //   （原版 `MachineHydroponic.BASE_PROCESSING_SPEED` 是 const 且被内联，外部补丁改不了，必须在这里换源。）
+            // 生长速度：营养片改造轨（基础 4，每 10 张 +1，40 张封顶 8）＋ 模组「性能」加成（GrowthSpeed 内部
+            // 照原版 ApplyBasicModuleEffect 的公式叠 TOTAL_PERCENTAGE_PERFORMANCE_BONUS_INT，比率 2）。
             int speed = 4;
             try { speed = HydroQuestion.GrowthSpeed(); } catch { }
             if (speed < 1) speed = 1;
@@ -473,8 +473,8 @@ namespace TraitsProbablyFun
         // ---------------------------------------------------------------- 2026-12-30：纸条机器的模组读取
         /// <summary>
         /// 原版 `MachineHelper.GetModules(machine)` 只取身体第 1 个存储格（原版水培机的模组舱）。
-        /// 我们的纸条多了电子元件解锁的独立 1×5「模组槽位」→ 对纸条直接返回所有模组格的合集
-        /// （基础模组舱 + 模组槽位）。原版 `TickDreamCap` 等按 identifier 查模块的钩子即可照常生效。
+        /// 我们的纸条模组分区也在这一张网格里（原版模组舱 + 下方电子元件的额外模组行）→ 对纸条直接返回
+        /// 这一张模组网格里的全部模组。原版 `TickDreamCap` 等按 identifier 查模块的钩子即可照常生效。
         /// </summary>
         [HarmonyPatch(typeof(MachineHelper), nameof(MachineHelper.GetModules))]
         internal static class GetModulesNotePatch
@@ -560,25 +560,24 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 产量：原版 `GetHarvestCount` 会用 `GetBodyStorage(machine,1)` 当模组栏算加成，
-        /// 而我们的 1 号面板是产出斗（类型正好也是 GridInventory）→ 产出斗里的东西会被当模组，产量虚增。
-        /// 是我们的纸条就按基础产量算（纸条没有模组栏）。
+        /// 产量：原版 `GetHarvestCount` 会按纸条机器的 TOTAL_PERCENTAGE_QUALITY_BONUS_INT（经 GetAjustedQuality，
+        /// 除以 MACHINE_QUALITY_RATIO_INT=2）加产量。2026-12-30 玩家反馈塞了四个神经核心产量没加 →
+        /// 以前这里直接强制返回基础产量、把模组品质加成拦掉了；现在不再拦截，改为算之前先刷新模组加成汇总
+        /// （含相邻加成，和原版模组舱插入时做的同一步）。
         /// </summary>
         [HarmonyPatch(typeof(HydroponicHelper), nameof(HydroponicHelper.GetHarvestCount))]
-        internal static class HarvestCountPatch
+        internal static class HarvestCountRefreshPatch
         {
-            private static bool Prefix(GameItem seed, ref int __result)
+            private static void Prefix(GameItem seed)
             {
                 try
                 {
-                    if (seed == null) return true;
+                    if (seed == null) return;
                     GameItem machine = null;
                     try { machine = HydroponicHelper.GetAssociatedHydroponic(seed); } catch { }
-                    if (!IsNoteMachine(machine)) return true;
-                    __result = Mathf.Max(1, HydroponicHelper.GetBaseHarvestQuantity(seed));
-                    return false;
+                    if (IsNoteMachine(machine)) HydroQuestion.RefreshModuleBonuses(machine);
                 }
-                catch { return true; }
+                catch { }
             }
         }
 
@@ -625,7 +624,7 @@ namespace TraitsProbablyFun
                 seed = seed,
                 hydroponic = machine,
                 output = output,
-                modules = HydroQuestion.CollectModules(),   // 2026-12-30：基础模组舱 + 电子元件的 1×5 模组槽位里的原版作物修改模组
+                modules = HydroQuestion.CollectModules(),   // 2026-12-30：模组分区里全部模组（原版模组舱 + 下方电子元器件额外模组行）
                 health = HydroponicHelper.GetHealthPercent(seed),
                 harvestCount = Math.Max(1, HydroponicHelper.GetHarvestCount(seed)),
             };
