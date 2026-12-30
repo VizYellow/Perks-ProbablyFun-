@@ -214,6 +214,11 @@ namespace TraitsProbablyFun
         //   Prefix 临时把 isNewspaperUnlocked 置 false 让原版报纸块跳过（升华在 Finalizer/Postfix 还原），
         //   Postfix（Priority.High，先于报亭盖章 Postfix）把清晨这一份报纸送进丢弃格；放不下才照原版兜底走去柜台。
         //   没有开该设置时完全不干预（原版报纸照常去柜台）。`Grid` 未就绪时先 Ensure()。
+        //
+        // 2026-12-30 补：选了「报纸指南」（PerkNewspaperRecipe）时不改道 —— 报纸是助熔剂/酵母/食物，
+        //   不能丢进夜间会被清掉的「丢弃」格。此时完全不拦原版：原版取 trashcan.contentWindow.child，
+        //   在走私垃圾桶窗口里它就是主暗格（MachineryStack 的 MachineryIntake，IsKeptInTrash 夜间保留），
+        //   所以晨报照用户要求留在暗格，不进丢弃区。
         [HarmonyPatch(typeof(StoreShutterButton), nameof(StoreShutterButton.OnShutterDoorOpenMorning))]
         internal static class MorningNewspaperToDiscardPatch
         {
@@ -228,6 +233,9 @@ namespace TraitsProbablyFun
                     if (store == null || entry == null || entry.trashcan == null) return;
                     if (!store.isNewspaperUnlocked || StartingPerk.IsUnsubscribed()) return;
                     if (!EmporiumOption.NewspaperToTrash) return;
+                    // 报纸指南：报纸有用（助熔剂/酵母/食物），不要按设置丢进会被清洁的丢弃格；
+                    // 直接放行原版，让晨报照旧进走私桶主暗格（夜间保留）。
+                    if (StartingOptions.Has(StartingOptions.PerkNewspaperRecipe)) return;
                     var dg = Grid;
                     if (dg == null) { try { Ensure(); } catch { } dg = Grid; }
                     if (dg == null) return;                      // 丢弃格没准备好：不拦原版
