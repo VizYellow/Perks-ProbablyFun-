@@ -272,9 +272,12 @@ namespace TraitsProbablyFun
                 if (paper != null && dg != null)
                 {
                     try { GeneralHelper.SetItemOwned(paper, true); } catch { }
-                    int placed = 0;
-                    try { placed = GraphUtils.TryAcceptAll(dg, paper); } catch { placed = 0; }
-                    if (placed > 0)
+                    // ⚠ `GraphUtils.TryAcceptAll` 返回的是「**没放进去的剩余数量**」：0 = 全部放好、>0 = 放不下。
+                    // 2026-12-30 玩家反馈：走私垃圾桶 + 原版「将报纸送入垃圾桶」会生成**两份**报纸。
+                    // 根因就是这里把返回值当成「放进去了几件」：真正放好（0）反而掉进兜底分支，又给柜台造了第二份。
+                    int leftover = -1;
+                    try { leftover = GraphUtils.TryAcceptAll(dg, paper); } catch { leftover = -1; }
+                    if (leftover == 0)
                     {
                         DiagSwitch.Log(Plugin.LogTag + " 走私垃圾桶：晨报按原版设置送入下方「丢弃&交易」格（不再进主暗格）");
                         return;
