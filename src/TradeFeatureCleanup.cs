@@ -54,6 +54,8 @@ namespace TraitsProbablyFun
             "dspJacksonCollegeDiscount",    // JacksonCollege.DiscountFeatureId（劣质模组 -20%）
             "dspVampireBuy",                // Vampire.FeatureBuy
             "dspVampireSell",               // Vampire.FeatureSell
+            "dspKickMonkeyBuy",             // RehabKickMonkey.FeatureBuy
+            "dspKickMonkeySell",            // RehabKickMonkey.FeatureSell
         };
 
         /// <summary>摘掉一件物品上属于本模组的交易临时价差特征（幂等）。</summary>

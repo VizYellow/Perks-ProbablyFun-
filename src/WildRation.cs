@@ -182,7 +182,7 @@ namespace TraitsProbablyFun
             private static bool Prefix(CommissaryData __instance, string id)
             {
                 if (!Active || __instance == null) return true;
-                if (id == BloodDonor.CommissaryId) return true;   // 献血站那一行：交给 BloodDonor 自己的 Prefix
+                if (id == BloodDonor.CommissaryId || id == BloodDonor.RedeemCommissaryId) return true;   // 献血站那两行：交给 BloodDonor 自己的 Prefix
                 try
                 {
                     var data = __instance.GetItemData(id);

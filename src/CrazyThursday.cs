@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -128,6 +128,9 @@ namespace TraitsProbablyFun
                 {
                     var d = list[i];
                     if (d == null || d.StockCount <= 0) continue;
+                    // 2026-12-31：献血/兑换两行不是真商品（mainType BLOOD），别把它们的 StockCount 扣成 0，
+                    // 否则第二天配给站里这两行点不动（玩家报「献血天赋有问题」）。
+                    if (d.mainType == BloodDonor.CommissaryType) continue;
                     d.StockCount--;
                     n++;
                 }

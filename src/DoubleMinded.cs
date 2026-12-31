@@ -81,6 +81,32 @@ namespace TraitsProbablyFun
             private static void Postfix() { RescanFront("早晨客户到场"); }
         }
 
+        /// <summary>
+        /// 2026-12-31：补上成交台（后仓）的钩子，和康复/有烟同享一致。
+        /// 原版 `OnRemovedFromWeightedArea` 对自有物品会摘掉 TemporarySelling；玩家把货拿起再放回时，
+        /// 以前只有内柜台 add 回调一条路，漏了就会永久少一件的加成（玩家报「摇摆只对一件商品有用」）。
+        /// 现在摆上成交台就重算本件，重贴时机不再依赖别的模块。
+        /// </summary>
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToWeightedArea))]
+        internal static class WeightedAreaPatch
+        {
+            private static void Postfix(GameItem __instance) { ApplyOne(__instance, "摆上成交台"); }
+        }
+
+        [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnRemovedFromWeightedArea))]
+        internal static class WeightedAreaRemovedPatch
+        {
+            private static void Postfix(GameItem __instance)
+            {
+                try
+                {
+                    __instance?.RemoveItemFeatureByID(FeatureBuy);
+                    __instance?.RemoveItemFeatureByID(FeatureSell);
+                }
+                catch { }
+            }
+        }
+
         private static GameInventory _hookedBackInv;
 
         /// <summary>我方回调：只创建一次，判重靠它的引用。</summary>
