@@ -219,11 +219,26 @@ namespace TraitsProbablyFun
         //   上层区药商    小份 5×粉针50 = 250                       大份 10× = 500
         //   GP采矿合作社  小份 6×常见矿石15 = 90                     大份 12× = 180
         // 所以「小份档」的基数就是上面的小份总价，大份自动 ×2（和原版件数一致）。
-        // 预算系数（乘在主货总价上）：owner 定 60% → 150%
-        //   第 1 天 60%，每天 +5%，第 19 天达到上限 150%。
-        private const float StartFactor = 0.6f;
-        private const float GrowthPerDay = 0.05f;
-        private const float MaxFactor = 1.5f;
+        //
+        // ⚠ 2026-12-31 玩家 Runsier：「副业供货商的货值几乎不涨，第 1 天 ~100c、第 50 天 ~110c、第 80 天没变化」；
+        //   owner：「应该有点差别，我把数值和数量都拉大，做得明显一点」。
+        //   旧口径：第 1 天 60%、每天 +5%、第 19 天封顶 150%（只涨 2.5 倍，且 19 天后完全不动）；
+        //   且「预算」只决定**能装下什么**、不直接决定货值，随机抽到的几件常常远低于预算（第 50 天和第 1 天可能都是
+        //   一两件便宜货 ⇒ 体感完全不涨）。
+        //   新口径：第 1 天 70%，每天 +15%，第 21 天封顶到 370%（约 5.3 倍），并把「件数上限」也随天数放宽
+        //   （5 → 最多 12 件）。这样第 1 天与第 30 天以上的货值/件数都是肉眼可见的差别。
+        private const float StartFactor = 0.7f;
+        private const float GrowthPerDay = 0.15f;
+        private const float MaxFactor = 3.7f;
+
+        /// <summary>随天数放宽的每趟件数上限：第 1 天 5 件，每 3 天 +1，最多 12 件。</summary>
+        private static int MaxItemsAt(int day)
+        {
+            if (day < 1) day = 1;
+            int n = 5 + (day - 1) / 3;
+            if (n > 12) n = 12;
+            return n;
+        }
 
         /// <summary>
         /// 预算基数（= 主货小份总价向四家均值「稍微平均」之后的值，owner 要求数值靠拢一点）：
@@ -372,8 +387,10 @@ namespace TraitsProbablyFun
                 int spent = 0;
                 bool luxuryUsed = false;
                 int attempts = 0;
-                int maxAttempts = System.Math.Max(8, pool.Length * 3);
-                while (result.Count < MaxItemsPerVisit && attempts < maxAttempts)
+                int maxItems = MaxItemsAt(Today);
+                // 2026-12-31：件数上限随天数放宽后，尝试次数也要跟上，否则抽不到足够的便宜件、预算花不完。
+                int maxAttempts = System.Math.Max(40, pool.Length * 8);
+                while (result.Count < maxItems && attempts < maxAttempts)
                 {
                     attempts++;
                     int idx = RNG.GetRandomIntExculsive(0, pool.Length);
@@ -784,8 +801,42 @@ namespace TraitsProbablyFun
         internal const string FeatureWholesale = "dspByproductWholesalePrice";
 
         /// <summary>「尾货」特征挂过日志的物品（按 hash 去重）。</summary>
-        private static readonly System.Collections.Generic.HashSet<int> _loggedFeature =
-            new System.Collections.Generic.HashSet<int>();
+        private static readonly HashSet<int> _loggedFeature =
+            new HashSet<int>();
+
+        /// <summary>
+        /// 2026-12-31 玩家 Behold the Robes：装在容器里的货（Dr Jojo's Containers 等 mod 把商品塞进箱子/盒子里）
+        /// 没有批发价。根因：`ApplyWholesaleFeature` 只给最外层那一件挂「尾货」特征，
+        /// 而原版 `GetInheritableClientMarketMod()`（GameItem.cs:2044-2055）只在父件**自己**带
+        /// Market 阶段特征时，才把 `GetCurrentValue` 的 `extraMarketMod` 传给子件 ——
+        /// 但 `GetNegociatedValue()`（:1863）**根本不继承**父件的 market 修正，只累加本件的特征。
+        /// 所以容器一裹，里面每一件的 `GetNegociatedValue` 都是原价。
+        /// 修法：递归给容器里**每一件**都挂同一个「尾货」特征（`FindAllChildItems`），
+        /// 这样无论买家买的是整箱还是从箱里单拿一件，都读到 -pct。
+        /// </summary>
+        private static void ApplyWholesaleRecursive(GameItem item)
+        {
+            if (item == null) return;
+            List<GameItem> kids = null;
+            try { kids = item.FindAllChildItems(); } catch { kids = null; }
+            if (kids != null && kids.Count > 0)
+            {
+                // 容器：只给**里面每一件**挂，不给容器自己挂。
+                // 原因（反编译 GameItem.cs:2044-2055 / 1895-1929）：父件自己的 Market 特征会经
+                // `GetInheritableClientMarketMod()` 作为 extraMarketMod 传给子件 —— 父子都挂就 -40%。
+                // 只挂子件：整箱买时子件各 -pct 一次；单拿一件出来卖时它自己也带 -pct。两不误。
+                try { item.RemoveItemFeatureByID(FeatureWholesale); } catch { }
+                for (int i = 0; i < kids.Count; i++)
+                {
+                    if (kids[i] == null) continue;
+                    ApplyWholesaleFeature(kids[i]);
+                }
+            }
+            else
+            {
+                ApplyWholesaleFeature(item);
+            }
+        }
 
         /// <summary>给一件交易区里的货挂「批发价」标签 + 价格修正（幂等，比例随股东升级变化）。</summary>
         internal static void ApplyWholesaleFeature(GameItem item)
@@ -854,6 +905,20 @@ namespace TraitsProbablyFun
                     {
                         item.RemoveItemFeatureByID(FeatureWholesale);
                         scanned++;
+                        // 容器内子件也挂了同一个特征（见 ApplyWholesaleRecursive），一起摘
+                        try
+                        {
+                            var kids = item.FindAllChildItems();
+                            if (kids != null)
+                            {
+                                for (int k = 0; k < kids.Count; k++)
+                                {
+                                    if (kids[k] == null) continue;
+                                    kids[k].RemoveItemFeatureByID(FeatureWholesale);
+                                }
+                            }
+                        }
+                        catch { }
                     }
                     catch { }
                 }
@@ -1048,7 +1113,7 @@ namespace TraitsProbablyFun
                         try { okBack = item.parentInventory != null; } catch { }
                         if (okBack)
                         {
-                            ApplyWholesaleFeature(item);     // 挂「尾货」标签 + 折扣
+                            ApplyWholesaleRecursive(item);     // 挂「尾货」标签 + 折扣（含容器内子件）
                             LogCounterState(item, owned);
                             return;
                         }
@@ -1063,7 +1128,7 @@ namespace TraitsProbablyFun
                         try { okFront = item.parentInventory != null; } catch { }
                         if (okFront)
                         {
-                            ApplyWholesaleFeature(item);
+                            ApplyWholesaleRecursive(item);
                             LogCounterState(item, owned);
                             DiagSwitch.Log(Plugin.LogTag + " 厂商副业：后仓满 → " + item.identifier + " 改放前台");
                             return;
