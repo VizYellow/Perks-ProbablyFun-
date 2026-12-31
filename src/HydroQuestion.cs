@@ -962,10 +962,41 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：旧布局归位失败 " + e.Message); }
         }
 
+        /// <summary>
+        /// 2026-12-31：让「模组被使用」这一拍真的发生（原版 `MachineHelper.OnMachineActioned`）。
+        ///
+        /// 玩家反馈「自学习模组不生效」：学习算法（`MODULE_EFFECT_LEARNING_ALGORITHM`）的加成
+        /// 不是常驻的 —— `InitLearningAlgo` 把基础加成清零，只在每次 `onUsedAction` 时 +1
+        /// （直到 2 倍上限）。原版水培每晚 `GrowOneCycle` 里会调 `MachineHelper.OnMachineActioned`，
+        /// 我们这条自制纸条机器只算了 `ComputeAllModuleTempStat`/`ComputeModuleEffect`，
+        /// 从没触发过 `ActivateOnUseAction` ⇒ 学习模组永远停在 0%。
+        /// 这里按模组所在网格逐个走原版入口（大模组舱 + 每个额外单格槽），末尾再刷一次汇总。
+        /// </summary>
+        internal static void ActivateModuleUse(GameItem machine)
+        {
+            try
+            {
+                if (!PerkOn || machine == null) return;
+                var grids = new List<GameInventory>();
+                if (_moduleBay != null) grids.Add(_moduleBay);
+                for (int i = 0; i < MaxModuleSlots; i++)
+                {
+                    var g = _moduleSlots[i];
+                    if (g != null) grids.Add(g);
+                }
+                for (int i = 0; i < grids.Count; i++)
+                {
+                    try { MachineHelper.OnMachineActioned(machine, grids[i]); }
+                    catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组使用结算失败 " + e.Message); }
+                }
+                RefreshModuleBonuses(machine);
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组使用入口失败 " + e.Message); }
+        }
+
         /// <summary>本水培仪全部模组：原版大模组舱 + 各个独立的额外模组槽位。供收获上下文与原版钩子使用。</summary>
         internal static List<GameItem> CollectModules()
-        {
-            var list = new List<GameItem>();
+        {            var list = new List<GameItem>();
             try
             {
                 var bay = _moduleBay;

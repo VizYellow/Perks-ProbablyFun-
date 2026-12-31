@@ -73,8 +73,19 @@ namespace TraitsProbablyFun
                 //   那两行是原版机器工具提示，只要纸条带 `HYDROPONIC_MACHINE_TAG` /
                 //   `PROGRESS_TYPE_MACHINE_TAG`（`InitMachinery` + `InitProgressTypeMachine` 会加）就会显示。
                 //   我们的生长/收获是自己驱动的，原版伤害函数也只需要「关联 id + 水槽」，
-                //   所以**不打任何机器标签**，并把老存档里已经打上的摘掉。
-                try { if (note.IsTag("STANDARD_MACHINE_TAG")) note.DisableTag("STANDARD_MACHINE_TAG"); } catch { }
+                //   所以这几条「会往工具提示里塞状态行」的标签继续摘掉。
+                //
+                // ⚠ 2026-12-31 owner 反馈：别的 mod 按「机器」引用这张纸条时找不到它。
+                //   所以补上机器身份的**标准记号**（原版自己判机器就认这几个）：
+                //     · `STANDARD_MACHINE_TAG` —— `PlayerStore.IsPlayerHaveMachine()`、
+                //       模组舱扩建套件 `ModuleDirectory`、`MachineHelper.LoadUpgrade` 都读它；
+                //     · `machinery` / `manufacture` —— `MachineryHelper.GetAllPoweredOnMachinery`
+                //       等按 tag 枚举机器的第三方代码读它。
+                //   仍然**不加** `machinery_drawn_power`（不耗电）、不加 `PROGRESS_TYPE_MACHINE_TAG`
+                //   （不加状态行），机器工具提示那一段另外用 Prefix 对本纸条整段跳过。
+                try { note.EnableTag("STANDARD_MACHINE_TAG"); } catch { }
+                try { note.EnableTag("machinery"); } catch { }
+                try { note.EnableTag("manufacture"); } catch { }
                 try { if (note.IsTag("HYDROPONIC_MACHINE_TAG")) note.DisableTag("HYDROPONIC_MACHINE_TAG"); } catch { }
                 try { if (note.IsTag("PROGRESS_TYPE_MACHINE_TAG")) note.DisableTag("PROGRESS_TYPE_MACHINE_TAG"); } catch { }
                 try { if (note.IsTag("PROGRESS_TYPE_DEFAULT_TOOLTIP")) note.DisableTag("PROGRESS_TYPE_DEFAULT_TOOLTIP"); } catch { }
@@ -172,6 +183,10 @@ namespace TraitsProbablyFun
             }
             if (done > 0)
             {
+                // 2026-12-31：原版水培每晚 `GrowOneCycle` 末尾会 `MachineHelper.OnMachineActioned`，
+                // 那是「模组被使用」的唯一入口（自学习算法每用一次 +1、降级模组每用一次 -1）。
+                // 我们以前只算了汇总、没走这个入口 ⇒ 自学习模组永远 0%。
+                try { HydroQuestion.ActivateModuleUse(note); } catch { }
             }
         }
 
@@ -555,6 +570,22 @@ namespace TraitsProbablyFun
                     __result = LocHelper.GetLocalizedMechanic("mech_hydroponic_status_growing");
                     return false;
                 }
+                catch { return true; }
+            }
+        }
+
+        /// <summary>
+        /// 纸条带了 `machinery` 标签（为了让别的 mod 能按机器找到它），原版
+        /// `MachineryHelper.CreateMachineryTooltip` 就会塞一段机器提示（空行 + 模块加成）。
+        /// owner 2026-11-18 明确不要「作业速度 / 状态」那类机器行，所以对这张纸条整段跳过；
+        /// 水培自己的提示由 `HydroQuestion.AppendTooltipLines` 追加。
+        /// </summary>
+        [HarmonyPatch(typeof(MachineryHelper), nameof(MachineryHelper.CreateMachineryTooltip))]
+        internal static class NoteMachineTooltipSuppressPatch
+        {
+            private static bool Prefix(GameItem item)
+            {
+                try { return !IsNoteMachine(item); }
                 catch { return true; }
             }
         }
