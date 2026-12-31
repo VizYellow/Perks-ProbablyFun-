@@ -225,18 +225,21 @@ namespace TraitsProbablyFun
         //   旧口径：第 1 天 60%、每天 +5%、第 19 天封顶 150%（只涨 2.5 倍，且 19 天后完全不动）；
         //   且「预算」只决定**能装下什么**、不直接决定货值，随机抽到的几件常常远低于预算（第 50 天和第 1 天可能都是
         //   一两件便宜货 ⇒ 体感完全不涨）。
-        //   新口径：第 1 天 70%，每天 +15%，第 21 天封顶到 370%（约 5.3 倍），并把「件数上限」也随天数放宽
-        //   （5 → 最多 12 件）。这样第 1 天与第 30 天以上的货值/件数都是肉眼可见的差别。
+        //   0.9.1056 口径：第 1 天 70%，每天 +15%，第 21 天封顶到 370%（约 5.3 倍），件数 5 → 12。
+        //   owner 2027-01-01：「不是，这个增长时间太短了」。
+        //   0.9.1057 口径（拉长周期）：第 1 天 70%，每天 +4%，第 126 天封顶到 570%（约 8.1 倍）；
+        //     第 1 / 30 / 50 / 80 / 100 天约为 70% / 186% / 266% / 386% / 466%，很久都还在涨。
+        //   件数上限同步拉长：第 1 天 5 件，每 8 天 +1，第 89 天起最多 16 件。
         private const float StartFactor = 0.7f;
-        private const float GrowthPerDay = 0.15f;
-        private const float MaxFactor = 3.7f;
+        private const float GrowthPerDay = 0.04f;
+        private const float MaxFactor = 5.7f;
 
-        /// <summary>随天数放宽的每趟件数上限：第 1 天 5 件，每 3 天 +1，最多 12 件。</summary>
+        /// <summary>随天数放宽的每趟件数上限：第 1 天 5 件，每 8 天 +1，最多 16 件（第 89 天封顶）。</summary>
         private static int MaxItemsAt(int day)
         {
             if (day < 1) day = 1;
-            int n = 5 + (day - 1) / 3;
-            if (n > 12) n = 12;
+            int n = 5 + (day - 1) / 8;
+            if (n > 16) n = 16;
             return n;
         }
 
