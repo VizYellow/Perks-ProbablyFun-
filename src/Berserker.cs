@@ -36,10 +36,12 @@ namespace TraitsProbablyFun
     ///       DrJacksonLocation 看 `!StoreReputation.IsPerkUnlocked("LLAVOIDED")`；第三方 mod 的地点同样走它。
     ///     · `IsAvailable()` 再挡「被事件关闭」的地点（原版 GetDiscovered() 不查这一条，这里补上）。
     ///     · 一个都不剩（如残缺开局又没解锁别的）→ 不传送，只打日志。
-    ///   · 醒来：`StartOfDayUIManager.HideUI()`（玩家点掉早报「开始新的一天」时调）Postfix 里，若今早
-    ///     有待醒地点（WakeDayKey == 今天）→ `MapUIManager.Instance.Travel(loc)`：原版去夜间地点的唯一公开入口，
-    ///     自带黑屏转场、`Current = loc`、`loc.Arrive()`、开地点面板；玩家用面板上的返回键回店后照常开店。
-    ///     早报照常显示（多一行「今早在 XX 醒来」），不会吞掉房租提醒/伤势等夜报。
+    ///   · 醒来（2027-01-01 owner 改时点「应该是醒来时才对吧」）：`StartOfDayUIManager.OpenUI()`（点完睡眠、
+    ///     黑屏结束、早报刚弹出的那一刻；原版 `EndOfDayUIManager.OnEndDayButtonClick` 的结束回调里调）
+    ///     Postfix 里，若今早有等待兑现的地点（WakeDayKey == 今天）→ `MapUIManager.Instance.Travel(loc)`：
+    ///     原版去夜间地点的唯一公开入口，自带黑屏转场、`Current = loc`、`loc.Arrive()`、开地点面板；
+    ///     玩家用面板上的返回键回店后照常开店。早报的纸质面板由 Travel 的 `CloseAllPaperUI` 收掉。
+    ///     旧时点（`HideUI`，玩家点掉早报「开始新的一天」时才 Travel）只留作醒来时 Travel 没被接受后的兜底。
     ///   · Travel 的副作用：`OnGoingOutside` 会置 `healthData.wentToAfterhoursLastNight = true` 与
     ///     `lastAfterhourOutingDay = 今天`（原意是「昨晚主动外出」：当天顾客 -1、吸血鬼熬夜清零、
     ///     广场恐惧休息、Debris 不推进）。醉倒不是玩家主动外出 → 到达后用协程把这两个字段还原成
@@ -50,7 +52,7 @@ namespace TraitsProbablyFun
     {
         /// <summary>昨晚是否服用过麻醉品或酒精（过夜结算时消费掉）。</summary>
         private const string DrankKey = "dsp_berserker_drank";
-        /// <summary>今早要醒来的地点 id（BeginDay 选定，HideUI 消费掉）。</summary>
+        /// <summary>今早要醒来的地点 id（BeginDay 选定，醒来 OpenUI 消费掉）。</summary>
         private const string WakeLocKey = "dsp_berserker_wake_loc";
         /// <summary>上面那个地点是哪一天选的（防读档/跨天误触发）。</summary>
         private const string WakeDayKey = "dsp_berserker_wake_day";
@@ -274,7 +276,8 @@ namespace TraitsProbablyFun
                 try
                 {
                     _morningDismissed = true;
-                    // 早报按钮点了：立即尝试一次（Travel 被挡住时由协程继续重试，不再清掉待醒地点）
+                    // 兜底：醒来时 Travel 没被接受（例如 inTransit）才会走这里再试一次。
+                    // 正常路径在 OpenUI（醒来）时已经 Travel 成功、WakeLocKey 已清空，这里直接 return。
                     TryTravelNow("早报按钮");
                 }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 狂战士：醒来传送失败 " + e.Message); }
@@ -282,9 +285,26 @@ namespace TraitsProbablyFun
         }
 
         /// <summary>
-        /// 兜底协程：每天登记待醒地点后启动。等早报面板曾经出现又关闭（或 HideUI 被调用）再 Travel；
-        /// map 暂时不可用 / 正在转场 / Travel 没被接受 → 每帧重试，直到成功或过了当天。这样即使
-        /// HideUI 的 Postfix 没跑（早报被别的路径关掉）、或 Travel 当时恰好被 inTransit 挡住，也不会静默留在店里。
+        /// 醒来时点（2027-01-01 owner 定）：`StartOfDayUIManager.OpenUI` 早报刚弹出的 Postfix 里尝试 Travel。
+        /// 旧实现挂在 HideUI（玩家点「开始新的一天」），玩家反馈「开门一瞬间被扔到博士那」「顾客走完没法关门」。
+        /// 这里不额外做前置判断：TryTravelNow 自己会检查 WakeLocKey/WakeDayKey/Active/map 状态，
+        /// 平时（没有待醒地点）第一句就 return true，开销很小。
+        /// </summary>
+        [HarmonyPatch(typeof(StartOfDayUIManager), nameof(StartOfDayUIManager.OpenUI))]
+        internal static class OpenUIWakePatch
+        {
+            private static void Postfix()
+            {
+                try { TryTravelNow("醒来"); }
+                catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 狂战士：醒来传送失败 " + e.Message); }
+            }
+        }
+
+        /// <summary>
+        /// 兜底协程：每天登记待醒地点后启动。醒来 OpenUI 的 Postfix 已先尝试；这里等早报面板曾经出现又关闭
+        /// （或 HideUI 被调用）再 Travel；map 暂时不可用 / 正在转场 / Travel 没被接受 → 每帧重试，直到成功
+        /// 或过了当天。这样即使 OpenUI 的 Postfix 没跑（早报被别的路径关掉）、或 Travel 当时恰好被 inTransit
+        /// 挡住，也不会静默留在店里。
         /// </summary>
         private static IEnumerator EnsureWakeAfterMorning()
         {
