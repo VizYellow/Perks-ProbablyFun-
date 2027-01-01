@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -153,9 +153,20 @@ namespace TraitsProbablyFun
                 bool active = Active;
                 if (_panel != null) _panel.SetHidden(!active);
                 if (_bpanel != null) _bpanel.SetHidden(!active);
-                if (active && grid != null)
+                if (active && stash != null)
                 {
-                    try { if (!grid.IsTag(CagedTag)) grid.EnableTag(CagedTag); } catch { }
+                    if (grid != null)
+                    {
+                        try { if (!grid.IsTag(CagedTag)) grid.EnableTag(CagedTag); } catch { }
+                    }
+                    // 0.9.1059（Cro 2027-01-01）：笼子身份还要挂在**宿主物品本身**上。
+                    // 原版 `MachineAutoButcher.GetHost` 读 `host.IsTag("CAGE_TAG")`，并要求
+                    // `AnimalCage.GetButcherSlot(host) == 机器所在槽`。以前只给物品栏（grid）打了
+                    // CAGE_TAG → GetHost 永远返回 null，体重 300g 条件 / 立即屠宰都没反应。
+                    // 同时把 CAGE_SIZE_TAG 设成满级 8：否则金属锭会被当成「给笼子扩容」的材料，
+                    // `AnimalCage.UpgradeSize` 会 `SetShape(10, n)` 改坏 8×8 储物格。
+                    try { if (!stash.IsTag(CagedTag)) stash.EnableTag(CagedTag); } catch { }
+                    try { stash.ModifyTag("CAGE_SIZE_TAG", delegate (TagState state) { state.Enable().SetInt(8); }); } catch { }
                     try { stash.ModifyTag("CAGE_HEALTH_TAG", delegate (TagState state) { state.Enable().SetInt(CageHealth); }); } catch { }
                     try { stash.ModifyTag("CAGE_MAX_HEALTH_TAG", delegate (TagState state) { state.Enable().SetInt(CageHealth); }); } catch { }
                 }
@@ -392,7 +403,9 @@ namespace TraitsProbablyFun
                     var inv = win != null ? win.child as GameInventory : null;
                     if (win != null && inv != null) Install(stash, win, inv);
                 }
-                ApplyState(stash, stash.contentWindow != null ? stash.contentWindow.child as GameGridInventory : null);
+                // 0.9.1059：暗格窗口现在是 MachineryStack（child 不再是 grid）→ 以前这里传 null，
+                // ApplyState 的 grid 分支整段跳过。直接用挂好的 _grid。
+                ApplyState(stash, ReferenceEquals(stash, _stash) ? _grid : (stash.contentWindow != null ? stash.contentWindow.child as GameGridInventory : null));
                 EnsureRats(stash);
                 EnsureVacuumRobot(stash);
             }
@@ -467,6 +480,46 @@ namespace TraitsProbablyFun
                     if (d != null && d.IsTag("FEED_DISPENSER_TAG")) __result = d;
                 }
                 catch { }
+            }
+        }
+
+        /// <summary>
+        /// 0.9.1059（Cro 2027-01-01）：原版 `MachineHelper.GetBodyStorage(machine, index)` 只认
+        /// `MachineryPanelRow` / `GridPixelElement` 两种窗口结构，而暗格窗口是 `MachineryStack`
+        /// （[喂食器… 原 grid, 喂食器槽 panel, 屠宰机槽 panel]）→ 返回 null。
+        /// `AnimalCage.GetButcherSlot(stash)`（index 2）走的就是它，拿不到屠宰机槽 →
+        /// `MachineAutoButcher.GetHost` 判 null → Run 走「没宿主」分支，什么都不屠宰。
+        /// 用原版自己的 `MachineryContainerUtils.Collect` 按面板顺序取出三个存储：
+        ///   [0] 原 8×8 grid、[1] 喂食器槽的 GridPixelElement、[2] 屠宰机槽的 GridPixelElement
+        /// —— 与真笼子的 `CreateCageWindow` 结构同序（GetDispenserSlot/GetButcherSlot 会再 cast
+        /// 成 GridPixelElement 找里面的 GameSlotInventory）。只对 _stash 生效。
+        /// </summary>
+        [HarmonyPatch(typeof(MachineHelper), nameof(MachineHelper.GetBodyStorage))]
+        internal static class GetBodyStoragePatch
+        {
+            private static void Postfix(GameItem machine, int index, ref GraphNodeStorage __result)
+            {
+                try
+                {
+                    if (__result != null || machine == null || index < 0) return;
+                    if (!ReferenceEquals(machine, _stash)) return;
+                    var win = machine.contentWindow;
+                    var el = win != null ? win.childElement : null;
+                    if (el == null) return;
+                    var list = MachineryContainerUtils.Collect(el);
+                    if (list != null && index < list.Count) __result = list[index];
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>0.9.1059：宿主物品现在是 CAGE_TAG，原版会给它显示笼子耐久/扩容提示 → 对暗格跳过这段 tooltip。</summary>
+        [HarmonyPatch(typeof(AnimalCage), nameof(AnimalCage.CreateTooltip))]
+        internal static class CageTooltipPatch
+        {
+            private static bool Prefix(GameItem item)
+            {
+                return item == null || !ReferenceEquals(item, _stash);
             }
         }
     }
