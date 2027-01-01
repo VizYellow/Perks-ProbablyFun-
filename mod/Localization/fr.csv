@@ -756,3 +756,6 @@ dsp_option_ration_water_weight_tooltip,Poids de l'eau parmi la nourriture du liv
 dsp_hydro_tt_up_filter,Cartouches de filtre : {1}/{2}
 dsp_hydro_tt_up_modules,Emplacements de module (composants électroniques) : {1}/{2}
 dsp_hydro_module_slot_label,Emplacement de module
+dsp_hydro_tt_work_speed,Vitesse de travail : {0}/jour
+dsp_hydro_tt_work_speed_up,Vitesse de travail : {0} → {1}/jour
+dsp_hydro_tt_yield,Bonus de rendement : {0}%

@@ -755,3 +755,6 @@ dsp_option_ration_water_weight_tooltip,How much weight water gets among the Rati
 dsp_hydro_tt_up_filter,Filter Cartridges: {1}/{2}
 dsp_hydro_tt_up_modules,Module Slots (Electronic Parts): {1}/{2}
 dsp_hydro_module_slot_label,Module Slot
+dsp_hydro_tt_work_speed,Work speed: {0}/day
+dsp_hydro_tt_work_speed_up,Work speed: {0} → {1}/day
+dsp_hydro_tt_yield,Yield bonus: {0}%

@@ -763,3 +763,6 @@ dsp_option_ration_water_weight_tooltip,배급소 지점 배달원이 주는 식�
 dsp_hydro_tt_up_filter,필터 카트리지: {1}/{2}
 dsp_hydro_tt_up_modules,모듈 슬롯(전자 부품): {1}/{2}
 dsp_hydro_module_slot_label,모듈 슬롯
+dsp_hydro_tt_work_speed,작업 속도: {0}/일
+dsp_hydro_tt_work_speed_up,작업 속도: {0} → {1}/일
+dsp_hydro_tt_yield,수확량 보너스: {0}%

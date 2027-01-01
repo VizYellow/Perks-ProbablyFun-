@@ -754,3 +754,6 @@ dsp_option_ration_water_weight_tooltip,配给站分站送货员给的食物里�
 dsp_hydro_tt_up_filter,滤芯：{1}/{2}
 dsp_hydro_tt_up_modules,模组槽位（电子元件）：{1}/{2}
 dsp_hydro_module_slot_label,模组槽位
+dsp_hydro_tt_work_speed,作业速度： {0}/天
+dsp_hydro_tt_work_speed_up,作业速度： {0} → {1}/天
+dsp_hydro_tt_yield,产量加成： {0}%

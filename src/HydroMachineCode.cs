@@ -61,6 +61,24 @@ namespace TraitsProbablyFun
             try { return note != null && note.IsTag(OurNoteMachineTag); } catch { return false; }
         }
 
+        /// <summary>
+        /// 0.9.1060：这颗种子是不是种在**我们的水管水培**里（dsp_hydro_manual 纸条 / 带
+        /// `DSP_HYDRO_NOTE_MACHINE` 的纸条）。第三方补丁用同一条判据；矿物质相关的几个原版
+        /// 取值/结算方法只对这类种子放行/改口径。
+        /// </summary>
+        internal static bool IsPipeSeed(GameItem seed)
+        {
+            try
+            {
+                if (seed == null || !seed.IsTag("GROWING_TAG")) return false;
+                var machine = HydroponicHelper.GetAssociatedHydroponic(seed);
+                if (machine == null) return false;
+                if (machine.identifier == "dsp_hydro_manual") return true;
+                return IsNoteMachine(machine);
+            }
+            catch { return false; }
+        }
+
         /// <summary>把一张纸条变成「水培机本体」。</summary>
         internal static void MakeMachine(GameItem note, string reason)
         {
@@ -273,7 +291,12 @@ namespace TraitsProbablyFun
             //   → 按原版做 speed 次，每次结算后再乘【滤芯减伤】（每个滤芯 -15%，6 个下限 10%）。
             float dmgMult = 1f;
             try { dmgMult = HydroQuestion.FilterDamageMultiplier(); } catch { }
-            for (int tick = 0; tick < speed; tick++)
+            // 0.9.1060（第三方「水管水培补丁」v1.1.2 指出的问题；owner 2026-12-30「每个生长进度结算一次」）：
+            // 以前固定跑 speed 次 —— 最后一晚剩余进度 < speed 时仍按 speed 次扣血 = 多扣。
+            // 现在按「剩余生长进度」封顶：结算次数 = min(speed, max - cur)。
+            int remaining = Math.Max(0, max - cur);
+            int checks = Math.Min(speed, remaining);
+            for (int tick = 0; tick < checks; tick++)
             {
                 int hpBefore = 0;
                 try { hpBefore = seed.GetTagReadonly("PLANT_HEALTH_INT").GetInt(); } catch { }
@@ -570,6 +593,66 @@ namespace TraitsProbablyFun
                     __result = LocHelper.GetLocalizedMechanic("mech_hydroponic_status_growing");
                     return false;
                 }
+                catch { return true; }
+            }
+        }
+
+        // ── 0.9.1060：矿物质浓度对水管水培永远合格（第三方「水管水培补丁」v1.1.2 的功能之一）──
+        // 我们每晚的结算本来就不调 HandleNutriment；这里把原版那几个取值也改掉，是为了
+        // 种子分析仪（PlantAnalyserUIManager）不再显示一个对我们无意义的矿物质需求带，
+        // 以及万一别的代码路径再调 HandleNutriment 时也不扣血、不消耗矿物。
+        // 只对「种在我们的纸条里」的种子生效；普通水培机照旧。
+        [HarmonyPatch(typeof(HydroponicHelper), nameof(HydroponicHelper.GetNutrimentLevel))]
+        internal static class NutrimentLevelPatch
+        {
+            private static bool Prefix(GameItem seed, ref int __result)
+            {
+                try
+                {
+                    if (!IsPipeSeed(seed)) return true;
+                    __result = 0;
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        [HarmonyPatch(typeof(HydroponicHelper), nameof(HydroponicHelper.GetNutrimentRange))]
+        internal static class NutrimentRangePatch
+        {
+            private static bool Prefix(GameItem seed, ref int __result)
+            {
+                try
+                {
+                    if (!IsPipeSeed(seed)) return true;
+                    __result = 1000000;
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        [HarmonyPatch(typeof(HydroponicHelper), nameof(HydroponicHelper.GetMineralUseRate))]
+        internal static class MineralUseRatePatch
+        {
+            private static bool Prefix(GameItem seed, ref int __result)
+            {
+                try
+                {
+                    if (!IsPipeSeed(seed)) return true;
+                    __result = 0;
+                    return false;
+                }
+                catch { return true; }
+            }
+        }
+
+        [HarmonyPatch(typeof(HydroponicHelper), nameof(HydroponicHelper.HandleNutriment))]
+        internal static class HandleNutrimentSkipPatch
+        {
+            private static bool Prefix(GameItem growingSeed)
+            {
+                try { return !IsPipeSeed(growingSeed); }
                 catch { return true; }
             }
         }

@@ -75,6 +75,10 @@ namespace TraitsProbablyFun
         private const string TtUpSpeedKey = "dsp_hydro_tt_up_speed";
         private const string TtUpFilterKey = "dsp_hydro_tt_up_filter";
         private const string TtUpModulesKey = "dsp_hydro_tt_up_modules";
+        // 0.9.1060：纸条机器自己的悬停行（照第三方「水管水培补丁」v1.1.2 的三行）
+        private const string TtWorkSpeedKey = "dsp_hydro_tt_work_speed";       // 作业速度： {0}/天
+        private const string TtWorkSpeedUpKey = "dsp_hydro_tt_work_speed_up"; // 作业速度： {0} → {1}/天
+        private const string TtYieldKey = "dsp_hydro_tt_yield";               // 产量加成： +{0}%
 
 
         internal const string WindowMarker = "DSP_HYDRO_WINDOW";
@@ -2560,6 +2564,12 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
             //   于是**所有物品**的 tooltip 都带上了「水管水培：…」（玩家截图：牲畜免疫血清也显示这句）。
             //   后来又改成「水龙头 + 纸条都挂」—— owner 2026-11-24 定稿：**白字那条去掉**，
             //   缺水这件事改由纸条自身的描述（`dsp_hydro_manual_desc`）交代，tooltip 不再重复。
+            // 0.9.1060：纸条机器 → 悬停显示作业速度 / 产量加成 / 模组加成（原版机器样式）。
+            if (HydroMachineCode.IsNoteMachine(item))
+            {
+                AppendNoteMachineLines(builder, item);
+                return;
+            }
             if (!IsFaucet(item)) return;
             try
             {
@@ -2591,6 +2601,67 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
                                                 NutrientUsed(), NutrientTotal), ignoreEmpty: true, color: color);
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：tooltip 追加失败 " + e.Message); }
+        }
+
+        /// <summary>
+        /// 0.9.1060（第三方「水管水培补丁」v1.1.2 的功能之一）：给「水管水培之秘诀」纸条补上
+        /// 作业速度（基础 4..8 + 模组性能加成，公式同原版 `ApplyBasicModuleEffect`）、
+        /// 产量加成（`ModuleHelper.GetAjustedQuality`，质量加成 ÷ 质量系数）和原版的三条模组加成。
+        ///
+        /// 以前 `CreateMachineryTooltip` 对纸条整段跳过（0.9.931 的 owner 口径「悬停不要作业速度/状态」），
+        /// 现在按补丁口径只给这三行，不带机器状态 / 耗电行。
+        /// </summary>
+        private static void AppendNoteMachineLines(RichTextBuilder builder, GameItem item)
+        {
+            try
+            {
+                // 若玩家同时装了第三方「水管水培补丁」(HydroPipeFix)，它也会给纸条加这三行
+                //（GetTooltipBasic Postfix）→ 我们不再重复加，免得同一行出现两遍。
+                if (HydroPipeFixLoaded()) return;
+                try { RefreshModuleBonuses(item); } catch { }
+                int baseSpeed = BaseGrowthSpeed();
+                int speed = ApplyPerformanceToSpeed(baseSpeed, item);
+                builder.AddLine(" ");
+                if (speed != baseSpeed)
+                {
+                    builder.AddLine(Txt.Get(TtWorkSpeedUpKey)
+                                        .Replace("{0}", baseSpeed.ToString()).Replace("{1}", speed.ToString()),
+                                    ignoreEmpty: true,
+                                    speed > baseSpeed ? RenderHandler.ColorPalette.LightGreen : RenderHandler.ColorPalette.LightCyan);
+                }
+                else
+                {
+                    builder.AddLine(Txt.Get(TtWorkSpeedKey).Replace("{0}", baseSpeed.ToString()),
+                                    ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+                }
+
+                int quality = 0;
+                try { quality = ModuleHelper.GetAjustedQuality(item); } catch { }
+                var color = RenderHandler.ColorPalette.None;
+                if (quality > 0) color = RenderHandler.ColorPalette.LightGreen;
+                else if (quality < 0) color = RenderHandler.ColorPalette.LightRed;
+                string signed = (quality >= 0 ? "+" : string.Empty) + quality;
+                builder.AddLine(Txt.Get(TtYieldKey).Replace("{0}", signed), ignoreEmpty: true, color);
+
+                try { MachineryHelper.AddTooltipModuleBonus(builder, item); } catch { }
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：纸条 tooltip 追加失败 " + e.Message); }
+        }
+
+        /// <summary>0.9.1060：第三方 HydroPipeFix 是否也装着（同进程已加载程序集名）。</summary>
+        private static bool HydroPipeFixLoaded()
+        {
+            try
+            {
+                var asms = AppDomain.CurrentDomain.GetAssemblies();
+                for (int i = 0; i < asms.Length; i++)
+                {
+                    try { if (asms[i] != null && asms[i].GetName().Name == "HydroPipeFix") return true; }
+                    catch { }
+                }
+            }
+            catch { }
+            return false;
         }
 
         /// <summary>一条升级进度：`名称（材料名）：已用/总数`（材料名走原版本地化，取不到用英文兜底）。</summary>

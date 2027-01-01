@@ -763,3 +763,6 @@ dsp_option_ration_water_weight_tooltip,Jaką wagę ma woda w jedzeniu dostawcy f
 dsp_hydro_tt_up_filter,Wkłady filtrujące: {1}/{2}
 dsp_hydro_tt_up_modules,Gniazda modułów (części elektroniczne): {1}/{2}
 dsp_hydro_module_slot_label,Gniazdo modułu
+dsp_hydro_tt_work_speed,Szybkość pracy: {0}/dzień
+dsp_hydro_tt_work_speed_up,Szybkość pracy: {0} → {1}/dzień
+dsp_hydro_tt_yield,Bonus plonu: {0}%

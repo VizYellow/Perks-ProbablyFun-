@@ -763,3 +763,6 @@ dsp_option_ration_water_weight_tooltip,配給所支店の配達員が渡す食�
 dsp_hydro_tt_up_filter,フィルターカートリッジ：{1}/{2}
 dsp_hydro_tt_up_modules,モジュールスロット（電子部品）：{1}/{2}
 dsp_hydro_module_slot_label,モジュールスロット
+dsp_hydro_tt_work_speed,作業速度： {0}/日
+dsp_hydro_tt_work_speed_up,作業速度： {0} → {1}/日
+dsp_hydro_tt_yield,収穫量ボーナス： {0}%

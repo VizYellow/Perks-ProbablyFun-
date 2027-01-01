@@ -763,3 +763,6 @@ dsp_option_ration_water_weight_tooltip,Cuánto peso tiene el agua entre la comid
 dsp_hydro_tt_up_filter,Cartuchos de filtro: {1}/{2}
 dsp_hydro_tt_up_modules,Ranuras de módulo (componentes electrónicos): {1}/{2}
 dsp_hydro_module_slot_label,Ranura de módulo
+dsp_hydro_tt_work_speed,Velocidad de trabajo: {0}/día
+dsp_hydro_tt_work_speed_up,Velocidad de trabajo: {0} → {1}/día
+dsp_hydro_tt_yield,Bonus de rendimiento: {0}%

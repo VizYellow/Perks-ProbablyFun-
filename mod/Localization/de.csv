@@ -763,3 +763,6 @@ dsp_option_ration_water_weight_tooltip,Wie stark Wasser bei der Nahrung des Rati
 dsp_hydro_tt_up_filter,Filterpatronen: {1}/{2}
 dsp_hydro_tt_up_modules,Modulsteckplätze (Elektronikteile): {1}/{2}
 dsp_hydro_module_slot_label,Modulsteckplatz
+dsp_hydro_tt_work_speed,Arbeitsgeschwindigkeit: {0}/Tag
+dsp_hydro_tt_work_speed_up,Arbeitsgeschwindigkeit: {0} → {1}/Tag
+dsp_hydro_tt_yield,Ertragsbonus: {0}%

@@ -763,3 +763,6 @@ dsp_option_ration_water_weight_tooltip,Какой вес имеет вода с�
 dsp_hydro_tt_up_filter,Фильтрующие картриджи: {1}/{2}
 dsp_hydro_tt_up_modules,Слоты модулей (электронные детали): {1}/{2}
 dsp_hydro_module_slot_label,Слот модуля
+dsp_hydro_tt_work_speed,Скорость работы: {0}/день
+dsp_hydro_tt_work_speed_up,Скорость работы: {0} → {1}/день
+dsp_hydro_tt_yield,Бонус к урожаю: {0}%

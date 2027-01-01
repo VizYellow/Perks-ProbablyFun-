@@ -756,3 +756,6 @@ dsp_option_ration_water_weight_tooltip,Quanto peso ha l'acqua tra il cibo del fa
 dsp_hydro_tt_up_filter,Cartucce filtranti: {1}/{2}
 dsp_hydro_tt_up_modules,Slot modulo (componenti elettronici): {1}/{2}
 dsp_hydro_module_slot_label,Slot modulo
+dsp_hydro_tt_work_speed,Velocità di lavoro: {0}/giorno
+dsp_hydro_tt_work_speed_up,Velocità di lavoro: {0} → {1}/giorno
+dsp_hydro_tt_yield,Bonus di resa: {0}%
