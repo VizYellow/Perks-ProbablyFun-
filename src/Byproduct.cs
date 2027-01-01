@@ -724,7 +724,10 @@ namespace TraitsProbablyFun
                     // 会调 `RemoveFeatureTemporaryBuying()`。所以这里补一刀，只摘我们自己的那个 id。
                     if (gameItem != null)
                     {
-                        try { gameItem.RemoveItemFeatureByID(FeatureWholesale); } catch { }
+                        // 0.9.1058：容器内子件也挂着同一个特征（见 ApplyWholesaleRecursive），
+                        // 必须连同子件一起摘 —— 只摘顶层那一件的话，整箱买走后子件上的 -20%
+                        // 会一直留在玩家背包里（WillNever 2027-01-01 反馈）。
+                        StripWholesaleDeep(gameItem);
                     }
                 }
                 catch { }
@@ -839,6 +842,32 @@ namespace TraitsProbablyFun
             {
                 ApplyWholesaleFeature(item);
             }
+        }
+
+        /// <summary>
+        /// 把一件物品**连同容器里的所有子件**上的「尾货」特征摘干净（0.9.1058）。
+        ///
+        /// 0.9.1056 起容器内每件商品也挂同一个特征（见 ApplyWholesaleRecursive），但原版
+        /// `PlayerStore.OnItemBought` 只对买走的那一件调 `RemoveFeatureTemporaryBuying()`；
+        /// 我们的买入清理以前也只摘了顶层那一件。整箱买走后，子件上的 -20% 就一直留在
+        /// 玩家背包里（WillNever 2027-01-01：「container contents … permanently discounted
+        /// even in your inventory」）。所以买入清理必须递归到子件。
+        /// </summary>
+        internal static void StripWholesaleDeep(GameItem item)
+        {
+            if (item == null) return;
+            try { item.RemoveItemFeatureByID(FeatureWholesale); } catch { }
+            try
+            {
+                var kids = item.FindAllChildItems();
+                if (kids == null) return;
+                for (int i = 0; i < kids.Count; i++)
+                {
+                    if (kids[i] == null) continue;
+                    try { kids[i].RemoveItemFeatureByID(FeatureWholesale); } catch { }
+                }
+            }
+            catch { }
         }
 
         /// <summary>给一件交易区里的货挂「批发价」标签 + 价格修正（幂等，比例随股东升级变化）。</summary>
@@ -972,6 +1001,46 @@ namespace TraitsProbablyFun
             catch (Exception e)
             {
                 Debug.LogWarning(Plugin.LogTag + " 厂商副业：清理旧标签失败 " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 读档清理（0.9.1058）：0.9.1056/0.9.1057 整箱买走的容器子件上残留了「尾货」特征，
+        /// 已进玩家背包/仓库的货会永久 -20%。这里把**已归玩家所有**的物品（含容器子件）上的
+        /// 特征摘掉；还在柜台上待售的非自有货保留（它们还在这场交易里）。
+        /// 不看 Active：即使特质已被摘掉，旧存档里的残留也该清。
+        /// </summary>
+        internal static void CleanStuckWholesale(string reason)
+        {
+            try
+            {
+                var entry = EmporiumEntry.Instance;
+                if (entry == null) return;
+                var items = entry.GetAllItems();
+                if (items == null) return;
+                int n = 0;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    if (item == null) continue;
+                    try
+                    {
+                        if (item.FindItemFeatureByID(FeatureWholesale) == null) continue;
+                        if (!GeneralHelper.IsItemEffectivelyOwned(item)) continue;
+                        item.RemoveItemFeatureByID(FeatureWholesale);
+                        n++;
+                    }
+                    catch { }
+                }
+                if (n > 0)
+                {
+                    DiagSwitch.Log(Plugin.LogTag + " 厂商副业：[" + reason + "] 摘掉 "
+                              + n + " 件已拥有物品上残留的批发价特征");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Plugin.LogTag + " 厂商副业：清理残留批发价特征失败 " + e.Message);
             }
         }
 

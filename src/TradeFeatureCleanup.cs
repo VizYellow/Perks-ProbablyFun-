@@ -72,6 +72,31 @@ namespace TraitsProbablyFun
                 }
                 catch { }
             }
+            // 0.9.1058：Byproduct 会把「尾货」特征也挂到容器内每件子件上（0.9.1056 起）。
+            // 买走整箱时只摘顶层那件不够 —— 子件上的 -20% 会永久留在背包里
+            // （WillNever 2027-01-01 反馈）。这里连同所有子件一起摘。
+            try
+            {
+                var kids = item.FindAllChildItems();
+                if (kids != null)
+                {
+                    for (int k = 0; k < kids.Count; k++)
+                    {
+                        if (kids[k] == null) continue;
+                        for (int i = 0; i < OurIds.Length; i++)
+                        {
+                            string id = OurIds[i];
+                            if (string.IsNullOrEmpty(id)) continue;
+                            try
+                            {
+                                if (kids[k].FindItemFeatureByID(id) != null) kids[k].RemoveItemFeatureByID(id);
+                            }
+                            catch { }
+                        }
+                    }
+                }
+            }
+            catch { }
         }
 
         /// <summary>

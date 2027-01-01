@@ -634,6 +634,8 @@ namespace TraitsProbablyFun
                 // 暴力破拆：工具上的委托已不挂（原 RehookOwned 空实现已删）
                 // 厂商副业：清掉旧版遗留在物品上的「批发价」特性（现在只有买入时才打折）
                 Safe("Byproduct.CleanLegacyFeatures();", () => Byproduct.CleanLegacyFeatures());
+                // 厂商副业：0.9.1056/0.9.1057 整箱买走的容器子件上残留的「尾货」特征（永久 -20%）读档清掉
+                Safe("Byproduct.CleanStuckWholesale('读档');", () => Byproduct.CleanStuckWholesale("读档"));
 
                 // 2026-12-21 cinder4kimo：读档重建的垃圾场暗格是原版 8×8（inventoryShape 不进存档），补扩回 10×10
                 Safe("TrashChute.EnsureStashRepaired('读档');", () => TrashChute.EnsureStashRepaired("读档"));
