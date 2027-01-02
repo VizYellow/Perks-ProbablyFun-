@@ -35,9 +35,9 @@ namespace TraitsProbablyFun
         private const int OutputHeight = 12;
 
         // ---- 改造（owner 2026-12-30：输出区改 10×12 开始，每个废金属 +1 列 +1 行，最多 8 个到顶 18×20） ----
-        internal const int MaxSeedSlots = 6;         // 种子槽上限（开局 2 + 金属锭 2 级 × 2 槽 = 6；电子元件不再给种子槽）
+        internal const int MaxSeedSlots = 6;         // 种子槽上限（开局 2 + 金属锭每锭 +1 × 4 锭 = 6；电子元件不再给种子槽）
         internal const int MaxOutputLevels = 8;      // 废金属改造级数上限（每份废金属 +1 列 +1 行；8 级 → 18×20）
-        internal const int IngotSlotsMax = 2;        // 金属锭轨道最高 2 级（每级 2 个锭；每级 +2 种子槽，翻倍后 +4 → 共 6 槽）
+        internal const int IngotSlotsMax = 4;        // 金属锭轨道：每放 1 个锭 +1 种子槽（owner 2027-01-02 定稿），4 锭 → +4 → 共 6 槽
         internal const int MaxModuleSlots = 4;       // 电子元件轨道：每 3 个元件 +1 个「独立的额外模组槽位」，最多 4 个
         private const int ModuleZoneWidth = 7;       // 原版模组舱宽度（7 格）；额外槽位数 5 格，居中放在这一栏里
         private const int ModuleSlotWidth = 5;       // 每个额外模组槽位 = 独立的一张 1 行 × 5 列网格（横向 1×5 条，和 0.9.1048 认可的总体布局一致）
@@ -56,7 +56,8 @@ namespace TraitsProbablyFun
         private const string OutLevelKey = "dsp_hydro_out_level";           // 新键：废金属改造级数 0..8（每级 +1 列 +1 行）
         private const string ElecExtraKey = "dsp_hydro_seed_elec_extra";    // 电子元件已加槽 0..2
         private const string ElecCounterKey = "dsp_hydro_seed_elec";        // 电子元件进度 0..2（满 3 加一槽）
-        private const string IngotExtraKey = "dsp_hydro_seed_ingot_extra";  // 金属锭已加槽 0..2
+        private const string IngotExtraKey = "dsp_hydro_seed_ingot_extra";  // 金属锭已投锭数 = 已加槽数 0..4（旧档 0.9.1047–0.9.1062 存的是级数 0..2，见迁移）
+        private const string IngotUnitsVersionKey = "dsp_hydro_seed_ingot_units_v"; // 1 = 0.9.1063 起「每锭 +1」口径（旧档只迁一次）
 
         // ---- 生长速度轨道（owner 2026-12-30：上限 40 张，最高速度 8）：基础速度 4，每 10 张 +1，4 级封顶 8 ----
         internal const int NutrientPerLevel = 10;     // 每 10 张加一级
@@ -65,7 +66,7 @@ namespace TraitsProbablyFun
         internal const int NutrientTotal = NutrientPerLevel * SpeedMaxLevels;   // 40（owner：上限 40 个）
         private const string NutrientLevelKey = "dsp_hydro_nutrient_level";     // 已完成级数 0..8
         private const string NutrientCounterKey = "dsp_hydro_nutrient";         // 当前级进度 0..9
-        private const string SeedIngotKey = "dsp_hydro_seed_ingots";        // 金属锭进度 0..1（满 2 加一槽）
+        private const string SeedIngotKey = "dsp_hydro_seed_ingots";        // 旧「2 锭一级」进度 0..1；0.9.1063 起只用于旧档迁移，不再写入
         private const string LegacySeedExtraKey = "dsp_hydro_seed_extra";   // 老版「总加槽」键，只用于一次性迁移
 
         // tooltip 文案键（12 语种 CSV 里都有）：照原版「升级：/ 名称（材料）：已用/总数」形式
@@ -157,9 +158,10 @@ namespace TraitsProbablyFun
 
         internal static int SeedSlotCount()
         {
-            // 2026-12-30：种子槽只由金属锭增加；每级（2 个锭）翻倍给 +2 个槽（原 +1），2 级 → 共 6 槽。
+            // 2027-01-02 owner：「现在种子槽位应该是每放一个金属锭就获得一个，而不是每放两个解锁两个。」
+            // 种子槽只由金属锭增加；每放 1 个锭 +1 槽，最多 4 个锭 → 2 + 4 = 6 槽。
             int i = Math.Max(0, Math.Min(IngotSlotsMax, ModData.GetInt(IngotExtraKey, 0)));
-            return Math.Min(MaxSeedSlots, SlotCount + i * 2);
+            return Math.Min(MaxSeedSlots, SlotCount + i);
         }
 
         /// <summary>电子元件升级次数（= 已获得的「模组槽位」数，0..4）。复用旧键 ElecExtraKey，旧档已升级的电子元件顺延为模组槽位数。</summary>
@@ -1684,11 +1686,40 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
                 int legacy = ModData.GetInt(LegacySeedExtraKey, 0);
                 if (legacy <= 0) return;
                 bool fresh = ModData.GetInt(ElecExtraKey, 0) == 0 && ModData.GetInt(IngotExtraKey, 0) == 0;
-                if (fresh) ModData.SetInt(IngotExtraKey, Math.Min(IngotSlotsMax, legacy));
+                if (fresh)
+                {
+                    // 0.9.1063 起金属锭键存「已投锭数」= 已加槽数（每锭 +1）；老键 legacy 本身就是当时加的槽数，直接沿用。
+                    ModData.SetInt(IngotExtraKey, Math.Min(IngotSlotsMax, legacy));
+                    ModData.SetInt(IngotUnitsVersionKey, 1);
+                }
                 ModData.SetInt(LegacySeedExtraKey, 0);
                 ModData.SetInt(SeedIngotKey, 0);
                 DiagSwitch.Log(Plugin.LogTag + " 水管水培：迁移老改造数据（总加槽 " + legacy + " → 金属锭轨道 "
                           + ModData.GetInt(IngotExtraKey, 0) + " 槽），现在共 " + SeedSlotCount() + " 个种子槽");
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 0.9.1063 迁移：0.9.1047–0.9.1062 的金属锭轨道是「2 个锭一级、每级 +2 槽」，键里存的是级数 0..2；
+        /// owner 2027-01-02 定稿「每放 1 个锭就 +1 槽」（最多 4 锭 = 6 槽）。
+        /// 旧档已投入的锭数 = 级数 × 2 + 进度（0..1），换算成新的「已投锭数」，进度清零。
+        /// 用版本键保证只迁一次（否则新值 2 会被当成旧级数 2 再翻成 4）。换算后槽数只增不减，不会挤掉已种作物。
+        /// </summary>
+        internal static void MigrateSeedIngotUnits()
+        {
+            try
+            {
+                if (ModData.GetInt(IngotUnitsVersionKey, 0) >= 1) return;
+                int level = Math.Max(0, Math.Min(2, ModData.GetInt(IngotExtraKey, 0)));
+                int progress = Math.Max(0, Math.Min(1, ModData.GetInt(SeedIngotKey, 0)));
+                int used = Math.Min(IngotSlotsMax, level * 2 + progress);
+                ModData.SetInt(IngotExtraKey, used);
+                ModData.SetInt(SeedIngotKey, 0);
+                ModData.SetInt(IngotUnitsVersionKey, 1);
+                if (used > 0)
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：种子槽旧口径迁移（" + level + " 级 + 进度 " + progress
+                              + " → 已投 " + used + " 锭，每锭 +1 槽），现在共 " + SeedSlotCount() + " 个种子槽");
             }
             catch { }
         }
@@ -1743,30 +1774,19 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：废金属改造失败 " + e.Message); }
         }
 
-        /// <summary>金属锭改造：**每 2 个锭 +1 种子槽**（一共 4 个锭 = +2 槽）；进度存 mod data。</summary>
+        /// <summary>金属锭改造：**每放 1 个锭 +1 种子槽**（owner 2027-01-02；最多 4 锭 = 2→6 槽）；已投锭数存 mod data。</summary>
         internal static void OnIngotUsed(GameItem ingot)
         {
             try
             {
                 if (!Active || !CanUpgradeSeedsByIngot()) return;
-                int n = ModData.GetInt(SeedIngotKey, 0) + 1;
-                if (n >= 2)
-                {
-                    int extra = Math.Min(IngotSlotsMax, ModData.GetInt(IngotExtraKey, 0) + 1);
-                    ModData.SetInt(IngotExtraKey, extra);
-                    ModData.SetInt(SeedIngotKey, 0);
-                    StartingPerkContent.ConsumeUpgradeMaterial(ingot);
-                    ApplySeedSlots();
-                    PlayUpgradeSound();
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：2 金属锭改造 → 种子槽 +2，共 " + SeedSlotCount() + " 个");
-                }
-                else
-                {
-                    ModData.SetInt(SeedIngotKey, n);
-                    StartingPerkContent.ConsumeUpgradeMaterial(ingot);
-                    PlayUpgradeSound();
-                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：金属锭 " + n + "/2（再 1 个加 2 个种子槽）");
-                }
+                int used = Math.Min(IngotSlotsMax, ModData.GetInt(IngotExtraKey, 0) + 1);
+                ModData.SetInt(IngotExtraKey, used);
+                ModData.SetInt(SeedIngotKey, 0);
+                StartingPerkContent.ConsumeUpgradeMaterial(ingot);
+                ApplySeedSlots();
+                PlayUpgradeSound();
+                DiagSwitch.Log(Plugin.LogTag + " 水管水培：金属锭改造 → 种子槽 +1，共 " + SeedSlotCount() + " 个（已投 " + used + "/" + IngotSlotsMax + " 锭）");
             }
             catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：金属锭改造失败 " + e.Message); }
         }
@@ -2604,7 +2624,7 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
         /// <summary>
         /// 把「当前这组槽 + 产出斗」重新绑到纸条的每晚回调上。
         ///
-        /// 必须每次槽集合变化都调：回调里存的是**槽列表的拷贝**，用改造（3 电子元件 / 2 金属锭）加出来的
+        /// 必须每次槽集合变化都调：回调里存的是**槽列表的拷贝**，用改造（3 电子元件 / 1 金属锭）加出来的
         /// 新槽不在旧拷贝里 —— 不重绑的话新槽永远不结算（玩家会看到「加了槽却种不动」）。
         /// </summary>
         /// <summary>安全读「水管（水龙头）是否解锁」，只用于日志。</summary>
@@ -2677,11 +2697,11 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
                 if (ModuleSlotCount() < MaxModuleSlots)
                     builder.AddLine(UpgradeLine(TtUpModulesKey, "item_common_electronic_name", "Electronic Parts",
                                                 elecUsed, MaxModuleSlots * 3), ignoreEmpty: true, color: color);
-                // 种子槽（金属锭）：2 个锭一级，每级 +2 槽，2 级 = 4 个锭；满 6 槽隐藏
-                int ingotUsed = ModData.GetInt(IngotExtraKey, 0) * 2 + ModData.GetInt(SeedIngotKey, 0);
-                if (ingotUsed < IngotSlotsMax * 2)
+                // 种子槽（金属锭）：每放 1 个锭 +1 槽，最多 4 个锭；满 6 槽隐藏
+                int ingotUsed = Math.Max(0, Math.Min(IngotSlotsMax, ModData.GetInt(IngotExtraKey, 0)));
+                if (ingotUsed < IngotSlotsMax)
                     builder.AddLine(UpgradeLine(TtUpSeedsKey, "item_metal_ingot_name", "Metal Ingot",
-                                                ingotUsed, IngotSlotsMax * 2), ignoreEmpty: true, color: color);
+                                                ingotUsed, IngotSlotsMax), ignoreEmpty: true, color: color);
                 // 滤芯（任意三种滤芯）：0..6，每个 -15% 污染伤害
                 if (FilterCount() < FilterMaxCount)
                     builder.AddLine(UpgradeLine(TtUpFilterKey, "item_water_filter_name", "Water Filter",
@@ -4299,6 +4319,7 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
             }
             catch { }
             MigrateLegacySeedUpgrades();   // 老版「总加槽」键 → 金属锭轨道（幂等，只迁一次）
+            MigrateSeedIngotUnits();       // 0.9.1063：「2 锭一级」→「每锭 +1」（版本键保证只迁一次）
             try
             {
                 bool alive = false;
