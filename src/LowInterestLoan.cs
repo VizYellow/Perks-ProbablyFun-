@@ -334,6 +334,134 @@ namespace TraitsProbablyFun
             }
         }
 
+        // ================================================================= 王尔德网络（WildNetworkUI）
+
+        /// <summary>
+        /// 王尔德网络的升级购买（店铺翻新 I 等）是原版里没走 `CanPay`、也没走 `Dialogue.AddChoice` 的
+        /// 消费入口，三处都直接把余额和恩惠相加来比，没有低息贷款的 +500：
+        ///   · `WildNetworkUI.RefreshSlot`（:402）价签可负担 `cost &lt;= playerCash + wildFavor`
+        ///   · `WildNetworkUI.ShowInfo`（:521）「解锁」按钮 `useButton.interactable` 同一个表达式
+        ///   · `WildNetworkUI.OnUseClicked`（:571）扣款前的守卫，同一个表达式
+        /// 所以现金 300、店铺翻新 I 标价 500 时按钮是灰的（群友 2027-01-02：「只有 300 块钱，
+        /// 应该能买 800 块钱以下的呀」「付不了」）。
+        /// 修法：按钮/价签只重算可点状态，不抬显示余额；真正扣款时按差额临时补足（最多 500），收尾即回退。
+        /// `IsReady()` 原样保留（缺前置 / 冷却 / 本局锁定依旧禁），已解锁的升级不碰。
+        /// </summary>
+        [HarmonyPatch(typeof(WildNetworkUI), "ShowInfo")]
+        internal static class WildNetworkShowInfoPatch
+        {
+            private static void Postfix(string id)
+            {
+                try
+                {
+                    if (!Active || string.IsNullOrEmpty(id)) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null || store.networkUpgrade == null) return;
+                    NetworkUpgrade value;
+                    if (!store.networkUpgrade.TryGetValue(id, out value) || value == null) return;
+                    if (value.IsUnlocked() || !value.IsReady()) return;
+                    var frame = Fields.WildFrame();
+                    if (frame == null || frame.useButton == null) return;
+                    if (!frame.useButton.gameObject.activeSelf) return;   // 原版把按钮藏了 ⇒ 不强行打开
+                    int cost = value.GetCost();
+                    if (cost > store.playerCash + store.wildFavor + Floor) return;   // 加了 500 仍买不起 ⇒ 不动
+                    frame.useButton.interactable = true;
+                    frame.useInnerBorder.color = WildNetworkStyle.BUTTON_INNER;
+                    frame.useLabel.color = WildNetworkStyle.BUTTON_TEXT;
+                    frame.usePrice.color = WildNetworkStyle.BUTTON_TEXT;
+                }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 低息贷款：重算王尔德网络解锁按钮失败 " + e.Message);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(WildNetworkUI), "RefreshSlot")]
+        internal static class WildNetworkRefreshSlotPatch
+        {
+            private static void Postfix(object view)
+            {
+                try
+                {
+                    if (!Active || view == null) return;
+                    var type = view.GetType();
+                    var idField = type.GetField("id");
+                    var imageField = type.GetField("tagImage");
+                    var textField = type.GetField("tagText");
+                    if (idField == null || imageField == null || textField == null) return;
+                    string id = idField.GetValue(view) as string;
+                    if (string.IsNullOrEmpty(id)) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null || store.networkUpgrade == null) return;
+                    NetworkUpgrade value;
+                    if (!store.networkUpgrade.TryGetValue(id, out value) || value == null) return;
+                    if (value.IsUnlocked() || !value.IsReady()) return;
+                    int cost = value.GetCost();
+                    if (cost > store.playerCash + store.wildFavor + Floor) return;
+                    var frame = Fields.WildFrame();
+                    if (frame == null) return;
+                    var image = imageField.GetValue(view) as UnityEngine.UI.Image;
+                    var text = textField.GetValue(view) as TMPro.TextMeshProUGUI;
+                    if (image == null || text == null) return;
+                    image.sprite = frame.priceTagNormal;
+                    text.color = WildNetworkStyle.PRICE_TAG_NORMAL_TEXT;
+                }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 低息贷款：重算王尔德网络价签失败 " + e.Message);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(WildNetworkUI), "OnUseClicked")]
+        internal static class WildNetworkUsePatch
+        {
+            private static void Prefix(out int __state)
+            {
+                __state = 0;
+                try
+                {
+                    if (!Active) return;
+                    var store = PlayerStore.Instance;
+                    if (store == null || store.networkUpgrade == null) return;
+                    string id = Fields.WildSelectedId();
+                    if (string.IsNullOrEmpty(id)) return;
+                    NetworkUpgrade value;
+                    if (!store.networkUpgrade.TryGetValue(id, out value) || value == null) return;
+                    if (value.IsUnlocked() || !value.IsReady()) return;
+                    int cost = value.GetCost();
+                    int deficit = cost - (store.playerCash + store.wildFavor);
+                    if (deficit <= 0 || deficit > Floor) return;   // 本来就买得起 / 加了 500 仍买不起
+                    store.playerCash += deficit;                   // 临时补足差额（最多 500）
+                    __state = deficit;
+                }
+                catch (Exception e)
+                {
+                    __state = 0;
+                    DiagSwitch.Warn(Plugin.LogTag + " 低息贷款：王尔德网络补足差额失败 " + e.Message);
+                }
+            }
+
+            private static Exception Finalizer(Exception __exception, int __state)
+            {
+                try
+                {
+                    if (__state > 0)
+                    {
+                        var store = PlayerStore.Instance;
+                        if (store != null) store.playerCash -= __state;
+                        WildNetworkUI.RefreshAll();   // 原版扣款后是用虚高余额刷的界面，这里用真实余额再刷一次
+                    }
+                }
+                catch (Exception e)
+                {
+                    DiagSwitch.Warn(Plugin.LogTag + " 低息贷款：王尔德网络扣款回退失败 " + e.Message);
+                }
+                return __exception;
+            }
+        }
+
         // ================================================================= 日利息
 
         /// <summary>
@@ -442,6 +570,8 @@ namespace TraitsProbablyFun
             private static FieldInfo _secondary;
             private static FieldInfo _selected;
             private static FieldInfo _endDayButton;
+            private static FieldInfo _wildFrame;
+            private static FieldInfo _wildSelected;
 
             internal static TabletButton PrimaryButton(NegociationUIManager ui) =>
                 Read(_primary ??= AccessTools.Field(typeof(NegociationUIManager), "primaryButton"), ui) as TabletButton;
@@ -454,6 +584,28 @@ namespace TraitsProbablyFun
 
             internal static TabletButton EndDayButton(EndOfDayUIManager ui) =>
                 Read(_endDayButton ??= AccessTools.Field(typeof(EndOfDayUIManager), "endDayButton"), ui) as TabletButton;
+
+            /// <summary>`WildNetworkUI.frame`（私有静态字段，指向当前打开的网络界面）。</summary>
+            internal static WildNetworkFrame WildFrame()
+            {
+                try
+                {
+                    var field = _wildFrame ??= AccessTools.Field(typeof(WildNetworkUI), "frame");
+                    return field == null ? null : field.GetValue(null) as WildNetworkFrame;
+                }
+                catch { return null; }
+            }
+
+            /// <summary>`WildNetworkUI.selectedId`（私有静态字段，当前选中的升级 id）。</summary>
+            internal static string WildSelectedId()
+            {
+                try
+                {
+                    var field = _wildSelected ??= AccessTools.Field(typeof(WildNetworkUI), "selectedId");
+                    return field == null ? null : field.GetValue(null) as string;
+                }
+                catch { return null; }
+            }
 
             private static object Read(FieldInfo field, object instance)
             {
