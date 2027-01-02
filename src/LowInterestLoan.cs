@@ -338,13 +338,14 @@ namespace TraitsProbablyFun
 
         /// <summary>
         /// 王尔德网络的升级购买（店铺翻新 I 等）是原版里没走 `CanPay`、也没走 `Dialogue.AddChoice` 的
-        /// 消费入口，三处都直接把余额和恩惠相加来比，没有低息贷款的 +500：
-        ///   · `WildNetworkUI.RefreshSlot`（:402）价签可负担 `cost &lt;= playerCash + wildFavor`
-        ///   · `WildNetworkUI.ShowInfo`（:521）「解锁」按钮 `useButton.interactable` 同一个表达式
-        ///   · `WildNetworkUI.OnUseClicked`（:571）扣款前的守卫，同一个表达式
+        /// 消费入口，直接用余额和恩惠相加来比，没有低息贷款的 +500：
+        ///   · `WildNetworkUI.ShowInfo`（:521）「解锁」按钮 `useButton.interactable`
+        ///   · `WildNetworkUI.OnUseClicked`（:571）扣款前的守卫
+        /// （`RefreshSlot` :402 的价签颜色只改视觉、不挡购买；它要按运行时类型反射私有嵌套类
+        ///   `SlotView`，0.9.1065 因此被工坊扫描器判 reflection-external 拒载，0.9.1066 已移除。）
         /// 所以现金 300、店铺翻新 I 标价 500 时按钮是灰的（群友 2027-01-02：「只有 300 块钱，
         /// 应该能买 800 块钱以下的呀」「付不了」）。
-        /// 修法：按钮/价签只重算可点状态，不抬显示余额；真正扣款时按差额临时补足（最多 500），收尾即回退。
+        /// 修法：按钮只重算可点状态，不抬显示余额；真正扣款时按差额临时补足（最多 500），收尾即回退。
         /// `IsReady()` 原样保留（缺前置 / 冷却 / 本局锁定依旧禁），已解锁的升级不碰。
         /// </summary>
         [HarmonyPatch(typeof(WildNetworkUI), "ShowInfo")]
@@ -373,43 +374,6 @@ namespace TraitsProbablyFun
                 catch (Exception e)
                 {
                     DiagSwitch.Warn(Plugin.LogTag + " 低息贷款：重算王尔德网络解锁按钮失败 " + e.Message);
-                }
-            }
-        }
-
-        [HarmonyPatch(typeof(WildNetworkUI), "RefreshSlot")]
-        internal static class WildNetworkRefreshSlotPatch
-        {
-            private static void Postfix(object view)
-            {
-                try
-                {
-                    if (!Active || view == null) return;
-                    var type = view.GetType();
-                    var idField = type.GetField("id");
-                    var imageField = type.GetField("tagImage");
-                    var textField = type.GetField("tagText");
-                    if (idField == null || imageField == null || textField == null) return;
-                    string id = idField.GetValue(view) as string;
-                    if (string.IsNullOrEmpty(id)) return;
-                    var store = PlayerStore.Instance;
-                    if (store == null || store.networkUpgrade == null) return;
-                    NetworkUpgrade value;
-                    if (!store.networkUpgrade.TryGetValue(id, out value) || value == null) return;
-                    if (value.IsUnlocked() || !value.IsReady()) return;
-                    int cost = value.GetCost();
-                    if (cost > store.playerCash + store.wildFavor + Floor) return;
-                    var frame = Fields.WildFrame();
-                    if (frame == null) return;
-                    var image = imageField.GetValue(view) as UnityEngine.UI.Image;
-                    var text = textField.GetValue(view) as TMPro.TextMeshProUGUI;
-                    if (image == null || text == null) return;
-                    image.sprite = frame.priceTagNormal;
-                    text.color = WildNetworkStyle.PRICE_TAG_NORMAL_TEXT;
-                }
-                catch (Exception e)
-                {
-                    DiagSwitch.Warn(Plugin.LogTag + " 低息贷款：重算王尔德网络价签失败 " + e.Message);
                 }
             }
         }
