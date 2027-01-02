@@ -449,6 +449,38 @@ namespace TraitsProbablyFun
             private static void Postfix() { Ensure("到达垃圾场"); }
         }
 
+        /// <summary>
+        /// 2027-01-02 玩家赫尔斯维：「魔笛手是不是有bug 废金属修不了垃圾场暗格」。
+        /// 0.9.1059 为了让原版 `MachineAutoButcher.GetHost` 认这张暗格，给暗格宿主物品本身打了 CAGE_TAG
+        /// （并把本模组的喂养/屠宰机器接进去）。可原版 `MaterialDirectory.OnScrapMetalTargetItem` 的分派是
+        /// **先** `else if (target.IsTag("CAGE_TAG")) AnimalCage.Repair(...)`，**后**才轮到
+        /// `HiddenStashHelper.IsStash → HiddenStashHelper.Repair`；`AnimalCage.Repair` 内部又因为我们
+        /// 写的 CAGE_HEALTH_TAG = CAGE_MAX_HEALTH_TAG = 100 判 `CanRepair` 为假 → 什么都不做、废金属也不消耗。
+        /// 于是拖废金属到暗格上：`CanScrapMetalTargetItem` 仍为真（HiddenStashHelper.CanRepair 那一支），
+        /// 但落手时被 CAGE_TAG 那一支截走，暗格永远修不了。
+        /// 这里在分派最前面把「带 CAGE_TAG 的暗格」抢回来，按原版 `HiddenStashHelper.Repair` 的口径修
+        /// （4 次、消耗废金属、解锁窗口）；其它物品/不满足 CanRepair 时原样放行。
+        /// </summary>
+        [HarmonyPatch(typeof(MaterialDirectory), nameof(MaterialDirectory.OnScrapMetalTargetItem))]
+        internal static class ScrapMetalStashRepairPatch
+        {
+            private static bool Prefix(GameItem source, GameItem target)
+            {
+                try
+                {
+                    if (target == null || !target.IsTag(StashTag) || !target.IsTag(CagedTag)) return true;
+                    if (!HiddenStashHelper.CanRepair(target)) return true;   // 已修好（或不是玩家所有）→ 交给原版
+                    HiddenStashHelper.Repair(target, source);                // 原版 Repair 自己扣废金属/校验修复数/解锁
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning(Plugin.LogTag + " 魔笛手：废金属修暗格被截胡的兜底失败 " + e.Message);
+                    return true;
+                }
+            }
+        }
+
         [HarmonyPatch(typeof(StoreStation), nameof(StoreStation.StartDay))]
         internal static class StartDayPatch
         {
