@@ -269,8 +269,26 @@ namespace TraitsProbablyFun
         /// </summary>
         internal static int GrowthSpeed()
         {
-            try { if (_manual != null) RefreshModuleBonuses(); } catch { }
-            return ApplyPerformanceToSpeed(BaseGrowthSpeed(), _manual);
+            return GrowthSpeed(_manual);
+        }
+
+        /// <summary>
+        /// 2027-01-02 玩家 RUST流风：「水管水培的模组槽里，性能无效但质量有用；改为和水培仪一致」。
+        /// 原版水培是**当前这台机器**自己算自己的模组（`GrowOneCycle(machine, ...)` → `OnMachineActioned(machine, moduleGrid)`），
+        /// 我们以前的夜间生长只靠静态 `_manual` 刷新/读取：夜间 `_manual` 若为空（或不是正在结算的这张纸条），
+        /// 刷新被跳过、`ApplyPerformanceToSpeed` 又因 machine 为 null 直接返回基础速度 → 性能被吞；
+        /// 而收获产量那条路（`HarvestCountRefreshPatch`）显式传了机器 → 质量照常生效。
+        /// 这里改成与产量路径、与原版同一口径：夜间把正在结算的 `machine` 传进来，先刷新它自己的模组汇总再读。
+        /// </summary>
+        internal static int GrowthSpeed(GameItem machine)
+        {
+            try
+            {
+                if (machine != null) RefreshModuleBonuses(machine);
+                else if (_manual != null) RefreshModuleBonuses(_manual);
+            }
+            catch { }
+            return ApplyPerformanceToSpeed(BaseGrowthSpeed(), machine ?? _manual);
         }
 
         /// <summary>营养片改造给出的基础作业速度（4..8）；不含模组性能加成。</summary>
@@ -316,9 +334,12 @@ namespace TraitsProbablyFun
             try
             {
                 if (machine == null) machine = _manual;
-                if (machine == null || _moduleBay == null) return;
+                if (machine == null) return;
                 // 2026-12-30：原版大模组舱和每个额外槽位现在是各自独立的网格，汇总时要把它们里面的模组全部加进来
                 var mods = CollectModules();
+                // 模组舱/额外槽位的引用都还没接管到（例如夜间 UI 引用被重建）时不要把标签清零：
+                // 宁可沿用上一次已写好的汇总，也不要把玩家已经生效的加成抹成 0。
+                if (_moduleBay == null && mods.Count == 0) return;
                 try { ModuleEffectHelper.ComputeAllModuleTempStat(mods); }
                 catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：模组临时属性计算失败 " + e.Message); }
                 try { ModuleHelper.ComputeModuleEffect(mods, machine); }

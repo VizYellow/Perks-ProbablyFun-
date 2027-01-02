@@ -246,8 +246,10 @@ namespace TraitsProbablyFun
 
             // 生长速度：营养片改造轨（基础 4，每 10 张 +1，40 张封顶 8）＋ 模组「性能」加成（GrowthSpeed 内部
             // 照原版 ApplyBasicModuleEffect 的公式叠 TOTAL_PERCENTAGE_PERFORMANCE_BONUS_INT，比率 2）。
+            // 2027-01-02：必须传正在结算的这台机器（原版 GrowOneCycle 也是拿 machine 自己的模组舱算），
+            // 不能靠静态 _manual —— 否则夜间取不到这台纸条的模组时性能被吞、质量却因收获路径显式传机器而生效。
             int speed = 4;
-            try { speed = HydroQuestion.GrowthSpeed(); } catch { }
+            try { speed = HydroQuestion.GrowthSpeed(machine); } catch { }
             if (speed < 1) speed = 1;
 
             // ── 原版：每个 tick 跑一次 `HandleNutriment` + `HandleContaminant`（HydroponicHelper.cs:278-282）──
