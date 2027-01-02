@@ -1885,11 +1885,81 @@ private static readonly string[] CropModuleTypes = { "MODULE_TYPE_HYDROPONIC" };
             try { EmporiumAudioPlayer.Instance?.ratchet?.Play(); } catch { }
         }
 
-        /// <summary>把输出斗重设到当前改造后的列数/行数（非破坏：只改形状，不动已有产物）。</summary>
+        /// <summary>
+        /// 把输出斗重设到当前改造后的列数/行数，并把因改形/读档而落在新形状外的产物收拢回新格子。
+        ///
+        /// ⚠ 2026-12-30 玩家 1205243771：「之前水管里的输出槽很多东西都挤压没了。只留了一部分。」
+        ///   0.9.1046 把输出斗改成 10×12 起（旧档 dsp_hydro_out_extra /2 迁 dsp_hydro_out_level），
+        ///   但原版 `GameGridInventory.SetShape`（_global\GameGridInventory.cs:201-206）只换 inventoryShape
+        ///   再 Validate，**不搬也不退**越界物品；存档也不保存形状（范例索引 §2），读档 DecodeNodes 按
+        ///   旧 `itemModifiedShape` 直接 `UncheckedAccept`（_global\SaveManager.cs:187；
+        ///   _global\GameGridInventory.cs:732-762 不查位置）。于是旧 12 列里第 11/12 列（升过级的
+        ///   更靠右）的产物还在 childItems 里，却已落在新形状外 → 界面上看不见、点不到。
+        ///   修：只把 `modifiedShape` 越出当前形状的直接子物品 Expel 出来，用 TryAcceptAll 在新网格
+        ///   重新找位置；仍放不下（新格子已满）就经 ModHelper.MoveItemToInventory 退回玩家物品栏，
+        ///   绝不 Destroy。每次 Apply 都跑，幂等；形状只增时没有越界物品，什么都不动。
+        /// </summary>
         private static void ApplyOutputShape()
         {
-            try { if (_output != null) _output.SetShape(OutputCols(), OutputRows()); }
+            try
+            {
+                if (_output == null) return;
+                int w = OutputCols(), h = OutputRows();
+                _output.SetShape(w, h);
+                ReclaimOutputItemsInsideShape(w, h);
+            }
             catch { }
+        }
+
+        /// <summary>把输出斗里落在当前形状外的直接子物品重新摆回新形状；摆不下退回玩家物品栏。</summary>
+        private static void ReclaimOutputItemsInsideShape(int width, int height)
+        {
+            try
+            {
+                if (_output == null || _output.childItems == null || _output.childItems.Count == 0) return;
+                var stranded = new List<GameItem>();
+                var snapshot = new List<GameItem>(_output.childItems);
+                for (int i = 0; i < snapshot.Count; i++)
+                {
+                    var it = snapshot[i];
+                    if (it == null) continue;
+                    try
+                    {
+                        var sh = it.modifiedShape;
+                        if (sh == null) continue;
+                        if (sh.minX >= 0 && sh.minY >= 0 && sh.maxX < width && sh.maxY < height) continue;
+                        stranded.Add(it);
+                    }
+                    catch { }
+                }
+                if (stranded.Count == 0) return;
+
+                var oldFilter = _output.mayInventoryAddItemFunc;
+                int back = 0, toInv = 0, failedExpel = 0;
+                try
+                {
+                    _output.mayInventoryAddItemFunc = (GameItem _a, GameInventory _b) => true;
+                    for (int i = 0; i < stranded.Count; i++)
+                    {
+                        var it = stranded[i];
+                        bool expelled = false;
+                        try { expelled = _output.Expel(it); } catch { expelled = false; }
+                        if (!expelled) { failedExpel++; continue; }
+                        bool placed = false;
+                        try { placed = GraphUtils.TryAcceptAll(_output, it) == 0; } catch { placed = false; }
+                        if (placed) { back++; continue; }
+                        toInv++;
+                        try { ModHelper.MoveItemToInventory(it); } catch { }
+                    }
+                }
+                finally { try { _output.mayInventoryAddItemFunc = oldFilter; } catch { } }
+
+                if (back + toInv + failedExpel > 0)
+                    DiagSwitch.Log(Plugin.LogTag + " 水管水培：输出斗改形 " + width + "×" + height
+                              + " 后，越界产物收回新格子 " + back + " 件，退回物品栏 " + toInv
+                              + " 件，搬不动 " + failedExpel + " 件");
+            }
+            catch (Exception e) { Debug.LogWarning(Plugin.LogTag + " 水管水培：收拢越界产物失败 " + e.Message); }
         }
 
         // ================= 种子槽：拖拽分发 + 客户需求高亮刷新 =================
