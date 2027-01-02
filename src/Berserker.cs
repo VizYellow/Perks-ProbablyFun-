@@ -357,6 +357,18 @@ namespace TraitsProbablyFun
                 var map = MapUIManager.Instance;
                 if (map == null || map.IsInTransit) return false;
 
+                // 2027-01-02（Tpicky 18:51 反馈「开局 1–3 分钟才跳转，开店有顾客时丢客+无法关店」）：
+                // 醒来时 Travel 没被接受（inTransit 等）时，下面的兜底协程会一直重试到 1800 帧，且不看在干嘛。
+                // 玩家已经开门营业/有顾客了还 Travel → OnLeaveStore 把店收掉，顾客丢失，回来前也关不了店。
+                // 所以只要店已不是 MORNING（= 已经开店），就取消这次醒来传送、留在店里，不再重试。
+                var ps = PlayerStore.Instance;
+                if (ps != null && ps.storeState != PlayerStore.StoreState.MORNING)
+                {
+                    Debug.Log(Plugin.LogTag + " 狂战士：玩家已经开店营业（storeState=" + ps.storeState + "），取消今早的醒来传送（" + reason + "）");
+                    ModData.Set(WakeLocKey, "");
+                    return true;
+                }
+
                 AfterhourLocation loc = null;
                 try { loc = AfterhourLocation.Get(id); } catch { }
                 if (loc == null)
